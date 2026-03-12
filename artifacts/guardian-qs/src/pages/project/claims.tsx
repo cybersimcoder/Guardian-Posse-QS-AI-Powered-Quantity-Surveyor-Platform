@@ -3,15 +3,34 @@ import { FileSpreadsheet, Plus, Download, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { exportClaimPDF } from "@/lib/export-pdf";
+import { useState } from "react";
 
 export default function ProgressClaims() {
   const [match, params] = useRoute("/projects/:id/claims");
+  const [exporting, setExporting] = useState<number | null>(null);
 
   const claims = [
-    { id: 1, claimNumber: 3, periodStart: "2023-10-01", periodEnd: "2023-10-31", value: 145000, status: "approved", hash: "9x8y7z..." },
-    { id: 2, claimNumber: 4, periodStart: "2023-11-01", periodEnd: "2023-11-30", value: 210500, status: "submitted", hash: "1a2b3c..." },
-    { id: 3, claimNumber: 5, periodStart: "2023-12-01", periodEnd: "2023-12-31", value: 89000, status: "draft", hash: null },
+    { id: 1, claimNumber: 3, periodStart: "2023-09-30", periodEnd: "2023-10-30", value: 145000, status: "approved", hash: "9x8y7z4a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9" },
+    { id: 2, claimNumber: 4, periodStart: "2023-10-31", periodEnd: "2023-11-29", value: 210500, status: "submitted", hash: "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3" },
+    { id: 3, claimNumber: 5, periodStart: "2023-11-30", periodEnd: "2023-12-30", value: 89000, status: "draft", hash: null },
   ];
+
+  const handleExport = async (claim: typeof claims[0]) => {
+    setExporting(claim.id);
+    await new Promise(r => setTimeout(r, 300));
+    exportClaimPDF({
+      claimNumber: claim.claimNumber,
+      periodStart: claim.periodStart,
+      periodEnd: claim.periodEnd,
+      value: claim.value,
+      status: claim.status,
+      hash: claim.hash,
+      projectName: "Project Liano (10001 Lima Road)",
+      projectAddress: "10001 Lima Road, Fort Wayne, IN",
+    });
+    setExporting(null);
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -56,11 +75,26 @@ export default function ProgressClaims() {
                 {claim.hash && (
                   <div className="bg-background/80 border border-border rounded px-2 py-1 flex items-center justify-center gap-1.5">
                     <CheckCircle2 className="w-3 h-3 text-cyan-500" />
-                    <span className="text-[10px] font-mono text-cyan-500 truncate">Verified: {claim.hash}</span>
+                    <span className="text-[10px] font-mono text-cyan-500 truncate">Verified: {claim.hash.substring(0, 8)}...</span>
                   </div>
                 )}
-                <Button variant="outline" size="sm" className="w-full text-xs">
-                  <Download className="w-3 h-3 mr-2" /> Export PDF
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs text-foreground"
+                  onClick={() => handleExport(claim)}
+                  disabled={exporting === claim.id}
+                >
+                  {exporting === claim.id ? (
+                    <>
+                      <span className="w-3 h-3 mr-2 rounded-full border-2 border-primary border-t-transparent animate-spin inline-block" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3 h-3 mr-2" /> Export PDF
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>
