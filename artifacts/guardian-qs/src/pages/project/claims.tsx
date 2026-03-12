@@ -4,19 +4,35 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { exportClaimPDF } from "@/lib/export-pdf";
+import { GenerateClaimModal } from "@/components/GenerateClaimModal";
 import { useState } from "react";
+
+interface Claim {
+  id: number;
+  claimNumber: number;
+  periodStart: string;
+  periodEnd: string;
+  value: number;
+  status: string;
+  hash: string | null;
+}
+
+const PROJECT_NAME = "Project Liano (10001 Lima Road)";
+const PROJECT_ADDRESS = "10001 Lima Road, Fort Wayne, IN";
 
 export default function ProgressClaims() {
   const [match, params] = useRoute("/projects/:id/claims");
-  const [exporting, setExporting] = useState<number | null>(null);
+  const projectId = Number(params?.id ?? 1);
 
-  const claims = [
+  const [exporting, setExporting] = useState<number | null>(null);
+  const [showGenerate, setShowGenerate] = useState(false);
+  const [claims, setClaims] = useState<Claim[]>([
     { id: 1, claimNumber: 3, periodStart: "2023-09-30", periodEnd: "2023-10-30", value: 145000, status: "approved", hash: "9x8y7z4a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9" },
     { id: 2, claimNumber: 4, periodStart: "2023-10-31", periodEnd: "2023-11-29", value: 210500, status: "submitted", hash: "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3" },
     { id: 3, claimNumber: 5, periodStart: "2023-11-30", periodEnd: "2023-12-30", value: 89000, status: "draft", hash: null },
-  ];
+  ]);
 
-  const handleExport = async (claim: typeof claims[0]) => {
+  const handleExport = async (claim: Claim) => {
     setExporting(claim.id);
     await new Promise(r => setTimeout(r, 300));
     exportClaimPDF({
@@ -26,10 +42,14 @@ export default function ProgressClaims() {
       value: claim.value,
       status: claim.status,
       hash: claim.hash,
-      projectName: "Project Liano (10001 Lima Road)",
-      projectAddress: "10001 Lima Road, Fort Wayne, IN",
+      projectName: PROJECT_NAME,
+      projectAddress: PROJECT_ADDRESS,
     });
     setExporting(null);
+  };
+
+  const handleCreated = (claim: Claim) => {
+    setClaims(prev => [...prev, claim]);
   };
 
   return (
@@ -39,7 +59,10 @@ export default function ProgressClaims() {
           <h1 className="text-3xl font-display font-bold text-foreground">Progress Claims</h1>
           <p className="text-muted-foreground mt-1">Generate mathematically verified payment applications.</p>
         </div>
-        <Button className="bg-primary text-primary-foreground font-bold tracking-wide">
+        <Button
+          className="bg-primary text-primary-foreground font-bold tracking-wide"
+          onClick={() => setShowGenerate(true)}
+        >
           <Plus className="w-4 h-4 mr-2" />
           GENERATE CLAIM
         </Button>
@@ -101,6 +124,13 @@ export default function ProgressClaims() {
           </Card>
         ))}
       </div>
+
+      <GenerateClaimModal
+        open={showGenerate}
+        onClose={() => setShowGenerate(false)}
+        projectId={projectId}
+        onCreated={handleCreated}
+      />
     </div>
   );
 }
