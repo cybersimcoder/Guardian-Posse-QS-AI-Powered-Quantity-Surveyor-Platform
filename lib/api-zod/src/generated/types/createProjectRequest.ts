@@ -3,8 +3,9 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
+import type { CreateProjectRequestProjectType } from "./createProjectRequestProjectType";
 import type { CreateProjectRequestStatus } from "./createProjectRequestStatus";
 
 export interface CreateProjectRequest {
@@ -12,4 +13,5 @@ export interface CreateProjectRequest {
   address?: string;
   clientName?: string;
   status?: CreateProjectRequestStatus;
+  projectType?: CreateProjectRequestProjectType;
 }

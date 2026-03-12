@@ -3,15 +3,7 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export type AnalysisJobConsensusResult = {
-  value?: number;
-  unit?: string;
-  confidence?: number;
-  method?: string;
-  agreementLevel?: string;
-  sovereign144Hash?: string;
-  [key: string]: unknown;
-} | null;
+export type AnalysisJobConsensusResult = { [key: string]: unknown } | null;

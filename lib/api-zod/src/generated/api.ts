@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -38,6 +38,7 @@ export const CreateProjectBody = zod.object({
   address: zod.string().optional(),
   clientName: zod.string().optional(),
   status: zod.enum(["active", "completed", "on_hold", "archived"]).optional(),
+  projectType: zod.enum(["construction", "marssim", "both"]).optional(),
 });
 
 /**
@@ -77,6 +78,7 @@ export const GetProjectStatsResponse = zod.object({
   avgConsensusConfidence: zod.number().nullish(),
   flaggedMeasurements: zod.number(),
   measurementsByCategory: zod.record(zod.string(), zod.number()),
+  marssimSurveys: zod.number(),
 });
 
 /**
@@ -137,8 +139,14 @@ export const ListPhotosResponseItem = zod.object({
   photoSetId: zod.number().nullish(),
   projectId: zod.number(),
   fileUrl: zod.string(),
+  objectPath: zod.string().nullish(),
   thumbnailUrl: zod.string().nullish(),
   isPanorama: zod.boolean(),
+  photoCategory: zod
+    .enum(["standard", "panorama_360", "panorama_segment", "stitched_pano"])
+    .nullish(),
+  parentPanoId: zod.number().nullish(),
+  segmentIndex: zod.number().nullish(),
   gpsLat: zod.number().nullish(),
   gpsLng: zod.number().nullish(),
   analysisStatus: zod.enum(["pending", "analyzing", "complete", "failed"]),
@@ -325,16 +333,7 @@ export const GetAnalysisJobResponse = zod.object({
       }),
     )
     .nullish(),
-  consensusResult: zod
-    .object({
-      value: zod.number().optional(),
-      unit: zod.string().optional(),
-      confidence: zod.number().optional(),
-      method: zod.string().optional(),
-      agreementLevel: zod.string().optional(),
-      sovereign144Hash: zod.string().optional(),
-    })
-    .nullish(),
+  consensusResult: zod.record(zod.string(), zod.unknown()).nullish(),
   createdAt: zod.string(),
   completedAt: zod.string().nullish(),
 });
@@ -412,11 +411,480 @@ export const CreateClaimBody = zod.object({
 });
 
 /**
- * @summary Upload a photo for analysis
+ * @summary Register an uploaded photo in the database after GCS upload
  */
-export const UploadPhotoBody = zod.object({
-  file: zod.instanceof(File),
+export const RegisterUploadedPhotoBody = zod.object({
   projectId: zod.number(),
   photoSetId: zod.number().optional(),
+  objectPath: zod.string(),
+  originalFilename: zod.string(),
   isPanorama: zod.boolean().optional(),
+  photoCategory: zod
+    .enum(["standard", "panorama_360", "panorama_segment", "stitched_pano"])
+    .optional(),
+  building: zod.string().optional(),
+  wing: zod.string().optional(),
+  gpsLat: zod.number().optional(),
+  gpsLng: zod.number().optional(),
+  captureDate: zod.string().optional(),
+});
+
+/**
+ * @summary Stitch multiple panorama segments into a full 360° view
+ */
+export const StitchPanoramaParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const StitchPanoramaBody = zod.object({
+  segmentPhotoIds: zod.array(zod.number()),
+  method: zod
+    .enum(["sequential", "overlap", "equirectangular"])
+    .describe(
+      "Stitching method - sequential for ordered segments, overlap for feature matching, equirectangular for 360 panoramas",
+    ),
+});
+
+/**
+ * @summary Get stitch job status
+ */
+export const GetStitchJobParams = zod.object({
+  jobId: zod.coerce.string(),
+});
+
+export const GetStitchJobResponse = zod.object({
+  jobId: zod.string(),
+  status: zod.enum(["queued", "stitching", "complete", "failed"]),
+  segmentCount: zod.number(),
+  resultPhotoId: zod.number().nullish(),
+  resultObjectPath: zod.string().nullish(),
+  overlapPct: zod.number().nullish(),
+  method: zod.string(),
+  error: zod.string().nullish(),
+  createdAt: zod.string(),
+  completedAt: zod.string().nullish(),
+});
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string().min(1),
+  size: zod.number().min(1),
+  contentType: zod.string().min(1),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string().url(),
+  objectPath: zod.string(),
+  metadata: zod
+    .object({
+      name: zod.string().min(1),
+      size: zod.number().min(1),
+      contentType: zod.string().min(1),
+    })
+    .optional(),
+});
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  filePath: zod.coerce.string(),
+});
+
+/**
+ * @summary Serve an object entity
+ */
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.coerce.string(),
+});
+
+/**
+ * @summary List MARSSIM surveys for a project
+ */
+export const ListMarssimSurveysParams = zod.object({
+  projectId: zod.coerce.number(),
+});
+
+export const ListMarssimSurveysResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  surveyName: zod.string(),
+  surveyType: zod.enum(["scoping", "characterization", "final_status"]),
+  siteDescription: zod.string().nullish(),
+  regulatoryFramework: zod.enum([
+    "epa_nirma",
+    "nrc_10cfr20",
+    "doe_doe_std_1098",
+    "dod_arar",
+  ]),
+  releaseScenario: zod.enum([
+    "unrestricted",
+    "restricted_industrial",
+    "restricted_residential",
+  ]),
+  dcglW: zod
+    .number()
+    .nullish()
+    .describe(
+      "Derived Concentration Guideline Level for the Whole survey unit (surface or soil)",
+    ),
+  dcglEmc: zod
+    .number()
+    .nullish()
+    .describe("DCGL for Elevated Measurement Comparison (hot spot criteria)"),
+  dcglUnit: zod
+    .string()
+    .nullish()
+    .describe("Unit for DCGL values (e.g. dpm\/100cm2, pCi\/g, mrem\/yr)"),
+  alphaValue: zod
+    .number()
+    .describe("Type I error rate (false positive) for hypothesis testing"),
+  betaValue: zod
+    .number()
+    .describe("Type II error rate (false negative) for hypothesis testing"),
+  status: zod.enum([
+    "planning",
+    "characterization",
+    "survey_in_progress",
+    "data_analysis",
+    "complete",
+    "approved",
+  ]),
+  totalSurveyUnits: zod.number(),
+  passingUnits: zod.number(),
+  failingUnits: zod.number(),
+  inconclusiveUnits: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListMarssimSurveysResponse = zod.array(
+  ListMarssimSurveysResponseItem,
+);
+
+/**
+ * @summary Create a new MARSSIM survey
+ */
+export const CreateMarssimSurveyParams = zod.object({
+  projectId: zod.coerce.number(),
+});
+
+export const CreateMarssimSurveyBody = zod.object({
+  surveyName: zod.string(),
+  surveyType: zod.enum(["scoping", "characterization", "final_status"]),
+  siteDescription: zod.string().optional(),
+  regulatoryFramework: zod.enum([
+    "epa_nirma",
+    "nrc_10cfr20",
+    "doe_doe_std_1098",
+    "dod_arar",
+  ]),
+  releaseScenario: zod.enum([
+    "unrestricted",
+    "restricted_industrial",
+    "restricted_residential",
+  ]),
+  dcglW: zod.number().optional(),
+  dcglEmc: zod.number().optional(),
+  dcglUnit: zod.string().optional(),
+  alphaValue: zod.number().optional(),
+  betaValue: zod.number().optional(),
+});
+
+/**
+ * @summary Get MARSSIM survey details
+ */
+export const GetMarssimSurveyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetMarssimSurveyResponse = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  surveyName: zod.string(),
+  surveyType: zod.enum(["scoping", "characterization", "final_status"]),
+  siteDescription: zod.string().nullish(),
+  regulatoryFramework: zod.enum([
+    "epa_nirma",
+    "nrc_10cfr20",
+    "doe_doe_std_1098",
+    "dod_arar",
+  ]),
+  releaseScenario: zod.enum([
+    "unrestricted",
+    "restricted_industrial",
+    "restricted_residential",
+  ]),
+  dcglW: zod
+    .number()
+    .nullish()
+    .describe(
+      "Derived Concentration Guideline Level for the Whole survey unit (surface or soil)",
+    ),
+  dcglEmc: zod
+    .number()
+    .nullish()
+    .describe("DCGL for Elevated Measurement Comparison (hot spot criteria)"),
+  dcglUnit: zod
+    .string()
+    .nullish()
+    .describe("Unit for DCGL values (e.g. dpm\/100cm2, pCi\/g, mrem\/yr)"),
+  alphaValue: zod
+    .number()
+    .describe("Type I error rate (false positive) for hypothesis testing"),
+  betaValue: zod
+    .number()
+    .describe("Type II error rate (false negative) for hypothesis testing"),
+  status: zod.enum([
+    "planning",
+    "characterization",
+    "survey_in_progress",
+    "data_analysis",
+    "complete",
+    "approved",
+  ]),
+  totalSurveyUnits: zod.number(),
+  passingUnits: zod.number(),
+  failingUnits: zod.number(),
+  inconclusiveUnits: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary List survey units for a MARSSIM survey
+ */
+export const ListSurveyUnitsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListSurveyUnitsResponseItem = zod.object({
+  id: zod.number(),
+  surveyId: zod.number(),
+  unitName: zod.string(),
+  classification: zod
+    .enum(["class_1", "class_2", "class_3"])
+    .describe("Class 1 = highest contamination potential, Class 3 = lowest"),
+  unitType: zod.enum(["structure", "land"]),
+  areaM2: zod.number().nullish().describe("Survey unit area in square meters"),
+  location: zod.string().nullish(),
+  minSampleCount: zod
+    .number()
+    .describe(
+      "Minimum number of measurements required per MARSSIM for this class",
+    ),
+  actualSampleCount: zod.number(),
+  scanCoverage: zod
+    .number()
+    .nullish()
+    .describe("Percentage of unit area scanned"),
+  status: zod.enum([
+    "planned",
+    "in_progress",
+    "complete",
+    "pass",
+    "fail",
+    "inconclusive",
+  ]),
+  testResult: zod.record(zod.string(), zod.unknown()).nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const ListSurveyUnitsResponse = zod.array(ListSurveyUnitsResponseItem);
+
+/**
+ * @summary Create a survey unit
+ */
+export const CreateSurveyUnitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateSurveyUnitBody = zod.object({
+  unitName: zod.string(),
+  classification: zod.enum(["class_1", "class_2", "class_3"]),
+  unitType: zod.enum(["structure", "land"]),
+  areaM2: zod.number().optional(),
+  location: zod.string().optional(),
+  notes: zod.string().optional(),
+});
+
+/**
+ * @summary List radiation measurements for a survey unit
+ */
+export const ListRadiationMeasurementsParams = zod.object({
+  unitId: zod.coerce.number(),
+});
+
+export const ListRadiationMeasurementsResponseItem = zod.object({
+  id: zod.number(),
+  surveyUnitId: zod.number(),
+  measurementType: zod.enum([
+    "alpha",
+    "beta_gamma",
+    "gamma",
+    "neutron",
+    "total",
+  ]),
+  instrumentType: zod
+    .string()
+    .nullish()
+    .describe("Detector type (e.g. GM tube, NaI scintillator, alpha probe)"),
+  value: zod.number().describe("Measured activity or dose rate"),
+  unit: zod
+    .string()
+    .describe("Measurement unit (dpm\/100cm2, mrem\/hr, pCi\/g, etc.)"),
+  backgroundValue: zod
+    .number()
+    .nullish()
+    .describe("Background radiation level at measurement location"),
+  netValue: zod
+    .number()
+    .nullish()
+    .describe("Net measurement = measured - background"),
+  locationX: zod.number().nullish(),
+  locationY: zod.number().nullish(),
+  depth: zod.number().nullish().describe("Depth in cm for soil samples"),
+  scanOrSample: zod.enum(["scan", "sample"]),
+  exceededDcglW: zod.boolean(),
+  exceededDcglEmc: zod.boolean(),
+  photoId: zod.number().nullish(),
+  measuredAt: zod.string(),
+  measuredBy: zod.string().nullish(),
+});
+export const ListRadiationMeasurementsResponse = zod.array(
+  ListRadiationMeasurementsResponseItem,
+);
+
+/**
+ * @summary Add a radiation measurement to a survey unit
+ */
+export const AddRadiationMeasurementParams = zod.object({
+  unitId: zod.coerce.number(),
+});
+
+export const AddRadiationMeasurementBody = zod.object({
+  measurementType: zod.enum([
+    "alpha",
+    "beta_gamma",
+    "gamma",
+    "neutron",
+    "total",
+  ]),
+  instrumentType: zod.string().optional(),
+  value: zod.number(),
+  unit: zod.string(),
+  backgroundValue: zod.number().optional(),
+  locationX: zod.number().optional(),
+  locationY: zod.number().optional(),
+  depth: zod.number().optional(),
+  scanOrSample: zod.enum(["scan", "sample"]),
+  photoId: zod.number().optional(),
+  measuredAt: zod.string().optional(),
+  measuredBy: zod.string().optional(),
+});
+
+/**
+ * @summary Run MARSSIM Wilcoxon Rank Sum statistical test on a survey unit
+ */
+export const RunStatisticalTestParams = zod.object({
+  unitId: zod.coerce.number(),
+});
+
+export const RunStatisticalTestResponse = zod.object({
+  surveyUnitId: zod.number(),
+  testType: zod
+    .string()
+    .describe("MARSSIM Wilcoxon Rank Sum (WRS) test or Sign test"),
+  sampleCount: zod.number(),
+  referenceAreaCount: zod.number(),
+  wrsStatistic: zod
+    .number()
+    .nullish()
+    .describe("Wilcoxon Rank Sum test statistic"),
+  wrsThreshold: zod
+    .number()
+    .nullish()
+    .describe("Critical value for WRS at the specified alpha level"),
+  passed: zod.boolean(),
+  decisionBasis: zod.string().describe("Explanation of pass\/fail decision"),
+  dcglWComparison: zod.object({
+    mean: zod.number().optional(),
+    max: zod.number().optional(),
+    exceedances: zod.number().optional(),
+  }),
+  emcCheck: zod
+    .object({
+      hotspotCount: zod.number().optional(),
+      maxValue: zod.number().optional(),
+      dcglEmc: zod.number().optional(),
+    })
+    .nullish(),
+  recommendation: zod.string(),
+  regulatoryReference: zod.string(),
+});
+
+/**
+ * @summary Get MARSSIM regulations and release criteria reference data
+ */
+export const ListRegulationsResponse = zod.object({
+  frameworks: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      fullName: zod.string(),
+      agency: zod.string(),
+      description: zod.string(),
+      releaseLimit: zod.string(),
+      applicability: zod.string(),
+      reference: zod.string(),
+    }),
+  ),
+  releaseCriteria: zod.array(
+    zod.object({
+      scenario: zod.string(),
+      description: zod.string(),
+      doseLimit_mremPerYear: zod.number(),
+      surfaceLimits: zod.record(zod.string(), zod.unknown()).optional(),
+      soilLimits: zod.record(zod.string(), zod.unknown()).optional(),
+    }),
+  ),
+  classificationGuidance: zod.array(
+    zod.object({
+      class: zod.string(),
+      name: zod.string(),
+      description: zod.string(),
+      contaminationPotential: zod.string(),
+      maxAreaStructure_m2: zod.number().nullish(),
+      maxAreaLand_m2: zod.number().nullish(),
+      minSamplesStructure: zod.number(),
+      minSamplesLand: zod.number(),
+      scanCoverageRequirement: zod.string(),
+      examples: zod.array(zod.string()).optional(),
+    }),
+  ),
+  instrumentTypes: zod.array(zod.record(zod.string(), zod.unknown())),
+  typicalDCGLs: zod.array(zod.record(zod.string(), zod.unknown())),
+});
+
+/**
+ * @summary Get AI assistance for MARSSIM survey decisions
+ */
+export const MarssimAiAssistBody = zod.object({
+  context: zod
+    .string()
+    .describe(
+      'Modal context (e.g., \"new_survey\", \"survey_unit\", \"measurement\", \"classification\")',
+    ),
+  question: zod.string(),
+  currentData: zod.record(zod.string(), zod.unknown()).nullish(),
+});
+
+export const MarssimAiAssistResponse = zod.object({
+  answer: zod.string(),
+  confidence: zod.enum(["high", "medium", "low"]),
+  regulatoryReferences: zod.array(zod.string()),
+  recommendations: zod.array(zod.string()),
+  suggestedValues: zod.record(zod.string(), zod.unknown()).nullish(),
 });

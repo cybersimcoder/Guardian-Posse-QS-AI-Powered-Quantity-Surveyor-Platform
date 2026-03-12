@@ -3,13 +3,13 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
 }
 
-export interface ErrorResponse {
+export interface ErrorEnvelope {
   error: string;
   message?: string;
 }
@@ -45,11 +45,21 @@ export const CreateProjectRequestStatus = {
   archived: "archived",
 } as const;
 
+export type CreateProjectRequestProjectType =
+  (typeof CreateProjectRequestProjectType)[keyof typeof CreateProjectRequestProjectType];
+
+export const CreateProjectRequestProjectType = {
+  construction: "construction",
+  marssim: "marssim",
+  both: "both",
+} as const;
+
 export interface CreateProjectRequest {
   name: string;
   address?: string;
   clientName?: string;
   status?: CreateProjectRequestStatus;
+  projectType?: CreateProjectRequestProjectType;
 }
 
 export type ProjectStatsMeasurementsByCategory = { [key: string]: number };
@@ -65,6 +75,7 @@ export interface ProjectStats {
   avgConsensusConfidence?: number | null;
   flaggedMeasurements: number;
   measurementsByCategory: ProjectStatsMeasurementsByCategory;
+  marssimSurveys: number;
 }
 
 export type PhotoSetSource =
@@ -142,6 +153,17 @@ export interface CreatePhotoSetRequest {
   captureDate?: string;
 }
 
+export type PhotoPhotoCategory =
+  | (typeof PhotoPhotoCategory)[keyof typeof PhotoPhotoCategory]
+  | null;
+
+export const PhotoPhotoCategory = {
+  standard: "standard",
+  panorama_360: "panorama_360",
+  panorama_segment: "panorama_segment",
+  stitched_pano: "stitched_pano",
+} as const;
+
 export type PhotoAnalysisStatus =
   (typeof PhotoAnalysisStatus)[keyof typeof PhotoAnalysisStatus];
 
@@ -159,8 +181,12 @@ export interface Photo {
   photoSetId?: number | null;
   projectId: number;
   fileUrl: string;
+  objectPath?: string | null;
   thumbnailUrl?: string | null;
   isPanorama: boolean;
+  photoCategory?: PhotoPhotoCategory;
+  parentPanoId?: number | null;
+  segmentIndex?: number | null;
   gpsLat?: number | null;
   gpsLng?: number | null;
   analysisStatus: PhotoAnalysisStatus;
@@ -169,6 +195,71 @@ export interface Photo {
   wing?: string | null;
   captureDate?: string | null;
   uploadedAt: string;
+}
+
+export type RegisterPhotoRequestPhotoCategory =
+  (typeof RegisterPhotoRequestPhotoCategory)[keyof typeof RegisterPhotoRequestPhotoCategory];
+
+export const RegisterPhotoRequestPhotoCategory = {
+  standard: "standard",
+  panorama_360: "panorama_360",
+  panorama_segment: "panorama_segment",
+  stitched_pano: "stitched_pano",
+} as const;
+
+export interface RegisterPhotoRequest {
+  projectId: number;
+  photoSetId?: number;
+  objectPath: string;
+  originalFilename: string;
+  isPanorama?: boolean;
+  photoCategory?: RegisterPhotoRequestPhotoCategory;
+  building?: string;
+  wing?: string;
+  gpsLat?: number;
+  gpsLng?: number;
+  captureDate?: string;
+}
+
+/**
+ * Stitching method - sequential for ordered segments, overlap for feature matching, equirectangular for 360 panoramas
+ */
+export type StitchRequestMethod =
+  (typeof StitchRequestMethod)[keyof typeof StitchRequestMethod];
+
+export const StitchRequestMethod = {
+  sequential: "sequential",
+  overlap: "overlap",
+  equirectangular: "equirectangular",
+} as const;
+
+export interface StitchRequest {
+  segmentPhotoIds: number[];
+  /** Stitching method - sequential for ordered segments, overlap for feature matching, equirectangular for 360 panoramas */
+  method: StitchRequestMethod;
+}
+
+export type StitchJobStatus =
+  (typeof StitchJobStatus)[keyof typeof StitchJobStatus];
+
+export const StitchJobStatus = {
+  queued: "queued",
+  stitching: "stitching",
+  complete: "complete",
+  failed: "failed",
+} as const;
+
+export interface StitchJob {
+  jobId: string;
+  status: StitchJobStatus;
+  segmentCount: number;
+  resultPhotoId?: number | null;
+  resultObjectPath?: string | null;
+  overlapPct?: number | null;
+  method: string;
+  error?: string | null;
+  createdAt: string;
+  completedAt?: string | null;
 }
 
 export type MeasurementCategory =
@@ -280,15 +371,7 @@ export const AnalysisJobStatus = {
   failed: "failed",
 } as const;
 
-export type AnalysisJobConsensusResult = {
-  value?: number;
-  unit?: string;
-  confidence?: number;
-  method?: string;
-  agreementLevel?: string;
-  sovereign144Hash?: string;
-  [key: string]: unknown;
-} | null;
+export type AnalysisJobConsensusResult = { [key: string]: unknown } | null;
 
 export interface AnalysisJob {
   jobId: string;
@@ -355,6 +438,400 @@ export interface CreateClaimRequest {
   periodEnd: string;
 }
 
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata?: UploadUrlRequest;
+}
+
+export type MarssimSurveySurveyType =
+  (typeof MarssimSurveySurveyType)[keyof typeof MarssimSurveySurveyType];
+
+export const MarssimSurveySurveyType = {
+  scoping: "scoping",
+  characterization: "characterization",
+  final_status: "final_status",
+} as const;
+
+export type MarssimSurveyRegulatoryFramework =
+  (typeof MarssimSurveyRegulatoryFramework)[keyof typeof MarssimSurveyRegulatoryFramework];
+
+export const MarssimSurveyRegulatoryFramework = {
+  epa_nirma: "epa_nirma",
+  nrc_10cfr20: "nrc_10cfr20",
+  doe_doe_std_1098: "doe_doe_std_1098",
+  dod_arar: "dod_arar",
+} as const;
+
+export type MarssimSurveyReleaseScenario =
+  (typeof MarssimSurveyReleaseScenario)[keyof typeof MarssimSurveyReleaseScenario];
+
+export const MarssimSurveyReleaseScenario = {
+  unrestricted: "unrestricted",
+  restricted_industrial: "restricted_industrial",
+  restricted_residential: "restricted_residential",
+} as const;
+
+export type MarssimSurveyStatus =
+  (typeof MarssimSurveyStatus)[keyof typeof MarssimSurveyStatus];
+
+export const MarssimSurveyStatus = {
+  planning: "planning",
+  characterization: "characterization",
+  survey_in_progress: "survey_in_progress",
+  data_analysis: "data_analysis",
+  complete: "complete",
+  approved: "approved",
+} as const;
+
+export interface MarssimSurvey {
+  id: number;
+  projectId: number;
+  surveyName: string;
+  surveyType: MarssimSurveySurveyType;
+  siteDescription?: string | null;
+  regulatoryFramework: MarssimSurveyRegulatoryFramework;
+  releaseScenario: MarssimSurveyReleaseScenario;
+  /** Derived Concentration Guideline Level for the Whole survey unit (surface or soil) */
+  dcglW?: number | null;
+  /** DCGL for Elevated Measurement Comparison (hot spot criteria) */
+  dcglEmc?: number | null;
+  /** Unit for DCGL values (e.g. dpm/100cm2, pCi/g, mrem/yr) */
+  dcglUnit?: string | null;
+  /** Type I error rate (false positive) for hypothesis testing */
+  alphaValue: number;
+  /** Type II error rate (false negative) for hypothesis testing */
+  betaValue: number;
+  status: MarssimSurveyStatus;
+  totalSurveyUnits: number;
+  passingUnits: number;
+  failingUnits: number;
+  inconclusiveUnits: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateMarssimSurveyRequestSurveyType =
+  (typeof CreateMarssimSurveyRequestSurveyType)[keyof typeof CreateMarssimSurveyRequestSurveyType];
+
+export const CreateMarssimSurveyRequestSurveyType = {
+  scoping: "scoping",
+  characterization: "characterization",
+  final_status: "final_status",
+} as const;
+
+export type CreateMarssimSurveyRequestRegulatoryFramework =
+  (typeof CreateMarssimSurveyRequestRegulatoryFramework)[keyof typeof CreateMarssimSurveyRequestRegulatoryFramework];
+
+export const CreateMarssimSurveyRequestRegulatoryFramework = {
+  epa_nirma: "epa_nirma",
+  nrc_10cfr20: "nrc_10cfr20",
+  doe_doe_std_1098: "doe_doe_std_1098",
+  dod_arar: "dod_arar",
+} as const;
+
+export type CreateMarssimSurveyRequestReleaseScenario =
+  (typeof CreateMarssimSurveyRequestReleaseScenario)[keyof typeof CreateMarssimSurveyRequestReleaseScenario];
+
+export const CreateMarssimSurveyRequestReleaseScenario = {
+  unrestricted: "unrestricted",
+  restricted_industrial: "restricted_industrial",
+  restricted_residential: "restricted_residential",
+} as const;
+
+export interface CreateMarssimSurveyRequest {
+  surveyName: string;
+  surveyType: CreateMarssimSurveyRequestSurveyType;
+  siteDescription?: string;
+  regulatoryFramework: CreateMarssimSurveyRequestRegulatoryFramework;
+  releaseScenario: CreateMarssimSurveyRequestReleaseScenario;
+  dcglW?: number;
+  dcglEmc?: number;
+  dcglUnit?: string;
+  alphaValue?: number;
+  betaValue?: number;
+}
+
+/**
+ * Class 1 = highest contamination potential, Class 3 = lowest
+ */
+export type MarssimSurveyUnitClassification =
+  (typeof MarssimSurveyUnitClassification)[keyof typeof MarssimSurveyUnitClassification];
+
+export const MarssimSurveyUnitClassification = {
+  class_1: "class_1",
+  class_2: "class_2",
+  class_3: "class_3",
+} as const;
+
+export type MarssimSurveyUnitUnitType =
+  (typeof MarssimSurveyUnitUnitType)[keyof typeof MarssimSurveyUnitUnitType];
+
+export const MarssimSurveyUnitUnitType = {
+  structure: "structure",
+  land: "land",
+} as const;
+
+export type MarssimSurveyUnitStatus =
+  (typeof MarssimSurveyUnitStatus)[keyof typeof MarssimSurveyUnitStatus];
+
+export const MarssimSurveyUnitStatus = {
+  planned: "planned",
+  in_progress: "in_progress",
+  complete: "complete",
+  pass: "pass",
+  fail: "fail",
+  inconclusive: "inconclusive",
+} as const;
+
+export type MarssimSurveyUnitTestResult = { [key: string]: unknown } | null;
+
+export interface MarssimSurveyUnit {
+  id: number;
+  surveyId: number;
+  unitName: string;
+  /** Class 1 = highest contamination potential, Class 3 = lowest */
+  classification: MarssimSurveyUnitClassification;
+  unitType: MarssimSurveyUnitUnitType;
+  /** Survey unit area in square meters */
+  areaM2?: number | null;
+  location?: string | null;
+  /** Minimum number of measurements required per MARSSIM for this class */
+  minSampleCount: number;
+  actualSampleCount: number;
+  /** Percentage of unit area scanned */
+  scanCoverage?: number | null;
+  status: MarssimSurveyUnitStatus;
+  testResult?: MarssimSurveyUnitTestResult;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export type CreateSurveyUnitRequestClassification =
+  (typeof CreateSurveyUnitRequestClassification)[keyof typeof CreateSurveyUnitRequestClassification];
+
+export const CreateSurveyUnitRequestClassification = {
+  class_1: "class_1",
+  class_2: "class_2",
+  class_3: "class_3",
+} as const;
+
+export type CreateSurveyUnitRequestUnitType =
+  (typeof CreateSurveyUnitRequestUnitType)[keyof typeof CreateSurveyUnitRequestUnitType];
+
+export const CreateSurveyUnitRequestUnitType = {
+  structure: "structure",
+  land: "land",
+} as const;
+
+export interface CreateSurveyUnitRequest {
+  unitName: string;
+  classification: CreateSurveyUnitRequestClassification;
+  unitType: CreateSurveyUnitRequestUnitType;
+  areaM2?: number;
+  location?: string;
+  notes?: string;
+}
+
+export type RadiationMeasurementMeasurementType =
+  (typeof RadiationMeasurementMeasurementType)[keyof typeof RadiationMeasurementMeasurementType];
+
+export const RadiationMeasurementMeasurementType = {
+  alpha: "alpha",
+  beta_gamma: "beta_gamma",
+  gamma: "gamma",
+  neutron: "neutron",
+  total: "total",
+} as const;
+
+export type RadiationMeasurementScanOrSample =
+  (typeof RadiationMeasurementScanOrSample)[keyof typeof RadiationMeasurementScanOrSample];
+
+export const RadiationMeasurementScanOrSample = {
+  scan: "scan",
+  sample: "sample",
+} as const;
+
+export interface RadiationMeasurement {
+  id: number;
+  surveyUnitId: number;
+  measurementType: RadiationMeasurementMeasurementType;
+  /** Detector type (e.g. GM tube, NaI scintillator, alpha probe) */
+  instrumentType?: string | null;
+  /** Measured activity or dose rate */
+  value: number;
+  /** Measurement unit (dpm/100cm2, mrem/hr, pCi/g, etc.) */
+  unit: string;
+  /** Background radiation level at measurement location */
+  backgroundValue?: number | null;
+  /** Net measurement = measured - background */
+  netValue?: number | null;
+  locationX?: number | null;
+  locationY?: number | null;
+  /** Depth in cm for soil samples */
+  depth?: number | null;
+  scanOrSample: RadiationMeasurementScanOrSample;
+  exceededDcglW: boolean;
+  exceededDcglEmc: boolean;
+  photoId?: number | null;
+  measuredAt: string;
+  measuredBy?: string | null;
+}
+
+export type CreateRadiationMeasurementRequestMeasurementType =
+  (typeof CreateRadiationMeasurementRequestMeasurementType)[keyof typeof CreateRadiationMeasurementRequestMeasurementType];
+
+export const CreateRadiationMeasurementRequestMeasurementType = {
+  alpha: "alpha",
+  beta_gamma: "beta_gamma",
+  gamma: "gamma",
+  neutron: "neutron",
+  total: "total",
+} as const;
+
+export type CreateRadiationMeasurementRequestScanOrSample =
+  (typeof CreateRadiationMeasurementRequestScanOrSample)[keyof typeof CreateRadiationMeasurementRequestScanOrSample];
+
+export const CreateRadiationMeasurementRequestScanOrSample = {
+  scan: "scan",
+  sample: "sample",
+} as const;
+
+export interface CreateRadiationMeasurementRequest {
+  measurementType: CreateRadiationMeasurementRequestMeasurementType;
+  instrumentType?: string;
+  value: number;
+  unit: string;
+  backgroundValue?: number;
+  locationX?: number;
+  locationY?: number;
+  depth?: number;
+  scanOrSample: CreateRadiationMeasurementRequestScanOrSample;
+  photoId?: number;
+  measuredAt?: string;
+  measuredBy?: string;
+}
+
+export type StatisticalTestResultDcglWComparison = {
+  mean?: number;
+  max?: number;
+  exceedances?: number;
+  [key: string]: unknown;
+};
+
+export type StatisticalTestResultEmcCheck = {
+  hotspotCount?: number;
+  maxValue?: number;
+  dcglEmc?: number;
+  [key: string]: unknown;
+} | null;
+
+export interface StatisticalTestResult {
+  surveyUnitId: number;
+  /** MARSSIM Wilcoxon Rank Sum (WRS) test or Sign test */
+  testType: string;
+  sampleCount: number;
+  referenceAreaCount: number;
+  /** Wilcoxon Rank Sum test statistic */
+  wrsStatistic?: number | null;
+  /** Critical value for WRS at the specified alpha level */
+  wrsThreshold?: number | null;
+  passed: boolean;
+  /** Explanation of pass/fail decision */
+  decisionBasis: string;
+  dcglWComparison: StatisticalTestResultDcglWComparison;
+  emcCheck?: StatisticalTestResultEmcCheck;
+  recommendation: string;
+  regulatoryReference: string;
+}
+
+export type RegulationsReferenceInstrumentTypesItem = {
+  [key: string]: unknown;
+};
+
+export type RegulationsReferenceTypicalDCGLsItem = { [key: string]: unknown };
+
+export interface RegulatoryFramework {
+  id: string;
+  name: string;
+  fullName: string;
+  agency: string;
+  description: string;
+  releaseLimit: string;
+  applicability: string;
+  reference: string;
+}
+
+export type ReleaseCriteriaSurfaceLimits = { [key: string]: unknown };
+
+export type ReleaseCriteriaSoilLimits = { [key: string]: unknown };
+
+export interface ReleaseCriteria {
+  scenario: string;
+  description: string;
+  doseLimit_mremPerYear: number;
+  surfaceLimits?: ReleaseCriteriaSurfaceLimits;
+  soilLimits?: ReleaseCriteriaSoilLimits;
+}
+
+export interface ClassificationGuidance {
+  class: string;
+  name: string;
+  description: string;
+  contaminationPotential: string;
+  maxAreaStructure_m2?: number | null;
+  maxAreaLand_m2?: number | null;
+  minSamplesStructure: number;
+  minSamplesLand: number;
+  scanCoverageRequirement: string;
+  examples?: string[];
+}
+
+export interface RegulationsReference {
+  frameworks: RegulatoryFramework[];
+  releaseCriteria: ReleaseCriteria[];
+  classificationGuidance: ClassificationGuidance[];
+  instrumentTypes: RegulationsReferenceInstrumentTypesItem[];
+  typicalDCGLs: RegulationsReferenceTypicalDCGLsItem[];
+}
+
+export type AiAssistRequestCurrentData = { [key: string]: unknown } | null;
+
+export interface AiAssistRequest {
+  /** Modal context (e.g., "new_survey", "survey_unit", "measurement", "classification") */
+  context: string;
+  question: string;
+  currentData?: AiAssistRequestCurrentData;
+}
+
+export type AiAssistResponseConfidence =
+  (typeof AiAssistResponseConfidence)[keyof typeof AiAssistResponseConfidence];
+
+export const AiAssistResponseConfidence = {
+  high: "high",
+  medium: "medium",
+  low: "low",
+} as const;
+
+export type AiAssistResponseSuggestedValues = { [key: string]: unknown } | null;
+
+export interface AiAssistResponse {
+  answer: string;
+  confidence: AiAssistResponseConfidence;
+  regulatoryReferences: string[];
+  recommendations: string[];
+  suggestedValues?: AiAssistResponseSuggestedValues;
+}
+
 export type ListPhotosParams = {
   building?: string;
   wing?: string;
@@ -364,11 +841,4 @@ export type ListPhotosParams = {
 export type ListMeasurementsParams = {
   category?: string;
   itemType?: string;
-};
-
-export type UploadPhotoBody = {
-  file: Blob;
-  projectId: number;
-  photoSetId?: number;
-  isPanorama?: boolean;
 };

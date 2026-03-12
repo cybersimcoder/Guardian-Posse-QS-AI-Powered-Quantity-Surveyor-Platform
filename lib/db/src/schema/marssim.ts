@@ -1,0 +1,93 @@
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, serial } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+import { projectsTable, photosTable } from "./projects";
+
+export const marssimSurveysTable = pgTable("marssim_surveys", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  surveyName: text("survey_name").notNull(),
+  surveyType: text("survey_type").notNull().default("final_status"),
+  siteDescription: text("site_description"),
+  regulatoryFramework: text("regulatory_framework").notNull().default("epa_nirma"),
+  releaseScenario: text("release_scenario").notNull().default("unrestricted"),
+  dcglW: doublePrecision("dcgl_w"),
+  dcglEmc: doublePrecision("dcgl_emc"),
+  dcglUnit: text("dcgl_unit"),
+  alphaValue: doublePrecision("alpha_value").notNull().default(0.05),
+  betaValue: doublePrecision("beta_value").notNull().default(0.10),
+  status: text("status").notNull().default("planning"),
+  totalSurveyUnits: integer("total_survey_units").notNull().default(0),
+  passingUnits: integer("passing_units").notNull().default(0),
+  failingUnits: integer("failing_units").notNull().default(0),
+  inconclusiveUnits: integer("inconclusive_units").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertMarssimSurveySchema = createInsertSchema(marssimSurveysTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMarssimSurvey = z.infer<typeof insertMarssimSurveySchema>;
+export type MarssimSurvey = typeof marssimSurveysTable.$inferSelect;
+
+export const surveyUnitsTable = pgTable("marssim_survey_units", {
+  id: serial("id").primaryKey(),
+  surveyId: integer("survey_id").notNull().references(() => marssimSurveysTable.id),
+  unitName: text("unit_name").notNull(),
+  classification: text("classification").notNull().default("class_1"),
+  unitType: text("unit_type").notNull().default("structure"),
+  areaM2: doublePrecision("area_m2"),
+  location: text("location"),
+  minSampleCount: integer("min_sample_count").notNull().default(7),
+  actualSampleCount: integer("actual_sample_count").notNull().default(0),
+  scanCoverage: doublePrecision("scan_coverage"),
+  status: text("status").notNull().default("planned"),
+  testResult: text("test_result_json"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSurveyUnitSchema = createInsertSchema(surveyUnitsTable).omit({ id: true, createdAt: true });
+export type InsertSurveyUnit = z.infer<typeof insertSurveyUnitSchema>;
+export type SurveyUnit = typeof surveyUnitsTable.$inferSelect;
+
+export const radiationMeasurementsTable = pgTable("marssim_radiation_measurements", {
+  id: serial("id").primaryKey(),
+  surveyUnitId: integer("survey_unit_id").notNull().references(() => surveyUnitsTable.id),
+  measurementType: text("measurement_type").notNull(),
+  instrumentType: text("instrument_type"),
+  value: doublePrecision("value").notNull(),
+  unit: text("unit").notNull(),
+  backgroundValue: doublePrecision("background_value"),
+  netValue: doublePrecision("net_value"),
+  locationX: doublePrecision("location_x"),
+  locationY: doublePrecision("location_y"),
+  depth: doublePrecision("depth"),
+  scanOrSample: text("scan_or_sample").notNull().default("sample"),
+  exceededDcglW: boolean("exceeded_dcgl_w").notNull().default(false),
+  exceededDcglEmc: boolean("exceeded_dcgl_emc").notNull().default(false),
+  photoId: integer("photo_id").references(() => photosTable.id),
+  measuredAt: timestamp("measured_at").defaultNow().notNull(),
+  measuredBy: text("measured_by"),
+});
+
+export const insertRadiationMeasurementSchema = createInsertSchema(radiationMeasurementsTable).omit({ id: true, measuredAt: true });
+export type InsertRadiationMeasurement = z.infer<typeof insertRadiationMeasurementSchema>;
+export type RadiationMeasurement = typeof radiationMeasurementsTable.$inferSelect;
+
+export const stitchJobsTable = pgTable("stitch_jobs", {
+  id: serial("id").primaryKey(),
+  jobId: text("job_id").notNull().unique(),
+  photoIds: text("photo_ids_json").notNull(),
+  status: text("status").notNull().default("queued"),
+  method: text("method").notNull().default("sequential"),
+  resultPhotoId: integer("result_photo_id").references(() => photosTable.id),
+  resultObjectPath: text("result_object_path"),
+  overlapPct: doublePrecision("overlap_pct"),
+  error: text("error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertStitchJobSchema = createInsertSchema(stitchJobsTable).omit({ id: true, createdAt: true });
+export type InsertStitchJob = z.infer<typeof insertStitchJobSchema>;
+export type StitchJob = typeof stitchJobsTable.$inferSelect;

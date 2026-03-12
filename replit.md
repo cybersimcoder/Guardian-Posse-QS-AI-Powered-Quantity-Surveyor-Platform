@@ -2,7 +2,7 @@
 
 ## Overview
 
-Full-stack web application for AI-powered construction quantity surveying. Uses multi-model vision AI with agent consensus to count, measure, and verify installed quantities on construction sites. Connected to Guardian Posse ecosystem.
+Full-stack web application for AI-powered construction quantity surveying AND MARSSIM radiation survey management. Uses multi-model vision AI with agent consensus to count, measure, and verify installed quantities on construction sites. Supports object-backed photo storage, panorama stitching, and EPA/NRC/DOE/DOD regulatory compliance surveys.
 
 ## Stack
 
@@ -17,6 +17,9 @@ Full-stack web application for AI-powered construction quantity surveying. Uses 
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 - **UI Libraries**: Recharts, Framer Motion, React Dropzone, date-fns
+- **Storage**: Replit Object Storage (GCS-backed) via `@google-cloud/storage`
+- **Image processing**: Sharp (panorama stitching)
+- **File upload**: Uppy v5 (presigned URL flow to GCS)
 
 ## Structure
 
@@ -29,7 +32,8 @@ artifacts-monorepo/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
+│   ├── db/                 # Drizzle ORM schema + DB connection
+│   └── object-storage-web/ # Uppy-based upload client library
 ├── scripts/                # Utility scripts
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
@@ -48,48 +52,112 @@ artifacts-monorepo/
 
 Consensus protocol: Mean, Median, StdDev → Agreement level (UNANIMOUS/STRONG/MODERATE/DISPUTED) → Sovereign 144 verification hash
 
+### Photo Upload & Storage (Object Storage)
+- Presigned URL flow: client → POST /api/storage/uploads/request-url → PUT to GCS → register in DB
+- Supports Standard photos, Full 360° panoramas, and Panorama segments
+- Auto-stitch: upload multiple overlapping segments → server stitches using Sharp
+- Equirectangular stitching with 16.7% overlap compensation (60° segments with 10° overlap)
+- Stitch jobs tracked in `stitch_jobs` DB table with async polling
+- Photos stored in `qs_photos` with `objectPath` (GCS), `photoCategory`, `parentPanoId`, `segmentIndex`
+- Served at `/api/storage/objects/{objectPath}`
+
+### MARSSIM Radiation Survey Module
+Complete implementation of the Multi-Agency Radiation Survey and Site Investigation Manual (MARSSIM):
+
+**Survey Types**: Scoping, Characterization, Final Status Survey (FSS)
+
+**Regulatory Frameworks**:
+- EPA MARSSIM / NIRMA (NUREG/CR-5849; EPA 402-R-20-001)
+- NRC 10 CFR Part 20 Subpart E (license termination, 25 mrem/yr limit)
+- DOE-STD-1098-2008 / DOE Order 458.1 (100 mrem/yr, RESRAD code)
+- DoD ARAR/CERCLA (10⁻⁴ to 10⁻⁶ excess cancer risk)
+
+**Site Classification**:
+- Class 1: Highest contamination potential — 7+ samples (structure), 10+ (land), 100% scan
+- Class 2: Low potential — 5+ samples (structure), 7+ (land), 25% scan
+- Class 3: Negligible potential — 4 samples, judgmental scan
+
+**Statistical Testing**:
+- Wilcoxon Rank Sum (WRS) test for survey unit pass/fail
+- Elevated Measurement Comparison (EMC) for hot spot detection
+- DCGL_W (whole unit) and DCGL_EMC (individual measurement) limits
+- Binomial sign test when no reference area available
+
+**AI Assistance**:
+- Context-aware AI guidance on all MARSSIM modals (new survey, unit classification, measurements, statistical testing)
+- Quick question presets per context
+- Suggested values auto-fill (e.g., α=0.05, β=0.10 defaults)
+- Regulatory reference citation on every response
+- Connected to POST /api/marssim/ai-assist (built-in knowledge base, no external API needed)
+
+**Regulations Reference Panel**:
+- 4 regulatory frameworks with full details
+- 3 release scenarios with surface/soil limits and institutional controls
+- Full DCGL table (Cs-137, Co-60, Ra-226, Th-230, U-238, Pu-239, Sr-90, H-3)
+- Instrument type guide (GM, NaI, alpha probe, HPGe, RIID, pancake frisker)
+
 ### Pages
-1. **Projects Dashboard** (`/`) — All construction projects with photo counts, completion %
-2. **Project Detail** (`/projects/:id`) — Overview with stats, quick actions
-3. **Photo Library** (`/projects/:id/photos`) — Organized by building/wing/floor with upload
-4. **Ask a Question** (`/projects/:id/ask`) — Natural language interface with AI agent analysis
-5. **Measurement Dashboard** (`/projects/:id/measurements`) — BOQ progress bars, charts, alerts
-6. **Progress Claims** (`/projects/:id/claims`) — Payment claims management
-7. **Reports** (`/reports`) — Weekly/monthly/variance/deficiency reports
-8. **Settings** (`/settings`) — Project config, integrations, AI model settings
+1. **Projects Dashboard** (`/`) — All construction projects
+2. **Project Detail** (`/projects/:id`) — Overview with stats
+3. **Photo Library** (`/projects/:id/photos`) — Real GCS upload, panorama stitching, AI guide
+4. **Ask a Question** (`/projects/:id/ask`) — Natural language AI agent analysis
+5. **Measurement Dashboard** (`/projects/:id/measurements`) — BOQ tracking
+6. **Progress Claims** (`/projects/:id/claims`) — Payment claims
+7. **MARSSIM Surveys** (`/projects/:id/marssim`) — Full radiation survey management
+8. **Reports** (`/reports`) — System reports
+9. **Settings** (`/settings`) — Configuration
 
 ### Database Tables
 - `qs_projects` — Construction projects
-- `qs_photo_sets` — Photo sets organized by building/wing (Multivista format)
-- `qs_photos` — Individual photos with GPS, panorama flag, analysis status
-- `qs_measurements` — AI measurements with agent results JSON, consensus data
-- `qs_questions` — NL questions with parsed intent, agent breakdown, consensus stats
-- `qs_boq_items` — Bill of Quantities per trade (electrical, mechanical, structural)
-- `qs_progress_claims` — Monthly progress payment claims with Sovereign 144 hash
-- `qs_analysis_jobs` — Background vision analysis job tracking
+- `qs_photo_sets` — Photo sets (Multivista format)
+- `qs_photos` — Photos with objectPath (GCS), photoCategory, panorama fields
+- `qs_measurements` — AI measurements with consensus
+- `qs_questions` — NL questions with agent breakdown
+- `qs_boq_items` — Bill of Quantities
+- `qs_progress_claims` — Progress payment claims
+- `qs_analysis_jobs` — Vision analysis job tracking
+- `marssim_surveys` — MARSSIM survey metadata with DCGL limits
+- `marssim_survey_units` — Survey units with class, area, sample counts
+- `marssim_radiation_measurements` — Individual radiation readings
+- `stitch_jobs` — Panorama stitching async jobs
 
 ### Branding (Guardian Posse)
 - Primary: Teal (#00ffc8), Cyan (#00e4ff), Gold (#d4a843)
-- Construction accent: Safety Orange (#FF6B00)
+- MARSSIM accent: Safety Orange (#FF6B00)
 - Background: Dark (#0a0f1c)
 - Fonts: Space Mono (measurements), Inter (body)
 
 ## API Routes
 
 All routes under `/api/`:
-- `GET/POST /projects` — List/create projects
-- `GET /projects/:id` — Get project
-- `GET /projects/:id/stats` — Project statistics
-- `GET/POST /projects/:projectId/photosets` — Photo sets
-- `GET /projects/:projectId/photos` — Photos
-- `GET /projects/:projectId/measurements` — Measurements
-- `GET/POST /projects/:projectId/questions` — Questions (POST triggers AI analysis)
-- `GET /questions/:id` — Poll question for answer
-- `POST /photos/:id/analyze` — Trigger vision analysis job
-- `GET /analysis/:jobId` — Poll analysis job status
-- `GET/POST /projects/:projectId/boq` — BOQ items
-- `GET/POST /projects/:projectId/claims` — Progress claims
-- `POST /photos/upload` — Upload photo
+
+**Projects**: GET/POST /projects, GET /projects/:id, GET /projects/:id/stats
+
+**Photo Sets**: GET/POST /projects/:projectId/photosets
+
+**Photos**: GET /projects/:projectId/photos, POST /photos/upload-metadata, POST /photos/:id/stitch, GET /stitch/:jobId
+
+**Questions**: GET/POST /projects/:projectId/questions, GET /questions/:id
+
+**Analysis**: POST /photos/:id/analyze, GET /analysis/:jobId
+
+**BOQ**: GET/POST /projects/:projectId/boq
+
+**Claims**: GET/POST /projects/:projectId/claims
+
+**Storage** (Object Storage):
+- POST /storage/uploads/request-url — Get presigned GCS upload URL
+- GET /storage/objects/{objectPath} — Serve uploaded files
+- GET /storage/public-objects/{filePath} — Serve public assets
+
+**MARSSIM**:
+- GET/POST /projects/:projectId/marssim/surveys
+- GET /marssim/surveys/:id
+- GET/POST /marssim/surveys/:id/units
+- GET/POST /marssim/units/:unitId/measurements
+- POST /marssim/units/:unitId/statistical-test — Run WRS test
+- GET /marssim/regulations — Full regulatory reference data
+- POST /marssim/ai-assist — AI guidance with regulatory citations
 
 ## TypeScript & Composite Projects
 
@@ -97,10 +165,18 @@ All routes under `/api/`:
 - Codegen: `pnpm --filter @workspace/api-spec run codegen`
 - DB push: `pnpm --filter @workspace/db run push`
 
+## Environment Variables
+
+- `DATABASE_URL` — PostgreSQL connection string
+- `DEFAULT_OBJECT_STORAGE_BUCKET_ID` — GCS bucket ID (set by setupObjectStorage())
+- `PUBLIC_OBJECT_SEARCH_PATHS` — Public asset search paths
+- `PRIVATE_OBJECT_DIR` — Private object directory prefix
+
 ## Demo Data
 
 Seeded project "Project Liano (10001 Lima Road)" with:
-- 11 photo sets (Building 1 & 2, Multivista format, 1,046 total photos)
+- 11 photo sets (Building 1 & 2, Multivista format)
 - 12 BOQ items across electrical/mechanical/structural/finishes trades
 - 6 measurements with 4-agent consensus data
-- 4 sample questions (3 answered, 1 analyzing)
+- 4 sample questions
+- 2 demo MARSSIM surveys (FSS + characterization) with 6 and 12 survey units

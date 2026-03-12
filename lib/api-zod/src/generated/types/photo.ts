@@ -3,18 +3,23 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { PhotoAnalysisResults } from "./photoAnalysisResults";
 import type { PhotoAnalysisStatus } from "./photoAnalysisStatus";
+import type { PhotoPhotoCategory } from "./photoPhotoCategory";
 
 export interface Photo {
   id: number;
   photoSetId?: number | null;
   projectId: number;
   fileUrl: string;
+  objectPath?: string | null;
   thumbnailUrl?: string | null;
   isPanorama: boolean;
+  photoCategory?: PhotoPhotoCategory;
+  parentPanoId?: number | null;
+  segmentIndex?: number | null;
   gpsLat?: number | null;
   gpsLng?: number | null;
   analysisStatus: PhotoAnalysisStatus;

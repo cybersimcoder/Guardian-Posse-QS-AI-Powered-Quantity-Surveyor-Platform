@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { ProjectStatsMeasurementsByCategory } from "./projectStatsMeasurementsByCategory";
 
@@ -18,4 +18,5 @@ export interface ProjectStats {
   avgConsensusConfidence?: number | null;
   flaggedMeasurements: number;
   measurementsByCategory: ProjectStatsMeasurementsByCategory;
+  marssimSurveys: number;
 }

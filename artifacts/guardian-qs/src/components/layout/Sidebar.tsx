@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield } from "lucide-react";
 
 interface SidebarProps {
   projectId?: string;
@@ -21,6 +21,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Ask Agent Focus Group", path: `/projects/${projectId}/ask`, icon: MessageSquare },
     { name: "Measurement & BOQ", path: `/projects/${projectId}/measurements`, icon: LineChart },
     { name: "Progress Claims", path: `/projects/${projectId}/claims`, icon: FileSpreadsheet },
+    { name: "MARSSIM Surveys", path: `/projects/${projectId}/marssim`, icon: Shield, highlight: "orange" },
   ] : [];
 
   return (
@@ -42,14 +43,25 @@ export function Sidebar({ projectId }: SidebarProps) {
             <nav className="space-y-1">
               {projectNav.map((item) => {
                 const isActive = location === item.path || (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
+                const isOrange = item.highlight === "orange";
                 return (
                   <Link key={item.path} href={item.path} className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                    isActive 
-                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]" 
+                    isActive && isOrange
+                      ? "bg-orange-500/10 text-orange-400 border border-orange-500/20 shadow-[0_0_10px_rgba(255,120,0,0.05)]"
+                      : isActive
+                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
+                      : isOrange
+                      ? "text-orange-400/60 hover:bg-orange-500/5 hover:text-orange-400"
                       : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                   )}>
-                    <item.icon className={cn("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                    <item.icon className={cn(
+                      "w-4 h-4",
+                      isActive && isOrange ? "text-orange-400"
+                      : isActive ? "text-primary"
+                      : isOrange ? "text-orange-400/60 group-hover:text-orange-400"
+                      : "text-muted-foreground group-hover:text-foreground"
+                    )} />
                     {item.name}
                   </Link>
                 );
@@ -66,8 +78,8 @@ export function Sidebar({ projectId }: SidebarProps) {
               return (
                 <Link key={item.path} href={item.path} className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                  isActive 
-                    ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]" 
+                  isActive
+                    ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                     : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                 )}>
                   <item.icon className={cn("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />

@@ -3,10 +3,7 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
-export interface ErrorResponse {
-  error: string;
-  message?: string;
-}
+export type ReleaseCriteriaSoilLimits = { [key: string]: unknown };

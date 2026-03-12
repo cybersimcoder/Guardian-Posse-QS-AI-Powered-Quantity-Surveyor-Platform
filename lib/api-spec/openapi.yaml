@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
 servers:
   - url: /api
@@ -25,6 +25,10 @@ tags:
     description: Progress claims
   - name: analysis
     description: Vision analysis operations
+  - name: storage
+    description: Object storage upload and serving endpoints
+  - name: marssim
+    description: MARSSIM radiation survey operations
 paths:
   /healthz:
     get:
@@ -94,7 +98,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/ErrorEnvelope"
 
   /projects/{id}/stats:
     get:
@@ -416,37 +420,354 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProgressClaim"
 
-  /photos/upload:
+  /photos/upload-metadata:
     post:
-      operationId: uploadPhoto
+      operationId: registerUploadedPhoto
       tags: [photos]
-      summary: Upload a photo for analysis
+      summary: Register an uploaded photo in the database after GCS upload
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-                projectId:
-                  type: integer
-                photoSetId:
-                  type: integer
-                isPanorama:
-                  type: boolean
-              required:
-                - file
-                - projectId
+              $ref: "#/components/schemas/RegisterPhotoRequest"
       responses:
         "201":
-          description: Uploaded photo
+          description: Registered photo
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Photo"
+
+  /photos/{id}/stitch:
+    post:
+      operationId: stitchPanorama
+      tags: [photos]
+      summary: Stitch multiple panorama segments into a full 360° view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StitchRequest"
+      responses:
+        "202":
+          description: Stitching job started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StitchJob"
+
+  /stitch/{jobId}:
+    get:
+      operationId: getStitchJob
+      tags: [photos]
+      summary: Get stitch job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stitch job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StitchJob"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Missing or invalid required fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to generate upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [storage]
+      operationId: getPublicObject
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [storage]
+      operationId: getStorageObject
+      summary: Serve an object entity
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Object not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  # MARSSIM Survey endpoints
+  /projects/{projectId}/marssim/surveys:
+    get:
+      operationId: listMarssimSurveys
+      tags: [marssim]
+      summary: List MARSSIM surveys for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of MARSSIM surveys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarssimSurvey"
+    post:
+      operationId: createMarssimSurvey
+      tags: [marssim]
+      summary: Create a new MARSSIM survey
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMarssimSurveyRequest"
+      responses:
+        "201":
+          description: Created survey
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarssimSurvey"
+
+  /marssim/surveys/{id}:
+    get:
+      operationId: getMarssimSurvey
+      tags: [marssim]
+      summary: Get MARSSIM survey details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Survey details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarssimSurvey"
+
+  /marssim/surveys/{id}/units:
+    get:
+      operationId: listSurveyUnits
+      tags: [marssim]
+      summary: List survey units for a MARSSIM survey
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Survey units
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarssimSurveyUnit"
+    post:
+      operationId: createSurveyUnit
+      tags: [marssim]
+      summary: Create a survey unit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSurveyUnitRequest"
+      responses:
+        "201":
+          description: Created survey unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarssimSurveyUnit"
+
+  /marssim/units/{unitId}/measurements:
+    get:
+      operationId: listRadiationMeasurements
+      tags: [marssim]
+      summary: List radiation measurements for a survey unit
+      parameters:
+        - name: unitId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Radiation measurements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RadiationMeasurement"
+    post:
+      operationId: addRadiationMeasurement
+      tags: [marssim]
+      summary: Add a radiation measurement to a survey unit
+      parameters:
+        - name: unitId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRadiationMeasurementRequest"
+      responses:
+        "201":
+          description: Added measurement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RadiationMeasurement"
+
+  /marssim/units/{unitId}/statistical-test:
+    post:
+      operationId: runStatisticalTest
+      tags: [marssim]
+      summary: Run MARSSIM Wilcoxon Rank Sum statistical test on a survey unit
+      parameters:
+        - name: unitId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Statistical test results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatisticalTestResult"
+
+  /marssim/regulations:
+    get:
+      operationId: listRegulations
+      tags: [marssim]
+      summary: Get MARSSIM regulations and release criteria reference data
+      responses:
+        "200":
+          description: Regulations reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegulationsReference"
+
+  /marssim/ai-assist:
+    post:
+      operationId: marssimAiAssist
+      tags: [marssim]
+      summary: Get AI assistance for MARSSIM survey decisions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiAssistRequest"
+      responses:
+        "200":
+          description: AI assistance response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiAssistResponse"
 
 components:
   schemas:
@@ -458,7 +779,7 @@ components:
       required:
         - status
 
-    ErrorResponse:
+    ErrorEnvelope:
       type: object
       properties:
         error:
@@ -513,6 +834,9 @@ components:
         status:
           type: string
           enum: [active, completed, on_hold, archived]
+        projectType:
+          type: string
+          enum: [construction, marssim, both]
       required:
         - name
 
@@ -542,6 +866,8 @@ components:
           type: object
           additionalProperties:
             type: integer
+        marssimSurveys:
+          type: integer
       required:
         - projectId
         - totalPhotos
@@ -552,6 +878,7 @@ components:
         - boqItems
         - flaggedMeasurements
         - measurementsByCategory
+        - marssimSurveys
 
     PhotoSet:
       type: object
@@ -632,11 +959,24 @@ components:
           type: integer
         fileUrl:
           type: string
+        objectPath:
+          type: string
+          nullable: true
         thumbnailUrl:
           type: string
           nullable: true
         isPanorama:
           type: boolean
+        photoCategory:
+          type: string
+          enum: [standard, panorama_360, panorama_segment, stitched_pano]
+          nullable: true
+        parentPanoId:
+          type: integer
+          nullable: true
+        segmentIndex:
+          type: integer
+          nullable: true
         gpsLat:
           type: number
           nullable: true
@@ -668,6 +1008,88 @@ components:
         - isPanorama
         - analysisStatus
         - uploadedAt
+
+    RegisterPhotoRequest:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        photoSetId:
+          type: integer
+        objectPath:
+          type: string
+        originalFilename:
+          type: string
+        isPanorama:
+          type: boolean
+        photoCategory:
+          type: string
+          enum: [standard, panorama_360, panorama_segment, stitched_pano]
+        building:
+          type: string
+        wing:
+          type: string
+        gpsLat:
+          type: number
+        gpsLng:
+          type: number
+        captureDate:
+          type: string
+      required:
+        - projectId
+        - objectPath
+        - originalFilename
+
+    StitchRequest:
+      type: object
+      properties:
+        segmentPhotoIds:
+          type: array
+          items:
+            type: integer
+        method:
+          type: string
+          enum: [sequential, overlap, equirectangular]
+          description: Stitching method - sequential for ordered segments, overlap for feature matching, equirectangular for 360 panoramas
+      required:
+        - segmentPhotoIds
+        - method
+
+    StitchJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+          enum: [queued, stitching, complete, failed]
+        segmentCount:
+          type: integer
+        resultPhotoId:
+          type: integer
+          nullable: true
+        resultObjectPath:
+          type: string
+          nullable: true
+        overlapPct:
+          type: number
+          nullable: true
+        method:
+          type: string
+        error:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        completedAt:
+          type: string
+          nullable: true
+      required:
+        - jobId
+        - status
+        - segmentCount
+        - method
+        - createdAt
 
     Measurement:
       type: object
@@ -858,19 +1280,6 @@ components:
         consensusResult:
           nullable: true
           type: object
-          properties:
-            value:
-              type: number
-            unit:
-              type: string
-            confidence:
-              type: number
-            method:
-              type: string
-            agreementLevel:
-              type: string
-            sovereign144Hash:
-              type: string
           additionalProperties: true
         createdAt:
           type: string
@@ -994,3 +1403,529 @@ components:
       required:
         - periodStart
         - periodEnd
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+
+    # MARSSIM schemas
+    MarssimSurvey:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        surveyName:
+          type: string
+        surveyType:
+          type: string
+          enum: [scoping, characterization, final_status]
+        siteDescription:
+          type: string
+          nullable: true
+        regulatoryFramework:
+          type: string
+          enum: [epa_nirma, nrc_10cfr20, doe_doe_std_1098, dod_arar]
+        releaseScenario:
+          type: string
+          enum: [unrestricted, restricted_industrial, restricted_residential]
+        dcglW:
+          type: number
+          nullable: true
+          description: Derived Concentration Guideline Level for the Whole survey unit (surface or soil)
+        dcglEmc:
+          type: number
+          nullable: true
+          description: DCGL for Elevated Measurement Comparison (hot spot criteria)
+        dcglUnit:
+          type: string
+          nullable: true
+          description: Unit for DCGL values (e.g. dpm/100cm2, pCi/g, mrem/yr)
+        alphaValue:
+          type: number
+          description: Type I error rate (false positive) for hypothesis testing
+        betaValue:
+          type: number
+          description: Type II error rate (false negative) for hypothesis testing
+        status:
+          type: string
+          enum: [planning, characterization, survey_in_progress, data_analysis, complete, approved]
+        totalSurveyUnits:
+          type: integer
+        passingUnits:
+          type: integer
+        failingUnits:
+          type: integer
+        inconclusiveUnits:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - surveyName
+        - surveyType
+        - regulatoryFramework
+        - releaseScenario
+        - alphaValue
+        - betaValue
+        - status
+        - totalSurveyUnits
+        - passingUnits
+        - failingUnits
+        - inconclusiveUnits
+        - createdAt
+        - updatedAt
+
+    CreateMarssimSurveyRequest:
+      type: object
+      properties:
+        surveyName:
+          type: string
+        surveyType:
+          type: string
+          enum: [scoping, characterization, final_status]
+        siteDescription:
+          type: string
+        regulatoryFramework:
+          type: string
+          enum: [epa_nirma, nrc_10cfr20, doe_doe_std_1098, dod_arar]
+        releaseScenario:
+          type: string
+          enum: [unrestricted, restricted_industrial, restricted_residential]
+        dcglW:
+          type: number
+        dcglEmc:
+          type: number
+        dcglUnit:
+          type: string
+        alphaValue:
+          type: number
+        betaValue:
+          type: number
+      required:
+        - surveyName
+        - surveyType
+        - regulatoryFramework
+        - releaseScenario
+
+    MarssimSurveyUnit:
+      type: object
+      properties:
+        id:
+          type: integer
+        surveyId:
+          type: integer
+        unitName:
+          type: string
+        classification:
+          type: string
+          enum: [class_1, class_2, class_3]
+          description: Class 1 = highest contamination potential, Class 3 = lowest
+        unitType:
+          type: string
+          enum: [structure, land]
+        areaM2:
+          type: number
+          nullable: true
+          description: Survey unit area in square meters
+        location:
+          type: string
+          nullable: true
+        minSampleCount:
+          type: integer
+          description: Minimum number of measurements required per MARSSIM for this class
+        actualSampleCount:
+          type: integer
+        scanCoverage:
+          type: number
+          nullable: true
+          description: Percentage of unit area scanned
+        status:
+          type: string
+          enum: [planned, in_progress, complete, pass, fail, inconclusive]
+        testResult:
+          nullable: true
+          type: object
+          additionalProperties: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - surveyId
+        - unitName
+        - classification
+        - unitType
+        - minSampleCount
+        - actualSampleCount
+        - status
+        - createdAt
+
+    CreateSurveyUnitRequest:
+      type: object
+      properties:
+        unitName:
+          type: string
+        classification:
+          type: string
+          enum: [class_1, class_2, class_3]
+        unitType:
+          type: string
+          enum: [structure, land]
+        areaM2:
+          type: number
+        location:
+          type: string
+        notes:
+          type: string
+      required:
+        - unitName
+        - classification
+        - unitType
+
+    RadiationMeasurement:
+      type: object
+      properties:
+        id:
+          type: integer
+        surveyUnitId:
+          type: integer
+        measurementType:
+          type: string
+          enum: [alpha, beta_gamma, gamma, neutron, total]
+        instrumentType:
+          type: string
+          nullable: true
+          description: Detector type (e.g. GM tube, NaI scintillator, alpha probe)
+        value:
+          type: number
+          description: Measured activity or dose rate
+        unit:
+          type: string
+          description: Measurement unit (dpm/100cm2, mrem/hr, pCi/g, etc.)
+        backgroundValue:
+          type: number
+          nullable: true
+          description: Background radiation level at measurement location
+        netValue:
+          type: number
+          nullable: true
+          description: Net measurement = measured - background
+        locationX:
+          type: number
+          nullable: true
+        locationY:
+          type: number
+          nullable: true
+        depth:
+          type: number
+          nullable: true
+          description: Depth in cm for soil samples
+        scanOrSample:
+          type: string
+          enum: [scan, sample]
+        exceededDcglW:
+          type: boolean
+        exceededDcglEmc:
+          type: boolean
+        photoId:
+          type: integer
+          nullable: true
+        measuredAt:
+          type: string
+        measuredBy:
+          type: string
+          nullable: true
+      required:
+        - id
+        - surveyUnitId
+        - measurementType
+        - value
+        - unit
+        - scanOrSample
+        - exceededDcglW
+        - exceededDcglEmc
+        - measuredAt
+
+    CreateRadiationMeasurementRequest:
+      type: object
+      properties:
+        measurementType:
+          type: string
+          enum: [alpha, beta_gamma, gamma, neutron, total]
+        instrumentType:
+          type: string
+        value:
+          type: number
+        unit:
+          type: string
+        backgroundValue:
+          type: number
+        locationX:
+          type: number
+        locationY:
+          type: number
+        depth:
+          type: number
+        scanOrSample:
+          type: string
+          enum: [scan, sample]
+        photoId:
+          type: integer
+        measuredAt:
+          type: string
+        measuredBy:
+          type: string
+      required:
+        - measurementType
+        - value
+        - unit
+        - scanOrSample
+
+    StatisticalTestResult:
+      type: object
+      properties:
+        surveyUnitId:
+          type: integer
+        testType:
+          type: string
+          description: "MARSSIM Wilcoxon Rank Sum (WRS) test or Sign test"
+        sampleCount:
+          type: integer
+        referenceAreaCount:
+          type: integer
+        wrsStatistic:
+          type: number
+          nullable: true
+          description: Wilcoxon Rank Sum test statistic
+        wrsThreshold:
+          type: number
+          nullable: true
+          description: Critical value for WRS at the specified alpha level
+        passed:
+          type: boolean
+        decisionBasis:
+          type: string
+          description: Explanation of pass/fail decision
+        dcglWComparison:
+          type: object
+          properties:
+            mean:
+              type: number
+            max:
+              type: number
+            exceedances:
+              type: integer
+          additionalProperties: true
+        emcCheck:
+          type: object
+          properties:
+            hotspotCount:
+              type: integer
+            maxValue:
+              type: number
+            dcglEmc:
+              type: number
+          additionalProperties: true
+          nullable: true
+        recommendation:
+          type: string
+        regulatoryReference:
+          type: string
+      required:
+        - surveyUnitId
+        - testType
+        - sampleCount
+        - referenceAreaCount
+        - passed
+        - decisionBasis
+        - recommendation
+        - regulatoryReference
+        - dcglWComparison
+
+    RegulationsReference:
+      type: object
+      properties:
+        frameworks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegulatoryFramework"
+        releaseCriteria:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReleaseCriteria"
+        classificationGuidance:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassificationGuidance"
+        instrumentTypes:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        typicalDCGLs:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - frameworks
+        - releaseCriteria
+        - classificationGuidance
+        - instrumentTypes
+        - typicalDCGLs
+
+    RegulatoryFramework:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        fullName:
+          type: string
+        agency:
+          type: string
+        description:
+          type: string
+        releaseLimit:
+          type: string
+        applicability:
+          type: string
+        reference:
+          type: string
+      required:
+        - id
+        - name
+        - fullName
+        - agency
+        - description
+        - releaseLimit
+        - applicability
+        - reference
+
+    ReleaseCriteria:
+      type: object
+      properties:
+        scenario:
+          type: string
+        description:
+          type: string
+        doseLimit_mremPerYear:
+          type: number
+        surfaceLimits:
+          type: object
+          additionalProperties: true
+        soilLimits:
+          type: object
+          additionalProperties: true
+      required:
+        - scenario
+        - description
+        - doseLimit_mremPerYear
+
+    ClassificationGuidance:
+      type: object
+      properties:
+        class:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        contaminationPotential:
+          type: string
+        maxAreaStructure_m2:
+          type: number
+          nullable: true
+        maxAreaLand_m2:
+          type: number
+          nullable: true
+        minSamplesStructure:
+          type: integer
+        minSamplesLand:
+          type: integer
+        scanCoverageRequirement:
+          type: string
+        examples:
+          type: array
+          items:
+            type: string
+      required:
+        - class
+        - name
+        - description
+        - contaminationPotential
+        - minSamplesStructure
+        - minSamplesLand
+        - scanCoverageRequirement
+
+    AiAssistRequest:
+      type: object
+      properties:
+        context:
+          type: string
+          description: Modal context (e.g., "new_survey", "survey_unit", "measurement", "classification")
+        question:
+          type: string
+        currentData:
+          type: object
+          additionalProperties: true
+          nullable: true
+      required:
+        - context
+        - question
+
+    AiAssistResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        confidence:
+          type: string
+          enum: [high, medium, low]
+        regulatoryReferences:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        suggestedValues:
+          type: object
+          additionalProperties: true
+          nullable: true
+      required:
+        - answer
+        - confidence
+        - regulatoryReferences
+        - recommendations

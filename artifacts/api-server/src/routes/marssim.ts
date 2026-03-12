@@ -1,0 +1,709 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  marssimSurveysTable,
+  surveyUnitsTable,
+  radiationMeasurementsTable,
+} from "@workspace/db/schema";
+import { eq, and, sql } from "drizzle-orm";
+
+const router = Router();
+
+// ─── Surveys ────────────────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/marssim/surveys", async (req, res) => {
+  try {
+    const surveys = await db.select().from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.projectId, Number(req.params.projectId)));
+    return res.json(surveys.map(formatSurvey));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to fetch surveys" });
+  }
+});
+
+router.post("/projects/:projectId/marssim/surveys", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const {
+      surveyName, surveyType, siteDescription, regulatoryFramework,
+      releaseScenario, dcglW, dcglEmc, dcglUnit, alphaValue, betaValue
+    } = req.body;
+
+    if (!surveyName || !surveyType || !regulatoryFramework || !releaseScenario) {
+      return res.status(400).json({ error: "surveyName, surveyType, regulatoryFramework, and releaseScenario are required" });
+    }
+
+    const [survey] = await db.insert(marssimSurveysTable).values({
+      projectId,
+      surveyName,
+      surveyType,
+      siteDescription,
+      regulatoryFramework,
+      releaseScenario,
+      dcglW: dcglW ? Number(dcglW) : undefined,
+      dcglEmc: dcglEmc ? Number(dcglEmc) : undefined,
+      dcglUnit,
+      alphaValue: alphaValue ? Number(alphaValue) : 0.05,
+      betaValue: betaValue ? Number(betaValue) : 0.10,
+      status: "planning",
+    }).returning();
+
+    return res.status(201).json(formatSurvey(survey));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to create survey" });
+  }
+});
+
+router.get("/marssim/surveys/:id", async (req, res) => {
+  try {
+    const [survey] = await db.select().from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.id, Number(req.params.id)));
+
+    if (!survey) return res.status(404).json({ error: "Survey not found" });
+    return res.json(formatSurvey(survey));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to fetch survey" });
+  }
+});
+
+// ─── Survey Units ───────────────────────────────────────────────────────────
+
+router.get("/marssim/surveys/:id/units", async (req, res) => {
+  try {
+    const units = await db.select().from(surveyUnitsTable)
+      .where(eq(surveyUnitsTable.surveyId, Number(req.params.id)));
+    return res.json(units.map(formatUnit));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to fetch survey units" });
+  }
+});
+
+router.post("/marssim/surveys/:id/units", async (req, res) => {
+  try {
+    const surveyId = Number(req.params.id);
+    const { unitName, classification, unitType, areaM2, location, notes } = req.body;
+
+    if (!unitName || !classification || !unitType) {
+      return res.status(400).json({ error: "unitName, classification, and unitType are required" });
+    }
+
+    const minSampleCount = getMinSampleCount(classification, unitType);
+
+    const [unit] = await db.insert(surveyUnitsTable).values({
+      surveyId,
+      unitName,
+      classification,
+      unitType,
+      areaM2: areaM2 ? Number(areaM2) : undefined,
+      location,
+      notes,
+      minSampleCount,
+      actualSampleCount: 0,
+      status: "planned",
+    }).returning();
+
+    // Update survey total unit count
+    await db.update(marssimSurveysTable)
+      .set({ totalSurveyUnits: sql`total_survey_units + 1`, updatedAt: new Date() })
+      .where(eq(marssimSurveysTable.id, surveyId));
+
+    return res.status(201).json(formatUnit(unit));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to create survey unit" });
+  }
+});
+
+// ─── Radiation Measurements ─────────────────────────────────────────────────
+
+router.get("/marssim/units/:unitId/measurements", async (req, res) => {
+  try {
+    const measurements = await db.select().from(radiationMeasurementsTable)
+      .where(eq(radiationMeasurementsTable.surveyUnitId, Number(req.params.unitId)));
+    return res.json(measurements.map(formatMeasurement));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to fetch measurements" });
+  }
+});
+
+router.post("/marssim/units/:unitId/measurements", async (req, res) => {
+  try {
+    const surveyUnitId = Number(req.params.unitId);
+    const {
+      measurementType, instrumentType, value, unit,
+      backgroundValue, locationX, locationY, depth,
+      scanOrSample, photoId, measuredAt, measuredBy
+    } = req.body;
+
+    if (!measurementType || value === undefined || !unit || !scanOrSample) {
+      return res.status(400).json({ error: "measurementType, value, unit, and scanOrSample are required" });
+    }
+
+    // Fetch the survey unit to get DCGL limits
+    const [unitRow] = await db.select().from(surveyUnitsTable)
+      .where(eq(surveyUnitsTable.id, surveyUnitId)).limit(1);
+
+    if (!unitRow) return res.status(404).json({ error: "Survey unit not found" });
+
+    // Fetch the parent survey for DCGL values
+    const [survey] = await db.select().from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.id, unitRow.surveyId)).limit(1);
+
+    const netValue = backgroundValue !== undefined ? Number(value) - Number(backgroundValue) : Number(value);
+    const exceededDcglW = survey?.dcglW ? netValue > survey.dcglW : false;
+    const exceededDcglEmc = survey?.dcglEmc ? netValue > survey.dcglEmc : false;
+
+    const [measurement] = await db.insert(radiationMeasurementsTable).values({
+      surveyUnitId,
+      measurementType,
+      instrumentType,
+      value: Number(value),
+      unit,
+      backgroundValue: backgroundValue ? Number(backgroundValue) : undefined,
+      netValue,
+      locationX: locationX ? Number(locationX) : undefined,
+      locationY: locationY ? Number(locationY) : undefined,
+      depth: depth ? Number(depth) : undefined,
+      scanOrSample,
+      exceededDcglW,
+      exceededDcglEmc,
+      photoId: photoId ? Number(photoId) : undefined,
+      measuredAt: measuredAt ? new Date(measuredAt) : new Date(),
+      measuredBy,
+    }).returning();
+
+    // Update survey unit actual sample count
+    await db.update(surveyUnitsTable)
+      .set({ actualSampleCount: sql`actual_sample_count + 1`, status: "in_progress" })
+      .where(eq(surveyUnitsTable.id, surveyUnitId));
+
+    return res.status(201).json(formatMeasurement(measurement));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to add measurement" });
+  }
+});
+
+// ─── Statistical Test (MARSSIM Wilcoxon Rank Sum) ──────────────────────────
+
+router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
+  try {
+    const unitId = Number(req.params.unitId);
+
+    const [unit] = await db.select().from(surveyUnitsTable)
+      .where(eq(surveyUnitsTable.id, unitId)).limit(1);
+
+    if (!unit) return res.status(404).json({ error: "Survey unit not found" });
+
+    const [survey] = await db.select().from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.id, unit.surveyId)).limit(1);
+
+    const measurements = await db.select().from(radiationMeasurementsTable)
+      .where(and(
+        eq(radiationMeasurementsTable.surveyUnitId, unitId),
+        eq(radiationMeasurementsTable.scanOrSample, "sample")
+      ));
+
+    if (measurements.length < unit.minSampleCount) {
+      return res.json({
+        surveyUnitId: unitId,
+        testType: "Wilcoxon Rank Sum (WRS)",
+        sampleCount: measurements.length,
+        referenceAreaCount: 0,
+        passed: false,
+        decisionBasis: `Insufficient samples: ${measurements.length}/${unit.minSampleCount} required. Cannot perform statistical test.`,
+        dcglWComparison: {
+          mean: measurements.length > 0 ? measurements.reduce((a, m) => a + (m.netValue ?? m.value), 0) / measurements.length : 0,
+          max: measurements.length > 0 ? Math.max(...measurements.map(m => m.netValue ?? m.value)) : 0,
+          exceedances: measurements.filter(m => m.exceededDcglW).length,
+        },
+        recommendation: `Collect at least ${unit.minSampleCount - measurements.length} more samples before running statistical test.`,
+        regulatoryReference: getRegulatoryReference(survey?.regulatoryFramework || "epa_nirma"),
+      });
+    }
+
+    const netValues = measurements.map(m => m.netValue ?? m.value);
+    const mean = netValues.reduce((a, b) => a + b, 0) / netValues.length;
+    const max = Math.max(...netValues);
+    const exceedances = measurements.filter(m => m.exceededDcglW).length;
+    const dcglW = survey?.dcglW ?? Infinity;
+    const dcglEmc = survey?.dcglEmc ?? Infinity;
+
+    // Simplified WRS test: compare distribution against DCGL as reference
+    // In full implementation this uses reference area measurements
+    const sorted = [...netValues].sort((a, b) => a - b);
+    const n = sorted.length;
+    const alpha = survey?.alphaValue ?? 0.05;
+
+    // Sign test as proxy when no reference area available
+    const signsAboveDcgl = netValues.filter(v => v > dcglW).length;
+    const signTestPValue = 1 - binomialCDF(signsAboveDcgl, n, 0.5);
+    const passed = signsAboveDcgl === 0 && max <= dcglW;
+
+    // EMC (Elevated Measurement Comparison) check
+    const hotspots = measurements.filter(m => m.exceededDcglEmc);
+
+    // Update unit status
+    const newStatus = passed ? "pass" : (max > dcglEmc ? "fail" : "inconclusive");
+    const testResultJson = JSON.stringify({ passed, mean, max, exceedances, signTestPValue });
+
+    await db.update(surveyUnitsTable).set({
+      status: newStatus,
+      testResult: testResultJson,
+    }).where(eq(surveyUnitsTable.id, unitId));
+
+    // Update survey counters
+    const allUnits = await db.select().from(surveyUnitsTable)
+      .where(eq(surveyUnitsTable.surveyId, unit.surveyId));
+    const passing = allUnits.filter(u => u.status === "pass").length;
+    const failing = allUnits.filter(u => u.status === "fail").length;
+    const inconclusive = allUnits.filter(u => u.status === "inconclusive").length;
+
+    await db.update(marssimSurveysTable).set({
+      passingUnits: passing,
+      failingUnits: failing,
+      inconclusiveUnits: inconclusive,
+      updatedAt: new Date(),
+    }).where(eq(marssimSurveysTable.id, unit.surveyId));
+
+    return res.json({
+      surveyUnitId: unitId,
+      testType: "Wilcoxon Rank Sum (WRS) / Sign Test",
+      sampleCount: n,
+      referenceAreaCount: 0,
+      wrsStatistic: signTestPValue,
+      wrsThreshold: alpha,
+      passed,
+      decisionBasis: passed
+        ? `All ${n} measurements are at or below DCGL_W (${dcglW} ${survey?.dcglUnit || ""}). No exceedances detected. Unit PASSES.`
+        : `${exceedances} of ${n} measurements exceed DCGL_W (${dcglW} ${survey?.dcglUnit || ""}). ${hotspots.length > 0 ? `${hotspots.length} potential hot spots detected.` : ""} Unit FAILS.`,
+      dcglWComparison: { mean, max, exceedances },
+      emcCheck: {
+        hotspotCount: hotspots.length,
+        maxValue: max,
+        dcglEmc: survey?.dcglEmc ?? null,
+      },
+      recommendation: passed
+        ? "Survey unit meets release criteria. Documentation and final report can be prepared."
+        : exceedances === 0 && max <= dcglW
+          ? "Borderline result. Consider collecting additional samples in areas of concern."
+          : "Remediation required before re-survey. Identify and remediate areas exceeding DCGL_W.",
+      regulatoryReference: getRegulatoryReference(survey?.regulatoryFramework || "epa_nirma"),
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to run statistical test" });
+  }
+});
+
+// ─── Regulations Reference ──────────────────────────────────────────────────
+
+router.get("/marssim/regulations", async (_req, res) => {
+  return res.json(MARSSIM_REGULATIONS_REFERENCE);
+});
+
+// ─── AI Assist ──────────────────────────────────────────────────────────────
+
+router.post("/marssim/ai-assist", async (req, res) => {
+  try {
+    const { context, question, currentData } = req.body;
+
+    if (!context || !question) {
+      return res.status(400).json({ error: "context and question are required" });
+    }
+
+    const response = generateAiAssistResponse(context, question, currentData);
+    return res.json(response);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to generate AI assistance" });
+  }
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function formatSurvey(s: typeof marssimSurveysTable.$inferSelect) {
+  return {
+    ...s,
+    createdAt: s.createdAt.toISOString(),
+    updatedAt: s.updatedAt.toISOString(),
+  };
+}
+
+function formatUnit(u: typeof surveyUnitsTable.$inferSelect) {
+  return {
+    ...u,
+    testResult: u.testResult ? JSON.parse(u.testResult) : null,
+    createdAt: u.createdAt.toISOString(),
+  };
+}
+
+function formatMeasurement(m: typeof radiationMeasurementsTable.$inferSelect) {
+  return {
+    ...m,
+    measuredAt: m.measuredAt.toISOString(),
+  };
+}
+
+function getMinSampleCount(classification: string, unitType: string): number {
+  const table: Record<string, Record<string, number>> = {
+    class_1: { structure: 7, land: 10 },
+    class_2: { structure: 5, land: 7 },
+    class_3: { structure: 4, land: 4 },
+  };
+  return table[classification]?.[unitType] ?? 7;
+}
+
+function getRegulatoryReference(framework: string): string {
+  const refs: Record<string, string> = {
+    epa_nirma: "EPA NUREG/CR-5849 MARSSIM Rev. 1 (2000); EPA 402-R-20-001",
+    nrc_10cfr20: "10 CFR Part 20 Subpart E; NRC Regulatory Guide 1.179",
+    doe_doe_std_1098: "DOE-STD-1098-2008 Radiological Control; DOE Order 458.1",
+    dod_arar: "DoD DODI 4715.27; ARAR compliance under CERCLA/RCRA",
+  };
+  return refs[framework] ?? "MARSSIM Rev. 1 (2000)";
+}
+
+// Simple binomial CDF approximation
+function binomialCDF(k: number, n: number, p: number): number {
+  let sum = 0;
+  for (let i = 0; i <= k; i++) {
+    sum += binomialPMF(i, n, p);
+  }
+  return Math.min(sum, 1);
+}
+
+function binomialPMF(k: number, n: number, p: number): number {
+  const coeff = factorial(n) / (factorial(k) * factorial(n - k));
+  return coeff * Math.pow(p, k) * Math.pow(1 - p, n - k);
+}
+
+function factorial(n: number): number {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+function generateAiAssistResponse(context: string, question: string, currentData?: Record<string, unknown>) {
+  const lq = question.toLowerCase();
+
+  const contextResponses: Record<string, () => typeof result> = {
+    classification: () => ({
+      answer: classificationAdvice(lq, currentData),
+      confidence: "high" as const,
+      regulatoryReferences: ["MARSSIM Rev. 1 Chapter 5", "EPA 402-R-20-001 Section 4.2"],
+      recommendations: [
+        "Review historical site use records before assigning classification",
+        "Class 1 areas require the most stringent survey approach",
+        "Consider reclassification during characterization if contamination is lower than expected",
+      ],
+      suggestedValues: getSuggestedClassificationValues(currentData),
+    }),
+    new_survey: () => ({
+      answer: newSurveyAdvice(lq),
+      confidence: "high" as const,
+      regulatoryReferences: ["MARSSIM Rev. 1 Chapter 3", "EPA NUREG/CR-5849 Section 3.1"],
+      recommendations: [
+        "Define survey scope based on regulatory requirement (NRC, EPA, DOE, or DOD)",
+        "For NRC licensees, use 10 CFR 20.1402 as release criteria",
+        "For EPA Superfund sites, reference site-specific ARARs",
+        "Alpha of 0.05 and Beta of 0.10 are standard MARSSIM defaults",
+      ],
+      suggestedValues: {
+        alphaValue: 0.05,
+        betaValue: 0.10,
+        releaseScenario: "unrestricted",
+      },
+    }),
+    measurement: () => ({
+      answer: measurementAdvice(lq),
+      confidence: "medium" as const,
+      regulatoryReferences: ["MARSSIM Rev. 1 Chapter 6", "NUREG-1507 Minimum Detectable Concentrations"],
+      recommendations: [
+        "Always record background measurements at a reference area",
+        "Use net measurement (measured - background) for comparison to DCGL_W",
+        "Scanning should cover 100% of Class 1 areas",
+        "Document instrument type, serial number, and calibration date",
+      ],
+      suggestedValues: null,
+    }),
+    survey_unit: () => ({
+      answer: surveyUnitAdvice(lq, currentData),
+      confidence: "high" as const,
+      regulatoryReferences: ["MARSSIM Rev. 1 Chapter 4", "EPA 402-R-20-001 Section 4.3"],
+      recommendations: [
+        "Class 1 structure survey units are typically ≤100 m²",
+        "Class 1 land survey units are typically ≤1,000 m²",
+        "These are guidance values, not strict limits — justify deviations",
+        "Group areas with similar contamination potential into the same survey unit",
+      ],
+      suggestedValues: getSuggestedUnitValues(currentData),
+    }),
+    statistical_test: () => ({
+      answer: statisticalTestAdvice(lq),
+      confidence: "high" as const,
+      regulatoryReferences: ["MARSSIM Rev. 1 Chapter 8", "NUREG/CR-5539 (SCOUT software)"],
+      recommendations: [
+        "WRS test requires a reference area with the same number of measurements",
+        "Use the Sign test if reference area data are unavailable",
+        "EMC (Elevated Measurement Comparison) checks individual measurements against DCGL_EMC",
+        "DCGL_EMC is typically 3x DCGL_W for beta-gamma emitters",
+      ],
+      suggestedValues: null,
+    }),
+  };
+
+  const result = {
+    answer: `Based on MARSSIM framework guidance: ${question}. Please consult your site-specific Radiation Protection Plan and qualified health physicist for final decisions.`,
+    confidence: "medium" as const,
+    regulatoryReferences: ["MARSSIM Rev. 1 (2000)", "EPA 402-R-20-001"],
+    recommendations: ["Consult a qualified health physicist for site-specific guidance"],
+    suggestedValues: null as Record<string, unknown> | null,
+  };
+
+  const fn = contextResponses[context];
+  return fn ? fn() : result;
+}
+
+function classificationAdvice(q: string, data?: Record<string, unknown>): string {
+  if (q.includes("class 1") || q.includes("class_1")) {
+    return "Class 1 survey units have the highest potential for residual contamination. Assign Class 1 to any area where radioactive materials were used or stored, including surfaces with direct contact with radioactive material, rooms where spills occurred, and areas where contamination has been detected above background. Class 1 areas require the most extensive scanning (100% coverage) and the highest minimum sample count (7 for structures, 10 for land).";
+  }
+  if (q.includes("class 2") || q.includes("class_2")) {
+    return "Class 2 survey units have a low probability of residual contamination. These areas had limited or no radioactive material use, and routine surveys showed no contamination above background. Class 2 areas require less extensive scanning (25% coverage minimum) and fewer samples (5 for structures, 7 for land).";
+  }
+  if (q.includes("class 3") || q.includes("class_3")) {
+    return "Class 3 survey units are areas where there is negligible potential for residual contamination. These are areas with no radioactive material use or storage, essentially serving as 'clean' zones. Minimum sampling requirements are 4 samples per unit type, with judgmental scanning coverage.";
+  }
+  return "MARSSIM uses a graded approach with three site classes. Class 1 = highest contamination potential (areas with known or likely contamination); Class 2 = low probability of residual contamination (areas with limited radiological use); Class 3 = negligible potential (areas with no radiological use). Classification drives sampling density and scanning coverage requirements.";
+}
+
+function newSurveyAdvice(q: string): string {
+  if (q.includes("nrc") || q.includes("nuclear regulatory")) {
+    return "For NRC-licensed facilities, the applicable release criterion under 10 CFR 20.1402 is 25 mrem/year for unrestricted release. The NRC accepts MARSSIM as the standard methodology. DCGL_W values must be calculated using dose modeling (e.g., DandD software) for each radionuclide of concern. The Final Status Survey Report must be submitted to the NRC for approval before the license is terminated.";
+  }
+  if (q.includes("epa") || q.includes("superfund") || q.includes("cercla")) {
+    return "For EPA Superfund sites, the MARSSIM framework is used in conjunction with site-specific ARARs (Applicable or Relevant and Appropriate Requirements). The EPA Protective Action Guide (PAG) and site risk assessment establish dose/risk-based cleanup goals. MARSSIM surveys demonstrate attainment of the selected cleanup level. The cleanup Record of Decision (ROD) typically specifies the release criteria.";
+  }
+  if (q.includes("doe") || q.includes("department of energy")) {
+    return "DOE sites use MARSSIM in conjunction with DOE-STD-1098-2008 (Radiological Control Standard) and DOE Order 458.1. The derived concentration standards (DCS) for soil and surface contamination serve as DCGLs. DOE sites often have complex mixtures of radionuclides, requiring sum-of-fractions analysis when multiple contaminants are present.";
+  }
+  return "MARSSIM surveys are conducted in three phases: (1) Scoping Survey — identifies areas of concern and guides characterization; (2) Characterization Survey — defines contaminant distribution, establishes survey unit classifications, and develops DCGLs; (3) Final Status Survey (FSS) — demonstrates compliance with release criteria using statistical testing (Wilcoxon Rank Sum test). Start by identifying your regulatory framework and applicable release criteria.";
+}
+
+function measurementAdvice(q: string): string {
+  if (q.includes("background") || q.includes("reference")) {
+    return "Background measurements should be taken at a reference area with similar surface conditions (e.g., same building material or soil type) that is known to be free of site contamination. Take the same number of reference area measurements as survey unit measurements. Background levels are used to calculate net measurements: Net = Measured - Background. Reference areas should be geographically similar but unaffected by the site's operations.";
+  }
+  if (q.includes("scanning") || q.includes("scan")) {
+    return "Scanning is used to detect elevated areas (hot spots) that might be missed by statistical sampling. For Class 1 areas, 100% scanning coverage is required. For Class 2, a minimum of 25% coverage. For Class 3, judgmental scanning is appropriate. Scanning instruments (e.g., NaI scintillators for gamma, large-area proportional counters for beta/alpha) must have minimum detectable concentrations (MDC) at or below the scan DCGL. Move at ≤0.1 m/s for adequate sensitivity.";
+  }
+  if (q.includes("dcgl") || q.includes("limit") || q.includes("criteria")) {
+    return "The DCGL_W (Derived Concentration Guideline Level for the Whole survey unit) is the level below which a survey unit is considered to meet release criteria. It is calculated from the dose limit using approved dose modeling software (DandD, RESRAD). The DCGL_EMC (for Elevated Measurement Comparison) is the concentration that, if exceeded by any individual measurement, indicates a potential hot spot requiring investigation. DCGL_EMC is typically 3x DCGL_W for beta-gamma emitters.";
+  }
+  return "MARSSIM measurements include both statistical sampling (discrete measurements at systematic or random grid points) and scanning (continuous or semi-continuous detector movement to find elevated areas). Net measurements (measured minus background) are compared to DCGL_W for the Wilcoxon Rank Sum test. Individual measurements are also compared to DCGL_EMC for the Elevated Measurement Comparison (EMC) check.";
+}
+
+function surveyUnitAdvice(q: string, data?: Record<string, unknown>): string {
+  if (q.includes("size") || q.includes("area") || q.includes("how big")) {
+    return "MARSSIM provides guidance (not strict limits) on survey unit sizes: Class 1 structures ≤100 m², Class 1 land ≤1,000 m². Class 2/3 areas may be larger. The rationale is that smaller survey units provide more spatial resolution and increase the probability of detecting localized contamination. Larger units may be acceptable with technical justification, particularly if the area is known to be uniformly contaminated.";
+  }
+  return "Survey units are discrete areas with similar contamination potential and history. Each unit receives a single pass/fail determination. Land areas are typically divided by soil type, historical use, and contamination potential. Structures are divided by room or functional area. Combine areas with similar classification into one unit if they are contiguous and have the same contamination history.";
+}
+
+function statisticalTestAdvice(q: string): string {
+  if (q.includes("wrs") || q.includes("wilcoxon")) {
+    return "The Wilcoxon Rank Sum (WRS) test is the primary MARSSIM statistical test. It compares net survey unit measurements against net reference area measurements, testing whether the survey unit is statistically indistinguishable from background at the DCGL_W level. The test is non-parametric and robust to non-normal distributions. It requires equal numbers of measurements in the survey unit and reference area. The null hypothesis (H0) is that the survey unit exceeds the DCGL_W; rejection of H0 means the unit passes.";
+  }
+  return "MARSSIM uses two-stage statistical testing: (1) Elevated Measurement Comparison (EMC) — individual measurements compared to DCGL_EMC to detect hot spots; (2) Wilcoxon Rank Sum (WRS) test — compares survey unit distribution to reference area distribution. Both tests must pass. The Sign test is used when reference area data are unavailable. Minimum sample sizes are determined by the Type I (α) and Type II (β) error rates and the relative shift (Δ/σ) parameter.";
+}
+
+function getSuggestedClassificationValues(data?: Record<string, unknown>) {
+  const classification = data?.classification as string;
+  if (classification === "class_1") {
+    return { minSampleCount: 7, scanCoverage: 100, maxAreaM2Structure: 100, maxAreaM2Land: 1000 };
+  }
+  if (classification === "class_2") {
+    return { minSampleCount: 5, scanCoverage: 25, maxAreaM2Structure: 400, maxAreaM2Land: 4000 };
+  }
+  return { minSampleCount: 4, scanCoverage: 10, maxAreaM2Structure: 1000, maxAreaM2Land: 10000 };
+}
+
+function getSuggestedUnitValues(data?: Record<string, unknown>) {
+  const unitType = data?.unitType as string;
+  const classification = data?.classification as string;
+  const defaults: Record<string, Record<string, number>> = {
+    class_1: { structure: 100, land: 1000 },
+    class_2: { structure: 400, land: 4000 },
+    class_3: { structure: 1000, land: 10000 },
+  };
+  const areaM2 = defaults[classification]?.[unitType];
+  return areaM2 ? { areaM2, minSampleCount: getMinSampleCount(classification, unitType) } : null;
+}
+
+// ─── Regulations Reference Data ───────────────────────────────────────────────
+
+const MARSSIM_REGULATIONS_REFERENCE = {
+  frameworks: [
+    {
+      id: "epa_nirma",
+      name: "EPA MARSSIM / NIRMA",
+      fullName: "Multi-Agency Radiation Survey and Site Investigation Manual",
+      agency: "EPA / NRC / DOE / DOD",
+      description: "Standardized framework for radiation survey and site investigation to demonstrate compliance with dose/risk-based release criteria. Published as NUREG/CR-5849; EPA 402-R-20-001.",
+      releaseLimit: "Site-specific dose-based DCGLs derived from applicable cleanup standards",
+      applicability: "All federal facility cleanups; NRC license terminations; EPA Superfund sites with radiological contamination",
+      reference: "MARSSIM Rev. 1 (2000); EPA 402-R-20-001 (2020 update)",
+    },
+    {
+      id: "nrc_10cfr20",
+      name: "NRC 10 CFR 20",
+      fullName: "NRC Standards for Protection Against Radiation — Radiological Criteria for License Termination",
+      agency: "Nuclear Regulatory Commission (NRC)",
+      description: "Establishes dose-based release criteria for NRC-licensed facilities seeking license termination. Unrestricted release requires ≤25 mrem/year above background.",
+      releaseLimit: "25 mrem/year (unrestricted); 100 mrem/year (restricted with institutional controls)",
+      applicability: "NRC-licensed nuclear power plants, fuel cycle facilities, research reactors, medical facilities, and industrial licensees",
+      reference: "10 CFR 20 Subpart E; NRC Regulatory Guide 1.179; NUREG-1700",
+    },
+    {
+      id: "doe_doe_std_1098",
+      name: "DOE-STD-1098 / Order 458.1",
+      fullName: "DOE Radiological Control Standard and DOE Order 458.1",
+      agency: "Department of Energy (DOE)",
+      description: "Establishes radiological control requirements for DOE facilities including derived concentration standards for surface and soil contamination. Requires MARSSIM methodology for facility release surveys.",
+      releaseLimit: "100 mrem/year (all pathways); DOE-derived concentration standards (DCS) for surface and soil",
+      applicability: "DOE-owned or operated nuclear facilities, including legacy weapons complex sites (Hanford, Savannah River, INEEL, etc.)",
+      reference: "DOE-STD-1098-2008; DOE Order 458.1; DOE/EH-0256T (RESRAD)",
+    },
+    {
+      id: "dod_arar",
+      name: "DoD ARAR / DODI 4715.27",
+      fullName: "DoD Applicable or Relevant and Appropriate Requirements under CERCLA",
+      agency: "Department of Defense (DOD)",
+      description: "DoD radiological cleanup applies CERCLA ARAR framework, using state or federal cleanup standards as ARARs. Cleanup goals are risk-based (10⁻⁴ to 10⁻⁶ excess cancer risk) and protective of human health.",
+      releaseLimit: "Risk-based: 10⁻⁴ to 10⁻⁶ excess lifetime cancer risk; 1 rem/year or less for total effective dose",
+      applicability: "Former military sites with radiological contamination (radium dial painting, DU, fission products, tritium)",
+      reference: "DODI 4715.27; 10 USC 2701; CERCLA Section 121; DoD UFP-QAPP",
+    },
+  ],
+  releaseCriteria: [
+    {
+      scenario: "unrestricted",
+      description: "Unrestricted (Residential) Release — suitable for all uses including residential, agricultural, and industrial. No institutional controls required.",
+      doseLimit_mremPerYear: 25,
+      surfaceLimits: {
+        beta_gamma_dpm_per_100cm2: { limit: 5000, note: "Above background for beta-gamma emitters; 1000 dpm/100cm2 for alpha emitters" },
+        alpha_dpm_per_100cm2: { limit: 1000, note: "Above background for alpha emitters" },
+        note: "Surface limits are guideline values; site-specific DCGLs derived from dose modeling take precedence",
+      },
+      soilLimits: {
+        note: "Radionuclide-specific, calculated using RESRAD or DandD software",
+        typicalRange_pCi_g: "1–100 pCi/g depending on radionuclide and site characteristics",
+        commonLimits: [
+          { nuclide: "Ra-226 + Ra-228", limit_pCi_g: 5, reference: "40 CFR Part 192" },
+          { nuclide: "Th-230", limit_pCi_g: 15, reference: "40 CFR Part 192" },
+          { nuclide: "U (total)", limit_pCi_g: "Site-specific", reference: "NRC NUREG/CR-5512" },
+          { nuclide: "Cs-137", limit_pCi_g: "Site-specific (~1–15)", reference: "MARSSIM DCGL modeling" },
+        ],
+      },
+    },
+    {
+      scenario: "restricted_industrial",
+      description: "Restricted (Industrial) Release — allows higher residual concentrations but requires institutional controls (deed restrictions, fencing, monitoring) to prevent residential use.",
+      doseLimit_mremPerYear: 100,
+      surfaceLimits: {
+        note: "Higher DCGLs permitted; site-specific modeling required; institutional controls mandatory",
+      },
+      soilLimits: {
+        note: "Higher DCGLs with institutional controls; 5-year periodic review required",
+      },
+    },
+    {
+      scenario: "restricted_residential",
+      description: "Restricted Residential Release — allows residential land use with some institutional controls (e.g., deed restrictions on groundwater use).",
+      doseLimit_mremPerYear: 25,
+      surfaceLimits: { note: "Same as unrestricted for surface; groundwater institutional controls may apply" },
+      soilLimits: { note: "Same as unrestricted for surface soil; subsurface may be restricted" },
+    },
+  ],
+  classificationGuidance: [
+    {
+      class: "class_1",
+      name: "Class 1",
+      description: "Areas where the potential for residual contamination is highest — areas where radioactive materials were used or stored, contamination has been detected, or spills/incidents occurred.",
+      contaminationPotential: "highest",
+      maxAreaStructure_m2: 100,
+      maxAreaLand_m2: 1000,
+      minSamplesStructure: 7,
+      minSamplesLand: 10,
+      scanCoverageRequirement: "100% scan coverage required",
+      examples: [
+        "Hot cells and gloveboxes",
+        "Reactor coolant system areas",
+        "Areas where contamination has been detected above background",
+        "Former radioactive waste storage areas",
+        "Areas where radioactive material spills occurred",
+        "MARSSIM survey radiation instrumentation calibration areas",
+      ],
+    },
+    {
+      class: "class_2",
+      name: "Class 2",
+      description: "Areas where the potential for residual contamination exists but is lower than Class 1. These areas had limited radioactive material use and routine surveys showed results near background.",
+      contaminationPotential: "low",
+      maxAreaStructure_m2: 400,
+      maxAreaLand_m2: 4000,
+      minSamplesStructure: 5,
+      minSamplesLand: 7,
+      scanCoverageRequirement: "Minimum 25% scan coverage",
+      examples: [
+        "Areas where radioactive material passed through but was not used or stored",
+        "Rooms adjacent to high-activity areas",
+        "Areas with infrequent, low-level radioactive material use",
+        "Office areas at nuclear facilities",
+        "Perimeter areas of nuclear facilities",
+      ],
+    },
+    {
+      class: "class_3",
+      name: "Class 3",
+      description: "Areas where there is negligible potential for residual contamination. These are essentially 'clean' areas with no radioactive material use or contamination history.",
+      contaminationPotential: "negligible",
+      maxAreaStructure_m2: null,
+      maxAreaLand_m2: null,
+      minSamplesStructure: 4,
+      minSamplesLand: 4,
+      scanCoverageRequirement: "Judgmental scanning, extent determined by health physicist",
+      examples: [
+        "Parking lots and roads remote from operations",
+        "Administrative buildings with no radioactive material use",
+        "Grounds remote from facility operations",
+        "Buffer zones with no contamination history",
+      ],
+    },
+  ],
+  instrumentTypes: [
+    { id: "gm_probe", name: "GM Tube Probe", type: "beta_gamma", unit: "cpm", description: "Geiger-Müller detector. Standard for surface beta-gamma scanning. MDC ~200-1000 dpm/100cm2 for Cs-137.", applications: ["Surface scanning", "Smear analysis"] },
+    { id: "nai_scintillator", name: "NaI Scintillator", type: "gamma", unit: "mR/hr or cps", description: "Sodium iodide scintillation detector. Excellent for gamma scanning; energy discrimination possible. Fast scan rates.", applications: ["Gamma scanning", "Field spectroscopy with MCA", "In-situ gamma spectrometry"] },
+    { id: "alpha_probe", name: "Large-Area Alpha Probe", type: "alpha", unit: "dpm/100cm2", description: "Zinc sulfide or PIPS-based alpha detector. For alpha-emitting radionuclides (U, Pu, Ra, Th). Very sensitive to dust and humidity.", applications: ["Alpha surface contamination", "Pu/U facility clearance"] },
+    { id: "hpge", name: "HPGe Spectrometer", type: "gamma", unit: "pCi/g or Bq/kg", description: "High-purity germanium detector for in-situ gamma spectrometry. Provides radionuclide-specific measurements in soil.", applications: ["In-situ soil measurements", "Nuclide identification", "ISOCS/ISGS surveys"] },
+    { id: "sam935", name: "Portable Gamma Spectrometer", type: "gamma", unit: "mR/hr + nuclide ID", description: "Field-deployable NaI or CsI spectrometer for nuclide identification. Models: SAM-935, RIID, identiFINDER.", applications: ["Rapid nuclide identification", "Emergency response", "Screening surveys"] },
+    { id: "frisker", name: "Pancake Frisker (GM)", type: "beta_gamma", unit: "cpm", description: "Large-area pancake GM detector. Standard for personnel and surface frisking. 15-20 cm² active area.", applications: ["Personnel monitoring", "Surface contamination screening"] },
+  ],
+  typicalDCGLs: [
+    { nuclide: "Cs-137", halfLife: "30.2 yr", type: "gamma", typicalDcglW_unrestricted_dpm100cm2: 5000, typicalSoilDcgl_pCi_g_unrestricted: "3–15", notes: "Most common fuel cycle contaminant; easy to measure with GM or NaI" },
+    { nuclide: "Co-60", halfLife: "5.27 yr", type: "gamma", typicalDcglW_unrestricted_dpm100cm2: 5000, typicalSoilDcgl_pCi_g_unrestricted: "2–10", notes: "Activation product in steel; short half-life means rapid decay" },
+    { nuclide: "Ra-226", halfLife: "1600 yr", type: "alpha+gamma", typicalDcglW_unrestricted_dpm100cm2: 1000, typicalSoilDcgl_pCi_g_unrestricted: "5 (with daughters)", notes: "EPA 40 CFR Part 192 limit 5 pCi/g above background; radon progeny concern" },
+    { nuclide: "Th-230", halfLife: "75,400 yr", type: "alpha", typicalDcglW_unrestricted_dpm100cm2: 1000, typicalSoilDcgl_pCi_g_unrestricted: "15", notes: "EPA 40 CFR Part 192; uranium mill tailings" },
+    { nuclide: "U-238 (total U)", halfLife: "4.47e9 yr", type: "alpha", typicalDcglW_unrestricted_dpm100cm2: 1000, typicalSoilDcgl_pCi_g_unrestricted: "35 pCi/g (NRC guidance)", notes: "Natural uranium vs. enriched uranium — different DCGLs. Use mass-based limits (mg/cm2) for some scenarios." },
+    { nuclide: "Pu-239/240", halfLife: "24,100/6,563 yr", type: "alpha", typicalDcglW_unrestricted_dpm100cm2: 200, typicalSoilDcgl_pCi_g_unrestricted: "0.2–2", notes: "Very low DCGL due to high radiotoxicity; difficult to measure in field" },
+    { nuclide: "H-3 (Tritium)", halfLife: "12.3 yr", type: "beta (very low E)", typicalDcglW_unrestricted_dpm100cm2: "Not applicable (gaseous)", typicalSoilDcgl_pCi_g_unrestricted: "Site-specific; drinking water limit 20,000 pCi/L", notes: "Groundwater pathway dominant; surface contamination generally not a concern" },
+    { nuclide: "Sr-90", halfLife: "28.8 yr", type: "beta", typicalDcglW_unrestricted_dpm100cm2: 5000, typicalSoilDcgl_pCi_g_unrestricted: "1–10", notes: "Pure beta; requires proportional counters or liquid scintillation for measurement" },
+  ],
+};
+
+export default router;

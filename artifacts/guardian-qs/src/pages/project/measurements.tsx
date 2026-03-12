@@ -1,5 +1,5 @@
 import { useRoute } from "wouter";
-import { Activity, ArrowUpRight, TrendingUp, AlertTriangle } from "lucide-react";
+import { Activity, ArrowUpRight, TrendingUp, AlertTriangle, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_BOQ, DEMO_MEASUREMENTS } from "@/lib/demo-data";

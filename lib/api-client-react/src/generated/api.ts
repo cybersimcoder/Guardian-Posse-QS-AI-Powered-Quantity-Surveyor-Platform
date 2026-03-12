@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,18 +17,25 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AiAssistRequest,
+  AiAssistResponse,
   AnalysisJob,
   AnalyzePhotoRequest,
   AskQuestionRequest,
   BoqItem,
   CreateBoqItemRequest,
   CreateClaimRequest,
+  CreateMarssimSurveyRequest,
   CreatePhotoSetRequest,
   CreateProjectRequest,
-  ErrorResponse,
+  CreateRadiationMeasurementRequest,
+  CreateSurveyUnitRequest,
+  ErrorEnvelope,
   HealthStatus,
   ListMeasurementsParams,
   ListPhotosParams,
+  MarssimSurvey,
+  MarssimSurveyUnit,
   Measurement,
   Photo,
   PhotoSet,
@@ -36,7 +43,14 @@ import type {
   Project,
   ProjectStats,
   Question,
-  UploadPhotoBody,
+  RadiationMeasurement,
+  RegisterPhotoRequest,
+  RegulationsReference,
+  StatisticalTestResult,
+  StitchJob,
+  StitchRequest,
+  UploadUrlRequest,
+  UploadUrlResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -307,7 +321,7 @@ export const getGetProjectQueryKey = (id: number) => {
 
 export const getGetProjectQueryOptions = <
   TData = Awaited<ReturnType<typeof getProject>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: number,
   options?: {
@@ -342,7 +356,7 @@ export const getGetProjectQueryOptions = <
 export type GetProjectQueryResult = NonNullable<
   Awaited<ReturnType<typeof getProject>>
 >;
-export type GetProjectQueryError = ErrorType<ErrorResponse>;
+export type GetProjectQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * @summary Get project by ID
@@ -350,7 +364,7 @@ export type GetProjectQueryError = ErrorType<ErrorResponse>;
 
 export function useGetProject<
   TData = Awaited<ReturnType<typeof getProject>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: number,
   options?: {
@@ -1647,51 +1661,42 @@ export const useCreateClaim = <
 };
 
 /**
- * @summary Upload a photo for analysis
+ * @summary Register an uploaded photo in the database after GCS upload
  */
-export const getUploadPhotoUrl = () => {
-  return `/api/photos/upload`;
+export const getRegisterUploadedPhotoUrl = () => {
+  return `/api/photos/upload-metadata`;
 };
 
-export const uploadPhoto = async (
-  uploadPhotoBody: UploadPhotoBody,
+export const registerUploadedPhoto = async (
+  registerPhotoRequest: RegisterPhotoRequest,
   options?: RequestInit,
 ): Promise<Photo> => {
-  const formData = new FormData();
-  formData.append(`file`, uploadPhotoBody.file);
-  formData.append(`projectId`, uploadPhotoBody.projectId.toString());
-  if (uploadPhotoBody.photoSetId !== undefined) {
-    formData.append(`photoSetId`, uploadPhotoBody.photoSetId.toString());
-  }
-  if (uploadPhotoBody.isPanorama !== undefined) {
-    formData.append(`isPanorama`, uploadPhotoBody.isPanorama.toString());
-  }
-
-  return customFetch<Photo>(getUploadPhotoUrl(), {
+  return customFetch<Photo>(getRegisterUploadedPhotoUrl(), {
     ...options,
     method: "POST",
-    body: formData,
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(registerPhotoRequest),
   });
 };
 
-export const getUploadPhotoMutationOptions = <
+export const getRegisterUploadedPhotoMutationOptions = <
   TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadPhoto>>,
+    Awaited<ReturnType<typeof registerUploadedPhoto>>,
     TError,
-    { data: BodyType<UploadPhotoBody> },
+    { data: BodyType<RegisterPhotoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof uploadPhoto>>,
+  Awaited<ReturnType<typeof registerUploadedPhoto>>,
   TError,
-  { data: BodyType<UploadPhotoBody> },
+  { data: BodyType<RegisterPhotoRequest> },
   TContext
 > => {
-  const mutationKey = ["uploadPhoto"];
+  const mutationKey = ["registerUploadedPhoto"];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -1701,42 +1706,1348 @@ export const getUploadPhotoMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof uploadPhoto>>,
-    { data: BodyType<UploadPhotoBody> }
+    Awaited<ReturnType<typeof registerUploadedPhoto>>,
+    { data: BodyType<RegisterPhotoRequest> }
   > = (props) => {
     const { data } = props ?? {};
 
-    return uploadPhoto(data, requestOptions);
+    return registerUploadedPhoto(data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type UploadPhotoMutationResult = NonNullable<
-  Awaited<ReturnType<typeof uploadPhoto>>
+export type RegisterUploadedPhotoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerUploadedPhoto>>
 >;
-export type UploadPhotoMutationBody = BodyType<UploadPhotoBody>;
-export type UploadPhotoMutationError = ErrorType<unknown>;
+export type RegisterUploadedPhotoMutationBody = BodyType<RegisterPhotoRequest>;
+export type RegisterUploadedPhotoMutationError = ErrorType<unknown>;
 
 /**
- * @summary Upload a photo for analysis
+ * @summary Register an uploaded photo in the database after GCS upload
  */
-export const useUploadPhoto = <
+export const useRegisterUploadedPhoto = <
   TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadPhoto>>,
+    Awaited<ReturnType<typeof registerUploadedPhoto>>,
     TError,
-    { data: BodyType<UploadPhotoBody> },
+    { data: BodyType<RegisterPhotoRequest> },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationResult<
-  Awaited<ReturnType<typeof uploadPhoto>>,
+  Awaited<ReturnType<typeof registerUploadedPhoto>>,
   TError,
-  { data: BodyType<UploadPhotoBody> },
+  { data: BodyType<RegisterPhotoRequest> },
   TContext
 > => {
-  return useMutation(getUploadPhotoMutationOptions(options));
+  return useMutation(getRegisterUploadedPhotoMutationOptions(options));
+};
+
+/**
+ * @summary Stitch multiple panorama segments into a full 360° view
+ */
+export const getStitchPanoramaUrl = (id: number) => {
+  return `/api/photos/${id}/stitch`;
+};
+
+export const stitchPanorama = async (
+  id: number,
+  stitchRequest: StitchRequest,
+  options?: RequestInit,
+): Promise<StitchJob> => {
+  return customFetch<StitchJob>(getStitchPanoramaUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(stitchRequest),
+  });
+};
+
+export const getStitchPanoramaMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof stitchPanorama>>,
+    TError,
+    { id: number; data: BodyType<StitchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof stitchPanorama>>,
+  TError,
+  { id: number; data: BodyType<StitchRequest> },
+  TContext
+> => {
+  const mutationKey = ["stitchPanorama"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof stitchPanorama>>,
+    { id: number; data: BodyType<StitchRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return stitchPanorama(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type StitchPanoramaMutationResult = NonNullable<
+  Awaited<ReturnType<typeof stitchPanorama>>
+>;
+export type StitchPanoramaMutationBody = BodyType<StitchRequest>;
+export type StitchPanoramaMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Stitch multiple panorama segments into a full 360° view
+ */
+export const useStitchPanorama = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof stitchPanorama>>,
+    TError,
+    { id: number; data: BodyType<StitchRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof stitchPanorama>>,
+  TError,
+  { id: number; data: BodyType<StitchRequest> },
+  TContext
+> => {
+  return useMutation(getStitchPanoramaMutationOptions(options));
+};
+
+/**
+ * @summary Get stitch job status
+ */
+export const getGetStitchJobUrl = (jobId: string) => {
+  return `/api/stitch/${jobId}`;
+};
+
+export const getStitchJob = async (
+  jobId: string,
+  options?: RequestInit,
+): Promise<StitchJob> => {
+  return customFetch<StitchJob>(getGetStitchJobUrl(jobId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStitchJobQueryKey = (jobId: string) => {
+  return [`/api/stitch/${jobId}`] as const;
+};
+
+export const getGetStitchJobQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStitchJob>>,
+  TError = ErrorType<unknown>,
+>(
+  jobId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStitchJob>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStitchJobQueryKey(jobId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStitchJob>>> = ({
+    signal,
+  }) => getStitchJob(jobId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!jobId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStitchJob>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStitchJobQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStitchJob>>
+>;
+export type GetStitchJobQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get stitch job status
+ */
+
+export function useGetStitchJob<
+  TData = Awaited<ReturnType<typeof getStitchJob>>,
+  TError = ErrorType<unknown>,
+>(
+  jobId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStitchJob>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStitchJobQueryOptions(jobId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+export const getRequestUploadUrlUrl = () => {
+  return `/api/storage/uploads/request-url`;
+};
+
+export const requestUploadUrl = async (
+  uploadUrlRequest: UploadUrlRequest,
+  options?: RequestInit,
+): Promise<UploadUrlResponse> => {
+  return customFetch<UploadUrlResponse>(getRequestUploadUrlUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(uploadUrlRequest),
+  });
+};
+
+export const getRequestUploadUrlMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestUploadUrl>>,
+    TError,
+    { data: BodyType<UploadUrlRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestUploadUrl>>,
+  TError,
+  { data: BodyType<UploadUrlRequest> },
+  TContext
+> => {
+  const mutationKey = ["requestUploadUrl"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestUploadUrl>>,
+    { data: BodyType<UploadUrlRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return requestUploadUrl(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RequestUploadUrlMutationResult = NonNullable<
+  Awaited<ReturnType<typeof requestUploadUrl>>
+>;
+export type RequestUploadUrlMutationBody = BodyType<UploadUrlRequest>;
+export type RequestUploadUrlMutationError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+export const useRequestUploadUrl = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestUploadUrl>>,
+    TError,
+    { data: BodyType<UploadUrlRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof requestUploadUrl>>,
+  TError,
+  { data: BodyType<UploadUrlRequest> },
+  TContext
+> => {
+  return useMutation(getRequestUploadUrlMutationOptions(options));
+};
+
+/**
+ * @summary Serve a public asset
+ */
+export const getGetPublicObjectUrl = (filePath: string) => {
+  return `/api/storage/public-objects/${filePath}`;
+};
+
+export const getPublicObject = async (
+  filePath: string,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getGetPublicObjectUrl(filePath), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPublicObjectQueryKey = (filePath: string) => {
+  return [`/api/storage/public-objects/${filePath}`] as const;
+};
+
+export const getGetPublicObjectQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPublicObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  filePath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPublicObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPublicObjectQueryKey(filePath);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicObject>>> = ({
+    signal,
+  }) => getPublicObject(filePath, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!filePath,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPublicObject>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPublicObjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPublicObject>>
+>;
+export type GetPublicObjectQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Serve a public asset
+ */
+
+export function useGetPublicObject<
+  TData = Awaited<ReturnType<typeof getPublicObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  filePath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPublicObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPublicObjectQueryOptions(filePath, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Serve an object entity
+ */
+export const getGetStorageObjectUrl = (objectPath: string) => {
+  return `/api/storage/objects/${objectPath}`;
+};
+
+export const getStorageObject = async (
+  objectPath: string,
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getGetStorageObjectUrl(objectPath), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStorageObjectQueryKey = (objectPath: string) => {
+  return [`/api/storage/objects/${objectPath}`] as const;
+};
+
+export const getGetStorageObjectQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStorageObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  objectPath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStorageObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStorageObjectQueryKey(objectPath);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStorageObject>>
+  > = ({ signal }) =>
+    getStorageObject(objectPath, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!objectPath,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStorageObject>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStorageObjectQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStorageObject>>
+>;
+export type GetStorageObjectQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Serve an object entity
+ */
+
+export function useGetStorageObject<
+  TData = Awaited<ReturnType<typeof getStorageObject>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  objectPath: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStorageObject>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStorageObjectQueryOptions(objectPath, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List MARSSIM surveys for a project
+ */
+export const getListMarssimSurveysUrl = (projectId: number) => {
+  return `/api/projects/${projectId}/marssim/surveys`;
+};
+
+export const listMarssimSurveys = async (
+  projectId: number,
+  options?: RequestInit,
+): Promise<MarssimSurvey[]> => {
+  return customFetch<MarssimSurvey[]>(getListMarssimSurveysUrl(projectId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMarssimSurveysQueryKey = (projectId: number) => {
+  return [`/api/projects/${projectId}/marssim/surveys`] as const;
+};
+
+export const getListMarssimSurveysQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMarssimSurveys>>,
+  TError = ErrorType<unknown>,
+>(
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMarssimSurveys>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListMarssimSurveysQueryKey(projectId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMarssimSurveys>>
+  > = ({ signal }) =>
+    listMarssimSurveys(projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!projectId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMarssimSurveys>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMarssimSurveysQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMarssimSurveys>>
+>;
+export type ListMarssimSurveysQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List MARSSIM surveys for a project
+ */
+
+export function useListMarssimSurveys<
+  TData = Awaited<ReturnType<typeof listMarssimSurveys>>,
+  TError = ErrorType<unknown>,
+>(
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listMarssimSurveys>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMarssimSurveysQueryOptions(projectId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new MARSSIM survey
+ */
+export const getCreateMarssimSurveyUrl = (projectId: number) => {
+  return `/api/projects/${projectId}/marssim/surveys`;
+};
+
+export const createMarssimSurvey = async (
+  projectId: number,
+  createMarssimSurveyRequest: CreateMarssimSurveyRequest,
+  options?: RequestInit,
+): Promise<MarssimSurvey> => {
+  return customFetch<MarssimSurvey>(getCreateMarssimSurveyUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createMarssimSurveyRequest),
+  });
+};
+
+export const getCreateMarssimSurveyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMarssimSurvey>>,
+    TError,
+    { projectId: number; data: BodyType<CreateMarssimSurveyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createMarssimSurvey>>,
+  TError,
+  { projectId: number; data: BodyType<CreateMarssimSurveyRequest> },
+  TContext
+> => {
+  const mutationKey = ["createMarssimSurvey"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createMarssimSurvey>>,
+    { projectId: number; data: BodyType<CreateMarssimSurveyRequest> }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createMarssimSurvey(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateMarssimSurveyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createMarssimSurvey>>
+>;
+export type CreateMarssimSurveyMutationBody =
+  BodyType<CreateMarssimSurveyRequest>;
+export type CreateMarssimSurveyMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new MARSSIM survey
+ */
+export const useCreateMarssimSurvey = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createMarssimSurvey>>,
+    TError,
+    { projectId: number; data: BodyType<CreateMarssimSurveyRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createMarssimSurvey>>,
+  TError,
+  { projectId: number; data: BodyType<CreateMarssimSurveyRequest> },
+  TContext
+> => {
+  return useMutation(getCreateMarssimSurveyMutationOptions(options));
+};
+
+/**
+ * @summary Get MARSSIM survey details
+ */
+export const getGetMarssimSurveyUrl = (id: number) => {
+  return `/api/marssim/surveys/${id}`;
+};
+
+export const getMarssimSurvey = async (
+  id: number,
+  options?: RequestInit,
+): Promise<MarssimSurvey> => {
+  return customFetch<MarssimSurvey>(getGetMarssimSurveyUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMarssimSurveyQueryKey = (id: number) => {
+  return [`/api/marssim/surveys/${id}`] as const;
+};
+
+export const getGetMarssimSurveyQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMarssimSurvey>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMarssimSurvey>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMarssimSurveyQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getMarssimSurvey>>
+  > = ({ signal }) => getMarssimSurvey(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMarssimSurvey>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMarssimSurveyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMarssimSurvey>>
+>;
+export type GetMarssimSurveyQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get MARSSIM survey details
+ */
+
+export function useGetMarssimSurvey<
+  TData = Awaited<ReturnType<typeof getMarssimSurvey>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMarssimSurvey>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMarssimSurveyQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List survey units for a MARSSIM survey
+ */
+export const getListSurveyUnitsUrl = (id: number) => {
+  return `/api/marssim/surveys/${id}/units`;
+};
+
+export const listSurveyUnits = async (
+  id: number,
+  options?: RequestInit,
+): Promise<MarssimSurveyUnit[]> => {
+  return customFetch<MarssimSurveyUnit[]>(getListSurveyUnitsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListSurveyUnitsQueryKey = (id: number) => {
+  return [`/api/marssim/surveys/${id}/units`] as const;
+};
+
+export const getListSurveyUnitsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listSurveyUnits>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listSurveyUnits>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListSurveyUnitsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listSurveyUnits>>> = ({
+    signal,
+  }) => listSurveyUnits(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listSurveyUnits>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListSurveyUnitsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSurveyUnits>>
+>;
+export type ListSurveyUnitsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List survey units for a MARSSIM survey
+ */
+
+export function useListSurveyUnits<
+  TData = Awaited<ReturnType<typeof listSurveyUnits>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listSurveyUnits>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListSurveyUnitsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a survey unit
+ */
+export const getCreateSurveyUnitUrl = (id: number) => {
+  return `/api/marssim/surveys/${id}/units`;
+};
+
+export const createSurveyUnit = async (
+  id: number,
+  createSurveyUnitRequest: CreateSurveyUnitRequest,
+  options?: RequestInit,
+): Promise<MarssimSurveyUnit> => {
+  return customFetch<MarssimSurveyUnit>(getCreateSurveyUnitUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSurveyUnitRequest),
+  });
+};
+
+export const getCreateSurveyUnitMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSurveyUnit>>,
+    TError,
+    { id: number; data: BodyType<CreateSurveyUnitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSurveyUnit>>,
+  TError,
+  { id: number; data: BodyType<CreateSurveyUnitRequest> },
+  TContext
+> => {
+  const mutationKey = ["createSurveyUnit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSurveyUnit>>,
+    { id: number; data: BodyType<CreateSurveyUnitRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createSurveyUnit(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSurveyUnitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSurveyUnit>>
+>;
+export type CreateSurveyUnitMutationBody = BodyType<CreateSurveyUnitRequest>;
+export type CreateSurveyUnitMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a survey unit
+ */
+export const useCreateSurveyUnit = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSurveyUnit>>,
+    TError,
+    { id: number; data: BodyType<CreateSurveyUnitRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSurveyUnit>>,
+  TError,
+  { id: number; data: BodyType<CreateSurveyUnitRequest> },
+  TContext
+> => {
+  return useMutation(getCreateSurveyUnitMutationOptions(options));
+};
+
+/**
+ * @summary List radiation measurements for a survey unit
+ */
+export const getListRadiationMeasurementsUrl = (unitId: number) => {
+  return `/api/marssim/units/${unitId}/measurements`;
+};
+
+export const listRadiationMeasurements = async (
+  unitId: number,
+  options?: RequestInit,
+): Promise<RadiationMeasurement[]> => {
+  return customFetch<RadiationMeasurement[]>(
+    getListRadiationMeasurementsUrl(unitId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListRadiationMeasurementsQueryKey = (unitId: number) => {
+  return [`/api/marssim/units/${unitId}/measurements`] as const;
+};
+
+export const getListRadiationMeasurementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRadiationMeasurements>>,
+  TError = ErrorType<unknown>,
+>(
+  unitId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRadiationMeasurements>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListRadiationMeasurementsQueryKey(unitId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRadiationMeasurements>>
+  > = ({ signal }) =>
+    listRadiationMeasurements(unitId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!unitId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRadiationMeasurements>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRadiationMeasurementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRadiationMeasurements>>
+>;
+export type ListRadiationMeasurementsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List radiation measurements for a survey unit
+ */
+
+export function useListRadiationMeasurements<
+  TData = Awaited<ReturnType<typeof listRadiationMeasurements>>,
+  TError = ErrorType<unknown>,
+>(
+  unitId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listRadiationMeasurements>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRadiationMeasurementsQueryOptions(
+    unitId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a radiation measurement to a survey unit
+ */
+export const getAddRadiationMeasurementUrl = (unitId: number) => {
+  return `/api/marssim/units/${unitId}/measurements`;
+};
+
+export const addRadiationMeasurement = async (
+  unitId: number,
+  createRadiationMeasurementRequest: CreateRadiationMeasurementRequest,
+  options?: RequestInit,
+): Promise<RadiationMeasurement> => {
+  return customFetch<RadiationMeasurement>(
+    getAddRadiationMeasurementUrl(unitId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(createRadiationMeasurementRequest),
+    },
+  );
+};
+
+export const getAddRadiationMeasurementMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addRadiationMeasurement>>,
+    TError,
+    { unitId: number; data: BodyType<CreateRadiationMeasurementRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addRadiationMeasurement>>,
+  TError,
+  { unitId: number; data: BodyType<CreateRadiationMeasurementRequest> },
+  TContext
+> => {
+  const mutationKey = ["addRadiationMeasurement"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addRadiationMeasurement>>,
+    { unitId: number; data: BodyType<CreateRadiationMeasurementRequest> }
+  > = (props) => {
+    const { unitId, data } = props ?? {};
+
+    return addRadiationMeasurement(unitId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddRadiationMeasurementMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addRadiationMeasurement>>
+>;
+export type AddRadiationMeasurementMutationBody =
+  BodyType<CreateRadiationMeasurementRequest>;
+export type AddRadiationMeasurementMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a radiation measurement to a survey unit
+ */
+export const useAddRadiationMeasurement = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addRadiationMeasurement>>,
+    TError,
+    { unitId: number; data: BodyType<CreateRadiationMeasurementRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addRadiationMeasurement>>,
+  TError,
+  { unitId: number; data: BodyType<CreateRadiationMeasurementRequest> },
+  TContext
+> => {
+  return useMutation(getAddRadiationMeasurementMutationOptions(options));
+};
+
+/**
+ * @summary Run MARSSIM Wilcoxon Rank Sum statistical test on a survey unit
+ */
+export const getRunStatisticalTestUrl = (unitId: number) => {
+  return `/api/marssim/units/${unitId}/statistical-test`;
+};
+
+export const runStatisticalTest = async (
+  unitId: number,
+  options?: RequestInit,
+): Promise<StatisticalTestResult> => {
+  return customFetch<StatisticalTestResult>(getRunStatisticalTestUrl(unitId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRunStatisticalTestMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runStatisticalTest>>,
+    TError,
+    { unitId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof runStatisticalTest>>,
+  TError,
+  { unitId: number },
+  TContext
+> => {
+  const mutationKey = ["runStatisticalTest"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof runStatisticalTest>>,
+    { unitId: number }
+  > = (props) => {
+    const { unitId } = props ?? {};
+
+    return runStatisticalTest(unitId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RunStatisticalTestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runStatisticalTest>>
+>;
+
+export type RunStatisticalTestMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Run MARSSIM Wilcoxon Rank Sum statistical test on a survey unit
+ */
+export const useRunStatisticalTest = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runStatisticalTest>>,
+    TError,
+    { unitId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof runStatisticalTest>>,
+  TError,
+  { unitId: number },
+  TContext
+> => {
+  return useMutation(getRunStatisticalTestMutationOptions(options));
+};
+
+/**
+ * @summary Get MARSSIM regulations and release criteria reference data
+ */
+export const getListRegulationsUrl = () => {
+  return `/api/marssim/regulations`;
+};
+
+export const listRegulations = async (
+  options?: RequestInit,
+): Promise<RegulationsReference> => {
+  return customFetch<RegulationsReference>(getListRegulationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRegulationsQueryKey = () => {
+  return [`/api/marssim/regulations`] as const;
+};
+
+export const getListRegulationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRegulations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRegulations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListRegulationsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRegulations>>> = ({
+    signal,
+  }) => listRegulations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRegulations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRegulationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRegulations>>
+>;
+export type ListRegulationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get MARSSIM regulations and release criteria reference data
+ */
+
+export function useListRegulations<
+  TData = Awaited<ReturnType<typeof listRegulations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRegulations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRegulationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get AI assistance for MARSSIM survey decisions
+ */
+export const getMarssimAiAssistUrl = () => {
+  return `/api/marssim/ai-assist`;
+};
+
+export const marssimAiAssist = async (
+  aiAssistRequest: AiAssistRequest,
+  options?: RequestInit,
+): Promise<AiAssistResponse> => {
+  return customFetch<AiAssistResponse>(getMarssimAiAssistUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(aiAssistRequest),
+  });
+};
+
+export const getMarssimAiAssistMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof marssimAiAssist>>,
+    TError,
+    { data: BodyType<AiAssistRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof marssimAiAssist>>,
+  TError,
+  { data: BodyType<AiAssistRequest> },
+  TContext
+> => {
+  const mutationKey = ["marssimAiAssist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof marssimAiAssist>>,
+    { data: BodyType<AiAssistRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return marssimAiAssist(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarssimAiAssistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof marssimAiAssist>>
+>;
+export type MarssimAiAssistMutationBody = BodyType<AiAssistRequest>;
+export type MarssimAiAssistMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Get AI assistance for MARSSIM survey decisions
+ */
+export const useMarssimAiAssist = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof marssimAiAssist>>,
+    TError,
+    { data: BodyType<AiAssistRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof marssimAiAssist>>,
+  TError,
+  { data: BodyType<AiAssistRequest> },
+  TContext
+> => {
+  return useMutation(getMarssimAiAssistMutationOptions(options));
 };

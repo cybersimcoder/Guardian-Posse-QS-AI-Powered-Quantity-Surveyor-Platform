@@ -1,77 +1,521 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRoute } from "wouter";
-import { Upload, Image as ImageIcon, CheckCircle, Search, Filter } from "lucide-react";
+import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { AiAssistModal } from "@/components/AiAssistModal";
+import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+
+interface UploadedPhoto {
+  id: number;
+  fileUrl: string;
+  objectPath: string;
+  originalFilename: string;
+  isPanorama: boolean;
+  photoCategory: string;
+  building?: string;
+  wing?: string;
+  analysisStatus: string;
+}
+
+interface UploadFile {
+  file: File;
+  preview: string;
+  progress: number;
+  status: "pending" | "uploading" | "complete" | "error";
+  objectPath?: string;
+  error?: string;
+}
 
 export default function ProjectPhotos() {
   const [match, params] = useRoute("/projects/:id/photos");
-  const [isUploading, setIsUploading] = useState(false);
+  const projectId = params?.id ? parseInt(params.id) : 1;
 
-  // Mock photo data to simulate a populated library
-  const photos = Array.from({ length: 12 }).map((_, i) => ({
-    id: i,
-    url: `https://images.unsplash.com/photo-${1503387762269 + i}-e5eb1b9cd989?w=800&q=80`,
-    building: "Building 1",
-    wing: i % 2 === 0 ? "Wing A" : "Wing B",
-    status: i < 8 ? "analyzed" : "pending",
-    isPano: i % 5 === 0
-  }));
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showAiAssist, setShowAiAssist] = useState(false);
+  const [uploadFiles, setUploadFiles] = useState<UploadFile[]>([]);
+  const [uploadType, setUploadType] = useState<"standard" | "panorama_360" | "panorama_segment">("standard");
+  const [building, setBuilding] = useState("");
+  const [wing, setWing] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadedPhotos, setUploadedPhotos] = useState<UploadedPhoto[]>([]);
+  const [selectedPhotos, setSelectedPhotos] = useState<Set<number>>(new Set());
+  const [showStitchModal, setShowStitchModal] = useState(false);
+  const [stitchJobId, setStitchJobId] = useState<string | null>(null);
+  const [stitchStatus, setStitchStatus] = useState<string>("idle");
+  const [activeView, setActiveView] = useState<"grid" | "panorama">("grid");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const isPanorama = uploadType === "panorama_360" || uploadType === "panorama_segment";
+
+  const handleFileSelect = (files: FileList | null) => {
+    if (!files) return;
+    const newFiles: UploadFile[] = Array.from(files).map(file => ({
+      file,
+      preview: URL.createObjectURL(file),
+      progress: 0,
+      status: "pending",
+    }));
+    setUploadFiles(prev => [...prev, ...newFiles]);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    handleFileSelect(e.dataTransfer.files);
+  };
+
+  const uploadSingleFile = async (uploadFile: UploadFile, index: number): Promise<string | null> => {
+    try {
+      setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, status: "uploading", progress: 10 } : f));
+
+      // Step 1: Request presigned URL
+      const metaRes = await fetch(`${BASE_URL}/api/storage/uploads/request-url`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: uploadFile.file.name,
+          size: uploadFile.file.size,
+          contentType: uploadFile.file.type || "image/jpeg",
+        }),
+      });
+
+      if (!metaRes.ok) throw new Error("Failed to get upload URL");
+      const { uploadURL, objectPath } = await metaRes.json();
+
+      setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, progress: 40 } : f));
+
+      // Step 2: Upload directly to GCS
+      const uploadRes = await fetch(uploadURL, {
+        method: "PUT",
+        headers: { "Content-Type": uploadFile.file.type || "image/jpeg" },
+        body: uploadFile.file,
+      });
+
+      if (!uploadRes.ok) throw new Error("GCS upload failed");
+
+      setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, progress: 80, objectPath } : f));
+
+      // Step 3: Register in DB
+      const regRes = await fetch(`${BASE_URL}/api/photos/upload-metadata`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId,
+          objectPath,
+          originalFilename: uploadFile.file.name,
+          isPanorama: isPanorama,
+          photoCategory: uploadType,
+          building: building || undefined,
+          wing: wing || undefined,
+        }),
+      });
+
+      if (!regRes.ok) throw new Error("Failed to register photo");
+      const photo = await regRes.json();
+
+      setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, status: "complete", progress: 100, objectPath } : f));
+      setUploadedPhotos(prev => [...prev, photo]);
+      return objectPath;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, status: "error", error: msg } : f));
+      return null;
+    }
+  };
+
+  const handleUploadAll = async () => {
+    setIsUploading(true);
+    const pending = uploadFiles.filter(f => f.status === "pending");
+    await Promise.all(pending.map((f, i) => uploadSingleFile(f, i)));
+    setIsUploading(false);
+    toast({
+      title: "Upload Complete",
+      description: `${pending.length} photo${pending.length > 1 ? "s" : ""} uploaded and registered.`,
+    });
+  };
+
+  const handleStitchRequest = async () => {
+    if (selectedPhotos.size < 2) {
+      toast({ title: "Select at least 2 photos to stitch", variant: "destructive" });
+      return;
+    }
+
+    setStitchStatus("queued");
+    const photoIds = Array.from(selectedPhotos);
+
+    try {
+      const res = await fetch(`${BASE_URL}/api/photos/${photoIds[0]}/stitch`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ segmentPhotoIds: photoIds, method: "equirectangular" }),
+      });
+      const job = await res.json();
+      setStitchJobId(job.jobId);
+      setStitchStatus("stitching");
+      pollStitchJob(job.jobId);
+    } catch {
+      setStitchStatus("failed");
+    }
+  };
+
+  const pollStitchJob = (jobId: string) => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/stitch/${jobId}`);
+        const job = await res.json();
+        setStitchStatus(job.status);
+        if (job.status === "complete" || job.status === "failed") {
+          clearInterval(interval);
+          if (job.status === "complete") {
+            toast({ title: "Panorama stitching complete!", description: "Stitched panorama added to photo library." });
+            setShowStitchModal(false);
+          }
+        }
+      } catch {
+        clearInterval(interval);
+      }
+    }, 2000);
+  };
+
+  // Mock photos for display (would come from API in full implementation)
+  const mockLibraryPhotos = [
+    { id: 1, url: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80", building: "Building 1", wing: "Wing A", status: "analyzed", isPano: false },
+    { id: 2, url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", building: "Building 1", wing: "Wing A", status: "analyzed", isPano: true },
+    { id: 3, url: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?w=800&q=80", building: "Building 1", wing: "Wing B", status: "pending", isPano: false },
+    { id: 4, url: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80", building: "Building 2", wing: "Wing A", status: "analyzed", isPano: false },
+    { id: 5, url: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80", building: "Building 2", wing: "Wing B", status: "analyzed", isPano: true },
+    { id: 6, url: "https://images.unsplash.com/photo-1503387762269-e5eb1b9cd989?w=800&q=80", building: "Building 3", wing: "Core", status: "pending", isPano: false },
+  ];
+
+  const allPhotos = [...mockLibraryPhotos];
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Photo Library</h1>
-          <p className="text-muted-foreground mt-1">Manage and upload progress photography for analysis.</p>
+          <p className="text-muted-foreground mt-1">Upload and manage progress photography. Supports standard images and panoramas with auto-stitching.</p>
         </div>
-        <Button onClick={() => setIsUploading(!isUploading)} className="bg-primary text-primary-foreground font-bold tracking-wide">
-          <Upload className="w-4 h-4 mr-2" />
-          UPLOAD BATCH
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAiAssist(true)}
+            className="border-primary/30 text-primary hover:bg-primary/10"
+          >
+            <Bot className="w-4 h-4 mr-2" /> AI Guide
+          </Button>
+          <Button onClick={() => setShowUploadModal(true)} className="bg-primary text-primary-foreground font-bold tracking-wide">
+            <Upload className="w-4 h-4 mr-2" /> UPLOAD BATCH
+          </Button>
+        </div>
       </div>
 
-      {isUploading && (
-        <div className="glass-panel border-dashed border-2 border-primary/50 rounded-2xl p-12 text-center transition-all duration-300 bg-primary/5">
-          <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
-            <Upload className="w-8 h-8 text-primary" />
+      {/* Stats bar */}
+      <div className="grid grid-cols-3 gap-4">
+        {[
+          { label: "Total Photos", value: allPhotos.length + uploadedPhotos.length, icon: ImageIcon, color: "text-primary" },
+          { label: "Panoramas", value: allPhotos.filter(p => p.isPano).length, icon: Layers, color: "text-purple-400" },
+          { label: "Analyzed", value: allPhotos.filter(p => p.status === "analyzed").length, icon: CheckCircle, color: "text-green-400" },
+        ].map(stat => (
+          <div key={stat.label} className="glass-panel rounded-xl p-4 border border-border/50">
+            <div className="flex items-center gap-2 mb-1">
+              <stat.icon className={`w-4 h-4 ${stat.color}`} />
+              <p className="text-xs font-mono text-muted-foreground uppercase">{stat.label}</p>
+            </div>
+            <p className="text-2xl font-mono font-bold text-foreground">{stat.value}</p>
           </div>
-          <h3 className="text-xl font-bold text-foreground mb-2">Drag & Drop Photos</h3>
-          <p className="text-sm text-muted-foreground mb-6">Supports bulk folder upload matching Multivista structure (ZIP, JPEG, PNG)</p>
-          <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">Browse Files</Button>
-        </div>
-      )}
+        ))}
+      </div>
 
+      {/* View controls */}
       <div className="flex gap-4 items-center bg-card p-2 rounded-xl border border-border">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search photos by area..." className="pl-9 bg-transparent border-none focus-visible:ring-0" />
+          <Input placeholder="Search photos by area, building, or wing..." className="pl-9 bg-transparent border-none focus-visible:ring-0" />
         </div>
-        <div className="h-6 w-px bg-border"></div>
-        <Button variant="ghost" size="sm" className="text-muted-foreground"><Filter className="w-4 h-4 mr-2"/> Filter</Button>
+        <div className="h-6 w-px bg-border" />
+        <Button variant="ghost" size="sm" className="text-muted-foreground"><Filter className="w-4 h-4 mr-2" /> Filter</Button>
+        {selectedPhotos.size >= 2 && (
+          <Button
+            size="sm"
+            onClick={() => setShowStitchModal(true)}
+            className="bg-purple-500/20 text-purple-400 border border-purple-500/30 hover:bg-purple-500/30"
+          >
+            <GitMerge className="w-4 h-4 mr-2" /> Stitch {selectedPhotos.size} Panos
+          </Button>
+        )}
       </div>
 
+      {/* Photo grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {/* construction site concrete rebar structure */}
-        {photos.map(photo => (
-          <div key={photo.id} className="group relative rounded-xl overflow-hidden bg-card border border-border aspect-square cursor-pointer hover:border-primary/50 transition-colors">
-            <img src={photo.url} alt="Construction progress" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end">
-              <p className="font-bold text-sm text-white">{photo.building}</p>
+        {allPhotos.map(photo => (
+          <div
+            key={photo.id}
+            onClick={() => {
+              if (photo.isPano) {
+                setSelectedPhotos(prev => {
+                  const next = new Set(prev);
+                  if (next.has(photo.id)) next.delete(photo.id);
+                  else next.add(photo.id);
+                  return next;
+                });
+              }
+            }}
+            className={`group relative rounded-xl overflow-hidden bg-card border aspect-square cursor-pointer transition-all duration-200 ${
+              selectedPhotos.has(photo.id)
+                ? "border-purple-500 ring-2 ring-purple-500/30"
+                : "border-border hover:border-primary/50"
+            }`}
+          >
+            <img
+              src={photo.url}
+              alt="Construction progress"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+              <p className="font-bold text-xs text-white">{photo.building}</p>
               <p className="text-xs text-muted-foreground">{photo.wing}</p>
+              <div className="flex gap-1 mt-1">
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
+                  <Eye className="w-3 h-3 mr-1" /> View
+                </Button>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
+                  <Zap className="w-3 h-3 mr-1" /> Analyze
+                </Button>
+              </div>
             </div>
-            <div className="absolute top-2 right-2 flex gap-2">
-              {photo.isPano && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">360°</Badge>}
-              {photo.status === 'analyzed' ? (
-                <Badge className="bg-primary/20 text-primary border-primary/30"><CheckCircle className="w-3 h-3 mr-1"/> Analyzed</Badge>
+            <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+              {photo.isPano && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
+              {photo.status === "analyzed" ? (
+                <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]"><CheckCircle className="w-2.5 h-2.5 mr-1" /> OK</Badge>
               ) : (
-                <Badge variant="secondary" className="bg-background/80 backdrop-blur">Pending</Badge>
+                <Badge variant="secondary" className="bg-background/80 backdrop-blur text-[10px]">Pending</Badge>
               )}
+            </div>
+            {selectedPhotos.has(photo.id) && (
+              <div className="absolute top-2 left-2 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-3 h-3 text-white" />
+              </div>
+            )}
+          </div>
+        ))}
+
+        {/* Uploaded photos from storage */}
+        {uploadedPhotos.map((photo, i) => (
+          <div key={`uploaded-${i}`} className="group relative rounded-xl overflow-hidden bg-card border border-primary/30 aspect-square ring-1 ring-primary/20">
+            <div className="w-full h-full bg-primary/5 flex items-center justify-center">
+              <div className="text-center">
+                <ImageIcon className="w-8 h-8 text-primary/40 mx-auto mb-2" />
+                <p className="text-xs font-mono text-primary/60 truncate px-2">{photo.originalFilename}</p>
+              </div>
+            </div>
+            <div className="absolute top-2 right-2 flex gap-1">
+              {photo.isPanorama && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
+              <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]">New</Badge>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Upload Modal */}
+      <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
+        <DialogContent className="max-w-2xl bg-[#0d1424] border border-border">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <DialogTitle className="font-display text-xl flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+                  <Upload className="w-4 h-4 text-primary" />
+                </div>
+                Upload Photos
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground hover:text-primary"
+                onClick={() => setShowAiAssist(true)}
+              >
+                <Bot className="w-5 h-5" />
+              </Button>
+            </div>
+          </DialogHeader>
+
+          <div className="space-y-5 mt-2">
+            {/* Photo type selector */}
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { value: "standard", label: "Standard Photos", icon: ImageIcon, desc: "Individual construction photos" },
+                { value: "panorama_360", label: "Full 360° Pano", icon: Maximize2, desc: "Single equirectangular panorama" },
+                { value: "panorama_segment", label: "Pano Segments", icon: Layers, desc: "Multiple segments to auto-stitch" },
+              ].map(type => (
+                <button
+                  key={type.value}
+                  onClick={() => setUploadType(type.value as typeof uploadType)}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    uploadType === type.value
+                      ? "border-primary bg-primary/10"
+                      : "border-border bg-card hover:border-border/80"
+                  }`}
+                >
+                  <type.icon className={`w-5 h-5 mb-2 ${uploadType === type.value ? "text-primary" : "text-muted-foreground"}`} />
+                  <p className={`text-sm font-bold ${uploadType === type.value ? "text-primary" : "text-foreground"}`}>{type.label}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{type.desc}</p>
+                </button>
+              ))}
+            </div>
+
+            {uploadType === "panorama_segment" && (
+              <div className="flex items-start gap-3 p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+                <Layers className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-purple-400">Auto-Stitch Mode</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Upload 2–12 overlapping panorama segments. The system will automatically detect overlap and stitch them into a full 360° panorama with ~10° overlap compensation.</p>
+                </div>
+              </div>
+            )}
+
+            {/* Location metadata */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-mono text-muted-foreground uppercase">Building</Label>
+                <Input value={building} onChange={e => setBuilding(e.target.value)} placeholder="e.g., Building 1" className="bg-background/50 border-border" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-mono text-muted-foreground uppercase">Wing / Area</Label>
+                <Input value={wing} onChange={e => setWing(e.target.value)} placeholder="e.g., Wing A, Core" className="bg-background/50 border-border" />
+              </div>
+            </div>
+
+            {/* Drop zone */}
+            <div
+              onDrop={handleDrop}
+              onDragOver={e => e.preventDefault()}
+              className="border-2 border-dashed border-primary/30 rounded-xl p-8 text-center bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all cursor-pointer"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
+                <Upload className="w-7 h-7 text-primary" />
+              </div>
+              <p className="font-bold text-foreground mb-1">Drop photos here or click to browse</p>
+              <p className="text-sm text-muted-foreground">JPEG, PNG, TIFF — up to 50MB per file</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                multiple
+                accept="image/*"
+                onChange={e => handleFileSelect(e.target.files)}
+              />
+            </div>
+
+            {/* File list with progress */}
+            {uploadFiles.length > 0 && (
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {uploadFiles.map((f, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 bg-card rounded-lg border border-border">
+                    <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                      <ImageIcon className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium truncate">{f.file.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{(f.file.size / 1024 / 1024).toFixed(1)} MB</p>
+                      {f.status === "uploading" && <Progress value={f.progress} className="h-1 mt-1" />}
+                    </div>
+                    <div className="shrink-0">
+                      {f.status === "pending" && <Badge variant="secondary" className="text-[10px]">Ready</Badge>}
+                      {f.status === "uploading" && <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]">{f.progress}%</Badge>}
+                      {f.status === "complete" && <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[10px]"><CheckCircle className="w-2.5 h-2.5 mr-1" /> Done</Badge>}
+                      {f.status === "error" && <Badge className="bg-destructive/20 text-destructive border-destructive/30 text-[10px]"><AlertTriangle className="w-2.5 h-2.5 mr-1" /> Error</Badge>}
+                    </div>
+                    {f.status === "pending" && (
+                      <button onClick={() => setUploadFiles(prev => prev.filter((_, j) => j !== i))}>
+                        <X className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex gap-3 pt-2">
+              <Button variant="outline" onClick={() => setShowUploadModal(false)} className="flex-1 border-border">Cancel</Button>
+              <Button
+                onClick={handleUploadAll}
+                disabled={isUploading || uploadFiles.filter(f => f.status === "pending").length === 0}
+                className="flex-1 bg-primary text-primary-foreground font-bold"
+              >
+                {isUploading ? (
+                  <><div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" /> Uploading...</>
+                ) : (
+                  <><Upload className="w-4 h-4 mr-2" /> Upload {uploadFiles.filter(f => f.status === "pending").length} Files</>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Stitch Modal */}
+      <Dialog open={showStitchModal} onOpenChange={setShowStitchModal}>
+        <DialogContent className="bg-[#0d1424] border border-border max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display flex items-center gap-3">
+              <GitMerge className="w-5 h-5 text-purple-400" />
+              Stitch Panorama Segments
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-2">
+            <p className="text-sm text-muted-foreground">
+              Stitching {selectedPhotos.size} panorama segments using equirectangular overlap detection with ~16.7% overlap compensation between 60° segments.
+            </p>
+
+            {stitchStatus === "idle" && (
+              <Button onClick={handleStitchRequest} className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold">
+                <GitMerge className="w-4 h-4 mr-2" /> Start Stitching
+              </Button>
+            )}
+
+            {stitchStatus === "queued" || stitchStatus === "stitching" ? (
+              <div className="text-center py-6 space-y-3">
+                <div className="w-12 h-12 rounded-full border-2 border-purple-500 border-t-transparent animate-spin mx-auto" />
+                <p className="text-sm font-mono text-purple-400 animate-pulse">STITCHING PANORAMA...</p>
+                <p className="text-xs text-muted-foreground">Job ID: {stitchJobId}</p>
+              </div>
+            ) : null}
+
+            {stitchStatus === "complete" && (
+              <div className="text-center py-4">
+                <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-2" />
+                <p className="text-sm font-bold text-green-400">Panorama stitched successfully!</p>
+              </div>
+            )}
+
+            {stitchStatus === "failed" && (
+              <div className="text-center py-4">
+                <AlertTriangle className="w-12 h-12 text-destructive mx-auto mb-2" />
+                <p className="text-sm text-destructive">Stitching failed. Check photo compatibility.</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI Assist */}
+      <AiAssistModal
+        open={showAiAssist}
+        onClose={() => setShowAiAssist(false)}
+        context="upload"
+        contextLabel="Photo Upload"
+      />
     </div>
   );
 }

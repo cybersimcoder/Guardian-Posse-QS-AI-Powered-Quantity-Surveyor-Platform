@@ -10,6 +10,7 @@ import ProjectPhotos from "@/pages/project/photos";
 import AskQuestion from "@/pages/project/ask";
 import MeasurementsDashboard from "@/pages/project/measurements";
 import ProgressClaims from "@/pages/project/claims";
+import MarssimSurvey from "@/pages/project/marssim";
 import Reports from "@/pages/reports";
 import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
@@ -35,6 +36,7 @@ function Router() {
         <Route path="/projects/:id/ask" component={AskQuestion} />
         <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
         <Route path="/projects/:id/claims" component={ProgressClaims} />
+        <Route path="/projects/:id/marssim" component={MarssimSurvey} />
         
         {/* Global Routes */}
         <Route path="/reports" component={Reports} />
