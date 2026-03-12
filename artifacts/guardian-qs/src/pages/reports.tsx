@@ -32,7 +32,7 @@ export default function Reports() {
               <h3 className="text-lg font-bold text-foreground mb-2">{report.title}</h3>
               <p className="text-sm text-muted-foreground mb-6 h-10">{report.desc}</p>
               
-              <Button className="w-full bg-background border border-border hover:border-primary hover:text-primary transition-colors">
+              <Button className="w-full bg-background border border-border text-foreground hover:border-primary hover:text-primary transition-colors">
                 <Download className="w-4 h-4 mr-2" />
                 Generate
               </Button>
