@@ -1,22 +1,36 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: projects
+    description: QS Project management
+  - name: photosets
+    description: Photo set management
+  - name: photos
+    description: Photo management
+  - name: measurements
+    description: Quantity measurements
+  - name: questions
+    description: Natural language question interface
+  - name: boq
+    description: Bill of Quantities
+  - name: claims
+    description: Progress claims
+  - name: analysis
+    description: Vision analysis operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,416 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/{id}/stats:
+    get:
+      operationId: getProjectStats
+      tags: [projects]
+      summary: Get project statistics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectStats"
+
+  /projects/{projectId}/photosets:
+    get:
+      operationId: listPhotoSets
+      tags: [photosets]
+      summary: List photo sets for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of photo sets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhotoSet"
+    post:
+      operationId: createPhotoSet
+      tags: [photosets]
+      summary: Create a photo set
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePhotoSetRequest"
+      responses:
+        "201":
+          description: Created photo set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoSet"
+
+  /projects/{projectId}/photos:
+    get:
+      operationId: listPhotos
+      tags: [photos]
+      summary: List photos for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: building
+          in: query
+          schema:
+            type: string
+        - name: wing
+          in: query
+          schema:
+            type: string
+        - name: photoSetId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Photo"
+
+  /projects/{projectId}/measurements:
+    get:
+      operationId: listMeasurements
+      tags: [measurements]
+      summary: List measurements for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: itemType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of measurements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Measurement"
+
+  /projects/{projectId}/questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: askQuestion
+      tags: [questions]
+      summary: Ask a natural language question
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskQuestionRequest"
+      responses:
+        "202":
+          description: Question submitted for analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    get:
+      operationId: getQuestion
+      tags: [questions]
+      summary: Get question by ID (poll for answer)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question with answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /photos/{id}/analyze:
+    post:
+      operationId: analyzePhoto
+      tags: [analysis]
+      summary: Trigger vision analysis on a photo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzePhotoRequest"
+      responses:
+        "202":
+          description: Analysis started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /analysis/{jobId}:
+    get:
+      operationId: getAnalysisJob
+      tags: [analysis]
+      summary: Get analysis job status and results
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /projects/{projectId}/boq:
+    get:
+      operationId: listBoqItems
+      tags: [boq]
+      summary: List BOQ items for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of BOQ items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoqItem"
+    post:
+      operationId: createBoqItem
+      tags: [boq]
+      summary: Create a BOQ item
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBoqItemRequest"
+      responses:
+        "201":
+          description: Created BOQ item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoqItem"
+
+  /projects/{projectId}/claims:
+    get:
+      operationId: listClaims
+      tags: [claims]
+      summary: List progress claims for a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of progress claims
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressClaim"
+    post:
+      operationId: createClaim
+      tags: [claims]
+      summary: Generate a progress claim
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClaimRequest"
+      responses:
+        "201":
+          description: Created progress claim
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressClaim"
+
+  /photos/upload:
+    post:
+      operationId: uploadPhoto
+      tags: [photos]
+      summary: Upload a photo for analysis
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                projectId:
+                  type: integer
+                photoSetId:
+                  type: integer
+                isPanorama:
+                  type: boolean
+              required:
+                - file
+                - projectId
+      responses:
+        "201":
+          description: Uploaded photo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +458,539 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: string
+          nullable: true
+        clientName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, completed, on_hold, archived]
+        photoCount:
+          type: integer
+        lastUpdateDate:
+          type: string
+          nullable: true
+        overallCompletion:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - status
+        - photoCount
+        - createdAt
+
+    CreateProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        clientName:
+          type: string
+        status:
+          type: string
+          enum: [active, completed, on_hold, archived]
+      required:
+        - name
+
+    ProjectStats:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        totalPhotos:
+          type: integer
+        analyzedPhotos:
+          type: integer
+        totalMeasurements:
+          type: integer
+        pendingQuestions:
+          type: integer
+        answeredQuestions:
+          type: integer
+        boqItems:
+          type: integer
+        avgConsensusConfidence:
+          type: number
+          nullable: true
+        flaggedMeasurements:
+          type: integer
+        measurementsByCategory:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+        - projectId
+        - totalPhotos
+        - analyzedPhotos
+        - totalMeasurements
+        - pendingQuestions
+        - answeredQuestions
+        - boqItems
+        - flaggedMeasurements
+        - measurementsByCategory
+
+    PhotoSet:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        source:
+          type: string
+          enum: [multivista, manual, procore, mobile, openspace]
+        building:
+          type: string
+          nullable: true
+        wing:
+          type: string
+          nullable: true
+        floor:
+          type: string
+          nullable: true
+        area:
+          type: string
+          nullable: true
+        photoType:
+          type: string
+          enum: [standard, panorama_360, aerial]
+        photoCount:
+          type: integer
+        captureDate:
+          type: string
+          nullable: true
+        processingStatus:
+          type: string
+          enum: [queued, processing, complete, failed]
+        uploadedAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - source
+        - photoType
+        - photoCount
+        - processingStatus
+        - uploadedAt
+
+    CreatePhotoSetRequest:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [multivista, manual, procore, mobile, openspace]
+        building:
+          type: string
+        wing:
+          type: string
+        floor:
+          type: string
+        area:
+          type: string
+        photoType:
+          type: string
+          enum: [standard, panorama_360, aerial]
+        captureDate:
+          type: string
+      required:
+        - source
+        - photoType
+
+    Photo:
+      type: object
+      properties:
+        id:
+          type: integer
+        photoSetId:
+          type: integer
+          nullable: true
+        projectId:
+          type: integer
+        fileUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+        isPanorama:
+          type: boolean
+        gpsLat:
+          type: number
+          nullable: true
+        gpsLng:
+          type: number
+          nullable: true
+        analysisStatus:
+          type: string
+          enum: [pending, analyzing, complete, failed]
+        analysisResults:
+          nullable: true
+          type: object
+          additionalProperties: true
+        building:
+          type: string
+          nullable: true
+        wing:
+          type: string
+          nullable: true
+        captureDate:
+          type: string
+          nullable: true
+        uploadedAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - fileUrl
+        - isPanorama
+        - analysisStatus
+        - uploadedAt
+
+    Measurement:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        photoId:
+          type: integer
+          nullable: true
+        questionId:
+          type: integer
+          nullable: true
+        category:
+          type: string
+          enum: [count, linear, area, volume, percentage]
+        itemType:
+          type: string
+        measuredValue:
+          type: number
+        unit:
+          type: string
+        consensusConfidence:
+          type: number
+          nullable: true
+        agentResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentResult"
+          nullable: true
+        consensusMethod:
+          type: string
+          nullable: true
+        sovereign144Hash:
+          type: string
+          nullable: true
+        verified:
+          type: boolean
+        humanOverrideValue:
+          type: number
+          nullable: true
+        flaggedForReview:
+          type: boolean
+        measuredAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - category
+        - itemType
+        - measuredValue
+        - unit
+        - verified
+        - flaggedForReview
+        - measuredAt
+
+    AgentResult:
+      type: object
+      properties:
+        agentName:
+          type: string
+        model:
+          type: string
+        value:
+          type: number
+        confidence:
+          type: number
+        reasoning:
+          type: string
+          nullable: true
+      required:
+        - agentName
+        - model
+        - value
+        - confidence
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        questionText:
+          type: string
+        parsedIntent:
+          nullable: true
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+          enum: [submitted, analyzing, answered, flagged]
+        answerText:
+          type: string
+          nullable: true
+        answerValue:
+          type: number
+          nullable: true
+        answerUnit:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+          nullable: true
+        photoEvidence:
+          type: array
+          items:
+            type: integer
+          nullable: true
+        agentBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentResult"
+          nullable: true
+        consensusStats:
+          nullable: true
+          type: object
+          properties:
+            mean:
+              type: number
+            median:
+              type: number
+            stdDev:
+              type: number
+            agreementLevel:
+              type: string
+          additionalProperties: true
+        askedAt:
+          type: string
+        answeredAt:
+          type: string
+          nullable: true
+      required:
+        - id
+        - projectId
+        - questionText
+        - status
+        - askedAt
+
+    AskQuestionRequest:
+      type: object
+      properties:
+        questionText:
+          type: string
+        building:
+          type: string
+        wing:
+          type: string
+        photoSetIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - questionText
+
+    AnalyzePhotoRequest:
+      type: object
+      properties:
+        targetItem:
+          type: string
+        category:
+          type: string
+          enum: [count, linear, area, volume, percentage]
+        customPrompt:
+          type: string
+      required:
+        - targetItem
+        - category
+
+    AnalysisJob:
+      type: object
+      properties:
+        jobId:
+          type: string
+        photoId:
+          type: integer
+        status:
+          type: string
+          enum: [queued, running, complete, failed]
+        targetItem:
+          type: string
+        agentResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentResult"
+          nullable: true
+        consensusResult:
+          nullable: true
+          type: object
+          properties:
+            value:
+              type: number
+            unit:
+              type: string
+            confidence:
+              type: number
+            method:
+              type: string
+            agreementLevel:
+              type: string
+            sovereign144Hash:
+              type: string
+          additionalProperties: true
+        createdAt:
+          type: string
+        completedAt:
+          type: string
+          nullable: true
+      required:
+        - jobId
+        - photoId
+        - status
+        - targetItem
+        - createdAt
+
+    BoqItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        itemCode:
+          type: string
+          nullable: true
+        description:
+          type: string
+        unit:
+          type: string
+        plannedQuantity:
+          type: number
+        measuredQuantity:
+          type: number
+        approvedQuantity:
+          type: number
+        unitRate:
+          type: number
+          nullable: true
+        variance:
+          type: number
+          nullable: true
+        completionPct:
+          type: number
+        trade:
+          type: string
+          nullable: true
+      required:
+        - id
+        - projectId
+        - description
+        - unit
+        - plannedQuantity
+        - measuredQuantity
+        - approvedQuantity
+        - completionPct
+
+    CreateBoqItemRequest:
+      type: object
+      properties:
+        itemCode:
+          type: string
+        description:
+          type: string
+        unit:
+          type: string
+        plannedQuantity:
+          type: number
+        unitRate:
+          type: number
+        trade:
+          type: string
+      required:
+        - description
+        - unit
+        - plannedQuantity
+
+    ProgressClaim:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        claimNumber:
+          type: integer
+        periodStart:
+          type: string
+        periodEnd:
+          type: string
+        totalValue:
+          type: number
+        status:
+          type: string
+          enum: [draft, submitted, approved, paid]
+        lineItems:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+          nullable: true
+        sovereign144Hash:
+          type: string
+          nullable: true
+        generatedAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - claimNumber
+        - periodStart
+        - periodEnd
+        - totalValue
+        - status
+        - generatedAt
+
+    CreateClaimRequest:
+      type: object
+      properties:
+        periodStart:
+          type: string
+        periodEnd:
+          type: string
+      required:
+        - periodStart
+        - periodEnd

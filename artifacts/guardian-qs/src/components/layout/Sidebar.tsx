@@ -1,0 +1,98 @@
+import { Link, useLocation } from "wouter";
+import { cn } from "@/lib/utils";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet } from "lucide-react";
+
+interface SidebarProps {
+  projectId?: string;
+}
+
+export function Sidebar({ projectId }: SidebarProps) {
+  const [location] = useLocation();
+
+  const globalNav = [
+    { name: "All Projects", path: "/", icon: LayoutDashboard },
+    { name: "System Reports", path: "/reports", icon: FileText },
+    { name: "Settings", path: "/settings", icon: Settings },
+  ];
+
+  const projectNav = projectId ? [
+    { name: "Project Overview", path: `/projects/${projectId}`, icon: HardHat },
+    { name: "Photo Library", path: `/projects/${projectId}/photos`, icon: Camera },
+    { name: "Ask Agent Focus Group", path: `/projects/${projectId}/ask`, icon: MessageSquare },
+    { name: "Measurement & BOQ", path: `/projects/${projectId}/measurements`, icon: LineChart },
+    { name: "Progress Claims", path: `/projects/${projectId}/claims`, icon: FileSpreadsheet },
+  ] : [];
+
+  return (
+    <aside className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex">
+      <div className="p-6 flex items-center gap-3">
+        <div className="w-8 h-8 rounded bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center">
+          <ShieldCheck className="w-5 h-5 text-background" />
+        </div>
+        <div>
+          <h1 className="font-display font-bold text-foreground leading-tight tracking-wider">GUARDIAN</h1>
+          <p className="text-[10px] text-primary uppercase tracking-widest font-mono">Posse QS</p>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 py-2 space-y-8">
+        {projectId && (
+          <div>
+            <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">Project Tools</h2>
+            <nav className="space-y-1">
+              {projectNav.map((item) => {
+                const isActive = location === item.path || (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
+                return (
+                  <Link key={item.path} href={item.path} className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                    isActive 
+                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]" 
+                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                  )}>
+                    <item.icon className={cn("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
+
+        <div>
+          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">Global</h2>
+          <nav className="space-y-1">
+            {globalNav.map((item) => {
+              const isActive = location === item.path;
+              return (
+                <Link key={item.path} href={item.path} className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                  isActive 
+                    ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]" 
+                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                )}>
+                  <item.icon className={cn("w-4 h-4", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      <div className="p-4 border-t border-border/50">
+        <div className="bg-background rounded-lg p-3 border border-border flex items-center gap-3">
+          <div className="w-8 h-8 rounded bg-muted flex items-center justify-center">
+            <span className="text-xs font-mono text-primary">RRI</span>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-foreground">Relay Node Active</p>
+            <p className="text-xs text-primary flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+              Connected
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}

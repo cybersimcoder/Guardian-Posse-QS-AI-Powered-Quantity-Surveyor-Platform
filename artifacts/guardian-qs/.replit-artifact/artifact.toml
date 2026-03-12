@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Guardian Posse QS"
+version = "1.0.0"
+id = "artifacts/guardian-qs"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 21380
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/guardian-qs run dev"
+
+[services.env]
+PORT = "21380"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/guardian-qs", "run", "build"]
+publicDir = "artifacts/guardian-qs/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

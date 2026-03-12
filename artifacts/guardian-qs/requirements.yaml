@@ -1,0 +1,15 @@
+packages:
+  "recharts": "For measurement dashboard and BOQ progress charts"
+  "framer-motion": "For agent consensus animations and smooth UI transitions"
+  "date-fns": "For formatting dates in photo captures and claims"
+  "react-dropzone": "For bulk photo uploads in the photo library"
+images:
+  - path: "artifacts/guardian-qs/public/images/logo.png"
+    description: "Minimalist futuristic construction logo in teal and cyan on dark background, geometric shape"
+    aspect_ratio: "1:1"
+  - path: "artifacts/guardian-qs/public/images/auth-bg.png"
+    description: "Dark, moody 3D render of a construction site at night with glowing blue and teal laser grid scanning the environment, high tech, industrial"
+    aspect_ratio: "16:9"
+notes:
+  - "App assumes dark mode by default"
+  - "Mock data used as fallback if API returns empty to demonstrate the UI"

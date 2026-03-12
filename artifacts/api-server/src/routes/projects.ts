@@ -1,0 +1,519 @@
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  projectsTable,
+  photoSetsTable,
+  photosTable,
+  measurementsTable,
+  questionsTable,
+  boqItemsTable,
+  progressClaimsTable,
+  analysisJobsTable,
+} from "@workspace/db";
+import { eq, and, count, avg, sql } from "drizzle-orm";
+import crypto from "crypto";
+
+const router = Router();
+
+function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0) {
+  return {
+    id: p.id,
+    name: p.name,
+    address: p.address ?? null,
+    clientName: p.clientName ?? null,
+    status: p.status,
+    photoCount,
+    lastUpdateDate: null,
+    overallCompletion: null,
+    createdAt: p.createdAt.toISOString(),
+  };
+}
+
+router.get("/projects", async (_req, res) => {
+  const projects = await db.select().from(projectsTable).orderBy(projectsTable.createdAt);
+  const result = [];
+  for (const p of projects) {
+    const [{ cnt }] = await db
+      .select({ cnt: count() })
+      .from(photosTable)
+      .where(eq(photosTable.projectId, p.id));
+    result.push(toProjectResponse(p, Number(cnt)));
+  }
+  res.json(result);
+});
+
+router.post("/projects", async (req, res) => {
+  const { name, address, clientName, status } = req.body;
+  const [p] = await db
+    .insert(projectsTable)
+    .values({ name, address, clientName, status: status ?? "active" })
+    .returning();
+  res.status(201).json(toProjectResponse(p, 0));
+});
+
+router.get("/projects/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
+  if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
+  const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
+  res.json(toProjectResponse(p, Number(cnt)));
+});
+
+router.get("/projects/:id/stats", async (req, res) => {
+  const projectId = Number(req.params.id);
+
+  const [{ totalPhotos }] = await db
+    .select({ totalPhotos: count() })
+    .from(photosTable)
+    .where(eq(photosTable.projectId, projectId));
+
+  const [{ analyzedPhotos }] = await db
+    .select({ analyzedPhotos: count() })
+    .from(photosTable)
+    .where(and(eq(photosTable.projectId, projectId), eq(photosTable.analysisStatus, "complete")));
+
+  const [{ totalMeasurements }] = await db
+    .select({ totalMeasurements: count() })
+    .from(measurementsTable)
+    .where(eq(measurementsTable.projectId, projectId));
+
+  const [{ pendingQuestions }] = await db
+    .select({ pendingQuestions: count() })
+    .from(questionsTable)
+    .where(and(eq(questionsTable.projectId, projectId), eq(questionsTable.status, "submitted")));
+
+  const [{ answeredQuestions }] = await db
+    .select({ answeredQuestions: count() })
+    .from(questionsTable)
+    .where(and(eq(questionsTable.projectId, projectId), eq(questionsTable.status, "answered")));
+
+  const [{ boqItems }] = await db
+    .select({ boqItems: count() })
+    .from(boqItemsTable)
+    .where(eq(boqItemsTable.projectId, projectId));
+
+  const confidenceResult = await db
+    .select({ avgConfidence: avg(measurementsTable.consensusConfidence) })
+    .from(measurementsTable)
+    .where(eq(measurementsTable.projectId, projectId));
+
+  const [{ flaggedMeasurements }] = await db
+    .select({ flaggedMeasurements: count() })
+    .from(measurementsTable)
+    .where(and(eq(measurementsTable.projectId, projectId), eq(measurementsTable.flaggedForReview, true)));
+
+  const categoryRows = await db
+    .select({ category: measurementsTable.category, cnt: count() })
+    .from(measurementsTable)
+    .where(eq(measurementsTable.projectId, projectId))
+    .groupBy(measurementsTable.category);
+
+  const measurementsByCategory: Record<string, number> = {};
+  for (const row of categoryRows) {
+    measurementsByCategory[row.category] = Number(row.cnt);
+  }
+
+  res.json({
+    projectId,
+    totalPhotos: Number(totalPhotos),
+    analyzedPhotos: Number(analyzedPhotos),
+    totalMeasurements: Number(totalMeasurements),
+    pendingQuestions: Number(pendingQuestions),
+    answeredQuestions: Number(answeredQuestions),
+    boqItems: Number(boqItems),
+    avgConsensusConfidence: confidenceResult[0]?.avgConfidence
+      ? Number(confidenceResult[0].avgConfidence)
+      : null,
+    flaggedMeasurements: Number(flaggedMeasurements),
+    measurementsByCategory,
+  });
+});
+
+router.get("/projects/:projectId/photosets", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const sets = await db
+    .select()
+    .from(photoSetsTable)
+    .where(eq(photoSetsTable.projectId, projectId))
+    .orderBy(photoSetsTable.uploadedAt);
+  res.json(
+    sets.map((s) => ({
+      ...s,
+      captureDate: s.captureDate ?? null,
+      uploadedAt: s.uploadedAt.toISOString(),
+    }))
+  );
+});
+
+router.post("/projects/:projectId/photosets", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { source, building, wing, floor, area, photoType, captureDate } = req.body;
+  const [ps] = await db
+    .insert(photoSetsTable)
+    .values({ projectId, source, building, wing, floor, area, photoType: photoType ?? "standard", captureDate })
+    .returning();
+  res.status(201).json({ ...ps, captureDate: ps.captureDate ?? null, uploadedAt: ps.uploadedAt.toISOString() });
+});
+
+router.get("/projects/:projectId/photos", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { building, wing, photoSetId } = req.query;
+  const conditions = [eq(photosTable.projectId, projectId)];
+  if (building) conditions.push(eq(photosTable.building, String(building)));
+  if (wing) conditions.push(eq(photosTable.wing, String(wing)));
+  if (photoSetId) conditions.push(eq(photosTable.photoSetId, Number(photoSetId)));
+
+  const photos = await db
+    .select()
+    .from(photosTable)
+    .where(and(...conditions))
+    .orderBy(photosTable.uploadedAt);
+
+  res.json(
+    photos.map((p) => ({
+      ...p,
+      captureDate: p.captureDate ?? null,
+      uploadedAt: p.uploadedAt.toISOString(),
+    }))
+  );
+});
+
+router.get("/projects/:projectId/measurements", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { category, itemType } = req.query;
+  const conditions = [eq(measurementsTable.projectId, projectId)];
+  if (category) conditions.push(eq(measurementsTable.category, String(category)));
+  if (itemType) conditions.push(eq(measurementsTable.itemType, String(itemType)));
+
+  const measurements = await db
+    .select()
+    .from(measurementsTable)
+    .where(and(...conditions))
+    .orderBy(measurementsTable.measuredAt);
+
+  res.json(
+    measurements.map((m) => ({
+      ...m,
+      measuredAt: m.measuredAt.toISOString(),
+    }))
+  );
+});
+
+router.get("/projects/:projectId/questions", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const questions = await db
+    .select()
+    .from(questionsTable)
+    .where(eq(questionsTable.projectId, projectId))
+    .orderBy(questionsTable.askedAt);
+  res.json(
+    questions.map((q) => ({
+      ...q,
+      askedAt: q.askedAt.toISOString(),
+      answeredAt: q.answeredAt?.toISOString() ?? null,
+    }))
+  );
+});
+
+router.post("/projects/:projectId/questions", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { questionText, building, wing, photoSetIds } = req.body;
+
+  const [q] = await db
+    .insert(questionsTable)
+    .values({
+      projectId,
+      questionText,
+      status: "analyzing",
+      parsedIntent: { building, wing, photoSetIds },
+    })
+    .returning();
+
+  processQuestion(q.id, projectId, questionText).catch(console.error);
+
+  res.status(202).json({ ...q, askedAt: q.askedAt.toISOString(), answeredAt: null });
+});
+
+router.get("/questions/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const [q] = await db.select().from(questionsTable).where(eq(questionsTable.id, id));
+  if (!q) return res.status(404).json({ error: "not_found", message: "Question not found" });
+  res.json({ ...q, askedAt: q.askedAt.toISOString(), answeredAt: q.answeredAt?.toISOString() ?? null });
+});
+
+router.get("/projects/:projectId/boq", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const items = await db.select().from(boqItemsTable).where(eq(boqItemsTable.projectId, projectId));
+  res.json(items);
+});
+
+router.post("/projects/:projectId/boq", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { itemCode, description, unit, plannedQuantity, unitRate, trade } = req.body;
+  const [item] = await db
+    .insert(boqItemsTable)
+    .values({ projectId, itemCode, description, unit, plannedQuantity, unitRate, trade })
+    .returning();
+  res.status(201).json(item);
+});
+
+router.get("/projects/:projectId/claims", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const claims = await db
+    .select()
+    .from(progressClaimsTable)
+    .where(eq(progressClaimsTable.projectId, projectId))
+    .orderBy(progressClaimsTable.generatedAt);
+  res.json(claims.map((c) => ({ ...c, generatedAt: c.generatedAt.toISOString() })));
+});
+
+router.post("/projects/:projectId/claims", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { periodStart, periodEnd } = req.body;
+
+  const boqItems = await db.select().from(boqItemsTable).where(eq(boqItemsTable.projectId, projectId));
+  const lineItems = boqItems.map((item) => ({
+    id: item.id,
+    description: item.description,
+    unit: item.unit,
+    measuredQuantity: item.measuredQuantity,
+    approvedQuantity: item.approvedQuantity,
+    unitRate: item.unitRate ?? 0,
+    value: (item.approvedQuantity ?? 0) * (item.unitRate ?? 0),
+  }));
+  const totalValue = lineItems.reduce((sum, li) => sum + li.value, 0);
+
+  const existingClaims = await db
+    .select({ cnt: count() })
+    .from(progressClaimsTable)
+    .where(eq(progressClaimsTable.projectId, projectId));
+  const claimNumber = Number(existingClaims[0].cnt) + 1;
+
+  const hash = crypto
+    .createHash("sha256")
+    .update(JSON.stringify({ projectId, claimNumber, totalValue, lineItems }))
+    .digest("hex");
+
+  const [claim] = await db
+    .insert(progressClaimsTable)
+    .values({ projectId, claimNumber, periodStart, periodEnd, totalValue, lineItems, sovereign144Hash: hash })
+    .returning();
+
+  res.status(201).json({ ...claim, generatedAt: claim.generatedAt.toISOString() });
+});
+
+router.post("/photos/:id/analyze", async (req, res) => {
+  const photoId = Number(req.params.id);
+  const { targetItem, category, customPrompt } = req.body;
+
+  const [photo] = await db.select().from(photosTable).where(eq(photosTable.id, photoId));
+  if (!photo) return res.status(404).json({ error: "not_found", message: "Photo not found" });
+
+  const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+
+  const [job] = await db
+    .insert(analysisJobsTable)
+    .values({ jobId, photoId, targetItem, category, customPrompt, status: "queued" })
+    .returning();
+
+  runAnalysis(job.id, photo.projectId, targetItem, category, photo).catch(console.error);
+
+  res.status(202).json({
+    jobId: job.jobId,
+    photoId: job.photoId,
+    status: job.status,
+    targetItem: job.targetItem,
+    agentResults: null,
+    consensusResult: null,
+    createdAt: job.createdAt.toISOString(),
+    completedAt: null,
+  });
+});
+
+router.get("/analysis/:jobId", async (req, res) => {
+  const [job] = await db.select().from(analysisJobsTable).where(eq(analysisJobsTable.jobId, req.params.jobId));
+  if (!job) return res.status(404).json({ error: "not_found", message: "Job not found" });
+  res.json({
+    ...job,
+    createdAt: job.createdAt.toISOString(),
+    completedAt: job.completedAt?.toISOString() ?? null,
+  });
+});
+
+router.post("/photos/upload", async (req, res) => {
+  const { projectId, photoSetId, isPanorama } = req.body;
+  const fileUrl = `/api/photos/placeholder_${Date.now()}.jpg`;
+
+  const [photo] = await db
+    .insert(photosTable)
+    .values({
+      projectId: Number(projectId),
+      photoSetId: photoSetId ? Number(photoSetId) : undefined,
+      fileUrl,
+      isPanorama: isPanorama === "true" || isPanorama === true,
+      analysisStatus: "pending",
+    })
+    .returning();
+
+  res.status(201).json({ ...photo, uploadedAt: photo.uploadedAt.toISOString(), captureDate: null });
+});
+
+async function processQuestion(questionId: number, projectId: number, questionText: string) {
+  await new Promise((r) => setTimeout(r, 800));
+
+  const lowerQ = questionText.toLowerCase();
+  let targetItem = "construction elements";
+  let category: "count" | "linear" | "area" | "volume" | "percentage" = "count";
+  let unit = "each";
+
+  if (lowerQ.includes("hanger") || lowerQ.includes("bracket")) { targetItem = "cable tray hangers"; }
+  else if (lowerQ.includes("fixture") || lowerQ.includes("light")) { targetItem = "light fixtures"; }
+  else if (lowerQ.includes("cable tray")) { targetItem = "cable tray sections"; category = "linear"; unit = "linear ft"; }
+  else if (lowerQ.includes("cable") || lowerQ.includes("conduit")) { targetItem = "cable runs"; category = "linear"; unit = "linear ft"; }
+  else if (lowerQ.includes("sprinkler")) { targetItem = "sprinkler heads"; }
+  else if (lowerQ.includes("ductwork") || lowerQ.includes("hvac")) { targetItem = "ductwork"; category = "linear"; unit = "linear ft"; }
+  else if (lowerQ.includes("percent") || lowerQ.includes("completion") || lowerQ.includes("complete")) { targetItem = "completion"; category = "percentage"; unit = "%"; }
+  else if (lowerQ.includes("sq ft") || lowerQ.includes("drywall") || lowerQ.includes("floor")) { category = "area"; unit = "sq ft"; }
+
+  const agentResults = generateMockAgentResults(targetItem, category);
+  const consensus = calculateConsensus(agentResults);
+
+  await db
+    .update(questionsTable)
+    .set({
+      status: "answered",
+      answerValue: consensus.value,
+      answerUnit: unit,
+      answerText: `Based on analysis of available photos, I counted ${consensus.value} ${unit} of ${targetItem}. ${consensus.agreementLevel === "UNANIMOUS" ? "All agents reached unanimous agreement." : `Agents reached ${consensus.agreementLevel} agreement.`} Consensus confidence: ${Math.round(consensus.confidence * 100)}%.`,
+      confidence: consensus.confidence,
+      agentBreakdown: agentResults,
+      consensusStats: {
+        mean: consensus.mean,
+        median: consensus.median,
+        stdDev: consensus.stdDev,
+        agreementLevel: consensus.agreementLevel,
+      },
+      answeredAt: new Date(),
+    })
+    .where(eq(questionsTable.id, questionId));
+
+  const hash = crypto
+    .createHash("sha256")
+    .update(JSON.stringify({ questionId, projectId, consensus }))
+    .digest("hex");
+
+  await db.insert(measurementsTable).values({
+    projectId,
+    questionId,
+    category,
+    itemType: targetItem,
+    measuredValue: consensus.value,
+    unit,
+    consensusConfidence: consensus.confidence,
+    agentResults,
+    consensusMethod: "median",
+    sovereign144Hash: hash,
+    verified: consensus.confidence >= 0.75,
+    flaggedForReview: consensus.confidence < 0.75,
+  });
+}
+
+async function runAnalysis(
+  jobId: number,
+  projectId: number,
+  targetItem: string,
+  category: string,
+  _photo: typeof photosTable.$inferSelect
+) {
+  await db
+    .update(analysisJobsTable)
+    .set({ status: "running" })
+    .where(eq(analysisJobsTable.id, jobId));
+
+  await new Promise((r) => setTimeout(r, 1200));
+
+  const agentResults = generateMockAgentResults(targetItem, category as "count" | "linear" | "area" | "volume" | "percentage");
+  const consensus = calculateConsensus(agentResults);
+
+  const hash = crypto
+    .createHash("sha256")
+    .update(JSON.stringify({ jobId, targetItem, consensus }))
+    .digest("hex");
+
+  const consensusResult = {
+    value: consensus.value,
+    unit: category === "count" ? "each" : category === "linear" ? "linear ft" : category === "area" ? "sq ft" : "each",
+    confidence: consensus.confidence,
+    method: "median",
+    agreementLevel: consensus.agreementLevel,
+    sovereign144Hash: hash,
+  };
+
+  await db
+    .update(analysisJobsTable)
+    .set({ status: "complete", agentResults, consensusResult, completedAt: new Date() })
+    .where(eq(analysisJobsTable.id, jobId));
+
+  await db.insert(measurementsTable).values({
+    projectId,
+    category: category as "count" | "linear" | "area" | "volume" | "percentage",
+    itemType: targetItem,
+    measuredValue: consensus.value,
+    unit: consensusResult.unit,
+    consensusConfidence: consensus.confidence,
+    agentResults,
+    consensusMethod: "median",
+    sovereign144Hash: hash,
+    verified: consensus.confidence >= 0.75,
+    flaggedForReview: consensus.confidence < 0.75,
+  });
+}
+
+function generateMockAgentResults(targetItem: string, category: string) {
+  const baseValue = category === "count"
+    ? Math.floor(Math.random() * 80) + 20
+    : category === "linear"
+    ? Math.floor(Math.random() * 500) + 100
+    : Math.floor(Math.random() * 90) + 10;
+
+  const agents = [
+    { agentName: "SecuritySentinel", model: "grok-vision" },
+    { agentName: "AiOracle", model: "gpt-4o-vision" },
+    { agentName: "DataWizard", model: "gemini-2.5-flash" },
+    { agentName: "ComplianceChief", model: "claude-3.5-sonnet" },
+  ];
+
+  return agents.map((agent) => {
+    const variance = (Math.random() - 0.5) * baseValue * 0.08;
+    const value = Math.max(0, Math.round((baseValue + variance) * 10) / 10);
+    const confidence = 0.78 + Math.random() * 0.18;
+    return {
+      ...agent,
+      value,
+      confidence: Math.round(confidence * 100) / 100,
+      reasoning: `Analyzed ${targetItem} in the provided image with ${agent.model}.`,
+    };
+  });
+}
+
+function calculateConsensus(agentResults: Array<{ value: number; confidence: number }>) {
+  const values = agentResults.map((r) => r.value).sort((a, b) => a - b);
+  const mean = values.reduce((s, v) => s + v, 0) / values.length;
+  const median = values.length % 2 === 0
+    ? (values[values.length / 2 - 1] + values[values.length / 2]) / 2
+    : values[Math.floor(values.length / 2)];
+  const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
+  const stdDev = Math.sqrt(variance);
+  const confidence = agentResults.reduce((s, r) => s + r.confidence, 0) / agentResults.length;
+
+  const maxDeviation = median > 0 ? (Math.max(...values) - Math.min(...values)) / median : 0;
+  let agreementLevel: string;
+  if (maxDeviation <= 0.02) agreementLevel = "UNANIMOUS";
+  else if (maxDeviation <= 0.05) agreementLevel = "STRONG";
+  else if (maxDeviation <= 0.15) agreementLevel = "MODERATE";
+  else agreementLevel = "DISPUTED";
+
+  return { value: Math.round(median * 10) / 10, mean: Math.round(mean * 10) / 10, median, stdDev: Math.round(stdDev * 100) / 100, confidence, agreementLevel };
+}
+
+export default router;

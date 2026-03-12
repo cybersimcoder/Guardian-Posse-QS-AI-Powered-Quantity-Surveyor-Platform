@@ -1,0 +1,155 @@
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const projectsTable = pgTable("qs_projects", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  address: text("address"),
+  clientName: text("client_name"),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true });
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type Project = typeof projectsTable.$inferSelect;
+
+export const photoSetsTable = pgTable("qs_photo_sets", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  source: text("source").notNull().default("manual"),
+  building: text("building"),
+  wing: text("wing"),
+  floor: text("floor"),
+  area: text("area"),
+  photoType: text("photo_type").notNull().default("standard"),
+  photoCount: integer("photo_count").notNull().default(0),
+  captureDate: date("capture_date"),
+  processingStatus: text("processing_status").notNull().default("queued"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});
+
+export const insertPhotoSetSchema = createInsertSchema(photoSetsTable).omit({ id: true, uploadedAt: true });
+export type InsertPhotoSet = z.infer<typeof insertPhotoSetSchema>;
+export type PhotoSet = typeof photoSetsTable.$inferSelect;
+
+export const photosTable = pgTable("qs_photos", {
+  id: serial("id").primaryKey(),
+  photoSetId: integer("photo_set_id").references(() => photoSetsTable.id),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  fileUrl: text("file_url").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  isPanorama: boolean("is_panorama").notNull().default(false),
+  gpsLat: doublePrecision("gps_lat"),
+  gpsLng: doublePrecision("gps_lng"),
+  analysisStatus: text("analysis_status").notNull().default("pending"),
+  analysisResults: jsonb("analysis_results"),
+  building: text("building"),
+  wing: text("wing"),
+  captureDate: date("capture_date"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});
+
+export const insertPhotoSchema = createInsertSchema(photosTable).omit({ id: true, uploadedAt: true });
+export type InsertPhoto = z.infer<typeof insertPhotoSchema>;
+export type Photo = typeof photosTable.$inferSelect;
+
+export const measurementsTable = pgTable("qs_measurements", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  photoId: integer("photo_id").references(() => photosTable.id),
+  questionId: integer("question_id"),
+  category: text("category").notNull(),
+  itemType: text("item_type").notNull(),
+  measuredValue: doublePrecision("measured_value").notNull(),
+  unit: text("unit").notNull(),
+  consensusConfidence: doublePrecision("consensus_confidence"),
+  agentResults: jsonb("agent_results"),
+  consensusMethod: text("consensus_method"),
+  sovereign144Hash: text("sovereign_144_hash"),
+  verified: boolean("verified").notNull().default(false),
+  flaggedForReview: boolean("flagged_for_review").notNull().default(false),
+  humanOverrideValue: doublePrecision("human_override_value"),
+  humanOverrideBy: text("human_override_by"),
+  measuredAt: timestamp("measured_at").defaultNow().notNull(),
+});
+
+export const insertMeasurementSchema = createInsertSchema(measurementsTable).omit({ id: true, measuredAt: true });
+export type InsertMeasurement = z.infer<typeof insertMeasurementSchema>;
+export type Measurement = typeof measurementsTable.$inferSelect;
+
+export const questionsTable = pgTable("qs_questions", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  questionText: text("question_text").notNull(),
+  parsedIntent: jsonb("parsed_intent"),
+  status: text("status").notNull().default("submitted"),
+  answerText: text("answer_text"),
+  answerValue: doublePrecision("answer_value"),
+  answerUnit: text("answer_unit"),
+  confidence: doublePrecision("confidence"),
+  photoEvidence: jsonb("photo_evidence"),
+  agentBreakdown: jsonb("agent_breakdown"),
+  consensusStats: jsonb("consensus_stats"),
+  askedAt: timestamp("asked_at").defaultNow().notNull(),
+  answeredAt: timestamp("answered_at"),
+});
+
+export const insertQuestionSchema = createInsertSchema(questionsTable).omit({ id: true, askedAt: true });
+export type InsertQuestion = z.infer<typeof insertQuestionSchema>;
+export type Question = typeof questionsTable.$inferSelect;
+
+export const boqItemsTable = pgTable("qs_boq_items", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  itemCode: text("item_code"),
+  description: text("description").notNull(),
+  unit: text("unit").notNull(),
+  plannedQuantity: doublePrecision("planned_quantity").notNull(),
+  measuredQuantity: doublePrecision("measured_quantity").notNull().default(0),
+  approvedQuantity: doublePrecision("approved_quantity").notNull().default(0),
+  unitRate: doublePrecision("unit_rate"),
+  variance: doublePrecision("variance"),
+  completionPct: doublePrecision("completion_pct").notNull().default(0),
+  trade: text("trade"),
+});
+
+export const insertBoqItemSchema = createInsertSchema(boqItemsTable).omit({ id: true });
+export type InsertBoqItem = z.infer<typeof insertBoqItemSchema>;
+export type BoqItem = typeof boqItemsTable.$inferSelect;
+
+export const progressClaimsTable = pgTable("qs_progress_claims", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  claimNumber: integer("claim_number").notNull(),
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  totalValue: doublePrecision("total_value").notNull(),
+  status: text("status").notNull().default("draft"),
+  lineItems: jsonb("line_items"),
+  sovereign144Hash: text("sovereign_144_hash"),
+  generatedAt: timestamp("generated_at").defaultNow().notNull(),
+});
+
+export const insertProgressClaimSchema = createInsertSchema(progressClaimsTable).omit({ id: true, generatedAt: true });
+export type InsertProgressClaim = z.infer<typeof insertProgressClaimSchema>;
+export type ProgressClaim = typeof progressClaimsTable.$inferSelect;
+
+export const analysisJobsTable = pgTable("qs_analysis_jobs", {
+  id: serial("id").primaryKey(),
+  jobId: text("job_id").notNull().unique(),
+  photoId: integer("photo_id").notNull().references(() => photosTable.id),
+  status: text("status").notNull().default("queued"),
+  targetItem: text("target_item").notNull(),
+  category: text("category").notNull(),
+  customPrompt: text("custom_prompt"),
+  agentResults: jsonb("agent_results"),
+  consensusResult: jsonb("consensus_result"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertAnalysisJobSchema = createInsertSchema(analysisJobsTable).omit({ id: true, createdAt: true });
+export type InsertAnalysisJob = z.infer<typeof insertAnalysisJobSchema>;
+export type AnalysisJob = typeof analysisJobsTable.$inferSelect;
