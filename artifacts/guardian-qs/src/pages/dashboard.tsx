@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Plus, HardHat, Camera, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,9 +7,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
+import { NewProjectModal } from "@/components/NewProjectModal";
 
 export default function Dashboard() {
-  // Try to fetch projects, fallback to demo data if empty/fails
+  const queryClient = useQueryClient();
+  const [showNewProject, setShowNewProject] = useState(false);
+
   const { data: projectsData, isLoading } = useQuery({
     queryKey: ['/api/projects'],
     queryFn: async () => {
@@ -24,6 +28,10 @@ export default function Dashboard() {
 
   const projects = projectsData?.length ? projectsData : DEMO_PROJECTS;
 
+  const handleProjectCreated = () => {
+    queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -31,7 +39,10 @@ export default function Dashboard() {
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
           <p className="text-muted-foreground mt-1">Command center for all Guardian Posse tracked sites.</p>
         </div>
-        <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide">
+        <Button
+          className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20"
+          onClick={() => setShowNewProject(true)}
+        >
           <Plus className="w-4 h-4 mr-2" />
           NEW PROJECT
         </Button>
@@ -65,27 +76,47 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-background/50 rounded-xl border border-border/50">
                     <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1"><Camera className="w-3 h-3"/> Photos</p>
-                      <p className="text-lg font-mono text-foreground">{project.photoCount.toLocaleString()}</p>
+                      <p className="text-lg font-mono text-foreground">{(project.photoCount ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/> Progress</p>
-                      <p className="text-lg font-mono text-foreground">{project.overallCompletion}%</p>
+                      <p className="text-lg font-mono text-foreground">{project.overallCompletion ?? 0}%</p>
                     </div>
                   </div>
                   
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span>Overall Completion</span>
-                      <span className="font-mono text-primary">{project.overallCompletion}%</span>
+                      <span className="font-mono text-primary">{project.overallCompletion ?? 0}%</span>
                     </div>
-                    <Progress value={project.overallCompletion} className="h-1.5" />
+                    <Progress value={project.overallCompletion ?? 0} className="h-1.5" />
                   </div>
                 </CardContent>
               </Card>
             </Link>
           ))}
+
+          {/* Add project card */}
+          <button
+            onClick={() => setShowNewProject(true)}
+            className="group border-2 border-dashed border-border hover:border-primary/40 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:bg-primary/5 min-h-[200px]"
+          >
+            <div className="w-12 h-12 rounded-xl border-2 border-dashed border-border group-hover:border-primary/40 flex items-center justify-center transition-all duration-300">
+              <Plus className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-bold text-muted-foreground group-hover:text-foreground transition-colors">Add New Project</p>
+              <p className="text-xs text-muted-foreground/60 mt-1">AI-assisted configuration</p>
+            </div>
+          </button>
         </div>
       )}
+
+      <NewProjectModal
+        open={showNewProject}
+        onClose={() => setShowNewProject(false)}
+        onCreated={handleProjectCreated}
+      />
     </div>
   );
 }
