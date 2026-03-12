@@ -13,6 +13,7 @@ import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
 import Reports from "@/pages/reports";
 import Settings from "@/pages/settings";
+import Legal from "@/pages/legal";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -41,6 +42,7 @@ function Router() {
         {/* Global Routes */}
         <Route path="/reports" component={Reports} />
         <Route path="/settings" component={Settings} />
+        <Route path="/legal" component={Legal} />
         
         <Route component={NotFound} />
       </Switch>
