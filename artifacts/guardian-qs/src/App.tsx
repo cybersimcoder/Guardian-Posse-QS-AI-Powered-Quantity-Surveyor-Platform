@@ -12,6 +12,7 @@ import MeasurementsDashboard from "@/pages/project/measurements";
 import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
 import Reports from "@/pages/reports";
+import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import NotFound from "@/pages/not-found";
@@ -41,6 +42,7 @@ function Router() {
         
         {/* Global Routes */}
         <Route path="/reports" component={Reports} />
+        <Route path="/documents" component={Documents} />
         <Route path="/settings" component={Settings} />
         <Route path="/legal" component={Legal} />
         
