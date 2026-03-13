@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import {
-  Upload, FileText, Zap, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
+  Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
   BarChart3, Cpu, Info, X, FileCode2, ListChecks, Clock,
   Image, BookOpen, Trash2, Sparkles, FileSpreadsheet, FileImage,
@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -950,10 +949,35 @@ function loadLocalKnowledge(): KnowledgeBank | null {
   try { return JSON.parse(localStorage.getItem(KNOWLEDGE_BANK_KEY) ?? "null"); } catch { return null; }
 }
 function saveLocalKnowledge(bank: KnowledgeBank) {
-  localStorage.setItem(KNOWLEDGE_BANK_KEY, JSON.stringify(bank));
+  try {
+    localStorage.setItem(KNOWLEDGE_BANK_KEY, JSON.stringify(bank));
+  } catch {
+    // If quota is exceeded, save without fullResult blobs and retry
+    const slim: KnowledgeBank = {
+      ...bank,
+      entries: bank.entries.map(e => ({ ...e, fullResult: undefined })),
+    };
+    try { localStorage.setItem(KNOWLEDGE_BANK_KEY, JSON.stringify(slim)); } catch { /* give up */ }
+  }
 }
 function clearLocalKnowledge() {
   localStorage.removeItem(KNOWLEDGE_BANK_KEY);
+}
+
+// Trim a parse result to a safe storage size before persisting to the Knowledge Bank.
+// XER files can have 150 activities × 15 fields each — we keep only the top 30.
+// Universal results are already small (no raw text blob is stored).
+function trimResultForStorage(data: any, isXer: boolean): any {
+  if (!data) return data;
+  if (isXer) {
+    return {
+      ...data,
+      allActivities: (data.allActivities ?? []).slice(0, 30),
+    };
+  }
+  // For universal results: strip the raw extractedText if present (shouldn't be, but guard it)
+  const { extractedText: _drop, ...rest } = data;
+  return rest;
 }
 
 // ── Main Component ────────────────────────────────────────────────────────────
@@ -997,12 +1021,18 @@ export default function Documents() {
             documentCategory: "Schedule / P6",
             keyFindings: [`Activities: ${data.summary?.totalActivities ?? 0}`, `Milestones: ${data.summary?.milestones ?? 0}`, `Health score: ${data.summary?.healthScore ?? 0}/100`],
             summary: `Primavera P6 schedule: ${data.project?.name ?? file.name}. ${data.summary?.totalActivities ?? 0} activities, ${data.summary?.criticalActivities ?? 0} critical.`,
-            fullResult: data,
+            fullResult: trimResultForStorage(data, true),
             isXer: true,
           }];
         } else {
           const arrayBuffer = await file.arrayBuffer();
-          const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+          const uint8 = new Uint8Array(arrayBuffer);
+          let binary = "";
+          const chunkSize = 8192;
+          for (let off = 0; off < uint8.length; off += chunkSize) {
+            binary += String.fromCharCode(...uint8.subarray(off, off + chunkSize));
+          }
+          const base64 = btoa(binary);
           const res = await fetch(`${BASE_URL}/api/documents/parse-universal`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1020,7 +1050,7 @@ export default function Documents() {
             documentCategory: data.context?.documentCategory ?? "Document",
             keyFindings: data.context?.keyFindings ?? [],
             summary: data.context?.summary ?? "",
-            fullResult: data,
+            fullResult: trimResultForStorage(data, false),
             isXer: false,
           }];
         }
@@ -1053,6 +1083,8 @@ export default function Documents() {
   const handleClearBank = () => {
     setKnowledgeBank(null);
     clearLocalKnowledge();
+    setActiveEntryId(null);
+    setResults(prev => prev.filter(r => !r.entryId));
     fetch(`${BASE_URL}/api/documents/knowledge`, { method: "DELETE" }).catch(() => {});
   };
 
@@ -1063,6 +1095,10 @@ export default function Documents() {
     const newBank = { ...knowledgeBank, entries };
     setKnowledgeBank(newBank);
     saveLocalKnowledge(newBank);
+    if (activeEntryId === id) {
+      setActiveEntryId(null);
+      setResults(prev => prev.filter(r => r.entryId !== id));
+    }
     fetch(`${BASE_URL}/api/documents/knowledge/${id}`, { method: "DELETE" }).catch(() => {});
   };
 
@@ -1074,20 +1110,18 @@ export default function Documents() {
 
   const handleRestoreResult = (entry: KnowledgeEntry) => {
     if (!entry.fullResult) return;
-    // If already viewing this entry, collapse it
+    // Toggle off if already viewing this entry
     if (activeEntryId === entry.id) {
       setActiveEntryId(null);
       setResults(prev => prev.filter(r => r.entryId !== entry.id));
       return;
     }
-    // Replace any existing restored result with this one, keep freshly-uploaded results
-    setResults(prev => {
-      const withoutRestored = prev.filter(r => !r.entryId || knowledgeBank?.entries.find(e => e.id === r.entryId && r.entryId !== entry.id) === undefined);
-      // Simply prepend the restored result
-      return [{ filename: entry.filename, data: entry.fullResult, isXer: entry.isXer ?? false, entryId: entry.id }, ...withoutRestored.filter(r => r.entryId !== entry.id)];
-    });
+    // Remove any existing instance of this entry, then prepend it at the top
+    setResults(prev => [
+      { filename: entry.filename, data: entry.fullResult, isXer: entry.isXer ?? false, entryId: entry.id },
+      ...prev.filter(r => r.entryId !== entry.id),
+    ]);
     setActiveEntryId(entry.id);
-    // Scroll to results after a short delay for state to settle
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
