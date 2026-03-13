@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useRoute } from "wouter";
-import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge } from "lucide-react";
+import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { AiAssistModal } from "@/components/AiAssistModal";
+import { PhotoCompareModal, type ComparePhoto } from "@/components/PhotoCompareModal";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 
@@ -48,6 +49,7 @@ export default function ProjectPhotos() {
   const [uploadedPhotos, setUploadedPhotos] = useState<UploadedPhoto[]>([]);
   const [selectedPhotos, setSelectedPhotos] = useState<Set<number>>(new Set());
   const [showStitchModal, setShowStitchModal] = useState(false);
+  const [showCompareModal, setShowCompareModal] = useState(false);
   const [stitchJobId, setStitchJobId] = useState<string | null>(null);
   const [stitchStatus, setStitchStatus] = useState<string>("idle");
   const [activeView, setActiveView] = useState<"grid" | "panorama">("grid");
@@ -245,7 +247,16 @@ export default function ProjectPhotos() {
         </div>
         <div className="h-6 w-px bg-border" />
         <Button variant="ghost" size="sm" className="text-muted-foreground"><Filter className="w-4 h-4 mr-2" /> Filter</Button>
-        {selectedPhotos.size >= 2 && (
+        {selectedPhotos.size === 2 && (
+          <Button
+            size="sm"
+            onClick={() => setShowCompareModal(true)}
+            className="bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30"
+          >
+            <GitCompare className="w-4 h-4 mr-2" /> Compare 2 Photos
+          </Button>
+        )}
+        {selectedPhotos.size >= 2 && allPhotos.filter(p => selectedPhotos.has(p.id) && p.isPano).length >= 2 && (
           <Button
             size="sm"
             onClick={() => setShowStitchModal(true)}
@@ -262,18 +273,21 @@ export default function ProjectPhotos() {
           <div
             key={photo.id}
             onClick={() => {
-              if (photo.isPano) {
-                setSelectedPhotos(prev => {
-                  const next = new Set(prev);
-                  if (next.has(photo.id)) next.delete(photo.id);
-                  else next.add(photo.id);
-                  return next;
-                });
-              }
+              setSelectedPhotos(prev => {
+                const next = new Set(prev);
+                if (next.has(photo.id)) {
+                  next.delete(photo.id);
+                } else if (next.size < 2) {
+                  next.add(photo.id);
+                } else {
+                  toast({ title: "2 photos already selected", description: "Deselect one first to pick a different photo.", variant: "destructive" });
+                }
+                return next;
+              });
             }}
             className={`group relative rounded-xl overflow-hidden bg-card border aspect-square cursor-pointer transition-all duration-200 ${
               selectedPhotos.has(photo.id)
-                ? "border-purple-500 ring-2 ring-purple-500/30"
+                ? "border-primary ring-2 ring-primary/30"
                 : "border-border hover:border-primary/50"
             }`}
           >
@@ -303,8 +317,13 @@ export default function ProjectPhotos() {
               )}
             </div>
             {selectedPhotos.has(photo.id) && (
-              <div className="absolute top-2 left-2 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
-                <CheckCircle className="w-3 h-3 text-white" />
+              <div className="absolute top-2 left-2 flex items-center gap-1">
+                <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/30">
+                  <CheckCircle className="w-3 h-3 text-primary-foreground" />
+                </div>
+                <span className="text-[9px] font-mono bg-black/70 text-primary px-1.5 py-0.5 rounded-full">
+                  {Array.from(selectedPhotos).indexOf(photo.id) === 0 ? "A" : "B"}
+                </span>
               </div>
             )}
           </div>
@@ -508,6 +527,30 @@ export default function ProjectPhotos() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Photo Compare Modal */}
+      {showCompareModal && selectedPhotos.size === 2 && (() => {
+        const [idA, idB] = Array.from(selectedPhotos);
+        const pA = allPhotos.find(p => p.id === idA);
+        const pB = allPhotos.find(p => p.id === idB);
+        if (!pA || !pB) return null;
+        const toComparePhoto = (p: typeof pA): ComparePhoto => ({
+          id: p.id,
+          url: p.url,
+          building: p.building,
+          wing: p.wing,
+          status: p.status,
+          isPanorama: p.isPano,
+        });
+        return (
+          <PhotoCompareModal
+            open={showCompareModal}
+            onClose={() => { setShowCompareModal(false); setSelectedPhotos(new Set()); }}
+            photoA={toComparePhoto(pA)}
+            photoB={toComparePhoto(pB)}
+          />
+        );
+      })()}
 
       {/* AI Assist */}
       <AiAssistModal
