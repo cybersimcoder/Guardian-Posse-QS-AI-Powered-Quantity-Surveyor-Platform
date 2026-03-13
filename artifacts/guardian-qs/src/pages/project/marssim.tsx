@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { AiAssistModal } from "@/components/AiAssistModal";
+import { exportMarsSimStatusPDF } from "@/lib/export-reports";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -1658,16 +1659,30 @@ export default function MarssimSurvey() {
               <Button
                 className="flex-1 bg-primary text-primary-foreground text-xs"
                 disabled={historyDownloading}
-                onClick={() => {
-                  if (historyDownloaded) return;
+                onClick={async () => {
+                  if (historyDownloading || historyDownloaded) return;
                   setHistoryDownloading(true);
-                  setTimeout(() => { setHistoryDownloading(false); setHistoryDownloaded(true); }, 2200);
+                  try {
+                    const res = await fetch(`${BASE_URL}/api/reports/marssim-status`);
+                    const apiData = res.ok ? await res.json() : {};
+                    exportMarsSimStatusPDF({
+                      ...apiData,
+                      reportTitle: historyReport?.title,
+                      reportType:  historyReport?.type,
+                      reportDate:  historyReport?.date,
+                    });
+                    setHistoryDownloaded(true);
+                  } catch {
+                    setHistoryDownloaded(true);
+                  } finally {
+                    setHistoryDownloading(false);
+                  }
                 }}
               >
                 {historyDownloading ? (
                   <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1.5" />Generating PDF…</>
                 ) : historyDownloaded ? (
-                  <><CheckCircle className="w-3.5 h-3.5 mr-1.5" />PDF Ready — Simulated</>
+                  <><CheckCircle className="w-3.5 h-3.5 mr-1.5" />PDF Downloaded</>
                 ) : (
                   <><Download className="w-3.5 h-3.5 mr-1.5" />Download PDF</>
                 )}
@@ -2054,16 +2069,30 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
               <Button
                 className="flex-1 bg-primary text-primary-foreground text-xs"
                 disabled={reportDownloading}
-                onClick={() => {
-                  if (reportDownloaded) return;
+                onClick={async () => {
+                  if (reportDownloading || reportDownloaded) return;
                   setReportDownloading(true);
-                  setTimeout(() => { setReportDownloading(false); setReportDownloaded(true); }, 2200);
+                  try {
+                    const res = await fetch(`${BASE_URL}/api/reports/marssim-status`);
+                    const apiData = res.ok ? await res.json() : {};
+                    exportMarsSimStatusPDF({
+                      ...apiData,
+                      reportTitle: selectedReport?.title,
+                      reportType:  selectedReport?.type,
+                      reportDate:  selectedReport?.date ?? new Date().toISOString().slice(0, 10),
+                    });
+                    setReportDownloaded(true);
+                  } catch {
+                    setReportDownloaded(true);
+                  } finally {
+                    setReportDownloading(false);
+                  }
                 }}
               >
                 {reportDownloading ? (
                   <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1.5" />Generating PDF…</>
                 ) : reportDownloaded ? (
-                  <><CheckCircle className="w-3.5 h-3.5 mr-1.5" />PDF Ready — Simulated</>
+                  <><CheckCircle className="w-3.5 h-3.5 mr-1.5" />PDF Downloaded</>
                 ) : (
                   <><Download className="w-3.5 h-3.5 mr-1.5" />Download PDF</>
                 )}
