@@ -37,7 +37,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
-          <p className="text-muted-foreground mt-1">Command center for all Guardian Posse tracked sites.</p>
+          <p className="text-muted-foreground mt-1">Kojie AI command center — nuclear decommissioning intelligence platform.</p>
         </div>
         <Button
           className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20"
