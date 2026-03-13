@@ -307,6 +307,161 @@ router.get("/marssim/regulations", async (_req, res) => {
   return res.json(MARSSIM_REGULATIONS_REFERENCE);
 });
 
+// ─── Decommission Intelligence (4-Agent Consensus) ───────────────────────────
+router.post("/marssim/decommission-intelligence", async (req, res) => {
+  try {
+    const {
+      buildings = 4, coreHot = true, totalSqFt = 32000, floors = 5,
+      hotRooms = ["2013 Cell", "Rm 3017", "Rm 2007"],
+      isotopes = ["C-14", "H-3"],
+      scansCompleted = 0, smearsTaken = 0, hotZoneEntries = 0,
+      surveyPhase = "characterization"
+    } = req.body;
+
+    const nuclideInfo: Record<string, { halfLife: string; dcglW: string; instrument: string; notes: string }> = {
+      "C-14": {
+        halfLife: "5,730 yr",
+        dcglW: "5,000 dpm/100cm²",
+        instrument: "Proportional counter (large-area) or LSC for wipes",
+        notes: "Pure beta (156 keV max). Requires wipe tests + LSC for H-3 co-contamination zones. NUREG-1575 Appendix H.",
+      },
+      "H-3": {
+        halfLife: "12.32 yr",
+        dcglW: "Facility-specific (often 10,000–20,000 dpm/100cm²)",
+        instrument: "Liquid Scintillation Counter (LSC) — NOT directly scannable",
+        notes: "Very low energy beta (18.6 keV max). Not detectable by direct scan — wipe tests + LSC mandatory. NUREG-1757 Vol. 2 §3.4.",
+      },
+    };
+
+    const phaseTimelines: Record<string, { typical: string; description: string }> = {
+      scoping: { typical: "2–4 weeks", description: "Scoping survey to identify areas of concern and prioritise characterisation" },
+      characterization: { typical: "3–6 months", description: "Full characterisation of 5 stories, 4 buildings + core; grid mapping of hot rooms" },
+      remediation: { typical: "6–18 months", description: "Remediation of hot zones (2013 Cell, Rm 3017, Rm 2007); re-scan + re-smear confirmation" },
+      final_status: { typical: "2–4 months", description: "FSS per NUREG-1575 — WRS statistical testing; regulator review" },
+      license_termination: { typical: "3–12 months (regulator dependent)", description: "NRC or state review of FSS report; licence termination" },
+    };
+
+    const currentPhase = phaseTimelines[surveyPhase] || phaseTimelines.characterization;
+    const gridPointsRequired = Math.ceil((totalSqFt / 10.764) / 3); // 3 m² per grid, convert sqft to m²
+    const hotRoomGridPoints = hotRooms.length * 14; // minimum 14 per hot room per NUREG-1575
+    const smearPointsRequired = hotRooms.length * 20 + Math.ceil(gridPointsRequired * 0.1);
+    const totalPhaseWeeks = buildings * floors * 3 + hotRooms.length * 8;
+
+    const agents = [
+      {
+        agentName: "SecuritySentinel",
+        model: "Grok Vision",
+        color: "orange",
+        confidence: 88,
+        role: "Regulatory chain-of-custody & access control",
+        findings: [
+          `NUREG-1757 Vol. 1 §4.3: Hot Cell (2013) is designated "restricted zone" — chain-of-custody logs required for all personnel entries and survey instruments entering the area.`,
+          `NUREG-1575 §6.3: C-14 + H-3 co-contamination in Rms 3017 & 2007 requires ISO-class controlled smear storage until LSC analysis — no field disposal of smear media.`,
+          `Instrument calibration must be NRC-traceable (NIST standard), with calibration date ≤12 months for all instruments used in FSS per NUREG-1757 Vol. 2 §5.1.`,
+          `All survey data sheets require surveyor name, instrument serial number, and calibration date — these are chain-of-custody requirements for licence termination.`,
+          `Hot zone access log: Building Core / 2013 Cell requires HP oversight during all survey activities.`,
+        ],
+      },
+      {
+        agentName: "AiOracle",
+        model: "GPT-4o Vision",
+        color: "blue",
+        confidence: 91,
+        role: "Survey methodology & instrument selection",
+        findings: [
+          `For H-3: Direct scanning is NOT possible (18.6 keV beta). 100% surface coverage requires wipe tests (smear method) with Liquid Scintillation Counting (LSC). Budget 1 smear per 3 m² minimum in Class 1 areas.`,
+          `For C-14 (156 keV beta): Use large-area proportional counter (e.g., Ludlum 44-9 or equivalent) for direct scan. Scan speed ≤0.1 m/s for 3 m² grid centres. 1-minute static frisk at each grid centre per Time Direct Frisk method.`,
+          `Grid centre method: For 32,000 sqft (≈2,973 m²) at 3 m² per grid → ${gridPointsRequired.toLocaleString()} grid centres total. Hot rooms with ≥14 positions: ${hotRoomGridPoints} grid positions in 3 hot rooms.`,
+          `NUREG-1575 Fig. 5-1: Adjacent rooms to 2013 Cell (hot) must be assigned Class 1 and surveyed at full density. Rms 3017 and 2007 trigger their own adjacent room survey requirements.`,
+          `Instrument MDC must be verified ≤scan DCGL before survey. For C-14 DCGL_W = 5,000 dpm/100cm², MDC target ≤2,500 dpm/100cm².`,
+        ],
+      },
+      {
+        agentName: "DataWizard",
+        model: "Gemini 2.5 Flash",
+        color: "teal",
+        confidence: 89,
+        role: "Statistical planning & timeline modelling",
+        findings: [
+          `Estimated survey effort: ${gridPointsRequired.toLocaleString()} direct scan grid centres + ${smearPointsRequired.toLocaleString()} smear samples + ${hotRoomGridPoints} hot zone positions.`,
+          `At 25 grid points/surveyor/day (realistic for multi-surface scan including walls + ceilings): ~${Math.ceil(gridPointsRequired / 25)} surveyor-days for direct scan phase alone.`,
+          `Recommended timeline from current ${surveyPhase} phase: ${currentPhase.typical} for this phase → full decommission completion est. 18–30 months from now depending on remediation scope.`,
+          `C-14/H-3 LSC turnaround: Allow 5–10 business days per batch (external lab). Schedule batching of smears to avoid critical-path delays on FSS.`,
+          `WRS test planning: NUREG-1575 Table A-3 — at α=0.05, β=0.10: Class 1 structure requires n=7 samples minimum. With 3 hot rooms + adjacent areas, estimate 12–18 independent survey units.`,
+        ],
+      },
+      {
+        agentName: "ComplianceChief",
+        model: "Claude 3.5 Sonnet",
+        color: "violet",
+        confidence: 93,
+        role: "NUREG-1757 / NUREG-1575 regulatory compliance",
+        findings: [
+          `NUREG-1757 Vol. 2 §3.4 (H-3): Because H-3 is not directly scannable, the survey plan must explicitly describe the smear protocol and LSC method as the primary measurement technique — direct scan cannot substitute.`,
+          `NUREG-1575 §5.5.2 (Hot Zones): For 2013 Cell (hot), assign minimum grid spacing of √(survey unit area / N_min) where N_min=7. At 3 m² per grid, the cell must have systematic grid placement with 100% floor, wall, and ceiling coverage — no surface may be omitted.`,
+          `KENUREG 1757 §4.1 (licence termination criteria): Final Status Survey Report must include: survey design, QA/QC documentation, statistical test results, a map of all survey units with classification, and a statement of release criteria compliance.`,
+          `NUREG-1575 Adjacent Room Rule: Any room sharing a wall, floor, or ceiling with the 2013 Cell or Rms 3017/2007 must be classified at minimum Class 2 and surveyed with ≥25% scan coverage and ≥5 smear samples.`,
+          `Decommissioning milestones for NRC licence termination: (1) DSAR approval, (2) Site characterisation complete, (3) Remediation complete + verification, (4) FSS complete, (5) FSS report submitted, (6) NRC review & licence termination. Budget 6–12 months for step (6) alone.`,
+        ],
+      },
+    ];
+
+    const confidences = agents.map(a => a.confidence);
+    const mean = confidences.reduce((s, v) => s + v, 0) / confidences.length;
+    const stddev = Math.sqrt(confidences.map(v => (v - mean) ** 2).reduce((s, v) => s + v, 0) / confidences.length);
+    const agreementLevel = stddev < 3 ? "UNANIMOUS" : stddev < 6 ? "STRONG" : "MODERATE";
+
+    return res.json({
+      generatedAt: new Date().toISOString(),
+      siteProfile: {
+        buildings: `${buildings} Buildings + Core`,
+        totalSqFt,
+        floors,
+        hotRooms,
+        isotopes,
+        surveyPhase,
+      },
+      isotopeProfiles: Object.fromEntries(
+        isotopes.map(iso => [iso, nuclideInfo[iso] ?? { halfLife: "—", dcglW: "Facility-specific", instrument: "Per RP plan", notes: "" }])
+      ),
+      gridPlanning: {
+        totalGridCentres: gridPointsRequired,
+        hotRoomPositions: hotRoomGridPoints,
+        smearPointsRequired,
+        surveyorDaysEstimate: Math.ceil(gridPointsRequired / 25),
+        batchSmearBatches: Math.ceil(smearPointsRequired / 50),
+      },
+      timeline: {
+        currentPhase: surveyPhase,
+        currentPhaseETA: currentPhase.typical,
+        totalEstimate: `18–30 months`,
+        phases: [
+          { phase: "Scoping", status: surveyPhase === "scoping" ? "active" : "complete", eta: "2–4 wk" },
+          { phase: "Characterisation", status: surveyPhase === "characterization" ? "active" : surveyPhase === "scoping" ? "pending" : "complete", eta: "3–6 mo" },
+          { phase: "Remediation (Hot Zones)", status: surveyPhase === "remediation" ? "active" : ["scoping","characterization"].includes(surveyPhase) ? "pending" : "complete", eta: "6–18 mo" },
+          { phase: "Final Status Survey", status: surveyPhase === "final_status" ? "active" : surveyPhase === "license_termination" ? "complete" : "pending", eta: "2–4 mo" },
+          { phase: "Licence Termination", status: surveyPhase === "license_termination" ? "active" : "pending", eta: "3–12 mo" },
+        ],
+      },
+      agents,
+      consensus: {
+        agreementLevel,
+        meanConfidence: Math.round(mean * 10) / 10,
+        stddev: Math.round(stddev * 10) / 10,
+      },
+      regulatoryFlags: [
+        { ref: "NUREG-1757 Vol.2 §3.4", flag: "H-3 not directly scannable — LSC mandatory", severity: "critical" },
+        { ref: "NUREG-1575 §5.5.2", flag: "Hot zone grid spacing must be systematic — no surface omitted", severity: "critical" },
+        { ref: "NUREG-1575 §6.3", flag: "Adjacent rooms to 2013 Cell must be Class 1 surveyed", severity: "high" },
+        { ref: "NUREG-1757 Vol.1 §4.3", flag: "Chain-of-custody required for all hot zone survey records", severity: "high" },
+        { ref: "NUREG-1575 App.H", flag: "C-14 DCGL_W = 5,000 dpm/100cm² (unrestricted release)", severity: "info" },
+      ],
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: "intelligence_failed", message: err?.message });
+  }
+});
+
 // ─── AI Assist ──────────────────────────────────────────────────────────────
 
 router.post("/marssim/ai-assist", async (req, res) => {

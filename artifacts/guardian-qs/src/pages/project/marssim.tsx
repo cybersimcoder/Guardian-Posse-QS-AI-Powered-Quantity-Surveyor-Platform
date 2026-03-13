@@ -2,854 +2,1044 @@ import { useState } from "react";
 import { useRoute } from "wouter";
 import {
   Radiation, Activity, CheckCircle, AlertTriangle, BookOpen,
-  Plus, Bot, ChevronRight, BarChart2, Map, FlaskConical, Shield
+  Plus, Bot, BarChart2, FlaskConical, Shield, Clock, Building2,
+  Layers, Zap, ChevronDown, ChevronRight, X, Download, History,
+  Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
+  Thermometer, Microscope, TrendingUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 import { AiAssistModal } from "@/components/AiAssistModal";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
-const DEMO_SURVEYS = [
-  {
-    id: 1,
-    surveyName: "Building 1 Final Status Survey",
-    surveyType: "final_status",
-    regulatoryFramework: "nrc_10cfr20",
-    releaseScenario: "unrestricted",
-    status: "survey_in_progress",
-    dcglW: 5000,
-    dcglEmc: 15000,
-    dcglUnit: "dpm/100cm²",
-    alphaValue: 0.05,
-    betaValue: 0.10,
-    totalSurveyUnits: 6,
-    passingUnits: 3,
-    failingUnits: 1,
-    inconclusiveUnits: 2,
-  },
-  {
-    id: 2,
-    surveyName: "Site Soil Characterization Survey",
-    surveyType: "characterization",
-    regulatoryFramework: "epa_nirma",
-    releaseScenario: "unrestricted",
-    status: "data_analysis",
-    dcglW: 5,
-    dcglEmc: 15,
-    dcglUnit: "pCi/g",
-    alphaValue: 0.05,
-    betaValue: 0.10,
-    totalSurveyUnits: 12,
-    passingUnits: 10,
-    failingUnits: 0,
-    inconclusiveUnits: 2,
-  },
+// ── Constants ─────────────────────────────────────────────────────────────────
+const BUILDINGS = ["B1", "B2", "B3", "B4", "Core"];
+const FLOORS = ["1", "2", "3", "4", "5"];
+const SURFACES = ["Floor", "Wall-N", "Wall-S", "Wall-E", "Wall-W", "Ceiling", "Equipment", "Pipe/Duct"];
+const INSTRUMENTS = [
+  "Ludlum 2241-2 w/ 44-9 pancake",
+  "Ludlum 3 w/ 44-9",
+  "Mirion RDS-31",
+  "Canberra SPA-3",
+  "Thermo FH-40GL",
+  "Alnor 8500",
+  "Bicron RSO-5",
+  "Other (specify in notes)",
+];
+const HOT_ROOMS = ["2013 Cell", "Rm 3017", "Rm 2007"];
+const ISOTOPES = ["C-14", "H-3"];
+
+// Grid row letters A–N (14 positions covers one hot room)
+const GRID_ROWS = "ABCDEFGHIJKLMN".split("");
+const GRID_COLS = ["a", "b", "c", "d", "e", "f"];
+
+// ── Demo data ─────────────────────────────────────────────────────────────────
+const DEMO_SCANS = [
+  { id: 1, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "Core-2013-Aa1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 42, readingCpm: 1840, areaCovered: 3, scanType: "time_frisk", elevated: true, notes: "Hot spot centre of grid. 1-min static." },
+  { id: 2, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "Core-2013-Aa2", surface: "Wall-N", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 40, readingCpm: 3120, areaCovered: 3, scanType: "time_frisk", elevated: true, notes: "" },
+  { id: 3, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Ab1", surveyUnit: "Core-2013-Ab1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 41, readingCpm: 890, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
+  { id: 4, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "R. Torres", calDate: "2026-01-15", bgCpm: 38, readingCpm: 620, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
+  { id: 5, date: "2026-03-11", building: "B2", floor: "2", room: "Rm 2007", grid: "Ca1", surveyUnit: "B2-2007-Ca1", surface: "Ceiling", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "R. Torres", calDate: "2026-01-15", bgCpm: 37, readingCpm: 480, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
 ];
 
-const DEMO_UNITS = [
-  { id: 1, surveyId: 1, unitName: "Hot Cell Room A", classification: "class_1", unitType: "structure", areaM2: 85, minSampleCount: 7, actualSampleCount: 7, scanCoverage: 100, status: "pass" },
-  { id: 2, surveyId: 1, unitName: "Storage Room B", classification: "class_1", unitType: "structure", areaM2: 45, minSampleCount: 7, actualSampleCount: 5, scanCoverage: 71, status: "in_progress" },
-  { id: 3, surveyId: 1, unitName: "Corridor C", classification: "class_2", unitType: "structure", areaM2: 120, minSampleCount: 5, actualSampleCount: 5, scanCoverage: 25, status: "pass" },
-  { id: 4, surveyId: 1, unitName: "Control Room D", classification: "class_2", unitType: "structure", areaM2: 200, minSampleCount: 5, actualSampleCount: 5, scanCoverage: 30, status: "fail" },
-  { id: 5, surveyId: 1, unitName: "Office Area E", classification: "class_3", unitType: "structure", areaM2: 350, minSampleCount: 4, actualSampleCount: 4, scanCoverage: 10, status: "pass" },
-  { id: 6, surveyId: 1, unitName: "Loading Dock F", classification: "class_1", unitType: "structure", areaM2: 75, minSampleCount: 7, actualSampleCount: 3, scanCoverage: 43, status: "in_progress" },
+const DEMO_SMEARS = [
+  { id: 1, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "Core-2013-Aa1", surface: "Floor", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 18, alphaDpm: 0, betaDpm: 4200, h3Dpm: 12800, c14Dpm: 3900, elevated: true, lscBatch: "LSC-2026-001", notes: "H-3 elevated. C-14 at DCGL." },
+  { id: 2, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "Core-2013-Aa2", surface: "Wall-N", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 17, alphaDpm: 0, betaDpm: 5800, h3Dpm: 18400, c14Dpm: 5100, elevated: true, lscBatch: "LSC-2026-001", notes: "Both isotopes above DCGL_W." },
+  { id: 3, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", surveyor: "R. Torres", calDate: "2026-01-15", bgDpm: 15, alphaDpm: 0, betaDpm: 220, h3Dpm: 890, c14Dpm: 410, elevated: false, lscBatch: "LSC-2026-002", notes: "" },
 ];
 
-const REGULATORY_FRAMEWORKS = [
-  { id: "epa_nirma", label: "EPA MARSSIM / NIRMA", agency: "EPA/NRC/DOE/DOD" },
-  { id: "nrc_10cfr20", label: "NRC 10 CFR 20", agency: "Nuclear Regulatory Commission" },
-  { id: "doe_doe_std_1098", label: "DOE-STD-1098", agency: "Department of Energy" },
-  { id: "dod_arar", label: "DoD ARAR", agency: "Department of Defense" },
+const DEMO_HOT_ZONE = [
+  { id: 1, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa1", surveyUnit: "Core-2013-Aa1", scanCpm: 1840, bgCpm: 42, netCpm: 1798, smearH3: 12800, smearC14: 3900, dcglStatus: "EXCEEDS DCGL_W", adjacent: ["Rm 2014", "Corridor 2E", "Service Shaft 2-A"], action: "Remediation required" },
+  { id: 2, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa2", surveyUnit: "Core-2013-Aa2", scanCpm: 3120, bgCpm: 40, netCpm: 3080, smearH3: 18400, smearC14: 5100, dcglStatus: "EXCEEDS DCGL_EMC", adjacent: ["Rm 2014", "Corridor 2E"], action: "Immediate HP notification — EMC exceeded" },
+  { id: 3, room: "Rm 3017", building: "B3", floor: "3", grid: "Ga1", surveyUnit: "B3-3017-Ga1", scanCpm: 620, bgCpm: 38, netCpm: 582, smearH3: 890, smearC14: 410, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 3018", "Rm 3016", "Corridor 3B"], action: "Continue survey" },
+  { id: 4, room: "Rm 2007", building: "B2", floor: "2", grid: "Ca1", surveyUnit: "B2-2007-Ca1", scanCpm: 480, bgCpm: 37, netCpm: 443, smearH3: 1200, smearC14: 380, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 2008", "Rm 2006", "Corridor 2A"], action: "Continue survey" },
 ];
 
-const statusConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  pass: { label: "PASS", color: "bg-green-500/20 text-green-400 border-green-500/30", icon: <CheckCircle className="w-3 h-3" /> },
-  fail: { label: "FAIL", color: "bg-destructive/20 text-destructive border-destructive/30", icon: <AlertTriangle className="w-3 h-3" /> },
-  in_progress: { label: "In Progress", color: "bg-primary/20 text-primary border-primary/30", icon: <Activity className="w-3 h-3" /> },
-  planned: { label: "Planned", color: "bg-border text-muted-foreground border-border", icon: <Map className="w-3 h-3" /> },
-  inconclusive: { label: "Inconclusive", color: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30", icon: <AlertTriangle className="w-3 h-3" /> },
-  complete: { label: "Complete", color: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30", icon: <CheckCircle className="w-3 h-3" /> },
+const HISTORICAL_REPORTS = [
+  { id: 1, date: "2025-11-15", title: "Scoping Survey — Building Core / Hot Cell", author: "J. Mitchell, CHP", type: "Scoping", pages: 34, status: "Approved" },
+  { id: 2, date: "2026-01-20", title: "Characterisation Survey — Rm 3017 & 2007", author: "R. Torres, RSO", type: "Characterisation", pages: 62, status: "Approved" },
+  { id: 3, date: "2026-02-28", title: "Interim Radiation Survey — 2013 Cell Perimeter", author: "J. Mitchell, CHP", type: "Interim", pages: 18, status: "Under Review" },
+  { id: 4, date: "2026-03-01", title: "Background Reference Area Baseline — All Buildings", author: "Survey Team", type: "Reference", pages: 12, status: "Approved" },
+];
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+type ScanEntry = typeof DEMO_SCANS[0];
+type SmearEntry = typeof DEMO_SMEARS[0];
+
+// ── Colour helpers ─────────────────────────────────────────────────────────────
+const AGENT_STYLE: Record<string, string> = {
+  blue: "border-blue-500/30 bg-blue-500/10 text-blue-400",
+  teal: "border-teal-500/30 bg-teal-500/10 text-teal-400",
+  violet: "border-violet-500/30 bg-violet-500/10 text-violet-400",
+  orange: "border-orange-500/30 bg-orange-500/10 text-orange-400",
 };
 
-const classConfig: Record<string, { color: string; bg: string }> = {
-  class_1: { color: "text-orange-400", bg: "bg-orange-500/10 border-orange-500/30" },
-  class_2: { color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/30" },
-  class_3: { color: "text-green-400", bg: "bg-green-500/10 border-green-500/30" },
+const DCGL_STYLE: Record<string, string> = {
+  "EXCEEDS DCGL_EMC": "bg-red-900/30 text-red-400 border-red-500/40",
+  "EXCEEDS DCGL_W": "bg-orange-900/30 text-orange-400 border-orange-500/40",
+  "BELOW DCGL_W": "bg-green-900/20 text-green-400 border-green-500/30",
 };
 
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function buildSurveyUnit(building: string, room: string, gridRow: string, gridCol: string, gridPos: string) {
+  const bCode = building.replace(/\s/g, "");
+  const rCode = room.replace(/[^0-9A-Za-z]/g, "");
+  return `${bCode}-${rCode}-${gridRow}${gridCol}${gridPos}`;
+}
+
+// ── Empty form states ─────────────────────────────────────────────────────────
+const emptyScan = () => ({
+  date: new Date().toISOString().slice(0, 10),
+  building: "Core", floor: "2", room: "2013 Cell",
+  gridRow: "A", gridCol: "a", gridPos: "1",
+  surface: "Floor", instrument: INSTRUMENTS[0], serial: "",
+  surveyor: "", calDate: "", bgCpm: "", readingCpm: "", areaCovered: "3",
+  scanType: "direct_scan" as "direct_scan" | "time_frisk",
+  notes: "",
+});
+
+const emptySmear = () => ({
+  date: new Date().toISOString().slice(0, 10),
+  building: "Core", floor: "2", room: "2013 Cell",
+  gridRow: "A", gridCol: "a", gridPos: "1",
+  surface: "Floor", surveyor: "", calDate: "", bgDpm: "",
+  alphaDpm: "", betaDpm: "", h3Dpm: "", c14Dpm: "", lscBatch: "", notes: "",
+});
+
+// ── Main Component ─────────────────────────────────────────────────────────────
 export default function MarssimSurvey() {
-  const [match, params] = useRoute("/projects/:id/marssim");
+  const [, params] = useRoute("/projects/:id/marssim");
   const projectId = params?.id ? parseInt(params.id) : 1;
 
-  const [activeSurvey, setActiveSurvey] = useState(DEMO_SURVEYS[0]);
-  const [showNewSurvey, setShowNewSurvey] = useState(false);
-  const [showNewUnit, setShowNewUnit] = useState(false);
-  const [showRegulations, setShowRegulations] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
   const [showAiAssist, setShowAiAssist] = useState(false);
-  const [aiContext, setAiContext] = useState("new_survey");
-  const [selectedUnit, setSelectedUnit] = useState<typeof DEMO_UNITS[0] | null>(null);
 
-  // New survey form
-  const [newSurvey, setNewSurvey] = useState({
-    surveyName: "",
-    surveyType: "final_status",
-    regulatoryFramework: "epa_nirma",
-    releaseScenario: "unrestricted",
-    dcglW: "",
-    dcglEmc: "",
-    dcglUnit: "dpm/100cm²",
-    alphaValue: "0.05",
-    betaValue: "0.10",
-    siteDescription: "",
-  });
+  // Sheet 1 state
+  const [scans, setScans] = useState<ScanEntry[]>(DEMO_SCANS);
+  const [showScanModal, setShowScanModal] = useState(false);
+  const [scanForm, setScanForm] = useState(emptyScan());
+  const [scanSaving, setScanSaving] = useState(false);
 
-  // New unit form
-  const [newUnit, setNewUnit] = useState({
-    unitName: "",
-    classification: "class_1",
-    unitType: "structure",
-    areaM2: "",
-    location: "",
-    notes: "",
-  });
+  // Sheet 2 state
+  const [smears, setSmears] = useState<SmearEntry[]>(DEMO_SMEARS);
+  const [showSmearModal, setShowSmearModal] = useState(false);
+  const [smearForm, setSmearForm] = useState(emptySmear());
+  const [smearSaving, setSmearSaving] = useState(false);
 
-  const surveyUnits = DEMO_UNITS.filter(u => u.surveyId === activeSurvey.id);
-  const completionPct = Math.round((activeSurvey.passingUnits / activeSurvey.totalSurveyUnits) * 100);
+  // Overview intelligence state
+  const [intelligenceResult, setIntelligenceResult] = useState<any>(null);
+  const [runningIntelligence, setRunningIntelligence] = useState(false);
+  const [surveyPhase, setSurveyPhase] = useState("characterization");
+  const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 
-  const handleCreateSurvey = async () => {
+  // Stats
+  const elevatedScans = scans.filter(s => s.elevated).length;
+  const elevatedSmears = smears.filter(s => s.elevated).length;
+  const hotZoneExceedances = DEMO_HOT_ZONE.filter(h => h.dcglStatus.startsWith("EXCEEDS")).length;
+
+  // ── Auto-compose Survey Unit ────────────────────────────────────────────────
+  const scanSurveyUnit = buildSurveyUnit(scanForm.building, scanForm.room, scanForm.gridRow, scanForm.gridCol, scanForm.gridPos);
+  const smearSurveyUnit = buildSurveyUnit(smearForm.building, smearForm.room, smearForm.gridRow, smearForm.gridCol, smearForm.gridPos);
+
+  // ── Handlers ────────────────────────────────────────────────────────────────
+  const runIntelligence = async () => {
+    setRunningIntelligence(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/projects/${projectId}/marssim/surveys`, {
+      const res = await fetch(`${BASE_URL}/api/marssim/decommission-intelligence`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...newSurvey,
-          dcglW: newSurvey.dcglW ? parseFloat(newSurvey.dcglW) : undefined,
-          dcglEmc: newSurvey.dcglEmc ? parseFloat(newSurvey.dcglEmc) : undefined,
-          alphaValue: parseFloat(newSurvey.alphaValue),
-          betaValue: parseFloat(newSurvey.betaValue),
+          buildings: 4, coreHot: true, totalSqFt: 32000, floors: 5,
+          hotRooms: HOT_ROOMS, isotopes: ISOTOPES,
+          scansCompleted: scans.length, smearsTaken: smears.length,
+          hotZoneEntries: DEMO_HOT_ZONE.length, surveyPhase,
         }),
       });
-      if (res.ok) setShowNewSurvey(false);
-    } catch (err) {
-      console.error("Failed to create survey:", err);
+      if (res.ok) setIntelligenceResult(await res.json());
+    } finally {
+      setRunningIntelligence(false);
     }
   };
 
-  const handleCreateUnit = async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/api/marssim/surveys/${activeSurvey.id}/units`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...newUnit,
-          areaM2: newUnit.areaM2 ? parseFloat(newUnit.areaM2) : undefined,
-        }),
-      });
-      if (res.ok) setShowNewUnit(false);
-    } catch (err) {
-      console.error("Failed to create unit:", err);
-    }
+  const saveScan = () => {
+    setScanSaving(true);
+    setTimeout(() => {
+      const bg = parseInt(scanForm.bgCpm) || 0;
+      const reading = parseInt(scanForm.readingCpm) || 0;
+      const net = reading - bg;
+      const elevated = net > 500;
+      const newEntry: ScanEntry = {
+        id: Date.now(),
+        date: scanForm.date, building: scanForm.building, floor: scanForm.floor,
+        room: scanForm.room, grid: `${scanForm.gridRow}${scanForm.gridCol}${scanForm.gridPos}`,
+        surveyUnit: scanSurveyUnit, surface: scanForm.surface,
+        instrument: scanForm.instrument, serial: scanForm.serial,
+        surveyor: scanForm.surveyor, calDate: scanForm.calDate,
+        bgCpm: bg, readingCpm: reading, areaCovered: parseFloat(scanForm.areaCovered) || 3,
+        scanType: scanForm.scanType, elevated, notes: scanForm.notes,
+      };
+      setScans(prev => [newEntry, ...prev]);
+      setScanSaving(false);
+      setShowScanModal(false);
+      setScanForm(emptyScan());
+    }, 600);
   };
 
-  const handleRunTest = async (unitId: number) => {
-    try {
-      await fetch(`${BASE_URL}/api/marssim/units/${unitId}/statistical-test`, { method: "POST" });
-    } catch (err) {
-      console.error("Failed to run test:", err);
-    }
+  const saveSmear = () => {
+    setSmearSaving(true);
+    setTimeout(() => {
+      const h3 = parseInt(smearForm.h3Dpm) || 0;
+      const c14 = parseInt(smearForm.c14Dpm) || 0;
+      const elevated = h3 > 10000 || c14 > 5000;
+      const newEntry: SmearEntry = {
+        id: Date.now(),
+        date: smearForm.date, building: smearForm.building, floor: smearForm.floor,
+        room: smearForm.room, grid: `${smearForm.gridRow}${smearForm.gridCol}${smearForm.gridPos}`,
+        surveyUnit: smearSurveyUnit, surface: smearForm.surface,
+        surveyor: smearForm.surveyor, calDate: smearForm.calDate,
+        bgDpm: parseInt(smearForm.bgDpm) || 0,
+        alphaDpm: parseInt(smearForm.alphaDpm) || 0,
+        betaDpm: parseInt(smearForm.betaDpm) || 0,
+        h3Dpm: h3, c14Dpm: c14, elevated,
+        lscBatch: smearForm.lscBatch, notes: smearForm.notes,
+      };
+      setSmears(prev => [newEntry, ...prev]);
+      setSmearSaving(false);
+      setShowSmearModal(false);
+      setSmearForm(emptySmear());
+    }, 600);
   };
 
-  const openAiAssist = (ctx: string) => {
-    setAiContext(ctx);
-    setShowAiAssist(true);
-  };
+  // ── Reusable form section ──────────────────────────────────────────────────
+  function LocationFields({ form, setForm }: { form: any; setForm: any }) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-4 gap-3">
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-mono text-muted-foreground uppercase">Date</Label>
+            <Input type="date" value={form.date} onChange={e => setForm((p: any) => ({ ...p, date: e.target.value }))} className="bg-background/50 text-xs" />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-mono text-muted-foreground uppercase">Building</Label>
+            <Select value={form.building} onValueChange={v => setForm((p: any) => ({ ...p, building: v }))}>
+              <SelectTrigger className="bg-background/50 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>{BUILDINGS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-mono text-muted-foreground uppercase">Floor</Label>
+            <Select value={form.floor} onValueChange={v => setForm((p: any) => ({ ...p, floor: v }))}>
+              <SelectTrigger className="bg-background/50 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>{FLOORS.map(f => <SelectItem key={f} value={f}>Floor {f}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-mono text-muted-foreground uppercase">Room / Area</Label>
+            <Input value={form.room} onChange={e => setForm((p: any) => ({ ...p, room: e.target.value }))} placeholder="e.g. 2013 Cell" className="bg-background/50 text-xs" />
+          </div>
+        </div>
 
+        {/* Grid Number */}
+        <div className="p-3 bg-orange-500/5 border border-orange-500/20 rounded-xl">
+          <p className="text-[10px] font-mono text-orange-400 uppercase tracking-wider mb-2">Grid Position (Survey Unit)</p>
+          <div className="grid grid-cols-4 gap-2">
+            <div className="space-y-1">
+              <Label className="text-[9px] font-mono text-muted-foreground uppercase">Row</Label>
+              <Select value={form.gridRow} onValueChange={v => setForm((p: any) => ({ ...p, gridRow: v }))}>
+                <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+                <SelectContent className="max-h-48">{GRID_ROWS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] font-mono text-muted-foreground uppercase">Col</Label>
+              <Select value={form.gridCol} onValueChange={v => setForm((p: any) => ({ ...p, gridCol: v }))}>
+                <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+                <SelectContent>{GRID_COLS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] font-mono text-muted-foreground uppercase">Pos</Label>
+              <Select value={form.gridPos} onValueChange={v => setForm((p: any) => ({ ...p, gridPos: v }))}>
+                <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+                <SelectContent>{["1","2","3","4","5","6","7","8","9"].map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] font-mono text-muted-foreground uppercase">Survey Unit</Label>
+              <div className="h-8 flex items-center px-3 bg-primary/10 border border-primary/30 rounded-md">
+                <span className="text-xs font-mono text-primary truncate">
+                  {form.building === "Core" ? "Core" : form.building}-{form.room.replace(/[^0-9A-Za-z]/g,"")}-{form.gridRow}{form.gridCol}{form.gridPos}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function InstrumentFields({ form, setForm }: { form: any; setForm: any }) {
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Instrument Model</Label>
+          <Select value={form.instrument} onValueChange={v => setForm((p: any) => ({ ...p, instrument: v }))}>
+            <SelectTrigger className="bg-background/50 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>{INSTRUMENTS.map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Serial Number</Label>
+          <Input value={form.serial} onChange={e => setForm((p: any) => ({ ...p, serial: e.target.value }))} placeholder="e.g. SN-4421" className="bg-background/50 text-xs" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Surveyor Name</Label>
+          <Input value={form.surveyor} onChange={e => setForm((p: any) => ({ ...p, surveyor: e.target.value }))} placeholder="Full name / credentials" className="bg-background/50 text-xs" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Calibration Date</Label>
+          <Input type="date" value={form.calDate} onChange={e => setForm((p: any) => ({ ...p, calDate: e.target.value }))} className="bg-background/50 text-xs" />
+        </div>
+      </div>
+    );
+  }
+
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-5 animate-in fade-in duration-500">
+
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 mb-1">
             <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
               <Shield className="w-5 h-5 text-orange-400" />
             </div>
             <div>
-              <h1 className="text-3xl font-display font-bold text-foreground">MARSSIM Surveys</h1>
-              <p className="text-muted-foreground text-sm">Multi-Agency Radiation Survey & Site Investigation</p>
+              <h1 className="text-2xl font-display font-bold text-foreground">MARSSIM Radiation Survey</h1>
+              <p className="text-xs text-muted-foreground">Direct Scan · Smears · Hot Zone · Decommission Intelligence</p>
             </div>
           </div>
+          {/* Site profile strip */}
+          <div className="flex flex-wrap gap-2 mt-2">
+            <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/20 text-[10px]">
+              <Building2 className="w-3 h-3 mr-1" /> 5 Floors · 32,000 sqft · 4 Bldg + Core
+            </Badge>
+            <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px]">
+              <Thermometer className="w-3 h-3 mr-1" /> C-14 · H-3 · 2013 Cell HOT
+            </Badge>
+            <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 text-[10px]">
+              <BookOpen className="w-3 h-3 mr-1" /> NUREG-1757
+            </Badge>
+            <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 text-[10px]">
+              <BookOpen className="w-3 h-3 mr-1" /> NUREG-1575
+            </Badge>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={() => setShowRegulations(true)} className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10">
-            <BookOpen className="w-4 h-4 mr-2" /> Regulations
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => openAiAssist("new_survey")} className="border-primary/30 text-primary hover:bg-primary/10">
-            <Bot className="w-4 h-4 mr-2" /> AI Guide
-          </Button>
-          <Button onClick={() => setShowNewSurvey(true)} className="bg-orange-500 hover:bg-orange-600 text-white font-bold">
-            <Plus className="w-4 h-4 mr-2" /> New Survey
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button variant="outline" size="sm" onClick={() => setShowAiAssist(true)} className="border-primary/30 text-primary hover:bg-primary/10 text-xs">
+            <Bot className="w-3.5 h-3.5 mr-1" /> AI Guide
           </Button>
         </div>
       </div>
 
-      {/* Survey selector + stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Survey list */}
-        <div className="space-y-3">
-          <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Active Surveys</p>
-          {DEMO_SURVEYS.map(survey => (
-            <button
-              key={survey.id}
-              onClick={() => setActiveSurvey(survey)}
-              className={`w-full text-left p-4 rounded-xl border transition-all ${
-                activeSurvey.id === survey.id
-                  ? "border-orange-500/50 bg-orange-500/10"
-                  : "border-border bg-card hover:border-border/80"
-              }`}
-            >
-              <p className={`text-sm font-bold truncate ${activeSurvey.id === survey.id ? "text-orange-400" : "text-foreground"}`}>
-                {survey.surveyName}
-              </p>
-              <div className="flex items-center gap-2 mt-1.5">
-                <Badge className={`text-[10px] ${survey.surveyType === "final_status" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : "bg-blue-500/20 text-blue-400 border-blue-500/30"}`}>
-                  {survey.surveyType === "final_status" ? "FSS" : survey.surveyType === "characterization" ? "Char." : "Scope"}
-                </Badge>
-                <span className="text-[10px] font-mono text-muted-foreground">{survey.totalSurveyUnits} units</span>
-              </div>
-              <Progress
-                value={Math.round((survey.passingUnits / survey.totalSurveyUnits) * 100)}
-                className="h-1 mt-2"
-              />
-            </button>
-          ))}
-        </div>
+      {/* ── Stats bar ──────────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {[
+          { label: "Direct Scans", value: scans.length, color: "text-primary", icon: Gauge },
+          { label: "Elevated Scans", value: elevatedScans, color: "text-orange-400", icon: AlertTriangle },
+          { label: "Smears Taken", value: smears.length, color: "text-cyan-400", icon: Microscope },
+          { label: "Elevated Smears", value: elevatedSmears, color: "text-orange-400", icon: AlertTriangle },
+          { label: "EMC Exceedances", value: hotZoneExceedances, color: "text-red-400", icon: Radiation },
+        ].map(s => (
+          <div key={s.label} className="glass-panel rounded-xl p-3 border border-border/50">
+            <s.icon className={`w-4 h-4 mb-1.5 ${s.color}`} />
+            <p className={`text-xl font-mono font-bold ${s.color}`}>{s.value}</p>
+            <p className="text-[10px] font-mono text-muted-foreground uppercase mt-0.5">{s.label}</p>
+          </div>
+        ))}
+      </div>
 
-        {/* Survey details */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* Summary cards */}
-          <div className="grid grid-cols-4 gap-4">
+      {/* ── Main tabs ──────────────────────────────────────────────────────── */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="bg-card border border-border w-full justify-start gap-1 p-1 h-auto flex-wrap">
+          {[
+            { value: "overview", label: "Overview & Intelligence", icon: TrendingUp },
+            { value: "scan", label: "Sheet 1 · Direct Scan / Frisk", icon: Gauge },
+            { value: "smears", label: "Sheet 2 · Smears & Swipes", icon: Microscope },
+            { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
+          ].map(t => (
+            <TabsTrigger key={t.value} value={t.value} className="text-xs data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400 flex items-center gap-1.5">
+              <t.icon className="w-3.5 h-3.5" /> {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {/* ── TAB 1: Overview & Intelligence ─────────────────────────────── */}
+        <TabsContent value="overview" className="space-y-5 mt-4">
+
+          {/* Building map */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Site Map — 5-Story Building Complex</p>
+            <div className="grid grid-cols-5 gap-2">
+              {BUILDINGS.map(bldg => (
+                <div key={bldg} className={`rounded-xl border p-3 text-center ${bldg === "Core" ? "border-red-500/50 bg-red-500/10" : "border-border bg-card/50"}`}>
+                  <Building2 className={`w-5 h-5 mx-auto mb-1.5 ${bldg === "Core" ? "text-red-400" : "text-muted-foreground"}`} />
+                  <p className={`text-xs font-bold ${bldg === "Core" ? "text-red-400" : "text-foreground"}`}>{bldg}</p>
+                  {bldg === "Core" && <Badge className="text-[9px] bg-red-500/20 text-red-400 border-red-500/30 mt-1">HOT</Badge>}
+                  <p className="text-[9px] text-muted-foreground mt-1">5 floors</p>
+                </div>
+              ))}
+            </div>
+            {/* Hot rooms */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase w-full">Hot Rooms (Class 1)</p>
+              {HOT_ROOMS.map(rm => (
+                <div key={rm} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30">
+                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  <span className="text-xs font-mono text-red-400">{rm}</span>
+                  <span className="text-[9px] text-muted-foreground">C-14 · H-3</span>
+                </div>
+              ))}
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-border/50 border border-border text-[9px] text-muted-foreground font-mono">
+                NUREG-1575 §5.5.2 — adjacent rooms also Class 1
+              </div>
+            </div>
+          </div>
+
+          {/* Isotope profile cards */}
+          <div className="grid grid-cols-2 gap-4">
             {[
-              { label: "Total Units", value: activeSurvey.totalSurveyUnits, color: "text-foreground", icon: Map },
-              { label: "Passing", value: activeSurvey.passingUnits, color: "text-green-400", icon: CheckCircle },
-              { label: "Failing", value: activeSurvey.failingUnits, color: "text-destructive", icon: AlertTriangle },
-              { label: "Inconclusive", value: activeSurvey.inconclusiveUnits, color: "text-yellow-400", icon: Activity },
-            ].map(s => (
-              <Card key={s.label} className="glass-panel border-border/50">
-                <CardContent className="p-4">
-                  <s.icon className={`w-4 h-4 mb-2 ${s.color}`} />
-                  <p className={`text-2xl font-mono font-bold ${s.color}`}>{s.value}</p>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mt-1">{s.label}</p>
-                </CardContent>
-              </Card>
+              {
+                iso: "C-14", halfLife: "5,730 yr", energy: "156 keV (β)", color: "orange",
+                dcglW: "5,000 dpm/100cm²", dcglEmc: "15,000 dpm/100cm²",
+                instrument: "Ludlum 44-9 pancake / large-area prop. counter",
+                warning: "Can direct-scan. MDC must be ≤2,500 dpm/100cm² before use.",
+                ref: "NUREG-1575 App. H",
+              },
+              {
+                iso: "H-3", halfLife: "12.32 yr", energy: "18.6 keV (β)", color: "red",
+                dcglW: "Facility-specific — typically 10,000–20,000 dpm/100cm²",
+                dcglEmc: "3× DCGL_W",
+                instrument: "LSC only (not directly scannable)",
+                warning: "CANNOT be directly scanned. Wipe tests + LSC are MANDATORY for all Class 1 areas.",
+                ref: "NUREG-1757 Vol.2 §3.4",
+              },
+            ].map(iso => (
+              <div key={iso.iso} className={`rounded-xl border p-4 ${iso.color === "orange" ? "border-orange-500/30 bg-orange-500/5" : "border-red-500/30 bg-red-500/5"}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-base font-mono font-bold ${iso.color === "orange" ? "text-orange-400" : "text-red-400"}`}>{iso.iso}</span>
+                  <Badge className={`text-[9px] ${iso.color === "orange" ? "bg-orange-500/10 text-orange-400 border-orange-500/20" : "bg-red-500/10 text-red-400 border-red-500/20"}`}>{iso.ref}</Badge>
+                </div>
+                <div className="space-y-1 text-[10px] font-mono">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Half-life</span><span className="text-foreground">{iso.halfLife}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Energy</span><span className="text-foreground">{iso.energy}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">DCGL_W</span><span className={iso.color === "orange" ? "text-orange-400" : "text-red-400"}>{iso.dcglW}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">DCGL_EMC</span><span className="text-foreground">{iso.dcglEmc}</span></div>
+                  <div className="mt-2 pt-2 border-t border-border/50">
+                    <p className="text-muted-foreground mb-0.5">Instrument</p>
+                    <p className="text-foreground">{iso.instrument}</p>
+                  </div>
+                </div>
+                <div className={`mt-2 p-2 rounded-lg text-[9px] leading-relaxed ${iso.color === "orange" ? "bg-orange-500/10 text-orange-300" : "bg-red-500/10 text-red-300 font-bold"}`}>
+                  ⚠ {iso.warning}
+                </div>
+              </div>
             ))}
           </div>
 
-          {/* Survey metadata */}
-          <Card className="border-border bg-card">
-            <CardContent className="p-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Framework</p>
-                  <p className="font-bold text-foreground">{REGULATORY_FRAMEWORKS.find(f => f.id === activeSurvey.regulatoryFramework)?.label || activeSurvey.regulatoryFramework}</p>
+          {/* Decommission Timeline Intelligence */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-primary" />
+                <p className="text-sm font-bold text-foreground">Decommission Timeline Intelligence</p>
+                <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20">4-Agent Consensus</Badge>
+              </div>
+              <div className="flex items-center gap-2">
+                <Select value={surveyPhase} onValueChange={setSurveyPhase}>
+                  <SelectTrigger className="w-44 h-7 text-xs bg-background/50">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="scoping">Scoping</SelectItem>
+                    <SelectItem value="characterization">Characterisation</SelectItem>
+                    <SelectItem value="remediation">Remediation</SelectItem>
+                    <SelectItem value="final_status">Final Status Survey</SelectItem>
+                    <SelectItem value="license_termination">Licence Termination</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  size="sm"
+                  onClick={runIntelligence}
+                  disabled={runningIntelligence}
+                  className="bg-primary text-primary-foreground text-xs h-7"
+                >
+                  {runningIntelligence ? (
+                    <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1" /> Analysing…</>
+                  ) : (
+                    <><Sparkle /> Run Analysis</>
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {runningIntelligence && (
+              <div className="flex items-center gap-4 py-3">
+                {["SecuritySentinel", "AiOracle", "DataWizard", "ComplianceChief"].map((name, i) => (
+                  <span key={name} className={`text-[10px] font-mono animate-pulse ${
+                    i === 0 ? "text-orange-400" : i === 1 ? "text-blue-400" : i === 2 ? "text-teal-400" : "text-violet-400"
+                  }`}>{name}…</span>
+                ))}
+              </div>
+            )}
+
+            {!intelligenceResult && !runningIntelligence && (
+              <p className="text-xs text-muted-foreground py-4 text-center">Set current survey phase and run analysis to generate 4-agent decommissioning intelligence.</p>
+            )}
+
+            {intelligenceResult && (
+              <div className="space-y-4">
+                {/* Timeline phases */}
+                <div className="space-y-2">
+                  {intelligenceResult.timeline.phases.map((phase: any) => (
+                    <div key={phase.phase} className="flex items-center gap-3">
+                      <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        phase.status === "active" ? "bg-primary animate-pulse" :
+                        phase.status === "complete" ? "bg-green-500" : "bg-border"
+                      }`} />
+                      <span className={`text-xs flex-1 ${phase.status === "active" ? "text-foreground font-bold" : phase.status === "complete" ? "text-muted-foreground line-through" : "text-muted-foreground"}`}>
+                        {phase.phase}
+                      </span>
+                      <Badge className={`text-[9px] ${
+                        phase.status === "active" ? "bg-primary/10 text-primary border-primary/20" :
+                        phase.status === "complete" ? "bg-green-500/10 text-green-400 border-green-500/20" :
+                        "bg-border text-muted-foreground border-border"
+                      }`}>{phase.eta}</Badge>
+                    </div>
+                  ))}
+                  <div className="text-[10px] font-mono text-muted-foreground mt-1 pl-5">
+                    Total estimate: <span className="text-primary font-bold">{intelligenceResult.timeline.totalEstimate}</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Release Scenario</p>
-                  <Badge className="bg-primary/10 text-primary border-primary/20 text-xs capitalize">{activeSurvey.releaseScenario.replace(/_/g, " ")}</Badge>
+
+                {/* Grid planning */}
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { label: "Grid Centres", value: intelligenceResult.gridPlanning.totalGridCentres.toLocaleString(), color: "text-primary" },
+                    { label: "Hot Room Positions", value: intelligenceResult.gridPlanning.hotRoomPositions, color: "text-orange-400" },
+                    { label: "Smears Required", value: intelligenceResult.gridPlanning.smearPointsRequired, color: "text-cyan-400" },
+                  ].map(s => (
+                    <div key={s.label} className="bg-background/50 rounded-lg p-3 text-center">
+                      <p className={`text-lg font-mono font-bold ${s.color}`}>{s.value}</p>
+                      <p className="text-[9px] text-muted-foreground mt-0.5">{s.label}</p>
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">DCGL_W</p>
-                  <p className="font-mono font-bold text-orange-400">{activeSurvey.dcglW} {activeSurvey.dcglUnit}</p>
+
+                {/* Regulatory flags */}
+                <div className="space-y-1.5">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Regulatory Flags</p>
+                  {intelligenceResult.regulatoryFlags.map((flag: any) => (
+                    <div key={flag.ref} className={`flex items-start gap-2 p-2.5 rounded-lg border text-[10px] ${
+                      flag.severity === "critical" ? "bg-red-500/10 border-red-500/30 text-red-300" :
+                      flag.severity === "high" ? "bg-orange-500/10 border-orange-500/30 text-orange-300" :
+                      "bg-primary/5 border-primary/20 text-primary"
+                    }`}>
+                      <span className="font-mono font-bold shrink-0">[{flag.ref}]</span>
+                      <span>{flag.flag}</span>
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">DCGL_EMC</p>
-                  <p className="font-mono font-bold text-orange-400">{activeSurvey.dcglEmc} {activeSurvey.dcglUnit}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">α (Type I error)</p>
-                  <p className="font-mono text-foreground">{activeSurvey.alphaValue}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">β (Type II error)</p>
-                  <p className="font-mono text-foreground">{activeSurvey.betaValue}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Survey Completion</p>
-                  <p className="font-mono font-bold text-primary">{completionPct}%</p>
-                </div>
-                <div className="flex items-end">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openAiAssist("statistical_test")}
-                    className="border-primary/30 text-primary hover:bg-primary/10 h-8 text-xs"
-                  >
-                    <Bot className="w-3 h-3 mr-1" /> Interpret Results
-                  </Button>
+
+                {/* 4 agent findings */}
+                <div className="space-y-2">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">4-Agent Findings</p>
+                  {intelligenceResult.agents.map((agent: any) => (
+                    <div key={agent.agentName} className={`rounded-xl border ${AGENT_STYLE[agent.color]}`}>
+                      <button
+                        className="w-full flex items-center justify-between p-3 text-left"
+                        onClick={() => setExpandedAgent(expandedAgent === agent.agentName ? null : agent.agentName)}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold">{agent.agentName}</span>
+                          <span className="text-[9px] opacity-60 font-mono">{agent.model}</span>
+                          <Badge className="text-[9px] border bg-background/20 border-current">{agent.confidence}%</Badge>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[9px] opacity-60 hidden md:block">{agent.role}</span>
+                          {expandedAgent === agent.agentName ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                        </div>
+                      </button>
+                      {expandedAgent === agent.agentName && (
+                        <div className="px-3 pb-3 space-y-1.5 border-t border-current/20 pt-2">
+                          {agent.findings.map((f: string, i: number) => (
+                            <p key={i} className="text-[10px] leading-relaxed opacity-85">{f}</p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            )}
+          </div>
 
-          {/* Survey Units Table */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-lg">Survey Units</h3>
-              <Button
-                size="sm"
-                onClick={() => setShowNewUnit(true)}
-                variant="outline"
-                className="border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
-              >
-                <Plus className="w-4 h-4 mr-1" /> Add Unit
-              </Button>
+          {/* Historical reports */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <History className="w-4 h-4 text-primary" />
+              <p className="text-sm font-bold text-foreground">Historical Survey Reports</p>
             </div>
-
             <div className="space-y-2">
-              {surveyUnits.map(unit => {
-                const sc = statusConfig[unit.status] || statusConfig.planned;
-                const cc = classConfig[unit.classification];
-                const samplePct = Math.round((unit.actualSampleCount / unit.minSampleCount) * 100);
-
-                return (
-                  <div
-                    key={unit.id}
-                    className="bg-card border border-border rounded-xl p-4 hover:border-border/80 transition-colors cursor-pointer"
-                    onClick={() => setSelectedUnit(selectedUnit?.id === unit.id ? null : unit)}
-                  >
-                    <div className="flex flex-col md:flex-row md:items-center gap-4">
-                      {/* Class badge + name */}
-                      <div className="flex items-center gap-3 flex-1">
-                        <Badge className={`${cc.bg} ${cc.color} border text-[10px] font-mono shrink-0`}>
-                          {unit.classification.replace("_", " ").toUpperCase()}
-                        </Badge>
-                        <div>
-                          <p className="font-bold text-foreground">{unit.unitName}</p>
-                          <p className="text-xs text-muted-foreground">{unit.unitType === "structure" ? "🏗 Structure" : "🌿 Land"} · {unit.areaM2} m²</p>
-                        </div>
-                      </div>
-
-                      {/* Sample progress */}
-                      <div className="flex-1 min-w-[160px]">
-                        <div className="flex justify-between text-xs mb-1 font-mono">
-                          <span className="text-muted-foreground">Samples</span>
-                          <span className={samplePct >= 100 ? "text-primary" : "text-foreground"}>
-                            {unit.actualSampleCount}/{unit.minSampleCount}
-                          </span>
-                        </div>
-                        <Progress value={Math.min(samplePct, 100)} className="h-1.5" />
-                      </div>
-
-                      {/* Scan coverage */}
-                      <div className="min-w-[120px]">
-                        <div className="flex justify-between text-xs mb-1 font-mono">
-                          <span className="text-muted-foreground">Scan</span>
-                          <span>{unit.scanCoverage}%</span>
-                        </div>
-                        <Progress value={unit.scanCoverage} className="h-1.5" />
-                      </div>
-
-                      {/* Status + actions */}
-                      <div className="flex items-center gap-3 shrink-0">
-                        <Badge className={`${sc.color} text-[10px] flex items-center gap-1 border`}>
-                          {sc.icon} {sc.label}
-                        </Badge>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={e => { e.stopPropagation(); openAiAssist("classification"); }}
-                          className="h-7 px-2 text-xs text-muted-foreground hover:text-primary"
-                        >
-                          <Bot className="w-3 h-3" />
-                        </Button>
-                      </div>
+              {HISTORICAL_REPORTS.map(r => (
+                <div key={r.id} className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-border/50 hover:border-border transition-colors">
+                  <div className="flex items-center gap-3">
+                    <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <div>
+                      <p className="text-xs font-bold text-foreground">{r.title}</p>
+                      <p className="text-[10px] text-muted-foreground">{r.date} · {r.author} · {r.pages} pp</p>
                     </div>
-
-                    {/* Expanded detail */}
-                    {selectedUnit?.id === unit.id && (
-                      <div className="mt-4 pt-4 border-t border-border grid grid-cols-2 md:grid-cols-4 gap-4 animate-in slide-in-from-top-2 duration-200">
-                        <div>
-                          <p className="text-[10px] font-mono text-muted-foreground uppercase">Min Samples Required</p>
-                          <p className="font-mono font-bold text-foreground">{unit.minSampleCount}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-muted-foreground uppercase">Scan Coverage</p>
-                          <p className="font-mono font-bold text-foreground">{unit.scanCoverage}%</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-muted-foreground uppercase">Area</p>
-                          <p className="font-mono font-bold text-foreground">{unit.areaM2} m²</p>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={e => { e.stopPropagation(); handleRunTest(unit.id); }}
-                            className="h-8 text-xs bg-orange-500/20 text-orange-400 border border-orange-500/30 hover:bg-orange-500/30"
-                            variant="outline"
-                          >
-                            <FlaskConical className="w-3 h-3 mr-1" /> Run WRS Test
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={e => { e.stopPropagation(); openAiAssist("measurement"); }}
-                            className="h-8 text-xs border border-border hover:border-primary/30 hover:text-primary"
-                          >
-                            <Bot className="w-3 h-3 mr-1" /> Guidance
-                          </Button>
-                        </div>
-                      </div>
-                    )}
                   </div>
-                );
-              })}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge className={`text-[9px] ${r.type === "Scoping" ? "bg-blue-500/10 text-blue-400 border-blue-500/20" : r.type === "Characterisation" ? "bg-orange-500/10 text-orange-400 border-orange-500/20" : r.type === "Interim" ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" : "bg-muted/20 text-muted-foreground border-border"}`}>
+                      {r.type}
+                    </Badge>
+                    <Badge className={`text-[9px] ${r.status === "Approved" ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"}`}>
+                      {r.status}
+                    </Badge>
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-muted-foreground hover:text-primary">
+                      <Download className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </div>
+        </TabsContent>
 
-      {/* New Survey Modal */}
-      <Dialog open={showNewSurvey} onOpenChange={setShowNewSurvey}>
-        <DialogContent className="max-w-2xl bg-[#0d1424] border border-border max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        {/* ── TAB 2: Direct Scan / Time Frisk ─────────────────────────────── */}
+        <TabsContent value="scan" className="space-y-4 mt-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-bold text-foreground">Sheet 1 — Direct Scan / Time Direct Frisk</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">100% surface coverage: floor, walls (N/S/E/W), ceiling. Grid centred. 1-minute static frisk at grid centre for Time Direct Frisk entries.</p>
+            </div>
+            <Button onClick={() => setShowScanModal(true)} size="sm" className="bg-orange-500 hover:bg-orange-600 text-white font-bold">
+              <Plus className="w-3.5 h-3.5 mr-1" /> New Scan Entry
+            </Button>
+          </div>
+
+          {/* Info strip */}
+          <div className="grid grid-cols-3 gap-3 text-[10px] font-mono">
+            <div className="p-2.5 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400">
+              <p className="font-bold mb-0.5">Direct Scan</p>
+              <p className="text-orange-300 opacity-80">Continuous scan, ≤0.1 m/s. Record grid centre reading. 3 m² per grid.</p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-primary">
+              <p className="font-bold mb-0.5">Time Direct Frisk</p>
+              <p className="text-primary opacity-80">Static 1-min scan in grid centre. Record integrated count ÷ 60 = cpm. Elevated → document all 14+ positions.</p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400">
+              <p className="font-bold mb-0.5">H-3 Note</p>
+              <p className="text-red-300 opacity-80">H-3 NOT detectable by direct scan. Log scan as "N/A-H3" and use Sheet 2 smears for all H-3 areas.</p>
+            </div>
+          </div>
+
+          {/* Scan table */}
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-[10px] font-mono">
+              <thead>
+                <tr className="bg-card border-b border-border">
+                  {["Date","Bldg","Fl","Room","Survey Unit","Surface","Instrument","Surveyor","Cal Date","BG (cpm)","Reading","Net","Area m²","Type","Status"].map(h => (
+                    <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {scans.map(s => {
+                  const net = s.readingCpm - s.bgCpm;
+                  return (
+                    <tr key={s.id} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${s.elevated ? "bg-orange-500/5" : ""}`}>
+                      <td className="px-3 py-2 text-muted-foreground">{s.date}</td>
+                      <td className="px-3 py-2 font-bold text-foreground">{s.building}</td>
+                      <td className="px-3 py-2">{s.floor}</td>
+                      <td className="px-3 py-2">{s.room}</td>
+                      <td className="px-3 py-2 text-primary">{s.surveyUnit}</td>
+                      <td className="px-3 py-2">{s.surface}</td>
+                      <td className="px-3 py-2 text-muted-foreground truncate max-w-32">{s.instrument.split(" w/")[0]}</td>
+                      <td className="px-3 py-2">{s.surveyor}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{s.calDate}</td>
+                      <td className="px-3 py-2">{s.bgCpm}</td>
+                      <td className="px-3 py-2 font-bold text-foreground">{s.readingCpm}</td>
+                      <td className={`px-3 py-2 font-bold ${net > 500 ? "text-orange-400" : "text-foreground"}`}>{net}</td>
+                      <td className="px-3 py-2">{s.areaCovered}</td>
+                      <td className="px-3 py-2">
+                        <Badge className={`text-[8px] ${s.scanType === "time_frisk" ? "bg-primary/10 text-primary border-primary/20" : "bg-muted/20 text-muted-foreground border-border"}`}>
+                          {s.scanType === "time_frisk" ? "Frisk" : "Scan"}
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-2">
+                        {s.elevated ? (
+                          <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 text-[8px]">ELEVATED</Badge>
+                        ) : (
+                          <Badge className="bg-green-500/10 text-green-400 border-green-500/20 text-[8px]">OK</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        {/* ── TAB 3: Smears & Swipes ──────────────────────────────────────── */}
+        <TabsContent value="smears" className="space-y-4 mt-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-bold text-foreground">Sheet 2 — Smears & Swipe Tests</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Required for H-3 (LSC mandatory). C-14 wipe confirms direct scan. Same grid location as Sheet 1.</p>
+            </div>
+            <Button onClick={() => setShowSmearModal(true)} size="sm" className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold">
+              <Plus className="w-3.5 h-3.5 mr-1" /> New Smear Entry
+            </Button>
+          </div>
+
+          {/* Info strip */}
+          <div className="grid grid-cols-2 gap-3 text-[10px] font-mono">
+            <div className="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
+              <p className="font-bold mb-0.5">LSC Batch Protocol</p>
+              <p className="text-cyan-300 opacity-80">Group smears into batches of ≤50. Submit to certified lab. Allow 5–10 business days. Record batch ID on each smear entry.</p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400">
+              <p className="font-bold mb-0.5">H-3 DCGL Reference</p>
+              <p className="text-red-300 opacity-80">NUREG-1757 Vol.2 §3.4: H-3 facility-specific DCGL_W. Typical 10,000–20,000 dpm/100cm². Values exceeding DCGL_EMC (3× DCGL_W) require immediate HP notification.</p>
+            </div>
+          </div>
+
+          {/* Smear table */}
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-[10px] font-mono">
+              <thead>
+                <tr className="bg-card border-b border-border">
+                  {["Date","Bldg","Fl","Room","Survey Unit","Surface","Surveyor","Cal Date","BG (dpm)","α dpm","β dpm","H-3 dpm","C-14 dpm","LSC Batch","Status"].map(h => (
+                    <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {smears.map(s => (
+                  <tr key={s.id} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${s.elevated ? "bg-red-500/5" : ""}`}>
+                    <td className="px-3 py-2 text-muted-foreground">{s.date}</td>
+                    <td className="px-3 py-2 font-bold text-foreground">{s.building}</td>
+                    <td className="px-3 py-2">{s.floor}</td>
+                    <td className="px-3 py-2">{s.room}</td>
+                    <td className="px-3 py-2 text-primary">{s.surveyUnit}</td>
+                    <td className="px-3 py-2">{s.surface}</td>
+                    <td className="px-3 py-2">{s.surveyor}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{s.calDate}</td>
+                    <td className="px-3 py-2">{s.bgDpm}</td>
+                    <td className="px-3 py-2">{s.alphaDpm}</td>
+                    <td className="px-3 py-2 font-bold text-foreground">{s.betaDpm.toLocaleString()}</td>
+                    <td className={`px-3 py-2 font-bold ${s.h3Dpm > 10000 ? "text-red-400" : "text-foreground"}`}>{s.h3Dpm.toLocaleString()}</td>
+                    <td className={`px-3 py-2 font-bold ${s.c14Dpm > 5000 ? "text-orange-400" : "text-foreground"}`}>{s.c14Dpm.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{s.lscBatch}</td>
+                    <td className="px-3 py-2">
+                      {s.elevated ? (
+                        <Badge className="bg-red-500/20 text-red-400 border-red-500/30 text-[8px]">ELEVATED</Badge>
+                      ) : (
+                        <Badge className="bg-green-500/10 text-green-400 border-green-500/20 text-[8px]">OK</Badge>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        {/* ── TAB 4: Hot Zones ────────────────────────────────────────────── */}
+        <TabsContent value="hotzones" className="space-y-4 mt-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-bold text-foreground">Sheet 3 — Hot Zone Records</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Elevated areas consolidated from Sheets 1 & 2. NUREG-1575 §5.5.2 grid compliance. Adjacent rooms tracked for Class 1 extension.</p>
+            </div>
+          </div>
+
+          {/* NUREG compliance note */}
+          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-[10px] font-mono text-red-300 space-y-1">
+            <p className="font-bold text-red-400">NUREG-1575 §5.5.2 Hot Zone Grid Requirements</p>
+            <p>• Grid spacing in hot areas: systematic placement, minimum 14 positions per room (each 3 m² grid centre).</p>
+            <p>• All surfaces surveyed: floor, all 4 walls, ceiling — no surface omitted.</p>
+            <p>• Adjacent rooms (sharing any wall/floor/ceiling with hot room) must be assigned Class 1 and fully surveyed.</p>
+            <p>• NUREG-1757 Vol.1 §4.3: chain-of-custody logs required for all hot zone instrument entries.</p>
+          </div>
+
+          {/* Hot zone entries */}
+          <div className="space-y-4">
+            {HOT_ROOMS.map(hotRoom => {
+              const entries = DEMO_HOT_ZONE.filter(h => h.room === hotRoom);
+              const hasExceedance = entries.some(e => e.dcglStatus.startsWith("EXCEEDS"));
+              return (
+                <div key={hotRoom} className={`rounded-xl border ${hasExceedance ? "border-red-500/40" : "border-orange-500/30"}`}>
+                  <div className={`flex items-center justify-between px-4 py-3 rounded-t-xl ${hasExceedance ? "bg-red-500/10" : "bg-orange-500/10"}`}>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2.5 h-2.5 rounded-full ${hasExceedance ? "bg-red-500 animate-pulse" : "bg-orange-400"}`} />
+                      <span className={`text-sm font-bold ${hasExceedance ? "text-red-400" : "text-orange-400"}`}>{hotRoom}</span>
+                      <Badge className="text-[9px] bg-orange-500/10 text-orange-400 border-orange-500/20">Class 1 · C-14 · H-3</Badge>
+                      {hasExceedance && <Badge className="text-[9px] bg-red-500/20 text-red-400 border-red-500/30">DCGL EXCEEDANCE</Badge>}
+                    </div>
+                    <span className="text-[10px] text-muted-foreground font-mono">{entries.length} grid positions logged</span>
+                  </div>
+
+                  <div className="divide-y divide-border/50">
+                    {entries.map(entry => (
+                      <div key={entry.id} className="p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                          <div>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">Survey Unit</p>
+                            <p className="text-xs font-mono text-primary font-bold">{entry.surveyUnit}</p>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">Net Scan (cpm)</p>
+                            <p className={`text-xs font-mono font-bold ${entry.netCpm > 1000 ? "text-red-400" : "text-orange-400"}`}>{entry.netCpm.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">H-3 Smear (dpm)</p>
+                            <p className={`text-xs font-mono font-bold ${entry.smearH3 > 10000 ? "text-red-400" : "text-foreground"}`}>{entry.smearH3.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">C-14 Smear (dpm)</p>
+                            <p className={`text-xs font-mono font-bold ${entry.smearC14 > 5000 ? "text-orange-400" : "text-foreground"}`}>{entry.smearC14.toLocaleString()}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                          <Badge className={`text-[9px] border ${DCGL_STYLE[entry.dcglStatus] || "bg-border text-muted-foreground border-border"}`}>
+                            {entry.dcglStatus}
+                          </Badge>
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
+                            <MapPin className="w-3 h-3" />
+                            Action: <span className={entry.dcglStatus.startsWith("EXCEEDS") ? "text-orange-400 font-bold" : "text-foreground"}>{entry.action}</span>
+                          </div>
+                        </div>
+
+                        {/* Adjacent rooms */}
+                        <div className="mt-2 pt-2 border-t border-border/30">
+                          <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Adjacent Rooms (NUREG-1575 Class 1 Extension)</p>
+                          <div className="flex flex-wrap gap-1">
+                            {entry.adjacent.map(adj => (
+                              <Badge key={adj} className="text-[9px] bg-yellow-500/10 text-yellow-400 border-yellow-500/20">
+                                {adj}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* ── Sheet 1 Modal: New Scan Entry ──────────────────────────────────── */}
+      <Dialog open={showScanModal} onOpenChange={setShowScanModal}>
+        <DialogContent className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0">
+          <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-[#0d1424]">
             <div className="flex items-center justify-between">
-              <DialogTitle className="font-display text-xl flex items-center gap-3">
-                <Shield className="w-5 h-5 text-orange-400" />
-                New MARSSIM Survey
+              <DialogTitle className="font-display text-base flex items-center gap-3">
+                <Gauge className="w-5 h-5 text-orange-400" />
+                New Direct Scan / Time Frisk Entry
               </DialogTitle>
-              <Button variant="ghost" size="icon" onClick={() => openAiAssist("new_survey")} className="text-primary hover:bg-primary/10">
-                <Bot className="w-5 h-5" />
-              </Button>
+              <button onClick={() => setShowScanModal(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </DialogHeader>
 
-          <div className="space-y-5 mt-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-mono text-muted-foreground uppercase">Survey Name</Label>
-              <Input
-                value={newSurvey.surveyName}
-                onChange={e => setNewSurvey(p => ({ ...p, surveyName: e.target.value }))}
-                placeholder="e.g., Building 1 Final Status Survey"
-                className="bg-background/50"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Survey Type</Label>
-                <Select value={newSurvey.surveyType} onValueChange={v => setNewSurvey(p => ({ ...p, surveyType: v }))}>
-                  <SelectTrigger className="bg-background/50">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="scoping">Scoping Survey</SelectItem>
-                    <SelectItem value="characterization">Characterization Survey</SelectItem>
-                    <SelectItem value="final_status">Final Status Survey (FSS)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Release Scenario</Label>
-                <Select value={newSurvey.releaseScenario} onValueChange={v => setNewSurvey(p => ({ ...p, releaseScenario: v }))}>
-                  <SelectTrigger className="bg-background/50">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="unrestricted">Unrestricted (Residential) — 25 mrem/yr</SelectItem>
-                    <SelectItem value="restricted_industrial">Restricted Industrial — 100 mrem/yr</SelectItem>
-                    <SelectItem value="restricted_residential">Restricted Residential — 25 mrem/yr + ICs</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Regulatory Framework</Label>
-                <Button variant="ghost" size="sm" onClick={() => openAiAssist("new_survey")} className="h-6 text-xs text-primary hover:bg-primary/10">
-                  <Bot className="w-3 h-3 mr-1" /> Which applies?
-                </Button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {REGULATORY_FRAMEWORKS.map(fw => (
-                  <button
-                    key={fw.id}
-                    onClick={() => setNewSurvey(p => ({ ...p, regulatoryFramework: fw.id }))}
-                    className={`p-3 rounded-lg border text-left transition-all ${
-                      newSurvey.regulatoryFramework === fw.id
-                        ? "border-orange-500/50 bg-orange-500/10"
-                        : "border-border hover:border-border/80 bg-card"
-                    }`}
-                  >
-                    <p className={`text-sm font-bold ${newSurvey.regulatoryFramework === fw.id ? "text-orange-400" : "text-foreground"}`}>{fw.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{fw.agency}</p>
+          <ScrollArea className="max-h-[75vh]">
+            <div className="p-6 space-y-5">
+              {/* Scan type */}
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: "direct_scan", label: "Direct Scan", desc: "Continuous scan ≤0.1 m/s · full grid" },
+                  { value: "time_frisk", label: "Time Direct Frisk", desc: "1-min static at grid centre · cpm avg" },
+                ].map(t => (
+                  <button key={t.value} onClick={() => setScanForm(p => ({ ...p, scanType: t.value as any }))}
+                    className={`p-3 rounded-xl border text-left text-xs transition-all ${scanForm.scanType === t.value ? "border-orange-500 bg-orange-500/10" : "border-border bg-card hover:border-border/80"}`}>
+                    <p className={`font-bold ${scanForm.scanType === t.value ? "text-orange-400" : "text-foreground"}`}>{t.label}</p>
+                    <p className="text-muted-foreground text-[10px] mt-0.5">{t.desc}</p>
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="p-3 bg-orange-500/10 border border-orange-500/20 rounded-lg space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-mono text-orange-400 uppercase tracking-wider">DCGL Parameters</p>
-                <Button variant="ghost" size="sm" onClick={() => openAiAssist("measurement")} className="h-6 text-xs text-primary">
-                  <Bot className="w-3 h-3 mr-1" /> What values?
+              <LocationFields form={scanForm} setForm={setScanForm} />
+
+              {/* Surface */}
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Surface Type</Label>
+                <Select value={scanForm.surface} onValueChange={v => setScanForm(p => ({ ...p, surface: v }))}>
+                  <SelectTrigger className="bg-background/50 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>{SURFACES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+
+              <InstrumentFields form={scanForm} setForm={setScanForm} />
+
+              {/* Counts */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Background (cpm)</Label>
+                  <Input type="number" value={scanForm.bgCpm} onChange={e => setScanForm(p => ({ ...p, bgCpm: e.target.value }))} placeholder="e.g. 42" className="bg-background/50 text-xs" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Reading (cpm)</Label>
+                  <Input type="number" value={scanForm.readingCpm} onChange={e => setScanForm(p => ({ ...p, readingCpm: e.target.value }))} placeholder="e.g. 1840" className="bg-background/50 text-xs" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Area Covered (m²)</Label>
+                  <Input type="number" step="0.5" value={scanForm.areaCovered} onChange={e => setScanForm(p => ({ ...p, areaCovered: e.target.value }))} placeholder="3" className="bg-background/50 text-xs" />
+                </div>
+              </div>
+
+              {/* Net display */}
+              {scanForm.bgCpm && scanForm.readingCpm && (
+                <div className={`flex items-center gap-3 p-3 rounded-lg border ${parseInt(scanForm.readingCpm) - parseInt(scanForm.bgCpm) > 500 ? "border-orange-500/40 bg-orange-500/10" : "border-green-500/30 bg-green-500/10"}`}>
+                  <Activity className={`w-4 h-4 ${parseInt(scanForm.readingCpm) - parseInt(scanForm.bgCpm) > 500 ? "text-orange-400" : "text-green-400"}`} />
+                  <div>
+                    <p className="text-[10px] font-mono text-muted-foreground">Net Reading</p>
+                    <p className={`text-lg font-mono font-bold ${parseInt(scanForm.readingCpm) - parseInt(scanForm.bgCpm) > 500 ? "text-orange-400" : "text-green-400"}`}>
+                      {(parseInt(scanForm.readingCpm) || 0) - (parseInt(scanForm.bgCpm) || 0)} cpm
+                      {(parseInt(scanForm.readingCpm) || 0) - (parseInt(scanForm.bgCpm) || 0) > 500 && " ⚠ ELEVATED"}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Notes</Label>
+                <Textarea value={scanForm.notes} onChange={e => setScanForm(p => ({ ...p, notes: e.target.value }))} placeholder="Observations, hot spot description, scan direction, etc." className="bg-background/50 text-xs h-16 resize-none" />
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <Button variant="outline" onClick={() => setShowScanModal(false)} className="flex-1 border-border text-xs">Cancel</Button>
+                <Button onClick={saveScan} disabled={scanSaving} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs">
+                  {scanSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : "Save Entry"}
                 </Button>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">DCGL_W</Label>
-                  <Input
-                    value={newSurvey.dcglW}
-                    onChange={e => setNewSurvey(p => ({ ...p, dcglW: e.target.value }))}
-                    placeholder="e.g., 5000"
-                    type="number"
-                    className="bg-background/50 h-8 text-sm"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">DCGL_EMC</Label>
-                  <Input
-                    value={newSurvey.dcglEmc}
-                    onChange={e => setNewSurvey(p => ({ ...p, dcglEmc: e.target.value }))}
-                    placeholder="e.g., 15000"
-                    type="number"
-                    className="bg-background/50 h-8 text-sm"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Unit</Label>
-                  <Select value={newSurvey.dcglUnit} onValueChange={v => setNewSurvey(p => ({ ...p, dcglUnit: v }))}>
-                    <SelectTrigger className="bg-background/50 h-8 text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="dpm/100cm²">dpm/100cm² (surface)</SelectItem>
-                      <SelectItem value="pCi/g">pCi/g (soil)</SelectItem>
-                      <SelectItem value="mrem/yr">mrem/yr (dose)</SelectItem>
-                      <SelectItem value="Bq/cm²">Bq/cm² (SI)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">α (Type I error rate)</Label>
-                <Input
-                  value={newSurvey.alphaValue}
-                  onChange={e => setNewSurvey(p => ({ ...p, alphaValue: e.target.value }))}
-                  placeholder="0.05"
-                  type="number"
-                  step="0.01"
-                  className="bg-background/50"
-                />
-                <p className="text-[10px] text-muted-foreground">Standard: 0.05 (5% false positive rate)</p>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">β (Type II error rate)</Label>
-                <Input
-                  value={newSurvey.betaValue}
-                  onChange={e => setNewSurvey(p => ({ ...p, betaValue: e.target.value }))}
-                  placeholder="0.10"
-                  type="number"
-                  step="0.01"
-                  className="bg-background/50"
-                />
-                <p className="text-[10px] text-muted-foreground">Standard: 0.10 (10% false negative rate)</p>
-              </div>
-            </div>
-
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setShowNewSurvey(false)} className="flex-1">Cancel</Button>
-              <Button onClick={handleCreateSurvey} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold">
-                <Shield className="w-4 h-4 mr-2" /> Create Survey
-              </Button>
-            </div>
-          </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
-      {/* New Survey Unit Modal */}
-      <Dialog open={showNewUnit} onOpenChange={setShowNewUnit}>
-        <DialogContent className="bg-[#0d1424] border border-border max-w-lg">
-          <DialogHeader>
+      {/* ── Sheet 2 Modal: New Smear Entry ────────────────────────────────── */}
+      <Dialog open={showSmearModal} onOpenChange={setShowSmearModal}>
+        <DialogContent className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0">
+          <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-[#0d1424]">
             <div className="flex items-center justify-between">
-              <DialogTitle className="font-display text-xl">Add Survey Unit</DialogTitle>
-              <Button variant="ghost" size="icon" onClick={() => openAiAssist("survey_unit")} className="text-primary hover:bg-primary/10">
-                <Bot className="w-5 h-5" />
-              </Button>
+              <DialogTitle className="font-display text-base flex items-center gap-3">
+                <Microscope className="w-5 h-5 text-cyan-400" />
+                New Smear / Swipe Entry
+              </DialogTitle>
+              <button onClick={() => setShowSmearModal(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </DialogHeader>
 
-          <div className="space-y-4 mt-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-mono text-muted-foreground uppercase">Unit Name</Label>
-              <Input
-                value={newUnit.unitName}
-                onChange={e => setNewUnit(p => ({ ...p, unitName: e.target.value }))}
-                placeholder="e.g., Hot Cell Room A"
-                className="bg-background/50"
-              />
-            </div>
+          <ScrollArea className="max-h-[75vh]">
+            <div className="p-6 space-y-5">
+              <LocationFields form={smearForm} setForm={setSmearForm} />
 
-            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-mono text-muted-foreground uppercase">Classification</Label>
-                  <Button variant="ghost" size="sm" onClick={() => openAiAssist("classification")} className="h-5 text-[10px] text-primary">
-                    <Bot className="w-3 h-3 mr-1" /> Help
-                  </Button>
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Surface Type</Label>
+                <Select value={smearForm.surface} onValueChange={v => setSmearForm(p => ({ ...p, surface: v }))}>
+                  <SelectTrigger className="bg-background/50 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>{SURFACES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+
+              <InstrumentFields form={smearForm} setForm={setSmearForm} />
+
+              {/* Counts */}
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono text-muted-foreground uppercase">Count Results (dpm/100cm²)</p>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {[
+                    { key: "bgDpm", label: "Background (dpm)", placeholder: "e.g. 18" },
+                    { key: "alphaDpm", label: "Alpha (dpm)", placeholder: "e.g. 0" },
+                    { key: "betaDpm", label: "Beta (dpm)", placeholder: "e.g. 4200" },
+                    { key: "h3Dpm", label: "H-3 (dpm) — LSC", placeholder: "e.g. 12800" },
+                    { key: "c14Dpm", label: "C-14 (dpm) — LSC", placeholder: "e.g. 3900" },
+                    { key: "lscBatch", label: "LSC Batch ID", placeholder: "e.g. LSC-2026-003" },
+                  ].map(f => (
+                    <div key={f.key} className="space-y-1.5">
+                      <Label className="text-[10px] font-mono text-muted-foreground uppercase">{f.label}</Label>
+                      <Input
+                        type={f.key === "lscBatch" ? "text" : "number"}
+                        value={(smearForm as any)[f.key]}
+                        onChange={e => setSmearForm(p => ({ ...p, [f.key]: e.target.value }))}
+                        placeholder={f.placeholder}
+                        className={`bg-background/50 text-xs ${f.key === "h3Dpm" ? "border-red-500/30 focus-visible:ring-red-500/30" : f.key === "c14Dpm" ? "border-orange-500/30 focus-visible:ring-orange-500/30" : ""}`}
+                      />
+                    </div>
+                  ))}
                 </div>
-                <Select value={newUnit.classification} onValueChange={v => setNewUnit(p => ({ ...p, classification: v }))}>
-                  <SelectTrigger className="bg-background/50">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="class_1">Class 1 — Highest potential (≤100 m² structure, ≤1,000 m² land)</SelectItem>
-                    <SelectItem value="class_2">Class 2 — Low potential (≤400 m² structure)</SelectItem>
-                    <SelectItem value="class_3">Class 3 — Negligible potential</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Unit Type</Label>
-                <Select value={newUnit.unitType} onValueChange={v => setNewUnit(p => ({ ...p, unitType: v }))}>
-                  <SelectTrigger className="bg-background/50">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="structure">Structure (building interior/surface)</SelectItem>
-                    <SelectItem value="land">Land (soil/surface area)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
 
-            {/* Classification guidance card */}
-            <div className={`p-3 rounded-lg border ${classConfig[newUnit.classification]?.bg}`}>
-              <p className={`text-xs font-mono uppercase font-bold ${classConfig[newUnit.classification]?.color}`}>
-                {newUnit.classification.replace("_", " ").toUpperCase()} — Minimum Requirements
-              </p>
-              <div className="grid grid-cols-3 gap-2 mt-2 text-[10px] font-mono text-muted-foreground">
-                {newUnit.classification === "class_1" && <>
-                  <span>Min samples: 7 (struct) / 10 (land)</span>
-                  <span>Scan coverage: 100%</span>
-                  <span>Max area: 100 m² / 1,000 m²</span>
-                </>}
-                {newUnit.classification === "class_2" && <>
-                  <span>Min samples: 5 (struct) / 7 (land)</span>
-                  <span>Scan coverage: 25%</span>
-                  <span>Max area: 400 m² / 4,000 m²</span>
-                </>}
-                {newUnit.classification === "class_3" && <>
-                  <span>Min samples: 4</span>
-                  <span>Scan coverage: Judgmental</span>
-                  <span>No prescribed max area</span>
-                </>}
-              </div>
-            </div>
+              {/* DCGL indicator */}
+              {(smearForm.h3Dpm || smearForm.c14Dpm) && (
+                <div className="space-y-1">
+                  {smearForm.h3Dpm && parseInt(smearForm.h3Dpm) > 10000 && (
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] font-mono text-red-400">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      H-3 {parseInt(smearForm.h3Dpm).toLocaleString()} dpm exceeds indicative DCGL_W — verify against facility-specific limit. Notify HP.
+                    </div>
+                  )}
+                  {smearForm.c14Dpm && parseInt(smearForm.c14Dpm) > 5000 && (
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-orange-500/10 border border-orange-500/30 text-[10px] font-mono text-orange-400">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      C-14 {parseInt(smearForm.c14Dpm).toLocaleString()} dpm exceeds DCGL_W 5,000 dpm/100cm² (NUREG-1575 App. H).
+                    </div>
+                  )}
+                </div>
+              )}
 
-            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Area (m²)</Label>
-                <Input
-                  value={newUnit.areaM2}
-                  onChange={e => setNewUnit(p => ({ ...p, areaM2: e.target.value }))}
-                  placeholder="e.g., 85"
-                  type="number"
-                  className="bg-background/50"
-                />
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Notes</Label>
+                <Textarea value={smearForm.notes} onChange={e => setSmearForm(p => ({ ...p, notes: e.target.value }))} placeholder="Smear method, area wiped, sample condition, etc." className="bg-background/50 text-xs h-16 resize-none" />
               </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-mono text-muted-foreground uppercase">Location</Label>
-                <Input
-                  value={newUnit.location}
-                  onChange={e => setNewUnit(p => ({ ...p, location: e.target.value }))}
-                  placeholder="e.g., Building 1, Floor 2"
-                  className="bg-background/50"
-                />
-              </div>
-            </div>
 
-            <div className="flex gap-3 pt-2">
-              <Button variant="outline" onClick={() => setShowNewUnit(false)} className="flex-1">Cancel</Button>
-              <Button onClick={handleCreateUnit} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold">
-                <Plus className="w-4 h-4 mr-2" /> Add Unit
-              </Button>
+              <div className="flex gap-3 pt-1">
+                <Button variant="outline" onClick={() => setShowSmearModal(false)} className="flex-1 border-border text-xs">Cancel</Button>
+                <Button onClick={saveSmear} disabled={smearSaving} className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs">
+                  {smearSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : "Save Smear Entry"}
+                </Button>
+              </div>
             </div>
-          </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
-      {/* Regulations Panel */}
-      <Dialog open={showRegulations} onOpenChange={setShowRegulations}>
-        <DialogContent className="max-w-4xl bg-[#0d1424] border border-border max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-cyan-400" />
-              MARSSIM Regulatory Reference
-            </DialogTitle>
-          </DialogHeader>
-
-          <Tabs defaultValue="frameworks" className="mt-2">
-            <TabsList className="bg-background/50 w-full">
-              <TabsTrigger value="frameworks" className="flex-1 text-xs">Frameworks</TabsTrigger>
-              <TabsTrigger value="criteria" className="flex-1 text-xs">Release Criteria</TabsTrigger>
-              <TabsTrigger value="classification" className="flex-1 text-xs">Classification Guide</TabsTrigger>
-              <TabsTrigger value="dcgls" className="flex-1 text-xs">Typical DCGLs</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="frameworks" className="mt-4 overflow-y-auto max-h-[50vh]">
-              <div className="space-y-4">
-                {[
-                  { id: "epa_nirma", name: "EPA MARSSIM / NIRMA", agency: "EPA / NRC / DOE / DOD", limit: "Site-specific dose-based DCGLs", ref: "MARSSIM Rev. 1 (2000); EPA 402-R-20-001", desc: "The authoritative multi-agency framework for radiation surveys. Provides a graded approach based on site class (1, 2, 3). Used for NRC license terminations, EPA Superfund sites, and DOE facility releases." },
-                  { id: "nrc_10cfr20", name: "NRC 10 CFR Part 20", agency: "Nuclear Regulatory Commission", limit: "25 mrem/yr (unrestricted) / 100 mrem/yr (restricted)", ref: "10 CFR 20 Subpart E; NRC Reg. Guide 1.179; NUREG-1700", desc: "Applies to NRC-licensed facilities seeking decommissioning and license termination. Uses the DandD dose modeling code to derive site-specific DCGLs. Final Status Survey Report required." },
-                  { id: "doe_doe_std_1098", name: "DOE-STD-1098 / Order 458.1", agency: "Department of Energy", limit: "100 mrem/yr (all pathways); DOE derived concentration standards", ref: "DOE-STD-1098-2008; DOE Order 458.1; RESRAD code", desc: "Governs DOE facilities including the legacy weapons complex. Uses RESRAD dose modeling. Derived concentration standards (DCS) for surface and soil are nuclide-specific. Complex mixtures require sum-of-fractions analysis." },
-                  { id: "dod_arar", name: "DoD ARAR Framework", agency: "Department of Defense", limit: "10⁻⁴ to 10⁻⁶ excess cancer risk; ≤1 rem/yr", ref: "DODI 4715.27; CERCLA Section 121; DoD UFP-QAPP", desc: "DoD sites use CERCLA Applicable or Relevant and Appropriate Requirements. Risk-based cleanup goals (10-4 to 10-6 excess cancer risk). Common contaminants: DU, radium dial paint, fission products, tritium." },
-                ].map(fw => (
-                  <div key={fw.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-bold text-foreground">{fw.name}</p>
-                        <p className="text-xs text-muted-foreground">{fw.agency}</p>
-                      </div>
-                      <Badge className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30 text-[10px] shrink-0">{fw.limit}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{fw.desc}</p>
-                    <p className="text-[10px] font-mono text-primary/70">📚 {fw.ref}</p>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="criteria" className="mt-4 overflow-y-auto max-h-[50vh]">
-              <div className="space-y-4">
-                {[
-                  { scenario: "Unrestricted Release", limit: "25 mrem/yr", surface: "5,000 dpm/100cm² (β/γ) | 1,000 dpm/100cm² (α)", soil: "Nuclide-specific; e.g., Ra-226: 5 pCi/g, Th-230: 15 pCi/g", ic: "None required", badge: "bg-green-500/20 text-green-400" },
-                  { scenario: "Restricted Industrial Release", limit: "100 mrem/yr", surface: "Higher DCGLs from site-specific modeling", soil: "Higher DCGLs with institutional controls", ic: "Required — deed restrictions, access control, 5-yr review", badge: "bg-yellow-500/20 text-yellow-400" },
-                  { scenario: "NRC License Termination (Unrestricted)", limit: "25 mrem/yr above background", surface: "DandD model-derived; typically same as above", soil: "DandD model-derived; site-specific", ic: "None (unrestricted); groundwater ICs may apply", badge: "bg-primary/20 text-primary" },
-                ].map(sc => (
-                  <div key={sc.scenario} className="bg-card border border-border rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <p className="font-bold text-foreground">{sc.scenario}</p>
-                      <Badge className={`${sc.badge} border text-[10px]`}>{sc.limit}</Badge>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="bg-background/50 rounded-lg p-2">
-                        <p className="font-mono text-muted-foreground mb-1 uppercase text-[10px]">Surface Limits</p>
-                        <p className="text-foreground">{sc.surface}</p>
-                      </div>
-                      <div className="bg-background/50 rounded-lg p-2">
-                        <p className="font-mono text-muted-foreground mb-1 uppercase text-[10px]">Soil Limits</p>
-                        <p className="text-foreground">{sc.soil}</p>
-                      </div>
-                      <div className="bg-background/50 rounded-lg p-2">
-                        <p className="font-mono text-muted-foreground mb-1 uppercase text-[10px]">Institutional Controls</p>
-                        <p className="text-foreground">{sc.ic}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="classification" className="mt-4 overflow-y-auto max-h-[50vh]">
-              <div className="space-y-4">
-                {[
-                  { class: "Class 1", color: "text-orange-400 border-orange-500/30 bg-orange-500/10", potential: "Highest", minStructure: 7, minLand: 10, scan: "100%", maxArea: "≤100 m² (structure) / ≤1,000 m² (land)", examples: ["Hot cells", "Rooms with contamination above background", "Radioactive waste storage", "Areas with spills/incidents", "Reactor coolant system areas"] },
-                  { class: "Class 2", color: "text-yellow-400 border-yellow-500/30 bg-yellow-500/10", potential: "Low", minStructure: 5, minLand: 7, scan: "≥25%", maxArea: "≤400 m² (structure) / ≤4,000 m² (land)", examples: ["Adjacent to high-activity areas", "Occasional low-level RAD use", "Office areas in nuclear facilities", "Areas where RAD passed through", "Perimeter facility areas"] },
-                  { class: "Class 3", color: "text-green-400 border-green-500/30 bg-green-500/10", potential: "Negligible", minStructure: 4, minLand: 4, scan: "Judgmental", maxArea: "No prescribed limit", examples: ["Parking lots remote from operations", "Administrative buildings (no RAD use)", "Grounds remote from operations", "Buffer zones", "Clean rooms with no contamination history"] },
-                ].map(cls => (
-                  <div key={cls.class} className={`border rounded-xl p-4 space-y-3 ${cls.color}`}>
-                    <div className="flex items-center justify-between">
-                      <p className={`font-bold font-display text-lg ${cls.color.split(" ")[0]}`}>{cls.class}</p>
-                      <Badge className={`${cls.color} border text-[10px]`}>{cls.potential} Contamination Potential</Badge>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div className="bg-background/30 rounded-lg p-2">
-                        <p className="text-muted-foreground mb-1 text-[10px] uppercase font-mono">Min Samples</p>
-                        <p className="font-mono font-bold">{cls.minStructure} (structure) / {cls.minLand} (land)</p>
-                      </div>
-                      <div className="bg-background/30 rounded-lg p-2">
-                        <p className="text-muted-foreground mb-1 text-[10px] uppercase font-mono">Scan Coverage</p>
-                        <p className="font-mono font-bold">{cls.scan}</p>
-                      </div>
-                      <div className="bg-background/30 rounded-lg p-2">
-                        <p className="text-muted-foreground mb-1 text-[10px] uppercase font-mono">Max Area (guidance)</p>
-                        <p className="font-mono">{cls.maxArea}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase font-mono text-muted-foreground mb-1">Examples</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {cls.examples.map(ex => (
-                          <span key={ex} className="text-[10px] px-2 py-0.5 bg-background/30 rounded-full">{ex}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="dcgls" className="mt-4 overflow-y-auto max-h-[50vh]">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left font-mono text-[10px] text-muted-foreground uppercase py-2 pr-3">Nuclide</th>
-                      <th className="text-left font-mono text-[10px] text-muted-foreground uppercase py-2 pr-3">Type</th>
-                      <th className="text-left font-mono text-[10px] text-muted-foreground uppercase py-2 pr-3">DCGL_W Surface (dpm/100cm²)</th>
-                      <th className="text-left font-mono text-[10px] text-muted-foreground uppercase py-2 pr-3">Soil DCGL (pCi/g)</th>
-                      <th className="text-left font-mono text-[10px] text-muted-foreground uppercase py-2">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      { n: "Cs-137", t: "β/γ", surf: "5,000", soil: "3–15", note: "Most common; NaI or GM detection" },
-                      { n: "Co-60", t: "β/γ", surf: "5,000", soil: "2–10", note: "Activation product in steel" },
-                      { n: "Ra-226", t: "α + γ", surf: "1,000", soil: "5 (40 CFR §192)", note: "Radon progeny — ventilation concern" },
-                      { n: "Th-230", t: "α", surf: "1,000", soil: "15 (40 CFR §192)", note: "Uranium mill tailings" },
-                      { n: "U-238 (natural)", t: "α", surf: "1,000", soil: "35 pCi/g (NRC)", note: "Distinguish natural vs. enriched" },
-                      { n: "Pu-239/240", t: "α", surf: "200", soil: "0.2–2", note: "Very low DCGL; field measurement difficult" },
-                      { n: "Sr-90", t: "β", surf: "5,000", soil: "1–10", note: "Pure beta; proportional counter required" },
-                      { n: "H-3 (Tritium)", t: "β (very low E)", surf: "N/A (gaseous)", soil: "20,000 pCi/L (water)", note: "Groundwater pathway dominant" },
-                    ].map((row, i) => (
-                      <tr key={i} className="border-b border-border/50 hover:bg-card/50">
-                        <td className="py-2 pr-3 font-mono font-bold text-primary">{row.n}</td>
-                        <td className="py-2 pr-3"><Badge variant="outline" className="text-[10px] font-mono">{row.t}</Badge></td>
-                        <td className="py-2 pr-3 font-mono">{row.surf}</td>
-                        <td className="py-2 pr-3 font-mono">{row.soil}</td>
-                        <td className="py-2 text-xs text-muted-foreground">{row.note}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-[10px] text-muted-foreground mt-4 p-3 bg-card rounded-lg border border-border">
-                ⚠️ These are typical/guidance values. Site-specific DCGLs must be derived using approved dose modeling software (DandD, RESRAD, RESRAD-ONSITE) for the specific radionuclide mixture, site conditions, and release scenario. Always consult a qualified health physicist.
-              </p>
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
-
-      {/* AI Assist Modal */}
-      <AiAssistModal
-        open={showAiAssist}
-        onClose={() => setShowAiAssist(false)}
-        context={aiContext}
-        contextLabel={aiContext === "new_survey" ? "New Survey" : aiContext === "classification" ? "Classification" : aiContext === "measurement" ? "Measurements" : "Statistical Test"}
-        currentData={selectedUnit ? { classification: selectedUnit.classification, unitType: selectedUnit.unitType } : undefined}
-      />
+      <AiAssistModal open={showAiAssist} onClose={() => setShowAiAssist(false)} context="marssim" contextLabel="MARSSIM Survey" />
     </div>
   );
+}
+
+function Sparkle() {
+  return <Zap className="w-3.5 h-3.5 mr-1" />;
 }
