@@ -721,16 +721,6 @@ export default function Documents() {
         </div>
       </div>
 
-      {/* Knowledge Bank — shown if entries exist */}
-      {knowledgeBank && knowledgeBank.entries.length > 0 && (
-        <KnowledgeBankPanel
-          bank={knowledgeBank}
-          onClear={handleClearBank}
-          onRemove={handleRemoveEntry}
-          onFeedToProject={handleFeedToProject}
-        />
-      )}
-
       {/* Upload zone */}
       <DropZone onFiles={processFiles} loading={loading} />
 
@@ -746,7 +736,7 @@ export default function Documents() {
         </div>
       )}
 
-      {/* Results */}
+      {/* Per-file analysis results */}
       {results.length > 0 && (
         <div className="space-y-8">
           {results.map((r, i) => (
@@ -764,6 +754,16 @@ export default function Documents() {
             </div>
           ))}
         </div>
+      )}
+
+      {/* Knowledge Bank — persists across sessions, shown whenever entries exist */}
+      {knowledgeBank && knowledgeBank.entries.length > 0 && (
+        <KnowledgeBankPanel
+          bank={knowledgeBank}
+          onClear={handleClearBank}
+          onRemove={handleRemoveEntry}
+          onFeedToProject={handleFeedToProject}
+        />
       )}
     </div>
   );
