@@ -54,16 +54,16 @@ const DEMO_SCANS = [
 ];
 
 const DEMO_SMEARS = [
-  { id: 1, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "Core-2013-Aa1", surface: "Floor", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 18, alphaDpm: 0, betaDpm: 4200, h3Dpm: 12800, c14Dpm: 3900, elevated: true, lscBatch: "LSC-2026-001", notes: "H-3 elevated. C-14 at DCGL." },
-  { id: 2, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "Core-2013-Aa2", surface: "Wall-N", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 17, alphaDpm: 0, betaDpm: 5800, h3Dpm: 18400, c14Dpm: 5100, elevated: true, lscBatch: "LSC-2026-001", notes: "Both isotopes above DCGL_W." },
-  { id: 3, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", surveyor: "R. Torres", calDate: "2026-01-15", bgDpm: 15, alphaDpm: 0, betaDpm: 220, h3Dpm: 890, c14Dpm: 410, elevated: false, lscBatch: "LSC-2026-002", notes: "" },
+  { id: 1, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "Core-2013-Aa1", surface: "Floor", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 12, alphaDpm: 180, betaDpm: 95, th230Dpm: 180, ra226Dpm: 95, elevated: true, lscBatch: "ALP-2026-001", notes: "Th-230 elevated. Ra-226 near DCGL_W. Biased wipe — floor drain vicinity." },
+  { id: 2, date: "2026-03-10", building: "Core", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "Core-2013-Aa2", surface: "Wall-N", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 10, alphaDpm: 340, betaDpm: 210, th230Dpm: 340, ra226Dpm: 210, elevated: true, lscBatch: "ALP-2026-001", notes: "Both isotopes exceed DCGL_W. HP notification issued." },
+  { id: 3, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", surveyor: "R. Torres", calDate: "2026-01-15", bgDpm: 8, alphaDpm: 45, betaDpm: 28, th230Dpm: 45, ra226Dpm: 28, elevated: false, lscBatch: "ALP-2026-002", notes: "Below DCGL_W. Continue survey." },
 ];
 
 const DEMO_HOT_ZONE = [
-  { id: 1, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa1", surveyUnit: "Core-2013-Aa1", scanCpm: 1840, bgCpm: 42, netCpm: 1798, smearH3: 12800, smearC14: 3900, dcglStatus: "EXCEEDS DCGL_W", adjacent: ["Rm 2014", "Corridor 2E", "Service Shaft 2-A"], action: "Remediation required" },
-  { id: 2, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa2", surveyUnit: "Core-2013-Aa2", scanCpm: 3120, bgCpm: 40, netCpm: 3080, smearH3: 18400, smearC14: 5100, dcglStatus: "EXCEEDS DCGL_EMC", adjacent: ["Rm 2014", "Corridor 2E"], action: "Immediate HP notification — EMC exceeded" },
-  { id: 3, room: "Rm 3017", building: "B3", floor: "3", grid: "Ga1", surveyUnit: "B3-3017-Ga1", scanCpm: 620, bgCpm: 38, netCpm: 582, smearH3: 890, smearC14: 410, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 3018", "Rm 3016", "Corridor 3B"], action: "Continue survey" },
-  { id: 4, room: "Rm 2007", building: "B2", floor: "2", grid: "Ca1", surveyUnit: "B2-2007-Ca1", scanCpm: 480, bgCpm: 37, netCpm: 443, smearH3: 1200, smearC14: 380, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 2008", "Rm 2006", "Corridor 2A"], action: "Continue survey" },
+  { id: 1, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa1", surveyUnit: "Core-2013-Aa1", scanCpm: 1840, bgCpm: 42, netCpm: 1798, smearTh230: 180, smearRa226: 95, dcglStatus: "EXCEEDS DCGL_W", adjacent: ["Rm 2014 (Cl.2)", "Corridor 2E (Cl.2)", "Service Shaft 2-A (Cl.2)"], action: "Remediation required — notify HP" },
+  { id: 2, room: "2013 Cell", building: "Core", floor: "2", grid: "Aa2", surveyUnit: "Core-2013-Aa2", scanCpm: 3120, bgCpm: 40, netCpm: 3080, smearTh230: 340, smearRa226: 210, dcglStatus: "EXCEEDS DCGL_EMC", adjacent: ["Rm 2014 (Cl.2)", "Corridor 2E (Cl.2)"], action: "Immediate HP notification — EMC exceeded" },
+  { id: 3, room: "Rm 3017", building: "B3", floor: "3", grid: "Ga1", surveyUnit: "B3-3017-Ga1", scanCpm: 620, bgCpm: 38, netCpm: 582, smearTh230: 45, smearRa226: 28, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 3018 (Cl.2)", "Rm 3016 (Cl.2)", "Corridor 3B (Cl.2)"], action: "Continue survey" },
+  { id: 4, room: "Rm 2007", building: "B2", floor: "2", grid: "Ca1", surveyUnit: "B2-2007-Ca1", scanCpm: 480, bgCpm: 37, netCpm: 443, smearTh230: 32, smearRa226: 18, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 2008 (Cl.2)", "Rm 2006 (Cl.2)", "Corridor 2A (Cl.2)"], action: "Continue survey" },
 ];
 
 const HISTORICAL_REPORTS = [
@@ -78,16 +78,41 @@ type ScanEntry = typeof DEMO_SCANS[0] & { surveyClass?: string; unitType?: strin
 type SmearEntry = typeof DEMO_SMEARS[0] & { surveyClass?: string; unitType?: string };
 
 // ── Classification Helper ──────────────────────────────────────────────────────
-function autoClassify(room: string, floor: string) {
+function autoClassify(room: string, _floor: string) {
   const r = room.toLowerCase();
   const isHotRoom = r.includes("2007") || r.includes("3017") || r.includes("2013");
-  const isCorridor = r.includes("cor") || r.includes("corridor") || r.includes("hall");
-  if (isHotRoom) return { surveyClass: "1", unitType: "direct_room", minWipes: 20, minSamples: 7,
-    note: "Class 1 — Direct radioactive material use room (NUREG-1575 Ch.4). C-14 + H-3 confirmed (Smith-East Lab records). 100% scan coverage mandatory. Min. 20 wipes. WRS test at α=0.05, β=0.10." };
-  if (isCorridor) return { surveyClass: "2", unitType: "corridor", minWipes: 6, minSamples: 5,
-    note: "Class 2 — Corridor directly outside Class 1 room (NUREG-1575 Ch.4). Min 6 wipes: 2 at threshold, 2 traffic path, 2 far end. K.A.R. 28-35-282 requires documented basis for classification." };
-  return { surveyClass: "3", unitType: "general", minWipes: 4, minSamples: 4,
-    note: "Class 3 — General area, no known radioactive material use (NUREG-1575 Ch.4). Min 4 wipes: 2 floor, 1 surface, 1 door/threshold. Reclassify to Class 2 if transport route confirmed." };
+  // Adjacent rooms: any room sharing a wall with a hot room (listed in DEMO_HOT_ZONE adjacent arrays)
+  const isAdjacentToHot = r.includes("2014") || r.includes("2008") || r.includes("2006")
+    || r.includes("3018") || r.includes("3016") || r.includes("adj");
+  const isCorridor = r.includes("cor") || r.includes("corridor") || r.includes("hall")
+    || r.includes("passage") || r.includes("lobby");
+  const isDrain = r.includes("drain") || r.includes("sump") || r.includes("utility sink")
+    || r.includes("mechanical");
+  const isRestroom = r.includes("restroom") || r.includes("bathroom") || r.includes("toilet")
+    || r.includes("lavatory") || r.includes("washroom") || r.includes("wc");
+  const isCloset = r.includes("closet") || r.includes("janitor") || r.includes("storage");
+  const isSink = r.includes("sink") || r.includes("lab sink");
+
+  if (isHotRoom) return {
+    surveyClass: "1", unitType: "direct_room", minWipes: 20, minSamples: 7,
+    note: "Class 1 — Confirmed Th-230 + Ra-226 use (Smith-East Lab records). 100% scan coverage mandatory. 20 wipes required: 8 door surfaces · 2 sink · 2 hood/fume hood · 2 bias drain/hot spot · 6 floor/bench. WRS test α=0.05, β=0.10 per NUREG-1575.",
+  };
+  if (isAdjacentToHot || isDrain) return {
+    surveyClass: "2", unitType: "adjacent", minWipes: 8, minSamples: 5,
+    note: "Class 2 — Room shares wall/floor/drain with Class 1 hot zone (NUREG-1575 §5.2). All rooms connected to or outside hot zone = Class 2. Min 8 wipes: 3 floor · 2 surface · 1 door/threshold · 1 sink or drain (biased) · 1 toward Class 1 wall. Watch for floor drains — include as biased wipe location.",
+  };
+  if (isCorridor) return {
+    surveyClass: "2", unitType: "corridor", minWipes: 6, minSamples: 5,
+    note: "Class 2 — Corridor directly connected to Class 1 or adjacent-Class 2 room. Min 6 wipes: 2 at entry threshold · 2 traffic path midpoint · 1 drain (if present) · 1 at far-end transition. K.A.R. 28-35-282 requires documented classification basis.",
+  };
+  if (isRestroom || isCloset || isSink) return {
+    surveyClass: "3", unitType: "restroom_closet", minWipes: 4, minSamples: 4,
+    note: "Class 3 — Restroom / closet / sink area with no confirmed radioactive material use. Min 4 wipes: 1 sink or drain fixture · 1 floor near fixture · 1 counter or shelf · 1 door threshold. Reclassify to Class 2 if drain connects to Class 1 system.",
+  };
+  return {
+    surveyClass: "3", unitType: "general", minWipes: 4, minSamples: 4,
+    note: "Class 3 — General area, no known radioactive material use (NUREG-1575 Ch.4). Min 4 wipes: 2 floor · 1 representative surface · 1 door/threshold. Reclassify to Class 2 if confirmed transport route or drain connection to hot zone.",
+  };
 }
 
 const CLASS_COLORS: Record<string, string> = {
@@ -97,24 +122,47 @@ const CLASS_COLORS: Record<string, string> = {
 };
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
-  direct_room: "Direct Room (RM)",
-  corridor: "Corridor (COR)",
-  adjacent: "Adjacent Room (ADJ)",
-  general: "General Area (GEN)",
+  direct_room: "Direct Room — Class 1 (RM)",
+  adjacent: "Adjacent to Hot Zone — Class 2 (ADJ)",
+  corridor: "Corridor/Hallway — Class 2 (COR)",
+  restroom_closet: "Restroom / Closet / Sink — Class 3",
+  general: "General Area — Class 3 (GEN)",
+  drain_sump: "Drain / Sump (Biased Wipe)",
 };
 
 // ── Smith-East Lab isotope history ─────────────────────────────────────────────
 const SMITH_EAST_HISTORY = [
-  { room: "3017", floor: "3", isotopes: ["C-14", "H-3"], lastUse: "2018", facility: "Smith-East Lab" },
-  { room: "2007", floor: "2", isotopes: ["C-14", "H-3"], lastUse: "2007", facility: "Smith-East Lab" },
+  { room: "3017", floor: "3", isotopes: ["Th-230", "Ra-226"], lastUse: "2018", facility: "Smith-East Lab" },
+  { room: "2007", floor: "2", isotopes: ["Th-230", "Ra-226"], lastUse: "2007", facility: "Smith-East Lab" },
+  { room: "2013", floor: "2", isotopes: ["Th-230", "Ra-226"], lastUse: "2024", facility: "Smith-East Lab — Hot Cell" },
 ];
 
-// ── Class-specific wipe requirements from survey plan ─────────────────────────
-const WIPE_REQUIREMENTS = {
-  "1": { min: 20, breakdown: "8 floor · 6 bench/work surface · 4 biased (sink/drain/hood) · 2 door/threshold · +2 per additional sink/hood/drain" },
-  "2": { min: 8, breakdown: "4 floor · 2 representative surface · 1 sink/drain · 1 door/threshold" },
-  corridor: { min: 6, breakdown: "2 at threshold/entry transition · 2 along traffic path · 2 at opposite end/adjacent transition" },
-  "3": { min: 4, breakdown: "2 floor · 1 representative surface · 1 door/threshold" },
+// ── Class-specific wipe requirements per survey plan & NUREG-1575 ─────────────
+const WIPE_REQUIREMENTS: Record<string, { min: number; breakdown: string }> = {
+  "1": {
+    min: 20,
+    breakdown: "8 door surfaces (2/door × 4 doors) · 2 sink (1 inside bowl + 1 surround) · 2 fume hood (work surface + baffle) · 2 bias drain/floor drain or hot-spot area · 6 floor & bench (systematic grid)",
+  },
+  "2": {
+    min: 8,
+    breakdown: "3 floor (systematic) · 2 representative surface (bench, counter) · 1 door/threshold (toward Class 1) · 1 drain or sink fixture (biased — drains connect to hot zone systems) · 1 wall toward Class 1 room",
+  },
+  corridor: {
+    min: 6,
+    breakdown: "2 at entry threshold/transition point · 2 along primary traffic path · 1 drain (if present — biased) · 1 at far-end transition or exit door",
+  },
+  restroom_closet: {
+    min: 4,
+    breakdown: "1 sink bowl or drain fixture · 1 floor near fixture · 1 counter or shelf surface · 1 door threshold",
+  },
+  drain_sump: {
+    min: 2,
+    breakdown: "Biased wipe — 1 drain collar/rim · 1 adjacent floor within 30 cm. Required at all Class 1 + Class 2 floor drains per NUREG-1575 §6.4.",
+  },
+  "3": {
+    min: 4,
+    breakdown: "2 floor (representative) · 1 representative vertical surface · 1 door/threshold or exit",
+  },
 };
 
 // ── Colour helpers ─────────────────────────────────────────────────────────────
@@ -155,7 +203,7 @@ const emptySmear = () => ({
   building: "Core", floor: "2", room: "2013 Cell",
   gridRow: "A", gridCol: "a", gridPos: "1",
   surface: "Floor", surveyor: "", calDate: "", bgDpm: "",
-  alphaDpm: "", betaDpm: "", h3Dpm: "", c14Dpm: "", lscBatch: "",
+  alphaDpm: "", betaDpm: "", th230Dpm: "", ra226Dpm: "", lscBatch: "",
   surveyClass: "1", unitType: "direct_room",
   notes: "",
 });
@@ -166,7 +214,7 @@ const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange
   onClassChange: (v: string) => void; onUnitTypeChange: (v: string) => void;
 }) => {
   const cls = autoClassify(room, floor);
-  const wipeReq = unitType === "corridor" ? WIPE_REQUIREMENTS.corridor : WIPE_REQUIREMENTS[surveyClass as "1"|"2"|"3"] || WIPE_REQUIREMENTS["3"];
+  const wipeReq = WIPE_REQUIREMENTS[unitType] || WIPE_REQUIREMENTS[surveyClass] || WIPE_REQUIREMENTS["3"];
   const smithEast = SMITH_EAST_HISTORY.find(h => room.includes(h.room));
 
   return (
@@ -228,10 +276,20 @@ const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange
         <p className="mt-1 opacity-60">Min. samples for WRS: {surveyClass === "1" ? "7" : surveyClass === "2" ? "5" : "4"} (NUREG-1575 Ch.8)</p>
       </div>
 
-      <div className="p-2 rounded-lg bg-card/50 border border-border/50 text-[10px] font-mono text-muted-foreground">
-        <span className="font-bold text-primary">Survey Unit ID format: </span>
-        {surveyClass === "1" ? `SU-{Floor}-{Room}` : surveyClass === "2" ? (unitType === "corridor" ? `SU-{Floor}-COR-{NearestRoom}` : `SU-{Floor}-ADJ-{RoomNo}`) : `SU-{Floor}-{RoomNo}` }
-        {" · e.g. "} {surveyClass === "1" && room.includes("2007") ? "SU-2-2007" : surveyClass === "1" && room.includes("3017") ? "SU-3-3017" : surveyClass === "2" && unitType === "corridor" && room.includes("2007") ? "SU-2-COR-2007" : `SU-${floor}-${room.replace(/[^0-9]/g,"").slice(0,4) || "XXX"}`}
+      <div className="p-2 rounded-lg bg-card/50 border border-border/50 text-[10px] font-mono text-muted-foreground space-y-1">
+        <div>
+          <span className="font-bold text-primary">DCGL_W (site-specific): </span>
+          Th-230 = 100 dpm/100cm² (alpha) · Ra-226 = 100 dpm/100cm² (alpha) · DCGL_EMC = 3× DCGL_W = 300 dpm/100cm²
+        </div>
+        <div>
+          <span className="font-bold text-primary">Instrument: </span>
+          ZnS(Ag) alpha scintillation probe (e.g. Ludlum 43-93) + alpha spec / LSC for isotope-specific confirmation. Scan speed ≤0.05 m/s in Class 1.
+        </div>
+        <div>
+          <span className="font-bold text-primary">Survey Unit ID: </span>
+          {surveyClass === "1" ? `{Bldg}-{Room}-{GridRef}` : surveyClass === "2" ? (unitType === "corridor" ? `{Bldg}-COR{Floor}-{GridRef}` : `{Bldg}-ADJ{Room}-{GridRef}`) : `{Bldg}-GEN{Floor}-{GridRef}` }
+          {" · e.g. "} {surveyClass === "1" && room.includes("2007") ? "B2-2007-Ca1" : surveyClass === "1" && room.includes("3017") ? "B3-3017-Ga1" : surveyClass === "1" && room.includes("2013") ? "Core-2013-Aa1" : `${floor}-GEN-001`}
+        </div>
       </div>
     </div>
   );
@@ -349,9 +407,9 @@ export default function MarssimSurvey() {
   const saveSmear = () => {
     setSmearSaving(true);
     setTimeout(() => {
-      const h3 = parseInt(smearForm.h3Dpm) || 0;
-      const c14 = parseInt(smearForm.c14Dpm) || 0;
-      const elevated = h3 > 10000 || c14 > 5000;
+      const th230 = parseInt(smearForm.th230Dpm) || 0;
+      const ra226 = parseInt(smearForm.ra226Dpm) || 0;
+      const elevated = th230 > 100 || ra226 > 100;
       const entry: SmearEntry = {
         id: editingSmearId ?? Date.now(),
         date: smearForm.date, building: smearForm.building, floor: smearForm.floor,
@@ -361,7 +419,7 @@ export default function MarssimSurvey() {
         bgDpm: parseInt(smearForm.bgDpm) || 0,
         alphaDpm: parseInt(smearForm.alphaDpm) || 0,
         betaDpm: parseInt(smearForm.betaDpm) || 0,
-        h3Dpm: h3, c14Dpm: c14, elevated,
+        th230Dpm: th230, ra226Dpm: ra226, elevated,
         lscBatch: smearForm.lscBatch, notes: smearForm.notes,
         surveyClass: smearForm.surveyClass, unitType: smearForm.unitType,
       };
@@ -384,7 +442,7 @@ export default function MarssimSurvey() {
       gridRow: grid[0] || "A", gridCol: grid[1] || "a", gridPos: grid[2] || "1",
       surface: s.surface, surveyor: s.surveyor, calDate: s.calDate,
       bgDpm: String(s.bgDpm), alphaDpm: String(s.alphaDpm), betaDpm: String(s.betaDpm),
-      h3Dpm: String(s.h3Dpm), c14Dpm: String(s.c14Dpm), lscBatch: s.lscBatch,
+      th230Dpm: String(s.th230Dpm), ra226Dpm: String(s.ra226Dpm), lscBatch: s.lscBatch,
       surveyClass: s.surveyClass || autoClassify(s.room, s.floor).surveyClass,
       unitType: s.unitType || autoClassify(s.room, s.floor).unitType,
       notes: s.notes,
@@ -509,7 +567,7 @@ export default function MarssimSurvey() {
               <Building2 className="w-3 h-3 mr-1" /> 5 Floors · 32,000 sqft · 4 Bldg + Core
             </Badge>
             <Badge className="bg-red-500/10 text-red-400 border-red-500/20 text-[10px]">
-              <Thermometer className="w-3 h-3 mr-1" /> C-14 · H-3 · 2013 Cell HOT
+              <Thermometer className="w-3 h-3 mr-1" /> Th-230 · Ra-226 · 2013 Cell HOT
             </Badge>
             <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 text-[10px]">
               <BookOpen className="w-3 h-3 mr-1" /> NUREG-1757
@@ -583,7 +641,7 @@ export default function MarssimSurvey() {
                 <div key={rm} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30">
                   <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                   <span className="text-xs font-mono text-red-400">{rm}</span>
-                  <span className="text-[9px] text-muted-foreground">C-14 · H-3</span>
+                  <span className="text-[9px] text-muted-foreground">Th-230 · Ra-226</span>
                 </div>
               ))}
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-border/50 border border-border text-[9px] text-muted-foreground font-mono">
@@ -596,19 +654,18 @@ export default function MarssimSurvey() {
           <div className="grid grid-cols-2 gap-4">
             {[
               {
-                iso: "C-14", halfLife: "5,730 yr", energy: "156 keV (β)", color: "orange",
-                dcglW: "5,000 dpm/100cm²", dcglEmc: "15,000 dpm/100cm²",
-                instrument: "Ludlum 44-9 pancake / large-area prop. counter",
-                warning: "Can direct-scan. MDC must be ≤2,500 dpm/100cm² before use.",
-                ref: "NUREG-1575 App. H",
+                iso: "Th-230", halfLife: "75,400 yr", energy: "4.69 MeV (α)", color: "orange",
+                dcglW: "100 dpm/100cm² (alpha)", dcglEmc: "300 dpm/100cm²",
+                instrument: "ZnS(Ag) alpha scintillation probe (Ludlum 43-93); alpha spec for wipes",
+                warning: "Alpha emitter — scan speed ≤0.05 m/s. MDC ≤50 dpm/100cm² required. Extremely long half-life — no decay correction.",
+                ref: "NUREG-1575 §5.5.2 · NUREG-1757 Vol.2",
               },
               {
-                iso: "H-3", halfLife: "12.32 yr", energy: "18.6 keV (β)", color: "red",
-                dcglW: "Facility-specific — typically 10,000–20,000 dpm/100cm²",
-                dcglEmc: "3× DCGL_W",
-                instrument: "LSC only (not directly scannable)",
-                warning: "CANNOT be directly scanned. Wipe tests + LSC are MANDATORY for all Class 1 areas.",
-                ref: "NUREG-1757 Vol.2 §3.4",
+                iso: "Ra-226", halfLife: "1,600 yr", energy: "4.87 MeV (α) + 186 keV γ", color: "red",
+                dcglW: "100 dpm/100cm² (alpha)", dcglEmc: "300 dpm/100cm²",
+                instrument: "ZnS(Ag) alpha probe + NaI/HPGe gamma (186 keV); LSC for wipe isotope ID",
+                warning: "Rn-222 daughter (gas) — ventilation monitoring mandatory during hot zone surveys. Respiratory protection may be required.",
+                ref: "NUREG-1757 Vol.2 · 10 CFR 20.1201",
               },
             ].map(iso => (
               <div key={iso.iso} className={`rounded-xl border p-4 ${iso.color === "orange" ? "border-orange-500/30 bg-orange-500/5" : "border-red-500/30 bg-red-500/5"}`}>
@@ -826,8 +883,8 @@ export default function MarssimSurvey() {
               <p className="text-primary opacity-80">Static 1-min scan in grid centre. Record integrated count ÷ 60 = cpm. Elevated → document all 14+ positions.</p>
             </div>
             <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400">
-              <p className="font-bold mb-0.5">H-3 Note</p>
-              <p className="text-red-300 opacity-80">H-3 NOT detectable by direct scan. Log scan as "N/A-H3" and use Sheet 2 smears for all H-3 areas.</p>
+              <p className="font-bold mb-0.5">Alpha Probe Note</p>
+              <p className="text-red-300 opacity-80">Alpha probe must contact surface within 1 cm. Surface coatings (paint, epoxy) attenuate alpha — note surface condition on data sheet. All floor drains require biased wipe regardless of scan result.</p>
             </div>
           </div>
 
@@ -895,7 +952,7 @@ export default function MarssimSurvey() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-bold text-foreground">Sheet 2 — Smears & Swipe Tests</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Required for H-3 (LSC mandatory). C-14 wipe confirms direct scan. Same grid location as Sheet 1.</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Alpha spec or LSC for isotope-specific Th-230 / Ra-226 confirmation. All floor drains require a biased wipe. Same grid location as Sheet 1.</p>
             </div>
             <Button onClick={() => setShowSmearModal(true)} size="sm" className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold">
               <Plus className="w-3.5 h-3.5 mr-1" /> New Smear Entry
@@ -909,8 +966,8 @@ export default function MarssimSurvey() {
               <p className="text-cyan-300 opacity-80">Group smears into batches of ≤50. Submit to certified lab. Allow 5–10 business days. Record batch ID on each smear entry.</p>
             </div>
             <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400">
-              <p className="font-bold mb-0.5">H-3 DCGL Reference</p>
-              <p className="text-red-300 opacity-80">NUREG-1757 Vol.2 §3.4: H-3 facility-specific DCGL_W. Typical 10,000–20,000 dpm/100cm². Values exceeding DCGL_EMC (3× DCGL_W) require immediate HP notification.</p>
+              <p className="font-bold mb-0.5">Alpha DCGL Reference</p>
+              <p className="text-red-300 opacity-80">Th-230 + Ra-226 DCGL_W = 100 dpm/100cm² each (alpha). DCGL_EMC = 300 dpm/100cm². Alpha scan detects total alpha — lab analysis (alpha spec or LSC) required to identify Th-230 vs Ra-226. Exceedance of DCGL_EMC requires immediate HP notification.</p>
             </div>
           </div>
 
@@ -919,7 +976,7 @@ export default function MarssimSurvey() {
             <table className="w-full text-[10px] font-mono">
               <thead>
                 <tr className="bg-card border-b border-border">
-                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Surveyor","Cal Date","BG (dpm)","α dpm","β dpm","H-3 dpm","C-14 dpm","LSC Batch","Status","Edit"].map(h => (
+                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Surveyor","Cal Date","BG (dpm)","α dpm","β dpm","Th-230 dpm","Ra-226 dpm","Alpha/LSC Batch","Status","Edit"].map(h => (
                     <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -943,8 +1000,8 @@ export default function MarssimSurvey() {
                     <td className="px-3 py-2">{s.bgDpm}</td>
                     <td className="px-3 py-2">{s.alphaDpm}</td>
                     <td className="px-3 py-2 font-bold text-foreground">{s.betaDpm.toLocaleString()}</td>
-                    <td className={`px-3 py-2 font-bold ${s.h3Dpm > 10000 ? "text-red-400" : "text-foreground"}`}>{s.h3Dpm.toLocaleString()}</td>
-                    <td className={`px-3 py-2 font-bold ${s.c14Dpm > 5000 ? "text-orange-400" : "text-foreground"}`}>{s.c14Dpm.toLocaleString()}</td>
+                    <td className={`px-3 py-2 font-bold ${s.th230Dpm > 100 ? "text-red-400" : "text-foreground"}`}>{s.th230Dpm.toLocaleString()}</td>
+                    <td className={`px-3 py-2 font-bold ${s.ra226Dpm > 100 ? "text-orange-400" : "text-foreground"}`}>{s.ra226Dpm.toLocaleString()}</td>
                     <td className="px-3 py-2 text-muted-foreground">{s.lscBatch}</td>
                     <td className="px-3 py-2">
                       {s.elevated ? (
@@ -995,7 +1052,7 @@ export default function MarssimSurvey() {
                     <div className="flex items-center gap-2">
                       <div className={`w-2.5 h-2.5 rounded-full ${hasExceedance ? "bg-red-500 animate-pulse" : "bg-orange-400"}`} />
                       <span className={`text-sm font-bold ${hasExceedance ? "text-red-400" : "text-orange-400"}`}>{hotRoom}</span>
-                      <Badge className="text-[9px] bg-orange-500/10 text-orange-400 border-orange-500/20">Class 1 · C-14 · H-3</Badge>
+                      <Badge className="text-[9px] bg-orange-500/10 text-orange-400 border-orange-500/20">Class 1 · Th-230 · Ra-226</Badge>
                       {hasExceedance && <Badge className="text-[9px] bg-red-500/20 text-red-400 border-red-500/30">DCGL EXCEEDANCE</Badge>}
                     </div>
                     <span className="text-[10px] text-muted-foreground font-mono">{entries.length} grid positions logged</span>
@@ -1014,12 +1071,12 @@ export default function MarssimSurvey() {
                             <p className={`text-xs font-mono font-bold ${entry.netCpm > 1000 ? "text-red-400" : "text-orange-400"}`}>{entry.netCpm.toLocaleString()}</p>
                           </div>
                           <div>
-                            <p className="text-[9px] font-mono text-muted-foreground uppercase">H-3 Smear (dpm)</p>
-                            <p className={`text-xs font-mono font-bold ${entry.smearH3 > 10000 ? "text-red-400" : "text-foreground"}`}>{entry.smearH3.toLocaleString()}</p>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">Th-230 Smear (dpm/100cm²)</p>
+                            <p className={`text-xs font-mono font-bold ${entry.smearTh230 > 100 ? "text-red-400" : "text-foreground"}`}>{entry.smearTh230.toLocaleString()}</p>
                           </div>
                           <div>
-                            <p className="text-[9px] font-mono text-muted-foreground uppercase">C-14 Smear (dpm)</p>
-                            <p className={`text-xs font-mono font-bold ${entry.smearC14 > 5000 ? "text-orange-400" : "text-foreground"}`}>{entry.smearC14.toLocaleString()}</p>
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase">Ra-226 Smear (dpm/100cm²)</p>
+                            <p className={`text-xs font-mono font-bold ${entry.smearRa226 > 100 ? "text-orange-400" : "text-foreground"}`}>{entry.smearRa226.toLocaleString()}</p>
                           </div>
                         </div>
 
@@ -1095,7 +1152,7 @@ export default function MarssimSurvey() {
                     activity: "Survey Plan Development", req: "critical",
                     cfr: "10 CFR 20.1402 · 20.1501", kansas: "K.A.R. 28-35-214 · K.A.R. 28-35-282",
                     n1757: "Vol. 1 §4.2 — DSAR", n1575: "Ch. 3 — Survey Design", hotzone: "✓", scan: "N/A",
-                    note: "Must be submitted to KDHE/NRC before survey commences. Include site description, radionuclides (C-14, H-3), DCGL values, classification scheme, and statistical approach.",
+                    note: "Must be submitted to KDHE/NRC before survey commences. Include site description, radionuclides (Th-230, Ra-226), DCGL values (100 dpm/100cm² each), classification scheme, and statistical approach.",
                   },
                   {
                     activity: "Background / Reference Area", req: "critical",
@@ -1104,10 +1161,10 @@ export default function MarssimSurvey() {
                     note: "Reference area must match survey unit surface material. Min. same n as survey unit. All backgrounds NRC-traceable. Net = Measured – BG.",
                   },
                   {
-                    activity: "Direct Scan (C-14)", req: "critical",
+                    activity: "Direct Scan (Alpha — Th-230/Ra-226)", req: "critical",
                     cfr: "10 CFR 20.1501(a)(1)", kansas: "K.A.R. 28-35-282(b)",
                     n1757: "Vol. 2 §4.2", n1575: "§5.5.2 — 100% Class 1", hotzone: "✓ 100%", scan: "100%",
-                    note: "Pancake probe, ≤0.1 m/s scan speed. Grid centred 1-min static frisk at each 3 m² position. Floor, all walls (N/S/E/W), ceiling — no surface omitted per NUREG-1575 §5.5.2.",
+                    note: "ZnS(Ag) alpha scintillation probe (Ludlum 43-93). ≤0.05 m/s scan speed in Class 1. Grid-centred 1-min static frisk at each 3 m² position. Floor, all walls (N/S/E/W), ceiling — no surface omitted. All floor drains: biased wipe mandatory.",
                   },
                   {
                     activity: "Time Direct Frisk", req: "critical",
@@ -1116,16 +1173,16 @@ export default function MarssimSurvey() {
                     note: "1-minute integrated count at grid centre. cpm = total counts ÷ 60. Record each position. 14+ positions per hot room. Adjacent room positions also documented.",
                   },
                   {
-                    activity: "H-3 Smear / Wipe Tests (LSC)", req: "critical",
+                    activity: "Alpha Smear / Wipe Tests (Alpha Spec / LSC)", req: "critical",
                     cfr: "10 CFR 20.1501(a)(2)", kansas: "K.A.R. 28-35-282(c)",
-                    n1757: "Vol. 2 §3.4 — H-3 Protocol", n1575: "Ch. 6.4 — Smear Survey", hotzone: "✓ Mandatory", scan: "100%",
-                    note: "H-3 CANNOT be direct-scanned (18.6 keV). Wipe + LSC is the ONLY valid method. 1 smear per 3 m² grid minimum in Class 1 areas. LSC batch ID required. 5–10 day lab turnaround.",
+                    n1757: "Vol. 2 §3.4 — Removable Contamination", n1575: "Ch. 6.4 — Smear Survey", hotzone: "✓ Mandatory", scan: "Class 1",
+                    note: "100 cm² wipe per NUREG-1575. Alpha spectrometry or LSC for Th-230 / Ra-226 isotope-specific dpm. Class 1: 20 wipes per room. Floor drains: collar + adjacent floor wipe required. Alpha/LSC Batch ID recorded. 5–10 day lab turnaround.",
                   },
                   {
-                    activity: "C-14 Smear / Wipe Tests (LSC)", req: "high",
-                    cfr: "10 CFR 20.1501(a)(2)", kansas: "K.A.R. 28-35-282(c)",
-                    n1757: "Vol. 2 §3.2", n1575: "App. H — C-14 DCGLs", hotzone: "✓", scan: "100%",
-                    note: "Confirms direct scan. Required in all Class 1 areas and where direct scan is elevated. DCGL_W = 5,000 dpm/100cm² (unrestricted). C-14 half-life 5,730 yr — residual risk long-term.",
+                    activity: "Gamma Walkover Survey (Ra-226 Confirmation)", req: "high",
+                    cfr: "10 CFR 20.1501(a)(1)", kansas: "K.A.R. 28-35-282(b)",
+                    n1757: "Vol. 2 §4.4", n1575: "§5.5.4 — Gamma Survey", hotzone: "✓", scan: "100%",
+                    note: "NaI or HPGe walkover to confirm Ra-226 via 186 keV gamma line in Class 1 areas. Supplements alpha direct scan. Cannot replace alpha scan. Results correlate with alpha spec for source term confirmation.",
                   },
                   {
                     activity: "Hot Zone Documentation", req: "critical",
@@ -1161,7 +1218,7 @@ export default function MarssimSurvey() {
                     activity: "DCGL Compliance Verification", req: "critical",
                     cfr: "10 CFR 20.1402–1404", kansas: "K.A.R. 28-35-214a",
                     n1757: "Vol. 2 §2", n1575: "Ch. 4.3 — DCGL", hotzone: "✓", scan: "N/A",
-                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (NUREG-1575 App.H). H-3 = facility-specific (Kansas: typically 15,000–20,000 dpm/100cm²). DCGL_EMC = 3× DCGL_W. Net measurements compared.",
+                    note: "DCGL_W: Th-230 = 100 dpm/100cm² (alpha) · Ra-226 = 100 dpm/100cm² (alpha). DCGL_EMC = 3× DCGL_W = 300 dpm/100cm² for both. Net measurements (gross – background) compared against DCGL_W per survey unit.",
                   },
                   {
                     activity: "FSS Report Preparation", req: "critical",
@@ -1205,8 +1262,8 @@ export default function MarssimSurvey() {
             {[
               { title: "NRC 10 CFR 20 Subpart E — Radiological Criteria for License Termination", color: "cyan", body: "The primary federal release criterion is 25 mrem/yr effective dose equivalent above background for unrestricted use (10 CFR 20.1402). Restricted use allowed at 100 mrem/yr with institutional controls (10 CFR 20.1403). Alternate criteria available with NRC approval (10 CFR 20.1404). All MARSSIM survey activities must demonstrate compliance with the applicable criterion. DCGLs are derived from dose modeling using NRC-approved software (DandD, RESRAD, PRESTO-EPA)." },
               { title: "Kansas Agreement State — KDHE Bureau of Air and Radiation", color: "blue", body: "Kansas is an NRC Agreement State. The Kansas Radiation Protection Act (K.S.A. 48-1601 et seq.) and Kansas Administrative Regulations (K.A.R. 28-35 series) mirror NRC requirements. KDHE administers license termination. The release criterion is 25 mrem/yr (unrestricted) consistent with 10 CFR 20.1402. K.A.R. 28-35-214 governs decommissioning requirements. K.A.R. 28-35-282 governs survey requirements. Submit all survey plans and FSS reports to KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612." },
-              { title: "NUREG-1757 — Consolidated NMSS Decommissioning Guidance", color: "orange", body: "NUREG-1757 Vol. 1: Decommissioning process, DSAR preparation, licence termination steps. Vol. 2: Radiological survey methods — covers direct scan, smear, instrument selection, QA/QC. Vol. 3: Financial assurance. Critical Vol. 2 sections for this site: §3.4 (H-3 measurement — LSC mandatory), §4.2 (beta scanning), §5.1 (instrument calibration). Vol. 1 §4.3 requires chain-of-custody records for all restricted zone activities including the 2013 Cell." },
-              { title: "NUREG-1575 (MARSSIM Rev. 1) — Multi-Agency Radiation Survey & Site Investigation Manual", color: "teal", body: "The primary MARSSIM methodology document. Chapter 4: Site classification (Class 1/2/3). Chapter 5: Survey design — §5.5.2 specifies 100% scan coverage in Class 1 structures (hot rooms, adjacent rooms). Chapter 6: Measurement methods — smear surveys required where direct scan is inadequate (i.e., all H-3 areas). Chapter 8: Statistical testing — WRS test at α=0.05, β=0.10. Appendix H: Nuclide-specific DCGLs including C-14 (5,000 dpm/100cm²). Chapter 9: FSS documentation requirements." },
+              { title: "NUREG-1757 — Consolidated NMSS Decommissioning Guidance", color: "orange", body: "NUREG-1757 Vol. 1: Decommissioning process, DSAR preparation, licence termination steps. Vol. 2: Radiological survey methods — covers alpha scan, smear, instrument selection, QA/QC. Vol. 3: Financial assurance. Critical Vol. 2 sections for this site: §3.4 (removable contamination — alpha spec / LSC mandatory for Th-230/Ra-226 isotope ID), §4.4 (alpha scanning methods), §5.1 (instrument calibration). Vol. 1 §4.3 requires chain-of-custody records for all restricted zone activities including the 2013 Cell." },
+              { title: "NUREG-1575 (MARSSIM Rev. 1) — Multi-Agency Radiation Survey & Site Investigation Manual", color: "teal", body: "The primary MARSSIM methodology document. Chapter 4: Site classification (Class 1/2/3). Chapter 5: Survey design — §5.5.2 specifies 100% scan coverage in Class 1 structures; alpha scan speed ≤0.05 m/s. Chapter 6: Measurement methods — alpha spectrometry or LSC for wipe isotope-specific dpm. Chapter 8: Statistical testing — WRS test at α=0.05, β=0.10. Appendix H: Nuclide-specific DCGLs (Th-230 and Ra-226 DCGL_W = 100 dpm/100cm² alpha). Chapter 9: FSS documentation requirements." },
             ].map(note => (
               <div key={note.title} className={`rounded-xl border p-3.5 ${
                 note.color === "cyan" ? "border-cyan-500/20 bg-cyan-500/5" :
@@ -1396,8 +1453,8 @@ export default function MarssimSurvey() {
                     { key: "bgDpm", label: "Background (dpm)", placeholder: "e.g. 18" },
                     { key: "alphaDpm", label: "Alpha (dpm)", placeholder: "e.g. 0" },
                     { key: "betaDpm", label: "Beta (dpm)", placeholder: "e.g. 4200" },
-                    { key: "h3Dpm", label: "H-3 (dpm) — LSC", placeholder: "e.g. 12800" },
-                    { key: "c14Dpm", label: "C-14 (dpm) — LSC", placeholder: "e.g. 3900" },
+                    { key: "th230Dpm", label: "Th-230 (dpm/100cm²) — Alpha Spec", placeholder: "e.g. 180" },
+                    { key: "ra226Dpm", label: "Ra-226 (dpm/100cm²) — Alpha Spec / LSC", placeholder: "e.g. 95" },
                     { key: "lscBatch", label: "LSC Batch ID", placeholder: "e.g. LSC-2026-003" },
                   ].map(f => (
                     <div key={f.key} className="space-y-1.5">
@@ -1407,7 +1464,7 @@ export default function MarssimSurvey() {
                         value={(smearForm as any)[f.key]}
                         onChange={e => setSmearForm(p => ({ ...p, [f.key]: e.target.value }))}
                         placeholder={f.placeholder}
-                        className={`bg-background/50 text-xs ${f.key === "h3Dpm" ? "border-red-500/30 focus-visible:ring-red-500/30" : f.key === "c14Dpm" ? "border-orange-500/30 focus-visible:ring-orange-500/30" : ""}`}
+                        className={`bg-background/50 text-xs ${f.key === "th230Dpm" ? "border-red-500/30 focus-visible:ring-red-500/30" : f.key === "ra226Dpm" ? "border-orange-500/30 focus-visible:ring-orange-500/30" : ""}`}
                       />
                     </div>
                   ))}
@@ -1415,18 +1472,18 @@ export default function MarssimSurvey() {
               </div>
 
               {/* DCGL indicator */}
-              {(smearForm.h3Dpm || smearForm.c14Dpm) && (
+              {(smearForm.th230Dpm || smearForm.ra226Dpm) && (
                 <div className="space-y-1">
-                  {smearForm.h3Dpm && parseInt(smearForm.h3Dpm) > 10000 && (
+                  {smearForm.th230Dpm && parseInt(smearForm.th230Dpm) > 100 && (
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] font-mono text-red-400">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      H-3 {parseInt(smearForm.h3Dpm).toLocaleString()} dpm exceeds indicative DCGL_W — verify against facility-specific limit. Notify HP.
+                      Th-230 {parseInt(smearForm.th230Dpm).toLocaleString()} dpm/100cm² exceeds DCGL_W 100 dpm/100cm² — Notify HP. Remediation required.
                     </div>
                   )}
-                  {smearForm.c14Dpm && parseInt(smearForm.c14Dpm) > 5000 && (
+                  {smearForm.ra226Dpm && parseInt(smearForm.ra226Dpm) > 100 && (
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-orange-500/10 border border-orange-500/30 text-[10px] font-mono text-orange-400">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      C-14 {parseInt(smearForm.c14Dpm).toLocaleString()} dpm exceeds DCGL_W 5,000 dpm/100cm² (NUREG-1575 App. H).
+                      Ra-226 {parseInt(smearForm.ra226Dpm).toLocaleString()} dpm/100cm² exceeds DCGL_W 100 dpm/100cm². DCGL_EMC = 300 dpm/100cm².
                     </div>
                   )}
                 </div>
@@ -1473,12 +1530,12 @@ export default function MarssimSurvey() {
                   <Input type="number" value={editingHotZone.bgCpm} onChange={e => setEditingHotZone(p => p && ({ ...p, bgCpm: +e.target.value, netCpm: p.scanCpm - +e.target.value }))} className="bg-background/50 text-xs h-8" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">H-3 Smear (dpm/100cm²)</Label>
-                  <Input type="number" value={editingHotZone.smearH3} onChange={e => setEditingHotZone(p => p && ({ ...p, smearH3: +e.target.value }))} className="bg-background/50 text-xs h-8" />
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Th-230 Smear (dpm/100cm²)</Label>
+                  <Input type="number" value={editingHotZone.smearTh230} onChange={e => setEditingHotZone(p => p && ({ ...p, smearTh230: +e.target.value }))} className="bg-background/50 text-xs h-8" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">C-14 Smear (dpm/100cm²)</Label>
-                  <Input type="number" value={editingHotZone.smearC14} onChange={e => setEditingHotZone(p => p && ({ ...p, smearC14: +e.target.value }))} className="bg-background/50 text-xs h-8" />
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Ra-226 Smear (dpm/100cm²)</Label>
+                  <Input type="number" value={editingHotZone.smearRa226} onChange={e => setEditingHotZone(p => p && ({ ...p, smearRa226: +e.target.value }))} className="bg-background/50 text-xs h-8" />
                 </div>
               </div>
 
@@ -1502,7 +1559,7 @@ export default function MarssimSurvey() {
               {/* Auto-DCGL hint */}
               <div className="p-2.5 rounded-lg bg-card border border-border text-[10px] font-mono text-muted-foreground">
                 <span className="font-bold text-primary">DCGL limits: </span>
-                H-3 DCGL_W = 10,000 dpm/100cm² (LSC only) · C-14 DCGL_W = 5,000 dpm/100cm² · DCGL_EMC = 3× DCGL_W
+                Th-230 DCGL_W = 100 dpm/100cm² (alpha) · Ra-226 DCGL_W = 100 dpm/100cm² (alpha) · DCGL_EMC = 3× DCGL_W = 300 dpm/100cm² · Alpha spec or LSC for isotope separation
               </div>
 
               <div className="flex gap-3 pt-1">
@@ -1733,11 +1790,11 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
         <div className="space-y-3 text-[10px] font-mono">
           {[
             { heading: "1. SITE IDENTIFICATION", content: `Facility: Guardian Posse QS Survey Site\nBuilding Complex: ${BUILDINGS.join(", ")} (${floors}-story, ${totalSqFt.toLocaleString()} sqft total)\nRegulatory Jurisdiction: NRC / KDHE (Kansas Agreement State)\nContact: KDHE Bureau of Air and Radiation · 1000 SW Jackson · Topeka, KS 66612` },
-            { heading: "2. RADIONUCLIDES OF CONCERN", content: `Primary: Carbon-14 (C-14) — T½ = 5,730 yr · 156 keV β · DCGL_W = 5,000 dpm/100cm² (NUREG-1575 App.H)\nPrimary: Tritium (H-3) — T½ = 12.32 yr · 18.6 keV β · DCGL_W = facility-specific (NUREG-1757 Vol.2 §3.4)\nCo-contamination confirmed in 2013 Cell, Rm 3017, Rm 2007.\nNote: H-3 cannot be detected by direct scan — liquid scintillation counting mandatory for all H-3 areas.` },
+            { heading: "2. RADIONUCLIDES OF CONCERN", content: `Primary: Thorium-230 (Th-230) — T½ = 75,400 yr · α (4.69 MeV) · DCGL_W = 100 dpm/100cm² (alpha) · DCGL_EMC = 300 dpm/100cm²\nPrimary: Radium-226 (Ra-226) — T½ = 1,600 yr · α (4.87 MeV) + 186 keV γ · DCGL_W = 100 dpm/100cm² (alpha) · DCGL_EMC = 300 dpm/100cm²\nCo-contamination confirmed in 2013 Cell, Rm 3017, Rm 2007 (Smith-East Lab records — last use 2024, 2018, 2007).\nNote: Both nuclides detected by ZnS(Ag) alpha scintillation probe (Ludlum 43-93 or equivalent). Isotope-specific separation requires alpha spectrometry or LSC after chemical processing. Ra-226 also detectable by gamma spectrometry (186 keV line).\nNote: Platform supports full spectrum from C-14 through alpha emitters. Isotopes are configurable per survey unit.` },
             { heading: "3. RELEASE CRITERION", content: `Standard: 10 CFR 20.1402 — Unrestricted Use · 25 mrem/yr effective dose equivalent above background\nKansas Equivalent: K.A.R. 28-35-214a · 25 mrem/yr (Agreement State mirror of 10 CFR 20.1402)\nDCGL derivation method: NRC DandD v2.1 dose modeling\nRelease documentation: FSS Report submitted to KDHE Bureau of Air and Radiation for review.` },
             { heading: "4. SURVEY UNIT CLASSIFICATION", content: `Class 1 (100% scan, ≥7 samples): 2013 Cell · Rm 3017 · Rm 2007 · all adjacent rooms (sharing wall/floor/ceiling)\nClass 2 (25% scan, ≥5 samples): Core corridors · mechanical rooms · support areas not Class 1\nClass 3 (judgmental, ≥4 samples): B1–B4 general office and low-use areas` },
-            { heading: "5. SCAN METHODOLOGY", content: `Direct Scan: Ludlum 2241-2 w/ 44-9 pancake probe (β/γ). Scan speed ≤0.1 m/s. MDC verified ≤2,500 dpm/100cm² before survey.\nTime Direct Frisk: 1-minute static measurement at each 3 m² grid centre. Result recorded as cpm.\nSurfaces covered: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2).\nGrid system: Row (A–N) × Column (a–f) × Position (1–9). Survey Unit ID format: {Building}-{Room}-{Row}{Col}{Pos} e.g. Core-2013-Aa1.\nH-3 areas: Direct scan logged as "N/A-H3" — wipe smear mandatory for all H-3 grid positions.` },
-            { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Store in sealed poly bag, chain-of-custody label.\nAnalysis: Liquid Scintillation Counter (LSC) for H-3 and C-14. Lab batch size ≤50 smears. Turnaround 5–10 business days.\nFields recorded: Survey Unit ID · Surface · Surveyor · Instrument/cal date · α dpm · β dpm · H-3 dpm · C-14 dpm · LSC Batch ID.\nDCGL comparison: C-14 net dpm vs 5,000 dpm/100cm². H-3 net dpm vs facility DCGL_W. EMC alert if >3× DCGL_W.` },
+            { heading: "5. SCAN METHODOLOGY", content: `Alpha Scan: ZnS(Ag) alpha scintillation probe (Ludlum 43-93 or equivalent). Scan speed ≤0.05 m/s in Class 1. MDC verified ≤50 dpm/100cm² before survey.\nTime Direct Frisk: 1-minute static measurement per 3 m² grid centre. Background subtracted — net alpha count rate recorded as dpm/100cm².\nSurfaces: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2). All floor drains scanned + biased wipe required.\nGrid: Row (A–N) × Col (a–f) × Pos (1–9). Survey Unit ID: {Bldg}-{Room}-{RowColPos} e.g. Core-2013-Aa1.\nAncillary: Gamma walkover (HPGe or NaI) for Ra-226 186 keV line confirmation in Class 1 areas.` },
+            { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Stored in sealed poly bag with chain-of-custody label.\nAnalysis: Alpha spectrometry or LSC (after chemical separation) for Th-230 and Ra-226 isotope-specific dpm/100cm². Lab batch ≤50 smears. Turnaround 5–10 business days.\nWipe Counts — Class 1: 20 wipes (8 door surfaces · 2 sink · 2 fume hood · 2 bias drain/hot spot · 6 floor/bench)\nWipe Counts — Class 2 (adjacent/corridor): 8 wipes adjacent / 6 wipes corridor\nWipe Counts — Class 3 (restroom, closet, sink): 4 wipes · General areas: 4 wipes\nBiased wipes: ALL floor drains in Class 1 + Class 2 areas require drain collar wipe + adjacent floor wipe.\nFields recorded: Survey Unit ID · Surface · Surveyor · Cal date · BG dpm · α dpm · β dpm · Th-230 dpm · Ra-226 dpm · Alpha/LSC Batch ID.\nDCGL comparison: Th-230 net dpm vs 100 dpm/100cm². Ra-226 net dpm vs 100 dpm/100cm². EMC alert if net > 300 dpm/100cm².` },
             { heading: "7. STATISTICAL APPROACH", content: `Test: Wilcoxon Rank Sum (WRS) at α = 0.05, β = 0.10 per NUREG-1575 Ch.8.\nMinimum sample counts: Class 1 = 7 · Class 2 = 5 · Class 3 = 4.\nSign test applied where no reference area available.\nEMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance = immediate HP notification.` },
             { heading: "8. COST ESTIMATE", content: `Pricing Method: $${pricingMode === "sqft" ? sqftRate + "/sqft" : hourlyRate + "/hr"}\nEstimated Total: $${selectedTotal.toLocaleString()}\nGrid centres: ${gridCentres.toLocaleString()} · Hot zone positions: ${hotZonePositions} · Smears required: ${smearsRequired.toLocaleString()}\nEstimated survey effort: ${totalHours} hours (excl. lab, HP oversight, regulatory fees)` },
           ].map(section => (
