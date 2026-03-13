@@ -302,6 +302,348 @@ function KnowledgeBankPanel({
   );
 }
 
+// ── Activity Reasoning Engine ─────────────────────────────────────────────────
+function buildReasoning(a: any, project: any): { risk: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW"; riskColor: string; agents: { name: string; color: string; icon: string; reasoning: string }[] } {
+  const floatHrs = parseFloat(a.float ?? "999");
+  const floatDays = isNaN(floatHrs) ? 999 : floatHrs / 8;
+  const pct = parseFloat(a.pct ?? "0");
+  const dur = a.durationDays ?? 0;
+
+  const risk: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" =
+    floatDays < 0 ? "CRITICAL" :
+    floatDays === 0 ? "HIGH" :
+    floatDays <= 5 ? "MEDIUM" : "LOW";
+
+  const riskColor =
+    risk === "CRITICAL" ? "text-red-400" :
+    risk === "HIGH" ? "text-orange-400" :
+    risk === "MEDIUM" ? "text-yellow-400" : "text-green-400";
+
+  const dateRange = a.start && a.end ? `${a.start} → ${a.end}` : "No dates set";
+  const baselineRange = a.baselineStart && a.baselineEnd ? `${a.baselineStart} → ${a.baselineEnd}` : null;
+  const statusLabel = STATUS_LABELS[a.status]?.label ?? a.status ?? "Unknown";
+
+  const agents = [
+    {
+      name: "SecuritySentinel",
+      color: "orange",
+      icon: "🔒",
+      reasoning: [
+        floatDays < 0
+          ? `⚠ This activity is behind its baseline by ${Math.abs(floatDays).toFixed(1)} days — cascade risk to all successors.`
+          : floatDays === 0
+          ? `This activity sits on the critical path with zero float. Any delay flows directly to project completion.`
+          : `Float of ${floatDays.toFixed(1)} days provides limited buffer — monitor closely.`,
+        a.predecessors > 0 ? `Depends on ${a.predecessors} predecessor(s) — upstream delays will directly impact this asset.` : "No predecessors — can start independently but monitor for resource conflicts.",
+        a.successors > 0 ? `${a.successors} downstream activit${a.successors === 1 ? "y" : "ies"} depend on this asset completing on time.` : "No successors linked — end-of-chain activity.",
+        !a.start ? "⚠ No scheduled dates — chain of custody cannot be established. Assign dates immediately." : `Dates verified: ${dateRange}`,
+      ].join(" "),
+    },
+    {
+      name: "AiOracle",
+      color: "blue",
+      icon: "🧠",
+      reasoning: [
+        `Baseline position: ${baselineRange ?? dateRange}. Current status: ${statusLabel} — ${pct.toFixed(0)}% complete.`,
+        floatDays < 0
+          ? `Critical — schedule is ${Math.abs(floatDays).toFixed(1)} days behind the baseline. Immediate recovery action required to avoid project end-date slip.`
+          : floatDays === 0
+          ? `On the critical path. No buffer. Even a single-day delay will move the project completion date.`
+          : `Float of ${floatDays.toFixed(1)} days means this activity can slip up to ${floatDays.toFixed(0)} day${floatDays !== 1 ? "s" : ""} before impacting the project end date.`,
+        dur > 0 ? `Planned duration: ${dur} day${dur !== 1 ? "s" : ""}${dur > 20 ? " — long-lead activity, increase monitoring frequency" : dur > 10 ? " — medium-duration, schedule weekly check-ins" : " — short activity, confirm resources are pre-assigned"}.` : "Duration not set — risk of schedule growth.",
+        project?.planStart && project?.planEnd ? `Project baseline runs ${project.planStart} → ${project.planEnd}.` : "Project baseline dates not established.",
+      ].join(" "),
+    },
+    {
+      name: "DataWizard",
+      color: "teal",
+      icon: "📊",
+      reasoning: [
+        `Activity progress: ${pct.toFixed(0)}%. ${a.status === "TK_Complete" ? "✓ Complete — verify actuals are recorded in baseline." : a.status === "TK_Active" ? `In progress — needs to reach 100% before end date ${a.end ?? "TBD"}.` : "Not yet started."}`,
+        floatDays < 0 ? `Negative float of ${floatDays.toFixed(1)} days — statistical recovery probability decreases rapidly after 5+ day slippage.`
+          : `Float health: ${floatDays <= 0 ? "CRITICAL" : floatDays <= 5 ? "LOW" : floatDays <= 20 ? "MODERATE" : "HEALTHY"}.`,
+        a.predecessors + a.successors > 0
+          ? `Network density: ${a.predecessors} in-links, ${a.successors} out-links — this asset has ${a.predecessors + a.successors > 5 ? "high" : "moderate"} schedule interconnectivity.`
+          : "Isolated activity — low network connectivity, verify logic links are complete.",
+        dur > 0 ? `Duration: ${dur} days. If behind: consider parallel working, resource surge, or scope reduction to recover.` : "Zero or missing duration — correct before next schedule update.",
+      ].join(" "),
+    },
+    {
+      name: "ComplianceChief",
+      color: "violet",
+      icon: "⚖️",
+      reasoning: [
+        a.status === "TK_NotStart" && floatDays <= 5
+          ? `⚠ Activity not started with only ${floatDays.toFixed(1)} days float — potential contractual milestone exposure.`
+          : a.status === "TK_Complete"
+          ? "✓ Complete — ensure completion documentation, sign-off records and as-built dates are filed."
+          : "Verify that progress claims and payment milestones align with this activity's completion percentages.",
+        baselineRange ? `Contract baseline locked at: ${baselineRange}. Any variation from this baseline must be captured via formal extension of time (EOT) notice.` : "No baseline dates set — this creates contractual exposure. Establish baseline immediately.",
+        a.successors > 2 ? `This activity is a high-impact predecessor to ${a.successors} activities — a delay trigger for potential concurrent delay or disruption claims.` : "Low successor impact — standard monitoring protocol applies.",
+        floatDays < 0 ? "URGENT: Negative float triggers delay notice obligations under most nuclear decommissioning contracts. Issue formal notice within 48 hours." : "No immediate contractual action required — maintain regular progress reporting.",
+      ].join(" "),
+    },
+  ];
+
+  return { risk, riskColor, agents };
+}
+
+// ── Clickable Critical Activity Card ─────────────────────────────────────────
+function CriticalActivityCard({ a, project }: { a: any; project: any }) {
+  const [open, setOpen] = useState(false);
+  const { risk, riskColor, agents } = buildReasoning(a, project);
+  const floatDays = (parseFloat(a.float ?? "999") / 8);
+  const pct = parseFloat(a.pct ?? "0");
+
+  const riskBg =
+    risk === "CRITICAL" ? "border-red-500/30 hover:border-red-500/50" :
+    risk === "HIGH" ? "border-orange-500/30 hover:border-orange-500/50" :
+    risk === "MEDIUM" ? "border-yellow-500/30 hover:border-yellow-500/50" :
+    "border-border hover:border-primary/30";
+
+  const riskBadgeBg =
+    risk === "CRITICAL" ? "bg-red-500/20 text-red-400 border-red-500/30" :
+    risk === "HIGH" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" :
+    risk === "MEDIUM" ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" :
+    "bg-primary/20 text-primary border-primary/30";
+
+  return (
+    <div className={`rounded-xl border bg-background/50 transition-all duration-200 ${riskBg}`}>
+      {/* Clickable header */}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-start gap-3 p-3 text-left hover:bg-white/[0.02] transition-colors"
+      >
+        <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${risk === "CRITICAL" ? "bg-red-400 animate-pulse" : risk === "HIGH" ? "bg-orange-400" : risk === "MEDIUM" ? "bg-yellow-400" : "bg-primary"}`} />
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-bold text-foreground truncate">{a.name}</p>
+          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+            <span className="text-[10px] font-mono text-muted-foreground">{a.code}</span>
+            {a.start && <span className="text-[10px] text-muted-foreground">{a.start}{a.end ? ` → ${a.end}` : ""}</span>}
+            {a.durationDays > 0 && <span className="text-[10px] text-muted-foreground">{a.durationDays}d</span>}
+          </div>
+          {/* Mini progress bar */}
+          {pct > 0 && (
+            <div className="mt-1.5 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${Math.min(100, pct)}%` }} />
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge className={`text-[9px] font-mono border ${riskBadgeBg}`}>{risk}</Badge>
+          <span className={`text-[10px] font-mono ${STATUS_LABELS[a.status]?.color ?? "text-muted-foreground"}`}>
+            {STATUS_LABELS[a.status]?.label ?? a.status}
+          </span>
+          {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+        </div>
+      </button>
+
+      {/* Reasoning panel */}
+      {open && (
+        <div className="border-t border-border/50 p-3 space-y-3">
+          {/* Float + position row */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
+              <p className="text-[9px] font-mono text-muted-foreground uppercase">Float</p>
+              <p className={`text-sm font-mono font-bold ${riskColor}`}>{isNaN(floatDays) ? "—" : `${floatDays.toFixed(1)}d`}</p>
+            </div>
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
+              <p className="text-[9px] font-mono text-muted-foreground uppercase">Progress</p>
+              <p className="text-sm font-mono font-bold text-primary">{pct.toFixed(0)}%</p>
+            </div>
+            <div className="p-2 rounded-lg bg-card border border-border text-center">
+              <p className="text-[9px] font-mono text-muted-foreground uppercase">Links</p>
+              <p className="text-sm font-mono font-bold text-cyan-400">{(a.predecessors ?? 0) + (a.successors ?? 0)}</p>
+            </div>
+          </div>
+
+          {/* Baseline dates */}
+          {(a.baselineStart || a.baselineEnd) && (
+            <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20">
+              <p className="text-[9px] font-mono text-primary uppercase mb-1">Baseline Position</p>
+              <p className="text-[11px] text-foreground font-mono">{a.baselineStart ?? "—"} → {a.baselineEnd ?? "—"}</p>
+            </div>
+          )}
+
+          {/* Agent reasoning */}
+          <div className="space-y-2">
+            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <Cpu className="w-3 h-3 text-primary" /> Guardian Posse Reasoning
+            </p>
+            {agents.map(agent => (
+              <div key={agent.name} className={`rounded-lg border p-2.5 ${AGENT_COLORS[agent.color] ?? "bg-card border-border"}`}>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <span className="text-[11px]">{agent.icon}</span>
+                  <span className="text-[10px] font-bold">{agent.name}</span>
+                </div>
+                <p className="text-[11px] opacity-80 leading-relaxed">{agent.reasoning}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Asset Tracker ─────────────────────────────────────────────────────────────
+function AssetTracker({ activities, project }: { activities: any[]; project: any }) {
+  const [selected, setSelected] = useState<any | null>(null);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "critical" | "active" | "notstart">("all");
+
+  const filtered = activities.filter(a => {
+    const matchSearch = !search || a.name?.toLowerCase().includes(search.toLowerCase()) || a.code?.toLowerCase().includes(search.toLowerCase());
+    const matchFilter =
+      filter === "all" ? true :
+      filter === "critical" ? a.isCritical :
+      filter === "active" ? a.status === "TK_Active" :
+      filter === "notstart" ? a.status === "TK_NotStart" : true;
+    return matchSearch && matchFilter;
+  });
+
+  const { risk: selRisk, riskColor: selRiskColor, agents: selAgents } = selected ? buildReasoning(selected, project) : { risk: "LOW" as const, riskColor: "", agents: [] };
+
+  return (
+    <div className="space-y-3">
+      {/* Search + filter bar */}
+      <div className="flex gap-2 flex-wrap">
+        <div className="flex-1 min-w-40 relative">
+          <input
+            type="text"
+            placeholder="Search assets…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full text-xs bg-background/60 border border-border rounded-lg px-3 py-1.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/40"
+          />
+        </div>
+        {(["all", "critical", "active", "notstart"] as const).map(f => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`text-[10px] font-mono px-2.5 py-1 rounded-lg border transition-colors ${filter === f ? "bg-primary/20 text-primary border-primary/40" : "bg-background/40 text-muted-foreground border-border hover:border-primary/20"}`}
+          >
+            {f === "all" ? `All (${activities.length})` : f === "critical" ? `Critical (${activities.filter(a => a.isCritical).length})` : f === "active" ? `Active (${activities.filter(a => a.status === "TK_Active").length})` : `Not Started (${activities.filter(a => a.status === "TK_NotStart").length})`}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {/* Asset list */}
+        <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
+          {filtered.slice(0, 60).map((a, i) => {
+            const floatDays = parseFloat(a.float ?? "999") / 8;
+            const riskLevel = floatDays < 0 ? "CRITICAL" : floatDays === 0 ? "HIGH" : floatDays <= 5 ? "MEDIUM" : "LOW";
+            const dotColor = riskLevel === "CRITICAL" ? "bg-red-400 animate-pulse" : riskLevel === "HIGH" ? "bg-orange-400" : riskLevel === "MEDIUM" ? "bg-yellow-400" : "bg-primary/40";
+            const isSelected = selected?.code === a.code;
+
+            return (
+              <button
+                key={i}
+                onClick={() => setSelected(isSelected ? null : a)}
+                className={`w-full flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-all duration-150 ${isSelected ? "bg-primary/10 border-primary/40 shadow-[0_0_12px_rgba(0,255,200,0.08)]" : "bg-background/40 border-border hover:border-primary/20 hover:bg-primary/5"}`}
+              >
+                <div className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${dotColor}`} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-bold text-foreground truncate">{a.name}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[9px] font-mono text-muted-foreground">{a.code}</span>
+                    {a.durationDays > 0 && <span className="text-[9px] text-muted-foreground">{a.durationDays}d</span>}
+                    {a.isCritical && <span className="text-[9px] font-mono text-orange-400">CRITICAL</span>}
+                  </div>
+                  {(a.pct ?? 0) > 0 && (
+                    <div className="mt-1 h-0.5 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full bg-primary/60 rounded-full" style={{ width: `${Math.min(100, a.pct)}%` }} />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className={`text-[9px] font-mono ${STATUS_LABELS[a.status]?.color ?? "text-muted-foreground"}`}>
+                    {STATUS_LABELS[a.status]?.label ?? a.status}
+                  </span>
+                  {!isNaN(floatDays) && floatDays < 999 && (
+                    <span className={`text-[9px] font-mono ${floatDays < 0 ? "text-red-400" : floatDays === 0 ? "text-orange-400" : "text-muted-foreground"}`}>
+                      {floatDays.toFixed(0)}d float
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+          {filtered.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">No assets match your filter.</p>}
+          {filtered.length > 60 && <p className="text-[10px] text-muted-foreground text-center py-2">Showing 60 of {filtered.length} — refine search to see more</p>}
+        </div>
+
+        {/* Reasoning panel */}
+        <div>
+          {selected ? (
+            <div className="rounded-xl border border-primary/20 bg-primary/5 overflow-hidden">
+              <div className="px-4 py-3 border-b border-primary/20 bg-primary/10">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">{selected.name}</p>
+                    <p className="text-[10px] font-mono text-muted-foreground">{selected.code} · {selected.durationDays}d</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge className={`text-[9px] font-mono border ${selRisk === "CRITICAL" ? "bg-red-500/20 text-red-400 border-red-500/30" : selRisk === "HIGH" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : selRisk === "MEDIUM" ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" : "bg-primary/20 text-primary border-primary/30"}`}>
+                      {selRisk} RISK
+                    </Badge>
+                    <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className="p-4 space-y-3 max-h-80 overflow-y-auto">
+                {/* Stats row */}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: "Float", value: isNaN(parseFloat(selected.float ?? "")) ? "—" : `${(parseFloat(selected.float) / 8).toFixed(1)}d`, color: selRiskColor },
+                    { label: "Progress", value: `${(selected.pct ?? 0).toFixed(0)}%`, color: "text-primary" },
+                    { label: "Links", value: `${(selected.predecessors ?? 0) + (selected.successors ?? 0)}`, color: "text-cyan-400" },
+                  ].map(s => (
+                    <div key={s.label} className="text-center p-2 rounded-lg bg-background/60 border border-border">
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase">{s.label}</p>
+                      <p className={`text-sm font-mono font-bold ${s.color}`}>{s.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Baseline */}
+                {(selected.baselineStart || selected.baselineEnd) && (
+                  <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20">
+                    <p className="text-[9px] font-mono text-primary uppercase mb-1">Baseline Position</p>
+                    <p className="text-[11px] text-foreground font-mono">{selected.baselineStart ?? "—"} → {selected.baselineEnd ?? "—"}</p>
+                    {selected.start && <p className="text-[11px] text-muted-foreground font-mono mt-0.5">Current: {selected.start} → {selected.end ?? "—"}</p>}
+                  </div>
+                )}
+
+                {/* Agent reasoning */}
+                <div className="space-y-2">
+                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">Guardian Posse Reasoning</p>
+                  {selAgents.map(agent => (
+                    <div key={agent.name} className={`rounded-lg border p-2.5 ${AGENT_COLORS[agent.color] ?? "bg-card border-border"}`}>
+                      <p className="text-[10px] font-bold mb-1">{agent.icon} {agent.name}</p>
+                      <p className="text-[11px] opacity-80 leading-relaxed">{agent.reasoning}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="h-full min-h-40 flex items-center justify-center rounded-xl border border-dashed border-border">
+              <div className="text-center px-4">
+                <Cpu className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground">Click any asset to see Guardian Posse reasoning intelligence, baseline position, and risk factors.</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── XER Results ───────────────────────────────────────────────────────────────
 function XerResults({ result }: { result: any }) {
   return (
@@ -364,22 +706,22 @@ function XerResults({ result }: { result: any }) {
         </div>
       </Section>
 
-      {/* Critical Path */}
+      {/* Critical Path — now clickable with reasoning */}
       {result.criticalActivities?.length > 0 && (
-        <Section title={`Critical Path Activities (${result.criticalActivities.length})`} icon={AlertTriangle} defaultOpen={false}>
+        <Section title={`Critical Path Activities (${result.criticalActivities.length}) — Click to Analyse`} icon={AlertTriangle} defaultOpen={true}>
           <div className="space-y-2 pt-1">
-            {result.criticalActivities.slice(0, 15).map((a: any, i: number) => (
-              <div key={i} className="flex items-start gap-3 p-2.5 bg-background/50 rounded-lg border border-border">
-                <div className="w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0 mt-1.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">{a.name}</p>
-                  <p className="text-[10px] text-muted-foreground font-mono">{a.code} · Float: {a.float}</p>
-                </div>
-                <span className={`text-[10px] font-mono shrink-0 ${STATUS_LABELS[a.status]?.color ?? "text-muted-foreground"}`}>
-                  {STATUS_LABELS[a.status]?.label ?? a.status}
-                </span>
-              </div>
+            {result.criticalActivities.map((a: any, i: number) => (
+              <CriticalActivityCard key={i} a={a} project={result.project} />
             ))}
+          </div>
+        </Section>
+      )}
+
+      {/* Asset Tracker */}
+      {result.allActivities?.length > 0 && (
+        <Section title={`Asset Tracker — ${result.allActivities.length} Activities`} icon={HardHat} defaultOpen={false}>
+          <div className="pt-2">
+            <AssetTracker activities={result.allActivities} project={result.project} />
           </div>
         </Section>
       )}
