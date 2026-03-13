@@ -34,7 +34,7 @@ export default function ProjectDetail() {
 
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active" });
+  const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active", overallCompletion: 0 });
 
   const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
@@ -65,7 +65,7 @@ export default function ProjectDetail() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: { name: string; address: string; clientName: string; status: string }) => {
+    mutationFn: async (data: { name: string; address: string; clientName: string; status: string; overallCompletion: number }) => {
       const res = await fetch(`${BASE_URL}/api/projects/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -108,6 +108,7 @@ export default function ProjectDetail() {
       address: project.address ?? "",
       clientName: project.clientName ?? "",
       status: project.status ?? "active",
+      overallCompletion: project.overallCompletion ?? 0,
     });
     setShowEdit(true);
   };
@@ -334,6 +335,33 @@ export default function ProjectDetail() {
                   <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Overall Completion</Label>
+                <span className="text-sm font-mono font-bold text-primary">{editForm.overallCompletion}%</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={editForm.overallCompletion}
+                  onChange={e => setEditForm(p => ({ ...p, overallCompletion: Number(e.target.value) }))}
+                  className="flex-1 h-2 rounded-full appearance-none cursor-pointer bg-background/80 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:cursor-pointer"
+                  style={{ accentColor: "#00ffc8" }}
+                />
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={editForm.overallCompletion}
+                  onChange={e => setEditForm(p => ({ ...p, overallCompletion: Math.max(0, Math.min(100, Number(e.target.value))) }))}
+                  className="w-16 text-center text-xs bg-background/50 font-mono"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground">Manual override. Auto-computed from BOQ line items if set to 0%.</p>
             </div>
           </div>
           <DialogFooter className="gap-2">

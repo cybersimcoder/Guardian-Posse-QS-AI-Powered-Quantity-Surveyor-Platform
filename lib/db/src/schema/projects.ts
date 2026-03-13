@@ -8,6 +8,7 @@ export const projectsTable = pgTable("qs_projects", {
   address: text("address"),
   clientName: text("client_name"),
   status: text("status").notNull().default("active"),
+  overallCompletion: integer("overall_completion").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -15,7 +15,8 @@ import crypto from "crypto";
 
 const router = Router();
 
-function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0) {
+function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0, boqCompletion?: number) {
+  const completion = (p as any).overallCompletion ?? 0;
   return {
     id: p.id,
     name: p.name,
@@ -24,7 +25,7 @@ function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0)
     status: p.status,
     photoCount,
     lastUpdateDate: p.createdAt.toISOString(),
-    overallCompletion: 0,
+    overallCompletion: completion > 0 ? completion : Math.round(boqCompletion ?? 0),
     createdAt: p.createdAt.toISOString(),
   };
 }
@@ -37,7 +38,12 @@ router.get("/projects", async (_req, res) => {
       .select({ cnt: count() })
       .from(photosTable)
       .where(eq(photosTable.projectId, p.id));
-    result.push(toProjectResponse(p, Number(cnt)));
+    const boqRows = await db
+      .select({ avgPct: avg(boqItemsTable.completionPct) })
+      .from(boqItemsTable)
+      .where(eq(boqItemsTable.projectId, p.id));
+    const boqCompletion = Number(boqRows[0]?.avgPct ?? 0);
+    result.push(toProjectResponse(p, Number(cnt), boqCompletion));
   }
   res.json(result);
 });
@@ -190,21 +196,32 @@ router.get("/projects/:id", async (req, res) => {
   const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
   if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
   const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
-  res.json(toProjectResponse(p, Number(cnt)));
+  const boqRows = await db
+    .select({ avgPct: avg(boqItemsTable.completionPct) })
+    .from(boqItemsTable)
+    .where(eq(boqItemsTable.projectId, id));
+  const boqCompletion = Number(boqRows[0]?.avgPct ?? 0);
+  res.json(toProjectResponse(p, Number(cnt), boqCompletion));
 });
 
 router.put("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const { name, address, clientName, status } = req.body;
-  const updateValues: Partial<{ name: string; address: string; clientName: string; status: string }> = {};
+  const { name, address, clientName, status, overallCompletion } = req.body;
+  const updateValues: Partial<{ name: string; address: string; clientName: string; status: string; overallCompletion: number }> = {};
   if (name !== undefined) updateValues.name = name;
   if (address !== undefined) updateValues.address = address;
   if (clientName !== undefined) updateValues.clientName = clientName;
   if (status !== undefined) updateValues.status = status;
+  if (overallCompletion !== undefined) updateValues.overallCompletion = Math.max(0, Math.min(100, Number(overallCompletion)));
   const [p] = await db.update(projectsTable).set(updateValues).where(eq(projectsTable.id, id)).returning();
   if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
   const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
-  res.json(toProjectResponse(p, Number(cnt)));
+  const boqRows = await db
+    .select({ avgPct: avg(boqItemsTable.completionPct) })
+    .from(boqItemsTable)
+    .where(eq(boqItemsTable.projectId, id));
+  const boqCompletion = Number(boqRows[0]?.avgPct ?? 0);
+  res.json(toProjectResponse(p, Number(cnt), boqCompletion));
 });
 
 router.get("/projects/:id/stats", async (req, res) => {
