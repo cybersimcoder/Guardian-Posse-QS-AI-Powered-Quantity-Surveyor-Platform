@@ -7,7 +7,7 @@ import {
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
   Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
-  ClipboardList, CircleDot
+  ClipboardList, CircleDot, Pencil
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -74,8 +74,48 @@ const HISTORICAL_REPORTS = [
 ];
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-type ScanEntry = typeof DEMO_SCANS[0];
-type SmearEntry = typeof DEMO_SMEARS[0];
+type ScanEntry = typeof DEMO_SCANS[0] & { surveyClass?: string; unitType?: string };
+type SmearEntry = typeof DEMO_SMEARS[0] & { surveyClass?: string; unitType?: string };
+
+// ── Classification Helper ──────────────────────────────────────────────────────
+function autoClassify(room: string, floor: string) {
+  const r = room.toLowerCase();
+  const isHotRoom = r.includes("2007") || r.includes("3017") || r.includes("2013");
+  const isCorridor = r.includes("cor") || r.includes("corridor") || r.includes("hall");
+  if (isHotRoom) return { surveyClass: "1", unitType: "direct_room", minWipes: 20, minSamples: 7,
+    note: "Class 1 — Direct radioactive material use room (NUREG-1575 Ch.4). C-14 + H-3 confirmed (Smith-East Lab records). 100% scan coverage mandatory. Min. 20 wipes. WRS test at α=0.05, β=0.10." };
+  if (isCorridor) return { surveyClass: "2", unitType: "corridor", minWipes: 6, minSamples: 5,
+    note: "Class 2 — Corridor directly outside Class 1 room (NUREG-1575 Ch.4). Min 6 wipes: 2 at threshold, 2 traffic path, 2 far end. K.A.R. 28-35-282 requires documented basis for classification." };
+  return { surveyClass: "3", unitType: "general", minWipes: 4, minSamples: 4,
+    note: "Class 3 — General area, no known radioactive material use (NUREG-1575 Ch.4). Min 4 wipes: 2 floor, 1 surface, 1 door/threshold. Reclassify to Class 2 if transport route confirmed." };
+}
+
+const CLASS_COLORS: Record<string, string> = {
+  "1": "border-red-500/40 bg-red-500/10 text-red-400",
+  "2": "border-orange-500/40 bg-orange-500/10 text-orange-400",
+  "3": "border-blue-500/30 bg-blue-500/10 text-blue-400",
+};
+
+const UNIT_TYPE_LABELS: Record<string, string> = {
+  direct_room: "Direct Room (RM)",
+  corridor: "Corridor (COR)",
+  adjacent: "Adjacent Room (ADJ)",
+  general: "General Area (GEN)",
+};
+
+// ── Smith-East Lab isotope history ─────────────────────────────────────────────
+const SMITH_EAST_HISTORY = [
+  { room: "3017", floor: "3", isotopes: ["C-14", "H-3"], lastUse: "2018", facility: "Smith-East Lab" },
+  { room: "2007", floor: "2", isotopes: ["C-14", "H-3"], lastUse: "2007", facility: "Smith-East Lab" },
+];
+
+// ── Class-specific wipe requirements from survey plan ─────────────────────────
+const WIPE_REQUIREMENTS = {
+  "1": { min: 20, breakdown: "8 floor · 6 bench/work surface · 4 biased (sink/drain/hood) · 2 door/threshold · +2 per additional sink/hood/drain" },
+  "2": { min: 8, breakdown: "4 floor · 2 representative surface · 1 sink/drain · 1 door/threshold" },
+  corridor: { min: 6, breakdown: "2 at threshold/entry transition · 2 along traffic path · 2 at opposite end/adjacent transition" },
+  "3": { min: 4, breakdown: "2 floor · 1 representative surface · 1 door/threshold" },
+};
 
 // ── Colour helpers ─────────────────────────────────────────────────────────────
 const AGENT_STYLE: Record<string, string> = {
@@ -106,6 +146,7 @@ const emptyScan = () => ({
   surface: "Floor", instrument: INSTRUMENTS[0], serial: "",
   surveyor: "", calDate: "", bgCpm: "", readingCpm: "", areaCovered: "3",
   scanType: "direct_scan" as "direct_scan" | "time_frisk",
+  surveyClass: "1", unitType: "direct_room",
   notes: "",
 });
 
@@ -114,8 +155,87 @@ const emptySmear = () => ({
   building: "Core", floor: "2", room: "2013 Cell",
   gridRow: "A", gridCol: "a", gridPos: "1",
   surface: "Floor", surveyor: "", calDate: "", bgDpm: "",
-  alphaDpm: "", betaDpm: "", h3Dpm: "", c14Dpm: "", lscBatch: "", notes: "",
+  alphaDpm: "", betaDpm: "", h3Dpm: "", c14Dpm: "", lscBatch: "",
+  surveyClass: "1", unitType: "direct_room",
+  notes: "",
 });
+
+// ── Classification Panel ──────────────────────────────────────────────────────
+const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange, onUnitTypeChange }: {
+  surveyClass: string; unitType: string; room: string; floor: string;
+  onClassChange: (v: string) => void; onUnitTypeChange: (v: string) => void;
+}) => {
+  const cls = autoClassify(room, floor);
+  const wipeReq = unitType === "corridor" ? WIPE_REQUIREMENTS.corridor : WIPE_REQUIREMENTS[surveyClass as "1"|"2"|"3"] || WIPE_REQUIREMENTS["3"];
+  const smithEast = SMITH_EAST_HISTORY.find(h => room.includes(h.room));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Scale className="w-3.5 h-3.5 text-primary" />
+        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Survey Unit Classification</p>
+        <Badge className="text-[8px] bg-blue-500/10 text-blue-400 border-blue-500/20">NUREG-1575 Ch.4 · K.A.R. 28-35-282</Badge>
+      </div>
+
+      {smithEast && (
+        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] font-mono text-red-300">
+          <CircleDot className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold text-red-400">Smith-East Lab Record: </span>
+            Room {smithEast.room} — {smithEast.isotopes.join(" + ")} — Last use: <span className="text-red-400 font-bold">{smithEast.lastUse}</span>. This room must be classified <span className="font-bold">Class 1</span> per NUREG-1575 §4.3.
+          </div>
+        </div>
+      )}
+
+      <div className={`flex items-start gap-2 p-2.5 rounded-lg border text-[10px] font-mono ${CLASS_COLORS[cls.surveyClass]}`}>
+        <Bot className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+        <div><span className="font-bold">AI Guidance: </span>{cls.note}</div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Survey Class</Label>
+          <div className="flex gap-1.5">
+            {[
+              { v: "1", label: "Class 1", color: "border-red-500 bg-red-500/10 text-red-400", inactive: "border-border text-muted-foreground" },
+              { v: "2", label: "Class 2", color: "border-orange-500 bg-orange-500/10 text-orange-400", inactive: "border-border text-muted-foreground" },
+              { v: "3", label: "Class 3", color: "border-blue-500 bg-blue-500/10 text-blue-400", inactive: "border-border text-muted-foreground" },
+            ].map(c => (
+              <button key={c.v} onClick={() => onClassChange(c.v)}
+                className={`flex-1 px-2 py-1.5 rounded-lg border text-[10px] font-mono font-bold transition-all ${surveyClass === c.v ? c.color : c.inactive + " hover:border-border/80"}`}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[10px] font-mono text-muted-foreground uppercase">Unit Type</Label>
+          <Select value={unitType} onValueChange={onUnitTypeChange}>
+            <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {Object.entries(UNIT_TYPE_LABELS).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className={`p-2.5 rounded-lg border text-[10px] font-mono ${CLASS_COLORS[surveyClass] || "border-border bg-card text-muted-foreground"}`}>
+        <div className="flex items-center justify-between mb-1">
+          <span className="font-bold">Min. Wipes Required (Survey Plan §2)</span>
+          <span className="text-lg font-bold">{wipeReq.min}</span>
+        </div>
+        <p className="opacity-80">{wipeReq.breakdown}</p>
+        <p className="mt-1 opacity-60">Min. samples for WRS: {surveyClass === "1" ? "7" : surveyClass === "2" ? "5" : "4"} (NUREG-1575 Ch.8)</p>
+      </div>
+
+      <div className="p-2 rounded-lg bg-card/50 border border-border/50 text-[10px] font-mono text-muted-foreground">
+        <span className="font-bold text-primary">Survey Unit ID format: </span>
+        {surveyClass === "1" ? `SU-{Floor}-{Room}` : surveyClass === "2" ? (unitType === "corridor" ? `SU-{Floor}-COR-{NearestRoom}` : `SU-{Floor}-ADJ-{RoomNo}`) : `SU-{Floor}-{RoomNo}` }
+        {" · e.g. "} {surveyClass === "1" && room.includes("2007") ? "SU-2-2007" : surveyClass === "1" && room.includes("3017") ? "SU-3-3017" : surveyClass === "2" && unitType === "corridor" && room.includes("2007") ? "SU-2-COR-2007" : `SU-${floor}-${room.replace(/[^0-9]/g,"").slice(0,4) || "XXX"}`}
+      </div>
+    </div>
+  );
+};
 
 // ── Main Component ─────────────────────────────────────────────────────────────
 export default function MarssimSurvey() {
@@ -130,12 +250,19 @@ export default function MarssimSurvey() {
   const [showScanModal, setShowScanModal] = useState(false);
   const [scanForm, setScanForm] = useState(emptyScan());
   const [scanSaving, setScanSaving] = useState(false);
+  const [editingScanId, setEditingScanId] = useState<number | null>(null);
 
   // Sheet 2 state
   const [smears, setSmears] = useState<SmearEntry[]>(DEMO_SMEARS);
   const [showSmearModal, setShowSmearModal] = useState(false);
   const [smearForm, setSmearForm] = useState(emptySmear());
   const [smearSaving, setSmearSaving] = useState(false);
+  const [editingSmearId, setEditingSmearId] = useState<number | null>(null);
+
+  // Sheet 3 (Hot Zone) state
+  type HotZoneEntry = typeof DEMO_HOT_ZONE[0];
+  const [hotZones, setHotZones] = useState<HotZoneEntry[]>(DEMO_HOT_ZONE);
+  const [editingHotZone, setEditingHotZone] = useState<HotZoneEntry | null>(null);
 
   // Overview intelligence state
   const [intelligenceResult, setIntelligenceResult] = useState<any>(null);
@@ -146,7 +273,7 @@ export default function MarssimSurvey() {
   // Stats
   const elevatedScans = scans.filter(s => s.elevated).length;
   const elevatedSmears = smears.filter(s => s.elevated).length;
-  const hotZoneExceedances = DEMO_HOT_ZONE.filter(h => h.dcglStatus.startsWith("EXCEEDS")).length;
+  const hotZoneExceedances = hotZones.filter(h => h.dcglStatus.startsWith("EXCEEDS")).length;
 
   // ── Auto-compose Survey Unit ────────────────────────────────────────────────
   const scanSurveyUnit = buildSurveyUnit(scanForm.building, scanForm.room, scanForm.gridRow, scanForm.gridCol, scanForm.gridPos);
@@ -163,7 +290,7 @@ export default function MarssimSurvey() {
           buildings: 4, coreHot: true, totalSqFt: 32000, floors: 5,
           hotRooms: HOT_ROOMS, isotopes: ISOTOPES,
           scansCompleted: scans.length, smearsTaken: smears.length,
-          hotZoneEntries: DEMO_HOT_ZONE.length, surveyPhase,
+          hotZoneEntries: hotZones.length, surveyPhase,
         }),
       });
       if (res.ok) setIntelligenceResult(await res.json());
@@ -179,8 +306,8 @@ export default function MarssimSurvey() {
       const reading = parseInt(scanForm.readingCpm) || 0;
       const net = reading - bg;
       const elevated = net > 500;
-      const newEntry: ScanEntry = {
-        id: Date.now(),
+      const entry: ScanEntry = {
+        id: editingScanId ?? Date.now(),
         date: scanForm.date, building: scanForm.building, floor: scanForm.floor,
         room: scanForm.room, grid: `${scanForm.gridRow}${scanForm.gridCol}${scanForm.gridPos}`,
         surveyUnit: scanSurveyUnit, surface: scanForm.surface,
@@ -188,12 +315,35 @@ export default function MarssimSurvey() {
         surveyor: scanForm.surveyor, calDate: scanForm.calDate,
         bgCpm: bg, readingCpm: reading, areaCovered: parseFloat(scanForm.areaCovered) || 3,
         scanType: scanForm.scanType, elevated, notes: scanForm.notes,
+        surveyClass: scanForm.surveyClass, unitType: scanForm.unitType,
       };
-      setScans(prev => [newEntry, ...prev]);
+      if (editingScanId !== null) {
+        setScans(prev => prev.map(s => s.id === editingScanId ? entry : s));
+      } else {
+        setScans(prev => [entry, ...prev]);
+      }
       setScanSaving(false);
       setShowScanModal(false);
       setScanForm(emptyScan());
+      setEditingScanId(null);
     }, 600);
+  };
+
+  const openEditScan = (s: ScanEntry) => {
+    const grid = s.grid || "Aa1";
+    setScanForm({
+      date: s.date, building: s.building, floor: s.floor, room: s.room,
+      gridRow: grid[0] || "A", gridCol: grid[1] || "a", gridPos: grid[2] || "1",
+      surface: s.surface, instrument: s.instrument, serial: s.serial || "",
+      surveyor: s.surveyor, calDate: s.calDate,
+      bgCpm: String(s.bgCpm), readingCpm: String(s.readingCpm),
+      areaCovered: String(s.areaCovered), scanType: s.scanType,
+      surveyClass: s.surveyClass || autoClassify(s.room, s.floor).surveyClass,
+      unitType: s.unitType || autoClassify(s.room, s.floor).unitType,
+      notes: s.notes,
+    });
+    setEditingScanId(s.id);
+    setShowScanModal(true);
   };
 
   const saveSmear = () => {
@@ -202,8 +352,8 @@ export default function MarssimSurvey() {
       const h3 = parseInt(smearForm.h3Dpm) || 0;
       const c14 = parseInt(smearForm.c14Dpm) || 0;
       const elevated = h3 > 10000 || c14 > 5000;
-      const newEntry: SmearEntry = {
-        id: Date.now(),
+      const entry: SmearEntry = {
+        id: editingSmearId ?? Date.now(),
         date: smearForm.date, building: smearForm.building, floor: smearForm.floor,
         room: smearForm.room, grid: `${smearForm.gridRow}${smearForm.gridCol}${smearForm.gridPos}`,
         surveyUnit: smearSurveyUnit, surface: smearForm.surface,
@@ -213,12 +363,34 @@ export default function MarssimSurvey() {
         betaDpm: parseInt(smearForm.betaDpm) || 0,
         h3Dpm: h3, c14Dpm: c14, elevated,
         lscBatch: smearForm.lscBatch, notes: smearForm.notes,
+        surveyClass: smearForm.surveyClass, unitType: smearForm.unitType,
       };
-      setSmears(prev => [newEntry, ...prev]);
+      if (editingSmearId !== null) {
+        setSmears(prev => prev.map(s => s.id === editingSmearId ? entry : s));
+      } else {
+        setSmears(prev => [entry, ...prev]);
+      }
       setSmearSaving(false);
       setShowSmearModal(false);
       setSmearForm(emptySmear());
+      setEditingSmearId(null);
     }, 600);
+  };
+
+  const openEditSmear = (s: SmearEntry) => {
+    const grid = s.grid || "Aa1";
+    setSmearForm({
+      date: s.date, building: s.building, floor: s.floor, room: s.room,
+      gridRow: grid[0] || "A", gridCol: grid[1] || "a", gridPos: grid[2] || "1",
+      surface: s.surface, surveyor: s.surveyor, calDate: s.calDate,
+      bgDpm: String(s.bgDpm), alphaDpm: String(s.alphaDpm), betaDpm: String(s.betaDpm),
+      h3Dpm: String(s.h3Dpm), c14Dpm: String(s.c14Dpm), lscBatch: s.lscBatch,
+      surveyClass: s.surveyClass || autoClassify(s.room, s.floor).surveyClass,
+      unitType: s.unitType || autoClassify(s.room, s.floor).unitType,
+      notes: s.notes,
+    });
+    setEditingSmearId(s.id);
+    setShowSmearModal(true);
   };
 
   // ── Reusable form section ──────────────────────────────────────────────────
@@ -664,7 +836,7 @@ export default function MarssimSurvey() {
             <table className="w-full text-[10px] font-mono">
               <thead>
                 <tr className="bg-card border-b border-border">
-                  {["Date","Bldg","Fl","Room","Survey Unit","Surface","Instrument","Surveyor","Cal Date","BG (cpm)","Reading","Net","Area m²","Type","Status"].map(h => (
+                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Instrument","Surveyor","Cal Date","BG (cpm)","Reading","Net","Area m²","Type","Status","Edit"].map(h => (
                     <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -672,6 +844,7 @@ export default function MarssimSurvey() {
               <tbody>
                 {scans.map(s => {
                   const net = s.readingCpm - s.bgCpm;
+                  const cls = s.surveyClass || autoClassify(s.room, s.floor).surveyClass;
                   return (
                     <tr key={s.id} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${s.elevated ? "bg-orange-500/5" : ""}`}>
                       <td className="px-3 py-2 text-muted-foreground">{s.date}</td>
@@ -679,6 +852,11 @@ export default function MarssimSurvey() {
                       <td className="px-3 py-2">{s.floor}</td>
                       <td className="px-3 py-2">{s.room}</td>
                       <td className="px-3 py-2 text-primary">{s.surveyUnit}</td>
+                      <td className="px-3 py-2">
+                        <Badge className={`text-[8px] border ${CLASS_COLORS[cls] || "bg-border text-muted-foreground border-border"}`}>
+                          Cl.{cls}
+                        </Badge>
+                      </td>
                       <td className="px-3 py-2">{s.surface}</td>
                       <td className="px-3 py-2 text-muted-foreground truncate max-w-32">{s.instrument.split(" w/")[0]}</td>
                       <td className="px-3 py-2">{s.surveyor}</td>
@@ -698,6 +876,11 @@ export default function MarssimSurvey() {
                         ) : (
                           <Badge className="bg-green-500/10 text-green-400 border-green-500/20 text-[8px]">OK</Badge>
                         )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <button onClick={() => openEditScan(s)} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-primary transition-colors" title="Edit entry">
+                          <FileText className="w-3 h-3" />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -736,19 +919,24 @@ export default function MarssimSurvey() {
             <table className="w-full text-[10px] font-mono">
               <thead>
                 <tr className="bg-card border-b border-border">
-                  {["Date","Bldg","Fl","Room","Survey Unit","Surface","Surveyor","Cal Date","BG (dpm)","α dpm","β dpm","H-3 dpm","C-14 dpm","LSC Batch","Status"].map(h => (
+                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Surveyor","Cal Date","BG (dpm)","α dpm","β dpm","H-3 dpm","C-14 dpm","LSC Batch","Status","Edit"].map(h => (
                     <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {smears.map(s => (
+                {smears.map(s => {
+                  const cls = s.surveyClass || autoClassify(s.room, s.floor).surveyClass;
+                  return (
                   <tr key={s.id} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${s.elevated ? "bg-red-500/5" : ""}`}>
                     <td className="px-3 py-2 text-muted-foreground">{s.date}</td>
                     <td className="px-3 py-2 font-bold text-foreground">{s.building}</td>
                     <td className="px-3 py-2">{s.floor}</td>
                     <td className="px-3 py-2">{s.room}</td>
                     <td className="px-3 py-2 text-primary">{s.surveyUnit}</td>
+                    <td className="px-3 py-2">
+                      <Badge className={`text-[8px] border ${CLASS_COLORS[cls] || "bg-border text-muted-foreground border-border"}`}>Cl.{cls}</Badge>
+                    </td>
                     <td className="px-3 py-2">{s.surface}</td>
                     <td className="px-3 py-2">{s.surveyor}</td>
                     <td className="px-3 py-2 text-muted-foreground">{s.calDate}</td>
@@ -765,8 +953,14 @@ export default function MarssimSurvey() {
                         <Badge className="bg-green-500/10 text-green-400 border-green-500/20 text-[8px]">OK</Badge>
                       )}
                     </td>
+                    <td className="px-3 py-2">
+                      <button onClick={() => openEditSmear(s)} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-cyan-400 transition-colors" title="Edit smear entry">
+                        <FileText className="w-3 h-3" />
+                      </button>
+                    </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -793,7 +987,7 @@ export default function MarssimSurvey() {
           {/* Hot zone entries */}
           <div className="space-y-4">
             {HOT_ROOMS.map(hotRoom => {
-              const entries = DEMO_HOT_ZONE.filter(h => h.room === hotRoom);
+              const entries = hotZones.filter(h => h.room === hotRoom);
               const hasExceedance = entries.some(e => e.dcglStatus.startsWith("EXCEEDS"));
               return (
                 <div key={hotRoom} className={`rounded-xl border ${hasExceedance ? "border-red-500/40" : "border-orange-500/30"}`}>
@@ -833,9 +1027,15 @@ export default function MarssimSurvey() {
                           <Badge className={`text-[9px] border ${DCGL_STYLE[entry.dcglStatus] || "bg-border text-muted-foreground border-border"}`}>
                             {entry.dcglStatus}
                           </Badge>
-                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
-                            <MapPin className="w-3 h-3" />
-                            Action: <span className={entry.dcglStatus.startsWith("EXCEEDS") ? "text-orange-400 font-bold" : "text-foreground"}>{entry.action}</span>
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
+                              <MapPin className="w-3 h-3" />
+                              Action: <span className={entry.dcglStatus.startsWith("EXCEEDS") ? "text-orange-400 font-bold" : "text-foreground"}>{entry.action}</span>
+                            </div>
+                            <button onClick={() => setEditingHotZone({ ...entry })}
+                              className="p-1 rounded hover:bg-orange-500/10 text-muted-foreground hover:text-orange-400 transition-colors" title="Edit entry">
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
@@ -1031,16 +1231,17 @@ export default function MarssimSurvey() {
 
       </Tabs>
 
-      {/* ── Sheet 1 Modal: New Scan Entry ──────────────────────────────────── */}
-      <Dialog open={showScanModal} onOpenChange={setShowScanModal}>
+      {/* ── Sheet 1 Modal: New / Edit Scan Entry ──────────────────────────── */}
+      <Dialog open={showScanModal} onOpenChange={v => { setShowScanModal(v); if (!v) { setEditingScanId(null); setScanForm(emptyScan()); }}}>
         <DialogContent className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0">
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-[#0d1424]">
             <div className="flex items-center justify-between">
               <DialogTitle className="font-display text-base flex items-center gap-3">
                 <Gauge className="w-5 h-5 text-orange-400" />
-                New Direct Scan / Time Frisk Entry
+                {editingScanId !== null ? "Edit Scan Entry" : "New Direct Scan / Time Frisk Entry"}
+                {editingScanId !== null && <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20">Editing ID #{editingScanId}</Badge>}
               </DialogTitle>
-              <button onClick={() => setShowScanModal(false)} className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => { setShowScanModal(false); setEditingScanId(null); setScanForm(emptyScan()); }} className="text-muted-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1062,7 +1263,25 @@ export default function MarssimSurvey() {
                 ))}
               </div>
 
-              <LocationFields form={scanForm} setForm={setScanForm} />
+              {/* ── Survey Unit Classification ── */}
+              <ClassificationPanel
+                surveyClass={scanForm.surveyClass}
+                unitType={scanForm.unitType}
+                room={scanForm.room}
+                floor={scanForm.floor}
+                onClassChange={v => setScanForm(p => ({ ...p, surveyClass: v }))}
+                onUnitTypeChange={v => setScanForm(p => ({ ...p, unitType: v }))}
+              />
+
+              <LocationFields form={scanForm} setForm={f => {
+                const updated = f as any;
+                if (updated.room !== scanForm.room || updated.floor !== scanForm.floor) {
+                  const detected = autoClassify(updated.room || scanForm.room, updated.floor || scanForm.floor);
+                  setScanForm(prev => ({ ...prev, ...updated, surveyClass: detected.surveyClass, unitType: detected.unitType }));
+                } else {
+                  setScanForm(updated);
+                }
+              }} />
 
               {/* Surface */}
               <div className="space-y-1.5">
@@ -1111,9 +1330,9 @@ export default function MarssimSurvey() {
               </div>
 
               <div className="flex gap-3 pt-1">
-                <Button variant="outline" onClick={() => setShowScanModal(false)} className="flex-1 border-border text-xs">Cancel</Button>
+                <Button variant="outline" onClick={() => { setShowScanModal(false); setEditingScanId(null); setScanForm(emptyScan()); }} className="flex-1 border-border text-xs">Cancel</Button>
                 <Button onClick={saveScan} disabled={scanSaving} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs">
-                  {scanSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : "Save Entry"}
+                  {scanSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : editingScanId !== null ? "Update Entry" : "Save Entry"}
                 </Button>
               </div>
             </div>
@@ -1121,16 +1340,17 @@ export default function MarssimSurvey() {
         </DialogContent>
       </Dialog>
 
-      {/* ── Sheet 2 Modal: New Smear Entry ────────────────────────────────── */}
-      <Dialog open={showSmearModal} onOpenChange={setShowSmearModal}>
+      {/* ── Sheet 2 Modal: New / Edit Smear Entry ─────────────────────────── */}
+      <Dialog open={showSmearModal} onOpenChange={v => { setShowSmearModal(v); if (!v) { setEditingSmearId(null); setSmearForm(emptySmear()); }}}>
         <DialogContent className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0">
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border bg-[#0d1424]">
             <div className="flex items-center justify-between">
               <DialogTitle className="font-display text-base flex items-center gap-3">
                 <Microscope className="w-5 h-5 text-cyan-400" />
-                New Smear / Swipe Entry
+                {editingSmearId !== null ? "Edit Smear Entry" : "New Smear / Swipe Entry"}
+                {editingSmearId !== null && <Badge className="text-[9px] bg-cyan-500/10 text-cyan-400 border-cyan-500/20">Editing ID #{editingSmearId}</Badge>}
               </DialogTitle>
-              <button onClick={() => setShowSmearModal(false)} className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => { setShowSmearModal(false); setEditingSmearId(null); setSmearForm(emptySmear()); }} className="text-muted-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1138,7 +1358,25 @@ export default function MarssimSurvey() {
 
           <ScrollArea className="max-h-[75vh]">
             <div className="p-6 space-y-5">
-              <LocationFields form={smearForm} setForm={setSmearForm} />
+              {/* ── Survey Unit Classification ── */}
+              <ClassificationPanel
+                surveyClass={smearForm.surveyClass}
+                unitType={smearForm.unitType}
+                room={smearForm.room}
+                floor={smearForm.floor}
+                onClassChange={v => setSmearForm(p => ({ ...p, surveyClass: v }))}
+                onUnitTypeChange={v => setSmearForm(p => ({ ...p, unitType: v }))}
+              />
+
+              <LocationFields form={smearForm} setForm={f => {
+                const updated = f as any;
+                if (updated.room !== smearForm.room || updated.floor !== smearForm.floor) {
+                  const detected = autoClassify(updated.room || smearForm.room, updated.floor || smearForm.floor);
+                  setSmearForm(prev => ({ ...prev, ...updated, surveyClass: detected.surveyClass, unitType: detected.unitType }));
+                } else {
+                  setSmearForm(updated);
+                }
+              }} />
 
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-mono text-muted-foreground uppercase">Surface Type</Label>
@@ -1200,13 +1438,85 @@ export default function MarssimSurvey() {
               </div>
 
               <div className="flex gap-3 pt-1">
-                <Button variant="outline" onClick={() => setShowSmearModal(false)} className="flex-1 border-border text-xs">Cancel</Button>
+                <Button variant="outline" onClick={() => { setShowSmearModal(false); setEditingSmearId(null); setSmearForm(emptySmear()); }} className="flex-1 border-border text-xs">Cancel</Button>
                 <Button onClick={saveSmear} disabled={smearSaving} className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs">
-                  {smearSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : "Save Smear Entry"}
+                  {smearSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : editingSmearId !== null ? "Update Smear" : "Save Smear Entry"}
                 </Button>
               </div>
             </div>
           </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Sheet 3 Modal: Edit Hot Zone Entry ─────────────────────────────── */}
+      <Dialog open={!!editingHotZone} onOpenChange={v => { if (!v) setEditingHotZone(null); }}>
+        <DialogContent className="max-w-xl bg-[#0a0f1c] border border-red-500/30 text-foreground p-0">
+          <DialogHeader className="px-6 pt-5 pb-4 border-b border-red-500/20 bg-[#1a0808]">
+            <div className="flex items-center justify-between">
+              <DialogTitle className="font-display text-base flex items-center gap-3">
+                <Radiation className="w-5 h-5 text-red-400" />
+                Edit Hot Zone Entry
+                {editingHotZone && <Badge className="text-[9px] bg-red-500/10 text-red-400 border-red-500/20">SU: {editingHotZone.surveyUnit}</Badge>}
+              </DialogTitle>
+              <button onClick={() => setEditingHotZone(null)} className="text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
+            </div>
+          </DialogHeader>
+          {editingHotZone && (
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Scan (cpm)</Label>
+                  <Input type="number" value={editingHotZone.scanCpm} onChange={e => setEditingHotZone(p => p && ({ ...p, scanCpm: +e.target.value, netCpm: +e.target.value - p.bgCpm }))} className="bg-background/50 text-xs h-8" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">Background (cpm)</Label>
+                  <Input type="number" value={editingHotZone.bgCpm} onChange={e => setEditingHotZone(p => p && ({ ...p, bgCpm: +e.target.value, netCpm: p.scanCpm - +e.target.value }))} className="bg-background/50 text-xs h-8" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">H-3 Smear (dpm/100cm²)</Label>
+                  <Input type="number" value={editingHotZone.smearH3} onChange={e => setEditingHotZone(p => p && ({ ...p, smearH3: +e.target.value }))} className="bg-background/50 text-xs h-8" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-mono text-muted-foreground uppercase">C-14 Smear (dpm/100cm²)</Label>
+                  <Input type="number" value={editingHotZone.smearC14} onChange={e => setEditingHotZone(p => p && ({ ...p, smearC14: +e.target.value }))} className="bg-background/50 text-xs h-8" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">DCGL Status</Label>
+                <Select value={editingHotZone.dcglStatus} onValueChange={v => setEditingHotZone(p => p && ({ ...p, dcglStatus: v }))}>
+                  <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="BELOW DCGL_W">BELOW DCGL_W</SelectItem>
+                    <SelectItem value="EXCEEDS DCGL_W">EXCEEDS DCGL_W</SelectItem>
+                    <SelectItem value="EXCEEDS DCGL_EMC">EXCEEDS DCGL_EMC</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-mono text-muted-foreground uppercase">Required Action</Label>
+                <Input value={editingHotZone.action} onChange={e => setEditingHotZone(p => p && ({ ...p, action: e.target.value }))} className="bg-background/50 text-xs h-8" />
+              </div>
+
+              {/* Auto-DCGL hint */}
+              <div className="p-2.5 rounded-lg bg-card border border-border text-[10px] font-mono text-muted-foreground">
+                <span className="font-bold text-primary">DCGL limits: </span>
+                H-3 DCGL_W = 10,000 dpm/100cm² (LSC only) · C-14 DCGL_W = 5,000 dpm/100cm² · DCGL_EMC = 3× DCGL_W
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <Button variant="outline" onClick={() => setEditingHotZone(null)} className="flex-1 border-border text-xs">Cancel</Button>
+                <Button onClick={() => {
+                  if (!editingHotZone) return;
+                  setHotZones(prev => prev.map(h => h.id === editingHotZone.id ? editingHotZone : h));
+                  setEditingHotZone(null);
+                }} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+                  Update Hot Zone Entry
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
