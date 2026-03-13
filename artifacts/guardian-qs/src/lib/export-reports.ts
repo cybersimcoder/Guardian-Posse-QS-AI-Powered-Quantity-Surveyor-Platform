@@ -12,46 +12,99 @@ const LIGHT = [160, 175, 200] as [number, number, number];
 const WHITE = [255, 255, 255] as [number, number, number];
 const RED = [255, 80, 80] as [number, number, number];
 
+// ── Eagle logo — pre-fetched as base64 at module load so PDF generation stays synchronous ──
+let _eagleLogoDataUrl = "";
+(async () => {
+  try {
+    const base = (import.meta as any).env?.BASE_URL?.replace(/\/$/, "") ?? "";
+    const resp = await fetch(`${base}/eagle-logo.png`);
+    if (!resp.ok) return;
+    const blob = await resp.blob();
+    await new Promise<void>(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => { _eagleLogoDataUrl = reader.result as string; resolve(); };
+      reader.readAsDataURL(blob);
+    });
+  } catch { /* fall back to text "K" */ }
+})();
+
+// ── Page header — KOJIE AI · Powered by Guardian Posse ───────────────────────
 function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: string, badgeColor: [number, number, number]) {
   const pageW = doc.internal.pageSize.getWidth();
 
+  // Dark background fill
   doc.setFillColor(...DARK);
   doc.rect(0, 0, pageW, doc.internal.pageSize.getHeight(), "F");
 
+  // Header bar
   doc.setFillColor(...MID);
-  doc.rect(0, 0, pageW, 44, "F");
-  doc.setDrawColor(...TEAL);
-  doc.setLineWidth(0.8);
-  doc.line(0, 44, pageW, 44);
+  doc.rect(0, 0, pageW, 48, "F");
 
-  // Logo box
+  // Accent gradient strip at top
   doc.setFillColor(...TEAL);
-  doc.roundedRect(12, 9, 24, 24, 4, 4, "F");
-  doc.setTextColor(...DARK);
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "bold");
-  doc.text("GP", 24, 24, { align: "center" });
+  doc.rect(0, 0, pageW, 2, "F");
 
-  // Platform name
+  // Teal separator line at bottom of header
+  doc.setDrawColor(...TEAL);
+  doc.setLineWidth(0.6);
+  doc.line(0, 48, pageW, 48);
+
+  // ── Eagle logo ───────────────────────────────────────────────────────────
+  const logoX = 12, logoY = 8, logoSize = 28;
+  if (_eagleLogoDataUrl) {
+    // Dark rounded background behind logo
+    doc.setFillColor(8, 12, 24);
+    doc.roundedRect(logoX - 1, logoY - 1, logoSize + 2, logoSize + 2, 4, 4, "F");
+    doc.setDrawColor(...TEAL);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(logoX - 1, logoY - 1, logoSize + 2, logoSize + 2, 4, 4, "S");
+    doc.addImage(_eagleLogoDataUrl, "PNG", logoX, logoY, logoSize, logoSize);
+  } else {
+    // Fallback: teal "K" box
+    doc.setFillColor(...TEAL);
+    doc.roundedRect(logoX, logoY, logoSize, logoSize, 4, 4, "F");
+    doc.setTextColor(...DARK);
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("K", logoX + logoSize / 2, logoY + logoSize / 2 + 2, { align: "center" });
+  }
+
+  // ── Brand text ───────────────────────────────────────────────────────────
+  const textX = logoX + logoSize + 5;
+
+  // "KOJIE AI" main brand
   doc.setTextColor(...TEAL);
-  doc.setFontSize(16);
+  doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
-  doc.text("GUARDIAN POSSE QS", 42, 20);
+  doc.text("KOJIE AI", textX, 22);
+
+  // "POWERED BY GUARDIAN POSSE" sub-brand
+  doc.setTextColor(...GOLD);
+  doc.setFontSize(6.5);
+  doc.setFont("helvetica", "bold");
+  doc.text("POWERED BY GUARDIAN POSSE", textX, 29);
+
+  // Tagline
   doc.setTextColor(...LIGHT);
-  doc.setFontSize(7.5);
+  doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("AI-Powered Quantity Surveyor  |  Sovereign 144 Verified", 42, 28);
+  doc.text("AI-Powered Quantity Surveyor  ·  4-Agent Consensus  ·  Sovereign 144 Verified", textX, 36);
 
-  // Badge
+  // Thin gold rule below tagline
+  doc.setDrawColor(...GOLD);
+  doc.setLineWidth(0.2);
+  doc.line(textX, 39, textX + 110, 39);
+
+  // ── Report type badge (top-right) ────────────────────────────────────────
   doc.setFillColor(...badgeColor);
-  doc.roundedRect(pageW - 54, 11, 42, 12, 3, 3, "F");
+  doc.roundedRect(pageW - 52, 12, 40, 12, 3, 3, "F");
   doc.setTextColor(...DARK);
-  doc.setFontSize(8);
+  doc.setFontSize(7.5);
   doc.setFont("helvetica", "bold");
-  doc.text(badgeText, pageW - 33, 19.5, { align: "center" });
+  doc.text(badgeText, pageW - 32, 20, { align: "center" });
 
-  // Report title
-  let y = 58;
+  // ── Report title block ───────────────────────────────────────────────────
+  let y = 62;
   doc.setTextColor(...TEAL);
   doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
@@ -69,6 +122,7 @@ function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: strin
   return y + 10;
 }
 
+// ── Page footer — Kojie AI branding ──────────────────────────────────────────
 function docFooter(doc: jsPDF, hash: string) {
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -88,15 +142,20 @@ function docFooter(doc: jsPDF, hash: string) {
   doc.setFont("courier", "normal");
   doc.text(hash, 62, footerY - 7);
 
+  // Footer rule
   doc.setDrawColor(...MID);
   doc.setLineWidth(0.3);
   doc.line(14, footerY + 3, pageW - 14, footerY + 3);
+
+  // Footer text — Kojie AI branding
   doc.setTextColor(...LIGHT);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   const ts = new Date().toLocaleString("en-AU", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Generated by Guardian Posse QS  |  ${ts}`, 14, footerY + 9);
-  doc.text("Page 1 of 1", pageW - 14, footerY + 9, { align: "right" });
+  doc.text(`Kojie AI · Powered by Guardian Posse  |  ${ts}`, 14, footerY + 9);
+  doc.setTextColor(...GOLD);
+  doc.setFont("helvetica", "bold");
+  doc.text("KOJIE AI", pageW - 14, footerY + 9, { align: "right" });
 }
 
 function statBox(doc: jsPDF, x: number, y: number, w: number, label: string, value: string, color: [number, number, number] = TEAL) {
