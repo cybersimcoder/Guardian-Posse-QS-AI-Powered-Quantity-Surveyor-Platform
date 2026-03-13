@@ -6,6 +6,7 @@ import marssimRouter from "./marssim";
 import photosRouter from "./photos";
 import reportsRouter from "./reports";
 import documentsRouter from "./documents";
+import contractRouter from "./contract";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(marssimRouter);
 router.use(photosRouter);
 router.use(reportsRouter);
 router.use(documentsRouter);
+router.use(contractRouter);
 
 export default router;
