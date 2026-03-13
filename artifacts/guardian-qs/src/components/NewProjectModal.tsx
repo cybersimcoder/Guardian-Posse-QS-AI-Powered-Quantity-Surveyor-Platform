@@ -8,8 +8,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
-
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -261,7 +259,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
         </div>
 
         {/* Body */}
-        <ScrollArea className="flex-1">
+        <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-5">
 
           {/* ── Step 4: Done ── */}
@@ -635,7 +633,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
             </div>
           )}
         </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   );
