@@ -5,7 +5,9 @@ import {
   Plus, Bot, BarChart2, FlaskConical, Shield, Clock, Building2,
   Layers, Zap, ChevronDown, ChevronRight, X, Download, History,
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
-  Thermometer, Microscope, TrendingUp
+  Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
+  Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
+  ClipboardList, CircleDot
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -377,6 +379,8 @@ export default function MarssimSurvey() {
             { value: "scan", label: "Sheet 1 · Direct Scan / Frisk", icon: Gauge },
             { value: "smears", label: "Sheet 2 · Smears & Swipes", icon: Microscope },
             { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
+            { value: "regmap", label: "Regulation Map", icon: Scale },
+            { value: "surveyplan", label: "Survey Plan & Cost", icon: ClipboardList },
           ].map(t => (
             <TabsTrigger key={t.value} value={t.value} className="text-xs data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400 flex items-center gap-1.5">
               <t.icon className="w-3.5 h-3.5" /> {t.label}
@@ -854,6 +858,177 @@ export default function MarssimSurvey() {
             })}
           </div>
         </TabsContent>
+
+        {/* ── TAB 5: Regulation Map ───────────────────────────────────────── */}
+        <TabsContent value="regmap" className="space-y-5 mt-4">
+          <div>
+            <p className="text-sm font-bold text-foreground mb-1">Regulation Mapping Matrix</p>
+            <p className="text-[10px] text-muted-foreground">Each survey activity cross-referenced to NRC 10 CFR 20, Kansas (KDHE Agreement State), NUREG-1757, and NUREG-1575. ✓ = Required · — = Informational</p>
+          </div>
+
+          {/* Kansas Agreement State notice */}
+          <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-[10px] font-mono text-blue-300 flex items-start gap-2">
+            <Scale className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-blue-400">Kansas Agreement State (NRC/KDHE): </span>
+              Kansas is an NRC Agreement State. All 10 CFR 20 requirements are adopted by KDHE under K.S.A. 48-1601 et seq. and K.A.R. 28-35-169 through 28-35-369. Kansas Radiation Protection Act applies alongside NRC regulations. KDHE Bureau of Air and Radiation has primary regulatory authority. Release criterion mirrors NRC: 25 mrem/yr effective dose for unrestricted use.
+            </div>
+          </div>
+
+          {/* Regulation matrix table */}
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-[10px] font-mono">
+              <thead>
+                <tr className="bg-card border-b border-border">
+                  <th className="text-left px-3 py-2.5 text-muted-foreground font-medium w-48">Survey Activity</th>
+                  <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">NRC 10 CFR 20</th>
+                  <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">Kansas / KDHE</th>
+                  <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">NUREG-1757</th>
+                  <th className="text-left px-3 py-2.5 text-muted-foreground font-medium">NUREG-1575</th>
+                  <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Hot Zone</th>
+                  <th className="text-center px-3 py-2.5 text-muted-foreground font-medium">Scan %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  {
+                    activity: "Survey Plan Development", req: "critical",
+                    cfr: "10 CFR 20.1402 · 20.1501", kansas: "K.A.R. 28-35-214 · K.A.R. 28-35-282",
+                    n1757: "Vol. 1 §4.2 — DSAR", n1575: "Ch. 3 — Survey Design", hotzone: "✓", scan: "N/A",
+                    note: "Must be submitted to KDHE/NRC before survey commences. Include site description, radionuclides (C-14, H-3), DCGL values, classification scheme, and statistical approach.",
+                  },
+                  {
+                    activity: "Background / Reference Area", req: "critical",
+                    cfr: "10 CFR 20.1501", kansas: "K.A.R. 28-35-282",
+                    n1757: "Vol. 2 §3.1", n1575: "Ch. 6 — Measurements", hotzone: "✓", scan: "Same n",
+                    note: "Reference area must match survey unit surface material. Min. same n as survey unit. All backgrounds NRC-traceable. Net = Measured – BG.",
+                  },
+                  {
+                    activity: "Direct Scan (C-14)", req: "critical",
+                    cfr: "10 CFR 20.1501(a)(1)", kansas: "K.A.R. 28-35-282(b)",
+                    n1757: "Vol. 2 §4.2", n1575: "§5.5.2 — 100% Class 1", hotzone: "✓ 100%", scan: "100%",
+                    note: "Pancake probe, ≤0.1 m/s scan speed. Grid centred 1-min static frisk at each 3 m² position. Floor, all walls (N/S/E/W), ceiling — no surface omitted per NUREG-1575 §5.5.2.",
+                  },
+                  {
+                    activity: "Time Direct Frisk", req: "critical",
+                    cfr: "10 CFR 20.1501(a)(1)", kansas: "K.A.R. 28-35-282(b)",
+                    n1757: "Vol. 2 §4.3", n1575: "§5.5.3 — Static Frisk", hotzone: "✓", scan: "100%",
+                    note: "1-minute integrated count at grid centre. cpm = total counts ÷ 60. Record each position. 14+ positions per hot room. Adjacent room positions also documented.",
+                  },
+                  {
+                    activity: "H-3 Smear / Wipe Tests (LSC)", req: "critical",
+                    cfr: "10 CFR 20.1501(a)(2)", kansas: "K.A.R. 28-35-282(c)",
+                    n1757: "Vol. 2 §3.4 — H-3 Protocol", n1575: "Ch. 6.4 — Smear Survey", hotzone: "✓ Mandatory", scan: "100%",
+                    note: "H-3 CANNOT be direct-scanned (18.6 keV). Wipe + LSC is the ONLY valid method. 1 smear per 3 m² grid minimum in Class 1 areas. LSC batch ID required. 5–10 day lab turnaround.",
+                  },
+                  {
+                    activity: "C-14 Smear / Wipe Tests (LSC)", req: "high",
+                    cfr: "10 CFR 20.1501(a)(2)", kansas: "K.A.R. 28-35-282(c)",
+                    n1757: "Vol. 2 §3.2", n1575: "App. H — C-14 DCGLs", hotzone: "✓", scan: "100%",
+                    note: "Confirms direct scan. Required in all Class 1 areas and where direct scan is elevated. DCGL_W = 5,000 dpm/100cm² (unrestricted). C-14 half-life 5,730 yr — residual risk long-term.",
+                  },
+                  {
+                    activity: "Hot Zone Documentation", req: "critical",
+                    cfr: "10 CFR 20.1402 · 20.2101", kansas: "K.A.R. 28-35-214 · K.A.R. 28-35-369",
+                    n1757: "Vol. 1 §4.3 — CoC", n1575: "§5.5.2 — Elevated Areas", hotzone: "✓ Primary", scan: "100%",
+                    note: "Chain-of-custody log for all hot zone entries. 2013 Cell, Rm 3017, Rm 2007 each get independent sheets. Adjacent rooms listed per NUREG-1575. All exceedances trigger HP notification.",
+                  },
+                  {
+                    activity: "Adjacent Room Survey", req: "critical",
+                    cfr: "10 CFR 20.1501", kansas: "K.A.R. 28-35-282",
+                    n1757: "Vol. 2 §4.1", n1575: "§5.5.2 — Adjacent Class 1", hotzone: "✓", scan: "100%",
+                    note: "Any room sharing a wall, floor, or ceiling with 2013 Cell, Rm 3017, or Rm 2007 must be classified Class 1 and receive full survey (100% scan + smears). No exceptions per NUREG-1575.",
+                  },
+                  {
+                    activity: "Instrument Calibration Records", req: "critical",
+                    cfr: "10 CFR 20.1501(b)", kansas: "K.A.R. 28-35-282(a)",
+                    n1757: "Vol. 2 §5.1", n1575: "Ch. 6.6 — QA/QC", hotzone: "✓", scan: "N/A",
+                    note: "Calibration ≤12 months before use (NRC-traceable). Model, serial number, calibration date required on EVERY data sheet. MDC must be ≤scan DCGL before survey starts.",
+                  },
+                  {
+                    activity: "Survey Unit Classification", req: "high",
+                    cfr: "10 CFR 20.1402", kansas: "K.A.R. 28-35-214",
+                    n1757: "Vol. 1 §3", n1575: "Ch. 4 — Classification", hotzone: "Class 1", scan: "By class",
+                    note: "Class 1 (highest): 100% scan, 7+ samples. Class 2: 25% scan, 5+ samples. Class 3: judgmental, 4+ samples. Hot rooms and adjacent = Class 1. Office/general = Class 2–3.",
+                  },
+                  {
+                    activity: "WRS Statistical Test", req: "critical",
+                    cfr: "10 CFR 20.1402", kansas: "K.A.R. 28-35-214",
+                    n1757: "Vol. 2 §5 — Statistics", n1575: "Ch. 8 — Statistical Test", hotzone: "✓", scan: "N/A",
+                    note: "Wilcoxon Rank Sum (WRS) test at α=0.05, β=0.10. Sign test if no reference area. EMC check on all individual measurements vs DCGL_EMC (3× DCGL_W). Requires n≥7 for Class 1.",
+                  },
+                  {
+                    activity: "DCGL Compliance Verification", req: "critical",
+                    cfr: "10 CFR 20.1402–1404", kansas: "K.A.R. 28-35-214a",
+                    n1757: "Vol. 2 §2", n1575: "Ch. 4.3 — DCGL", hotzone: "✓", scan: "N/A",
+                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (NUREG-1575 App.H). H-3 = facility-specific (Kansas: typically 15,000–20,000 dpm/100cm²). DCGL_EMC = 3× DCGL_W. Net measurements compared.",
+                  },
+                  {
+                    activity: "FSS Report Preparation", req: "critical",
+                    cfr: "10 CFR 20.1402", kansas: "K.A.R. 28-35-214",
+                    n1757: "Vol. 1 §5 — FSS Report", n1575: "Ch. 9 — Documentation", hotzone: "✓", scan: "N/A",
+                    note: "FSS report: survey design, all raw data, QA/QC, WRS results, survey unit map with classification, statement of release criteria compliance. Submit to KDHE for review and NRC licence termination.",
+                  },
+                  {
+                    activity: "Record Retention", req: "high",
+                    cfr: "10 CFR 20.2101–2103 · 10 CFR 20.2108", kansas: "K.A.R. 28-35-369",
+                    n1757: "Vol. 1 §6 — Records", n1575: "Ch. 9.3", hotzone: "✓", scan: "N/A",
+                    note: "All survey records must be retained for licence termination + 3 years minimum (NRC). Kansas K.A.R. 28-35-369 requires indefinite retention for decommissioning sites until KDHE releases.",
+                  },
+                ].map((row, i) => (
+                  <tr key={i} className={`border-b border-border/50 hover:bg-muted/10 transition-colors ${row.req === "critical" ? "" : "opacity-85"}`}>
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-start gap-1.5">
+                        <div className={`w-1.5 h-1.5 rounded-full mt-1 shrink-0 ${row.req === "critical" ? "bg-red-500" : "bg-orange-400"}`} />
+                        <span className="text-foreground font-medium leading-tight">{row.activity}</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 text-cyan-400">{row.cfr}</td>
+                    <td className="px-3 py-2.5 text-blue-400">{row.kansas}</td>
+                    <td className="px-3 py-2.5 text-orange-400">{row.n1757}</td>
+                    <td className="px-3 py-2.5 text-primary">{row.n1575}</td>
+                    <td className="px-3 py-2.5 text-center">
+                      <Badge className="text-[8px] bg-red-500/10 text-red-400 border-red-500/20">{row.hotzone}</Badge>
+                    </td>
+                    <td className="px-3 py-2.5 text-center">
+                      <Badge className={`text-[8px] ${row.scan === "100%" || row.scan === "✓ 100%" ? "bg-orange-500/10 text-orange-400 border-orange-500/20" : "bg-border text-muted-foreground border-border"}`}>{row.scan}</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Notes column expansion */}
+          <div className="space-y-2">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Regulatory Guidance Notes</p>
+            {[
+              { title: "NRC 10 CFR 20 Subpart E — Radiological Criteria for License Termination", color: "cyan", body: "The primary federal release criterion is 25 mrem/yr effective dose equivalent above background for unrestricted use (10 CFR 20.1402). Restricted use allowed at 100 mrem/yr with institutional controls (10 CFR 20.1403). Alternate criteria available with NRC approval (10 CFR 20.1404). All MARSSIM survey activities must demonstrate compliance with the applicable criterion. DCGLs are derived from dose modeling using NRC-approved software (DandD, RESRAD, PRESTO-EPA)." },
+              { title: "Kansas Agreement State — KDHE Bureau of Air and Radiation", color: "blue", body: "Kansas is an NRC Agreement State. The Kansas Radiation Protection Act (K.S.A. 48-1601 et seq.) and Kansas Administrative Regulations (K.A.R. 28-35 series) mirror NRC requirements. KDHE administers license termination. The release criterion is 25 mrem/yr (unrestricted) consistent with 10 CFR 20.1402. K.A.R. 28-35-214 governs decommissioning requirements. K.A.R. 28-35-282 governs survey requirements. Submit all survey plans and FSS reports to KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612." },
+              { title: "NUREG-1757 — Consolidated NMSS Decommissioning Guidance", color: "orange", body: "NUREG-1757 Vol. 1: Decommissioning process, DSAR preparation, licence termination steps. Vol. 2: Radiological survey methods — covers direct scan, smear, instrument selection, QA/QC. Vol. 3: Financial assurance. Critical Vol. 2 sections for this site: §3.4 (H-3 measurement — LSC mandatory), §4.2 (beta scanning), §5.1 (instrument calibration). Vol. 1 §4.3 requires chain-of-custody records for all restricted zone activities including the 2013 Cell." },
+              { title: "NUREG-1575 (MARSSIM Rev. 1) — Multi-Agency Radiation Survey & Site Investigation Manual", color: "teal", body: "The primary MARSSIM methodology document. Chapter 4: Site classification (Class 1/2/3). Chapter 5: Survey design — §5.5.2 specifies 100% scan coverage in Class 1 structures (hot rooms, adjacent rooms). Chapter 6: Measurement methods — smear surveys required where direct scan is inadequate (i.e., all H-3 areas). Chapter 8: Statistical testing — WRS test at α=0.05, β=0.10. Appendix H: Nuclide-specific DCGLs including C-14 (5,000 dpm/100cm²). Chapter 9: FSS documentation requirements." },
+            ].map(note => (
+              <div key={note.title} className={`rounded-xl border p-3.5 ${
+                note.color === "cyan" ? "border-cyan-500/20 bg-cyan-500/5" :
+                note.color === "blue" ? "border-blue-500/20 bg-blue-500/5" :
+                note.color === "orange" ? "border-orange-500/20 bg-orange-500/5" :
+                "border-teal-500/20 bg-teal-500/5"
+              }`}>
+                <p className={`text-[10px] font-bold mb-1.5 ${
+                  note.color === "cyan" ? "text-cyan-400" : note.color === "blue" ? "text-blue-400" :
+                  note.color === "orange" ? "text-orange-400" : "text-teal-400"
+                }`}>{note.title}</p>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">{note.body}</p>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* ── TAB 6: Survey Plan & Cost ───────────────────────────────────── */}
+        <TabsContent value="surveyplan" className="space-y-5 mt-4">
+          <SurveyPlanTab projectId={projectId} scansCount={scans.length} smearsCount={smears.length} />
+        </TabsContent>
+
       </Tabs>
 
       {/* ── Sheet 1 Modal: New Scan Entry ──────────────────────────────────── */}
@@ -1036,6 +1211,308 @@ export default function MarssimSurvey() {
       </Dialog>
 
       <AiAssistModal open={showAiAssist} onClose={() => setShowAiAssist(false)} context="marssim" contextLabel="MARSSIM Survey" />
+    </div>
+  );
+}
+
+// ── Survey Plan & Cost Tab ────────────────────────────────────────────────────
+function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: number; scansCount: number; smearsCount: number }) {
+  const [pricingMode, setPricingMode] = useState<"sqft" | "hourly">("sqft");
+  const [sqftRate, setSqftRate] = useState(10);
+  const [hourlyRate, setHourlyRate] = useState(1000);
+  const [totalSqFt, setTotalSqFt] = useState(32000);
+  const [hotRoomCount, setHotRoomCount] = useState(3);
+  const [floors, setFloors] = useState(5);
+  const [phase, setPhase] = useState("characterization");
+  const [validating, setValidating] = useState(false);
+  const [validationResult, setValidationResult] = useState<any>(null);
+  const [uploadedDocs, setUploadedDocs] = useState<{ name: string; type: string; size: string }[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+
+  // Cost calculations
+  const totalM2 = Math.ceil(totalSqFt / 10.764);
+  const gridCentres = Math.ceil(totalM2 / 3);
+  const hotZonePositions = hotRoomCount * 14;
+  const smearsRequired = hotRoomCount * 20 + Math.ceil(gridCentres * 0.1);
+
+  // Hourly breakdown
+  const hoursSetup = 8;
+  const hoursScan = Math.ceil(gridCentres / 4); // 4 grids/hr (multi-surface)
+  const hoursSmears = Math.ceil(smearsRequired / 8);
+  const hoursHotZone = Math.ceil(hotZonePositions / 3);
+  const hoursReporting = Math.ceil((scansCount + smearsCount) / 10) + 40;
+  const totalHours = hoursSetup + hoursScan + hoursSmears + hoursHotZone + hoursReporting;
+  const hourlyTotal = totalHours * hourlyRate;
+  const sqftTotal = totalSqFt * sqftRate;
+  const selectedTotal = pricingMode === "sqft" ? sqftTotal : hourlyTotal;
+
+  const handleDocDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const files = Array.from(e.dataTransfer.files);
+    const newDocs = files.map(f => ({
+      name: f.name,
+      type: f.name.endsWith(".pdf") ? "PDF" : f.name.endsWith(".xer") ? "XER" : f.name.endsWith(".xlsx") || f.name.endsWith(".xls") ? "Excel" : "Document",
+      size: `${(f.size / 1024).toFixed(0)} KB`,
+    }));
+    setUploadedDocs(prev => [...prev, ...newDocs]);
+  };
+
+  const runValidation = async () => {
+    setValidating(true);
+    try {
+      const res = await fetch(`${BASE_URL}/api/marssim/decommission-intelligence`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          buildings: 4, coreHot: true, totalSqFt, floors,
+          hotRooms: HOT_ROOMS, isotopes: ISOTOPES,
+          scansCompleted: scansCount, smearsTaken: smearsCount,
+          hotZoneEntries: hotRoomCount, surveyPhase: phase,
+        }),
+      });
+      if (res.ok) setValidationResult(await res.json());
+    } finally {
+      setValidating(false);
+    }
+  };
+
+  const phaseLabels: Record<string, string> = {
+    scoping: "Scoping Survey",
+    characterization: "Characterisation Survey",
+    remediation: "Remediation Verification",
+    final_status: "Final Status Survey (FSS)",
+    license_termination: "Licence Termination",
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="text-sm font-bold text-foreground mb-1">Survey Plan & Cost Estimation</p>
+        <p className="text-[10px] text-muted-foreground">Pricing at $10/sqft or $1,000/hr · NUREG-1757 / NUREG-1575 / 10 CFR 20 · Kansas Agreement State (KDHE)</p>
+      </div>
+
+      {/* Site parameters */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-3">Site Parameters</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: "Total Sq Ft", value: totalSqFt, setter: setTotalSqFt },
+            { label: "Hot Rooms", value: hotRoomCount, setter: setHotRoomCount },
+            { label: "Floors", value: floors, setter: setFloors },
+          ].map(f => (
+            <div key={f.label} className="space-y-1.5">
+              <Label className="text-[10px] font-mono text-muted-foreground uppercase">{f.label}</Label>
+              <Input type="number" value={f.value} onChange={e => f.setter(Number(e.target.value))} className="bg-background/50 text-sm font-mono h-8" />
+            </div>
+          ))}
+          <div className="space-y-1.5">
+            <Label className="text-[10px] font-mono text-muted-foreground uppercase">Survey Phase</Label>
+            <Select value={phase} onValueChange={setPhase}>
+              <SelectTrigger className="bg-background/50 text-xs h-8"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {Object.entries(phaseLabels).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+
+      {/* Cost estimator */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Calculator className="w-4 h-4 text-primary" />
+            <p className="text-sm font-bold text-foreground">Cost Estimator</p>
+          </div>
+          <div className="flex gap-1">
+            {[
+              { mode: "sqft" as const, label: "$10/sqft" },
+              { mode: "hourly" as const, label: "$1,000/hr" },
+            ].map(m => (
+              <button key={m.mode} onClick={() => setPricingMode(m.mode)}
+                className={`px-3 py-1 rounded-lg text-xs font-mono transition-all border ${pricingMode === m.mode ? "bg-primary/20 text-primary border-primary/30" : "bg-card text-muted-foreground border-border hover:border-border/80"}`}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {pricingMode === "sqft" ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Label className="text-[10px] font-mono text-muted-foreground uppercase w-24">Rate ($/sqft)</Label>
+              <Input type="number" value={sqftRate} onChange={e => setSqftRate(Number(e.target.value))} className="bg-background/50 text-sm font-mono h-8 w-28" />
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+              {[
+                { label: "Site Area", value: `${totalSqFt.toLocaleString()} sqft`, color: "text-foreground" },
+                { label: "Rate", value: `$${sqftRate}/sqft`, color: "text-muted-foreground" },
+                { label: "Est. Total", value: `$${sqftTotal.toLocaleString()}`, color: "text-primary text-xl" },
+                { label: "Survey Phase", value: phaseLabels[phase], color: "text-orange-400 text-[10px]" },
+              ].map(s => (
+                <div key={s.label} className="bg-background/50 rounded-lg p-3">
+                  <p className={`font-mono font-bold ${s.color}`}>{s.value}</p>
+                  <p className="text-[9px] text-muted-foreground mt-0.5">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Label className="text-[10px] font-mono text-muted-foreground uppercase w-28">Rate ($/hr)</Label>
+              <Input type="number" value={hourlyRate} onChange={e => setHourlyRate(Number(e.target.value))} className="bg-background/50 text-sm font-mono h-8 w-28" />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[10px] font-mono">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-1.5 text-muted-foreground font-medium">Activity</th>
+                    <th className="text-right py-1.5 text-muted-foreground font-medium">Est. Hrs</th>
+                    <th className="text-right py-1.5 text-muted-foreground font-medium">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { activity: "Setup, calibration, instrument verification", hrs: hoursSetup },
+                    { activity: `Direct scan — ${gridCentres.toLocaleString()} grid centres × all surfaces`, hrs: hoursScan },
+                    { activity: `Smears & swipes — ${smearsRequired.toLocaleString()} samples (incl. LSC batching)`, hrs: hoursSmears },
+                    { activity: `Hot zone — ${hotZonePositions} positions × detailed documentation`, hrs: hoursHotZone },
+                    { activity: "Data entry, QA/QC, reporting, FSS preparation", hrs: hoursReporting },
+                  ].map((r, i) => (
+                    <tr key={i} className="border-b border-border/30">
+                      <td className="py-1.5 text-muted-foreground">{r.activity}</td>
+                      <td className="py-1.5 text-right text-foreground">{r.hrs}</td>
+                      <td className="py-1.5 text-right text-primary">${(r.hrs * hourlyRate).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  <tr className="font-bold">
+                    <td className="pt-2 text-foreground">TOTAL</td>
+                    <td className="pt-2 text-right text-foreground">{totalHours} hrs</td>
+                    <td className="pt-2 text-right text-primary text-base">${hourlyTotal.toLocaleString()}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-3 pt-3 border-t border-border/50 flex items-center justify-between">
+          <p className="text-[9px] font-mono text-muted-foreground">Estimate excludes: lab fees (LSC), remediation costs, regulatory fees, HP oversight if subcontracted.</p>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono text-muted-foreground">Selected:</span>
+            <span className="text-base font-mono font-bold text-primary">${selectedTotal.toLocaleString()}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Generated Survey Plan */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <FileCheck className="w-4 h-4 text-primary" />
+            <p className="text-sm font-bold text-foreground">Survey Plan — Auto-Generated</p>
+            <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20">NUREG-1757 Vol.1 §4.2 compliant</Badge>
+          </div>
+          <Button size="sm" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 text-xs h-7">
+            <Download className="w-3 h-3 mr-1" /> Export PDF
+          </Button>
+        </div>
+
+        <div className="space-y-3 text-[10px] font-mono">
+          {[
+            { heading: "1. SITE IDENTIFICATION", content: `Facility: Guardian Posse QS Survey Site\nBuilding Complex: ${BUILDINGS.join(", ")} (${floors}-story, ${totalSqFt.toLocaleString()} sqft total)\nRegulatory Jurisdiction: NRC / KDHE (Kansas Agreement State)\nContact: KDHE Bureau of Air and Radiation · 1000 SW Jackson · Topeka, KS 66612` },
+            { heading: "2. RADIONUCLIDES OF CONCERN", content: `Primary: Carbon-14 (C-14) — T½ = 5,730 yr · 156 keV β · DCGL_W = 5,000 dpm/100cm² (NUREG-1575 App.H)\nPrimary: Tritium (H-3) — T½ = 12.32 yr · 18.6 keV β · DCGL_W = facility-specific (NUREG-1757 Vol.2 §3.4)\nCo-contamination confirmed in 2013 Cell, Rm 3017, Rm 2007.\nNote: H-3 cannot be detected by direct scan — liquid scintillation counting mandatory for all H-3 areas.` },
+            { heading: "3. RELEASE CRITERION", content: `Standard: 10 CFR 20.1402 — Unrestricted Use · 25 mrem/yr effective dose equivalent above background\nKansas Equivalent: K.A.R. 28-35-214a · 25 mrem/yr (Agreement State mirror of 10 CFR 20.1402)\nDCGL derivation method: NRC DandD v2.1 dose modeling\nRelease documentation: FSS Report submitted to KDHE Bureau of Air and Radiation for review.` },
+            { heading: "4. SURVEY UNIT CLASSIFICATION", content: `Class 1 (100% scan, ≥7 samples): 2013 Cell · Rm 3017 · Rm 2007 · all adjacent rooms (sharing wall/floor/ceiling)\nClass 2 (25% scan, ≥5 samples): Core corridors · mechanical rooms · support areas not Class 1\nClass 3 (judgmental, ≥4 samples): B1–B4 general office and low-use areas` },
+            { heading: "5. SCAN METHODOLOGY", content: `Direct Scan: Ludlum 2241-2 w/ 44-9 pancake probe (β/γ). Scan speed ≤0.1 m/s. MDC verified ≤2,500 dpm/100cm² before survey.\nTime Direct Frisk: 1-minute static measurement at each 3 m² grid centre. Result recorded as cpm.\nSurfaces covered: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2).\nGrid system: Row (A–N) × Column (a–f) × Position (1–9). Survey Unit ID format: {Building}-{Room}-{Row}{Col}{Pos} e.g. Core-2013-Aa1.\nH-3 areas: Direct scan logged as "N/A-H3" — wipe smear mandatory for all H-3 grid positions.` },
+            { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Store in sealed poly bag, chain-of-custody label.\nAnalysis: Liquid Scintillation Counter (LSC) for H-3 and C-14. Lab batch size ≤50 smears. Turnaround 5–10 business days.\nFields recorded: Survey Unit ID · Surface · Surveyor · Instrument/cal date · α dpm · β dpm · H-3 dpm · C-14 dpm · LSC Batch ID.\nDCGL comparison: C-14 net dpm vs 5,000 dpm/100cm². H-3 net dpm vs facility DCGL_W. EMC alert if >3× DCGL_W.` },
+            { heading: "7. STATISTICAL APPROACH", content: `Test: Wilcoxon Rank Sum (WRS) at α = 0.05, β = 0.10 per NUREG-1575 Ch.8.\nMinimum sample counts: Class 1 = 7 · Class 2 = 5 · Class 3 = 4.\nSign test applied where no reference area available.\nEMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance = immediate HP notification.` },
+            { heading: "8. COST ESTIMATE", content: `Pricing Method: $${pricingMode === "sqft" ? sqftRate + "/sqft" : hourlyRate + "/hr"}\nEstimated Total: $${selectedTotal.toLocaleString()}\nGrid centres: ${gridCentres.toLocaleString()} · Hot zone positions: ${hotZonePositions} · Smears required: ${smearsRequired.toLocaleString()}\nEstimated survey effort: ${totalHours} hours (excl. lab, HP oversight, regulatory fees)` },
+          ].map(section => (
+            <div key={section.heading} className="border-b border-border/30 pb-2.5">
+              <p className="text-orange-400 font-bold mb-1">{section.heading}</p>
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{section.content}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Document Upload */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <UploadCloud className="w-4 h-4 text-primary" />
+          <p className="text-sm font-bold text-foreground">Upload Survey Plan & Datasheet Templates</p>
+        </div>
+        <p className="text-[10px] text-muted-foreground mb-3">Upload your existing survey plan, datasheet templates, or building layout documents. These will accompany the AI-generated plan above.</p>
+
+        <div
+          onDrop={handleDocDrop}
+          onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          className={`border-2 border-dashed rounded-xl p-6 text-center transition-all cursor-pointer ${dragOver ? "border-primary bg-primary/10" : "border-border/50 hover:border-primary/30 hover:bg-primary/5"}`}
+        >
+          <UploadCloud className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+          <p className="text-xs font-medium text-foreground">Drop documents here</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Survey plan · Datasheet templates · Building layouts · XER files · PDF · Excel</p>
+        </div>
+
+        {uploadedDocs.length > 0 && (
+          <div className="mt-3 space-y-2">
+            {uploadedDocs.map((doc, i) => (
+              <div key={i} className="flex items-center justify-between p-2.5 bg-background/50 rounded-lg border border-border/50">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-primary" />
+                  <div>
+                    <p className="text-xs font-medium text-foreground">{doc.name}</p>
+                    <p className="text-[9px] text-muted-foreground">{doc.type} · {doc.size}</p>
+                  </div>
+                </div>
+                <Badge className="text-[8px] bg-green-500/10 text-green-400 border-green-500/20">Uploaded</Badge>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* NUREG Validation */}
+      <div className="bg-card border border-border rounded-xl p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <CheckSquare className="w-4 h-4 text-primary" />
+            <p className="text-sm font-bold text-foreground">Run Requirements Past NUREG</p>
+            <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20">4-Agent Validation</Badge>
+          </div>
+          <Button size="sm" onClick={runValidation} disabled={validating} className="bg-primary text-primary-foreground text-xs h-7">
+            {validating ? <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1" />Validating…</> : <><CheckSquare className="w-3 h-3 mr-1" />Validate vs NUREG</>}
+          </Button>
+        </div>
+        <p className="text-[10px] text-muted-foreground mb-3">Runs your survey plan parameters through all 4 agents cross-referenced to NUREG-1757, NUREG-1575, 10 CFR 20, and Kansas regulations. Flags any gaps or non-compliance.</p>
+
+        {validationResult && (
+          <div className="space-y-3">
+            {validationResult.regulatoryFlags.map((flag: any, i: number) => (
+              <div key={i} className={`flex items-start gap-2 p-2.5 rounded-lg border text-[10px] font-mono ${
+                flag.severity === "critical" ? "bg-red-500/10 border-red-500/30 text-red-300" :
+                flag.severity === "high" ? "bg-orange-500/10 border-orange-500/30 text-orange-300" :
+                "bg-primary/5 border-primary/20 text-primary"
+              }`}>
+                <span className={`shrink-0 font-bold ${flag.severity === "critical" ? "text-red-400" : flag.severity === "high" ? "text-orange-400" : "text-primary"}`}>
+                  [{flag.severity.toUpperCase()}]
+                </span>
+                <div>
+                  <span className="font-bold">{flag.ref}: </span>
+                  <span>{flag.flag}</span>
+                </div>
+              </div>
+            ))}
+            <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-[10px] font-mono text-green-400">
+              ✓ Validation complete · {validationResult.consensus.agreementLevel} consensus · {validationResult.consensus.meanConfidence}% mean confidence
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

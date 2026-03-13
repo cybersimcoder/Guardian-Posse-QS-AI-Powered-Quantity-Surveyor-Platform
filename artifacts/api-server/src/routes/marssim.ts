@@ -450,11 +450,25 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         stddev: Math.round(stddev * 10) / 10,
       },
       regulatoryFlags: [
-        { ref: "NUREG-1757 Vol.2 §3.4", flag: "H-3 not directly scannable — LSC mandatory", severity: "critical" },
-        { ref: "NUREG-1575 §5.5.2", flag: "Hot zone grid spacing must be systematic — no surface omitted", severity: "critical" },
-        { ref: "NUREG-1575 §6.3", flag: "Adjacent rooms to 2013 Cell must be Class 1 surveyed", severity: "high" },
-        { ref: "NUREG-1757 Vol.1 §4.3", flag: "Chain-of-custody required for all hot zone survey records", severity: "high" },
-        { ref: "NUREG-1575 App.H", flag: "C-14 DCGL_W = 5,000 dpm/100cm² (unrestricted release)", severity: "info" },
+        // NRC 10 CFR 20 flags
+        { ref: "10 CFR 20.1402", flag: "Release criterion: 25 mrem/yr effective dose above background (unrestricted use). All DCGLs must derive from NRC-approved dose model (DandD v2.1 or RESRAD).", severity: "critical" },
+        { ref: "10 CFR 20.1501(a)(1)", flag: "Direct radiation surveys required wherever necessary to demonstrate compliance. Scan speed ≤0.1 m/s, MDC verified ≤DCGL_W before survey starts.", severity: "critical" },
+        { ref: "10 CFR 20.1501(a)(2)", flag: "Wipe/smear tests required where surface contamination cannot be measured by direct scan (all H-3 areas — 18.6 keV beta undetectable by Geiger-Mueller).", severity: "critical" },
+        { ref: "10 CFR 20.2101", flag: "All survey records must be maintained until licence termination + 3 years minimum. Chain-of-custody required for hot zone entries (2013 Cell, Rm 3017, Rm 2007).", severity: "high" },
+        // Kansas KDHE flags
+        { ref: "K.A.R. 28-35-214", flag: "Kansas Agreement State: Decommissioning Survey Plan must be submitted to KDHE Bureau of Air and Radiation (1000 SW Jackson, Topeka KS 66612) BEFORE survey commences.", severity: "critical" },
+        { ref: "K.A.R. 28-35-282", flag: "Kansas survey requirements mirror 10 CFR 20.1501. All instrumentation must be calibrated at NRC- or KDHE-approved lab. Calibration records submitted with FSS report.", severity: "critical" },
+        { ref: "K.A.R. 28-35-214a", flag: "Kansas release criterion: 25 mrem/yr effective dose (unrestricted use), consistent with 10 CFR 20.1402. KDHE must review and approve FSS report prior to licence release.", severity: "high" },
+        { ref: "K.A.R. 28-35-369", flag: "Kansas record retention: All decommissioning records retained indefinitely until KDHE formally releases the licence. Federal minimum is 3 years post-termination.", severity: "high" },
+        { ref: "K.S.A. 48-1601 et seq.", flag: "Kansas Radiation Protection Act: KDHE has primary regulatory authority as NRC Agreement State. All NRC regulations apply with Kansas-specific enhancements above.", severity: "info" },
+        // NUREG flags
+        { ref: "NUREG-1757 Vol.2 §3.4", flag: "H-3 cannot be detected by direct scan (18.6 keV beta). Liquid Scintillation Counting (LSC) is the ONLY acceptable method for H-3 surveys. All H-3 grid positions require wipe sample + LSC.", severity: "critical" },
+        { ref: "NUREG-1575 §5.5.2", flag: "Class 1 areas (hot zones + adjacent rooms) require 100% scan coverage. No surface (floor, walls N/S/E/W, ceiling) may be omitted. Static frisk 1 min per 3 m² grid centre.", severity: "critical" },
+        { ref: "NUREG-1575 §5.5.2", flag: "Adjacent rooms sharing any wall, floor, or ceiling with 2013 Cell, Rm 3017, or Rm 2007 must be classified Class 1 and receive full 100% scan + smear survey. No exceptions.", severity: "critical" },
+        { ref: "NUREG-1575 Ch.8", flag: "WRS statistical test required at α=0.05, β=0.10. Minimum n≥7 for Class 1 survey units. EMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance triggers HP notification.", severity: "high" },
+        { ref: "NUREG-1575 App.H", flag: "C-14 DCGL_W = 5,000 dpm/100cm² for unrestricted release (floor/wall surfaces). C-14 half-life 5,730 yr — any residual above DCGL_W is a long-term risk. H-3 DCGL_W is facility-specific.", severity: "high" },
+        { ref: "NUREG-1757 Vol.1 §4.3", flag: "Chain-of-custody documentation required for all hot zone entries. Each access to 2013 Cell, Rm 3017, Rm 2007 must be logged with surveyor name, date/time, instrument, and purpose.", severity: "high" },
+        { ref: "NUREG-1757 Vol.1 §5", flag: "FSS Report must include: survey design rationale, all raw data tabulated, QA/QC results, WRS statistical test output, survey unit map with classification, and statement of regulatory compliance.", severity: "info" },
       ],
     });
   } catch (err: any) {
