@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   Upload, FileText, Zap, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
@@ -173,6 +173,8 @@ interface KnowledgeEntry {
   documentCategory: string;
   keyFindings: string[];
   summary: string;
+  fullResult?: any;
+  isXer?: boolean;
 }
 
 interface KnowledgeBank {
@@ -188,12 +190,14 @@ interface KnowledgeBank {
 }
 
 function KnowledgeBankPanel({
-  bank, onClear, onRemove, onFeedToProject
+  bank, onClear, onRemove, onFeedToProject, onRestoreResult, activeId,
 }: {
   bank: KnowledgeBank;
   onClear: () => void;
   onRemove: (id: string) => void;
   onFeedToProject: () => void;
+  onRestoreResult: (entry: KnowledgeEntry) => void;
+  activeId: string | null;
 }) {
   const [open, setOpen] = useState(true);
 
@@ -274,23 +278,48 @@ function KnowledgeBankPanel({
             </div>
           )}
 
-          {/* Document list */}
+          {/* Document list — click to restore analysis */}
           <div className="space-y-1.5">
-            {bank.entries.map(entry => (
-              <div key={entry.id} className="flex items-start gap-3 p-2.5 rounded-lg bg-background/50 border border-border/40 group">
-                <div className="shrink-0 mt-0.5">{typeIcon(entry.fileType)}</div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold text-foreground truncate">{entry.filename}</p>
-                  <p className="text-[10px] text-muted-foreground">{entry.documentCategory} · {new Date(entry.parsedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</p>
-                  {entry.keyFindings.length > 0 && (
-                    <p className="text-[10px] text-primary mt-0.5 truncate">{entry.keyFindings[0]}</p>
-                  )}
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <Eye className="w-3 h-3 text-primary" /> Click a document to view its analysis
+            </p>
+            {bank.entries.map(entry => {
+              const isActive = activeId === entry.id;
+              const hasResult = !!entry.fullResult;
+              return (
+                <div
+                  key={entry.id}
+                  className={`flex items-start gap-3 p-2.5 rounded-lg border group transition-all duration-200 ${
+                    isActive
+                      ? "bg-primary/10 border-primary/40 ring-1 ring-primary/20"
+                      : hasResult
+                      ? "bg-background/50 border-border/40 hover:bg-primary/5 hover:border-primary/30 cursor-pointer"
+                      : "bg-background/30 border-border/30 opacity-60"
+                  }`}
+                  onClick={() => hasResult && onRestoreResult(entry)}
+                  title={hasResult ? "Click to view analysis results" : "No saved analysis for this document"}
+                >
+                  <div className="shrink-0 mt-0.5">{typeIcon(entry.fileType)}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className={`text-[11px] font-bold truncate ${isActive ? "text-primary" : "text-foreground"}`}>{entry.filename}</p>
+                      {isActive && <Badge className="text-[8px] bg-primary/20 text-primary border-primary/30 font-mono shrink-0">VIEWING</Badge>}
+                      {!isActive && hasResult && <Eye className="w-2.5 h-2.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">{entry.documentCategory} · {new Date(entry.parsedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</p>
+                    {entry.keyFindings.length > 0 && (
+                      <p className="text-[10px] text-primary mt-0.5 truncate">{entry.keyFindings[0]}</p>
+                    )}
+                  </div>
+                  <button
+                    onClick={e => { e.stopPropagation(); onRemove(entry.id); }}
+                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0 mt-0.5"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <button onClick={() => onRemove(entry.id)} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all shrink-0">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <p className="text-[10px] text-muted-foreground text-center">
@@ -930,9 +959,11 @@ function clearLocalKnowledge() {
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function Documents() {
   const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<Array<{ filename: string; data: any; isXer: boolean }>>([]);
+  const [results, setResults] = useState<Array<{ filename: string; data: any; isXer: boolean; entryId?: string }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [knowledgeBank, setKnowledgeBank] = useState<KnowledgeBank | null>(loadLocalKnowledge);
+  const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const processFiles = useCallback(async (files: File[]) => {
     setLoading(true);
@@ -955,16 +986,19 @@ export default function Documents() {
           });
           if (!res.ok) throw new Error("XER parse failed");
           const data = await res.json();
-          newResults.push({ filename: file.name, data, isXer: true });
+          const entryId = crypto.randomUUID();
+          newResults.push({ filename: file.name, data, isXer: true, entryId });
 
           bankEntries = [...bankEntries, {
-            id: crypto.randomUUID(),
+            id: entryId,
             filename: file.name,
             fileType: "xer",
             parsedAt: new Date().toISOString(),
             documentCategory: "Schedule / P6",
             keyFindings: [`Activities: ${data.summary?.totalActivities ?? 0}`, `Milestones: ${data.summary?.milestones ?? 0}`, `Health score: ${data.summary?.healthScore ?? 0}/100`],
             summary: `Primavera P6 schedule: ${data.project?.name ?? file.name}. ${data.summary?.totalActivities ?? 0} activities, ${data.summary?.criticalActivities ?? 0} critical.`,
+            fullResult: data,
+            isXer: true,
           }];
         } else {
           const arrayBuffer = await file.arrayBuffer();
@@ -976,7 +1010,7 @@ export default function Documents() {
           });
           if (!res.ok) throw new Error(`Parse failed for ${file.name}`);
           const data = await res.json();
-          newResults.push({ filename: file.name, data, isXer: false });
+          newResults.push({ filename: file.name, data, isXer: false, entryId: data.id });
 
           bankEntries = [...bankEntries, {
             id: data.id,
@@ -986,6 +1020,8 @@ export default function Documents() {
             documentCategory: data.context?.documentCategory ?? "Document",
             keyFindings: data.context?.keyFindings ?? [],
             summary: data.context?.summary ?? "",
+            fullResult: data,
+            isXer: false,
           }];
         }
       } catch (e: any) {
@@ -1036,6 +1072,27 @@ export default function Documents() {
     window.location.href = `${BASE_URL || "/"}`; // Navigate to dashboard to create project
   };
 
+  const handleRestoreResult = (entry: KnowledgeEntry) => {
+    if (!entry.fullResult) return;
+    // If already viewing this entry, collapse it
+    if (activeEntryId === entry.id) {
+      setActiveEntryId(null);
+      setResults(prev => prev.filter(r => r.entryId !== entry.id));
+      return;
+    }
+    // Replace any existing restored result with this one, keep freshly-uploaded results
+    setResults(prev => {
+      const withoutRestored = prev.filter(r => !r.entryId || knowledgeBank?.entries.find(e => e.id === r.entryId && r.entryId !== entry.id) === undefined);
+      // Simply prepend the restored result
+      return [{ filename: entry.filename, data: entry.fullResult, isXer: entry.isXer ?? false, entryId: entry.id }, ...withoutRestored.filter(r => r.entryId !== entry.id)];
+    });
+    setActiveEntryId(entry.id);
+    // Scroll to results after a short delay for state to settle
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
 
@@ -1080,21 +1137,37 @@ export default function Documents() {
 
       {/* Per-file analysis results */}
       {results.length > 0 && (
-        <div className="space-y-8">
-          {results.map((r, i) => (
-            <div key={i}>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <FolderOpen className="w-4 h-4 text-primary" />
-                  <p className="text-sm font-bold text-foreground">{r.filename}</p>
+        <div className="space-y-8" ref={resultsRef}>
+          {results.map((r, i) => {
+            const isRestored = r.entryId && knowledgeBank?.entries.some(e => e.id === r.entryId);
+            return (
+              <div key={r.entryId ?? i}>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <FolderOpen className="w-4 h-4 text-primary" />
+                    <p className="text-sm font-bold text-foreground">{r.filename}</p>
+                    {isRestored && (
+                      <Badge className="text-[9px] bg-primary/15 text-primary border-primary/25 font-mono">
+                        FROM KNOWLEDGE BANK
+                      </Badge>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      if (r.entryId === activeEntryId) setActiveEntryId(null);
+                      setResults(prev => prev.filter((_, j) => j !== i));
+                    }}
+                    className="text-muted-foreground hover:text-destructive h-7"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </Button>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => setResults(prev => prev.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive h-7">
-                  <X className="w-3.5 h-3.5" />
-                </Button>
+                {r.isXer ? <XerResults result={r.data} /> : <UniversalResult result={r.data} filename={r.filename} />}
               </div>
-              {r.isXer ? <XerResults result={r.data} /> : <UniversalResult result={r.data} filename={r.filename} />}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -1105,6 +1178,8 @@ export default function Documents() {
           onClear={handleClearBank}
           onRemove={handleRemoveEntry}
           onFeedToProject={handleFeedToProject}
+          onRestoreResult={handleRestoreResult}
+          activeId={activeEntryId}
         />
       )}
     </div>
