@@ -38,7 +38,7 @@ const INSTRUMENTS = [
   "Other (specify in notes)",
 ];
 const HOT_ROOMS = ["2013 Cell", "Rm 3017", "Rm 2007"];
-const ISOTOPES = ["C-14", "H-3"];
+const ISOTOPES = ["Th-230", "Ra-226"];
 
 // Grid row letters A–N (14 positions covers one hot room)
 const GRID_ROWS = "ABCDEFGHIJKLMN".split("");
