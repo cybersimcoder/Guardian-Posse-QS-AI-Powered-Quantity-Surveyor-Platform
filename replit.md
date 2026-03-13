@@ -90,10 +90,23 @@ Complete implementation of the Multi-Agency Radiation Survey and Site Investigat
 - Regulatory reference citation on every response
 - Connected to POST /api/marssim/ai-assist (built-in knowledge base, no external API needed)
 
+**Site-Specific Isotopes (Smith-East Lab — Kansas)**:
+- C-14 (Carbon-14): β⁻ 156 keV, T½=5,730 yr · DCGL_W = 5,000 dpm/100cm² · Instrument: Ludlum 44-9 pancake GM + LSC
+- H-3 (Tritium): β⁻ 18.6 keV, T½=12.32 yr · DCGL_W = facility-specific 10,000–20,000 dpm/100cm² · LSC ONLY (cannot be scanned)
+- Co-contamination in 2013 Cell, Rm 3017, Rm 2007 (Smith-East Lab); Class 1 for all three rooms
+- H-3 is volatile (HTO) — smear wipes stored refrigerated; bioassay (urinalysis) for exposed workers
+- DCGL_EMC = 3× DCGL_W for both isotopes
+
+**Report Download Modal**:
+- Historical Survey Reports: download any report from the overview tab (opens modal with preview + Sovereign 144 hash)
+- Survey Plan Export PDF: "Export PDF" button in the survey plan tab triggers the same modal
+- Modal shows: report metadata, section-by-section contents preview, SHA-256 Sovereign 144 integrity seal
+- Simulated PDF generation with 2.2s loading animation → "PDF Ready — Simulated"
+
 **Regulations Reference Panel**:
 - 4 regulatory frameworks with full details
 - 3 release scenarios with surface/soil limits and institutional controls
-- Full DCGL table (Cs-137, Co-60, Ra-226, Th-230, U-238, Pu-239, Sr-90, H-3)
+- Full DCGL table (Cs-137, Co-60, Ra-226, Th-230, U-238, Pu-239, Sr-90, H-3, C-14)
 - Instrument type guide (GM, NaI, alpha probe, HPGe, RIID, pancake frisker)
 
 ### Pages

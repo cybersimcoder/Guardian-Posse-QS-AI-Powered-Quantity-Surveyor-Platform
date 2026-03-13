@@ -313,23 +313,23 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
     const {
       buildings = 4, coreHot = true, totalSqFt = 32000, floors = 5,
       hotRooms = ["2013 Cell", "Rm 3017", "Rm 2007"],
-      isotopes = ["Th-230", "Ra-226"],
+      isotopes = ["C-14", "H-3"],
       scansCompleted = 0, smearsTaken = 0, hotZoneEntries = 0,
       surveyPhase = "characterization"
     } = req.body;
 
     const nuclideInfo: Record<string, { halfLife: string; dcglW: string; instrument: string; notes: string }> = {
-      "Th-230": {
-        halfLife: "75,400 yr",
-        dcglW: "100 dpm/100cm² (alpha)",
-        instrument: "ZnS(Ag) alpha scintillation probe (Ludlum 43-93); alpha spectrometry for wipes",
-        notes: "Alpha emitter (4.69 MeV). DCGL_EMC = 300 dpm/100cm². Scan speed ≤0.05 m/s Class 1. Long-lived — residual risk effectively permanent at human timescales. NUREG-1575 §5.5.2.",
+      "C-14": {
+        halfLife: "5,730 yr",
+        dcglW: "5,000 dpm/100cm² (beta/LSC)",
+        instrument: "Ludlum 44-9 pancake GM probe (beta scan); LSC for isotope-specific wipe confirmation",
+        notes: "Beta emitter (β⁻, 156 keV max). DCGL_EMC = 15,000 dpm/100cm². Scan speed ≤0.05 m/s Class 1. Detectable by pancake GM + LSC of wipes. NUREG-1575 Appendix H.",
       },
-      "Ra-226": {
-        halfLife: "1,600 yr",
-        dcglW: "100 dpm/100cm² (alpha)",
-        instrument: "ZnS(Ag) alpha probe + HPGe/NaI gamma (186 keV line confirmation); LSC for wipes",
-        notes: "Alpha emitter (4.87 MeV) + 186 keV gamma. Daughter: Rn-222 (gas — ventilation monitoring required). DCGL_EMC = 300 dpm/100cm². Alpha spec or LSC for isotope-specific wipe analysis. NUREG-1757 Vol. 2.",
+      "H-3": {
+        halfLife: "12.32 yr",
+        dcglW: "Facility-specific 10,000–20,000 dpm/100cm² (LSC only)",
+        instrument: "LSC ONLY — 18.6 keV beta is absorbed by air and probe window; no field scanner can detect H-3",
+        notes: "Very low energy beta emitter (18.6 keV max). CANNOT be directly scanned. LSC of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4. DCGL_EMC = 3× DCGL_W. H-3 is volatile — absorbed into porous surfaces/concrete.",
       },
     };
 
@@ -356,10 +356,10 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         role: "Regulatory chain-of-custody & access control",
         findings: [
           `NUREG-1757 Vol. 1 §4.3: Hot Cell (2013) is designated "restricted zone" — chain-of-custody logs required for all personnel entries and survey instruments entering the area.`,
-          `NUREG-1575 §6.3: Th-230 + Ra-226 alpha contamination in Rms 3017 & 2007 — alpha smear media must be stored in sealed poly bags with chain-of-custody until alpha spec / LSC analysis. No field disposal.`,
-          `Ra-226 daughter Rn-222 (radon gas) is a potential inhalation hazard — continuous air monitoring and ventilation surveys required in 2013 Cell and adjacent rooms during survey activities.`,
-          `Instrument calibration must be NRC-traceable (NIST standard), with calibration date ≤12 months for ZnS(Ag) probe, HPGe, and LSC instruments used in FSS per NUREG-1757 Vol. 2 §5.1.`,
-          `Hot zone access log: Building Core / 2013 Cell requires HP oversight and alpha air sampling during all survey activities. Respiratory protection programme may be required.`,
+          `NUREG-1575 §6.3: C-14 + H-3 beta contamination in Rms 3017 & 2007 — wipe media must be stored in sealed poly bags with chain-of-custody until LSC analysis. No field disposal. H-3 is volatile — store smears refrigerated.`,
+          `H-3 volatility hazard: H-3 may be present as HTO (tritiated water vapour) — continuous air monitoring with krypton-85 surrogate or ionisation chamber required during surface disturbance in 2013 Cell.`,
+          `Instrument calibration must be NRC-traceable (NIST standard), with calibration date ≤12 months for Ludlum 44-9 pancake GM probe and LSC instruments used in FSS per NUREG-1757 Vol. 2 §5.1.`,
+          `Hot zone access log: Building Core / 2013 Cell requires HP oversight during all survey activities. Bioassay (urinalysis for H-3) may be required for workers in 2013 Cell per 10 CFR 20.1201.`,
         ],
       },
       {
@@ -369,11 +369,11 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         confidence: 91,
         role: "Survey methodology & instrument selection",
         findings: [
-          `For Th-230 + Ra-226 (alpha emitters): Use ZnS(Ag) alpha scintillation probe (Ludlum 43-93 or equivalent). Scan speed ≤0.05 m/s Class 1 (stricter than beta — alpha absorption requires close contact). 1-min static frisk per 3 m² grid centre.`,
-          `Ra-226 secondary confirmation: Gamma walkover (NaI or HPGe) for 186 keV line gives independent confirmation and supports source term modelling. Cannot substitute for alpha scan but adds confidence.`,
+          `For C-14 (beta emitter, 156 keV max): Use Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s Class 1. 1-min static frisk per 3 m² grid centre. MDC ≤1,000 dpm/100cm² (50% DCGL_W) before survey.`,
+          `H-3 CRITICAL: 18.6 keV beta particles are fully absorbed by air and the probe window — NO field scanner can detect H-3. H-3 determination requires LSC of wipes ONLY per NUREG-1757 Vol.2 §3.4. Survey plan must explicitly state this.`,
           `Grid centre method: ${gridPointsRequired.toLocaleString()} grid centres total (32,000 sqft ≈ 2,973 m² ÷ 3 m² per grid). Hot rooms: ${hotRoomGridPoints} positions across 3 hot rooms. All surfaces — floor, walls (N/S/E/W), ceiling — scanned per NUREG-1575 §5.5.2.`,
           `NUREG-1575 Fig. 5-1: Adjacent rooms to 2013 Cell must be Class 1 (100% scan). Rms 3017 and 2007 trigger own adjacent room requirements. Floor drains in all hot zones require biased wipe (drain collar + adjacent floor).`,
-          `Instrument MDC must be verified ≤50 dpm/100cm² (50% DCGL_W = 100 dpm/100cm²) before survey. All floor drains: biased wipe mandatory regardless of scan result — alpha contamination accumulates in drains.`,
+          `LSC for H-3 wipes: Use scintillation cocktail (e.g. HiSafe 3) compatible with aqueous smear eluate. Quench correction mandatory. Efficiency ≥25% for H-3 (18.6 keV). Report as net dpm/100cm² after background subtraction.`,
         ],
       },
       {
@@ -383,11 +383,11 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         confidence: 89,
         role: "Statistical planning & timeline modelling",
         findings: [
-          `Estimated survey effort: ${gridPointsRequired.toLocaleString()} alpha scan grid centres + ${smearPointsRequired.toLocaleString()} smear samples + ${hotRoomGridPoints} hot zone positions. Alpha scan slower than beta — ≤0.05 m/s adds ~40% more time vs beta scan.`,
-          `At 15 alpha grid points/surveyor/day (slower scan speed, multi-surface): ~${Math.ceil(gridPointsRequired / 15)} surveyor-days for direct scan phase alone. Budget additional ${Math.ceil(smearPointsRequired / 50)} lab batches × 5–10 business days turnaround.`,
+          `Estimated survey effort: ${gridPointsRequired.toLocaleString()} beta scan grid centres (C-14) + ${smearPointsRequired.toLocaleString()} smear samples (C-14 + H-3 by LSC) + ${hotRoomGridPoints} hot zone positions. H-3 has no field scan — all H-3 data from LSC batches.`,
+          `At 25 beta grid points/surveyor/day: ~${Math.ceil(gridPointsRequired / 25)} surveyor-days for C-14 direct scan phase. Budget additional ${Math.ceil(smearPointsRequired / 50)} LSC batches × 5–10 business days turnaround for C-14 + H-3 wipe analysis.`,
           `Recommended timeline from current ${surveyPhase} phase: ${currentPhase.typical} for this phase → full decommission completion est. 18–30 months from now depending on remediation scope.`,
-          `Alpha spec / LSC turnaround: Allow 5–10 business days per batch (external lab, chemical separation required for isotope-specific Th-230/Ra-226 dpm). Schedule batching to avoid FSS critical-path delays.`,
-          `WRS test planning: NUREG-1575 Table A-3 — α=0.05, β=0.10: Class 1 min n=7 samples. Estimate 12–18 independent survey units across hot rooms + adjacent areas. Th-230 long half-life (75,400 yr) means no natural decay correction needed — measured value is final value.`,
+          `LSC turnaround: Allow 5–10 business days per batch (external or on-site LSC lab). C-14 and H-3 can be co-counted in same vial (dual-channel LSC) — energy windowing separates C-14 (upper channel) from H-3 (lower channel). Schedule batching to avoid FSS critical-path delays.`,
+          `WRS test planning: NUREG-1575 Table A-3 — α=0.05, β=0.10: Class 1 min n=7 samples. Estimate 12–18 independent survey units across hot rooms + adjacent areas. H-3 T½=12.32 yr — decay correction needed if survey spans >6 months (use NUREG-1575 §6.9 decay factors).`,
         ],
       },
       {
@@ -397,11 +397,11 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         confidence: 93,
         role: "NUREG-1757 / NUREG-1575 regulatory compliance",
         findings: [
-          `NUREG-1757 Vol. 2 §3.4 (Removable Contamination): Survey plan must explicitly describe alpha spectrometry or LSC as isotope-specific analysis method for Th-230 and Ra-226 wipes. Alpha scan alone cannot distinguish isotopes — lab analysis mandatory.`,
-          `NUREG-1575 §5.5.2 (Hot Zones — Alpha): For 2013 Cell, assign minimum grid spacing √(area/N_min), N_min=7. 100% floor, wall, and ceiling coverage required. Alpha probe must be within 1 cm of surface — surface condition (paint, coatings) noted per NUREG-1575 §5.4.`,
-          `Ra-226 Rn-222 daughter hazard: Survey plan must include radon monitoring programme per 10 CFR 20.1201 — continuous Rn-222 monitoring during hot zone surveys. Ventilation control procedures documented before entry.`,
-          `NUREG-1757 §4.1 (licence termination): FSS Report must include: survey design, QA/QC, statistical test results, survey unit classification map, isotope-specific source term, and statement of release criteria compliance (25 mrem/yr).`,
-          `Adjacent Room Rule (NUREG-1575): Any room sharing wall/floor/ceiling with 2013 Cell, Rm 3017, or Rm 2007 → Class 1 mandatory (not Class 2). Alpha contamination transport via HVAC or drain connects is documented basis. NRC will not accept Class 2 for immediately adjacent rooms to hot cells.`,
+          `NUREG-1757 Vol. 2 §3.4 (Removable Contamination): Survey plan must explicitly describe LSC as isotope-specific analysis method for C-14 and H-3 wipes. Beta scan alone cannot distinguish isotopes and cannot detect H-3 at all — LSC mandatory for all Class 1 areas.`,
+          `NUREG-1575 §5.5.2 (Hot Zones — Beta): For 2013 Cell, assign minimum grid spacing √(area/N_min), N_min=7. 100% floor, wall, and ceiling coverage required. Pancake GM probe within 1 cm of surface — surface condition (paint, sealants) documented per NUREG-1575 §5.4.`,
+          `H-3 Bioassay requirement: Workers in Class 1 H-3 areas may require routine bioassay (urine sampling) per 10 CFR 20.1201. Committed effective dose equivalent from H-3 ingestion/inhalation must be assessed. Survey plan must reference applicable occupational dose limits.`,
+          `NUREG-1757 §4.1 (licence termination): FSS Report must include: survey design, QA/QC, statistical test results, survey unit classification map, isotope-specific source term (C-14 and H-3), and statement of release criteria compliance (25 mrem/yr).`,
+          `Adjacent Room Rule (NUREG-1575): Any room sharing wall/floor/ceiling with 2013 Cell, Rm 3017, or Rm 2007 → Class 1 mandatory (not Class 2). Beta and H-3 contamination transport via HVAC and drains documented. NRC will not accept Class 2 for immediately adjacent rooms to hot cells.`,
         ],
       },
     ];
@@ -452,8 +452,8 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
       regulatoryFlags: [
         // NRC 10 CFR 20 flags
         { ref: "10 CFR 20.1402", flag: "Release criterion: 25 mrem/yr effective dose above background (unrestricted use). All DCGLs must derive from NRC-approved dose model (DandD v2.1 or RESRAD).", severity: "critical" },
-        { ref: "10 CFR 20.1501(a)(1)", flag: "Direct alpha scan (ZnS(Ag) probe) required for all Th-230/Ra-226 areas. Scan speed ≤0.05 m/s Class 1. MDC verified ≤50 dpm/100cm² before survey starts. All surfaces — no omissions.", severity: "critical" },
-        { ref: "10 CFR 20.1501(a)(2)", flag: "Wipe/smear tests with alpha spectrometry or LSC required for isotope-specific Th-230/Ra-226 dpm. Alpha scan cannot distinguish isotopes — lab analysis mandatory for all Class 1 areas.", severity: "critical" },
+        { ref: "10 CFR 20.1501(a)(1)", flag: "Direct beta scan (Ludlum 44-9 pancake GM) required for all C-14 areas. Scan speed ≤0.05 m/s Class 1. MDC verified ≤1,000 dpm/100cm² before survey starts. H-3 CANNOT be directly scanned — LSC of wipes only.", severity: "critical" },
+        { ref: "10 CFR 20.1501(a)(2)", flag: "Wipe/smear tests with LSC required for isotope-specific C-14 and H-3 dpm. Beta scan cannot distinguish isotopes and cannot detect H-3 — LSC mandatory for all Class 1 areas.", severity: "critical" },
         { ref: "10 CFR 20.2101", flag: "All survey records must be maintained until licence termination + 3 years minimum. Chain-of-custody required for hot zone entries (2013 Cell, Rm 3017, Rm 2007).", severity: "high" },
         // Kansas KDHE flags
         { ref: "K.A.R. 28-35-214", flag: "Kansas Agreement State: Decommissioning Survey Plan must be submitted to KDHE Bureau of Air and Radiation (1000 SW Jackson, Topeka KS 66612) BEFORE survey commences.", severity: "critical" },
@@ -462,11 +462,11 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         { ref: "K.A.R. 28-35-369", flag: "Kansas record retention: All decommissioning records retained indefinitely until KDHE formally releases the licence. Federal minimum is 3 years post-termination.", severity: "high" },
         { ref: "K.S.A. 48-1601 et seq.", flag: "Kansas Radiation Protection Act: KDHE has primary regulatory authority as NRC Agreement State. All NRC regulations apply with Kansas-specific enhancements above.", severity: "info" },
         // NUREG flags
-        { ref: "NUREG-1757 Vol.2 §3.4", flag: "Alpha spectrometry or LSC (after chemical separation) is required for isotope-specific Th-230/Ra-226 wipe analysis. Alpha scan detects total alpha but cannot distinguish Th-230 from Ra-226 — lab analysis mandatory.", severity: "critical" },
+        { ref: "NUREG-1757 Vol.2 §3.4", flag: "LSC is required for isotope-specific C-14 and H-3 wipe analysis. H-3 cannot be detected by any field instrument (18.6 keV beta fully absorbed) — LSC of wipes is the only valid method. C-14 beta scan detects total beta but LSC confirms isotope-specific dpm.", severity: "critical" },
         { ref: "NUREG-1575 §5.5.2", flag: "Class 1 areas (hot zones + adjacent rooms) require 100% scan coverage. No surface (floor, walls N/S/E/W, ceiling) may be omitted. Static frisk 1 min per 3 m² grid centre.", severity: "critical" },
         { ref: "NUREG-1575 §5.5.2", flag: "Adjacent rooms sharing any wall, floor, or ceiling with 2013 Cell, Rm 3017, or Rm 2007 must be classified Class 1 and receive full 100% scan + smear survey. No exceptions.", severity: "critical" },
         { ref: "NUREG-1575 Ch.8", flag: "WRS statistical test required at α=0.05, β=0.10. Minimum n≥7 for Class 1 survey units. EMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance triggers HP notification.", severity: "high" },
-        { ref: "NUREG-1575 / NUREG-1757", flag: "Th-230 DCGL_W = 100 dpm/100cm² (T½ = 75,400 yr — effectively permanent). Ra-226 DCGL_W = 100 dpm/100cm² (T½ = 1,600 yr). DCGL_EMC = 300 dpm/100cm² both isotopes. No decay correction required for Th-230.", severity: "high" },
+        { ref: "NUREG-1575 / NUREG-1757", flag: "C-14 DCGL_W = 5,000 dpm/100cm² (T½ = 5,730 yr · β⁻ 156 keV). H-3 DCGL_W = facility-specific 10,000–20,000 dpm/100cm² (T½ = 12.32 yr · β⁻ 18.6 keV). DCGL_EMC = 3× DCGL_W both isotopes. H-3 decay correction required for surveys spanning >6 months.", severity: "high" },
         { ref: "NUREG-1757 Vol.1 §4.3", flag: "Chain-of-custody documentation required for all hot zone entries. Each access to 2013 Cell, Rm 3017, Rm 2007 must be logged with surveyor name, date/time, instrument, and purpose.", severity: "high" },
         { ref: "NUREG-1757 Vol.1 §5", flag: "FSS Report must include: survey design rationale, all raw data tabulated, QA/QC results, WRS statistical test output, survey unit map with classification, and statement of regulatory compliance.", severity: "info" },
       ],

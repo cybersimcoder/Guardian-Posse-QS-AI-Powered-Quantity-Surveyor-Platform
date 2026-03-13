@@ -1,77 +1,348 @@
+import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { MapPin, Calendar, HardHat } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  MapPin, Calendar, HardHat, Camera, Radiation, BarChart2,
+  MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
+  Activity, ChevronRight, Building2, Shield
+} from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+
+const STATUS_COLORS: Record<string, string> = {
+  active: "bg-green-500/10 text-green-400 border-green-500/20",
+  planning: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  on_hold: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+  completed: "bg-primary/10 text-primary border-primary/20",
+};
 
 export default function ProjectDetail() {
   const [match, params] = useRoute("/projects/:id");
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const id = params?.id;
 
-  const { data: project } = useQuery({
+  const [showEdit, setShowEdit] = useState(false);
+  const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active" });
+
+  const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
     queryFn: async () => {
       try {
         const res = await fetch(`/api/projects/${id}`);
         if (!res.ok) throw new Error();
         return await res.json();
-      } catch (e) {
-        return DEMO_PROJECTS.find(p => p.id === Number(id)) || DEMO_PROJECTS[0];
+      } catch {
+        return DEMO_PROJECTS.find(p => String(p.id) === String(id)) || DEMO_PROJECTS[0];
       }
-    }
+    },
+    enabled: !!id,
   });
+
+  const { data: stats } = useQuery({
+    queryKey: [`/api/projects/${id}/stats`],
+    queryFn: async () => {
+      try {
+        const res = await fetch(`/api/projects/${id}/stats`);
+        if (!res.ok) throw new Error();
+        return await res.json();
+      } catch {
+        return null;
+      }
+    },
+    enabled: !!id,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: { name: string; address: string; clientName: string; status: string }) => {
+      const res = await fetch(`/api/projects/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update project");
+      return res.json();
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData([`/api/projects/${id}`], updated);
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      setShowEdit(false);
+      toast({ title: "Project updated", description: "Changes saved successfully." });
+    },
+    onError: () => {
+      toast({ title: "Update failed", description: "Could not save changes.", variant: "destructive" });
+    },
+  });
+
+  const openEdit = () => {
+    if (!project) return;
+    setEditForm({
+      name: project.name ?? "",
+      address: project.address ?? "",
+      clientName: project.clientName ?? "",
+      status: project.status ?? "active",
+    });
+    setShowEdit(true);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="h-40 bg-card rounded-2xl animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[1, 2, 3].map(i => <div key={i} className="h-36 bg-card rounded-2xl animate-pulse" />)}
+        </div>
+      </div>
+    );
+  }
 
   if (!project) return null;
 
+  const lastUpdate = project.lastUpdateDate ? new Date(project.lastUpdateDate).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }) : "—";
+  const isNuclear = /nuclear|radiation|marssim|decommission|nrc|doe|hot.?cell|smith.?east/i.test(`${project.name} ${project.address} ${project.clientName}`);
+
+  const navCards = [
+    {
+      title: "Photo Library",
+      desc: "360° panoramas, survey photos, and annotated site imagery.",
+      path: `/projects/${id}/photos`,
+      icon: <Camera className="w-6 h-6" />,
+      color: "from-cyan-500/20 to-transparent",
+      border: "hover:border-cyan-500/50",
+      iconBg: "bg-cyan-500/10 text-cyan-400",
+      stat: stats ? `${stats.totalPhotos.toLocaleString()} photos` : null,
+    },
+    {
+      title: "Ask a Question",
+      desc: "4-agent consensus on quantities, measurements, and site intelligence.",
+      path: `/projects/${id}/ask`,
+      icon: <MessageSquare className="w-6 h-6" />,
+      color: "from-primary/20 to-transparent",
+      border: "hover:border-primary/50",
+      iconBg: "bg-primary/10 text-primary",
+      stat: stats ? `${stats.answeredQuestions} answered` : null,
+    },
+    {
+      title: "Measurements & BOQ",
+      desc: "Progress tracking, Bill of Quantities comparison, and quantity variances.",
+      path: `/projects/${id}/measurements`,
+      icon: <BarChart2 className="w-6 h-6" />,
+      color: "from-yellow-500/20 to-transparent",
+      border: "hover:border-yellow-500/50",
+      iconBg: "bg-yellow-500/10 text-yellow-400",
+      stat: stats ? `${stats.totalMeasurements} measurements` : null,
+    },
+    {
+      title: "Progress Claims",
+      desc: "AI-assisted progress claim valuation with Sovereign 144 verification.",
+      path: `/projects/${id}/claims`,
+      icon: <DollarSign className="w-6 h-6" />,
+      color: "from-violet-500/20 to-transparent",
+      border: "hover:border-violet-500/50",
+      iconBg: "bg-violet-500/10 text-violet-400",
+      stat: null,
+    },
+    ...(isNuclear ? [{
+      title: "MARSSIM Survey",
+      desc: "Radiation survey sheets, smear logs, hot zone tracking, and FSS compliance.",
+      path: `/projects/${id}/marssim`,
+      icon: <Radiation className="w-6 h-6" />,
+      color: "from-orange-500/20 to-transparent",
+      border: "hover:border-orange-500/50",
+      iconBg: "bg-orange-500/10 text-orange-400",
+      stat: "C-14 · H-3",
+    }] : []),
+  ];
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      {/* ── Hero Header ─────────────────────────────────────────────── */}
       <div className="glass-panel p-8 rounded-2xl border border-border relative overflow-hidden">
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-[80px]" />
-        
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <Badge className="bg-primary/20 text-primary border-primary/30 font-mono tracking-widest">{project.status.toUpperCase()}</Badge>
+        {isNuclear && <div className="absolute -left-10 -bottom-10 w-48 h-48 bg-orange-500/10 rounded-full blur-[60px]" />}
+
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 relative z-10">
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <Badge className={`font-mono tracking-widest text-xs border ${STATUS_COLORS[project.status] || STATUS_COLORS.active}`}>
+                {(project.status || "active").toUpperCase().replace("_", " ")}
+              </Badge>
+              {isNuclear && (
+                <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/20 font-mono text-xs">
+                  <Radiation className="w-3 h-3 mr-1" /> NUCLEAR
+                </Badge>
+              )}
               <span className="text-xs text-muted-foreground font-mono">ID: {project.id}</span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-3">{project.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-3 truncate">{project.name}</h1>
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> {project.address}</span>
-              <span className="flex items-center gap-1.5"><HardHat className="w-4 h-4 text-secondary" /> {project.clientName}</span>
-              <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-cyan-500" /> Updated {new Date(project.lastUpdateDate).toLocaleDateString()}</span>
+              {project.address && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-primary shrink-0" />
+                  {project.address}
+                </span>
+              )}
+              {project.clientName && (
+                <span className="flex items-center gap-1.5">
+                  <HardHat className="w-4 h-4 text-secondary shrink-0" />
+                  {project.clientName}
+                </span>
+              )}
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-cyan-500 shrink-0" />
+                Created {lastUpdate}
+              </span>
             </div>
           </div>
-          
-          <div className="flex gap-4">
-            <div className="p-4 bg-background/80 rounded-xl border border-border min-w-[120px] text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Photos</p>
-              <p className="text-2xl font-mono text-foreground font-bold">{project.photoCount}</p>
+
+          <div className="flex items-start gap-3 shrink-0">
+            <div className="flex gap-3">
+              <div className="p-4 bg-background/80 rounded-xl border border-border text-center min-w-[90px]">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Photos</p>
+                <p className="text-2xl font-mono text-foreground font-bold">{(project.photoCount ?? 0).toLocaleString()}</p>
+              </div>
+              <div className="p-4 bg-background/80 rounded-xl border border-border text-center min-w-[90px]">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Complete</p>
+                <p className="text-2xl font-mono text-primary font-bold">{project.overallCompletion ?? 0}%</p>
+              </div>
             </div>
-            <div className="p-4 bg-background/80 rounded-xl border border-border min-w-[120px] text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Completion</p>
-              <p className="text-2xl font-mono text-primary font-bold">{project.overallCompletion}%</p>
-            </div>
+            <Button variant="outline" size="sm" onClick={openEdit} className="border-border hover:border-primary/50 hover:text-primary text-xs">
+              <Pencil className="w-3.5 h-3.5 mr-1.5" /> Edit
+            </Button>
           </div>
+        </div>
+
+        {/* Progress bar */}
+        <div className="mt-6 relative z-10">
+          <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
+            <span>Overall Completion</span>
+            <span className="font-mono text-primary">{project.overallCompletion ?? 0}%</span>
+          </div>
+          <Progress value={project.overallCompletion ?? 0} className="h-1.5" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { title: "Photo Library", desc: "View and manage 360° panoramas and standard photos.", path: `/projects/${id}/photos`, color: "from-cyan-500/20 to-transparent", border: "hover:border-cyan-500/50" },
-          { title: "Ask a Question", desc: "Agent focus group consensus on quantities.", path: `/projects/${id}/ask`, color: "from-primary/20 to-transparent", border: "hover:border-primary/50" },
-          { title: "Measurements & BOQ", desc: "Track progress against Bill of Quantities.", path: `/projects/${id}/measurements`, color: "from-secondary/20 to-transparent", border: "hover:border-secondary/50" }
-        ].map(card => (
-          <div 
+      {/* ── Stats Row ───────────────────────────────────────────────── */}
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            { label: "Total Photos", value: stats.totalPhotos.toLocaleString(), icon: <Camera className="w-4 h-4 text-cyan-400" />, color: "text-cyan-400" },
+            { label: "Measurements", value: stats.totalMeasurements.toLocaleString(), icon: <Activity className="w-4 h-4 text-primary" />, color: "text-primary" },
+            { label: "Answered Q&A", value: stats.answeredQuestions.toLocaleString(), icon: <CheckCircle2 className="w-4 h-4 text-green-400" />, color: "text-green-400" },
+            { label: "BOQ Items", value: stats.boqItems.toLocaleString(), icon: <FileText className="w-4 h-4 text-secondary" />, color: "text-secondary" },
+          ].map(s => (
+            <div key={s.label} className="p-4 bg-card border border-border rounded-xl flex items-center gap-3">
+              <div className="p-2 bg-background/80 rounded-lg">{s.icon}</div>
+              <div>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <p className={`text-xl font-mono font-bold ${s.color}`}>{s.value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Navigation Cards ─────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        {navCards.map(card => (
+          <div
             key={card.title}
             onClick={() => setLocation(card.path)}
-            className={`cursor-pointer p-6 rounded-2xl bg-gradient-to-br ${card.color} bg-card border border-border transition-all duration-300 hover:-translate-y-1 ${card.border}`}
+            className={`cursor-pointer group p-6 rounded-2xl bg-gradient-to-br ${card.color} bg-card border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${card.border} relative overflow-hidden`}
           >
-            <h3 className="text-xl font-bold text-foreground mb-2">{card.title}</h3>
-            <p className="text-sm text-muted-foreground">{card.desc}</p>
+            <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full opacity-10 bg-gradient-to-br from-foreground to-transparent group-hover:scale-110 transition-transform duration-300" />
+            <div className="flex items-start justify-between mb-4 relative z-10">
+              <div className={`p-3 rounded-xl ${card.iconBg}`}>
+                {card.icon}
+              </div>
+              {card.stat && (
+                <Badge variant="outline" className="text-[10px] font-mono border-border text-muted-foreground">
+                  {card.stat}
+                </Badge>
+              )}
+            </div>
+            <div className="relative z-10">
+              <h3 className="text-lg font-bold text-foreground mb-1 group-hover:text-foreground transition-colors">{card.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{card.desc}</p>
+            </div>
+            <div className="flex justify-end mt-4 relative z-10">
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all duration-300" />
+            </div>
           </div>
         ))}
       </div>
+
+      {/* ── Edit Modal ───────────────────────────────────────────────── */}
+      <Dialog open={showEdit} onOpenChange={v => { if (!v) setShowEdit(false); }}>
+        <DialogContent className="bg-card border-border max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl">Edit Project</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Project Name</Label>
+              <Input
+                value={editForm.name}
+                onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))}
+                placeholder="e.g. Smith-East Lab Decommission"
+                className="bg-background/50"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Site Address</Label>
+              <Input
+                value={editForm.address}
+                onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))}
+                placeholder="e.g. 1234 Research Blvd, Lawrence KS 66044"
+                className="bg-background/50"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Client / Organisation</Label>
+              <Input
+                value={editForm.clientName}
+                onChange={e => setEditForm(p => ({ ...p, clientName: e.target.value }))}
+                placeholder="e.g. University of Kansas"
+                className="bg-background/50"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Status</Label>
+              <Select value={editForm.status} onValueChange={v => setEditForm(p => ({ ...p, status: v }))}>
+                <SelectTrigger className="bg-background/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="planning">Planning</SelectItem>
+                  <SelectItem value="on_hold">On Hold</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowEdit(false)} className="border-border text-xs">
+              Cancel
+            </Button>
+            <Button
+              onClick={() => updateMutation.mutate(editForm)}
+              disabled={updateMutation.isPending || !editForm.name.trim()}
+              className="bg-primary text-primary-foreground text-xs"
+            >
+              {updateMutation.isPending ? "Saving…" : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

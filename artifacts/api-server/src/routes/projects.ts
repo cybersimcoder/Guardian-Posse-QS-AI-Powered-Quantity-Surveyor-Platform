@@ -23,8 +23,8 @@ function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0)
     clientName: p.clientName ?? null,
     status: p.status,
     photoCount,
-    lastUpdateDate: null,
-    overallCompletion: null,
+    lastUpdateDate: p.createdAt.toISOString(),
+    overallCompletion: 0,
     createdAt: p.createdAt.toISOString(),
   };
 }
@@ -145,6 +145,20 @@ router.post("/projects", async (req, res) => {
 router.get("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
   const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
+  if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
+  const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
+  res.json(toProjectResponse(p, Number(cnt)));
+});
+
+router.put("/projects/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const { name, address, clientName, status } = req.body;
+  const updateValues: Partial<{ name: string; address: string; clientName: string; status: string }> = {};
+  if (name !== undefined) updateValues.name = name;
+  if (address !== undefined) updateValues.address = address;
+  if (clientName !== undefined) updateValues.clientName = clientName;
+  if (status !== undefined) updateValues.status = status;
+  const [p] = await db.update(projectsTable).set(updateValues).where(eq(projectsTable.id, id)).returning();
   if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
   const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
   res.json(toProjectResponse(p, Number(cnt)));
