@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   MapPin, Calendar, HardHat, Camera, Radiation, BarChart2,
   MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
-  Activity, ChevronRight, Building2, Shield
+  Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 const STATUS_COLORS: Record<string, string> = {
   active: "bg-green-500/10 text-green-400 border-green-500/20",
@@ -31,13 +33,14 @@ export default function ProjectDetail() {
   const id = params?.id;
 
   const [showEdit, setShowEdit] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active" });
 
   const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
     queryFn: async () => {
       try {
-        const res = await fetch(`/api/projects/${id}`);
+        const res = await fetch(`${BASE_URL}/api/projects/${id}`);
         if (!res.ok) throw new Error();
         return await res.json();
       } catch {
@@ -51,7 +54,7 @@ export default function ProjectDetail() {
     queryKey: [`/api/projects/${id}/stats`],
     queryFn: async () => {
       try {
-        const res = await fetch(`/api/projects/${id}/stats`);
+        const res = await fetch(`${BASE_URL}/api/projects/${id}/stats`);
         if (!res.ok) throw new Error();
         return await res.json();
       } catch {
@@ -63,7 +66,7 @@ export default function ProjectDetail() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { name: string; address: string; clientName: string; status: string }) => {
-      const res = await fetch(`/api/projects/${id}`, {
+      const res = await fetch(`${BASE_URL}/api/projects/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -79,6 +82,22 @@ export default function ProjectDetail() {
     },
     onError: () => {
       toast({ title: "Update failed", description: "Could not save changes.", variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`${BASE_URL}/api/projects/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Delete failed");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({ title: "Project deleted", description: "The project has been permanently removed." });
+      setLocation("/");
+    },
+    onError: () => {
+      toast({ title: "Delete failed", description: "Could not delete project.", variant: "destructive" });
     },
   });
 
@@ -214,9 +233,14 @@ export default function ProjectDetail() {
                 <p className="text-2xl font-mono text-primary font-bold">{project.overallCompletion ?? 0}%</p>
               </div>
             </div>
-            <Button variant="outline" size="sm" onClick={openEdit} className="border-border hover:border-primary/50 hover:text-primary text-xs">
-              <Pencil className="w-3.5 h-3.5 mr-1.5" /> Edit
-            </Button>
+            <div className="flex flex-col gap-2">
+              <Button variant="outline" size="sm" onClick={openEdit} className="border-border hover:border-primary/50 hover:text-primary text-xs">
+                <Pencil className="w-3.5 h-3.5 mr-1.5" /> Edit
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowDelete(true)} className="border-destructive/30 text-destructive hover:bg-destructive hover:text-white text-xs">
+                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Delete
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -289,37 +313,20 @@ export default function ProjectDetail() {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Project Name</Label>
-              <Input
-                value={editForm.name}
-                onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))}
-                placeholder="e.g. Smith-East Lab Decommission"
-                className="bg-background/50"
-              />
+              <Input value={editForm.name} onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Smith-East Lab Decommission" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Site Address</Label>
-              <Input
-                value={editForm.address}
-                onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))}
-                placeholder="e.g. 1234 Research Blvd, Lawrence KS 66044"
-                className="bg-background/50"
-              />
+              <Input value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Client / Organisation</Label>
-              <Input
-                value={editForm.clientName}
-                onChange={e => setEditForm(p => ({ ...p, clientName: e.target.value }))}
-                placeholder="e.g. University of Kansas"
-                className="bg-background/50"
-              />
+              <Input value={editForm.clientName} onChange={e => setEditForm(p => ({ ...p, clientName: e.target.value }))} placeholder="e.g. University of Kansas Medical Center" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Status</Label>
               <Select value={editForm.status} onValueChange={v => setEditForm(p => ({ ...p, status: v }))}>
-                <SelectTrigger className="bg-background/50">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="bg-background/50"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="planning">Planning</SelectItem>
@@ -330,15 +337,37 @@ export default function ProjectDetail() {
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowEdit(false)} className="border-border text-xs">
-              Cancel
-            </Button>
-            <Button
-              onClick={() => updateMutation.mutate(editForm)}
-              disabled={updateMutation.isPending || !editForm.name.trim()}
-              className="bg-primary text-primary-foreground text-xs"
-            >
+            <Button variant="outline" onClick={() => setShowEdit(false)} className="border-border text-xs">Cancel</Button>
+            <Button onClick={() => updateMutation.mutate(editForm)} disabled={updateMutation.isPending || !editForm.name.trim()} className="bg-primary text-primary-foreground text-xs">
               {updateMutation.isPending ? "Saving…" : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Delete Confirm Modal ─────────────────────────────────────── */}
+      <Dialog open={showDelete} onOpenChange={v => { if (!v) setShowDelete(false); }}>
+        <DialogContent className="bg-card border-border max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 font-display text-xl text-destructive">
+              <AlertTriangle className="w-5 h-5" /> Delete Project
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-3">
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Permanently delete <span className="font-bold text-foreground">"{project.name}"</span>? All project data, photos, measurements, MARSSIM survey records, and progress claims will be removed. This cannot be undone.
+            </p>
+            {isNuclear && (
+              <div className="mt-3 flex items-start gap-2 p-3 rounded-lg bg-orange-500/5 border border-orange-500/20">
+                <Radiation className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-orange-400">This is a nuclear/radiation project. Ensure all regulatory records are archived before deletion.</p>
+              </div>
+            )}
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowDelete(false)} className="border-border text-xs">Cancel</Button>
+            <Button onClick={() => deleteMutation.mutate()} disabled={deleteMutation.isPending} className="bg-destructive text-destructive-foreground text-xs">
+              {deleteMutation.isPending ? "Deleting…" : "Yes, Delete Permanently"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   Bot, Sparkles, CheckCircle2, AlertTriangle, ChevronRight, ChevronLeft,
   HardHat, Building2, MapPin, Users, Cpu, Eye, Database, Shield, TrendingUp,
-  Zap, Radiation, ArrowRight, Plus, X
+  Zap, Radiation, ArrowRight, Plus, X, Brain, Lightbulb, FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,12 +29,28 @@ interface AiAnalysis {
   riskColor: string;
   projectCode: string;
   suggestedName: string;
+  suggestedAddress?: string;
+  suggestedClient?: string;
   boqTrades: string[];
   photoStructure: PhotoStructure[];
   agents: AgentConfig[];
   requiresMARSSIM: boolean;
+  hasKnowledgeContext?: boolean;
+  knowledgeInsights?: string[];
   agentConsensus: { agreementLevel: string; setupConfidence: number; note: string };
   onboardingChecklist: ChecklistItem[];
+}
+
+interface KnowledgeBank {
+  entries: Array<{ id: string; filename: string; fileType: string; documentCategory: string; summary: string; keyFindings: string[] }>;
+  consolidated: {
+    summary: string;
+    suggestedName?: string;
+    address?: string;
+    clientName?: string;
+    projectType?: string;
+    keyFindings: string[];
+  };
 }
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -125,10 +141,28 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [knowledgeBank, setKnowledgeBank] = useState<KnowledgeBank | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      try {
+        const raw = localStorage.getItem("kojie_knowledge_bank");
+        if (raw) {
+          const kb: KnowledgeBank = JSON.parse(raw);
+          setKnowledgeBank(kb);
+          // Auto-fill from knowledge bank
+          if (!name && kb.consolidated.suggestedName) setName(kb.consolidated.suggestedName);
+          if (!address && kb.consolidated.address) setAddress(kb.consolidated.address);
+          if (!clientName && kb.consolidated.clientName) setClientName(kb.consolidated.clientName);
+          if (!projectType && kb.consolidated.projectType) setProjectType(kb.consolidated.projectType);
+        }
+      } catch { /* ignore */ }
+    }
+  }, [open]);
 
   const resetAndClose = () => {
     setStep(0); setName(""); setAddress(""); setClientName(""); setProjectType("");
-    setBuildingCount("1"); setAnalysis(null); setError(null);
+    setBuildingCount("1"); setAnalysis(null); setError(null); setKnowledgeBank(null);
     onClose();
   };
 
@@ -136,13 +170,26 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
     setAnalysing(true);
     setError(null);
     try {
+      const knowledgeContext = knowledgeBank?.consolidated
+        ? {
+            summary: knowledgeBank.consolidated.summary,
+            address: knowledgeBank.consolidated.address,
+            clientName: knowledgeBank.consolidated.clientName,
+            projectType: knowledgeBank.consolidated.projectType,
+            suggestedName: knowledgeBank.consolidated.suggestedName,
+          }
+        : undefined;
+
       const res = await fetch(`${BASE_URL}/api/projects/ai-assist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, address, clientName, projectType, buildingCount: Number(buildingCount) }),
+        body: JSON.stringify({ name, address, clientName, projectType, buildingCount: Number(buildingCount), knowledgeContext }),
       });
       if (!res.ok) throw new Error();
       const data: AiAnalysis = await res.json();
+      // If AI suggests address/client from knowledge, apply it
+      if (data.suggestedAddress && !address) setAddress(data.suggestedAddress);
+      if (data.suggestedClient && !clientName) setClientName(data.suggestedClient);
       setAnalysis(data);
       setStep(2);
     } catch {
@@ -233,15 +280,32 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
           {/* ── Step 0: Project Details ── */}
           {step === 0 && (
             <div className="space-y-5">
+
+              {/* Knowledge Bank Banner */}
+              {knowledgeBank && knowledgeBank.entries.length > 0 && (
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20">
+                  <Brain className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-primary mb-1">Knowledge Bank Active — {knowledgeBank.entries.length} document{knowledgeBank.entries.length !== 1 ? "s" : ""} loaded</p>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">Fields below have been pre-filled from your uploaded documents. Edit anything that looks wrong — you're always in control.</p>
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {knowledgeBank.entries.map(e => (
+                        <span key={e.id} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-primary/20 bg-primary/10 text-primary truncate max-w-[120px]">{e.filename}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-4">
                 <Field label="Project Name">
-                  <Input value={name} onChange={setName} placeholder="e.g. Vertex Tower B — Stage 2" />
+                  <Input value={name} onChange={setName} placeholder="e.g. Smith-East Lab Decommission Survey" />
                 </Field>
                 <Field label="Site Address">
-                  <Input value={address} onChange={setAddress} placeholder="e.g. 400 Skyline Blvd, Seattle, WA" />
+                  <Input value={address} onChange={setAddress} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
                 </Field>
                 <Field label="Client / Principal Contractor">
-                  <Input value={clientName} onChange={setClientName} placeholder="e.g. Pinnacle Development Group" />
+                  <Input value={clientName} onChange={setClientName} placeholder="e.g. University of Kansas Medical Center" />
                 </Field>
                 <Field label="Number of Buildings on Site">
                   <div className="flex gap-2">
@@ -349,6 +413,26 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
           {step === 2 && analysis && (
             <ScrollArea className="max-h-[68vh]">
               <div className="space-y-5 pr-1">
+
+                {/* Knowledge insights */}
+                {analysis.hasKnowledgeContext && analysis.knowledgeInsights && analysis.knowledgeInsights.length > 0 && (
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Brain className="w-4 h-4 text-primary" />
+                      <p className="text-xs font-bold text-primary">Document Intelligence Applied</p>
+                      <span className="text-[9px] font-mono bg-primary/20 text-primary px-1.5 py-0.5 rounded border border-primary/30">AI-ENHANCED</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {analysis.knowledgeInsights.map((insight, i) => (
+                        <div key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                          <Lightbulb className="w-3 h-3 text-primary shrink-0 mt-0.5" />
+                          {insight}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Project identity */}
                 <div className="bg-card border border-border rounded-xl p-4">
                   <div className="flex items-start justify-between gap-4">
