@@ -227,7 +227,10 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
 
   return (
     <Dialog open={open} onOpenChange={v => !v && resetAndClose()}>
-      <DialogContent className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0 overflow-hidden">
+      <DialogContent
+        className="max-w-2xl bg-[#0a0f1c] border border-border text-foreground p-0 overflow-hidden flex flex-col max-h-[92vh]"
+        onInteractOutside={e => e.preventDefault()}
+      >
 
         {/* Header bar */}
         <div className="relative bg-gradient-to-r from-[#0d1424] to-[#0a1220] border-b border-border px-6 pt-6 pb-5">
@@ -258,6 +261,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
         </div>
 
         {/* Body */}
+        <ScrollArea className="flex-1">
         <div className="px-6 py-5">
 
           {/* ── Step 4: Done ── */}
@@ -411,8 +415,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
 
           {/* ── Step 2: AI Analysis ── */}
           {step === 2 && analysis && (
-            <ScrollArea className="max-h-[68vh]">
-              <div className="space-y-5 pr-1">
+            <div className="space-y-5 pr-1">
 
                 {/* Knowledge insights */}
                 {analysis.hasKnowledgeContext && analysis.knowledgeInsights && analysis.knowledgeInsights.length > 0 && (
@@ -560,8 +563,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                     Confirm Configuration <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
                 </div>
-              </div>
-            </ScrollArea>
+            </div>
           )}
 
           {/* ── Step 3: Confirm ── */}
@@ -633,6 +635,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
             </div>
           )}
         </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
