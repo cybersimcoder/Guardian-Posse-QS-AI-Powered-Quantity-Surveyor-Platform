@@ -2,8 +2,8 @@ import { useState, useCallback } from "react";
 import {
   Upload, FileText, Zap, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
-  BarChart3, Cpu, Info, X, FileCode2, ListChecks, Clock, Download, ScrollText,
-  Scale, Image, BookOpen, Trash2, Sparkles, FileSpreadsheet, FileImage,
+  BarChart3, Cpu, Info, X, FileCode2, ListChecks, Clock,
+  Image, BookOpen, Trash2, Sparkles, FileSpreadsheet, FileImage,
   FolderOpen, Brain, HardHat, Radiation, Lightbulb
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -721,9 +721,6 @@ export default function Documents() {
         </div>
       </div>
 
-      {/* Contract download */}
-      <ContractDownloadPanel />
-
       {/* Knowledge Bank — shown if entries exist */}
       {knowledgeBank && knowledgeBank.entries.length > 0 && (
         <KnowledgeBankPanel
@@ -772,96 +769,3 @@ export default function Documents() {
   );
 }
 
-// ── Contract Download Panel ───────────────────────────────────────────────────
-function ContractDownloadPanel() {
-  const [downloading, setDownloading] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      const res = await fetch(`${BASE_URL}/api/contract/marssim`);
-      if (!res.ok) throw new Error("Generation failed");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "MARSSIM_Survey_Agreement_KUMC_Smith-East_Lab.docx";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setDownloaded(true);
-      setTimeout(() => setDownloaded(false), 5000);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const sections = [
-    { label: "Parties", detail: "Robert Collins / Collins Federal Services ↔ KUMC" },
-    { label: "Scope", detail: "Full MARSSIM survey — Rooms 2007, 3017 + Class 2/3 coverage" },
-    { label: "Schedule", detail: "June–August 2026 · ~8 weeks · 7 project phases" },
-    { label: "Fee", detail: "$326,000 lump sum · milestone payment schedule" },
-    { label: "Isotopes", detail: "C-14 (5,000 dpm/100cm² DCGL_W) · H-3 (LSC only)" },
-    { label: "Regulatory", detail: "KDHE K.A.R. 28-35 · NUREG-1575 · NUREG-1757 Vol.2" },
-    { label: "Insurance", detail: "CGL $2M · E&O $1M · Umbrella $2M · WC/Auto" },
-    { label: "AI Platform", detail: "Kojie AI 4-agent consensus · Sovereign 144 SHA-256 seal" },
-    { label: "Governing Law", detail: "State of Kansas · Wyandotte/Johnson County venue" },
-    { label: "Exhibit A", detail: "Site-specific isotope parameters table (C-14 · H-3)" },
-  ];
-
-  return (
-    <div className="rounded-2xl border border-primary/20 bg-primary/5 overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-primary/20 bg-primary/10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-            <ScrollText className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <p className="text-sm font-bold text-foreground">MARSSIM Survey Services Agreement</p>
-            <p className="text-xs text-muted-foreground">Smith-East Lab · University of Kansas Medical Center · Collins Federal Services</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Badge className="text-[9px] bg-primary/20 text-primary border-primary/30 font-mono">KOJIE AI COMPLETE</Badge>
-          <Badge className="text-[9px] bg-green-500/20 text-green-400 border-green-500/30 font-mono">READY TO EXECUTE</Badge>
-          <Button onClick={handleDownload} disabled={downloading} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs shadow-lg shadow-primary/20">
-            {downloading ? (
-              <><span className="w-3 h-3 rounded-full border-2 border-background/50 border-t-background animate-spin mr-2" />Generating...</>
-            ) : downloaded ? (
-              <><CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />Downloaded!</>
-            ) : (
-              <><Download className="w-3.5 h-3.5 mr-1.5" />Download Contract (.docx)</>
-            )}
-          </Button>
-        </div>
-      </div>
-      <div className="p-5">
-        <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-          A comprehensive, site-specific MARSSIM Radiological Survey Services Agreement pre-populated with all real project data. 20 clauses, complete regulatory references, isotope parameters, 7-phase schedule, milestone payment terms, and Exhibit A isotope data table.
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {sections.map(s => (
-            <div key={s.label} className="flex items-start gap-2 p-2.5 rounded-lg bg-background/60 border border-border/50">
-              <Scale className="w-3 h-3 text-primary shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[10px] font-bold text-foreground">{s.label}</p>
-                <p className="text-[10px] text-muted-foreground">{s.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-between p-3 rounded-lg bg-background/40 border border-border/40">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono text-primary">Sovereign 144 · Kojie AI · Collins Federal Services</span>
-          </div>
-          <span className="text-[10px] text-muted-foreground font-mono">{new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
