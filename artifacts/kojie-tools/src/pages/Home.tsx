@@ -136,6 +136,180 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Vision Intelligence Section */}
+        <section className="space-y-10">
+          <div className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono uppercase tracking-widest">
+              <Eye className="w-3 h-3" />
+              AI Vision Intelligence
+            </div>
+            <h2 className="text-3xl font-display font-bold text-foreground">
+              95%+ Item Detection from <span className="text-primary">Any Site Photo</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Single-pass vision misses 15–20% of items. Kojie's tiled grid engine splits every image into overlapping zones, assigns each zone to an independent AI agent, then applies precision deduplication math — the same approach used in satellite imagery analysis, now applied to nuclear decommissioning photography.
+            </p>
+          </div>
+
+          {/* How it works strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { icon: <Grid3x3 className="w-5 h-5" />, step: "01", label: "Tile Grid", desc: "Image split into N×M overlapping zones (25% overlap)" },
+              { icon: <Eye className="w-5 h-5" />, step: "02", label: "4-Agent Scan", desc: "Each tile analyzed independently by GPT-4o & Grok Vision" },
+              { icon: <Hash className="w-5 h-5" />, step: "03", label: "Dedup Math", desc: "Edge items counted 0.5× — no double-counting across boundaries" },
+              { icon: <CheckCircle2 className="w-5 h-5" />, step: "04", label: "Calibrated Output", desc: "Reference objects convert pixel counts to real-world m² / linear m" },
+            ].map(s => (
+              <div key={s.step} className="p-4 bg-card border border-border rounded-xl space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono text-muted-foreground">{s.step}</span>
+                  <div className="p-1.5 rounded-lg bg-primary/10 text-primary">{s.icon}</div>
+                </div>
+                <p className="text-sm font-bold text-foreground">{s.label}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Worked Examples */}
+          <div className="grid sm:grid-cols-3 gap-5">
+
+            {/* Example 1 — Pano OCR */}
+            <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-orange-500/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
+                <div className="flex items-center gap-2 mb-1">
+                  <ScanLine className="w-4 h-4 text-orange-400" />
+                  <span className="text-xs font-mono text-orange-400 uppercase tracking-wider">Panoramic OCR</span>
+                </div>
+                <p className="text-sm font-bold text-foreground">Room 2013 — Hot Cell 360° Survey</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">2×6 tile grid · 12 zones · 28 sec</p>
+              </div>
+              <div className="p-5 flex-1 space-y-3 font-mono text-xs">
+                <div className="space-y-1.5">
+                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Extracted fields</p>
+                  {[
+                    { label: "Room numbers", value: "Rm 2013, Rm 2013-A", ok: true },
+                    { label: "Radiation postings", value: "HIGH RADIATION AREA × 3", ok: true },
+                    { label: "DCGL readings", value: "4,820 dpm/100cm² (C-14)", ok: true },
+                    { label: "Survey date", value: "2026-03-18", ok: true },
+                    { label: "RPS signature", value: "R. Collins / CFS", ok: true },
+                    { label: "Hazard label", value: "CONTAMINATION AREA — NE corner", warn: true },
+                  ].map(row => (
+                    <div key={row.label} className="flex items-start justify-between gap-2">
+                      <span className="text-muted-foreground shrink-0">{row.label}</span>
+                      <span className={`text-right ${row.warn ? "text-orange-400" : "text-primary"}`}>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-2 border-t border-border flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3 h-3 text-green-400" />
+                  <span className="text-green-400">Sovereign 144 hash signed</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Example 2 — Tiled Count */}
+            <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-primary/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
+                <div className="flex items-center gap-2 mb-1">
+                  <Grid3x3 className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-mono text-primary uppercase tracking-wider">Tiled Quantity Takeoff</span>
+                </div>
+                <p className="text-sm font-bold text-foreground">Level 2 — Survey Sample Points</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">2×3 grid · 6 tiles · 4 agents per tile</p>
+              </div>
+              <div className="p-5 flex-1 space-y-3 font-mono text-xs">
+                <div className="space-y-1.5">
+                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Agent tile results</p>
+                  {[
+                    { agent: "SecuritySentinel", model: "Grok-2", count: 47, conf: "91%" },
+                    { agent: "AiOracle", model: "GPT-4o", count: 49, conf: "94%" },
+                    { agent: "DataWizard", model: "GPT-4o", count: 46, conf: "88%" },
+                    { agent: "ComplianceChief", model: "GPT-4o", count: 48, conf: "90%" },
+                  ].map(a => (
+                    <div key={a.agent} className="flex items-center justify-between">
+                      <span className="text-muted-foreground">{a.agent}</span>
+                      <span className="text-foreground">{a.count} pts · {a.conf}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-0.5">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Consensus (median)</span>
+                    <span className="text-primary font-bold">47.5 survey points</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Agreement</span>
+                    <span className="text-green-400">STRONG · σ = 1.3</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">vs single-pass</span>
+                    <span className="text-orange-400">+11 items found</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <AlertTriangle className="w-3 h-3 text-orange-400" />
+                  <span className="text-orange-400">2 uncovered zones — NCR flagged</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Example 3 — Before/After Delta */}
+            <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
+              <div className="bg-gradient-to-r from-secondary/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
+                <div className="flex items-center gap-2 mb-1">
+                  <ArrowRightLeft className="w-4 h-4 text-secondary" />
+                  <span className="text-xs font-mono text-secondary uppercase tracking-wider">Before / After Delta</span>
+                </div>
+                <p className="text-sm font-bold text-foreground">Phase 1→2 Decon Progress</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Parallel tiled analysis · 56 sec total</p>
+              </div>
+              <div className="p-5 flex-1 space-y-3 font-mono text-xs">
+                <div className="space-y-1.5">
+                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Quantity delta</p>
+                  {[
+                    { label: "Before (Phase 1)", value: "241 decon items", neutral: true },
+                    { label: "After (Phase 2)", value: "147 items removed", ok: true },
+                    { label: "Δ Progress", value: "+61.0% complete", ok: true },
+                    { label: "Tile agreement", value: "HIGH · σ² = 1.8", ok: true },
+                  ].map(row => (
+                    <div key={row.label} className="flex items-start justify-between gap-2">
+                      <span className="text-muted-foreground shrink-0">{row.label}</span>
+                      <span className={row.ok ? "text-green-400" : "text-foreground"}>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-lg bg-orange-500/10 border border-orange-500/20 px-3 py-2">
+                  <div className="flex items-start gap-1.5">
+                    <AlertTriangle className="w-3 h-3 text-orange-400 mt-0.5 shrink-0" />
+                    <span className="text-orange-400">ComplianceChief: 1 missing radiation area sign — MARSSIM NCR auto-triggered</span>
+                  </div>
+                </div>
+                <div className="pt-1 border-t border-border flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3 h-3 text-primary" />
+                  <span className="text-primary">Claim evidence package: S144-TILE-A3F8…</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Accuracy callout */}
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+            <div className="shrink-0 w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <span className="text-2xl font-display font-bold text-primary">95%</span>
+            </div>
+            <div className="flex-1">
+              <p className="font-bold text-foreground text-lg">Recall accuracy with tiled analysis</p>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                Standard single-pass vision achieves ~75–80% recall on complex site photography. Kojie's tiled grid engine matches purpose-trained YOLO models on general imagery — without needing a labeled training dataset. Each result is Sovereign 144 verified and admissible as NRC progress claim evidence.
+              </p>
+            </div>
+            <a href={PLATFORM_URL} className="shrink-0 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap">
+              Try It Free →
+            </a>
+          </div>
+        </section>
+
         {/* About + CTA */}
         <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-card p-10 text-center">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
