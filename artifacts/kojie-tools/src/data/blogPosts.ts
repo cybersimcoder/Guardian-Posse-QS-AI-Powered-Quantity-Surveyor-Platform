@@ -678,4 +678,222 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>This prevents the scenario — common in Excel-based systems — where an invalid measurement method is used throughout data collection, and the MDC exceedance is only discovered during FSS report review.</p>
     `.trim(),
   },
+
+  {
+    slug: "photographic-evidence-nuclear-decommissioning",
+    title: "Photographic Evidence in Nuclear Decommissioning: What NRC Expects and How AI Vision Quantifies Progress",
+    category: "Documentation",
+    readTime: "11 min read",
+    excerpt: "Photographic documentation is not optional in nuclear decommissioning — it is regulatory evidence. Learn exactly what NRC inspectors look for, how to structure your photo library by survey unit, and how AI vision analysis is beginning to replace manual progress estimation for wire pulls, piping removal, fixture counts, and surface decon verification.",
+    tags: ["photo documentation", "nuclear decommissioning", "NRC evidence", "AI vision", "progress verification", "MARSSIM"],
+    image: "/kojie-tools/blog-alara-documentation.png",
+    imageAlt: "Photographic documentation in nuclear decommissioning facility",
+    toolCta: {
+      label: "Photo Library",
+      text: "Manage your decommissioning photo library with AI-powered survey unit tagging and before/after comparison tools.",
+      path: "/",
+    },
+    content: `
+<h2>Why Photography is Regulatory Evidence, Not Just Record-Keeping</h2>
+<p>In most construction projects, photographs are a convenience — a way to settle disputes about progress or quality. In nuclear decommissioning, photographs are regulatory evidence. The NRC's <strong>NUREG-1757, Volume 1 (Consolidated NMSS Decommissioning Guidance)</strong> explicitly states that photographic documentation should support the Final Status Survey (FSS) report by providing visual confirmation that decontamination was performed, that contaminated components were removed, and that surfaces are accessible for measurement.</p>
+<p>Licensees who treat the photo library as a passive archive — thousands of images with no systematic organisation — consistently face NRC information requests asking for specific photographic evidence of decon in particular areas. If you can't retrieve "before and after photos for Level 3 Cell 3017" within minutes of an NRC request, you have a documentation problem regardless of how thorough your radiation survey data is.</p>
+
+<h2>The NUREG-1757 Photographic Requirements</h2>
+<p>NUREG-1757, Volume 1, Section 4.3 and related guidance sets out what photographic documentation is expected to cover during decommissioning:</p>
+<ul>
+<li><strong>Pre-decon condition</strong>: Photos taken before any decontamination, removal, or demolition activity begins in each survey unit or room. These establish the baseline condition and confirm the nature of contamination present.</li>
+<li><strong>Post-decon condition</strong>: Photos taken immediately after decontamination is complete and before final status measurements begin. These confirm that the surface is prepared for survey.</li>
+<li><strong>Gross contamination indicators</strong>: Any visual evidence of contamination — staining, discolouration, scale, or residue — must be documented with close-up photography and GPS or room-level location tags.</li>
+<li><strong>Equipment and component removal</strong>: Each significant item removed (tanks, piping sections, conduit runs, HVAC components, fixtures) should have photographic evidence of the item in place before removal and the vacated surface after removal.</li>
+<li><strong>Hot zone access</strong>: Every entry into a Radiological High Radiation Area or Hot Zone must be documented. Photography is expected to accompany access logs for NRC review.</li>
+</ul>
+<p>For Smith-East Laboratory at KUMC — a four-level, 32,600 sq ft facility — this translates to a substantial photo library that must be searchable by survey unit, date range, activity type, and room designation.</p>
+
+<h2>Organising Photos by Survey Unit, Not by Date</h2>
+<p>The most common photo documentation failure in nuclear decommissioning is organising the photo library chronologically. Date-ordered photo archives are nearly impossible to review during NRC inspections. The correct organisation is <strong>by survey unit</strong>, with date and activity as secondary fields.</p>
+<p>Each survey unit in your MARSSIM framework — whether a structure surface unit, a separate area, or an impacted land zone — should have its own photo folder or tag. Every photo associated with that unit must carry the survey unit identifier, the activity type (pre-decon, post-decon, removal, re-survey), and the date. This allows an NRC reviewer to pull up survey unit "L3-SU-07 (Level 3 East Wing)" and see the complete visual history of that unit in chronological order.</p>
+
+<h2>How AI Vision Quantifies Physical Progress from Photos</h2>
+<p>Manual progress estimation has always been the weak link in nuclear decommissioning quantity surveying. A project manager might estimate "approximately 200 linear feet of conduit removed this week" based on site walks and subcontractor reports. This number feeds into the progress claim, which is paid — but the actual quantity is not verified until completion, when it is often too late to dispute discrepancies.</p>
+<p>Computer vision applied to before/after photograph pairs can now verify these quantities automatically:</p>
+<ul>
+<li><strong>Wire and conduit</strong>: Before photo shows conduit runs attached to ceiling/wall. After photo shows empty brackets and stub outs. Vision analysis measures the visible run length against known reference dimensions (door heights, floor tiles, structural grid spacing) and produces an estimated removal quantity in linear feet.</li>
+<li><strong>Pipe and mechanical</strong>: Pipe diameter and run length are detectable. The system identifies pipe material change (from insulated to bare to absent), counts stub outs per room, and estimates piping footage removed.</li>
+<li><strong>Fixtures and fittings</strong>: Sinks, drains, outlets, switch plates, lighting fixtures, and HVAC grilles are counted in before/after pairs. The delta gives verified removal count per room.</li>
+<li><strong>Hangers and brackets</strong>: Conduit hangers and pipe supports left behind (which must also be removed for a clean FSS) are counted against those present before decon. Residual hanger count is a common missed item in BOQ reconciliation.</li>
+<li><strong>Surface condition classification</strong>: Vision models trained on nuclear facility imagery can classify surface conditions as: intact paint/coating, delaminated coating (elevated contamination risk), staining consistent with contamination, or bare metal/concrete (survey-ready).</li>
+</ul>
+<p>None of these AI estimates replace survey measurements — but they provide an independent quantity check against contractor billings and a visual confirmation layer that strengthens the FSS report.</p>
+
+<h2>Structuring the Photo Documentation Workflow</h2>
+<p>For a facility like Smith-East Lab, a practical photographic documentation protocol looks like this:</p>
+<ol>
+<li><strong>Pre-mobilisation survey</strong>: Systematic walk-through of all four levels. Photograph each room from a fixed reference point (door threshold, looking in). Log GPS coordinates for each shot. Capture close-ups of known contamination indicators, installed fixtures, piping runs, and conduit layouts.</li>
+<li><strong>Activity-triggered photos</strong>: Every removal activity — regardless of size — triggers a photo pair: before removal starts, after removal complete. This applies to each conduit section, each pipe spool, each fixture. Tag by survey unit and room.</li>
+<li><strong>Post-decon confirmation photos</strong>: After decon of each survey unit is declared complete by the health physicist, take a systematic set of photos of all surfaces (floor, each wall, ceiling) using the same reference angles as the pre-decon set. This enables direct visual comparison.</li>
+<li><strong>FSS preparation photos</strong>: Immediately before final status survey measurements begin in each survey unit, photograph the surface grid pattern marked on the floor/walls. This proves the measurement grid was correctly established before data collection.</li>
+</ol>
+
+<h2>Common Photo Documentation Failures and How to Avoid Them</h2>
+<ul>
+<li><strong>No pre-decon baseline</strong>: The most frequent failure. Decon work starts before anyone photographs the existing condition. Without a baseline, before/after comparison is impossible and AI vision has nothing to compare against.</li>
+<li><strong>Missing location metadata</strong>: Photos taken with phones or cameras that have location services disabled carry no GPS data. Always enable GPS tagging or record room designations manually at the point of capture.</li>
+<li><strong>Inadequate resolution</strong>: Photos taken from too far away cannot support vision analysis or contamination indicator identification. Minimum 12MP; close-up shots for any surface feature of interest.</li>
+<li><strong>No coverage of removed items</strong>: Subcontractors remove piping and conduit rapidly. Photos are often taken after the area is cleared, not of the items being removed. Photograph the item in place, the removal in progress, and the vacated surface.</li>
+<li><strong>Unorganised filenames</strong>: IMG_4923.jpg stored in a folder called "March 2026" is not a regulatory document. Filenames must reference the survey unit, date, activity, and sequence number.</li>
+</ul>
+
+<h2>Photo Documentation in Kojie.works</h2>
+<p>The Kojie platform photo library is structured around survey unit tagging. Each photo is associated with a building level, wing, and room designation — and linked to the corresponding MARSSIM survey unit. The AI comparison engine accepts before/after photo pairs for any survey unit and produces a structured analysis: items identified, estimated quantities, surface condition classification, and a completeness check against the expected item list for that room's pre-decon inventory.</p>
+<p>For progress claims, photos are automatically cross-referenced against BOQ line items. A conduit removal line item can only be approved for payment after the system confirms a valid before/after photo pair exists for the rooms where the work was claimed.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "instrument-calibration-chain-of-custody-marssim",
+    title: "Radiation Instrument Calibration and Chain of Custody for MARSSIM Final Status Surveys",
+    category: "Instrumentation",
+    readTime: "10 min read",
+    excerpt: "Every radiation measurement in your Final Status Survey must be traceable to a calibrated instrument. Learn the NRC's calibration documentation requirements, what chain-of-custody records look like in practice, and why an untracked instrument serial number is enough to invalidate a measurement and force a re-survey.",
+    tags: ["instrument calibration", "chain of custody", "MARSSIM", "radiation detector", "NRC requirements", "NUREG-1757", "calibration records"],
+    image: "/kojie-tools/blog-marssim-software.png",
+    imageAlt: "Radiation detection instrument calibration for MARSSIM final status survey",
+    toolCta: {
+      label: "MARSSIM Survey Manager",
+      text: "Track instruments, calibration records, and measurement traceability within your MARSSIM Final Status Survey framework.",
+      path: "/",
+    },
+    content: `
+<h2>The Traceability Requirement You Cannot Ignore</h2>
+<p>MARSSIM Rev. 1 (2000), Section 6.5 is explicit: every radiation measurement used in a Final Status Survey must be traceable to a calibrated instrument. This is not a best-practice recommendation — it is a mandatory requirement under 10 CFR Part 20 Appendix B and NUREG-1757, Volume 1, Section 5.4. Traceability means that for every measurement in your FSS data set, you can produce a record showing:</p>
+<ul>
+<li>The instrument make, model, and unique serial number used</li>
+<li>The instrument's current calibration date and expiry date</li>
+<li>The calibration source used, including NIST-traceable source reference number</li>
+<li>The detection efficiency for the specific isotope measured (C-14 or H-3 for most medical research decommissioning projects)</li>
+<li>The background count rate measured at the time and location of the survey</li>
+<li>The name and radiation worker certification number of the individual who operated the instrument</li>
+</ul>
+<p>If any of these elements is missing for a measurement in your FSS data set, that data point is not regulatory-defensible. NRC can — and routinely does — request specific calibration records during FSS review. An inability to produce them for a measurement in a Class 1 area will trigger an information request, a possible site visit, and in serious cases, a requirement to re-survey the affected area.</p>
+
+<h2>Calibration Intervals and What Constitutes a Valid Calibration</h2>
+<p>MARSSIM and the applicable NRC guidance establish the following calibration requirements for survey instruments:</p>
+<ul>
+<li><strong>Annual calibration</strong>: All field survey instruments must be calibrated at minimum annually by an accredited calibration laboratory. The calibration must be traceable to NIST standards. Most health physics programmes use NIST-traceable calibration sources (Cs-137 for energy response, appropriate beta emitters for surface contamination detectors).</li>
+<li><strong>Source check before each use</strong>: Every day of survey instrument use must begin with a source check — a response measurement against a sealed check source to confirm the instrument response has not drifted from the calibration value. Source check results must be logged with the date, instrument serial number, measured count rate, and expected count rate range.</li>
+<li><strong>Efficiency for the survey isotope</strong>: Calibration for general gamma dose rate (Cs-137) is not sufficient for surface contamination surveys of C-14 or H-3. The instrument must have a documented efficiency value for the specific isotope being measured, derived from calibration with an appropriate source (C-14 or H-3 surface contamination standard).</li>
+<li><strong>Background measurement</strong>: Background count rate must be measured at or near each survey unit before FSS measurements begin. Background is used to calculate net count rate (gross minus background) and is required for MDC calculation. Background measurements must also be attributed to a specific instrument.</li>
+</ul>
+
+<h2>C-14 and H-3 Specific Calibration Considerations</h2>
+<p>C-14 and H-3 are the isotopes of concern at most medical research and university reactor decommissioning sites, including facilities like Smith-East Laboratory. Both are pure beta emitters with low-energy beta particles, which creates specific calibration challenges:</p>
+<p><strong>Carbon-14 (C-14):</strong> Maximum beta energy 156 keV. Typical detector for surface contamination: large-area gas proportional counter or GM pancake probe. Calibration efficiency for C-14 beta is significantly lower than for harder beta emitters (Cs-137, Sr-90). A typical large-area gas proportional counter may have C-14 efficiency of 35–45%, versus 55–65% for Cs-137 beta. The documented C-14 efficiency is what feeds the MDC calculation — using the wrong efficiency value produces an incorrect MDC and potentially an invalid detection limit claim.</p>
+<p><strong>Tritium (H-3):</strong> Maximum beta energy 18.6 keV. This is such a soft beta that no direct surface activity measurement instrument can detect H-3 at the floor — the beta does not penetrate air or the detector window. H-3 FSS measurements are performed by wipe (smear) samples, collected from the surface on a filter paper, and counted in a Liquid Scintillation Counter (LSC). The LSC must be calibrated for H-3 efficiency with an NIST-traceable H-3 standard. LSC efficiency for H-3 typically runs 60–70% depending on the scintillation cocktail and quench level. LSC calibration records, quench correction curves, and H-3 standard traceability documentation are all required.</p>
+
+<h2>Chain of Custody for Wipe Samples</h2>
+<p>For H-3 survey data, the chain of custody extends beyond the instrument calibration to the physical sample itself. A wipe sample that cannot be traced from collection to LSC count is not usable data. A complete wipe sample chain of custody record includes:</p>
+<ol>
+<li><strong>Sample collection</strong>: Date, time, collector name, survey unit designation, surface type (floor, wall, ceiling), wipe area (typically 100 cm²), wipe material (Whatman No. 41 or equivalent).</li>
+<li><strong>Sample labelling</strong>: Unique sample ID, survey unit reference, collection sequence number.</li>
+<li><strong>Transfer custody log</strong>: Record of transfer from field team to laboratory, including name of recipient, date/time of receipt, and sample condition.</li>
+<li><strong>LSC preparation</strong>: Name of analyst, date, scintillation cocktail used, vial batch number, method of sample dissolution (if applicable).</li>
+<li><strong>LSC counting</strong>: LSC instrument serial number, calibration date, H-3 efficiency at time of count, background count rate, gross count rate, net count rate, and calculated surface activity in dpm/100 cm².</li>
+<li><strong>QA/QC samples</strong>: Field blank, trip blank, and duplicate wipe samples must accompany each batch and their results documented alongside the field samples.</li>
+</ol>
+
+<h2>Calibration Records in the FSS Report</h2>
+<p>NUREG-1757, Volume 1, Section 5.6 specifies what calibration documentation must appear in the FSS report submitted to NRC. At minimum:</p>
+<ul>
+<li>Summary table of all instruments used, with serial numbers, calibration dates, and calibrating laboratory</li>
+<li>Efficiency values used for each instrument-isotope combination, with the calibration source reference</li>
+<li>Source check log for each instrument for each survey day, showing expected and measured response</li>
+<li>Background count rate measurements, instrument-attributed, for each survey unit</li>
+<li>For LSC: calibration curve or efficiency table, quench correction data, and standard source traceability</li>
+<li>Copies of instrument calibration certificates from the calibrating laboratory</li>
+</ul>
+
+<h2>The Most Common Calibration Documentation Failures</h2>
+<p>Based on NRC inspection reports and information requests, the most frequent calibration failures in FSS submittals are:</p>
+<ul>
+<li><strong>Instrument serial number missing from data sheets</strong>: The survey was performed with a calibrated instrument, but the data sheet only records "GM probe" without the serial number. The measurement cannot be attributed to a specific calibrated instrument.</li>
+<li><strong>Calibration expired during the survey period</strong>: Annual calibration expired in February; the FSS was performed in March. All measurements taken after the calibration expiry date are invalid.</li>
+<li><strong>Wrong efficiency used in MDC calculation</strong>: Cs-137 beta efficiency (from the annual cal certificate) used in the MDC formula for C-14. The MDC is understated and potentially below the true detection limit.</li>
+<li><strong>No source check log for one or more survey days</strong>: Source checks were performed but logged on a separate piece of paper that was lost. Absence of source check records for a survey day creates reasonable doubt about instrument function on that day.</li>
+<li><strong>Background measured in a different room</strong>: Background for Level 3 was measured in the parking lot. The background value is not representative of the survey area and may understate the true background in the building.</li>
+</ul>
+
+<h2>Instrument Calibration Tracking in Kojie.works</h2>
+<p>The Kojie platform maintains a registered instrument list for each project. Each instrument entry carries its serial number, calibration date, expiry date, calibrating laboratory, and efficiency values for C-14 and H-3. The system alerts when a calibration expiry is approaching (60-day, 30-day, and 7-day warnings). Every radiation measurement entered in the FSS data module must be attributed to a registered instrument, and the system validates that the instrument calibration was current on the measurement date before the data point is accepted.</p>
+<p>Source check logs are entered by survey date and linked to the instrument record, providing a complete audit trail that populates directly into the FSS report appendix without manual compilation.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "ncr-remediation-workflow-nuclear-decommissioning",
+    title: "Non-Conformance Reports and the Remediation Loop in Nuclear Decommissioning Quality Assurance",
+    category: "Compliance",
+    readTime: "9 min read",
+    excerpt: "When a radiation measurement exceeds your DCGL, a number on a spreadsheet is not enough. Learn how a formal Non-Conformance Report (NCR) workflow — from exceedance identification through root cause, remediation, re-survey, and closure — satisfies NRC quality assurance requirements under 10 CFR 50 Appendix B and protects the integrity of your FSS data package.",
+    tags: ["non-conformance report", "NCR", "nuclear decommissioning", "quality assurance", "remediation workflow", "DCGL exceedance", "10 CFR 50 Appendix B"],
+    image: "/kojie-tools/blog-project-management.png",
+    imageAlt: "Non-conformance report and remediation workflow in nuclear decommissioning",
+    toolCta: {
+      label: "MARSSIM Survey Manager",
+      text: "Manage DCGL exceedances with a structured NCR and remediation workflow inside the Kojie.works platform.",
+      path: "/",
+    },
+    content: `
+<h2>What Happens When a Measurement Exceeds DCGL?</h2>
+<p>In an ideal decommissioning project, every Final Status Survey measurement falls below the Derived Concentration Guideline Level (DCGL). In practice, exceedances happen — particularly in Class 1 areas where prior contamination was more significant, in corners and behind fixtures where decon access was difficult, or on surfaces with porous substrates that retained contamination despite repeated decon attempts.</p>
+<p>The question is not whether exceedances will occur, but how the project responds to them. The NRC and the applicable quality assurance requirements under <strong>10 CFR 50 Appendix B</strong> (for reactor licensees) and equivalent requirements for materials licensees expect a formal, documented response to each exceedance — not just another round of decontamination and re-measurement. That formal response is the Non-Conformance Report (NCR).</p>
+
+<h2>What is a Non-Conformance Report?</h2>
+<p>A Non-Conformance Report (NCR) is a quality assurance document that records a situation where a material, component, system, or process fails to meet specified requirements. In nuclear decommissioning, an NCR is triggered when:</p>
+<ul>
+<li>A Final Status Survey measurement exceeds the applicable DCGL (DCGL_W for surface contamination, DCGL_E for exposure rate)</li>
+<li>A gross alpha or beta scan finds elevated areas above the DCGL scan MDC that cannot be explained by background variability</li>
+<li>QA/QC review identifies a data quality problem (calibration gap, missing source check, chain-of-custody break) that invalidates a measurement</li>
+<li>A visual inspection finds conditions inconsistent with the declared post-decon status (staining, residue, missing surface preparation)</li>
+</ul>
+<p>The NCR is not a punitive document — it is a quality assurance mechanism that ensures every non-conforming condition is formally evaluated, corrective action is implemented, and the resolution is independently verified before the project record is closed.</p>
+
+<h2>The Seven Elements of a Properly Documented NCR</h2>
+<p>NUREG-1757, Volume 2 (Decommissioning Quality Assurance Guidance) and the applicable ANSI/ANS standards for decommissioning QA programmes specify the minimum content of an NCR. A properly documented NCR includes:</p>
+<ol>
+<li><strong>Identification</strong>: Unique NCR number, date raised, survey unit affected, measurement data point(s) that triggered the NCR, the specific DCGL exceeded, and the magnitude of the exceedance.</li>
+<li><strong>Description of the non-conformance</strong>: A factual description of the condition — not a conclusion. "Surface activity measurement of 7,300 dpm/100 cm² at grid point B7 in survey unit L2-SU-03 (Level 2 East Wing, Room 2013), against DCGL_W of 5,000 dpm/100 cm² for C-14" — not "area is contaminated."</li>
+<li><strong>Root cause evaluation</strong>: Formal root cause analysis — even if brief — explaining why the exceedance occurred. Was decon incomplete? Was the surface not accessible during initial decon? Was there a subsequent contamination event? Was the original characterisation inaccurate? Root cause informs the corrective action and prevents recurrence.</li>
+<li><strong>Corrective action</strong>: Specific remediation action to be taken, assigned to a responsible individual or team with a completion date. Actions must be commensurate with the root cause. If the root cause is inadequate decon access, the corrective action must address the access issue before re-decon — not just decon again using the same method.</li>
+<li><strong>Re-verification plan</strong>: The approach for confirming that corrective action was effective. For a DCGL exceedance, this means a re-survey of the affected measurement point (and potentially adjacent points) after remediation. The re-survey must be performed by an independent surveyor or reviewed independently if performed by the same team.</li>
+<li><strong>Resolution</strong>: Documentation that corrective action was completed (with date and verification) and that the re-survey measurement result is below DCGL. The resolution entry closes the NCR.</li>
+<li><strong>Disposition</strong>: A formal disposition — "use as is" (for minor, documented non-conformances that do not affect regulatory compliance), "repair/rework" (decon and re-survey), or "rejection" (if the area cannot be remediated to DCGL, triggering a licence termination pathway revision). All dispositions require approval by the Radiation Protection Manager or equivalent.</li>
+</ol>
+
+<h2>The Remediation Loop: From NCR to Closure</h2>
+<p>The remediation loop is the structured workflow triggered by an NCR that cycles from exceedance identification through corrective action verification. For a surface contamination exceedance at a MARSSIM survey unit, the loop looks like this:</p>
+<p><strong>Step 1 — Identify and isolate:</strong> The elevated measurement is flagged, the grid point is marked and cordoned if necessary, and the NCR is raised within 24 hours of identification. The survey unit is placed on hold — no further FSS data collection in that unit until the NCR is resolved.</p>
+<p><strong>Step 2 — Root cause analysis:</strong> The health physicist and decom supervisor review the pre-decon characterisation data, the decon methods used, and any process photos from that area. The root cause is documented in the NCR within 48 hours.</p>
+<p><strong>Step 3 — Corrective action:</strong> Remediation is performed: additional decontamination using a method matched to the root cause (chemical decon for fixed contamination, vacuum and wipe for loose contamination, surface removal for deep-seated contamination). Photographic evidence of the remediation is collected.</p>
+<p><strong>Step 4 — Hold period:</strong> For chemical decon methods that use solvents or water, a minimum hold period (typically 24–48 hours) allows surfaces to dry completely before re-survey. Measuring wet or damp surfaces produces artificially low alpha/beta counts due to self-absorption and backscatter changes.</p>
+<p><strong>Step 5 — Independent re-survey:</strong> The grid point is re-surveyed using the same instrument, method, and MARSSIM protocol as the original survey. The re-survey measurement is entered in the FSS data set with the NCR reference number attached. If the result is below DCGL_W, the NCR can proceed to resolution.</p>
+<p><strong>Step 6 — Closure:</strong> The Radiation Protection Manager reviews the NCR documentation — root cause, corrective action, re-survey result — and approves closure. The closed NCR becomes part of the FSS report appendix.</p>
+
+<h2>NCRs and the FSS Report</h2>
+<p>The FSS report submitted to NRC must include a summary of all NCRs raised during the FSS period, including the measurement data that triggered each NCR, the corrective action taken, and the re-survey result that justified closure. NRC reviewers use the NCR log to confirm that the project's quality assurance programme functioned correctly — that exceedances were not simply overwritten in the database or averaged away with additional measurement points.</p>
+<p>A project that reports zero NCRs across a large decommissioning FSS is statistically improbable and may trigger NRC scrutiny. A project with a well-documented NCR log demonstrating that every exceedance was formally evaluated and resolved is a project that is demonstrably under quality control.</p>
+
+<h2>NCR Data Quality Issues</h2>
+<p>NCRs are not only triggered by measurement exceedances. Data quality NCRs are equally important and equally common:</p>
+<ul>
+<li>An instrument calibration expired before the end of the survey period — all measurements taken after expiry require an NCR and a disposition decision (re-survey vs. documented justification for data acceptance).</li>
+<li>A source check was not performed on a survey day — an NCR documents the gap and the health physicist's evaluation of whether the instrument was functioning normally based on the preceding and following source checks.</li>
+<li>A chain-of-custody gap for H-3 wipe samples — if a sample cannot be traced from collection to LSC count, an NCR documents the gap and the disposition (reject the sample data; re-survey the affected grid point).</li>
+<li>A background measurement taken in an unrepresentative location — an NCR documents the non-conformance, the correct background value is established by re-measurement, and all measurements in that survey unit that used the incorrect background are recalculated.</li>
+</ul>
+
+<h2>NCR Management in Kojie.works</h2>
+<p>The Kojie platform MARSSIM survey module automatically flags any measurement that exceeds the configured DCGL — for Smith-East Lab, C-14 DCGL_W of 5,000 dpm/100 cm² and H-3 DCGL_W of 15,000 dpm/100 cm² — and prompts the creation of an NCR linked to the specific data point. The NCR form captures all seven required elements. The survey unit is automatically placed on hold until the NCR is resolved and re-survey data is entered.</p>
+<p>The NCR log feeds directly into the FSS report appendix, providing the NRC-required summary table of all non-conformances and their dispositions without manual compilation. Data quality NCRs for calibration gaps and chain-of-custody issues are managed through the same workflow, ensuring that the entire FSS data package has a documented, auditable quality record.</p>
+    `.trim(),
+  },
 ];

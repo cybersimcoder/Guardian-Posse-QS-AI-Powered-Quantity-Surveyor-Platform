@@ -53,6 +53,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [inputName, setInputName]   = useState("");
   const [signinEmail, setSigninEmail] = useState("");
   const [error, setError] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
   const [plans, setPlans] = useState<Plan[]>([]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -387,10 +388,30 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
                 />
               </div>
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={agreedToTerms}
+                  onChange={(e) => setAgreedToTerms(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer"
+                />
+                <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
+                  I have read and agree to the{" "}
+                  <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+                    Terms of Service
+                  </a>
+                  {" "}and{" "}
+                  <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+                    Privacy Policy
+                  </a>
+                  . I understand this platform processes radiation survey data for nuclear decommissioning purposes and that regulatory compliance obligations remain with the responsible organisation.
+                </span>
+              </label>
               {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm"
+                disabled={!agreedToTerms}
+                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Create My Account
                 <ArrowRight className="w-4 h-4" />
@@ -411,7 +432,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </button>
 
             <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed">
-              By creating an account you agree to receive occasional emails from Kojie.works.<br />
+              By creating an account you consent to receive project updates and expert resources from Kojie.works.<br />
               <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">
                 View pricing & plans →
               </button>
