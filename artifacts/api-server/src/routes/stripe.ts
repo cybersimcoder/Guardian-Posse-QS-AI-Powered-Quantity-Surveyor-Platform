@@ -72,17 +72,29 @@ router.post('/stripe/customer-portal', async (req, res) => {
 
 router.get('/stripe/plans', async (_req, res) => {
   try {
-    const result = await db.execute(sql`
-      SELECT
-        p.id as product_id, p.name as product_name, p.description,
-        pr.id as price_id, pr.unit_amount, pr.currency,
-        pr.recurring
-      FROM stripe.products p
-      JOIN stripe.prices pr ON pr.product = p.id AND pr.active = true
-      WHERE p.active = true
-      ORDER BY pr.unit_amount ASC
-    `);
-    return res.json({ plans: result.rows });
+    const stripe = await getUncachableStripeClient();
+    const prices = await stripe.prices.list({ active: true, expand: ['data.product'], limit: 20 });
+    const plans = prices.data
+      .filter(pr =>
+        pr.type === 'recurring' &&
+        typeof pr.product !== 'string' &&
+        (pr.product as any).active &&
+        ((pr.product as any).name as string ?? '').toLowerCase().includes('kojie')
+      )
+      .map(pr => {
+        const product = pr.product as any;
+        return {
+          product_id: product.id,
+          product_name: product.name,
+          description: product.description,
+          price_id: pr.id,
+          unit_amount: pr.unit_amount,
+          currency: pr.currency,
+          recurring: pr.recurring,
+        };
+      })
+      .sort((a, b) => (a.unit_amount ?? 0) - (b.unit_amount ?? 0));
+    return res.json({ plans });
   } catch (err) {
     console.error('Plans fetch error:', err);
     return res.status(500).json({ error: 'Failed to fetch plans' });
