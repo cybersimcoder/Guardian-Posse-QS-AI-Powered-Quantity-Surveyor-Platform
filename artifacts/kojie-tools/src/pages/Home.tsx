@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight, Radiation, FileText } from "lucide-react";
+import { Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight, Radiation, FileText, Eye, Grid3x3, ScanLine, ArrowRightLeft, CheckCircle2, AlertTriangle, Hash } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
