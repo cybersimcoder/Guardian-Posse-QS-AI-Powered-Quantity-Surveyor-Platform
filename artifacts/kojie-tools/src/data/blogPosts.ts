@@ -6,6 +6,8 @@ export interface BlogPostType {
   excerpt: string;
   tags: string[];
   content: string;
+  image: string;
+  imageAlt: string;
   toolCta?: { label: string; text: string; path: string };
 }
 
@@ -17,6 +19,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "8 min read",
     excerpt: "There are ~4,000 active NRC material licenses in the US. Every one will need a MARSSIM Final Status Survey before license termination. Until now, everyone was using Excel. Here's why that has to change.",
     tags: ["MARSSIM", "FSS Software", "Nuclear Decommissioning", "NRC", "NUREG-1575"],
+    image: "/kojie-tools/blog-marssim-software.png",
+    imageAlt: "Radiation Protection Surveyor scanning surfaces in a decommissioned nuclear research facility",
     toolCta: { label: "Try the free MARSSIM WRS test calculator:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
     content: `
 <h2>The State of MARSSIM Software in 2026</h2>
@@ -61,6 +65,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "10 min read",
     excerpt: "Every nuclear decommissioning survey requires comparison to a DCGL_W. For research laboratories, C-14 and H-3 are the dominant isotopes. Here's exactly how DCGLs are calculated and what values to use.",
     tags: ["DCGL", "C-14", "H-3", "Tritium", "10 CFR 20.1402", "NUREG-1757", "Nuclear Decommissioning"],
+    image: "/kojie-tools/blog-dcgl-calculator.png",
+    imageAlt: "Nuclear laboratory radiation measurement instruments — dosimeter, scintillation detector, LSC counter",
     toolCta: { label: "Calculate DCGL_W for your isotope:", text: "Open DCGL Calculator →", path: "/dcgl-calculator" },
     content: `
 <h2>What is a DCGL?</h2>
@@ -125,6 +131,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "7 min read",
     excerpt: "Nuclear D&D contractors are radiation experts. They are rarely cost management experts. The result: projects that run 30–50% over budget. Here's what a Quantity Surveyor does in a decommissioning context — and why the industry desperately needs them.",
     tags: ["Nuclear Decommissioning", "Quantity Surveying", "D&D Cost Estimating", "Progress Claims", "NRC", "Nuclear QS"],
+    image: "/kojie-tools/blog-nuclear-qs.png",
+    imageAlt: "Workers in protective suits decommissioning a nuclear research laboratory facility",
     content: `
 <h2>The Nuclear D&D Cost Problem</h2>
 <p>Nuclear decommissioning projects have a well-documented cost overrun problem. The Government Accountability Office has reported repeatedly that DOE decommissioning projects routinely exceed initial estimates by 30% or more. For commercial NRC licensees — universities, hospitals, research facilities — the problem is less visible but equally real.</p>
@@ -175,6 +183,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "12 min read",
     excerpt: "The WRS test is the statistical backbone of every MARSSIM Final Status Survey. Most RPS professionals use it without fully understanding it — which leads to errors that can invalidate an entire survey. Here's the complete guide.",
     tags: ["Wilcoxon Rank Sum Test", "WRS Test", "MARSSIM", "NUREG-1575", "Nuclear Statistics", "FSS Clearance", "Radiation Survey"],
+    image: "/kojie-tools/blog-wrs-test.png",
+    imageAlt: "Statistical radiation survey data visualization showing measurement distributions for WRS analysis",
     toolCta: { label: "Run the WRS test on your own data:", text: "Open WRS Calculator →", path: "/wrs-calculator" },
     content: `
 <h2>Why the WRS Test?</h2>
@@ -252,6 +262,8 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "9 min read",
     excerpt: "Terminating an NRC materials license requires navigating 10 CFR 20.1402, MARSSIM survey requirements, ALARA demonstrations, and state coordination. Most facilities get stuck somewhere in this process. Here's the complete roadmap.",
     tags: ["NRC License Termination", "10 CFR 20.1402", "Nuclear Decommissioning Checklist", "NRC Materials License", "KDHE", "Decommissioning Plan", "MARSSIM"],
+    image: "/kojie-tools/blog-license-termination.png",
+    imageAlt: "Official NRC license termination documents being signed at a regulatory office",
     content: `
 <h2>Understanding NRC License Termination</h2>
 <p>Under 10 CFR 30.36, NRC material licensees must formally terminate their license when they no longer need it. You can't simply stop using radioactive material and let the license lapse — the NRC requires documented decommissioning that demonstrates the facility meets unrestricted release criteria under <strong>10 CFR 20.1402</strong> (or restricted release under 10 CFR 20.1403, which is rarely sought).</p>

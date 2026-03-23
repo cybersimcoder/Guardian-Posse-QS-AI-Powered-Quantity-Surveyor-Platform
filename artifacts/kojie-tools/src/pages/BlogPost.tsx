@@ -47,6 +47,16 @@ export default function BlogPost() {
           </div>
         </div>
 
+        {/* Hero Image */}
+        <div className="rounded-2xl overflow-hidden border border-border aspect-video w-full">
+          <img
+            src={post.image}
+            alt={post.imageAlt}
+            className="w-full h-full object-cover"
+            loading="eager"
+          />
+        </div>
+
         {/* Divider */}
         <div className="h-px bg-gradient-to-r from-primary/30 via-border to-transparent" />
 

@@ -59,8 +59,8 @@ function wrsStatAndCritical(background: number[], survey: number[]) {
 }
 
 export default function WrsCalculator() {
-  const [bgRaw, setBgRaw] = useState("");
-  const [svRaw, setSvRaw] = useState("");
+  const [bgRaw, setBgRaw] = useState("118 124 131 138 122 135 127 142 119 133");
+  const [svRaw, setSvRaw] = useState("129 141 136 152 127 144 138 148 131 140");
   const [showDetails, setShowDetails] = useState(false);
 
   const bg = parseValues(bgRaw);

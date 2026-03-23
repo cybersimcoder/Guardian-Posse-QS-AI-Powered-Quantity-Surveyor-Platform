@@ -20,7 +20,7 @@ const METHODS = [
 export default function DcglCalculator() {
   const [isotopeId, setIsotopeId] = useState("C-14");
   const [method, setMethod] = useState("direct-scan");
-  const [measured, setMeasured] = useState("");
+  const [measured, setMeasured] = useState("2840");
   const [customDcgl, setCustomDcgl] = useState("");
   const [areaInput, setAreaInput] = useState("100");
   const [showDetails, setShowDetails] = useState(false);

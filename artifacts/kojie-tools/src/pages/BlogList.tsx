@@ -27,28 +27,40 @@ export default function BlogList() {
             <button
               key={post.slug}
               onClick={() => setLoc(`/blog/${post.slug}`)}
-              className="w-full text-left group p-6 bg-card border border-border rounded-2xl hover:border-primary/30 transition-all duration-200 hover:-translate-y-0.5"
+              className="w-full text-left group bg-card border border-border rounded-2xl hover:border-primary/30 transition-all duration-200 hover:-translate-y-0.5 overflow-hidden"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{post.readTime}</span>
-                  </div>
-                  <h2 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{post.title}</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{post.excerpt}</p>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {post.tags.slice(0, 4).map(tag => (
-                      <span key={tag} className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 text-2xl font-display font-bold text-muted/30 tabular-nums self-center hidden sm:block">
-                  0{i + 1}
-                </div>
+              {/* Thumbnail */}
+              <div className="w-full aspect-video overflow-hidden">
+                <img
+                  src={post.image}
+                  alt={post.imageAlt}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
               </div>
-              <div className="flex items-center gap-1 mt-4 text-xs text-primary font-bold">
-                Read article <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+
+              <div className="p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{post.readTime}</span>
+                    </div>
+                    <h2 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{post.title}</h2>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{post.excerpt}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {post.tags.slice(0, 4).map(tag => (
+                        <span key={tag} className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-2xl font-display font-bold text-muted/30 tabular-nums self-center hidden sm:block">
+                    0{i + 1}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 mt-4 text-xs text-primary font-bold">
+                  Read article <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                </div>
               </div>
             </button>
           ))}
