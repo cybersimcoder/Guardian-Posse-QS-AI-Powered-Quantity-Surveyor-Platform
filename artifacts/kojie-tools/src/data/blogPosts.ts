@@ -354,4 +354,328 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>With complete and accurate documentation — particularly the MARSSIM statistical calculations — NRC review time can be significantly shortened. The most common cause of delay is incomplete or incorrect WRS test documentation that requires information requests and resubmission.</p>
     `.trim(),
   },
+  {
+    slug: "marssim-survey-unit-classification",
+    title: "MARSSIM Survey Unit Classification: How to Get Class 1, 2, and 3 Right",
+    category: "Technical Guide",
+    readTime: "9 min read",
+    excerpt: "The single most consequential decision in any MARSSIM Final Status Survey is survey unit classification. Get it wrong and you'll either miss contamination (and fail NRC review) or waste tens of thousands on over-surveying. Here's the complete classification guide.",
+    tags: ["MARSSIM", "Survey Unit Classification", "Class 1", "Class 2", "Class 3", "NUREG-1575", "FSS", "Nuclear Decommissioning"],
+    image: "/kojie-tools/blog-survey-unit-classification.png",
+    imageAlt: "Nuclear laboratory floor plan with color-coded radiation survey zones showing Class 1, 2, and 3 classification areas",
+    toolCta: { label: "Run statistical tests for your survey units:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
+    content: `
+<h2>Why Classification is the Pivotal Decision</h2>
+<p>Every MARSSIM Final Status Survey begins with a foundational question: which areas of the facility are Class 1, which are Class 2, and which are Class 3? The answer determines everything downstream — how many measurements you must take, which statistical test you use, what level of survey intensity is required, and ultimately how much the FSS costs.</p>
+<p>Classification errors are the most expensive mistakes in nuclear decommissioning. Classify a genuinely contaminated Class 1 room as Class 2 and you may miss residual contamination that causes NRC rejection and a complete re-survey. Classify every room as Class 1 out of excessive caution and you'll collect thousands of unnecessary measurements at significant cost. The correct classification requires judgment grounded in the facility's radiological use history — which is why MARSSIM requires you to document the basis for every classification decision.</p>
+
+<h2>The Three Survey Unit Classes Defined</h2>
+<p><strong>Class 1 areas</strong> are those with the highest potential for residual radioactive contamination. NUREG-1575 defines Class 1 as areas where radioactive materials were used or stored, where contamination above background has been identified, or where the prior use history suggests there is a reasonable likelihood of residual contamination above DCGL levels. Class 1 receives the most intensive survey treatment: the largest sample sizes and the Wilcoxon Rank Sum (WRS) statistical test.</p>
+<p><strong>Class 2 areas</strong> are those with a lower potential for contamination. These areas had some radioactive material use or potential for contamination, but prior surveys or use history suggest contamination is unlikely to exceed DCGL levels. Class 2 uses intermediate sample sizes and the Sign test (or WRS test) for statistical clearance.</p>
+<p><strong>Class 3 areas</strong> are those where radioactive materials were never used and where contamination above background is not expected — typically administrative areas, exterior spaces, and mechanical rooms remote from laboratory use. Class 3 requires the fewest measurements and uses the Sign test with small sample sizes.</p>
+
+<h2>The Information Required for Classification</h2>
+<p>MARSSIM requires you to base classification on documented evidence, not assumptions. The key information sources are:</p>
+<ul>
+<li><strong>Facility use history</strong>: Which rooms were used for what radioactive material, at what quantities, for how long? Lab notebooks, license amendment records, and building floor plans annotated with use areas are essential sources.</li>
+<li><strong>Radiological survey records</strong>: Historical contamination surveys — particularly any contamination incidents, spills, or documented removals — provide direct evidence of which areas had contamination events.</li>
+<li><strong>Preliminary characterization survey</strong>: The pre-FSS characterization survey, required before the MARSSIM survey design is finalized, provides current radiological data to inform classification. Areas with detectable contamination above background in the characterization survey must be Class 1 or Class 2.</li>
+<li><strong>Physical characteristics</strong>: Porous surfaces (concrete floors, uncoated cinder block walls) in rooms with liquid radioactive material use are higher risk than smooth sealed surfaces. HVAC connections between rooms can spread contamination beyond the point of use.</li>
+</ul>
+
+<h2>Common Classification Mistakes</h2>
+<p>In practice, the most common misclassification errors are:</p>
+<ul>
+<li><strong>Classifying corridors adjacent to hot rooms as Class 3</strong>: Corridors adjacent to rooms with heavy radioactive material use — particularly if materials were transported through them — should generally be Class 2, not Class 3. Contamination tracks on flooring and door handles are common.</li>
+<li><strong>Treating "low activity" as "no contamination"</strong>: Research labs using microcurie quantities of H-3 or C-14 for years accumulate surface contamination on work surfaces, fume hood sashes, centrifuge rotors, and nearby floors even if no single use was large. Cumulative contamination is the issue.</li>
+<li><strong>Ignoring HVAC and drain connections</strong>: Shared HVAC plenum above a contaminated lab can spread surface contamination to neighboring rooms. Floor drains connected to fume hoods may have contamination in the drain pan, p-trap, and surrounding floor.</li>
+<li><strong>Classifying rooms by use area only, not by surface type</strong>: A large room with a small hot-use bench in one corner may warrant Class 1 for the bench area and immediate surroundings, Class 2 for the rest of the room, rather than a single classification for the entire room. Sub-unit classification is allowed and often appropriate.</li>
+</ul>
+
+<h2>Documenting the Classification Basis</h2>
+<p>The FSS report must include the classification basis for every survey unit. The NRC reviewer will assess whether the classifications were appropriate — and if a survey unit was downgraded from Class 1 to Class 2 without adequate justification, they will ask for a supplemental survey of that area. Classification documentation should include:</p>
+<ul>
+<li>A floor plan showing all survey unit boundaries and class designations</li>
+<li>For each Class 1 unit: the specific evidence of contamination or high-likelihood use that drove the Class 1 designation</li>
+<li>For each Class 2 unit: the rationale for why Class 1 was not required</li>
+<li>For each Class 3 unit: explicit confirmation that radioactive materials were never used and no pathway for contamination exists</li>
+<li>Reference to the characterization survey data that informed the classification</li>
+</ul>
+
+<h2>What Classification Determines Downstream</h2>
+<p>Once classification is set, it drives sample sizes through MARSSIM Table 5.3. For a typical Class 1 survey unit with α = β = 0.05 and a shift parameter of Δ/σ = 3, the minimum sample size is approximately <strong>16 measurements per unit</strong> (plus matched background reference measurements). For Class 2, the Sign test with smaller sample sizes typically requires 6–10 measurements. For Class 3, the Sign test may require as few as 4–6 measurements.</p>
+<p>At a labor cost of $150–$300 per measurement (including sample collection, LSC analysis for H-3, and documentation), the difference between Class 1 and Class 3 treatment for a given area is $1,500–$3,000 per survey unit. A facility with 40 survey units where 10 are unnecessarily upgraded to Class 1 is wasting $15,000–$30,000 in survey costs.</p>
+<p>The inverse error — under-classifying contaminated areas — is far more expensive. A failed FSS requires remediation, documentation of the re-decontamination, and a complete re-survey of the failed units, typically adding $20,000–$100,000 to project costs and 3–12 months to the timeline.</p>
+
+<h2>The Kojie.works Approach to Classification</h2>
+<p>The Kojie platform manages survey unit classification as a first-class data entity. Each survey unit carries its class designation, the documented basis for that designation, the isotopes present, and the applicable DCGL values. The system enforces consistency: you cannot specify a scan-based measurement method for H-3 survey units regardless of class, and you cannot begin data collection for a survey unit without a documented classification basis.</p>
+<p>When classification is entered, the platform automatically calculates the minimum required sample sizes for that unit based on the MARSSIM Table 5.3 parameters. The 4-agent AI consensus system reviews classification decisions against the characterization data and use history — flagging cases where a Class 2 designation may be underweighted given the available evidence.</p>
+    `.trim(),
+  },
+  {
+    slug: "nuclear-decommissioning-contract-structure",
+    title: "Nuclear Decommissioning Contracts: Payment Milestones, Scope, and Avoiding Costly Disputes",
+    category: "Contract & Legal",
+    readTime: "8 min read",
+    excerpt: "The most expensive nuclear decommissioning disputes aren't about radiation — they're about money. Vague scope definitions, ambiguous payment milestones, and missing variation clauses cost facilities and contractors hundreds of thousands of dollars. Here's how to structure a D&D contract properly.",
+    tags: ["Nuclear Decommissioning Contract", "D&D Payment Milestones", "Progress Claims", "Nuclear Contract Law", "Decommissioning Scope of Work", "NRC"],
+    image: "/kojie-tools/blog-decommissioning-contract.png",
+    imageAlt: "Two professionals signing a nuclear decommissioning services contract in a formal boardroom setting",
+    content: `
+<h2>The Contract Problem Nobody Talks About</h2>
+<p>When nuclear decommissioning projects go wrong, the post-mortem usually focuses on the technical failures: unexpected contamination, failed FSS survey units, NRC information requests that stall for months. What gets less attention is the contractual failure that usually precedes and amplifies every technical problem.</p>
+<p>A nuclear D&D contract is a legally binding document governing a complex, technically uncertain project being performed by a regulated contractor under NRC (or Agreement State) oversight. It needs to address scope definition, payment structure, regulatory compliance responsibilities, variation management, and dispute resolution in a field where cost and schedule uncertainty is inherent. Most don't.</p>
+<p>The typical nuclear decommissioning services agreement is 5–10 pages long, written by a contractor's non-specialist legal counsel, and based on a general construction services template with some radiation safety language added. It is routinely inadequate for the complexity of the work it purports to govern.</p>
+
+<h2>The Essential Elements of a D&D Contract</h2>
+<p>A properly structured nuclear decommissioning services contract needs these components:</p>
+<ul>
+<li><strong>Detailed Scope of Work</strong>: Not "decommission the laboratory" — a room-by-room, system-by-system breakdown of exactly what work the contractor is responsible for, including characterization surveys, decontamination activities, equipment removal, waste packaging and manifesting, final status surveys, and reporting.</li>
+<li><strong>Technical Standards Reference</strong>: Explicit identification of the regulatory standards governing the work. For NRC licensees, this means 10 CFR Part 20, NUREG-1575 (MARSSIM), and NUREG-1757. For Agreement State projects, the applicable state regulations. Vague references to "applicable regulations" create disputes about who bears the cost of regulatory changes mid-project.</li>
+<li><strong>Licensed Personnel Requirements</strong>: Which roles require licensed or certified individuals? The Radiation Protection Surveyor of record should be identified by name or qualification. The RPS certifies the FSS report — this is a regulatory function with personal liability, and the contract must be clear about who it is.</li>
+<li><strong>Milestone-Based Payment Structure</strong>: Progress payments tied to objectively verifiable milestones rather than subjective percent-complete estimates (see below).</li>
+<li><strong>Variation Management Clause</strong>: How are scope changes handled? What triggers a variation? Who approves variations and within what timeframe? Disputes about whether additional work was in-scope or a variation are the most common cause of nuclear D&D litigation.</li>
+<li><strong>Dispute Resolution Mechanism</strong>: Given the specialized nature of nuclear D&D, standard litigation is a poor dispute resolution mechanism. Binding arbitration with an arbitrator who has nuclear decommissioning expertise is strongly preferable.</li>
+</ul>
+
+<h2>Why Milestone Payments Beat Percent-Complete</h2>
+<p>The most common payment structure in nuclear D&D contracts is the percent-complete progress claim: the contractor submits a monthly claim asserting that, say, 45% of the scope is complete, and the client pays accordingly. This structure is fundamentally flawed for decommissioning work.</p>
+<p>The problem is that "45% complete" is an opinion, not a fact. Two parties can look at the same project and reach very different percent-complete assessments — and without an independent quantity surveyor on the project, there is no objective arbiter. Disputes about progress claims are endemic to percent-complete contract structures.</p>
+<p>A milestone-based payment structure ties each payment to a specific, verifiable project event. For a research laboratory decommissioning project, a well-structured milestone payment schedule might look like:</p>
+<ul>
+<li><strong>Tranche 1 (15%)</strong>: Mobilization, characterization survey complete, MARSSIM survey design document approved by RPS</li>
+<li><strong>Tranche 2 (25%)</strong>: Decontamination of all Class 1 areas complete, waste manifested and removed from site</li>
+<li><strong>Tranche 3 (30%)</strong>: Final Status Survey data collection complete for all survey units</li>
+<li><strong>Tranche 4 (20%)</strong>: FSS report submitted to NRC/Agreement State</li>
+<li><strong>Tranche 5 (10%)</strong>: License termination letter received</li>
+</ul>
+<p>Each milestone is binary — either the characterization survey is complete and the design document is approved, or it isn't. There is no argument about whether it's 47% or 52% complete. This structure protects both parties: the client only pays for work that is demonstrably done, and the contractor has clear milestones to work toward with predictable cash flow.</p>
+
+<h2>The Variation Trap</h2>
+<p>Variations (scope changes) are inevitable in nuclear decommissioning. The characterization survey almost always reveals contamination in unexpected areas. NRC information requests may require additional survey work. Building conditions discovered during decontamination may require more extensive surface removal than anticipated.</p>
+<p>The danger zone is when variations are performed without agreement. A contractor who encounters unexpected contamination and immediately begins remediation — without stopping to document the scope change and get written approval — has no contractual basis for additional payment. A client who verbally approves additional work but refuses to sign a formal variation order creates the same problem from the other direction.</p>
+<p>The contract must specify: the definition of a variation (any work not explicitly in the Scope of Work), the process for identifying and pricing variations before work commences, the approval threshold (who can approve variations under X dollars), and the consequence of performing unauthorized variation work (typically: no payment without prior written approval).</p>
+<p>Well-managed nuclear D&D projects treat every variation as a formal transaction. This may feel bureaucratic on a first encounter, but it is the only way to prevent the "scope creep and blame" dynamic that defines poorly managed decommissioning projects.</p>
+
+<h2>Jurisdiction and Regulatory Responsibility</h2>
+<p>For projects in Agreement States (like Kansas under KDHE K.A.R. 28-35), the contract must clearly allocate regulatory responsibility. The NRC/Agreement State communicates with the licensee, not the contractor. But the contractor is performing the regulated work. The contract must specify:</p>
+<ul>
+<li>Who prepares and submits the license termination request (typically the contractor prepares, the licensee submits)</li>
+<li>Who is responsible for responding to NRC information requests</li>
+<li>Who certifies the FSS report (the licensed RPS of record)</li>
+<li>What happens if NRC requires additional surveys: is this a contractor obligation or a variation?</li>
+<li>Who bears the cost of regulatory delays outside either party's control</li>
+</ul>
+
+<h2>How Kojie.works Supports Contract Management</h2>
+<p>The Kojie platform generates NRC and KDHE-compliant progress claim documents tied directly to MARSSIM survey unit completion data. Because survey units in the platform carry their class designation, measurement data, and statistical test results, a progress claim can reference exactly which survey units have passed FSS, how many remain, and what percentage of the total survey scope is complete — with objective, audit-trailed data behind every number.</p>
+<p>This transforms progress claims from negotiating positions into verifiable facts. The claim says 67% of Class 1 survey units have passed WRS clearance, and the platform has the complete measurement data to back it up. Disputes become much harder to sustain when the underlying data is transparent and reproducible.</p>
+    `.trim(),
+  },
+  {
+    slug: "alara-nuclear-decommissioning",
+    title: "ALARA in Nuclear Decommissioning: What the NRC Actually Requires You to Document",
+    category: "Regulatory Guidance",
+    readTime: "7 min read",
+    excerpt: "ALARA — As Low As Reasonably Achievable — is a legal requirement for NRC license termination, not just a philosophy. But what does the NRC actually look for in your ALARA demonstration? Most FSS reports get this wrong. Here's exactly what is required.",
+    tags: ["ALARA", "NRC License Termination", "10 CFR 20.1402", "10 CFR 20.1403", "ALARA Decommissioning", "FSS Report", "Nuclear Decommissioning"],
+    image: "/kojie-tools/blog-alara-documentation.png",
+    imageAlt: "Health physicist reviewing ALARA radiation dose records and monitoring dosimetry data in a nuclear facility control room",
+    toolCta: { label: "Manage your FSS documentation digitally:", text: "Try Kojie →", path: "/" },
+    content: `
+<h2>ALARA Is Not Optional in Decommissioning</h2>
+<p>Ask most health physicists what ALARA means and they'll tell you it's the principle that radiation doses should be kept as low as reasonably achievable, economic and social factors being taken into account. That's correct but incomplete for decommissioning purposes. Under 10 CFR 20.1402, NRC license termination requires not just that residual contamination meets the 25 mrem/year dose criterion — it also requires an explicit demonstration that <strong>the residual contamination has been reduced to ALARA levels</strong>.</p>
+<p>This is a distinct, additional requirement. A facility could theoretically have all survey units pass WRS statistical tests against DCGL_W and still fail the ALARA requirement if it could be shown that further decontamination was reasonably achievable. The NRC takes this seriously. FSS reports that treat ALARA as a checkbox — a single paragraph asserting "ALARA principles were followed throughout the project" — regularly receive information requests asking for a more substantive analysis.</p>
+
+<h2>What the NRC Guidance Actually Says</h2>
+<p>NUREG-1757, Volume 2, Section 2.11 addresses the ALARA requirement for license termination. The key regulatory basis is:</p>
+<ul>
+<li><strong>10 CFR 20.1402</strong>: The unrestricted release standard — residual radioactivity that results in a TEDE of 25 mrem/year or less AND is ALARA.</li>
+<li><strong>10 CFR 20.1403</strong>: The restricted release standard — allows higher residual activity with institutional controls, but still requires ALARA.</li>
+<li><strong>Regulatory Guide 4.21</strong>: "Minimization of Contamination and Radioactive Waste Generation: Life-Cycle Planning" — provides NRC guidance on ALARA planning, including for decommissioning.</li>
+</ul>
+<p>The NUREG guidance makes clear that ALARA in decommissioning means analyzing whether additional decontamination effort — beyond what was done — would provide a radiation protection benefit that justifies the cost and worker dose. This is a cost-benefit analysis, not a vague principle.</p>
+
+<h2>The Three-Part ALARA Demonstration</h2>
+<p>A defensible ALARA demonstration in an FSS report has three components:</p>
+
+<h3>1. Document What Was Done</h3>
+<p>Describe the decontamination methods used for each survey unit and why they were selected. For Class 1 areas with high contamination: chemical decontamination methods, abrasive techniques, and surface removal should be documented. For Class 2 areas: wet wiping and smear decontamination. The documentation should show progressive decontamination — before/after measurements demonstrating that each decontamination cycle reduced contamination levels.</p>
+<p>If decontamination was stopped before measurements reached background, document why. Was the material non-transferable contamination fixed in a matrix? Did further decontamination risk generating significantly larger waste volumes with minimal dose reduction? These are legitimate ALARA bases.</p>
+
+<h3>2. Analyze Residual Dose</h3>
+<p>For any survey unit where residual contamination remains above background (even if below DCGL_W), estimate the dose to the hypothetical critical group from that residual contamination. RESRAD-ONSITE is the standard code for this analysis, but simplified dose estimates using the DCGL dose factors from NUREG-1757 are acceptable for most research laboratory projects.</p>
+<p>The goal is to demonstrate that the remaining dose is small. If all survey units pass WRS at measurement levels well below DCGL_W — say, at 15–20% of DCGL_W — the corresponding dose is 3–5 mrem/year, well within the 25 mrem/year limit and clearly ALARA. The numbers need to be in the report.</p>
+
+<h3>3. Justify the Stopping Point</h3>
+<p>This is the component most FSS reports omit. The ALARA analysis must explain why decontamination was not continued to background levels. The typical justification framework:</p>
+<ul>
+<li><strong>Cost-benefit analysis</strong>: Estimate the cost of additional decontamination that would reduce dose by X mrem/year. Using the NRC's implicit value of $2,000 per person-rem (from Regulatory Guide 8.8), calculate whether the additional cost is justified by the dose reduction. If further decontamination costs $10,000 and would reduce annual dose by 2 mrem/year (0.002 person-rem per year for one critical group member), the cost per person-rem is $5,000/person-rem — barely above the NRC threshold and arguably not ALARA-justified.</li>
+<li><strong>Worker dose consideration</strong>: Additional decontamination delivers additional dose to the workers performing the work. If reducing residual dose by 1 mrem/year to future occupants requires delivering 500 mrem to the worker performing the decontamination, the net dose impact is clearly negative.</li>
+<li><strong>Waste volume and classification</strong>: More aggressive decontamination generates more radioactive waste. If surface removal would generate Class A LLW requiring disposal at significant cost, while surface wiping reduces contamination to 10% of DCGL_W, the ALARA balance may favor stopping at the wiped surface level.</li>
+</ul>
+
+<h2>Common ALARA Documentation Failures</h2>
+<p>The NRC most commonly issues information requests on ALARA for these reasons:</p>
+<ul>
+<li><strong>"ALARA was maintained throughout decommissioning" with no analysis</strong>: This is the most common failure. Asserting ALARA without demonstrating it is not sufficient.</li>
+<li><strong>No dose estimate for residual contamination</strong>: The ALARA analysis must quantify the residual dose, not just confirm it's below DCGL.</li>
+<li><strong>Missing justification for stopping decontamination</strong>: Why was decontamination stopped when measurements were still above background? If there's no documented reason, the NRC will ask.</li>
+<li><strong>No worker dose records</strong>: If significant worker dose was incurred during decontamination, it should be documented. High worker dose is relevant to the ALARA cost-benefit analysis.</li>
+</ul>
+
+<h2>ALARA in the Kojie.works Platform</h2>
+<p>Kojie's MARSSIM management module tracks measurement trends across decontamination cycles — storing before/after data for each decontamination event with timestamps and method documentation. When FSS reports are generated, the platform assembles the ALARA narrative from this data, showing the progressive contamination reduction and the measurement levels at which each survey unit was cleared.</p>
+<p>The 4-agent AI consensus system performs a ALARA assessment as part of each survey unit pass/fail determination, flagging cases where residual measurements are close to DCGL_W and where additional decontamination effort should be documented or justified. This turns ALARA from an afterthought into an integrated part of the survey workflow.</p>
+    `.trim(),
+  },
+  {
+    slug: "nuclear-decommissioning-project-delays",
+    title: "Why Nuclear Decommissioning Projects Are Always Late: 7 Root Causes (And How to Prevent Them)",
+    category: "Project Management",
+    readTime: "8 min read",
+    excerpt: "The average nuclear decommissioning project runs 6–18 months over its original schedule. This isn't bad luck — it's a predictable set of failures that occur on almost every project. Here are the 7 root causes and the practical fixes.",
+    tags: ["Nuclear Decommissioning Project Management", "D&D Schedule", "Decommissioning Timeline", "Nuclear Project Delays", "NRC License Termination", "MARSSIM Schedule"],
+    image: "/kojie-tools/blog-project-management.png",
+    imageAlt: "Nuclear decommissioning project management command center with detailed Gantt chart milestone schedule",
+    content: `
+<h2>The Schedule Problem Is Systemic</h2>
+<p>The nuclear decommissioning industry has a schedule problem that is widely acknowledged and poorly understood. Ask any facility that has completed a research laboratory decommissioning how long it took versus the original estimate, and the answer is almost always the same: it took longer. Often significantly longer.</p>
+<p>This isn't primarily a function of unexpected technical discoveries — though those contribute. It's a function of structural problems that exist on virtually every project. The same mistakes get made on every job because nobody has built the institutional knowledge to prevent them. The knowledge lives with individual project managers and RPS professionals who move between employers, and rarely gets codified into systematic project controls.</p>
+<p>Here are the seven root causes of nuclear D&D schedule overruns, in order of how frequently they occur.</p>
+
+<h2>Cause 1: Survey Design Done Too Late</h2>
+<p>MARSSIM explicitly requires the Final Status Survey design — including survey unit classifications, sample sizes, DCGL values, and measurement methods — to be finalized <em>before</em> data collection begins. In practice, many projects begin collecting measurements before the survey design is formally documented, then retrofit the design to match the data collected.</p>
+<p>This creates an expensive problem. When the NRC reviews the FSS report, they look for internal consistency between the design document and the collected data. Measurements taken before the design was finalized, at locations that don't match the design, or using methods not specified in the design create information request triggers that add months to NRC review time. The fix is simple: complete and have the survey design formally reviewed (ideally by the RPS of record) before a single FSS measurement is taken.</p>
+
+<h2>Cause 2: Underestimating Characterization Time</h2>
+<p>The radiological characterization survey — the pre-FSS baseline that establishes where contamination is — is almost universally underestimated. Facilities plan two weeks for characterization and it takes six. Why? Because characterization almost always finds more contamination in more locations than expected.</p>
+<p>Unexpected contamination in characterization means reclassification of survey units upward (more Class 1 areas than planned), additional decontamination scope, and a revised survey design. All of this takes time. Building in realistic contingency — at least 50% more time than the initial characterization estimate — is a project management discipline that the nuclear D&D industry consistently fails to apply.</p>
+
+<h2>Cause 3: H-3 Measurement Turnaround Time</h2>
+<p>Tritium (H-3) measurements require LSC analysis of smear samples. Unlike direct scan measurements, which give results in the field in real time, LSC analysis is a laboratory process. Samples must be collected in the field, transported to an analytical laboratory, prepared (adding scintillation cocktail, dark-adapting), and counted in the LSC analyzer — a process that typically takes 2–5 business days from sample collection to result.</p>
+<p>For projects with significant H-3 survey scope, this turnaround time creates a critical path bottleneck. If you have 200 H-3 smear samples to collect and analyze, and your laboratory processes 50 per week, you have at minimum a 4-week analytical bottleneck built into your schedule — before accounting for any resampling required for failed measurements. Projects that don't model this bottleneck explicitly in their schedule routinely underestimate FSS duration by 4–8 weeks.</p>
+
+<h2>Cause 4: Failed Survey Units Requiring Re-Survey</h2>
+<p>No project plan accounts for failed survey units. But on real projects — particularly Class 1 areas with significant historic use — 10–25% of survey units fail WRS on the first attempt. Each failure means: additional decontamination (2–5 days), re-sampling (1–2 days), laboratory analysis (3–5 days for H-3), WRS recalculation, and report update. That's 2–3 weeks per failed unit, and if multiple units fail simultaneously, the delays stack.</p>
+<p>The fix is not to assume no failures (they will happen) but to sequence survey work so that high-risk units are done first, leaving time in the schedule to address re-surveys before the FSS report is needed. Running all survey units simultaneously and finding 15 failures at the end of data collection is a scheduling catastrophe that is entirely avoidable.</p>
+
+<h2>Cause 5: FSS Report Writing Underestimated</h2>
+<p>The Final Status Survey report is a substantial document. A comprehensive FSS report for a medium-sized research facility — 20–40 survey units, multiple isotopes — will run 100–300 pages plus appendices. Writing it requires compiling all measurement data, calculating WRS tests for every survey unit (with complete documentation of all ranks and statistics), writing the ALARA analysis, and assembling decontamination records, waste disposal manifests, instrument calibration records, and regulatory correspondence.</p>
+<p>Most project schedules allocate two to three weeks for FSS report writing. In practice, it almost always takes four to eight weeks. Every piece of data from the field needs to be verified, formatted, and cross-referenced. WRS calculations need an independent check. The ALARA analysis needs to be written from scratch. The document needs legal review for anything going to KDHE or the NRC. Two weeks is not a serious allocation for this task.</p>
+
+<h2>Cause 6: NRC Information Request Response Time</h2>
+<p>When the NRC reviews an FSS report and has questions — which they almost always do — they issue an Information Request (IR). The licensee has 30 days to respond (extensions can be requested). But generating a thorough IR response is not a 30-day task if the original FSS documentation is incomplete or poorly organized.</p>
+<p>IR responses require going back to raw data, potentially collecting additional measurements, redoing WRS calculations, and producing supplemental documentation. If the original project records are disorganized — data in multiple spreadsheets, scanned paper records, inconsistent file naming — finding the information to answer an NRC question can take weeks in itself. Projects that maintain audit-ready, organized records throughout (not just at the end) dramatically reduce IR response time.</p>
+
+<h2>Cause 7: Contractor Availability Gaps</h2>
+<p>Nuclear D&D contractors are small businesses with small teams. The RPS who designed your survey may be on another project when your survey data collection begins. The laboratory technician who processes your LSC samples goes on leave. The project manager who knows your project history leaves the firm mid-project. Knowledge gaps in small contractor teams create delays that have nothing to do with the technical work — but they happen constantly.</p>
+<p>The mitigation is redundancy in documentation: keeping complete, organized records in a system that any qualified team member can pick up, rather than in individual employees' heads. A digital project management platform that maintains the full project history — all measurement data, survey designs, correspondence, and decision records — makes knowledge transfer possible when team changes occur.</p>
+
+<h2>Building a Realistic Schedule</h2>
+<p>A realistic schedule for a research laboratory decommissioning starts from these baselines, then applies project-specific adjustments:</p>
+<ul>
+<li>Characterization survey: minimum 4 weeks (double your first estimate)</li>
+<li>Survey design finalization: 2 weeks after characterization complete</li>
+<li>Decontamination (before FSS): 4–12 weeks depending on contamination extent</li>
+<li>FSS data collection: 4–8 weeks (accounting for H-3 LSC turnaround)</li>
+<li>Re-survey of failed units: budget 2 weeks contingency per 10 survey units</li>
+<li>FSS report writing: 6–8 weeks minimum</li>
+<li>NRC/Agreement State review: 6–18 months (Agreement States are often faster)</li>
+</ul>
+<p>From characterization start to license termination letter, 18–30 months is a realistic baseline for a moderate-complexity research lab. Projects that plan for 12 months will be disappointed.</p>
+    `.trim(),
+  },
+  {
+    slug: "minimum-detectable-concentration-nuclear",
+    title: "Minimum Detectable Concentration (MDC) in Nuclear Decommissioning: Calculation Guide",
+    category: "Technical Guide",
+    readTime: "10 min read",
+    excerpt: "MDC is the survey instrument's lower detection limit — and it must be below DCGL_W for your FSS data to be valid. Regulatory reviewers catch MDC errors frequently. Here's the complete calculation method and why it matters.",
+    tags: ["Minimum Detectable Concentration", "MDC Nuclear", "MARSSIM MDC", "Radiation Survey Detection Limit", "NUREG-1575", "FSS Instrumentation", "Nuclear Decommissioning"],
+    image: "/kojie-tools/blog-license-termination.png",
+    imageAlt: "Nuclear laboratory radiation measurement instruments and detection equipment for FSS surveys",
+    toolCta: { label: "Check DCGL values for your isotopes:", text: "Open DCGL Calculator →", path: "/dcgl-calculator" },
+    content: `
+<h2>What MDC Is — and Why It Controls Your Survey Validity</h2>
+<p>The <strong>Minimum Detectable Concentration (MDC)</strong> is the lowest surface activity concentration that a measurement system can reliably distinguish from background at a specified level of statistical confidence. In the MARSSIM context, MDC is calculated for each instrument-method-isotope combination used in the Final Status Survey, and the result determines whether that combination is even capable of detecting contamination at the regulatory release level.</p>
+<p>MARSSIM requires that the MDC of each survey instrument and method be <strong>less than or equal to DCGL_W</strong> for the applicable isotope. If your MDC exceeds DCGL_W, your instrument cannot reliably detect contamination at the regulatory limit — which means your survey data is incapable of demonstrating compliance. Any FSS submission using a measurement system with MDC > DCGL_W will be rejected by the NRC.</p>
+<p>This is not an obscure technicality. MDC failures are among the most common causes of NRC information requests on FSS reports. They're also among the most embarrassing — because they mean the entire survey data set may need to be discarded and re-collected with appropriately sensitive equipment.</p>
+
+<h2>The MARSSIM MDC Formula</h2>
+<p>NUREG-1575 (MARSSIM) defines the MDC for surface activity measurements using the Currie formula for the minimum detectable signal at a specified false positive rate (α = 0.05) and false negative rate (β = 0.05):</p>
+<blockquote>
+MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
+</blockquote>
+<p>Where:</p>
+<ul>
+<li><strong>B</strong> = background counts (measured during background counting period T_b)</li>
+<li><strong>T_b</strong> = background counting time (seconds)</li>
+<li><strong>T_s</strong> = sample or survey counting time (seconds)</li>
+<li><strong>ε</strong> = instrument detection efficiency for the isotope (counts per disintegration)</li>
+<li><strong>A</strong> = effective survey area (cm²) — the area over which the probe integrates signal</li>
+</ul>
+<p>The result is in units of dpm/100cm² (when area is normalized to 100cm²), the same units as DCGL_W. MDC must be ≤ DCGL_W for the measurement system to be valid for FSS use.</p>
+
+<h2>MDC for Different Isotopes and Methods</h2>
+<p>The MDC calculation is highly specific to the isotope and measurement method combination. The most critical cases for research laboratory decommissioning:</p>
+
+<h3>Carbon-14 (C-14) — Direct Scan</h3>
+<p>C-14 can be detected by direct scan using a GM pancake detector or proportional counter. Typical parameters:</p>
+<ul>
+<li>Background count rate: 50–200 cpm (highly variable by detector and building background)</li>
+<li>Scan speed: must be slow enough for the survey time T_s to be meaningful — typically 0.1–0.2 m/s for a pancake probe</li>
+<li>Detector efficiency for C-14 (14C beta at surface): 3–8% for GM pancake; 10–20% for large-area proportional counter</li>
+<li>Probe area: typically 15–20 cm² for a GM pancake (HP-210 or equivalent)</li>
+</ul>
+<p>For a typical GM pancake with 5% efficiency, 15cm² probe area, 120 cpm background, and 2-second scan time per position, the MDC calculates to approximately 3,000–5,000 dpm/100cm². This is at or near the DCGL_W of 5,000 dpm/100cm² for C-14 — meaning the margin is very thin.</p>
+<p>This is why large-area proportional counters (150cm² probe area, 15–20% efficiency) are preferred for C-14 scanning: their MDC is typically 800–1,500 dpm/100cm², well below DCGL_W.</p>
+
+<h3>Tritium (H-3) — LSC Only</h3>
+<p>H-3 has a maximum beta energy of 18.6 keV — too low to penetrate any detector window. <strong>H-3 cannot be measured by direct scan.</strong> All H-3 measurements must use Liquid Scintillation Counting (LSC) of smear samples.</p>
+<p>For LSC MDC calculation:</p>
+<ul>
+<li>LSC counting efficiency for H-3: typically 40–60% in optimized cocktail</li>
+<li>Background count rate: 15–30 cpm (depends on cocktail, vial, and instrument calibration)</li>
+<li>Counting time: typically 10 minutes per sample (T_s = 600 seconds)</li>
+<li>Smear transfer efficiency: typically 10% (smear picks up 10% of transferable surface contamination)</li>
+<li>Smear area: typically 100 cm²</li>
+</ul>
+<p>Combining LSC counting efficiency (50%) with smear transfer efficiency (10%) gives an overall collection-and-counting efficiency of about 5%. With this efficiency and typical background, the MDC for a 10-minute LSC count calculates to approximately 800–1,200 dpm/100cm² — well below the H-3 DCGL_W of 15,000 dpm/100cm². LSC is more than adequate for H-3 FSS surveys.</p>
+
+<h2>The Scan MDC vs. Static MDC Distinction</h2>
+<p>MARSSIM distinguishes between two types of MDC in survey operations:</p>
+<p><strong>Static MDC</strong> applies to fixed-position measurements where the detector stays stationary for a defined counting period T_s. The counting time is typically 1–2 minutes, giving good statistical precision. Static MDC is used for smear samples (all H-3) and fixed-point direct measurements.</p>
+<p><strong>Scan MDC</strong> applies to moving surveys where the detector is passed across surfaces. The effective counting time per unit area depends on scan speed — slower scans give lower MDC but take proportionally longer. The scan MDC formula incorporates the scan speed (v in cm/s) and the probe width (w in cm) to calculate the effective sample time:</p>
+<blockquote>T_s (effective) = w / v × (probe integration time)
+</blockquote>
+<p>Scan surveys are used primarily for Class 1 area scanning to identify elevated areas before systematic grid measurement. They should not be the only measurement method for FSS data collection — the scan MDC is typically higher than the static MDC, and scan survey data alone may not satisfy the MARSSIM statistical requirements.</p>
+
+<h2>MDC Documentation in the FSS Report</h2>
+<p>The FSS report must document MDC for every instrument-isotope-method combination used in the survey. Required documentation includes:</p>
+<ul>
+<li>Instrument make, model, and serial number</li>
+<li>Detector type and probe area</li>
+<li>Calibration data including detection efficiency for the specific isotope</li>
+<li>Background count rate (measured on-site in the survey area)</li>
+<li>Counting time used (T_s and T_b)</li>
+<li>Calculated MDC value with units</li>
+<li>Comparison to DCGL_W confirming MDC ≤ DCGL_W</li>
+</ul>
+<p>The efficiency value used for MDC must match the calibration source geometry. An efficiency measured with a point source is not valid for a surface contamination MDC — the source must be a surface distribution (typically a large-area reference source or NIST-traceable surface contamination standard).</p>
+
+<h2>What Happens When MDC Exceeds DCGL</h2>
+<p>If MDC > DCGL_W, the measurement system cannot reliably detect contamination at the clearance level. Options:</p>
+<ul>
+<li><strong>Increase counting time</strong>: Longer counts reduce MDC. If the problem is marginal, doubling T_s may bring MDC below DCGL_W.</li>
+<li><strong>Change instrument</strong>: A more efficient detector (larger probe area, higher efficiency) will have lower MDC. For C-14, switch from a GM pancake to a large-area proportional counter.</li>
+<li><strong>Accept higher detection limit for Class 3 areas only</strong>: For Class 3 areas where contamination is not expected and a scan survey is only looking for gross contamination, a somewhat higher scan MDC may be justifiable if supported by the survey design. This is not acceptable for Class 1 areas.</li>
+<li><strong>Collect more static measurements</strong>: Replace scan survey data with fixed-point static measurements at specified grid locations. More data points with longer counting times per point will satisfy MARSSIM requirements even if the scan MDC is marginal.</li>
+</ul>
+
+<h2>MDC Verification in Kojie.works</h2>
+<p>The Kojie platform requires MDC documentation at the survey unit level before data entry is permitted. Each survey unit configuration specifies the measurement method, instrument, and isotope — and the platform validates that the calculated MDC for that combination is within the acceptable range for the specified DCGL. If MDC > DCGL_W, the system flags the configuration and blocks FSS data entry until a valid measurement method is specified or the MDC calculation is corrected.</p>
+<p>This prevents the scenario — common in Excel-based systems — where an invalid measurement method is used throughout data collection, and the MDC exceedance is only discovered during FSS report review.</p>
+    `.trim(),
+  },
 ];
