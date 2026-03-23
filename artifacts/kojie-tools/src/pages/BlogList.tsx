@@ -1,0 +1,72 @@
+import { useLocation } from "wouter";
+import { BookOpen, Clock, ChevronRight } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
+import { BLOG_POSTS } from "@/data/blogPosts";
+
+export default function BlogList() {
+  const [, setLoc] = useLocation();
+  return (
+    <>
+      <SiteMeta
+        title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie AI"
+        description="Expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, and AI-powered quantity surveying. Kojie AI nuclear decommissioning blog."
+        keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology"
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
+            <BookOpen className="w-3.5 h-3.5" />
+            Expert Knowledge Base
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Nuclear Decommissioning Blog</h1>
+          <p className="text-muted-foreground">Deep technical guides for Radiation Protection Surveyors, nuclear facility managers, and decommissioning professionals.</p>
+        </div>
+
+        <div className="space-y-5">
+          {BLOG_POSTS.map((post, i) => (
+            <button
+              key={post.slug}
+              onClick={() => setLoc(`/blog/${post.slug}`)}
+              className="w-full text-left group p-6 bg-card border border-border rounded-2xl hover:border-primary/30 transition-all duration-200 hover:-translate-y-0.5"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
+                    <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{post.readTime}</span>
+                  </div>
+                  <h2 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{post.title}</h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{post.excerpt}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {post.tags.slice(0, 4).map(tag => (
+                      <span key={tag} className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">{tag}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="shrink-0 text-2xl font-display font-bold text-muted/30 tabular-nums self-center hidden sm:block">
+                  0{i + 1}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 mt-4 text-xs text-primary font-bold">
+                Read article <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="p-6 bg-card border border-border rounded-2xl text-center space-y-3">
+          <h3 className="font-bold text-foreground">Get Notified of New Articles</h3>
+          <p className="text-sm text-muted-foreground">We publish expert guides on nuclear decommissioning, MARSSIM methodology, and regulatory compliance.</p>
+          <a
+            href="https://guardian-posse.replit.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
+          >
+            Join Kojie AI — Free Access →
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,54 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Toaster } from "@/components/ui/toaster";
+import Nav from "@/components/Nav";
+import Home from "@/pages/Home";
+import DcglCalculator from "@/pages/DcglCalculator";
+import WrsCalculator from "@/pages/WrsCalculator";
+import BlogList from "@/pages/BlogList";
+import BlogPost from "@/pages/BlogPost";
+import MarsSimLanding from "@/pages/MarsSimLanding";
+import NotFound from "@/pages/not-found";
+
+function Router() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Nav />
+      <main>
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/dcgl-calculator" component={DcglCalculator} />
+          <Route path="/wrs-calculator" component={WrsCalculator} />
+          <Route path="/blog" component={BlogList} />
+          <Route path="/blog/:slug" component={BlogPost} />
+          <Route path="/marssim-software" component={MarsSimLanding} />
+          <Route component={NotFound} />
+        </Switch>
+      </main>
+      <footer className="border-t border-border mt-20 py-10 px-6">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
+          <div>
+            <span className="text-primary font-bold font-display tracking-wider">KOJIE AI</span>
+            <span className="gold-text font-bold ml-2 text-xs tracking-widest">· POWERED BY GUARDIAN POSSE</span>
+          </div>
+          <p className="text-xs">Free tools for nuclear decommissioning professionals · MARSSIM · NRC 10 CFR 20.1402 · KDHE K.A.R. 28-35</p>
+          <a href="https://guardian-posse.replit.app" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-xs">
+            Access Kojie AI Platform →
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+        <Router />
+      </WouterRouter>
+      <Toaster />
+    </>
+  );
+}
+
+export default App;

@@ -1,0 +1,285 @@
+import { useState } from "react";
+import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
+
+const ISOTOPES = [
+  { id: "C-14",  label: "Carbon-14 (C-14)", dcglW: 5000, unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",  notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2." },
+  { id: "H-3",   label: "Tritium (H-3)",     dcglW: 15000, unit: "dpm/100cm²", scannable: false, halfLife: "12.3 years",   notes: "LSC ONLY — H-3 is NOT detectable by direct scanning. All H-3 measurements must use liquid scintillation counting." },
+  { id: "Cs-137",label: "Cesium-137 (Cs-137)",dcglW: 8300, unit: "dpm/100cm²", scannable: true, halfLife: "30.2 years",   notes: "Detectable by direct scan (GM detector). Common medical/industrial source." },
+  { id: "Co-60", label: "Cobalt-60 (Co-60)", dcglW: 3700, unit: "dpm/100cm²", scannable: true,  halfLife: "5.27 years",   notes: "Gamma emitter, easily detectable. Common in reactor decommissioning." },
+  { id: "Sr-90", label: "Strontium-90 (Sr-90)", dcglW: 4200, unit: "dpm/100cm²", scannable: true, halfLife: "28.8 years", notes: "Beta emitter. Use pancake probe for surface survey." },
+  { id: "custom", label: "Custom Isotope (enter DCGL_W)", dcglW: 0, unit: "dpm/100cm²", scannable: true, halfLife: "—", notes: "Enter the site-specific DCGL_W approved by your RPS and NRC." },
+];
+
+const METHODS = [
+  { id: "direct-scan", label: "Direct Scan Survey" },
+  { id: "smear", label: "Smear / Wipe Survey" },
+  { id: "lsc", label: "LSC (Liquid Scintillation Counting)" },
+];
+
+export default function DcglCalculator() {
+  const [isotopeId, setIsotopeId] = useState("C-14");
+  const [method, setMethod] = useState("direct-scan");
+  const [measured, setMeasured] = useState("");
+  const [customDcgl, setCustomDcgl] = useState("");
+  const [areaInput, setAreaInput] = useState("100");
+  const [showDetails, setShowDetails] = useState(false);
+
+  const isotope = ISOTOPES.find(i => i.id === isotopeId)!;
+  const dcglW = isotopeId === "custom" ? Number(customDcgl) : isotope.dcglW;
+
+  // H-3 + non-LSC = invalid
+  const methodInvalid = isotopeId === "H-3" && method !== "lsc";
+
+  // Scale DCGL_W by area
+  const area = Math.max(1, Number(areaInput));
+  const scaledDcgl = dcglW * (area / 100);
+  const measuredVal = Number(measured);
+  const hasResult = measured !== "" && !isNaN(measuredVal) && dcglW > 0 && !methodInvalid;
+  const pass = hasResult && measuredVal <= scaledDcgl;
+  const ratio = hasResult ? (measuredVal / scaledDcgl * 100).toFixed(1) : null;
+
+  return (
+    <>
+      <SiteMeta
+        title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie AI"
+        description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14, H-3, Cs-137, and more. Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria. MARSSIM-aligned."
+        keywords="DCGL calculator, derived concentration guideline level, C-14 DCGL, H-3 tritium DCGL, nuclear decommissioning calculator, NRC 10 CFR 20.1402, MARSSIM DCGL, unrestricted release criteria"
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+
+        {/* Header */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
+            <Calculator className="w-3.5 h-3.5" />
+            Free Tool · No Login Required
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">DCGL Calculator</h1>
+          <p className="text-muted-foreground leading-relaxed max-w-2xl">
+            Calculate Derived Concentration Guideline Levels (DCGL_W) and determine if your surface activity measurements meet NRC unrestricted release criteria under <strong className="text-foreground">10 CFR 20.1402</strong> and the MARSSIM methodology.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Inputs */}
+          <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">1</span>
+              Input Parameters
+            </h2>
+
+            {/* Isotope */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Isotope / Radionuclide</label>
+              <div className="relative">
+                <select
+                  value={isotopeId}
+                  onChange={e => { setIsotopeId(e.target.value); setMethod("direct-scan"); }}
+                  className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground appearance-none pr-8"
+                >
+                  {ISOTOPES.map(i => <option key={i.id} value={i.id}>{i.label}</option>)}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+              </div>
+              {isotopeId !== "custom" && (
+                <p className="text-[10px] text-muted-foreground">{isotope.notes}</p>
+              )}
+            </div>
+
+            {/* Custom DCGL */}
+            {isotopeId === "custom" && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Custom DCGL_W (dpm/100cm²)</label>
+                <input
+                  type="number"
+                  value={customDcgl}
+                  onChange={e => setCustomDcgl(e.target.value)}
+                  placeholder="e.g. 5000"
+                  className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
+                />
+                <p className="text-[10px] text-muted-foreground">Use the site-specific value approved by your RPS and NRC/KDHE.</p>
+              </div>
+            )}
+
+            {/* H-3 warning */}
+            {isotopeId === "H-3" && (
+              <div className="flex items-start gap-2 p-3 rounded-lg bg-orange-500/5 border border-orange-500/20 text-xs text-orange-400">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span><strong>H-3 is NOT scannable.</strong> Tritium cannot be detected by direct scan methods. All H-3 surface activity measurements must use LSC (liquid scintillation counting). Selecting a scan method below will invalidate the calculation.</span>
+              </div>
+            )}
+
+            {/* Measurement Method */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Measurement Method</label>
+              <div className="space-y-2">
+                {METHODS.filter(m => isotopeId === "H-3" ? m.id === "lsc" : true).map(m => (
+                  <label key={m.id} className="flex items-center gap-3 cursor-pointer group">
+                    <div
+                      onClick={() => setMethod(m.id)}
+                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${method === m.id ? "border-primary bg-primary/20" : "border-border"}`}
+                    >
+                      {method === m.id && <div className="w-2 h-2 rounded-full bg-primary" />}
+                    </div>
+                    <span className={`text-sm ${method === m.id ? "text-foreground" : "text-muted-foreground"}`}>{m.label}</span>
+                  </label>
+                ))}
+              </div>
+              {methodInvalid && (
+                <p className="text-xs text-red-400 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" /> H-3 cannot be measured by scanning. Use LSC only.
+                </p>
+              )}
+            </div>
+
+            {/* Survey area */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Survey / Sample Area (cm²)</label>
+              <input
+                type="number"
+                value={areaInput}
+                onChange={e => setAreaInput(e.target.value)}
+                className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
+              />
+              <p className="text-[10px] text-muted-foreground">DCGL_W is defined per 100cm². Enter your actual survey area to auto-scale.</p>
+            </div>
+
+            {/* Measured activity */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Measured Surface Activity (dpm)</label>
+              <input
+                type="number"
+                value={measured}
+                onChange={e => setMeasured(e.target.value)}
+                placeholder={`e.g. ${Math.round(dcglW * 0.6)}`}
+                className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
+              />
+            </div>
+          </div>
+
+          {/* Results */}
+          <div className="space-y-4">
+            {/* DCGL Panel */}
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">2</span>
+                DCGL Reference Values
+              </h2>
+              <div className="space-y-3">
+                {[
+                  { label: "Isotope", value: isotopeId === "custom" ? "Custom" : isotope.label },
+                  { label: "Half-Life", value: isotopeId === "custom" ? "—" : isotope.halfLife },
+                  { label: "DCGL_W (per 100cm²)", value: dcglW > 0 ? `${dcglW.toLocaleString()} dpm/100cm²` : "Enter DCGL_W above" },
+                  { label: "Scaled DCGL_W", value: dcglW > 0 ? `${scaledDcgl.toLocaleString()} dpm / ${area}cm²` : "—" },
+                  { label: "Method", value: METHODS.find(m => m.id === method)?.label ?? "—" },
+                  { label: "Regulatory Basis", value: "10 CFR 20.1402 / NUREG-1757" },
+                ].map(row => (
+                  <div key={row.label} className="flex justify-between items-center py-1.5 border-b border-border/40 last:border-0">
+                    <span className="text-xs text-muted-foreground">{row.label}</span>
+                    <span className="text-xs font-mono text-foreground">{row.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Pass/Fail */}
+            <div className={`rounded-2xl p-6 border ${
+              methodInvalid ? "bg-orange-500/5 border-orange-500/20" :
+              !hasResult ? "bg-card border-border" :
+              pass ? "bg-primary/5 border-primary/30" : "bg-red-500/5 border-red-500/20"
+            }`}>
+              {methodInvalid ? (
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="w-6 h-6 text-orange-400 shrink-0" />
+                  <div>
+                    <p className="font-bold text-orange-400">Invalid Method for H-3</p>
+                    <p className="text-xs text-muted-foreground mt-1">Select LSC to calculate H-3 surface activity compliance.</p>
+                  </div>
+                </div>
+              ) : !hasResult ? (
+                <div className="text-center text-muted-foreground py-4">
+                  <Calculator className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                  <p className="text-sm">Enter a measured activity value to see your result</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    {pass ? (
+                      <CheckCircle2 className="w-8 h-8 text-primary shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-8 h-8 text-red-400 shrink-0" />
+                    )}
+                    <div>
+                      <p className={`text-2xl font-display font-bold ${pass ? "text-primary" : "text-red-400"}`}>
+                        {pass ? "PASS" : "FAIL"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {pass ? "Meets NRC unrestricted release criteria" : "Exceeds DCGL_W — remediation required"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-border/40">
+                    {[
+                      { label: "Measured Activity", value: `${Number(measured).toLocaleString()} dpm` },
+                      { label: "DCGL_W (scaled)", value: `${scaledDcgl.toLocaleString()} dpm` },
+                      { label: "% of DCGL_W", value: `${ratio}%`, color: pass ? "text-primary" : "text-red-400" },
+                      { label: "Margin", value: pass ? `${(scaledDcgl - measuredVal).toLocaleString()} dpm remaining` : `${(measuredVal - scaledDcgl).toLocaleString()} dpm over limit` },
+                    ].map(r => (
+                      <div key={r.label} className="flex justify-between items-center">
+                        <span className="text-xs text-muted-foreground">{r.label}</span>
+                        <span className={`text-xs font-mono font-bold ${r.color ?? "text-foreground"}`}>{r.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* CTA */}
+            <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
+              <p className="text-xs text-muted-foreground">Need to manage hundreds of survey units?</p>
+              <a
+                href="https://guardian-posse.replit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
+              >
+                Try Kojie AI Full Platform →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Methodology */}
+        <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+          <button
+            onClick={() => setShowDetails(!showDetails)}
+            className="w-full flex items-center justify-between text-left"
+          >
+            <h2 className="font-bold text-foreground flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> Methodology & Regulatory Basis</h2>
+            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showDetails ? "rotate-180" : ""}`} />
+          </button>
+          {showDetails && (
+            <div className="prose-custom space-y-4 pt-2 border-t border-border">
+              <p>The <strong>Derived Concentration Guideline Level (DCGL_W)</strong> is the surface activity concentration that corresponds to the NRC dose criterion for unrestricted release — typically 25 mrem/year total effective dose equivalent (TEDE) per 10 CFR 20.1402.</p>
+              <h3>How DCGL_W is Determined</h3>
+              <p>DCGL_W values are calculated by dividing the applicable dose criterion by the dose conversion factor (DCF) for the specific isotope and exposure scenario. The DCF accounts for pathways including external exposure, inhalation of resuspended material, and ingestion.</p>
+              <p>Site-specific DCGL_W values must be approved by the NRC and/or the applicable Agreement State (e.g., KDHE in Kansas under K.A.R. 28-35). The values shown in this calculator are reference values from NUREG-1757 and are commonly used for research laboratory decommissioning but must be confirmed for your specific facility.</p>
+              <h3>Carbon-14 Specific Notes</h3>
+              <p>C-14 DCGL_W is typically <strong>5,000 dpm/100cm²</strong> for unrestricted release (NUREG-1757 Vol. 2). C-14 is a soft beta emitter detectable by direct scan (GM detector) for surface contamination surveys, or by LSC for swipe/smear samples.</p>
+              <h3>Tritium (H-3) Critical Requirement</h3>
+              <p>H-3 <strong>cannot be detected by direct scanning</strong>. The low-energy beta radiation (maximum 18.6 keV) does not penetrate the detector window. All H-3 surface activity measurements must use liquid scintillation counting (LSC) of smear/wipe samples. The DCGL_W for H-3 is typically <strong>15,000 dpm/100cm²</strong>.</p>
+              <h3>References</h3>
+              <ul>
+                <li>NRC NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance: Characterization, Survey, and Determination of Radiological Criteria</li>
+                <li>NRC NUREG-1575 — MARSSIM (Multi-Agency Radiation Survey and Site Investigation Manual), Rev. 1</li>
+                <li>10 CFR 20.1402 — Radiological criteria for unrestricted use</li>
+                <li>EPA 402-R-20-001 — MARSAME Manual</li>
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
