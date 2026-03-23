@@ -65,6 +65,7 @@ router.post('/stripe/customer-portal', async (req, res) => {
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,
     return_url: base,
+    configuration: 'bpc_1RS0QhFNNJel1BIpPSWyb0cp',
   });
 
   return res.json({ url: session.url });
