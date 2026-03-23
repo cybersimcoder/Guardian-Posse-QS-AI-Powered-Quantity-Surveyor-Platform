@@ -157,6 +157,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
         Kojie.works &middot; Powered by Guardian Posse LLC &middot; Kansas City, KS<br />
         <a href="mailto:kojie@kojie.works" class="footer-email">kojie@kojie.works</a>
         &middot; <a href="${toolsBase}" class="footer-email" style="color:#64748b;">Free Tools</a>
+        &middot; <a href="https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00" class="footer-email" style="color:#64748b;">Manage Billing</a>
         <br /><br />
         <span style="color:#1e293b;">You're receiving this because you signed up at Kojie.works. Reply STOP to unsubscribe.</span>
       </p>

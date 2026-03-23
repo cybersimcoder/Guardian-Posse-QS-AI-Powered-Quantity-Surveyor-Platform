@@ -51,24 +51,33 @@ router.post('/stripe/checkout', async (req, res) => {
   return res.json({ url: session.url });
 });
 
+const PORTAL_DIRECT_LINK = 'https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00';
+const PORTAL_CONFIG_ID   = 'bpc_1RS0QhFNNJel1BIpPSWyb0cp';
+
 router.post('/stripe/customer-portal', async (req, res) => {
   const { email } = req.body;
   if (!email) return res.status(400).json({ error: 'email required' });
 
   const stripe = await getUncachableStripeClient();
   const customerId = await stripeStorage.findCustomerByEmail(email);
-  if (!customerId) return res.status(404).json({ error: 'No billing account found for this email' });
+
+  if (!customerId) {
+    return res.json({ url: PORTAL_DIRECT_LINK });
+  }
 
   const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
   const base = domains ? `https://${domains}/guardian-qs` : 'http://localhost:3000/guardian-qs';
 
-  const session = await stripe.billingPortal.sessions.create({
-    customer: customerId,
-    return_url: base,
-    configuration: 'bpc_1RS0QhFNNJel1BIpPSWyb0cp',
-  });
-
-  return res.json({ url: session.url });
+  try {
+    const session = await stripe.billingPortal.sessions.create({
+      customer: customerId,
+      return_url: base,
+      configuration: PORTAL_CONFIG_ID,
+    });
+    return res.json({ url: session.url });
+  } catch {
+    return res.json({ url: PORTAL_DIRECT_LINK });
+  }
 });
 
 router.get('/stripe/plans', async (_req, res) => {

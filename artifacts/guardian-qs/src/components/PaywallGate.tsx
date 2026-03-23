@@ -8,6 +8,7 @@ import {
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
+const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
 const FEATURES = [
   { icon: FileCheck, text: "MARSSIM Final Status Survey management" },
@@ -219,8 +220,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   body:    JSON.stringify({ email }),
                 });
                 const data = await res.json();
-                if (data.url) window.open(data.url, "_blank");
-              } catch {}
+                window.open(data.url ?? PORTAL_DIRECT_LINK, "_blank");
+              } catch {
+                window.open(PORTAL_DIRECT_LINK, "_blank");
+              }
             }}
             className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono"
           >
