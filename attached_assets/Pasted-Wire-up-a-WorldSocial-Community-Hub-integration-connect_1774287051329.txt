@@ -1,0 +1,64 @@
+Wire up a WorldSocial Community Hub integration connecting to worldsocialnet.com (Base44 platform). This should let us post content, share updates, and display a community feed from WorldSocial directly within the kojie.works dashboard.
+
+How the WorldSocial API works:
+
+Base URL: https://worldsocialnet.com/api
+App ID: 6989e2832a115b6e8df33851 (store as env var WORLDSOCIAL_APP_ID)
+Auth: API key passed as api_key header (store as secret WORLDSOCIAL_API_KEY)
+Entity endpoint pattern: {BASE_URL}/apps/{APP_ID}/entities/{EntityType} and {BASE_URL}/apps/{APP_ID}/entities/{EntityType}/{entity_id}
+Entity type for posts: Post
+All requests use Content-Type: application/json
+15 second timeout on all API calls
+Post data structure (when creating):
+
+{
+  "content": "text content",
+  "author_name": "display name",
+  "author_email": "email",
+  "visibility": "public",
+  "likes": [],
+  "reactions": {},
+  "comments_count": 0,
+  "shares_count": 0,
+  "image_url": "optional"
+}
+IMPORTANT: reactions must be {} (object), NOT [] (array) — the API will reject it otherwise.
+
+Build these pieces:
+
+Service layer (worldsocial_service.py) with these functions:
+get_posts(limit=50, visibility='public') — GET posts, sort by created_date descending
+get_post(post_id) — GET single post
+create_post(content, author_name, author_email, visibility, image_url) — POST new post
+update_post(post_id, update_data) — PUT update
+delete_post(post_id) — DELETE post
+get_community_feed() — formatted feed (maps fields to: id, author, author_email, avatar, content, image, likes_count, comments_count, shares_count, visibility, created_at)
+test_connection() — GET posts to verify API connectivity, return status/post_count/app_id
+share_tip(tip_content, category) — auto-formats with kojie.works branding and posts
+share_update(title, summary) — auto-formats platform updates and posts
+Routes (blueprint worldsocial_bp, prefix routes with /worldsocial for pages and /api/worldsocial/ for API):
+GET /worldsocial — dashboard page (requires login)
+GET /api/worldsocial/feed — JSON feed
+POST /api/worldsocial/post — create post (admin/manager only, max 5000 chars)
+POST /api/worldsocial/share-tip — share a tip (admin/manager only)
+POST /api/worldsocial/generate-tip — AI-generated tip with categories (general, passwords, phishing, network, cloud, ai_security) and tone options (professional, casual, technical), then post to WorldSocial
+GET /api/worldsocial/connection-test — test API connection
+Dashboard page — dark themed card layout showing:
+Connection status indicator (green dot = connected, red = disconnected)
+Post composer with text area and "Post to WorldSocial" button
+AI Tip Generator with category dropdown, tone selector, and generate button
+Live community feed showing posts with author, content, likes/comments/shares counts, timestamps
+Sidebar with quick stats (post count) and link to worldsocialnet.com
+Environment variables needed:
+
+WORLDSOCIAL_API_KEY (secret — the API key)
+WORLDSOCIAL_APP_ID (default: 6989e2832a115b6e8df33851)
+WORLDSOCIAL_BASE_URL (default: https://worldsocialnet.com/api)
+Key requirements:
+
+Only admin/manager roles can create posts or generate tips
+All API errors return JSON (never HTML redirects)
+Graceful fallbacks when API is unreachable
+AI tip generation should try multiple providers with fallback (Gemini first, then Anthropic, then OpenAI)
+Brand the auto-posted content with kojie.works branding and links back to the site
+This prompt mirrors exactly how we built it here — same API structure, same endpoint patterns, same data format (including the reactions: {} gotcha). You'll just need to make sure the WORLDSOCIAL_API_KEY secret is set on the kojie.works project, and adjust the branding references in the tip/update formatting to say kojie.works instead of Guardian Posse.
