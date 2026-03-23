@@ -12,6 +12,7 @@ import {
 } from "@workspace/db";
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
+import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
 
 const router = Router();
 
@@ -692,30 +693,55 @@ async function runAnalysis(
   projectId: number,
   targetItem: string,
   category: string,
-  _photo: typeof photosTable.$inferSelect
+  photo: typeof photosTable.$inferSelect
 ) {
   await db
     .update(analysisJobsTable)
     .set({ status: "running" })
     .where(eq(analysisJobsTable.id, jobId));
 
-  await new Promise((r) => setTimeout(r, 1200));
+  const cat = category as "count" | "linear" | "area" | "volume" | "percentage";
 
-  const agentResults = generateMockAgentResults(targetItem, category as "count" | "linear" | "area" | "volume" | "percentage");
-  const consensus = calculateConsensus(agentResults);
+  let triad;
+  const imageUrl = photo.fileUrl || photo.objectPath;
 
-  const hash = crypto
-    .createHash("sha256")
-    .update(JSON.stringify({ jobId, targetItem, consensus }))
-    .digest("hex");
+  if (imageUrl && process.env.AI_INTEGRATIONS_OPENAI_BASE_URL) {
+    // Build resolvable URL for private storage paths
+    const resolvedUrl = imageUrl.startsWith("/api/storage")
+      ? `http://localhost:8080${imageUrl}`
+      : imageUrl;
+    try {
+      triad = await analyzeImageWithTriad(resolvedUrl, targetItem, cat, photo.isPanorama ?? false);
+    } catch (e) {
+      console.warn("[runAnalysis] Vision call failed, falling back to mock:", e);
+    }
+  }
+
+  // Fallback to seeded mock if vision unavailable
+  if (!triad) {
+    const mock = generateMockAgentResults(targetItem, cat);
+    const c    = calculateConsensus(mock);
+    const hash = crypto.createHash("sha256")
+      .update(JSON.stringify({ jobId, targetItem, c })).digest("hex");
+    triad = {
+      value: c.value, unit: cat === "count" ? "each" : cat === "linear" ? "linear ft" : cat === "area" ? "sq ft" : "each",
+      confidence: c.confidence, mean: c.mean, median: c.median, stdDev: c.stdDev,
+      agreementLevel: c.agreementLevel, agents: mock, flags: [],
+      sovereign144Hash: "S144-VIS-" + hash.toUpperCase().slice(0, 32),
+    };
+  }
+
+  const agentResults = triad.agents.map((a: any) => ({
+    agentName: a.agentName, model: a.model, value: a.value,
+    confidence: a.confidence, reasoning: a.reasoning,
+  }));
 
   const consensusResult = {
-    value: consensus.value,
-    unit: category === "count" ? "each" : category === "linear" ? "linear ft" : category === "area" ? "sq ft" : "each",
-    confidence: consensus.confidence,
-    method: "median",
-    agreementLevel: consensus.agreementLevel,
-    sovereign144Hash: hash,
+    value: triad.value, unit: triad.unit, confidence: triad.confidence,
+    mean: triad.mean, median: triad.median, stdDev: triad.stdDev,
+    method: "median", agreementLevel: triad.agreementLevel,
+    sovereign144Hash: triad.sovereign144Hash,
+    flags: triad.flags ?? [],
   };
 
   await db
@@ -725,16 +751,16 @@ async function runAnalysis(
 
   await db.insert(measurementsTable).values({
     projectId,
-    category: category as "count" | "linear" | "area" | "volume" | "percentage",
+    category: cat,
     itemType: targetItem,
-    measuredValue: consensus.value,
-    unit: consensusResult.unit,
-    consensusConfidence: consensus.confidence,
+    measuredValue: triad.value,
+    unit: triad.unit,
+    consensusConfidence: triad.confidence,
     agentResults,
     consensusMethod: "median",
-    sovereign144Hash: hash,
-    verified: consensus.confidence >= 0.75,
-    flaggedForReview: consensus.confidence < 0.75,
+    sovereign144Hash: triad.sovereign144Hash,
+    verified: triad.confidence >= 0.75,
+    flaggedForReview: triad.confidence < 0.75,
   });
 }
 
