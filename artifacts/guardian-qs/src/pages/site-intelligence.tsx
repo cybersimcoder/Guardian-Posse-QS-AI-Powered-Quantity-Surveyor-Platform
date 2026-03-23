@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback } from "react";
-import { Brain, Upload, FileText, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy } from "lucide-react";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -196,7 +196,90 @@ export default function SiteIntelligenceBrief() {
   const [showBrief, setShowBrief] = useState(false);
   const [filterCat, setFilterCat] = useState<string>("All");
   const [briefCopied, setBriefCopied] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [sibInReports, setSibInReports] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // ── Load saved brief on mount ────────────────────────────────────────────
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/site-brief`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.exists || !data.brief) return;
+        const brief = data.brief;
+        if (brief.answers && typeof brief.answers === "object") {
+          setQas(prev => prev.map(q => {
+            const saved = brief.answers[q.id];
+            if (!saved) return q;
+            return { ...q, answer: saved.answer, source: saved.source as AnswerSource };
+          }));
+        }
+        if (brief.updatedAt) setLastSavedAt(brief.updatedAt);
+        setSibInReports(true);
+        if (brief.documentSources?.length > 0) {
+          setFiles(brief.documentSources.map((name: string) => ({
+            name, size: 0, fieldsExtracted: 0, status: "done" as const
+          })));
+        }
+      } catch {}
+    })();
+  }, []);
+
+  // ── Save brief to DB ──────────────────────────────────────────────────────
+  const saveBrief = async () => {
+    setSaveState("saving");
+    try {
+      const getAnswer = (id: string) => qas.find(q => q.id === id);
+      const licenseAnswer = getAnswer("license")?.answer ?? "";
+      const licenseMatch = licenseAnswer.match(/(?:License Number:|License:)\s*([A-Z0-9\-]{4,20})/i);
+
+      const payload = {
+        facilityName: "Smith-East Lab (SEL)",
+        address: "3901 Rainbow Blvd, Kansas City, KS 66160",
+        licenseNumber: licenseMatch?.[1] ?? null,
+        isotopes: ["C-14", "H-3"],
+        dcglValues: { "C-14": 5000, "H-3": 15000 },
+        hotRooms: ["Rm 2013 (Hot Cell)", "Rm 3017", "Rm 2007"],
+        sqft: 32600,
+        floors: 4,
+        clientOrg: "University of Kansas Medical Center (KUMC)",
+        consultantOrg: "Collins Federal Services",
+        rpsName: (() => {
+          const teamAnswer = getAnswer("team")?.answer ?? "";
+          const match = teamAnswer.match(/RPS[:\s]+([A-Z][a-z]+(?: [A-Z][a-z]+)+)/);
+          return match?.[1] ?? null;
+        })(),
+        phase: getAnswer("phase")?.answer?.split(".")[0]?.split(":").pop()?.trim() ?? null,
+        dsarStatus: (() => {
+          const dsarAnswer = getAnswer("dsar")?.answer ?? "";
+          if (/submitted|approved|complete/i.test(dsarAnswer)) return "Submitted";
+          if (/pending|confirm/i.test(dsarAnswer)) return "Pending confirmation";
+          return "Not yet submitted";
+        })(),
+        ncrCount: qas.filter(q => q.id === "ncr" && /no confirmed|no known/i.test(q.answer)).length === 0 ? 1 : 0,
+        answers: Object.fromEntries(qas.map(q => [q.id, { answer: q.answer, source: q.source }])),
+        documentSources: files.filter(f => f.status === "done").map(f => f.name),
+      };
+
+      const res = await fetch(`${BASE_URL}/api/site-brief`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      const data = await res.json();
+      setLastSavedAt(data.brief?.updatedAt ?? new Date().toISOString());
+      setSibInReports(true);
+      setSaveState("saved");
+      setTimeout(() => setSaveState("idle"), 3000);
+    } catch {
+      setSaveState("error");
+      setTimeout(() => setSaveState("idle"), 3000);
+    }
+  };
 
   const documentCount = files.filter(f => f.status === "done").length;
   const extractedCount = files.filter(f => f.status === "done").reduce((s, f) => s + f.fieldsExtracted, 0);
@@ -356,13 +439,47 @@ Collins Federal Services retains responsibility for all regulatory submissions.
                 </div>
               ))}
             </div>
-            <button
-              onClick={() => setShowBrief(!showBrief)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/20 transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              {showBrief ? "Hide" : "Generate"} Site Intelligence Brief
-            </button>
+            {/* Live in Reports indicator */}
+            {sibInReports && (
+              <div className="flex items-center gap-1.5 justify-end">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                <span className="text-[9px] font-mono text-primary">Live in System Reports</span>
+                {lastSavedAt && (
+                  <span className="text-[9px] font-mono text-muted-foreground/60">
+                    · saved {new Date(lastSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              {/* Save to Reports button */}
+              <button
+                onClick={saveBrief}
+                disabled={saveState === "saving"}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-bold transition-colors ${
+                  saveState === "saved"
+                    ? "bg-green-500/10 border-green-500/30 text-green-400"
+                    : saveState === "error"
+                    ? "bg-red-500/10 border-red-500/30 text-red-400"
+                    : "bg-orange-500/10 border-orange-500/30 text-orange-400 hover:bg-orange-500/20"
+                }`}
+              >
+                {saveState === "saving" ? <Loader2 className="w-4 h-4 animate-spin" /> :
+                 saveState === "saved" ? <CheckCheck className="w-4 h-4" /> :
+                 <Database className="w-4 h-4" />}
+                {saveState === "saving" ? "Saving…" :
+                 saveState === "saved" ? "Saved to Reports" :
+                 saveState === "error" ? "Save Failed" :
+                 "Save to Reports"}
+              </button>
+              <button
+                onClick={() => setShowBrief(!showBrief)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/20 transition-colors"
+              >
+                <Sparkles className="w-4 h-4" />
+                {showBrief ? "Hide" : "Generate"} Brief
+              </button>
+            </div>
           </div>
         </div>
       </div>

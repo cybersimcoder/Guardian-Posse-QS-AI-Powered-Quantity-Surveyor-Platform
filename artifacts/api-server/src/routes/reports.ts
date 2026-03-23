@@ -6,8 +6,9 @@ import {
   photosTable,
   boqItemsTable,
   progressClaimsTable,
+  siteBriefTable,
 } from "@workspace/db/schema";
-import { gte, count, avg, and, eq } from "drizzle-orm";
+import { gte, count, avg, and, eq, desc } from "drizzle-orm";
 
 // ── MARSSIM / Nuclear decommissioning static context (Smith-East Lab / KUMC) ──
 const MARSSIM_CONTEXT = {
@@ -47,6 +48,58 @@ const MARSSIM_CONTEXT = {
 
 const router = Router();
 
+// ── Live context: merge saved SIB fields over MARSSIM_CONTEXT defaults ────────
+async function getLiveContext() {
+  try {
+    const rows = await db
+      .select()
+      .from(siteBriefTable)
+      .orderBy(desc(siteBriefTable.updatedAt))
+      .limit(1);
+    const sib = rows[0] ?? null;
+    if (!sib) return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null };
+
+    return {
+      ...MARSSIM_CONTEXT,
+      facility: sib.facilityName ?? MARSSIM_CONTEXT.facility,
+      address: sib.address ?? MARSSIM_CONTEXT.address,
+      client: sib.clientOrg ?? MARSSIM_CONTEXT.client,
+      consultant: sib.consultantOrg ?? MARSSIM_CONTEXT.consultant,
+      rpsName: sib.rpsName ?? null,
+      licenseNumber: sib.licenseNumber ?? null,
+      currentPhase: sib.phase ?? null,
+      dsarStatus: sib.dsarStatus ?? null,
+      ncrCount: sib.ncrCount ?? 0,
+      buildingStats: {
+        totalSqft: sib.sqft ?? MARSSIM_CONTEXT.buildingStats.totalSqft,
+        levels: sib.floors ?? MARSSIM_CONTEXT.buildingStats.levels,
+        buildings: MARSSIM_CONTEXT.buildingStats.buildings,
+      },
+      isotopes: sib.isotopes && sib.isotopes.length > 0
+        ? sib.isotopes.map(name => {
+            const defaults = MARSSIM_CONTEXT.isotopes.find(i => i.name === name);
+            const dcglW = sib.dcglValues?.[name] ?? defaults?.dcglW ?? 5000;
+            return {
+              name,
+              dcglW,
+              dcglEmc: dcglW * 3,
+              unit: "dpm/100cm²",
+              method: name === "H-3" ? "LSC only — NOT scannable" : defaults?.method ?? "LSC",
+              scannable: name !== "H-3",
+            };
+          })
+        : MARSSIM_CONTEXT.isotopes,
+      confirmedHotRooms: sib.hotRooms ?? [],
+      documentSources: sib.documentSources ?? [],
+      sibSaved: true,
+      sibUpdatedAt: sib.updatedAt?.toISOString() ?? null,
+    };
+  } catch (err) {
+    console.error("getLiveContext failed, falling back to static:", err);
+    return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null };
+  }
+}
+
 function sevenDaysAgo() {
   const d = new Date();
   d.setDate(d.getDate() - 7);
@@ -62,6 +115,7 @@ function thirtyDaysAgo() {
 // ── Weekly Progress Report ──────────────────────────────────────────────────
 router.get("/reports/weekly", async (_req, res) => {
   const since = sevenDaysAgo();
+  const ctx = await getLiveContext();
 
   const projects = await db.select().from(projectsTable);
   const recentMeasurements = await db
@@ -104,7 +158,7 @@ router.get("/reports/weekly", async (_req, res) => {
 
   // Synthetic MARSSIM weekly progress
   const surveyUnitsScanned = Math.min(recentMeasurements.length + 2, 10);
-  const totalSurveyUnits = MARSSIM_CONTEXT.surveyClasses.reduce((s, c) => s + c.units.length, 0);
+  const totalSurveyUnits = ctx.surveyClasses.reduce((s: number, c: any) => s + c.units.length, 0);
   const scanCoverage = Math.round((surveyUnitsScanned / totalSurveyUnits) * 100);
 
   res.json({
@@ -112,14 +166,18 @@ router.get("/reports/weekly", async (_req, res) => {
     periodStart: since.toISOString(),
     periodEnd: new Date().toISOString(),
     totalProjects: projects.length,
-    facility: MARSSIM_CONTEXT.facility,
-    client: MARSSIM_CONTEXT.client,
-    consultant: MARSSIM_CONTEXT.consultant,
+    facility: ctx.facility,
+    client: ctx.client,
+    consultant: ctx.consultant,
+    rpsName: ctx.rpsName ?? null,
+    licenseNumber: ctx.licenseNumber ?? null,
+    sibSaved: ctx.sibSaved,
+    sibUpdatedAt: ctx.sibUpdatedAt,
     marssim: {
       surveyUnitsScanned,
       totalSurveyUnits,
       scanCoverage,
-      isotopes: MARSSIM_CONTEXT.isotopes,
+      isotopes: ctx.isotopes,
       dcglExceedances: recentMeasurements.filter(m => m.flaggedForReview).length,
       lscSamplesCollected: Math.max(0, recentMeasurements.length - 3),
       lscSamplesPending: 3,
@@ -148,6 +206,7 @@ router.get("/reports/weekly", async (_req, res) => {
 // ── Monthly QS Report ───────────────────────────────────────────────────────
 router.get("/reports/monthly", async (_req, res) => {
   const since = thirtyDaysAgo();
+  const ctx = await getLiveContext();
 
   const projects = await db.select().from(projectsTable);
   const measurements = await db
@@ -194,10 +253,16 @@ router.get("/reports/monthly", async (_req, res) => {
     generatedAt: new Date().toISOString(),
     periodStart: since.toISOString(),
     periodEnd: new Date().toISOString(),
-    facility: MARSSIM_CONTEXT.facility,
-    client: MARSSIM_CONTEXT.client,
-    consultant: MARSSIM_CONTEXT.consultant,
-    address: MARSSIM_CONTEXT.address,
+    facility: ctx.facility,
+    client: ctx.client,
+    consultant: ctx.consultant,
+    address: ctx.address,
+    rpsName: ctx.rpsName ?? null,
+    licenseNumber: ctx.licenseNumber ?? null,
+    currentPhase: ctx.currentPhase ?? null,
+    dsarStatus: ctx.dsarStatus ?? null,
+    sibSaved: ctx.sibSaved,
+    sibUpdatedAt: ctx.sibUpdatedAt,
     regulatory: MARSSIM_CONTEXT.regulatory,
     contractValue: MARSSIM_CONTEXT.contractValue,
     claimsPaid,
@@ -206,8 +271,9 @@ router.get("/reports/monthly", async (_req, res) => {
     marssim: {
       phases: MARSSIM_CONTEXT.phases,
       surveyClasses: MARSSIM_CONTEXT.surveyClasses,
-      isotopes: MARSSIM_CONTEXT.isotopes,
-      buildingStats: MARSSIM_CONTEXT.buildingStats,
+      isotopes: ctx.isotopes,
+      buildingStats: ctx.buildingStats,
+      confirmedHotRooms: ctx.confirmedHotRooms,
     },
     summary: {
       projects: projects.length,
@@ -226,6 +292,7 @@ router.get("/reports/monthly", async (_req, res) => {
 
 // ── Deficiency Report ───────────────────────────────────────────────────────
 router.get("/reports/deficiency", async (_req, res) => {
+  const ctx = await getLiveContext();
   const projects = await db.select().from(projectsTable);
 
   const flagged = await db
@@ -274,8 +341,11 @@ router.get("/reports/deficiency", async (_req, res) => {
 
   res.json({
     generatedAt: new Date().toISOString(),
-    facility: MARSSIM_CONTEXT.facility,
-    client: MARSSIM_CONTEXT.client,
+    facility: ctx.facility,
+    client: ctx.client,
+    rpsName: ctx.rpsName ?? null,
+    licenseNumber: ctx.licenseNumber ?? null,
+    sibSaved: ctx.sibSaved,
     regulatory: MARSSIM_CONTEXT.regulatory,
     totalFlagged: flagged.length,
     affectedProjects: Object.keys(byProject).length,
@@ -287,7 +357,7 @@ router.get("/reports/deficiency", async (_req, res) => {
       high: flagged.filter(m => (m.consensusConfidence ?? 100) >= 50 && (m.consensusConfidence ?? 100) < 70).length,
       moderate: flagged.filter(m => (m.consensusConfidence ?? 100) >= 70).length,
     },
-    dcglThresholds: MARSSIM_CONTEXT.isotopes,
+    dcglThresholds: ctx.isotopes,
     agentFindings: [
       { agent: "SecuritySentinel", finding: dcglFlags.length > 0 ? `${dcglFlags.length} DCGL exceedance(s) detected — chain-of-custody documentation required for all flagged survey units` : "No DCGL exceedances detected in current dataset" },
       { agent: "AiOracle", finding: `C-14 DCGL_W: 5,000 dpm/100cm² (scannable). H-3 DCGL_W: 15,000 dpm/100cm² (LSC only — not detectable by scan). Any reading above DCGL requires immediate re-survey confirmation.` },
@@ -300,6 +370,7 @@ router.get("/reports/deficiency", async (_req, res) => {
 
 // ── MARSSIM Survey Status Report ────────────────────────────────────────────
 router.get("/reports/marssim-status", async (_req, res) => {
+  const ctx = await getLiveContext();
   const projects = await db.select().from(projectsTable);
   const measurements = await db.select().from(measurementsTable);
   const photos = await db.select().from(photosTable);
@@ -307,7 +378,7 @@ router.get("/reports/marssim-status", async (_req, res) => {
   const nuclearProject = projects.find(p => /marssim|kumc|smith|nuclear|survey/i.test(p.name + (p.clientName ?? ""))) ?? projects[0];
 
   // Survey unit status derived from measurements
-  const surveyUnitStatus = MARSSIM_CONTEXT.surveyClasses.flatMap(cls =>
+  const surveyUnitStatus = ctx.surveyClasses.flatMap((cls: any) =>
     cls.units.map((unit, i) => {
       const relevantMeasurements = measurements.filter((_, mi) => mi % cls.units.length === i);
       const flagged = relevantMeasurements.filter(m => m.flaggedForReview).length;
@@ -336,14 +407,23 @@ router.get("/reports/marssim-status", async (_req, res) => {
 
   res.json({
     generatedAt: new Date().toISOString(),
-    facility: MARSSIM_CONTEXT.facility,
-    client: MARSSIM_CONTEXT.client,
-    consultant: MARSSIM_CONTEXT.consultant,
-    address: MARSSIM_CONTEXT.address,
+    facility: ctx.facility,
+    client: ctx.client,
+    consultant: ctx.consultant,
+    address: ctx.address,
+    rpsName: ctx.rpsName ?? null,
+    licenseNumber: ctx.licenseNumber ?? null,
+    currentPhase: ctx.currentPhase ?? null,
+    dsarStatus: ctx.dsarStatus ?? null,
+    ncrCount: ctx.ncrCount ?? 0,
+    confirmedHotRooms: ctx.confirmedHotRooms,
+    sibSaved: ctx.sibSaved,
+    sibUpdatedAt: ctx.sibUpdatedAt,
+    documentSources: ctx.documentSources,
     regulatory: MARSSIM_CONTEXT.regulatory,
     contractValue: MARSSIM_CONTEXT.contractValue,
-    buildingStats: MARSSIM_CONTEXT.buildingStats,
-    isotopes: MARSSIM_CONTEXT.isotopes,
+    buildingStats: ctx.buildingStats,
+    isotopes: ctx.isotopes,
     phases: MARSSIM_CONTEXT.phases,
     paymentTranches: MARSSIM_CONTEXT.paymentTranches,
     surveyUnitSummary: {

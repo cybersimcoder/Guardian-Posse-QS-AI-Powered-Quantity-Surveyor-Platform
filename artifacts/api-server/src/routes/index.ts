@@ -12,6 +12,7 @@ import stripeRouter from "./stripe";
 import authRouter from "./auth";
 import worldsocialRouter from "./worldsocial";
 import intakeRouter from "./intake";
+import siteBriefRouter from "./site-brief";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(stripeRouter);
 router.use(authRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);
+router.use(siteBriefRouter);
 
 export default router;

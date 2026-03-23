@@ -181,3 +181,28 @@ export const leadsTable = pgTable("leads", {
 export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true });
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leadsTable.$inferSelect;
+
+export const siteBriefTable = pgTable("qs_site_brief", {
+  id: serial("id").primaryKey(),
+  facilityName: text("facility_name"),
+  licenseNumber: text("license_number"),
+  address: text("address"),
+  isotopes: jsonb("isotopes").$type<string[]>(),
+  dcglValues: jsonb("dcgl_values").$type<Record<string, number>>(),
+  hotRooms: jsonb("hot_rooms").$type<string[]>(),
+  sqft: integer("sqft"),
+  floors: integer("floors"),
+  rpsName: text("rps_name"),
+  clientOrg: text("client_org"),
+  consultantOrg: text("consultant_org"),
+  phase: text("phase"),
+  dsarStatus: text("dsar_status"),
+  ncrCount: integer("ncr_count").default(0),
+  answers: jsonb("answers").$type<Record<string, { answer: string; source: string }>>(),
+  documentSources: jsonb("document_sources").$type<string[]>(),
+  savedAt: timestamp("saved_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type SiteBrief = typeof siteBriefTable.$inferSelect;
+export type InsertSiteBrief = typeof siteBriefTable.$inferInsert;
