@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users } from "lucide-react";
 
 interface SidebarProps {
   projectId?: string;
@@ -14,6 +14,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "System Reports", path: "/reports", icon: FileText },
     { name: "Document Intelligence", path: "/documents", icon: FileCode2 },
     { name: "Blog", path: "/blogs", icon: BookOpen },
+    { name: "Community Hub", path: "/community", icon: Users },
     { name: "Lead Capture", path: "/leads", icon: Mail },
     { name: "Settings", path: "/settings", icon: Settings },
     { name: "Legal & Compliance", path: "/legal", icon: Scale },

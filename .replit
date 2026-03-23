@@ -27,3 +27,9 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+WORLDSOCIAL_APP_ID = "6989e2832a115b6e8df33851"
+WORLDSOCIAL_BASE_URL = "https://worldsocialnet.com/api"

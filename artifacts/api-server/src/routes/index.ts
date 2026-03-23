@@ -10,6 +10,7 @@ import contractRouter from "./contract";
 import leadsRouter from "./leads";
 import stripeRouter from "./stripe";
 import authRouter from "./auth";
+import worldsocialRouter from "./worldsocial";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(contractRouter);
 router.use(leadsRouter);
 router.use(stripeRouter);
 router.use(authRouter);
+router.use(worldsocialRouter);
 
 export default router;
