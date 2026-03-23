@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 
+import { PaywallGate } from "@/components/PaywallGate";
 import Dashboard from "@/pages/dashboard";
 import ProjectDetail from "@/pages/project/index";
 import ProjectPhotos from "@/pages/project/photos";
@@ -60,9 +61,11 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
+        <PaywallGate>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+        </PaywallGate>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

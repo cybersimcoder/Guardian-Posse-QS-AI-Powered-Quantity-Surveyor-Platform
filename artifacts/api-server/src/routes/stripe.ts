@@ -1,0 +1,101 @@
+import { Router } from 'express';
+import { stripeStorage } from '../stripeStorage';
+import { getUncachableStripeClient } from '../stripeClient';
+import { db } from '@workspace/db';
+import { sql } from 'drizzle-orm';
+
+const router = Router();
+
+const ADMIN_EMAIL = 'racollins@gmail.com';
+
+router.get('/stripe/subscription-status', async (req, res) => {
+  const { email } = req.query as { email: string };
+  if (!email) return res.status(400).json({ error: 'email required' });
+  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    return res.json({ active: true, plan: 'admin', currentPeriodEnd: null, isAdmin: true });
+  }
+  const status = await stripeStorage.getSubscriptionStatus(email);
+  return res.json(status);
+});
+
+router.post('/stripe/checkout', async (req, res) => {
+  const { email, priceId } = req.body;
+  if (!email || !priceId) return res.status(400).json({ error: 'email and priceId required' });
+
+  const stripe = await getUncachableStripeClient();
+
+  let customerId = await stripeStorage.findCustomerByEmail(email);
+  if (!customerId) {
+    const customer = await stripe.customers.create({ email });
+    customerId = customer.id;
+  }
+
+  const user = await stripeStorage.getOrCreateUser(email);
+  if (!user.stripeCustomerId) {
+    await stripeStorage.updateUserStripe(email, { stripeCustomerId: customerId });
+  }
+
+  const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
+  const base = domains ? `https://${domains}/guardian-qs` : 'http://localhost:3000/guardian-qs';
+
+  const session = await stripe.checkout.sessions.create({
+    customer: customerId,
+    payment_method_types: ['card'],
+    line_items: [{ price: priceId, quantity: 1 }],
+    mode: 'subscription',
+    success_url: `${base}/?checkout=success&email=${encodeURIComponent(email)}`,
+    cancel_url: `${base}/?checkout=cancel`,
+    metadata: { email },
+  });
+
+  return res.json({ url: session.url });
+});
+
+router.post('/stripe/customer-portal', async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: 'email required' });
+
+  const stripe = await getUncachableStripeClient();
+  const customerId = await stripeStorage.findCustomerByEmail(email);
+  if (!customerId) return res.status(404).json({ error: 'No billing account found for this email' });
+
+  const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
+  const base = domains ? `https://${domains}/guardian-qs` : 'http://localhost:3000/guardian-qs';
+
+  const session = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: base,
+  });
+
+  return res.json({ url: session.url });
+});
+
+router.get('/stripe/plans', async (_req, res) => {
+  try {
+    const result = await db.execute(sql`
+      SELECT
+        p.id as product_id, p.name as product_name, p.description,
+        pr.id as price_id, pr.unit_amount, pr.currency,
+        pr.recurring
+      FROM stripe.products p
+      JOIN stripe.prices pr ON pr.product = p.id AND pr.active = true
+      WHERE p.active = true
+      ORDER BY pr.unit_amount ASC
+    `);
+    return res.json({ plans: result.rows });
+  } catch (err) {
+    console.error('Plans fetch error:', err);
+    return res.status(500).json({ error: 'Failed to fetch plans' });
+  }
+});
+
+router.get('/stripe/subscribers', async (_req, res) => {
+  try {
+    const subs = await stripeStorage.listActiveSubscriptions();
+    return res.json({ subscribers: subs });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to fetch subscribers' });
+  }
+});
+
+export default router;
