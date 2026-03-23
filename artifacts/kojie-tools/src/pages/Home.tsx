@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight, Radiation, FileText } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import LeadCaptureForm from "@/components/LeadCaptureForm";
 
 const tools = [
   {
@@ -193,6 +194,11 @@ export default function Home() {
               </button>
             ))}
           </div>
+        </section>
+
+        {/* Lead Capture */}
+        <section>
+          <LeadCaptureForm source="home" />
         </section>
       </div>
     </>

@@ -7,6 +7,7 @@ import photosRouter from "./photos";
 import reportsRouter from "./reports";
 import documentsRouter from "./documents";
 import contractRouter from "./contract";
+import leadsRouter from "./leads";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(photosRouter);
 router.use(reportsRouter);
 router.use(documentsRouter);
 router.use(contractRouter);
+router.use(leadsRouter);
 
 export default router;

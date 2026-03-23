@@ -159,3 +159,17 @@ export const analysisJobsTable = pgTable("qs_analysis_jobs", {
 export const insertAnalysisJobSchema = createInsertSchema(analysisJobsTable).omit({ id: true, createdAt: true });
 export type InsertAnalysisJob = z.infer<typeof insertAnalysisJobSchema>;
 export type AnalysisJob = typeof analysisJobsTable.$inferSelect;
+
+export const leadsTable = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  name: text("name"),
+  company: text("company"),
+  message: text("message"),
+  source: text("source").notNull().default("website"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true });
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type Lead = typeof leadsTable.$inferSelect;

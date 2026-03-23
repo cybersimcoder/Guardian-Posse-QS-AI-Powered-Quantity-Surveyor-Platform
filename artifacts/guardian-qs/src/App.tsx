@@ -15,6 +15,7 @@ import Reports from "@/pages/reports";
 import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
+import Leads from "@/pages/leads";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -45,6 +46,7 @@ function Router() {
         <Route path="/documents" component={Documents} />
         <Route path="/settings" component={Settings} />
         <Route path="/legal" component={Legal} />
+        <Route path="/leads" component={Leads} />
         
         <Route component={NotFound} />
       </Switch>
