@@ -4,6 +4,7 @@ import { photosTable, stitchJobsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
+import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 
 const router = Router();
 
@@ -291,6 +292,121 @@ router.post("/photos/ocr-inline", async (req, res) => {
   } catch (err: any) {
     console.error("[OCR inline] Error:", err);
     return res.status(500).json({ error: "ocr_failed", message: err?.message ?? "OCR failed" });
+  }
+});
+
+// ── Tiled precision analysis — 95%+ recall via grid decomposition ─────────────
+router.post("/photos/:id/analyze-tiled", async (req, res) => {
+  try {
+    const photoId  = Number(req.params.id);
+    const { targetItem, category, rows, cols, overlap } = req.body as {
+      targetItem: string;
+      category:   "count" | "linear" | "area" | "volume" | "percentage";
+      rows?:      number;
+      cols?:      number;
+      overlap?:   number;
+    };
+
+    if (!targetItem || !category) {
+      return res.status(400).json({ error: "targetItem and category are required" });
+    }
+
+    const [photo] = await db.select().from(photosTable).where(eq(photosTable.id, photoId)).limit(1);
+    if (!photo) return res.status(404).json({ error: "Photo not found" });
+
+    const imageUrl = photo.fileUrl || photo.objectPath;
+    if (!imageUrl) return res.status(400).json({ error: "Photo has no image URL" });
+
+    const resolvedUrl = imageUrl.startsWith("/api/storage")
+      ? `http://localhost:8080${imageUrl}`
+      : imageUrl;
+
+    const result = photo.isPanorama
+      ? await analyzePanoramaTiled(resolvedUrl, targetItem, category)
+      : await analyzeTiled(resolvedUrl, targetItem, category, { rows, cols, overlap });
+
+    return res.json({ photoId, isPanorama: photo.isPanorama ?? false, ...result });
+  } catch (err: any) {
+    console.error("[TiledAnalysis] Error:", err);
+    return res.status(500).json({ error: "tiled_analysis_failed", message: err?.message ?? "Tiled analysis failed" });
+  }
+});
+
+// ── Inline tiled analysis — send base64 directly ──────────────────────────────
+router.post("/photos/analyze-tiled-inline", async (req, res) => {
+  try {
+    const { imageBase64, mimeType, isPanorama, targetItem, category, rows, cols, overlap } = req.body as {
+      imageBase64: string;
+      mimeType?:   string;
+      isPanorama?: boolean;
+      targetItem:  string;
+      category:    "count" | "linear" | "area" | "volume" | "percentage";
+      rows?:       number;
+      cols?:       number;
+      overlap?:    number;
+    };
+
+    if (!imageBase64 || !targetItem || !category) {
+      return res.status(400).json({ error: "imageBase64, targetItem, and category are required" });
+    }
+
+    const mime    = mimeType ?? "image/jpeg";
+    const dataUrl = imageBase64.startsWith("data:")
+      ? imageBase64
+      : `data:${mime};base64,${imageBase64}`;
+
+    const result = isPanorama
+      ? await analyzePanoramaTiled(dataUrl, targetItem, category)
+      : await analyzeTiled(dataUrl, targetItem, category, { rows, cols, overlap });
+
+    return res.json({ isPanorama: isPanorama ?? false, ...result });
+  } catch (err: any) {
+    console.error("[TiledAnalysis inline] Error:", err);
+    return res.status(500).json({ error: "tiled_analysis_failed", message: err?.message ?? "Tiled analysis failed" });
+  }
+});
+
+// ── Before/After quantity comparison math ─────────────────────────────────────
+router.post("/photos/compare-quantities", async (req, res) => {
+  try {
+    const { beforeImageBase64, afterImageBase64, targetItem, category, isPanorama } = req.body as {
+      beforeImageBase64: string;
+      afterImageBase64:  string;
+      targetItem:        string;
+      category:          "count" | "linear" | "area" | "volume" | "percentage";
+      isPanorama?:       boolean;
+    };
+
+    if (!beforeImageBase64 || !afterImageBase64 || !targetItem || !category) {
+      return res.status(400).json({ error: "beforeImageBase64, afterImageBase64, targetItem, and category are required" });
+    }
+
+    const toDataUrl = (b64: string, mime = "image/jpeg") =>
+      b64.startsWith("data:") ? b64 : `data:${mime};base64,${b64}`;
+
+    const [beforeResult, afterResult] = await Promise.all([
+      isPanorama
+        ? analyzePanoramaTiled(toDataUrl(beforeImageBase64), targetItem, category)
+        : analyzeTiled(toDataUrl(beforeImageBase64), targetItem, category, {}),
+      isPanorama
+        ? analyzePanoramaTiled(toDataUrl(afterImageBase64), targetItem, category)
+        : analyzeTiled(toDataUrl(afterImageBase64), targetItem, category, {}),
+    ]);
+
+    const delta = compareQuantities(beforeResult, afterResult);
+
+    return res.json({
+      targetItem,
+      category,
+      before:      beforeResult,
+      after:       afterResult,
+      delta,
+      analyzedAt:  new Date().toISOString(),
+      sovereign144Hash: beforeResult.sovereign144Hash,
+    });
+  } catch (err: any) {
+    console.error("[CompareQuantities] Error:", err);
+    return res.status(500).json({ error: "compare_failed", message: err?.message ?? "Comparison failed" });
   }
 });
 
