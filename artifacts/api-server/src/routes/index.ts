@@ -9,6 +9,7 @@ import documentsRouter from "./documents";
 import contractRouter from "./contract";
 import leadsRouter from "./leads";
 import stripeRouter from "./stripe";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(documentsRouter);
 router.use(contractRouter);
 router.use(leadsRouter);
 router.use(stripeRouter);
+router.use(authRouter);
 
 export default router;

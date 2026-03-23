@@ -1,12 +1,24 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader2, Shield, CheckCircle, Zap, Star, Users, HeadphonesIcon, Tag, AlertCircle } from "lucide-react";
+import {
+  Loader2, Shield, CheckCircle, Zap, Star, Users,
+  HeadphonesIcon, Tag, AlertCircle, ArrowRight, Lock,
+  Atom, BarChart3, FileCheck, Camera, Scale, Brain
+} from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
-const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? "";
 
 const FEATURES = [
+  { icon: FileCheck, text: "MARSSIM Final Status Survey management" },
+  { icon: Brain,     text: "4-agent AI consensus on every determination" },
+  { icon: Camera,    text: "Photo library with GPS & AI analysis" },
+  { icon: BarChart3, text: "Progress claims & payment tracking" },
+  { icon: Scale,     text: "Legal hub — NRC / KDHE compliance" },
+  { icon: Atom,      text: "Monte Carlo radiation simulation" },
+];
+
+const PLAN_FEATURES = [
   "MARSSIM Final Status Survey management",
   "4-agent AI consensus on every determination",
   "Photo library with GPS & AI analysis",
@@ -34,29 +46,33 @@ interface PaywallGateProps {
 }
 
 export function PaywallGate({ children }: PaywallGateProps) {
-  const [step, setStep] = useState<"checking" | "email" | "pricing" | "loading" | "granted">("checking");
+  const [step, setStep] = useState<"checking" | "signup" | "signin" | "pricing" | "loading" | "granted">("checking");
   const [email, setEmail] = useState("");
   const [inputEmail, setInputEmail] = useState("");
+  const [inputName, setInputName]   = useState("");
+  const [signinEmail, setSigninEmail] = useState("");
   const [error, setError] = useState("");
   const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
   const [plans, setPlans] = useState<Plan[]>([]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
-  const checkAccess = useCallback(async (userEmail: string) => {
+  const grantAccess = (userEmail: string) => {
+    setEmail(userEmail);
+    sessionStorage.setItem(SESSION_KEY, userEmail);
+    setStep("granted");
+  };
+
+  const checkExistingAccess = useCallback(async (userEmail: string) => {
     setStep("loading");
     if (ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
-      setEmail(userEmail);
-      sessionStorage.setItem(SESSION_KEY, userEmail);
-      setStep("granted");
+      grantAccess(userEmail);
       return;
     }
     try {
-      const res = await fetch(`${BASE_URL}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
+      const res  = await fetch(`${BASE_URL}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
       const data = await res.json();
       if (data.active) {
-        setEmail(userEmail);
-        sessionStorage.setItem(SESSION_KEY, userEmail);
-        setStep("granted");
+        grantAccess(userEmail);
       } else {
         setStep("pricing");
         loadPlans();
@@ -69,53 +85,87 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const loadPlans = async () => {
     try {
-      const res = await fetch(`${BASE_URL}/api/stripe/plans`);
+      const res  = await fetch(`${BASE_URL}/api/stripe/plans`);
       const data = await res.json();
       const rows = (data.plans ?? []) as any[];
       const mapped: Plan[] = rows.map((r) => {
         const interval = (r.recurring as any)?.interval ?? r.interval ?? "month";
-        const amount = Number(r.unit_amount ?? 0);
+        const amount   = Number(r.unit_amount ?? 0);
         return {
-          priceId: r.price_id,
+          priceId:  r.price_id,
           amount,
           interval,
-          label: interval === "year" ? "Yearly" : "Monthly",
-          savings: interval === "year" ? "Save $1,067 — 2 months free" : undefined,
+          label:    interval === "year" ? "Yearly" : "Monthly",
+          savings:  interval === "year" ? "Save $1,067 — 2 months free" : undefined,
         };
       });
       setPlans(mapped);
     } catch {
       setPlans([
         { priceId: "monthly_fallback", amount: 29700, interval: "month", label: "Monthly" },
-        { priceId: "yearly_fallback", amount: 249700, interval: "year", label: "Yearly", savings: "Save $1,067 — 2 months free" },
+        { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — 2 months free" },
       ]);
     }
   };
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params         = new URLSearchParams(window.location.search);
     const checkoutStatus = params.get("checkout");
-    const emailParam = params.get("email");
+    const emailParam     = params.get("email");
 
     if (checkoutStatus === "success" && emailParam) {
       window.history.replaceState({}, "", window.location.pathname);
-      checkAccess(emailParam);
+      checkExistingAccess(emailParam);
       return;
     }
 
     const saved = sessionStorage.getItem(SESSION_KEY);
     if (saved) {
-      checkAccess(saved);
+      checkExistingAccess(saved);
     } else {
-      setStep("email");
+      setStep("signup");
     }
-  }, [checkAccess]);
+  }, [checkExistingAccess]);
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputEmail.trim()) return;
     setError("");
-    await checkAccess(inputEmail.trim().toLowerCase());
+    setStep("loading");
+
+    const normalizedEmail = inputEmail.trim().toLowerCase();
+
+    if (ADMIN_EMAILS.includes(normalizedEmail)) {
+      grantAccess(normalizedEmail);
+      return;
+    }
+
+    try {
+      const res  = await fetch(`${BASE_URL}/api/auth/signup`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ name: inputName.trim(), email: normalizedEmail }),
+      });
+      const data = await res.json();
+
+      if (data.isAdmin || data.active) {
+        grantAccess(normalizedEmail);
+      } else {
+        setInputEmail(normalizedEmail);
+        setStep("pricing");
+        loadPlans();
+      }
+    } catch {
+      setStep("signup");
+      setError("Network error — please try again.");
+    }
+  };
+
+  const handleSignin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!signinEmail.trim()) return;
+    setError("");
+    await checkExistingAccess(signinEmail.trim().toLowerCase());
   };
 
   const handleCheckout = async (priceId: string) => {
@@ -127,11 +177,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setError("");
     try {
       const userEmail = inputEmail.trim().toLowerCase() || sessionStorage.getItem(SESSION_KEY) || "";
-      if (!userEmail) { setStep("email"); return; }
-      const res = await fetch(`${BASE_URL}/api/stripe/checkout`, {
-        method: "POST",
+      if (!userEmail) { setStep("signup"); return; }
+      const res  = await fetch(`${BASE_URL}/api/stripe/checkout`, {
+        method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail, priceId }),
+        body:    JSON.stringify({ email: userEmail, priceId }),
       });
       const data = await res.json();
       if (data.url) {
@@ -148,8 +198,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const handleSignOut = () => {
     sessionStorage.removeItem(SESSION_KEY);
-    setStep("email");
+    setStep("signup");
     setInputEmail("");
+    setInputName("");
+    setSigninEmail("");
     setEmail("");
   };
 
@@ -157,26 +209,27 @@ export function PaywallGate({ children }: PaywallGateProps) {
     return (
       <div>
         {children}
-        <div className="fixed bottom-4 right-4 z-50">
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-3">
           <button
             onClick={async () => {
               try {
-                const res = await fetch(`${BASE_URL}/api/stripe/customer-portal`, {
-                  method: "POST",
+                const res  = await fetch(`${BASE_URL}/api/stripe/customer-portal`, {
+                  method:  "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email }),
+                  body:    JSON.stringify({ email }),
                 });
                 const data = await res.json();
                 if (data.url) window.open(data.url, "_blank");
               } catch {}
             }}
             className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono"
-            title="Manage subscription"
           >
-            ⚙ Manage billing
+            Manage billing
           </button>
-          <span className="text-muted-foreground/20 mx-2">·</span>
-          <button onClick={handleSignOut} className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono">Sign out</button>
+          <span className="text-muted-foreground/20">·</span>
+          <button onClick={handleSignOut} className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono">
+            Sign out
+          </button>
         </div>
       </div>
     );
@@ -193,56 +246,182 @@ export function PaywallGate({ children }: PaywallGateProps) {
     );
   }
 
-  if (step === "email") {
+  if (step === "signin") {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="w-full max-w-md space-y-8 text-center">
           <div className="flex justify-center">
-            <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white flex items-center justify-center">
-              <img src="/kojie-logo.jpg" alt="Kojie" className="w-16 h-16 object-contain" />
+            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white flex items-center justify-center">
+              <img src="/kojie-logo.jpg" alt="Kojie" className="w-14 h-14 object-contain" />
             </div>
           </div>
           <div>
             <h1 className="text-3xl font-display font-black text-foreground">
               KOJIE<span className="text-primary">.</span>WORKS
             </h1>
-            <p className="text-muted-foreground text-sm mt-2">Nuclear Decommissioning Platform · Powered by Guardian Posse</p>
+            <p className="text-muted-foreground text-sm mt-2">Sign in to your account</p>
           </div>
-          <form onSubmit={handleEmailSubmit} className="space-y-4">
-            <div className="space-y-2 text-left">
+          <form onSubmit={handleSignin} className="space-y-4 text-left">
+            <div className="space-y-1">
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
               <input
                 type="email"
                 required
-                value={inputEmail}
-                onChange={(e) => setInputEmail(e.target.value)}
+                value={signinEmail}
+                onChange={(e) => setSigninEmail(e.target.value)}
                 placeholder="you@yourfirm.com"
                 className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
               />
             </div>
             {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-            >
-              <Shield className="w-4 h-4" />
-              Access Platform
+            <button type="submit" className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+              <Lock className="w-4 h-4" /> Sign In
             </button>
           </form>
-          <p className="text-xs text-muted-foreground">
-            Don't have an account?{" "}
-            <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline">
-              View plans →
-            </button>
-          </p>
+          <button onClick={() => { setError(""); setStep("signup"); }} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            New here? Create an account →
+          </button>
         </div>
       </div>
     );
   }
 
-  const monthlyPlan = plans.find(p => p.interval === "month");
-  const yearlyPlan = plans.find(p => p.interval === "year");
-  const activePlan = billing === "yearly" ? yearlyPlan : monthlyPlan;
+  if (step === "signup") {
+    return (
+      <div className="min-h-screen bg-background flex">
+        <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 bg-[#050a14] border-r border-border relative overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-3xl translate-x-1/4 translate-y-1/4" />
+          </div>
+
+          <div className="relative z-10">
+            <div className="flex items-center gap-3 mb-12">
+              <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center">
+                <img src="/kojie-logo.jpg" alt="Kojie" className="w-10 h-10 object-contain" />
+              </div>
+              <div>
+                <p className="text-base font-display font-black text-foreground tracking-widest">
+                  KOJIE<span className="text-primary">.</span>WORKS
+                </p>
+                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Powered by Guardian Posse</p>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider mb-6">
+              <Zap className="w-3 h-3" />
+              Nuclear Decommissioning Platform
+            </div>
+
+            <h2 className="text-4xl font-display font-black text-foreground leading-tight mb-4">
+              The AI Platform<br />
+              <span className="text-primary">NRC Reviewers</span><br />
+              Expect to See
+            </h2>
+            <p className="text-muted-foreground text-base leading-relaxed mb-10 max-w-sm">
+              Purpose-built for MARSSIM Final Status Surveys. From initial characterisation through NRC licence termination — C-14 and H-3, one building at a time.
+            </p>
+
+            <div className="grid grid-cols-1 gap-3">
+              {FEATURES.map(({ icon: Icon, text }) => (
+                <div key={text} className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <Icon className="w-3.5 h-3.5 text-primary" />
+                  </div>
+                  <span className="text-sm text-foreground/80">{text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative z-10">
+            <blockquote className="border-l-2 border-primary/40 pl-4 mb-3">
+              <p className="text-sm text-foreground/70 italic leading-relaxed">
+                "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
+              </p>
+            </blockquote>
+            <p className="text-xs text-muted-foreground font-mono">Robert Collins · Collins Federal Services</p>
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16">
+          <div className="w-full max-w-md mx-auto">
+            <div className="flex items-center gap-3 mb-8 lg:hidden">
+              <div className="w-9 h-9 rounded-xl overflow-hidden bg-white">
+                <img src="/kojie-logo.jpg" alt="Kojie" className="w-9 h-9 object-contain" />
+              </div>
+              <p className="text-lg font-display font-black text-foreground tracking-widest">
+                KOJIE<span className="text-primary">.</span>WORKS
+              </p>
+            </div>
+
+            <div className="mb-8">
+              <h1 className="text-2xl font-display font-black text-foreground mb-2">Create your account</h1>
+              <p className="text-sm text-muted-foreground">
+                Get instant access to the free DCGL &amp; WRS calculators, plus a welcome email with expert resources.
+              </p>
+            </div>
+
+            <form onSubmit={handleSignup} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
+                <input
+                  type="text"
+                  value={inputName}
+                  onChange={(e) => setInputName(e.target.value)}
+                  placeholder="Robert Collins"
+                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
+                <input
+                  type="email"
+                  required
+                  value={inputEmail}
+                  onChange={(e) => setInputEmail(e.target.value)}
+                  placeholder="you@yourfirm.com"
+                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                />
+              </div>
+              {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm"
+              >
+                Create My Account
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            <div className="mt-6 flex items-center gap-2">
+              <div className="flex-1 h-px bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <div className="flex-1 h-px bg-border" />
+            </div>
+
+            <button
+              onClick={() => { setError(""); setStep("signin"); }}
+              className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium"
+            >
+              Sign in to existing account
+            </button>
+
+            <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed">
+              By creating an account you agree to receive occasional emails from Kojie.works.<br />
+              <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">
+                View pricing & plans →
+              </button>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const monthlyPlan  = plans.find(p => p.interval === "month");
+  const yearlyPlan   = plans.find(p => p.interval === "year");
+  const activePlan   = billing === "yearly" ? yearlyPlan : monthlyPlan;
 
   return (
     <div className="min-h-screen bg-background">
@@ -254,14 +433,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
-            <Zap className="w-3 h-3" />
-            Nuclear Decommissioning Platform
+            <Zap className="w-3 h-3" /> Nuclear Decommissioning Platform
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-black text-foreground">
             The AI Platform for<br /><span className="text-primary">MARSSIM Compliance</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Purpose-built for nuclear D&amp;D professionals. Every tool you need from initial survey design through NRC license termination — powered by 4-agent AI consensus.
+            Purpose-built for nuclear D&amp;D professionals. Every tool you need from initial survey design through NRC licence termination — powered by 4-agent AI consensus.
           </p>
         </div>
 
@@ -302,17 +480,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </div>
               {billing === "yearly" && yearlyPlan && (
                 <p className="text-xs text-secondary font-medium mt-1 flex items-center gap-1">
-                  <Tag className="w-3 h-3" />
-                  {yearlyPlan.savings}
+                  <Tag className="w-3 h-3" />{yearlyPlan.savings}
                 </p>
               )}
-              {billing === "monthly" && monthlyPlan && (
+              {billing === "monthly" && (
                 <p className="text-xs text-muted-foreground mt-1">Billed monthly · cancel anytime</p>
               )}
             </div>
 
             <div className="space-y-2.5">
-              {FEATURES.map((f) => (
+              {PLAN_FEATURES.map((f) => (
                 <div key={f} className="flex items-start gap-2.5">
                   <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <span className="text-sm text-foreground">{f}</span>
@@ -374,7 +551,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             <div className="text-center">
-              <button onClick={() => setStep("email")} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={() => setStep("signup")} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                 Already have an account? Sign in →
               </button>
             </div>
