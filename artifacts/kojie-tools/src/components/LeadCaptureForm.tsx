@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Mail, CheckCircle, Loader2 } from "lucide-react";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = "/api";
 
 interface LeadCaptureFormProps {
   source: string;
@@ -26,7 +26,7 @@ export default function LeadCaptureForm({
     setStatus("loading");
     setErrorMsg("");
     try {
-      const res = await fetch(`${BASE_URL}/api/leads`, {
+      const res = await fetch(`${API_BASE}/leads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, source }),

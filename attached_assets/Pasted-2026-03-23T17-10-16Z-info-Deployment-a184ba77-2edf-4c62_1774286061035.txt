@@ -1,0 +1,111 @@
+2026-03-23T17:10:16Z info: Deployment: a184ba77-2edf-4c62-9ffd-f2f1196f141a
+2026-03-23T17:10:16Z info: Running Security Scan
+2026-03-23T17:10:25Z info: Security Scan Complete
+2026-03-23T17:10:25Z info: Connecting to builder
+2026-03-23T17:10:25Z info: Builder connected
+2026-03-23T17:10:26Z info: Installing packages
+--> pnpm install
+
+Scope: all 11 workspace projects
+
+Lockfile is up to date, resolution step is skipped
+
+
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.26.1 → 10.32.1.   │
+   │   Changelog: https://pnpm.io/v/10.32.1   │
+   │     To update, run: pnpm add -g pnpm     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+
+
+Already up to date
+
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+
+. preinstall: Done
+
+Done in 3.8s using pnpm v10.26.1
+
+2026-03-23T17:10:30Z info: Starting Build
+
+> @workspace/api-server@0.0.0 build /home/runner/workspace/artifacts/api-server
+> tsx ./build.ts
+
+
+building server...
+
+
+  dist/index.cjs  2.7mb ⚠️
+
+⚡ Done in 364ms
+
+
+> @workspace/guardian-qs@0.0.0 build /home/runner/workspace/artifacts/guardian-qs
+> vite build --config vite.config.ts
+
+
+vite v7.3.1 building client environment for production...
+
+transforming...
+
+src/components/ui/tooltip.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+
+src/components/ui/progress.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+
+src/components/ui/label.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+
+src/components/ui/select.tsx (2:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+
+✓ 3117 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+dist/public/index.html                              0.67 kB │ gzip:   0.39 kB
+dist/public/assets/index-BkKf_zpf.css             150.72 kB │ gzip:  21.86 kB
+
+✓ built in 9.03s
+
+
+> @workspace/kojie-tools@0.0.0 build /home/runner/workspace/artifacts/kojie-tools
+> vite build --config vite.config.ts
+
+
+vite v7.3.1 building client environment for production...
+
+transforming...
+
+✓ 1720 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+dist/public/index.html                   0.81 kB │ gzip:   0.46 kB
+dist/public/assets/index-CYbScX43.css  107.08 kB │ gzip:  17.05 kB
+
+✓ built in 2.71s
+
+Removed all cached metadata files
+
+Removed 39287 files
+
+Removed 667 packages
+
+2026-03-23T17:10:49Z info: Pushing pid1 binary layer...
+2026-03-23T17:10:50Z info: Pushing Repl layer...
+2026-03-23T17:10:50Z info: Pushing hosting layer...
+2026-03-23T17:10:51Z info: Created hosting layer
+2026-03-23T17:10:52Z info: Created pid1 binary layer
+2026-03-23T17:11:26Z info: Created Repl layer
+2026-03-23T17:11:33Z info: Creating Autoscale service
+starting artifact processes count=1
+starting up user application
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string or an instance of URL. Received undefined
+all artifact processes stopped
+a port configuration was specified but the required port was never opened
+sending SIGTERM to artifact process artifact=artifacts/api-server
+2026-03-23T17:13:43Z error: The deployment failed because the application failed to open a port in time. This can happen because the application takes to long to open a server, or doesn't open one at all on the expected port. Note that this doesn't mean that the application is crashing, only that it's not opening a port in time. The application must serve traffic on the first port specified as 'localPort' in the port configuration specified in the .replit file. Make sure that the application opens a port quickly and that there are no operations taking too long on startup. Check the logs for more information.
