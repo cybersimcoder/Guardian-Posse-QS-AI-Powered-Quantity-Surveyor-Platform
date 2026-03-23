@@ -1,0 +1,598 @@
+import { useState, useRef, useCallback } from "react";
+import { Brain, Upload, FileText, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy } from "lucide-react";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+type AnswerSource = "default" | "document" | "manual";
+
+interface QA {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+  source: AnswerSource;
+  defaultAnswer: string;
+  regulatory: string;
+}
+
+// ── KUMC Default Q&A (project-seeded intelligence) ────────────────────────────
+const INITIAL_QA: QA[] = [
+  {
+    id: "facility",
+    category: "Facility Identity",
+    question: "What facility is being decommissioned, and where is it located?",
+    answer: "Smith-East Laboratory, University of Kansas Medical Center (KUMC), 3901 Rainbow Blvd, Kansas City, Kansas 66160. One building, four levels.",
+    defaultAnswer: "Smith-East Laboratory, University of Kansas Medical Center (KUMC), 3901 Rainbow Blvd, Kansas City, Kansas 66160. One building, four levels.",
+    source: "default",
+    regulatory: "NUREG-1757 Vol. 1 §4.2 — DSAR site description requirement",
+  },
+  {
+    id: "license",
+    category: "Facility Identity",
+    question: "What is the NRC or KDHE license number governing radioactive material use at this facility?",
+    answer: "Confirm with KUMC Radiation Safety Office. KUMC holds a broad-scope byproduct material license administered by KDHE Bureau of Air and Radiation (Kansas Agreement State). Upload the license document to auto-extract the license number.",
+    defaultAnswer: "Confirm with KUMC Radiation Safety Office. KUMC holds a broad-scope byproduct material license administered by KDHE Bureau of Air and Radiation (Kansas Agreement State). Upload the license document to auto-extract the license number.",
+    source: "default",
+    regulatory: "10 CFR 30.36 — License termination; K.A.R. 28-35-214",
+  },
+  {
+    id: "isotopes",
+    category: "Radionuclides & DCGLs",
+    question: "Which radionuclides have been used at this facility and require decommissioning?",
+    answer: "Carbon-14 (C-14, T½ = 5,730 yr, β⁻ 156 keV max) and Tritium (H-3, T½ = 12.32 yr, β⁻ 18.6 keV max). These are the ONLY isotopes of concern for the Smith-East Lab decommissioning. H-3 is not detectable by direct field scanning — LSC of wipe samples is the only valid measurement method.",
+    defaultAnswer: "Carbon-14 (C-14, T½ = 5,730 yr, β⁻ 156 keV max) and Tritium (H-3, T½ = 12.32 yr, β⁻ 18.6 keV max). These are the ONLY isotopes of concern for the Smith-East Lab decommissioning. H-3 is not detectable by direct field scanning — LSC of wipe samples is the only valid measurement method.",
+    source: "default",
+    regulatory: "NUREG-1757 Vol. 2 §3.4 — H-3 LSC requirement; NUREG-1575 App. H",
+  },
+  {
+    id: "dcgls",
+    category: "Radionuclides & DCGLs",
+    question: "What are the applicable Derived Concentration Guideline Levels (DCGL_W) for each radionuclide?",
+    answer: "C-14: DCGL_W = 5,000 dpm/100 cm² · DCGL_EMC = 15,000 dpm/100 cm² (= 3× DCGL_W). H-3: DCGL_W = 15,000 dpm/100 cm² · DCGL_EMC = 45,000 dpm/100 cm². Both DCGLs derived under 10 CFR 20.1402 unrestricted release criterion (25 mrem/yr TEDE) using NUREG-1757 residential exposure scenario. Kansas Agreement State (KDHE) applies the same 25 mrem/yr criterion per K.A.R. 28-35-214.",
+    defaultAnswer: "C-14: DCGL_W = 5,000 dpm/100 cm² · DCGL_EMC = 15,000 dpm/100 cm² (= 3× DCGL_W). H-3: DCGL_W = 15,000 dpm/100 cm² · DCGL_EMC = 45,000 dpm/100 cm². Both DCGLs derived under 10 CFR 20.1402 unrestricted release criterion (25 mrem/yr TEDE) using NUREG-1757 residential exposure scenario.",
+    source: "default",
+    regulatory: "10 CFR 20.1402; NUREG-1757 Vol. 2 App. B; MARSSIM NUREG-1575 App. H",
+  },
+  {
+    id: "building",
+    category: "Building & Survey Units",
+    question: "What is the total area and configuration of the structure being surveyed?",
+    answer: "One building. Total area: 32,600 square feet across 4 levels (approximately 8,150 sqft per floor). All four levels are in scope for the Final Status Survey. Levels 2 and 3 contain the primary hot zone laboratories.",
+    defaultAnswer: "One building. Total area: 32,600 square feet across 4 levels (approximately 8,150 sqft per floor). All four levels are in scope for the Final Status Survey. Levels 2 and 3 contain the primary hot zone laboratories.",
+    source: "default",
+    regulatory: "MARSSIM NUREG-1575 §5.5.2 — survey unit definition; NUREG-1757 Vol. 1",
+  },
+  {
+    id: "hotzones",
+    category: "Building & Survey Units",
+    question: "Which rooms or areas are confirmed Class 1 hot zones, and which are Class 2 or 3?",
+    answer: "Class 1 (direct C-14 and H-3 use, 100% scan coverage, WRS Test): Room 2013 (Hot Cell), Room 3017, Room 2007. Class 2 (adjacent / drain-connected, Sign Test): Rooms 2014, 2008, 2006, 3018, 3016, and all corridors directly connected to Class 1 rooms per K.A.R. 28-35-282. Class 3 (general areas, Sign Test): remaining rooms, restrooms, closets with no known radioactive material use.",
+    defaultAnswer: "Class 1 (direct C-14 and H-3 use, 100% scan coverage, WRS Test): Room 2013 (Hot Cell), Room 3017, Room 2007. Class 2 (adjacent / drain-connected, Sign Test): Rooms 2014, 2008, 2006, 3018, 3016, and all corridors directly connected to Class 1 rooms per K.A.R. 28-35-282. Class 3 (general areas, Sign Test): remaining rooms, restrooms, closets.",
+    source: "default",
+    regulatory: "MARSSIM NUREG-1575 Chapter 4 — site classification; K.A.R. 28-35-282",
+  },
+  {
+    id: "regulatory",
+    category: "Regulatory Framework",
+    question: "Which regulatory authorities govern this decommissioning, and what is the release criterion?",
+    answer: "Primary authority: KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612 (NRC Agreement State under K.S.A. 48-1601 et seq. and K.A.R. 28-35). Dual notification required to both KDHE and NRC Region IV. Release criterion: ≤ 25 mrem/yr TEDE above background for unrestricted use (10 CFR 20.1402 / K.A.R. 28-35-214). Restricted use at ≤ 100 mrem/yr requires institutional controls (10 CFR 20.1403).",
+    defaultAnswer: "Primary authority: KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612 (NRC Agreement State under K.S.A. 48-1601 et seq. and K.A.R. 28-35). Release criterion: ≤ 25 mrem/yr TEDE for unrestricted use (10 CFR 20.1402 / K.A.R. 28-35-214).",
+    source: "default",
+    regulatory: "K.A.R. 28-35-214; 10 CFR 20.1402; K.S.A. 48-1601",
+  },
+  {
+    id: "statistics",
+    category: "Regulatory Framework",
+    question: "What statistical tests are required for FSS clearance in each survey class?",
+    answer: "Class 1: Wilcoxon Rank Sum (WRS) Test at α = 0.05, β = 0.10, minimum n = 7 measurements, requires background reference area measurements (MARSSIM NUREG-1575 Chapter 9). Class 2 and Class 3: Sign Test at α = 0.05, minimum n = 5 (Class 2) and n = 4 (Class 3) — tests directly against DCGL_W without background reference. EMC: any single measurement ≥ DCGL_EMC requires a separate investigation and NCR regardless of WRS/Sign Test result.",
+    defaultAnswer: "Class 1: WRS Test (α = 0.05, β = 0.10, n ≥ 7). Class 2: Sign Test (α = 0.05, n ≥ 5). Class 3: Sign Test (α = 0.05, n ≥ 4). EMC: individual measurement ≥ DCGL_EMC → NCR mandatory.",
+    source: "default",
+    regulatory: "MARSSIM NUREG-1575 Chapter 9; NUREG-1757 Vol. 2 §4.5 (EMC)",
+  },
+  {
+    id: "instruments",
+    category: "Survey Methods & Instruments",
+    question: "What instruments are used for scanning, smear analysis, and isotope confirmation?",
+    answer: "C-14 direct scan: Ludlum Model 2241-3 ratemeter with 44-9 pancake GM probe. Scan speed ≤ 0.05 m/s in Class 1; 1-min static frisk per 3 m² grid centre. H-3 (wipes only — NOT scannable): LSC (Liquid Scintillation Counting) of wipe/smear samples. C-14 isotope-specific wipe confirmation: LSC. Calibration: 12-month maximum interval per NUREG-1757 Vol. 2 §5.1, NRC-approved calibration lab required.",
+    defaultAnswer: "C-14 scan: Ludlum 44-9 pancake GM at ≤ 0.05 m/s. H-3 and isotope-specific confirmation: LSC only. Cal interval: 12 months (NUREG-1757 Vol. 2 §5.1).",
+    source: "default",
+    regulatory: "NUREG-1757 Vol. 2 §4.2 (beta scan) · §3.4 (H-3 LSC) · §5.1 (calibration)",
+  },
+  {
+    id: "team",
+    category: "Project Team",
+    question: "Who is the Radiation Protection Supervisor (RPS), client, and consulting organization for this project?",
+    answer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins (racollins@gmail.com). RPS: confirm with KUMC Radiation Safety Office — must be named on the KDHE license. Upload the license document to auto-extract the RPS name.",
+    defaultAnswer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins. RPS: to be confirmed per KUMC license.",
+    source: "default",
+    regulatory: "10 CFR 30.36; NUREG-1757 Vol. 1 §4.2 (DSAR team identification)",
+  },
+  {
+    id: "phase",
+    category: "Project Timeline",
+    question: "What is the current decommissioning phase and the target schedule for FSS and licence termination?",
+    answer: "Current phase: Site Characterisation — establishing baseline measurements and confirming survey unit classifications across all 4 levels. Next phases: Decontamination & Remediation (hot zones: Rm 2013 Cell, Rm 3017, Rm 2007), then Final Status Survey. Target dates: to be established with KUMC and KDHE. Per 10 CFR 30.36, NRC (and KDHE) must be notified within 60 days of deciding to decommission.",
+    defaultAnswer: "Current phase: Site Characterisation. Target FSS completion and licence termination dates: to be confirmed with KDHE. 60-day notification required per 10 CFR 30.36.",
+    source: "default",
+    regulatory: "10 CFR 30.36 — license termination; NUREG-1757 Vol. 1 — DSAR schedule",
+  },
+  {
+    id: "dsar",
+    category: "Project Timeline",
+    question: "Has the Decommissioning Site Assessment Report (DSAR) been submitted to KDHE/NRC?",
+    answer: "DSAR submission status: to be confirmed. Per NUREG-1757 Vol. 1 §4.2, the DSAR must be submitted to KDHE Bureau of Air and Radiation before decommissioning activities commence. Required DSAR content: site description, radionuclide inventory (C-14 and H-3), dose model (RESRAD/DandD), DCGL derivation, classification scheme, and survey plan with statistical design.",
+    defaultAnswer: "DSAR status: to be confirmed with KDHE. Required before decommissioning commences per NUREG-1757 Vol. 1 §4.2.",
+    source: "default",
+    regulatory: "NUREG-1757 Vol. 1 §4.2; K.A.R. 28-35-214 — KDHE notification",
+  },
+  {
+    id: "chainofcustody",
+    category: "QA / Documentation",
+    question: "What chain-of-custody and documentation requirements apply to restricted zone activities?",
+    answer: "Per NUREG-1757 Vol. 1 §4.3: All personnel and instrument entries into Class 1 zones (Rm 2013 Cell, Rm 3017, Rm 2007) must be logged with surveyor name, date, time, instrument serial number, and purpose. Wipe media from restricted zones must be stored in sealed poly bags with chain-of-custody until LSC analysis. H-3 wipes must be refrigerated — H-3 is volatile and can be released as HTO (tritiated water vapour) from wipe media.",
+    defaultAnswer: "Chain-of-custody required for all Class 1 zone entries and sample handling per NUREG-1757 Vol. 1 §4.3. H-3 wipes must be refrigerated (volatile as HTO).",
+    source: "default",
+    regulatory: "NUREG-1757 Vol. 1 §4.3; 10 CFR 20.2001 — records requirement",
+  },
+  {
+    id: "ncr",
+    category: "QA / Documentation",
+    question: "Are there any known DCGL_EMC exceedances or open Non-Conformance Reports (NCRs)?",
+    answer: "No confirmed DCGL_EMC exceedances on record at time of intake. Any single measurement meeting or exceeding DCGL_EMC (C-14: ≥ 15,000 dpm/100 cm²; H-3: ≥ 45,000 dpm/100 cm²) automatically triggers an NCR and immediate HP notification, independent of the statistical test outcome (WRS or Sign Test). Each NCR must document the location, measurement value, instrument, surveyor, date, and corrective action.",
+    defaultAnswer: "No known EMC exceedances at intake. DCGL_EMC: C-14 ≥ 15,000 dpm/100cm²; H-3 ≥ 45,000 dpm/100cm². Any exceedance triggers an NCR per MARSSIM §9.4.",
+    source: "default",
+    regulatory: "MARSSIM NUREG-1575 §9.4 — Elevated Measurement Comparison (EMC)",
+  },
+  {
+    id: "financial",
+    category: "Financial & Legal",
+    question: "What financial assurance is in place for decommissioning costs, and are all insurance obligations met?",
+    answer: "Financial assurance status: to be confirmed per 10 CFR 30.35. KUMC as a large university licensee must demonstrate financial assurance for the full cost of decommissioning. Acceptable methods include: pre-paid decommissioning trust fund, surety bond, letter of credit, or NRC-approved self-guarantee. NUREG-1757 Vol. 3 provides guidance on cost estimation and financial assurance requirements.",
+    defaultAnswer: "Financial assurance per 10 CFR 30.35: method to be confirmed. NUREG-1757 Vol. 3 provides cost estimation guidance.",
+    source: "default",
+    regulatory: "10 CFR 30.35 — financial assurance; NUREG-1757 Vol. 3",
+  },
+];
+
+// ── Source badge config ───────────────────────────────────────────────────────
+const SOURCE_CONFIG: Record<AnswerSource, { label: string; color: string }> = {
+  default: { label: "Platform Intelligence", color: "text-primary/60 bg-primary/5 border-primary/15" },
+  document: { label: "Extracted from Document", color: "text-orange-400 bg-orange-500/10 border-orange-500/20" },
+  manual: { label: "Manually Edited", color: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
+};
+
+// ── Category colors ───────────────────────────────────────────────────────────
+const CAT_COLORS: Record<string, string> = {
+  "Facility Identity": "text-teal-400",
+  "Radionuclides & DCGLs": "text-orange-400",
+  "Building & Survey Units": "text-red-400",
+  "Regulatory Framework": "text-blue-400",
+  "Survey Methods & Instruments": "text-yellow-400",
+  "Project Team": "text-green-400",
+  "Project Timeline": "text-purple-400",
+  "QA / Documentation": "text-pink-400",
+  "Financial & Legal": "text-cyan-400",
+};
+
+const CATEGORIES = [...new Set(INITIAL_QA.map(q => q.category))];
+
+// ── Uploaded file record ──────────────────────────────────────────────────────
+interface UploadedFile {
+  name: string;
+  size: number;
+  fieldsExtracted: number;
+  status: "parsing" | "done" | "error";
+  error?: string;
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
+export default function SiteIntelligenceBrief() {
+  const [qas, setQas] = useState<QA[]>(INITIAL_QA);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [files, setFiles] = useState<UploadedFile[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [showBrief, setShowBrief] = useState(false);
+  const [filterCat, setFilterCat] = useState<string>("All");
+  const [briefCopied, setBriefCopied] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const documentCount = files.filter(f => f.status === "done").length;
+  const extractedCount = files.filter(f => f.status === "done").reduce((s, f) => s + f.fieldsExtracted, 0);
+  const documentAnswers = qas.filter(q => q.source === "document").length;
+  const manualAnswers = qas.filter(q => q.source === "manual").length;
+
+  // ── Edit handlers ─────────────────────────────────────────────────────────
+  const startEdit = (qa: QA) => { setEditingId(qa.id); setEditDraft(qa.answer); };
+  const saveEdit = (id: string) => {
+    setQas(prev => prev.map(q => q.id === id ? { ...q, answer: editDraft, source: "manual" } : q));
+    setEditingId(null);
+  };
+  const resetAnswer = (id: string) => {
+    setQas(prev => prev.map(q => q.id === id ? { ...q, answer: q.defaultAnswer, source: "default" } : q));
+  };
+
+  // ── Document parsing ──────────────────────────────────────────────────────
+  const parseFile = useCallback(async (file: File) => {
+    const fileEntry: UploadedFile = { name: file.name, size: file.size, fieldsExtracted: 0, status: "parsing" };
+    setFiles(prev => [...prev, fileEntry]);
+
+    try {
+      const content = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target?.result as string ?? "");
+        reader.onerror = () => reject(new Error("Could not read file"));
+        reader.readAsText(file);
+      });
+
+      const res = await fetch(`${BASE_URL}/api/intake/parse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, filename: file.name }),
+      });
+
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      const data = await res.json();
+      const extracted = data.extracted as Record<string, any>;
+
+      // Map extracted fields → Q&A answers
+      const updates: Partial<Record<string, string>> = {};
+
+      if (extracted.licenseNumber)
+        updates.license = `NRC/KDHE License Number: ${extracted.licenseNumber} (extracted from ${file.name})`;
+
+      if (extracted.isotopes?.length > 0)
+        updates.isotopes = `Isotopes identified from document: ${(extracted.isotopes as string[]).join(", ")}. Default KUMC context: C-14 and H-3.`;
+
+      if (extracted.sqft || extracted.floors) {
+        const sqft = extracted.sqft ? `${extracted.sqft.toLocaleString()} sqft` : "sqft: confirm";
+        const floors = extracted.floors ? `${extracted.floors} floor${extracted.floors > 1 ? "s" : ""}` : "floors: confirm";
+        updates.building = `From ${file.name}: ${sqft}, ${floors}. Confirm against floor plans.`;
+      }
+
+      if (extracted.hotRooms?.length > 0)
+        updates.hotzones = `Rooms identified in document: ${(extracted.hotRooms as string[]).join(", ")}. Classify as Class 1/2/3 based on historical use records.`;
+
+      if (extracted.rpsName)
+        updates.team = `RPS identified: ${extracted.rpsName} (from ${file.name}). Client: KUMC. Consultant: Collins Federal Services.`;
+
+      if (extracted.address)
+        updates.facility = `Facility address from document: ${extracted.address}. Smith-East Laboratory, KUMC.`;
+
+      if (extracted.phase)
+        updates.phase = `Decommissioning phase identified: ${extracted.phase} (from ${file.name}).`;
+
+      const fieldsExtracted = Object.keys(updates).length;
+
+      setQas(prev => prev.map(q => {
+        if (updates[q.id]) return { ...q, answer: updates[q.id]!, source: "document" };
+        return q;
+      }));
+
+      setFiles(prev => prev.map(f =>
+        f.name === file.name ? { ...f, status: "done", fieldsExtracted } : f
+      ));
+    } catch (err: any) {
+      setFiles(prev => prev.map(f =>
+        f.name === file.name ? { ...f, status: "error", error: err.message } : f
+      ));
+    }
+  }, []);
+
+  const onDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    [...e.dataTransfer.files].forEach(parseFile);
+  }, [parseFile]);
+
+  const onFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    [...(e.target.files ?? [])].forEach(parseFile);
+    e.target.value = "";
+  };
+
+  // ── Brief generation ──────────────────────────────────────────────────────
+  const briefText = `SITE INTELLIGENCE BRIEF
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Project: KUMC Smith-East Lab Decommissioning
+Platform: Kojie.works · Powered by Guardian Posse
+Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+Document Sources: ${documentCount > 0 ? files.filter(f => f.status === "done").map(f => f.name).join(", ") : "Platform intelligence (no documents uploaded)"}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${qas.map(q => `${q.category.toUpperCase()}
+Q: ${q.question}
+A: ${q.answer}
+Regulatory Reference: ${q.regulatory}
+Source: ${SOURCE_CONFIG[q.source].label}
+`).join("\n")}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This Site Intelligence Brief is generated by the Kojie platform for planning purposes.
+All regulatory compliance determinations must be confirmed with KDHE and NRC.
+Collins Federal Services retains responsibility for all regulatory submissions.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  const copyBrief = async () => {
+    await navigator.clipboard.writeText(briefText);
+    setBriefCopied(true);
+    setTimeout(() => setBriefCopied(false), 2500);
+  };
+
+  const visibleQas = filterCat === "All" ? qas : qas.filter(q => q.category === filterCat);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 pb-16">
+
+      {/* Header */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-orange-500/5" />
+        <div className="relative flex flex-col md:flex-row md:items-start justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Brain className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-display font-bold text-foreground tracking-wide">Site Intelligence Brief</h1>
+                <p className="text-xs font-mono text-muted-foreground">KUMC Smith-East Lab · Collins Federal Services · Powered by Kojie</p>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
+              Structured regulatory Q&amp;A for your decommissioning project — pre-loaded with KUMC project intelligence.
+              Upload NRC licence documents, floor plans, or historical surveys to auto-populate answers from document content.
+              Every answer is fully editable.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 shrink-0 text-right">
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: "Q&A Items", value: qas.length, color: "text-foreground" },
+                { label: "From Docs", value: documentAnswers, color: "text-orange-400" },
+                { label: "Edited", value: manualAnswers, color: "text-blue-400" },
+              ].map(s => (
+                <div key={s.label} className="text-center p-2 bg-background/40 rounded-xl border border-border">
+                  <p className={`text-xl font-display font-bold ${s.color}`}>{s.value}</p>
+                  <p className="text-[9px] text-muted-foreground">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => setShowBrief(!showBrief)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/20 transition-colors"
+            >
+              <Sparkles className="w-4 h-4" />
+              {showBrief ? "Hide" : "Generate"} Site Intelligence Brief
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Generated Brief */}
+      {showBrief && (
+        <div className="rounded-2xl border border-primary/30 bg-primary/3 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-foreground flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-primary" />
+              Site Intelligence Brief — KUMC Smith-East Lab
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={copyBrief}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {briefCopied ? "Copied!" : "Copy"}
+              </button>
+            </div>
+          </div>
+          <pre className="text-[10px] font-mono text-muted-foreground whitespace-pre-wrap leading-relaxed bg-background/40 rounded-xl border border-border p-4 max-h-96 overflow-y-auto">
+            {briefText}
+          </pre>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Left: Document Upload */}
+        <div className="space-y-4">
+          {/* Upload zone */}
+          <div
+            className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${
+              isDragging
+                ? "border-primary bg-primary/10"
+                : "border-border bg-card hover:border-primary/40 hover:bg-primary/3"
+            }`}
+            onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={onDrop}
+            onClick={() => fileRef.current?.click()}
+          >
+            <input ref={fileRef} type="file" className="hidden" multiple accept=".txt,.md,.csv,.log,.pdf,.docx" onChange={onFileInput} />
+            <Upload className={`w-8 h-8 mx-auto mb-3 ${isDragging ? "text-primary" : "text-muted-foreground"}`} />
+            <p className="text-sm font-bold text-foreground mb-1">Drop Documents Here</p>
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              NRC licence · floor plans · historical surveys · site characterisation reports
+            </p>
+            <p className="text-[9px] font-mono text-muted-foreground/60 mt-2">
+              TXT · MD · CSV · PDF (text-based)
+            </p>
+          </div>
+
+          {/* File list */}
+          {files.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                {documentCount} document{documentCount !== 1 ? "s" : ""} · {extractedCount} fields extracted
+              </p>
+              {files.map(f => (
+                <div key={f.name} className={`rounded-xl border p-3 space-y-1 ${
+                  f.status === "done" ? "border-primary/20 bg-primary/3" :
+                  f.status === "error" ? "border-red-500/20 bg-red-500/5" :
+                  "border-border bg-card/30"
+                }`}>
+                  <div className="flex items-center gap-2">
+                    {f.status === "parsing" && <Loader2 className="w-3.5 h-3.5 text-primary animate-spin shrink-0" />}
+                    {f.status === "done" && <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />}
+                    {f.status === "error" && <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+                    <span className="text-[10px] font-mono text-foreground truncate">{f.name}</span>
+                  </div>
+                  {f.status === "done" && (
+                    <p className="text-[9px] text-primary pl-5">
+                      {f.fieldsExtracted > 0
+                        ? `${f.fieldsExtracted} field${f.fieldsExtracted > 1 ? "s" : ""} auto-populated`
+                        : "No structured fields detected — answers unchanged"}
+                    </p>
+                  )}
+                  {f.status === "error" && (
+                    <p className="text-[9px] text-red-400 pl-5">{f.error}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Intelligence summary */}
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+            <p className="text-[10px] font-bold text-foreground flex items-center gap-2">
+              <Radiation className="w-3.5 h-3.5 text-orange-400" />
+              Platform Intelligence Sources
+            </p>
+            {[
+              ["KUMC Project Context", "Smith-East Lab, 32,600 sqft, 4 levels", "text-primary"],
+              ["Isotopes (ONLY)", "C-14 · H-3", "text-orange-400"],
+              ["DCGL_W (C-14)", "5,000 dpm/100cm²", "text-orange-400"],
+              ["DCGL_W (H-3)", "15,000 dpm/100cm²", "text-red-400"],
+              ["Kansas Reg. Authority", "KDHE K.A.R. 28-35", "text-blue-400"],
+              ["Statistical Tests", "WRS (Class 1) · Sign (Class 2/3)", "text-primary"],
+            ].map(([k, v, c]) => (
+              <div key={k} className="flex justify-between text-[9px] font-mono">
+                <span className="text-muted-foreground">{k}</span>
+                <span className={c}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Q&A Cards */}
+        <div className="lg:col-span-2 space-y-4">
+          {/* Category filter */}
+          <div className="flex flex-wrap gap-1.5">
+            {["All", ...CATEGORIES].map(cat => (
+              <button
+                key={cat}
+                onClick={() => setFilterCat(cat)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono border transition-all ${
+                  filterCat === cat
+                    ? "bg-primary/10 border-primary/30 text-primary"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {cat === "All" ? `All (${qas.length})` : `${cat} (${qas.filter(q => q.category === cat).length})`}
+              </button>
+            ))}
+          </div>
+
+          {/* Q&A items */}
+          <div className="space-y-3">
+            {visibleQas.map(qa => {
+              const isEditing = editingId === qa.id;
+              const srcCfg = SOURCE_CONFIG[qa.source];
+              const catColor = CAT_COLORS[qa.category] ?? "text-muted-foreground";
+              return (
+                <div key={qa.id} className={`rounded-xl border bg-card p-4 space-y-2.5 transition-all ${
+                  qa.source === "document" ? "border-orange-500/20" :
+                  qa.source === "manual" ? "border-blue-500/20" :
+                  "border-border"
+                }`}>
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 flex-1">
+                      <span className={`text-[9px] font-mono uppercase tracking-wider ${catColor}`}>{qa.category}</span>
+                      <p className="text-xs font-bold text-foreground leading-snug">{qa.question}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full border ${srcCfg.color}`}>
+                        {srcCfg.label}
+                      </span>
+                      {!isEditing && (
+                        <>
+                          <button
+                            onClick={() => startEdit(qa)}
+                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
+                            title="Edit answer"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                          </button>
+                          {qa.source !== "default" && (
+                            <button
+                              onClick={() => resetAnswer(qa.id)}
+                              className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-orange-400 hover:border-orange-400/30 transition-colors"
+                              title="Reset to default"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {isEditing && (
+                        <>
+                          <button
+                            onClick={() => saveEdit(qa.id)}
+                            className="p-1.5 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                            title="Save"
+                          >
+                            <Save className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors"
+                            title="Cancel"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Answer */}
+                  {isEditing ? (
+                    <textarea
+                      value={editDraft}
+                      onChange={e => setEditDraft(e.target.value)}
+                      rows={4}
+                      className="w-full bg-background/60 border border-primary/20 rounded-lg px-3 py-2 text-xs text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      autoFocus
+                    />
+                  ) : (
+                    <p className="text-xs text-muted-foreground leading-relaxed">{qa.answer}</p>
+                  )}
+
+                  {/* Regulatory reference */}
+                  <div className="flex items-center gap-1.5 pt-1 border-t border-border/40">
+                    <FileSearch className="w-3 h-3 text-muted-foreground/50 shrink-0" />
+                    <span className="text-[9px] font-mono text-muted-foreground/60">{qa.regulatory}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer CTA */}
+      <div className="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-4">
+        <p className="text-xs text-muted-foreground">
+          Site Intelligence Brief captures your project's regulatory context for planning, DSAR preparation, and stakeholder communication.
+          All regulatory compliance determinations must be confirmed with KDHE Bureau of Air and Radiation.
+        </p>
+        <button
+          onClick={() => setShowBrief(true)}
+          className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          Generate Brief
+        </button>
+      </div>
+    </div>
+  );
+}

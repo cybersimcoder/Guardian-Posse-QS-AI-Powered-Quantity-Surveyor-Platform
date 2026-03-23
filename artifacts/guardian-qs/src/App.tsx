@@ -19,6 +19,7 @@ import Legal from "@/pages/legal";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
+import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/leads" component={Leads} />
         <Route path="/blogs" component={Blogs} />
         <Route path="/community" component={Community} />
+        <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
         
         <Route component={NotFound} />
       </Switch>
