@@ -6,12 +6,12 @@ import { sql } from 'drizzle-orm';
 
 const router = Router();
 
-const ADMIN_EMAIL = 'racollins@gmail.com';
+const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
 
 router.get('/stripe/subscription-status', async (req, res) => {
   const { email } = req.query as { email: string };
   if (!email) return res.status(400).json({ error: 'email required' });
-  if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+  if (ADMIN_EMAILS.includes(email.toLowerCase())) {
     return res.json({ active: true, plan: 'admin', currentPeriodEnd: null, isAdmin: true });
   }
   const status = await stripeStorage.getSubscriptionStatus(email);

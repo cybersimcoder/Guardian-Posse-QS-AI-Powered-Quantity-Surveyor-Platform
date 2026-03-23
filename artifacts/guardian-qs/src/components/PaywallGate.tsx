@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Shield, CheckCircle, Zap, Star, Users, HeadphonesIcon, Tag, AlertCircle } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const ADMIN_EMAIL = "racollins@gmail.com";
+const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? "";
 
@@ -44,7 +44,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const checkAccess = useCallback(async (userEmail: string) => {
     setStep("loading");
-    if (userEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    if (ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
       setEmail(userEmail);
       sessionStorage.setItem(SESSION_KEY, userEmail);
       setStep("granted");
