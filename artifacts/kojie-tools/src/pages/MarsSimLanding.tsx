@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { Shield, CheckCircle2, Layers, BarChart2, Calculator, FileText, Zap, Users } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { PLATFORM_URL } from "@/lib/platform";
 
 const features = [
   { icon: <Layers className="w-5 h-5" />, title: "Survey Unit Management", desc: "Track Class 1, 2, and 3 survey units across multiple floors and areas. Assign isotopes, methods, and measurement data to each unit with audit trail." },
@@ -49,9 +50,7 @@ export default function MarsSimLanding() {
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-8">
               <a
-                href="https://guardian-posse.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={PLATFORM_URL}
                 className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity"
               >
                 Access Kojie AI Platform →
@@ -169,9 +168,7 @@ export default function MarsSimLanding() {
           <p className="text-muted-foreground max-w-lg mx-auto">Join nuclear decommissioning professionals using Kojie AI to manage MARSSIM surveys, automate WRS testing, and generate NRC-ready FSS reports.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <a
-              href="https://guardian-posse.replit.app"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={PLATFORM_URL}
               className="px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-lg hover:opacity-90 transition-opacity"
             >
               Access Kojie AI Free →

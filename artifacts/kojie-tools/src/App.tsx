@@ -1,6 +1,7 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
+import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
@@ -31,7 +32,7 @@ function Router() {
             <span className="gold-text font-bold ml-2 text-xs tracking-widest">· POWERED BY GUARDIAN POSSE</span>
           </div>
           <p className="text-xs">Free tools for nuclear decommissioning professionals · MARSSIM · NRC 10 CFR 20.1402 · KDHE K.A.R. 28-35</p>
-          <a href="https://guardian-posse.replit.app" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-xs">
+          <a href={PLATFORM_URL} className="text-primary hover:underline text-xs">
             Access Kojie AI Platform →
           </a>
         </div>

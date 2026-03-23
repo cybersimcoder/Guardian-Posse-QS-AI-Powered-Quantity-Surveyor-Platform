@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BarChart2, Plus, Trash2, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { PLATFORM_URL } from "@/lib/platform";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -234,9 +235,7 @@ export default function WrsCalculator() {
             <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
               <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
               <a
-                href="https://guardian-posse.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={PLATFORM_URL}
                 className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
               >
                 Try Kojie AI Full Platform →

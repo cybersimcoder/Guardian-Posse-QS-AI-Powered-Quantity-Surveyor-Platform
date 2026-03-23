@@ -2,6 +2,7 @@ import { useRoute, useLocation } from "wouter";
 import { ArrowLeft, Clock, Tag, Calculator, BarChart2 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { BLOG_POSTS } from "@/data/blogPosts";
+import { PLATFORM_URL } from "@/lib/platform";
 
 export default function BlogPost() {
   const [, params] = useRoute("/blog/:slug");
@@ -82,9 +83,7 @@ export default function BlogPost() {
           <p className="font-display font-bold text-foreground">Manage Your Entire D&D Project with Kojie AI</p>
           <p className="text-sm text-muted-foreground">MARSSIM survey management · BOQ / progress claims · 4-agent AI consensus · NRC & KDHE compliance reporting</p>
           <a
-            href="https://guardian-posse.replit.app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={PLATFORM_URL}
             className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
           >
             Access Kojie AI Platform →

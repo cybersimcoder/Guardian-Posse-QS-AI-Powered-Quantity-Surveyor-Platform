@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { useState } from "react";
 import { Menu, X, Zap } from "lucide-react";
+import { PLATFORM_URL } from "@/lib/platform";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -46,9 +47,7 @@ export default function Nav() {
               </button>
             ))}
             <a
-              href="https://guardian-posse.replit.app"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={PLATFORM_URL}
               className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
             >
               Try Kojie AI →
@@ -76,9 +75,7 @@ export default function Nav() {
               </button>
             ))}
             <a
-              href="https://guardian-posse.replit.app"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={PLATFORM_URL}
               className="block w-full text-center mt-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"
             >
               Try Kojie AI →

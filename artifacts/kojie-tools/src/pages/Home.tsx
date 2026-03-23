@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight, Radiation, FileText } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { PLATFORM_URL } from "@/lib/platform";
 
 const tools = [
   {
@@ -149,9 +150,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-2">
               <a
-                href="https://guardian-posse.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={PLATFORM_URL}
                 className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity"
               >
                 Access Kojie AI Platform →

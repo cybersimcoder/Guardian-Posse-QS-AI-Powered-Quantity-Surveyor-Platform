@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { BookOpen, Clock, ChevronRight } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { BLOG_POSTS } from "@/data/blogPosts";
+import { PLATFORM_URL } from "@/lib/platform";
 
 export default function BlogList() {
   const [, setLoc] = useLocation();
@@ -70,9 +71,7 @@ export default function BlogList() {
           <h3 className="font-bold text-foreground">Get Notified of New Articles</h3>
           <p className="text-sm text-muted-foreground">We publish expert guides on nuclear decommissioning, MARSSIM methodology, and regulatory compliance.</p>
           <a
-            href="https://guardian-posse.replit.app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={PLATFORM_URL}
             className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
           >
             Join Kojie AI — Free Access →

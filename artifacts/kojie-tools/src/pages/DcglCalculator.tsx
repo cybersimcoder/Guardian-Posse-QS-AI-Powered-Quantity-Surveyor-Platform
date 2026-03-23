@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { PLATFORM_URL } from "@/lib/platform";
 
 const ISOTOPES = [
   { id: "C-14",  label: "Carbon-14 (C-14)", dcglW: 5000, unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",  notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2." },
@@ -239,9 +240,7 @@ export default function DcglCalculator() {
             <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
               <p className="text-xs text-muted-foreground">Need to manage hundreds of survey units?</p>
               <a
-                href="https://guardian-posse.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={PLATFORM_URL}
                 className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
               >
                 Try Kojie AI Full Platform →
