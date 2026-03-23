@@ -85,7 +85,7 @@ export default function WrsCalculator() {
   return (
     <>
       <SiteMeta
-        title="MARSSIM Wilcoxon Rank Sum Test Calculator | WRS Calculator | Kojie AI"
+        title="MARSSIM Wilcoxon Rank Sum Test Calculator | WRS Calculator | Kojie"
         description="Free MARSSIM Wilcoxon Rank Sum (WRS) test calculator for nuclear decommissioning. Enter background and survey unit measurements to get instant pass/fail determination per NRC MARSSIM NUREG-1575 methodology."
         keywords="Wilcoxon rank sum test calculator, MARSSIM WRS test, nuclear decommissioning statistics, MARSSIM survey unit clearance, NRC NUREG-1575, final status survey calculator, radiation survey statistics"
       />
@@ -238,7 +238,7 @@ export default function WrsCalculator() {
                 href={PLATFORM_URL}
                 className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
               >
-                Try Kojie AI Full Platform →
+                Try Kojie Full Platform →
               </a>
             </div>
           </div>
@@ -270,7 +270,7 @@ export default function WrsCalculator() {
               <h3>Sample Size Requirements</h3>
               <p>MARSSIM specifies minimum sample sizes based on the desired Type I (α) and Type II (β) error rates, and the minimum detectable concentration (MDC). The survey design must be completed before data collection to ensure adequate statistical power. This calculator uses α = 0.05 (5% false positive rate) per MARSSIM Table 5.3.</p>
               <h3>Sign Test vs. WRS Test</h3>
-              <p>MARSSIM also specifies the Sign test as an alternative when only a few measurements exceed the DCGL. For Class 1 survey units, the WRS test is typically required. For Class 2 and Class 3 areas, the Sign test may be sufficient. Kojie AI automatically selects the appropriate test based on survey unit classification.</p>
+              <p>MARSSIM also specifies the Sign test as an alternative when only a few measurements exceed the DCGL. For Class 1 survey units, the WRS test is typically required. For Class 2 and Class 3 areas, the Sign test may be sufficient. Kojie automatically selects the appropriate test based on survey unit classification.</p>
               <h3>References</h3>
               <ul>
                 <li>NUREG-1575, Rev. 1 — MARSSIM, Chapter 5 (Data Analysis and Reporting)</li>

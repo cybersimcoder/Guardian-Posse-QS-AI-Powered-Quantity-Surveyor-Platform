@@ -30,10 +30,10 @@ export function Sidebar({ projectId }: SidebarProps) {
     <aside className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex">
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
         <div className="w-10 h-10 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0">
-          <img src="/kojie-logo.jpg" alt="Kojie AI" className="w-10 h-10 object-contain" />
+          <img src="/kojie-logo.jpg" alt="Kojie" className="w-10 h-10 object-contain" />
         </div>
         <div>
-          <h1 className="font-display font-black text-foreground leading-none tracking-wider text-lg">KOJIE <span className="text-primary">AI</span></h1>
+          <h1 className="font-display font-black text-foreground leading-none tracking-wider text-lg">KOJIE<span className="text-primary">.</span>WORKS</h1>
           <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-mono leading-tight mt-0.5">powered by Guardian Posse</p>
         </div>
       </div>
@@ -96,7 +96,7 @@ export function Sidebar({ projectId }: SidebarProps) {
       <div className="p-4 border-t border-border/50">
         <div className="bg-background rounded-lg p-3 border border-border flex items-center gap-3">
           <div className="w-8 h-8 rounded overflow-hidden bg-white flex items-center justify-center">
-            <img src="/kojie-logo.jpg" alt="Kojie AI" className="w-8 h-8 object-contain" />
+            <img src="/kojie-logo.jpg" alt="Kojie" className="w-8 h-8 object-contain" />
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">Relay Node Active</p>

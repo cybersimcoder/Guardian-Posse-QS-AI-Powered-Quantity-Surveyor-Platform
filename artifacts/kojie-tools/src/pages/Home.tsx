@@ -59,7 +59,7 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie AI — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software"
+        title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software"
         description="Free tools for nuclear decommissioning professionals: DCGL Calculator, MARSSIM Wilcoxon Rank Sum Test Calculator, NRC license termination guidance, and AI-powered survey management. Powered by Guardian Posse."
         keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402"
       />
@@ -146,14 +146,14 @@ export default function Home() {
             </div>
             <h2 className="text-2xl font-display font-bold text-foreground">Ready for the Full Platform?</h2>
             <p className="text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Kojie AI is the world's first AI-powered MARSSIM survey management and quantity surveying platform for nuclear decommissioning. 4-agent consensus, Sovereign 144 verification, and full regulatory reporting for NRC and KDHE.
+              Kojie is the world's first AI-powered MARSSIM survey management and quantity surveying platform for nuclear decommissioning. 4-agent consensus, Sovereign 144 verification, and full regulatory reporting for NRC and KDHE.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-2">
               <a
                 href={PLATFORM_URL}
                 className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity"
               >
-                Access Kojie AI Platform →
+                Access Kojie Platform →
               </a>
               <button
                 onClick={() => setLoc("/marssim-software")}

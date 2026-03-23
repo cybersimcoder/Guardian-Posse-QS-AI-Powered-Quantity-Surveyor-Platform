@@ -163,7 +163,7 @@ router.get("/contract/marssim", async (_req, res) => {
         p("1.6  Reporting & Documentation", { bold: true }),
         bullet("Final Status Survey Report (FSSR) in accordance with NUREG-1575 Chapter 8 and KDHE requirements"),
         bullet("Survey data sheets, instrument calibration records, chain-of-custody for LSC samples"),
-        bullet("AI-assisted 4-agent consensus analysis via Kojie AI platform (SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude)"),
+        bullet("AI-assisted 4-agent consensus analysis via Kojie platform (SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude)"),
         bullet("Sovereign 144 SHA-256 digital verification seal on all deliverable reports"),
         blank(),
 
@@ -180,7 +180,7 @@ router.get("/contract/marssim", async (_req, res) => {
         bullet("LSC laboratory reports with chain-of-custody documentation"),
         bullet("MARSSIM Survey Unit Classification Map (Smith-East Lab, Floors 1–4)"),
         bullet("Statistical evaluation workbook (WRS test, Sign test, EMC analysis)"),
-        bullet("AI consensus intelligence summary (Kojie AI 4-agent output with Sovereign 144 seal)"),
+        bullet("AI consensus intelligence summary (Kojie 4-agent output with Sovereign 144 seal)"),
         bullet("Regulatory checklist confirming KDHE and NRC NUREG-1575/1757 compliance"),
         blank(),
         p("All deliverables shall be provided electronically in the formats specified above. One (1) hard copy set may be provided upon written request at no additional charge."),
@@ -298,7 +298,7 @@ router.get("/contract/marssim", async (_req, res) => {
 
         // ── SECTION 8 ───────────────────────────────────────────────────────
         sectionHeader("8", "AI-Assisted Intelligence Platform"),
-        p("Consultant may utilize the Kojie AI platform (powered by Guardian Posse) as a data management, statistical analysis, and consensus reporting tool. The platform employs a four-agent AI consensus engine:"),
+        p("Consultant may utilize the Kojie platform (powered by Guardian Posse) as a data management, statistical analysis, and consensus reporting tool. The platform employs a four-agent AI consensus engine:"),
         bullet("SecuritySentinel (Grok) — Anomaly detection and security flagging"),
         bullet("AiOracle (GPT-4o) — Statistical analysis and DCGL comparison"),
         bullet("DataWizard (Gemini) — Historical data cross-referencing and isotope profiling"),
@@ -394,7 +394,7 @@ router.get("/contract/marssim", async (_req, res) => {
 
         // ── SECTION 18 ──────────────────────────────────────────────────────
         sectionHeader("18", "Intellectual Property"),
-        p("All work product, reports, data, and deliverables prepared by Consultant specifically for this project shall, upon full payment by Client, become the property of Client for the limited purpose of this project. Consultant retains all rights to its proprietary methodologies, AI tools, survey templates, and pre-existing intellectual property, including the Kojie AI platform and associated algorithms. Client shall not reproduce, resell, or redistribute Consultant's work product for use by third parties without prior written consent."),
+        p("All work product, reports, data, and deliverables prepared by Consultant specifically for this project shall, upon full payment by Client, become the property of Client for the limited purpose of this project. Consultant retains all rights to its proprietary methodologies, AI tools, survey templates, and pre-existing intellectual property, including the Kojie platform and associated algorithms. Client shall not reproduce, resell, or redistribute Consultant's work product for use by third parties without prior written consent."),
         blank(),
 
         // ── SECTION 19 ──────────────────────────────────────────────────────
@@ -504,7 +504,7 @@ router.get("/contract/marssim", async (_req, res) => {
         new Paragraph({
           alignment: AlignmentType.CENTER,
           children: [
-            new TextRun({ text: "Collins Federal Services  ·  Kojie AI powered by Guardian Posse  ·  Sovereign 144 Verified", size: 18, font: "Calibri", italics: true, color: "666666" }),
+            new TextRun({ text: "Collins Federal Services  ·  Kojie powered by Guardian Posse  ·  Sovereign 144 Verified", size: 18, font: "Calibri", italics: true, color: "666666" }),
           ],
         }),
       ],

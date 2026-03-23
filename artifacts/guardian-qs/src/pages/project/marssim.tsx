@@ -576,7 +576,7 @@ export default function MarssimSurvey() {
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">MARSSIM Radiation Survey</h1>
-              <p className="text-xs text-muted-foreground">Smith-East Lab · University of Kansas Medical · Kojie AI Powered</p>
+              <p className="text-xs text-muted-foreground">Smith-East Lab · University of Kansas Medical · Kojie Powered</p>
             </div>
           </div>
           {/* Site profile strip */}
@@ -2117,7 +2117,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
                   <Badge className={`text-[9px] font-mono ${drillType === "scan" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : drillType === "smear" ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"}`}>
                     {drillType === "scan" ? "SHEET 1 · DIRECT SCAN" : drillType === "smear" ? "SHEET 2 · SMEAR / LSC" : "SHEET 3 · HOT ZONE"}
                   </Badge>
-                  <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20 font-mono">KOJIE AI INTELLIGENCE</Badge>
+                  <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20 font-mono">KOJIE INTELLIGENCE</Badge>
                 </div>
                 <h3 className="text-xl font-display font-bold text-foreground">{drillItem.surveyUnit}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">{drillItem.room} · Level {drillItem.floor} · Smith-East Lab · KUMC</p>

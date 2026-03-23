@@ -26,7 +26,7 @@ export default function SiteMeta({ title, description, canonical, keywords }: Si
     setMeta("og:title", title, true);
     setMeta("og:description", description, true);
     setMeta("og:type", "website", true);
-    setMeta("og:site_name", "Kojie AI — Nuclear Decommissioning Tools", true);
+    setMeta("og:site_name", "Kojie.works — Nuclear Decommissioning Tools", true);
     setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", title);
     setMeta("twitter:description", description);

@@ -51,7 +51,7 @@ export default function Settings() {
 
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display"><Settings2 className="w-5 h-5 text-secondary"/> Kojie AI Core</CardTitle>
+            <CardTitle className="flex items-center gap-2 font-display"><Settings2 className="w-5 h-5 text-secondary"/> Kojie Core</CardTitle>
             <CardDescription>Connection to the central orchestration server.</CardDescription>
           </CardHeader>
           <CardContent>

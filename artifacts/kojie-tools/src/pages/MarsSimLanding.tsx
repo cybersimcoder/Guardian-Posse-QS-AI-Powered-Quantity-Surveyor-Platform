@@ -26,7 +26,7 @@ export default function MarsSimLanding() {
   return (
     <>
       <SiteMeta
-        title="MARSSIM Final Status Survey Software — Kojie AI | Nuclear Decommissioning"
+        title="MARSSIM Final Status Survey Software — Kojie | Nuclear Decommissioning"
         description="The world's first AI-powered MARSSIM Final Status Survey management software. Survey unit tracking, automated WRS testing, DCGL management, and NRC-ready FSS reporting for nuclear decommissioning facilities. Powered by 4-agent AI consensus."
         keywords="MARSSIM software, MARSSIM final status survey software, nuclear decommissioning software, FSS survey management, NRC license termination software, MARSSIM WRS test automation, nuclear decommissioning AI, KDHE nuclear decommissioning"
       />
@@ -46,14 +46,14 @@ export default function MarsSimLanding() {
               Software
             </h1>
             <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Kojie AI is the world's first AI-powered platform built specifically for MARSSIM survey management in nuclear decommissioning and decontamination projects. No spreadsheets. No manual WRS calculations. No guesswork.
+              Kojie is the world's first AI-powered platform built specifically for MARSSIM survey management in nuclear decommissioning and decontamination projects. No spreadsheets. No manual WRS calculations. No guesswork.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-8">
               <a
                 href={PLATFORM_URL}
                 className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity"
               >
-                Access Kojie AI Platform →
+                Access Kojie Platform →
               </a>
               <button
                 onClick={() => setLoc("/dcgl-calculator")}
@@ -72,7 +72,7 @@ export default function MarsSimLanding() {
             <div className="space-y-3 prose-custom">
               <p>There are approximately <strong>4,000 active NRC material licenses</strong> in the United States. Every single one will eventually need to be terminated. The process requires a MARSSIM-compliant Final Status Survey — and until now, every facility was managing it with <strong>Excel spreadsheets and Word documents</strong>.</p>
               <p>The consequences: missed survey units, incorrect WRS calculations, incomplete documentation, and NRC license termination delays that cost facilities <strong>thousands of dollars per day</strong> in ongoing license maintenance fees.</p>
-              <p>Kojie AI was built to solve this. Purpose-built for MARSSIM. AI-verified. Regulatory-grade.</p>
+              <p>Kojie was built to solve this. Purpose-built for MARSSIM. AI-verified. Regulatory-grade.</p>
             </div>
           </div>
           <div className="space-y-3">
@@ -89,7 +89,7 @@ export default function MarsSimLanding() {
                   <span className="text-muted-foreground">{row.old}</span>
                 </div>
                 <div className="flex-1">
-                  <span className="text-primary text-xs">✓ Kojie AI: </span>
+                  <span className="text-primary text-xs">✓ Kojie: </span>
                   <span className="text-foreground">{row.new}</span>
                 </div>
               </div>
@@ -146,7 +146,7 @@ export default function MarsSimLanding() {
           </div>
           <div className="prose-custom space-y-3">
             <p>A major university medical center engaged Collins Federal Services for the decommissioning of a 32,600 sq ft research laboratory with 40+ years of C-14 and H-3 (tritium) usage history. Two legacy hot rooms (Rooms 3017 and 2007) required Class 1 survey treatment per MARSSIM.</p>
-            <p>Using Kojie AI, the survey team managed all MARSSIM survey units across 4 floors, with H-3 measurements restricted to LSC-only (validated by the platform's method gating), and automated WRS tests against background reference areas. The AI-verified FSS report was generated in PDF format for KDHE and NRC submission.</p>
+            <p>Using Kojie, the survey team managed all MARSSIM survey units across 4 floors, with H-3 measurements restricted to LSC-only (validated by the platform's method gating), and automated WRS tests against background reference areas. The AI-verified FSS report was generated in PDF format for KDHE and NRC submission.</p>
             <div className="grid sm:grid-cols-3 gap-4 pt-2">
               {[
                 { v: "C-14", l: "DCGL_W = 5,000 dpm/100cm²" },
@@ -165,13 +165,13 @@ export default function MarsSimLanding() {
         {/* Final CTA */}
         <section className="text-center space-y-5 py-8">
           <h2 className="text-3xl font-display font-bold text-foreground">Ready to Modernize Your MARSSIM Surveys?</h2>
-          <p className="text-muted-foreground max-w-lg mx-auto">Join nuclear decommissioning professionals using Kojie AI to manage MARSSIM surveys, automate WRS testing, and generate NRC-ready FSS reports.</p>
+          <p className="text-muted-foreground max-w-lg mx-auto">Join nuclear decommissioning professionals using Kojie to manage MARSSIM surveys, automate WRS testing, and generate NRC-ready FSS reports.</p>
           <div className="flex flex-wrap justify-center gap-4">
             <a
               href={PLATFORM_URL}
               className="px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-lg hover:opacity-90 transition-opacity"
             >
-              Access Kojie AI Free →
+              Access Kojie Free →
             </a>
             <button
               onClick={() => setLoc("/wrs-calculator")}

@@ -90,13 +90,13 @@ function PrivacyPolicy() {
       </div>
 
       <SectionBlock title="1. Who We Are" icon={<Users className="w-4 h-4" />}>
-        <P><Highlight>Kojie AI</Highlight>, powered by Guardian Posse, is operated by <Highlight>Guardian Posse LLC</Highlight>, an AI-native nuclear decommissioning intelligence platform. This deployment serves the KUMC Smith-East Lab decommissioning project under contract with <Highlight>Collins Federal Services</Highlight> (Consultant — Robert Collins).</P>
-        <P>Our data controller contact is available at <Highlight>legal@kojie.ai</Highlight>. This platform operates under the laws of the <Highlight>State of Kansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the <Highlight>Kansas Department of Health and Environment (KDHE) K.A.R. 28-35</Highlight> radiation protection regulations.</P>
+        <P><Highlight>Kojie</Highlight>, powered by Guardian Posse, is operated by <Highlight>Guardian Posse LLC</Highlight>, an AI-native nuclear decommissioning intelligence platform. This deployment serves the KUMC Smith-East Lab decommissioning project under contract with <Highlight>Collins Federal Services</Highlight> (Consultant — Robert Collins).</P>
+        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Kansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the <Highlight>Kansas Department of Health and Environment (KDHE) K.A.R. 28-35</Highlight> radiation protection regulations.</P>
         <P>Where federal NRC regulations and state KDHE regulations conflict, the more stringent standard applies to radiation data handling.</P>
       </SectionBlock>
 
       <SectionBlock title="2. Data We Collect" icon={<Database className="w-4 h-4" />}>
-        <P>We collect the following categories of information within the Kojie AI platform for the KUMC Smith-East Lab project:</P>
+        <P>We collect the following categories of information within the Kojie platform for the KUMC Smith-East Lab project:</P>
         <div className="grid grid-cols-1 gap-3 not-prose">
           {[
             { label: "Site Investigation Photos", detail: "Images uploaded from Smith-East Lab (32,600 sqft, 4-level facility) for AI quantity surveying and decommissioning progress documentation. Photos are tagged by survey unit (SEL-prefix), floor level, and room number. Associated EXIF metadata is extracted and stored.", sensitive: false },
@@ -134,7 +134,7 @@ function PrivacyPolicy() {
           ))}
         </div>
         <P>Each vision model provider processes data under <Highlight>enterprise API agreements that prohibit training on customer data</Highlight>. Data is transmitted over TLS 1.3, processed in-memory, and not stored by the model provider. All sub-processor agreements include explicit data processing addenda available to KUMC and Collins Federal Services on request.</P>
-        <P>Site photos and survey records are <Highlight>retained on Kojie AI infrastructure for 10 years</Highlight> from project completion per NRC decommissioning record requirements (10 CFR 50.75(g)) and K.A.R. 28-35 state obligations. KUMC may request earlier deletion of non-regulatory records at any time.</P>
+        <P>Site photos and survey records are <Highlight>retained on Kojie infrastructure for 10 years</Highlight> from project completion per NRC decommissioning record requirements (10 CFR 50.75(g)) and K.A.R. 28-35 state obligations. KUMC may request earlier deletion of non-regulatory records at any time.</P>
       </SectionBlock>
 
       <SectionBlock title="4. Sovereign 144 Verification" icon={<Fingerprint className="w-4 h-4" />}>
@@ -167,7 +167,7 @@ function PrivacyPolicy() {
             </div>
           ))}
         </div>
-        <P>To exercise any right, email <Highlight>legal@kojie.ai</Highlight> or contact your Collins Federal Services project representative.</P>
+        <P>To exercise any right, email <Highlight>kojie@kojie.works</Highlight> or contact your Collins Federal Services project representative.</P>
       </SectionBlock>
 
       <SectionBlock title="6. Retention Schedule" icon={<Server className="w-4 h-4" />}>
@@ -202,8 +202,8 @@ function PrivacyPolicy() {
       </SectionBlock>
 
       <SectionBlock title="7. Contact & Regulatory Inquiries" icon={<BookOpen className="w-4 h-4" />}>
-        <P>Our data contact can be reached at <Highlight>legal@kojie.ai</Highlight>. For KUMC or Collins Federal Services specific inquiries, contact your designated project representative. We aim to respond to all inquiries within 5 business days.</P>
-        <P>Regulatory data inquiries related to NRC license termination or KDHE decommissioning approvals for Smith-East Lab should be directed to <Highlight>Collins Federal Services</Highlight> (Robert Collins) as the licensed Radiation Protection Consultant of record. Kojie AI provides data management tools — it does not hold regulatory authority.</P>
+        <P>Our data contact can be reached at <Highlight>kojie@kojie.works</Highlight>. For KUMC or Collins Federal Services specific inquiries, contact your designated project representative. We aim to respond to all inquiries within 5 business days.</P>
+        <P>Regulatory data inquiries related to NRC license termination or KDHE decommissioning approvals for Smith-East Lab should be directed to <Highlight>Collins Federal Services</Highlight> (Robert Collins) as the licensed Radiation Protection Consultant of record. Kojie provides data management tools — it does not hold regulatory authority.</P>
       </SectionBlock>
     </div>
   );
@@ -220,17 +220,17 @@ function TermsOfService() {
         </div>
         <KeyPoint type="green">AI-generated measurements and MARSSIM statistical outputs are advisory decision-support tools. Collins Federal Services (Robert Collins) as the licensed Radiation Protection Surveyor of record bears responsibility for final regulatory determination and submission to KDHE and NRC.</KeyPoint>
         <KeyPoint type="blue">Sovereign 144 verification provides cryptographic integrity proof for audit trail purposes — it is not a substitute for regulatory certification by a licensed RPS or Quantity Surveyor.</KeyPoint>
-        <KeyPoint type="yellow">KUMC retains full ownership of all Smith-East Lab project data, survey records, and decommissioning documentation. Kojie AI does not claim any intellectual property rights over project data.</KeyPoint>
+        <KeyPoint type="yellow">KUMC retains full ownership of all Smith-East Lab project data, survey records, and decommissioning documentation. Kojie does not claim any intellectual property rights over project data.</KeyPoint>
         <KeyPoint type="orange">All MARSSIM radiation survey data (C-14 and H-3 isotopes) must be independently reviewed and certified by Robert Collins / Collins Federal Services before submission to KDHE under K.A.R. 28-35 or to the NRC under 10 CFR 20.1402.</KeyPoint>
       </div>
 
       <SectionBlock title="1. Acceptance of Terms" icon={<FileText className="w-4 h-4" />}>
-        <P>By accessing or using Kojie AI ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). Use of the Platform is restricted to personnel authorised under the Collins Federal Services / KUMC decommissioning contract for Smith-East Lab.</P>
+        <P>By accessing or using Kojie ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). Use of the Platform is restricted to personnel authorised under the Collins Federal Services / KUMC decommissioning contract for Smith-East Lab.</P>
         <P>These Terms are governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Wyandotte County, Kansas</Highlight>, consistent with the governing law provision of the Collins Federal Services KUMC contract.</P>
       </SectionBlock>
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
-        <P>Kojie AI is an AI-assisted quantity surveying and nuclear decommissioning management platform. For the KUMC Smith-East Lab project, the Platform:</P>
+        <P>Kojie is an AI-assisted quantity surveying and nuclear decommissioning management platform. For the KUMC Smith-East Lab project, the Platform:</P>
         <Ul items={[
           "Analyses site investigation photographs using 4-Agent Consensus AI (SecuritySentinel, AiOracle, DataWizard, ComplianceChief) for progress documentation",
           "Manages MARSSIM radiation survey data for C-14 and H-3 isotopes across 4 floors / 32,600 sqft of Smith-East Lab",
@@ -241,7 +241,7 @@ function TermsOfService() {
         ]} />
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
           <p className="text-xs font-bold text-orange-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Critical Regulatory Limitation</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">Kojie AI outputs — including MARSSIM statistical evaluations, Wilcoxon Rank Sum results, survey unit pass/fail determinations, and BOQ quantity assessments — are <span className="text-foreground font-medium">decision-support tools only</span>. They are not certified regulatory submissions. <span className="text-foreground font-medium">Robert Collins / Collins Federal Services</span>, as the licensed Radiation Protection Surveyor and Quantity Surveyor of record, must independently review and certify all data before submission to KDHE under K.A.R. 28-35 or NRC license termination proceedings under 10 CFR 20.1402.</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Kojie outputs — including MARSSIM statistical evaluations, Wilcoxon Rank Sum results, survey unit pass/fail determinations, and BOQ quantity assessments — are <span className="text-foreground font-medium">decision-support tools only</span>. They are not certified regulatory submissions. <span className="text-foreground font-medium">Robert Collins / Collins Federal Services</span>, as the licensed Radiation Protection Surveyor and Quantity Surveyor of record, must independently review and certify all data before submission to KDHE under K.A.R. 28-35 or NRC license termination proceedings under 10 CFR 20.1402.</p>
         </div>
       </SectionBlock>
 
@@ -259,13 +259,13 @@ function TermsOfService() {
       </SectionBlock>
 
       <SectionBlock title="4. Intellectual Property" icon={<Shield className="w-4 h-4" />}>
-        <P><Highlight>KUMC / Project Data:</Highlight> The University of Kansas Medical Center retains all intellectual property rights in Smith-East Lab survey data, decommissioning records, site photos, and project documentation. Collins Federal Services retains rights to its survey methodologies and technical interpretations. Kojie AI has a limited licence to process this data solely to provide platform services under the decommissioning contract.</P>
-        <P><Highlight>Kojie AI Platform:</Highlight> The Kojie AI software, 4-Agent Consensus Engine, MARSSIM management tools, Sovereign 144 verification system, and platform architecture are proprietary to Guardian Posse LLC. Authorised users may not reverse-engineer, copy, or redistribute any part of the platform.</P>
+        <P><Highlight>KUMC / Project Data:</Highlight> The University of Kansas Medical Center retains all intellectual property rights in Smith-East Lab survey data, decommissioning records, site photos, and project documentation. Collins Federal Services retains rights to its survey methodologies and technical interpretations. Kojie has a limited licence to process this data solely to provide platform services under the decommissioning contract.</P>
+        <P><Highlight>Kojie Platform:</Highlight> The Kojie software, 4-Agent Consensus Engine, MARSSIM management tools, Sovereign 144 verification system, and platform architecture are proprietary to Guardian Posse LLC. Authorised users may not reverse-engineer, copy, or redistribute any part of the platform.</P>
         <P><Highlight>Regulatory Submissions:</Highlight> Final MARSSIM survey reports and decommissioning documentation submitted to KDHE or NRC remain the sole responsibility and intellectual property of Collins Federal Services as the licensed submitting entity.</P>
       </SectionBlock>
 
       <SectionBlock title="5. Contract & Payment Context" icon={<Scale className="w-4 h-4" />}>
-        <P>Kojie AI is deployed under the Collins Federal Services / KUMC decommissioning contract. The 5-tranche KUMC payment schedule governs progress claim milestones tracked on this platform:</P>
+        <P>Kojie is deployed under the Collins Federal Services / KUMC decommissioning contract. The 5-tranche KUMC payment schedule governs progress claim milestones tracked on this platform:</P>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
@@ -337,7 +337,7 @@ function AcceptableUse() {
           <Shield className="w-4 h-4 text-primary" />
           <p className="text-xs font-mono text-primary uppercase tracking-wider">Acceptable Use Policy</p>
         </div>
-        <KeyPoint type="green">Use Kojie AI exclusively for the KUMC Smith-East Lab nuclear decommissioning project — MARSSIM radiation surveys, quantity surveying, progress documentation, and regulatory reporting for C-14 and H-3 isotopes.</KeyPoint>
+        <KeyPoint type="green">Use Kojie exclusively for the KUMC Smith-East Lab nuclear decommissioning project — MARSSIM radiation surveys, quantity surveying, progress documentation, and regulatory reporting for C-14 and H-3 isotopes.</KeyPoint>
         <KeyPoint type="orange">Do not use this platform for any other facility, isotope, or project not covered by the Collins Federal Services / KUMC decommissioning contract.</KeyPoint>
       </div>
 
@@ -360,7 +360,7 @@ function AcceptableUse() {
           {[
             { cat: "Isotope & Method Violations", items: ["Entering H-3 direct scan data as if it were LSC — H-3 is NOT scannable; all H-3 data must be LSC measurements only", "Entering survey data for isotopes other than C-14 or H-3 — this platform's DCGLs and statistical tools are calibrated for these two isotopes only", "Applying C-14 DCGL_W (5,000 dpm/100cm²) to H-3 measurements or vice versa"] },
             { cat: "Fraudulent Claims", items: ["Uploading photos or documentation of work not yet completed to generate false progress claims against KUMC", "Manipulating AI inputs to inflate quantity measurements or claim values", "Submitting Sovereign 144-verified results for survey units not yet properly surveyed and cleared"] },
-            { cat: "Regulatory Violations", items: ["Submitting Kojie AI MARSSIM outputs directly to KDHE or NRC without Collins Federal Services review and certification", "Using the platform to generate MARSSIM reports for facilities other than Smith-East Lab at 3901 Rainbow Blvd, Kansas City, KS", "Bypassing the required RPS independent review step before regulatory submission"] },
+            { cat: "Regulatory Violations", items: ["Submitting Kojie MARSSIM outputs directly to KDHE or NRC without Collins Federal Services review and certification", "Using the platform to generate MARSSIM reports for facilities other than Smith-East Lab at 3901 Rainbow Blvd, Kansas City, KS", "Bypassing the required RPS independent review step before regulatory submission"] },
             { cat: "Platform Abuse", items: ["Attempting to probe, reverse-engineer, or extract the underlying AI models or Sovereign 144 algorithms", "Providing access to personnel not authorised under the KUMC decommissioning contract", "Using the Platform to generate false radiological data or circumvent KDHE/NRC oversight"] },
             { cat: "Security Violations", items: ["Attempting to access project data beyond your authorised role or survey unit assignments", "Submitting malicious files to exploit the AI analysis pipeline", "Sharing login credentials with unauthorised parties"] },
           ].map(({ cat, items }) => (
@@ -375,7 +375,7 @@ function AcceptableUse() {
       <SectionBlock title="Radiation Survey Regulatory Obligations" icon={<Shield className="w-4 h-4" />}>
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4">
           <p className="text-xs font-bold text-orange-400 mb-2">KDHE / NRC Compliance Requirement — Smith-East Lab</p>
-          <p className="text-sm text-muted-foreground leading-relaxed">MARSSIM radiation survey data generated on this platform must be reviewed and certified by <Highlight>Robert Collins / Collins Federal Services</Highlight> as the licensed Radiation Protection Surveyor of record before submission to <Highlight>KDHE under K.A.R. 28-35</Highlight> or to the <Highlight>NRC under 10 CFR 20.1402</Highlight> for license termination. Kojie AI provides data management, statistical tools, and AI-assisted interpretation — it does not constitute a regulatory survey.</p>
+          <p className="text-sm text-muted-foreground leading-relaxed">MARSSIM radiation survey data generated on this platform must be reviewed and certified by <Highlight>Robert Collins / Collins Federal Services</Highlight> as the licensed Radiation Protection Surveyor of record before submission to <Highlight>KDHE under K.A.R. 28-35</Highlight> or to the <Highlight>NRC under 10 CFR 20.1402</Highlight> for license termination. Kojie provides data management, statistical tools, and AI-assisted interpretation — it does not constitute a regulatory survey.</p>
         </div>
         <P>Use of the MARSSIM module implies acceptance that:</P>
         <Ul items={[
@@ -400,7 +400,7 @@ function DataProcessingAgreement() {
           <Database className="w-4 h-4 text-primary" />
           <p className="text-xs font-mono text-primary uppercase tracking-wider">Data Processing Agreement (DPA) — KUMC / Collins Federal Services</p>
         </div>
-        <KeyPoint type="blue">This DPA governs how Kojie AI (Guardian Posse LLC) processes Smith-East Lab decommissioning data on behalf of Collins Federal Services as data processor, and on behalf of KUMC as the ultimate data owner and regulatory licensee.</KeyPoint>
+        <KeyPoint type="blue">This DPA governs how Kojie (Guardian Posse LLC) processes Smith-East Lab decommissioning data on behalf of Collins Federal Services as data processor, and on behalf of KUMC as the ultimate data owner and regulatory licensee.</KeyPoint>
         <KeyPoint type="green">We operate a zero-trust data architecture — Smith-East Lab project data is logically isolated and access is restricted to personnel authorised under the KUMC decommissioning contract.</KeyPoint>
       </div>
 
@@ -409,7 +409,7 @@ function DataProcessingAgreement() {
         <Ul items={[
           "KUMC (University of Kansas Medical Center) is the ultimate Data Owner and NRC licensee — KUMC determines the regulatory purpose of all decommissioning data",
           "Collins Federal Services is the Data Controller (Consultant) — Collins determines how survey and QS data is collected and submitted for regulatory purposes",
-          "Guardian Posse LLC (Kojie AI) is the Data Processor — we process Smith-East Lab data on behalf of Collins Federal Services per contractual instructions",
+          "Guardian Posse LLC (Kojie) is the Data Processor — we process Smith-East Lab data on behalf of Collins Federal Services per contractual instructions",
           "Vision AI providers (Google, OpenAI, Anthropic, xAI) are Sub-processors — subject to written Sub-processing Agreements prohibiting training on customer data",
         ]} />
       </SectionBlock>
@@ -436,7 +436,7 @@ function DataProcessingAgreement() {
       </SectionBlock>
 
       <SectionBlock title="AI Sub-processors" icon={<Globe className="w-4 h-4" />}>
-        <P>We engage the following sub-processors to deliver the Kojie AI platform for the KUMC Smith-East Lab project. All sub-processors are US-based and subject to written data processing agreements:</P>
+        <P>We engage the following sub-processors to deliver the Kojie platform for the KUMC Smith-East Lab project. All sub-processors are US-based and subject to written data processing agreements:</P>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
@@ -519,7 +519,7 @@ export default function Legal() {
               </div>
               <div>
                 <h1 className="text-2xl font-display font-bold text-foreground tracking-wide">Legal & Compliance</h1>
-                <p className="text-xs font-mono text-muted-foreground">Kojie AI · Powered by Guardian Posse · KUMC Smith-East Lab</p>
+                <p className="text-xs font-mono text-muted-foreground">Kojie · Powered by Guardian Posse · KUMC Smith-East Lab</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
@@ -582,10 +582,10 @@ export default function Legal() {
       {/* Footer */}
       <div className="text-center space-y-2">
         <p className="text-xs text-muted-foreground">
-          Questions about these policies? Contact <span className="text-primary">legal@kojie.ai</span> or reach Collins Federal Services at your project contact.
+          Questions about these policies? Contact <span className="text-primary">kojie@kojie.works</span> or reach Collins Federal Services at your project contact.
         </p>
         <p className="text-[10px] font-mono text-muted-foreground/50">
-          Kojie AI · Powered by Guardian Posse · {VERSION} · {EFFECTIVE_DATE} · KUMC Smith-East Lab Decommissioning Project
+          Kojie · Powered by Guardian Posse · {VERSION} · {EFFECTIVE_DATE} · KUMC Smith-East Lab Decommissioning Project
         </p>
       </div>
     </div>

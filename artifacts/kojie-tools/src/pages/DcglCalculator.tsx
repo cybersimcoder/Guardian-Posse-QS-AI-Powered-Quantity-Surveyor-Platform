@@ -43,7 +43,7 @@ export default function DcglCalculator() {
   return (
     <>
       <SiteMeta
-        title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie AI"
+        title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie"
         description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14, H-3, Cs-137, and more. Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria. MARSSIM-aligned."
         keywords="DCGL calculator, derived concentration guideline level, C-14 DCGL, H-3 tritium DCGL, nuclear decommissioning calculator, NRC 10 CFR 20.1402, MARSSIM DCGL, unrestricted release criteria"
       />
@@ -243,7 +243,7 @@ export default function DcglCalculator() {
                 href={PLATFORM_URL}
                 className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
               >
-                Try Kojie AI Full Platform →
+                Try Kojie Full Platform →
               </a>
             </div>
           </div>

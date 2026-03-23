@@ -145,7 +145,7 @@ function DropZone({ onFiles, loading }: { onFiles: (files: File[]) => void; load
         </div>
         <div>
           <p className="text-base font-bold text-foreground mb-1">
-            {loading ? "Analysing with Kojie AI…" : "Drop files here or click to browse"}
+            {loading ? "Analysing with Kojie…" : "Drop files here or click to browse"}
           </p>
           <p className="text-sm text-muted-foreground mb-3">
             {loading ? "Guardian Posse agents are extracting intelligence…" : "Upload any mix of documents and photos"}
@@ -874,7 +874,7 @@ function UniversalResult({ result, filename }: { result: any; filename: string }
           <div>
             <p className="text-xs font-bold text-orange-400 mb-1">Nuclear / Radiation Document Detected</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              This document contains radiation survey or nuclear decommissioning content. Kojie AI has loaded MARSSIM framework context, C-14/H-3 isotope parameters, and DCGL references. This document is now part of your Knowledge Bank and will be used to auto-configure your next nuclear project.
+              This document contains radiation survey or nuclear decommissioning content. Kojie has loaded MARSSIM framework context, C-14/H-3 isotope parameters, and DCGL references. This document is now part of your Knowledge Bank and will be used to auto-configure your next nuclear project.
             </p>
           </div>
         </div>
@@ -1134,7 +1134,7 @@ export default function Documents() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Document Intelligence</h1>
-          <p className="text-muted-foreground mt-1">Upload documents and photos for Kojie AI analysis — feeds automatically into project creation.</p>
+          <p className="text-muted-foreground mt-1">Upload documents and photos for Kojie analysis — feeds automatically into project creation.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {Object.values(FILE_TYPE_MAP).map(ft => (
@@ -1150,7 +1150,7 @@ export default function Documents() {
       <div className="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 flex items-start gap-3">
         <Radiation className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
         <div className="text-xs text-muted-foreground leading-relaxed space-y-1">
-          <p><span className="text-orange-400 font-bold">Nuclear Safety First.</span> Upload your survey plans, isotope reports, characterisation documents, and site photos here. Kojie AI will extract radiation data, DCGL values, hot zone classifications, and regulatory references — then automatically carry this intelligence into any new project you create. Your data drives your safety.</p>
+          <p><span className="text-orange-400 font-bold">Nuclear Safety First.</span> Upload your survey plans, isotope reports, characterisation documents, and site photos here. Kojie will extract radiation data, DCGL values, hot zone classifications, and regulatory references — then automatically carry this intelligence into any new project you create. Your data drives your safety.</p>
         </div>
       </div>
 

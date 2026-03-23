@@ -28,12 +28,12 @@ function Router() {
       <footer className="border-t border-border mt-20 py-10 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <div>
-            <span className="text-primary font-bold font-display tracking-wider">KOJIE AI</span>
+            <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
             <span className="gold-text font-bold ml-2 text-xs tracking-widest">· POWERED BY GUARDIAN POSSE</span>
           </div>
           <p className="text-xs">Free tools for nuclear decommissioning professionals · MARSSIM · NRC 10 CFR 20.1402 · KDHE K.A.R. 28-35</p>
           <a href={PLATFORM_URL} className="text-primary hover:underline text-xs">
-            Access Kojie AI Platform →
+            Access Kojie Platform →
           </a>
         </div>
       </footer>

@@ -28,7 +28,7 @@ let _eagleLogoDataUrl = "";
   } catch { /* fall back to text "K" */ }
 })();
 
-// ── Page header — KOJIE AI · Powered by Guardian Posse ───────────────────────
+// ── Page header — KOJIE · Powered by Guardian Posse ───────────────────────
 function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: string, badgeColor: [number, number, number]) {
   const pageW = doc.internal.pageSize.getWidth();
 
@@ -72,11 +72,11 @@ function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: strin
   // ── Brand text ───────────────────────────────────────────────────────────
   const textX = logoX + logoSize + 5;
 
-  // "KOJIE AI" main brand
+  // "KOJIE" main brand
   doc.setTextColor(...TEAL);
   doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", textX, 22);
+  doc.text("KOJIE", textX, 22);
 
   // "POWERED BY GUARDIAN POSSE" sub-brand
   doc.setTextColor(...GOLD);
@@ -122,7 +122,7 @@ function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: strin
   return y + 10;
 }
 
-// ── Page footer — Kojie AI branding ──────────────────────────────────────────
+// ── Page footer — Kojie branding ──────────────────────────────────────────
 function docFooter(doc: jsPDF, hash: string) {
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -147,15 +147,15 @@ function docFooter(doc: jsPDF, hash: string) {
   doc.setLineWidth(0.3);
   doc.line(14, footerY + 3, pageW - 14, footerY + 3);
 
-  // Footer text — Kojie AI branding
+  // Footer text — Kojie branding
   doc.setTextColor(...LIGHT);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   const ts = new Date().toLocaleString("en-AU", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Kojie AI · Powered by Guardian Posse  |  ${ts}`, 14, footerY + 9);
+  doc.text(`Kojie · kojie.works · Powered by Guardian Posse  |  ${ts}`, 14, footerY + 9);
   doc.setTextColor(...GOLD);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", pageW - 14, footerY + 9, { align: "right" });
+  doc.text("KOJIE", pageW - 14, footerY + 9, { align: "right" });
 }
 
 function statBox(doc: jsPDF, x: number, y: number, w: number, label: string, value: string, color: [number, number, number] = TEAL) {

@@ -9,8 +9,8 @@ export default function BlogList() {
   return (
     <>
       <SiteMeta
-        title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie AI"
-        description="Expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, and AI-powered quantity surveying. Kojie AI nuclear decommissioning blog."
+        title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie"
+        description="Expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, and AI-powered quantity surveying. Kojie nuclear decommissioning blog."
         keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology"
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
@@ -74,7 +74,7 @@ export default function BlogList() {
             href={PLATFORM_URL}
             className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
           >
-            Join Kojie AI — Free Access →
+            Join Kojie — Free Access →
           </a>
         </div>
       </div>

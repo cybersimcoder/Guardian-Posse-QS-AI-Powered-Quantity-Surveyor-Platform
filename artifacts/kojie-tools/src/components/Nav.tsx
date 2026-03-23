@@ -26,7 +26,7 @@ export default function Nav() {
               <Zap className="w-4 h-4 text-primary" />
             </div>
             <div className="text-left">
-              <span className="text-sm font-bold text-primary font-display tracking-wider">KOJIE AI</span>
+              <span className="text-sm font-bold text-primary font-display tracking-wider">KOJIE<span className="text-foreground">.WORKS</span></span>
               <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">Nuclear Tools</div>
             </div>
           </button>
@@ -50,7 +50,7 @@ export default function Nav() {
               href={PLATFORM_URL}
               className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
             >
-              Try Kojie AI →
+              Try Kojie →
             </a>
           </div>
 
@@ -78,7 +78,7 @@ export default function Nav() {
               href={PLATFORM_URL}
               className="block w-full text-center mt-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"
             >
-              Try Kojie AI →
+              Try Kojie →
             </a>
           </div>
         )}

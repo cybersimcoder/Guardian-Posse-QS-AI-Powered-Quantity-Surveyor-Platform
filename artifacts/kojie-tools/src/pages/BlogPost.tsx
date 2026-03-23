@@ -21,7 +21,7 @@ export default function BlogPost() {
   return (
     <>
       <SiteMeta
-        title={`${post.title} | Kojie AI Nuclear Decommissioning`}
+        title={`${post.title} | Kojie Nuclear Decommissioning`}
         description={post.excerpt}
         keywords={post.tags.join(", ")}
       />
@@ -80,13 +80,13 @@ export default function BlogPost() {
 
         {/* Footer CTA */}
         <div className="p-6 bg-gradient-to-br from-primary/5 via-card to-card border border-border rounded-2xl text-center space-y-3">
-          <p className="font-display font-bold text-foreground">Manage Your Entire D&D Project with Kojie AI</p>
+          <p className="font-display font-bold text-foreground">Manage Your Entire D&D Project with Kojie</p>
           <p className="text-sm text-muted-foreground">MARSSIM survey management · BOQ / progress claims · 4-agent AI consensus · NRC & KDHE compliance reporting</p>
           <a
             href={PLATFORM_URL}
             className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
           >
-            Access Kojie AI Platform →
+            Access Kojie Platform →
           </a>
         </div>
 

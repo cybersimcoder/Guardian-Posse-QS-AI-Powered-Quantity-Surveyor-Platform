@@ -76,7 +76,7 @@ function addHeader(doc: jsPDF, title: string, page: number) {
   doc.setTextColor(...teal);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", textX, 17);
+  doc.text("KOJIE", textX, 17);
 
   doc.setTextColor(...gold);
   doc.setFontSize(6);
@@ -108,10 +108,10 @@ function addFooter(doc: jsPDF) {
   doc.setTextColor(...muted);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Kojie AI · Powered by Guardian Posse  ·  legal@kojie.ai  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
+  doc.text("Kojie · Powered by Guardian Posse  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", w - 10, h - 9, { align: "right" });
+  doc.text("KOJIE", w - 10, h - 9, { align: "right" });
 }
 
 function addSection(doc: jsPDF, y: number, title: string, lines: string[], pageW: number, currentTab?: string): number {
@@ -186,7 +186,7 @@ export function exportLegalPDF(tab: string) {
 
   if (tab === "privacy") {
     y = addSection(doc, y, "1. Who We Are", [
-      "Kojie AI is operated by Guardian Posse LLC, deployed for Collins Federal Services for the KUMC Smith-East Lab nuclear decommissioning project at 3901 Rainbow Blvd, Kansas City, KS 66160.",
+      "Kojie is operated by Guardian Posse LLC, deployed for Collins Federal Services for the KUMC Smith-East Lab nuclear decommissioning project at 3901 Rainbow Blvd, Kansas City, KS 66160.",
       "This platform operates under Kansas law, federal NRC regulations (10 CFR Part 20), and Kansas Department of Health and Environment (KDHE) K.A.R. 28-35 radiation protection regulations.",
     ], pageW, tab);
     y = addSection(doc, y, "2. Data We Collect", [
@@ -210,7 +210,7 @@ export function exportLegalPDF(tab: string) {
       "• Correction: Request correction of any inaccurate project, survey, or financial data",
       "• AI Decision Review: Request human review of any 4-Agent Consensus result used in a progress claim",
       "• Audit Trail Access: Full Sovereign 144 audit trail available to KUMC and Collins Federal Services",
-      "Contact: legal@kojie.ai or your Collins Federal Services project representative",
+      "Contact: kojie@kojie.works or your Collins Federal Services project representative",
     ], pageW, tab);
     y = addSection(doc, y, "6. Retention Schedule", [
       "• Site Investigation Photos (SEL): 10 years post-project — 10 CFR 50.75(g) NRC decommissioning records",
@@ -222,7 +222,7 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
   } else if (tab === "terms") {
     y = addSection(doc, y, "1. Platform Description & Critical Limitations", [
-      "Kojie AI manages MARSSIM radiation surveys for C-14 and H-3 isotopes across Smith-East Lab (32,600 sqft, 4 floors), quantity surveying, and progress claims for the $326,000 Collins Federal Services / KUMC contract.",
+      "Kojie manages MARSSIM radiation surveys for C-14 and H-3 isotopes across Smith-East Lab (32,600 sqft, 4 floors), quantity surveying, and progress claims for the $326,000 Collins Federal Services / KUMC contract.",
       "CRITICAL: All MARSSIM statistical outputs (Wilcoxon Rank Sum, survey unit pass/fail) and BOQ assessments are decision-support tools. Robert Collins / Collins Federal Services must independently certify all data before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
     ], pageW, tab);
     y = addSection(doc, y, "2. H-3 Measurement Requirement", [
@@ -246,7 +246,7 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
     y = addSection(doc, y, "5. Intellectual Property", [
       "KUMC retains all IP rights in Smith-East Lab decommissioning data. Collins Federal Services retains rights to survey methodologies.",
-      "The Kojie AI platform, 4-Agent Consensus Engine, and Sovereign 144 system are proprietary to Guardian Posse LLC.",
+      "The Kojie platform, 4-Agent Consensus Engine, and Sovereign 144 system are proprietary to Guardian Posse LLC.",
     ], pageW, tab);
     y = addSection(doc, y, "6. Liability & Governing Law", [
       "Guardian Posse's liability is limited to platform fees paid in the 12 months preceding any claim.",
@@ -268,7 +268,7 @@ export function exportLegalPDF(tab: string) {
       "• Entering data for isotopes other than C-14 or H-3 — DCGLs are calibrated for these two only",
       "• Applying C-14 DCGL_W (5,000 dpm/100cm²) to H-3 or H-3 DCGL_W (15,000 dpm/100cm²) to C-14",
       "REGULATORY VIOLATIONS:",
-      "• Submitting Kojie AI MARSSIM outputs to KDHE or NRC without Collins Federal Services RPS certification",
+      "• Submitting Kojie MARSSIM outputs to KDHE or NRC without Collins Federal Services RPS certification",
       "• Using platform for any facility other than Smith-East Lab at 3901 Rainbow Blvd, Kansas City, KS 66160",
       "FRAUDULENT CLAIMS:",
       "• Uploading documentation of incomplete work to generate false progress claims against KUMC",
@@ -283,7 +283,7 @@ export function exportLegalPDF(tab: string) {
   } else if (tab === "dpa") {
     y = addSection(doc, y, "Data Controller / Processor Relationship", [
       "KUMC is the ultimate Data Owner and NRC licensee. Collins Federal Services is the Data Controller (Consultant).",
-      "Guardian Posse LLC (Kojie AI) is the Data Processor — processing Smith-East Lab data per contractual instructions from Collins Federal Services.",
+      "Guardian Posse LLC (Kojie) is the Data Processor — processing Smith-East Lab data per contractual instructions from Collins Federal Services.",
       "Vision AI providers (Google, OpenAI, Anthropic, xAI) are Sub-processors under written agreements prohibiting training on customer data.",
     ], pageW, tab);
     y = addSection(doc, y, "Technical & Organisational Security Measures", [

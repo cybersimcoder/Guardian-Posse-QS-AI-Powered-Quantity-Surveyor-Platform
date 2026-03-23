@@ -57,7 +57,7 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
-          <p className="text-muted-foreground mt-1">Kojie AI command center — nuclear decommissioning intelligence platform.</p>
+          <p className="text-muted-foreground mt-1">Kojie command center — nuclear decommissioning intelligence platform.</p>
         </div>
         <div className="flex items-center gap-3">
           {hasKnowledge && (

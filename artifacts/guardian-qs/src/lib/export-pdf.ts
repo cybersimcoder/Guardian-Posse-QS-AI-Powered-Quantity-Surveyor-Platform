@@ -80,7 +80,7 @@ export function exportClaimPDF(claim: ClaimPDFData) {
   doc.setTextColor(...teal);
   doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", textX, 22);
+  doc.text("KOJIE", textX, 22);
 
   doc.setTextColor(...gold);
   doc.setFontSize(6.5);
@@ -258,10 +258,10 @@ export function exportClaimPDF(claim: ClaimPDFData) {
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
   const generated = new Date().toLocaleString("en-AU", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Kojie AI · Powered by Guardian Posse  |  ${generated}`, 14, footerY + 7);
+  doc.text(`Kojie · Powered by Guardian Posse  |  ${generated}`, 14, footerY + 7);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE AI", pageW - 14, footerY + 7, { align: "right" });
+  doc.text("KOJIE", pageW - 14, footerY + 7, { align: "right" });
 
   doc.save(`Claim_${claim.claimNumber}_Kojie_AI.pdf`);
 }
