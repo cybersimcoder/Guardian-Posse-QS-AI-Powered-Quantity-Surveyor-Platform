@@ -236,6 +236,63 @@ export default function DcglCalculator() {
               )}
             </div>
 
+            {/* Dose Projection */}
+            {hasResult && (
+              <div className="p-5 bg-card border border-border rounded-xl space-y-3">
+                <p className="text-xs font-bold text-foreground flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center">⚛</span>
+                  Residual Dose Projection — 10 CFR 20.1402
+                </p>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                  Based on the NUREG-1757 residential exposure scenario. The DCGL_W is defined as the surface activity that yields exactly 25 mrem/yr above background. Dose scales linearly with measured activity.
+                </p>
+                <div className="space-y-2">
+                  {[
+                    {
+                      label: "Residual annual dose (projected)",
+                      value: `${((measuredVal / scaledDcgl) * 25).toFixed(2)} mrem/yr`,
+                      color: (measuredVal / scaledDcgl) <= 1 ? "text-primary" : "text-red-400",
+                    },
+                    {
+                      label: "NRC unrestricted release limit (10 CFR 20.1402)",
+                      value: "25 mrem/yr TEDE",
+                      color: "text-muted-foreground",
+                    },
+                    {
+                      label: "% of dose limit used",
+                      value: `${((measuredVal / scaledDcgl) * 100).toFixed(1)}%`,
+                      color: (measuredVal / scaledDcgl) <= 1 ? "text-primary" : "text-red-400",
+                    },
+                    {
+                      label: "Dose conversion factor (DCF)",
+                      value: `${(25 / dcglW).toFixed(6)} mrem/yr per dpm/100cm²`,
+                      color: "text-muted-foreground",
+                    },
+                  ].map(r => (
+                    <div key={r.label} className="flex justify-between items-center">
+                      <span className="text-[10px] text-muted-foreground">{r.label}</span>
+                      <span className={`text-[10px] font-mono font-bold ${r.color}`}>{r.value}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-2 border-t border-border/40">
+                  <div className="w-full h-2 rounded-full bg-background/60 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${pass ? "bg-primary" : "bg-red-500"}`}
+                      style={{ width: `${Math.min((measuredVal / scaledDcgl) * 100, 100)}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[9px] font-mono text-muted-foreground mt-1">
+                    <span>0 mrem/yr</span>
+                    <span className="text-orange-400">25 mrem/yr limit</span>
+                  </div>
+                </div>
+                <p className="text-[9px] text-muted-foreground leading-relaxed">
+                  Exposure scenario: NUREG-1757 Vol. 2, Appendix B — Residential occupant (2,000 hr/yr indoor). Pathways: external irradiation, inhalation of resuspended material, inadvertent soil ingestion. Kansas Agreement State (KDHE) applies the same 25 mrem/yr criterion per K.A.R. 28-35.
+                </p>
+              </div>
+            )}
+
             {/* CTA */}
             <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
               <p className="text-xs text-muted-foreground">Need to manage hundreds of survey units?</p>

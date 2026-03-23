@@ -4,13 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "acceptable-use" | "dpa";
+type Tab = "privacy" | "terms" | "acceptable-use" | "dpa" | "regulation";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "privacy", label: "Privacy Policy", icon: <Lock className="w-3.5 h-3.5" /> },
   { id: "terms", label: "Terms of Service", icon: <Scale className="w-3.5 h-3.5" /> },
   { id: "acceptable-use", label: "Acceptable Use", icon: <Shield className="w-3.5 h-3.5" /> },
   { id: "dpa", label: "Data Processing", icon: <Database className="w-3.5 h-3.5" /> },
+  { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
 const EFFECTIVE_DATE = "12 March 2026";
@@ -495,6 +496,348 @@ const BADGES = [
   { label: "Sovereign 144 Verified", sub: "SHA-256 Audit Trail" },
 ];
 
+// ── REGULATORY COMPLIANCE DASHBOARD ─────────────────────────────────────────
+type RegStatus = "covered" | "partial" | "gap";
+
+interface RegItem {
+  reg: string;
+  title: string;
+  requirement: string;
+  platform: string;
+  status: RegStatus;
+  category: string;
+}
+
+const REG_MATRIX: RegItem[] = [
+  // ── NRC 10 CFR 20 ──────────────────────────────────────────────────────────
+  {
+    reg: "10 CFR 20.1402",
+    title: "Unrestricted Release Criterion",
+    requirement: "≤ 25 mrem/yr TEDE to the average member of the critical group.",
+    platform: "DCGL Calculator shows measured activity vs. DCGL_W, % of dose limit, and residual mrem/yr dose projection via NUREG-1757 residential scenario DCF.",
+    status: "covered",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.1403",
+    title: "Restricted Use Release",
+    requirement: "≤ 100 mrem/yr with institutional controls. Must include financial assurance.",
+    platform: "Pathway referenced in DCGL methodology notes. No restricted-release tool or institutional control tracker.",
+    status: "partial",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.1501",
+    title: "Surveys Required",
+    requirement: "Licensee must make surveys necessary to comply with 10 CFR 20. All occupied areas must be surveyed.",
+    platform: "MARSSIM module records direct scans, smear surveys, and hot zone entries with room-level survey unit assignment.",
+    status: "covered",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.1502",
+    title: "Individual Monitoring — Conditions Requiring",
+    requirement: "Monitor occupational dose for workers in areas where dose exceeds 10% of limits or DAC levels.",
+    platform: "No individual dose monitoring or TLD tracking module. Worker dose records not collected.",
+    status: "gap",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.1201",
+    title: "Occupational Dose Limits",
+    requirement: "TEDE ≤ 5 rem/yr · TEDE for skin ≤ 50 rem/yr · Extremity ≤ 50 rem/yr.",
+    platform: "No ALARA dose tracking or occupational dose limit monitor. Planned enhancement.",
+    status: "gap",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.2001",
+    title: "General Requirements — Records",
+    requirement: "Licensee shall maintain records required by 10 CFR 20.",
+    platform: "All survey data (scans, smears, hot zones) stored in PostgreSQL with timestamp and surveyor attribution. Export to PDF and report generation available.",
+    status: "covered",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.2003",
+    title: "Records of Survey Results",
+    requirement: "Retain survey records for 3 years after survey date.",
+    platform: "Survey records persisted in database. Retention enforcement (auto-archive at 3 years, deletion schedule) not yet implemented.",
+    status: "partial",
+    category: "10 CFR 20",
+  },
+  {
+    reg: "10 CFR 20.2104",
+    title: "Records of Prior Occupational Dose",
+    requirement: "Maintain records of occupational radiation dose for all monitored workers; provide annual dose statements.",
+    platform: "No worker dose record module. Not applicable if no monitoring badges are assigned via the platform.",
+    status: "gap",
+    category: "10 CFR 20",
+  },
+  // ── 10 CFR 30 ──────────────────────────────────────────────────────────────
+  {
+    reg: "10 CFR 30.35(g)",
+    title: "Financial Assurance for Decommissioning",
+    requirement: "Licensees must provide financial assurance (bond, prepayment, etc.) for decommissioning costs.",
+    platform: "No financial assurance tracking module. NUREG-1757 Vol. 3 cost estimate not integrated.",
+    status: "gap",
+    category: "10 CFR 30",
+  },
+  {
+    reg: "10 CFR 30.36",
+    title: "License Termination Requirements",
+    requirement: "Notify NRC within 60 days of deciding to decommission. Submit PSDAR or decommissioning plan. Submit FSS report.",
+    platform: "Survey Plan tab provides decommissioning timeline and cost estimates. Formal PSDAR/notification checklist and NRC submission tracker not yet built.",
+    status: "partial",
+    category: "10 CFR 30",
+  },
+  // ── NUREG-1757 ─────────────────────────────────────────────────────────────
+  {
+    reg: "NUREG-1757 Vol. 1 §4.2",
+    title: "Decommissioning Site Assessment Report (DSAR)",
+    requirement: "DSAR must be submitted before decommissioning activities begin. Includes site description, radionuclides, dose model, DCGL derivation.",
+    platform: "No DSAR document generator. Site facts (KUMC, C-14/H-3, DCGLs) are embedded in MARSSIM module context. Full DSAR auto-draft not available.",
+    status: "gap",
+    category: "NUREG-1757",
+  },
+  {
+    reg: "NUREG-1757 Vol. 1 §4.3",
+    title: "Chain of Custody Records",
+    requirement: "All samples from restricted zones must have documented chain of custody from collection to lab analysis.",
+    platform: "Instrument serial number and surveyor name recorded per scan/smear entry. Formal chain-of-custody form and signature workflow not implemented.",
+    status: "partial",
+    category: "NUREG-1757",
+  },
+  {
+    reg: "NUREG-1757 Vol. 2 §3.4",
+    title: "H-3 (Tritium) — LSC Only",
+    requirement: "H-3 cannot be detected by direct scanning. All H-3 measurements must use LSC of wipe samples.",
+    platform: "H-3 LSC-only requirement is enforced in DCGL Calculator (non-LSC methods flagged invalid for H-3). MARSSIM smear entry distinguishes LSC vs. scan instruments. H-3 warning displayed throughout.",
+    status: "covered",
+    category: "NUREG-1757",
+  },
+  {
+    reg: "NUREG-1757 Vol. 2 §4.2",
+    title: "Beta Scan Methods (C-14)",
+    requirement: "Direct scan speed ≤ 0.05 m/s in Class 1. Grid-centred 1-min static frisk per 3 m² position. 100% surface coverage required.",
+    platform: "Scan speed ≤ 0.05 m/s displayed as requirement in MARSSIM scan entry. Scan coverage per room tracked. Area covered per scan recorded.",
+    status: "covered",
+    category: "NUREG-1757",
+  },
+  {
+    reg: "NUREG-1757 Vol. 2 §5.1",
+    title: "Instrument Calibration Records",
+    requirement: "All survey instruments must be calibrated at intervals not exceeding 12 months. Cal records maintained.",
+    platform: "Calibration date stored per scan/smear entry. No instrument registry or automatic expiry alert for overdue calibration.",
+    status: "partial",
+    category: "NUREG-1757",
+  },
+  // ── NUREG-1575 (MARSSIM) ───────────────────────────────────────────────────
+  {
+    reg: "MARSSIM Ch. 4",
+    title: "Site Classification (Class 1 / 2 / 3)",
+    requirement: "All areas must be classified Class 1, 2, or 3 before FSS based on historical use records and screening surveys.",
+    platform: "Auto-classify engine assigns Class 1/2/3 based on room name, adjacency to hot zones, and room type. Minimum sample requirements shown per class. K.A.R. 28-35-282 referenced.",
+    status: "covered",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 5 §5.5.2",
+    title: "100% Scan Coverage — Class 1",
+    requirement: "Class 1 structures require 100% scanning of all surfaces (floor, walls, ceiling). No surface may be omitted.",
+    platform: "Scan entries include surface type and area covered. 100% coverage requirement is displayed in room classification notes and regulation map. Not automatically verified against floor plan sqft.",
+    status: "partial",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 5 Table 5.3",
+    title: "Minimum Sample Sizes",
+    requirement: "Class 1: n ≥ 7 wipe samples · Class 2: n ≥ 5 · Class 3: n ≥ 4. Determined by DQO process.",
+    platform: "Minimum wipe and scan sample counts are embedded in auto-classify output (minWipes, minSamples per class). Counts are shown in room data cards. Enforcement against actual data not yet automated.",
+    status: "partial",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 8",
+    title: "Data Quality Assessment (DQA)",
+    requirement: "DQA must confirm that survey data meet the Data Quality Objectives set during planning. Includes completeness, representativeness, comparability checks.",
+    platform: "No formal DQA module. Survey completeness (sample counts per survey unit) is tracked in overview. Full DQA checklist with comparability and representativeness evaluation not implemented.",
+    status: "gap",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 9 — WRS Test",
+    title: "Wilcoxon Rank Sum Test (Class 1)",
+    requirement: "WRS test at α = 0.05, β = 0.10 required for Class 1 FSS clearance. Requires background reference measurements.",
+    platform: "WRS test calculator live on Kojie public tools. Computes W_s, W_critical, Z-score, and p-value with automatic PASS/FAIL at α = 0.05.",
+    status: "covered",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 9 — Sign Test",
+    title: "Sign Test (Class 2 & 3)",
+    requirement: "Sign Test required for Class 2 and Class 3 FSS clearance. Tests whether survey unit median < DCGL_W.",
+    platform: "Sign Test calculator now live on Kojie public tools. Computes S⁻, Z-score, p-value with PASS/FAIL at α = 0.05. EMC violations auto-detected per NUREG-1757 Vol. 2 §4.5.",
+    status: "covered",
+    category: "MARSSIM",
+  },
+  {
+    reg: "MARSSIM Ch. 9 — EMC",
+    title: "Elevated Measurement Comparison",
+    requirement: "Any measurement ≥ DCGL_EMC (= 3 × DCGL_W) requires individual investigation and NCR, independent of the WRS or Sign Test result.",
+    platform: "DCGL_EMC exceedances flagged in hot zone entries and Sign Test calculator. Formal NCR workflow module not yet integrated into MARSSIM data flow.",
+    status: "partial",
+    category: "MARSSIM",
+  },
+  // ── Kansas Agreement State ─────────────────────────────────────────────────
+  {
+    reg: "K.A.R. 28-35-214",
+    title: "Kansas Decommissioning Requirements",
+    requirement: "KDHE adopts NRC 10 CFR Part 30.35/30.36 decommissioning requirements. Notify KDHE as well as NRC.",
+    platform: "Kansas Agreement State status documented throughout platform. Regulation map in MARSSIM explicitly cites K.A.R. 28-35 series. KDHE submission address included in regulatory guidance.",
+    status: "covered",
+    category: "Kansas / KDHE",
+  },
+  {
+    reg: "K.A.R. 28-35-282",
+    title: "Kansas Survey Requirements",
+    requirement: "Survey plans must document classification basis for all areas. Corridors connecting Class 1 areas require explicit classification justification.",
+    platform: "Auto-classify engine cites K.A.R. 28-35-282 in corridor classification notes. Classification basis (historical use, adjacency, drain connection) documented per survey unit.",
+    status: "covered",
+    category: "Kansas / KDHE",
+  },
+];
+
+const STATUS_CONFIG: Record<RegStatus, { label: string; color: string; icon: React.ReactNode; rowBg: string }> = {
+  covered: { label: "Covered", color: "text-primary border-primary/30 bg-primary/10", icon: <CheckCircle2 className="w-3 h-3" />, rowBg: "bg-primary/3" },
+  partial: { label: "Partial", color: "text-orange-400 border-orange-400/30 bg-orange-400/10", icon: <AlertTriangle className="w-3 h-3" />, rowBg: "" },
+  gap: { label: "Gap", color: "text-red-400 border-red-400/30 bg-red-400/10", icon: <AlertTriangle className="w-3 h-3" />, rowBg: "bg-red-500/3" },
+};
+
+function RegulatoryCompliance() {
+  const [filterCat, setFilterCat] = useState("All");
+  const [filterStatus, setFilterStatus] = useState<RegStatus | "All">("All");
+
+  const categories = ["All", "10 CFR 20", "10 CFR 30", "NUREG-1757", "MARSSIM", "Kansas / KDHE"];
+  const covered = REG_MATRIX.filter(r => r.status === "covered").length;
+  const partial  = REG_MATRIX.filter(r => r.status === "partial").length;
+  const gap      = REG_MATRIX.filter(r => r.status === "gap").length;
+  const total    = REG_MATRIX.length;
+
+  const filtered = REG_MATRIX.filter(r =>
+    (filterCat === "All" || r.category === filterCat) &&
+    (filterStatus === "All" || r.status === filterStatus)
+  );
+
+  const pct = Math.round((covered / total) * 100);
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h2 className="text-base font-bold text-foreground font-display">Regulatory Compliance Matrix</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Mapping of all applicable regulations — NRC 10 CFR 20, 10 CFR 30, NUREG-1757, MARSSIM (NUREG-1575), and Kansas KDHE K.A.R. 28-35 — to specific platform features. Updated as new modules are deployed.
+        </p>
+      </div>
+
+      {/* Summary scorecards */}
+      <div className="grid grid-cols-4 gap-3">
+        {[
+          { label: "Total Regulations", value: total, color: "text-foreground", bg: "bg-card" },
+          { label: "Fully Covered", value: covered, color: "text-primary", bg: "bg-primary/5 border-primary/20" },
+          { label: "Partial Coverage", value: partial, color: "text-orange-400", bg: "bg-orange-400/5 border-orange-400/20" },
+          { label: "Gaps Identified", value: gap, color: "text-red-400", bg: "bg-red-500/5 border-red-500/20" },
+        ].map(s => (
+          <div key={s.label} className={`rounded-xl border p-4 text-center ${s.bg}`}>
+            <p className={`text-2xl font-display font-bold ${s.color}`}>{s.value}</p>
+            <p className="text-[10px] text-muted-foreground mt-1">{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Overall progress bar */}
+      <div className="space-y-1.5">
+        <div className="flex justify-between text-xs">
+          <span className="text-muted-foreground font-mono">Platform Regulatory Coverage</span>
+          <span className="font-bold text-primary font-mono">{pct}% fully covered</span>
+        </div>
+        <div className="w-full h-3 rounded-full bg-background/60 overflow-hidden flex">
+          <div className="h-full bg-primary transition-all" style={{ width: `${(covered / total) * 100}%` }} />
+          <div className="h-full bg-orange-500/70 transition-all" style={{ width: `${(partial / total) * 100}%` }} />
+          <div className="h-full bg-red-500/40 transition-all" style={{ width: `${(gap / total) * 100}%` }} />
+        </div>
+        <div className="flex gap-4 text-[10px] text-muted-foreground">
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary inline-block" />Covered</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500/70 inline-block" />Partial</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500/40 inline-block" />Gap</span>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1">
+          {categories.map(c => (
+            <button
+              key={c}
+              onClick={() => setFilterCat(c)}
+              className={`px-3 py-1 rounded-full text-[10px] font-mono border transition-all ${filterCat === c ? "bg-primary/10 border-primary/30 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1 ml-auto">
+          {(["All", "covered", "partial", "gap"] as const).map(s => (
+            <button
+              key={s}
+              onClick={() => setFilterStatus(s)}
+              className={`px-3 py-1 rounded-full text-[10px] font-mono border transition-all capitalize ${filterStatus === s ? "bg-card border-primary/30 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+            >
+              {s === "All" ? "All Status" : STATUS_CONFIG[s as RegStatus].label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Regulation cards */}
+      <div className="space-y-2">
+        {filtered.map(item => {
+          const cfg = STATUS_CONFIG[item.status];
+          return (
+            <div key={item.reg} className={`rounded-xl border border-border p-4 space-y-2 ${cfg.rowBg}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono text-muted-foreground bg-muted/30 px-2 py-0.5 rounded">{item.reg}</span>
+                      <span className="text-xs font-bold text-foreground">{item.title}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+                      <span className="text-orange-400 font-mono">Required: </span>{item.requirement}
+                    </p>
+                  </div>
+                </div>
+                <span className={`shrink-0 flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border ${cfg.color}`}>
+                  {cfg.icon}{cfg.label}
+                </span>
+              </div>
+              <div className="text-[10px] text-muted-foreground leading-relaxed pt-1.5 border-t border-border/30">
+                <span className="text-primary font-mono">Platform: </span>{item.platform}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer note */}
+      <div className="p-4 rounded-xl bg-card border border-border text-[10px] text-muted-foreground leading-relaxed">
+        <span className="font-bold text-foreground">Disclaimer: </span>
+        This compliance matrix is a planning and awareness tool only. It does not constitute legal advice or regulatory approval. All regulatory compliance determinations for the KUMC Smith-East Lab decommissioning project must be confirmed with KDHE Bureau of Air and Radiation and the NRC Region IV office. Collins Federal Services retains responsibility for all regulatory submissions.
+      </div>
+    </div>
+  );
+}
+
 // ── MAIN COMPONENT ─────────────────────────────────────────────────────────
 export default function Legal() {
   const [activeTab, setActiveTab] = useState<Tab>("privacy");
@@ -504,6 +847,7 @@ export default function Legal() {
     terms: <TermsOfService />,
     "acceptable-use": <AcceptableUse />,
     dpa: <DataProcessingAgreement />,
+    regulation: <RegulatoryCompliance />,
   };
 
   return (

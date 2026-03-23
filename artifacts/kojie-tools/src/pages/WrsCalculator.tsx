@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart2, Plus, Trash2, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
+import { BarChart2, CheckCircle2, AlertTriangle, Info, ChevronDown, FlaskConical } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 
@@ -7,21 +7,30 @@ function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
 }
 
-// WRS critical values (one-sided, alpha=0.05) from MARSSIM Table 5.3
-// For n background, m survey: W_alpha at alpha=0.05 one-sided
-// Approximate using normal approximation for large samples
+// ── Standard normal CDF (Abramowitz & Stegun rational approximation) ──────────
+function normCDF(z: number): number {
+  if (z < -8) return 0;
+  if (z > 8) return 1;
+  const a1 = 0.319381530, a2 = -0.356563782, a3 = 1.781477937;
+  const a4 = -1.821255978, a5 = 1.330274429;
+  const k = 1 / (1 + 0.2316419 * Math.abs(z));
+  const poly = k * (a1 + k * (a2 + k * (a3 + k * (a4 + k * a5))));
+  const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  const p = 1 - pdf * poly;
+  return z >= 0 ? p : 1 - p;
+}
+
+// ── WRS Test ─────────────────────────────────────────────────────────────────
 function wrsStatAndCritical(background: number[], survey: number[]) {
-  const n = background.length; // reference
-  const m = survey.length;    // survey
+  const n = background.length;
+  const m = survey.length;
   if (n < 1 || m < 1) return null;
 
-  // Combined and rank
   const all = [
     ...background.map(v => ({ v, type: "B" })),
     ...survey.map(v => ({ v, type: "S" })),
   ].sort((a, b) => a.v - b.v || (a.type === "B" ? -1 : 1));
 
-  // Assign ranks (handle ties with midrank)
   const ranked: { v: number; type: string; rank: number }[] = [];
   let i = 0;
   while (i < all.length) {
@@ -32,254 +41,506 @@ function wrsStatAndCritical(background: number[], survey: number[]) {
     i = j;
   }
 
-  // W_s = sum of ranks of survey units
   const W_s = ranked.filter(r => r.type === "S").reduce((s, r) => s + r.rank, 0);
-
-  // Expected value and variance under H0
   const N = n + m;
   const mu_W = m * (N + 1) / 2;
-  // Tie correction
   const ties: Record<number, number> = {};
   for (const r of all) ties[r.v] = (ties[r.v] || 0) + 1;
   const tieCorrection = Object.values(ties).reduce((s, t) => s + (t ** 3 - t), 0);
   const sigma2_W = n * m / 12 * (N + 1 - tieCorrection / (N * (N - 1)));
   const sigma_W = Math.sqrt(sigma2_W);
-
-  // Z statistic
   const Z = (W_s - mu_W) / sigma_W;
-
-  // Critical value at alpha=0.05 one-sided (MARSSIM Table 5.3)
-  // Z_0.05 = 1.645
   const Z_critical = 1.645;
   const W_critical = mu_W + Z_critical * sigma_W;
-
-  // Pass if W_s <= W_critical (survey not significantly above background)
+  const pValue = 1 - normCDF(Z);
   const pass = W_s <= W_critical;
 
-  return { W_s, W_critical, Z, Z_critical, mu_W, sigma_W, pass, n, m, N };
+  return { W_s, W_critical, Z, Z_critical, mu_W, sigma_W, pass, pValue, n, m, N };
 }
 
+// ── Sign Test ─────────────────────────────────────────────────────────────────
+// H₀: median ≥ DCGL_W (area not cleared)
+// H_A: median < DCGL_W (area cleared — reject H₀)
+// S⁻ = count of measurements strictly below DCGL_W
+// Under H₀: S⁻ ~ Binomial(n_eff, 0.5)  where n_eff excludes ties at DCGL_W
+// P-value = P(X ≥ S⁻ | Binomial(n_eff, 0.5))  using continuity-corrected normal approx.
+// PASS if p-value ≤ α (0.05) — sufficient statistical evidence that area is below DCGL_W
+function signTest(measurements: number[], dcglW: number, alpha = 0.05) {
+  const n = measurements.length;
+  const sMinus = measurements.filter(m => m < dcglW).length;
+  const sPlus  = measurements.filter(m => m > dcglW).length;
+  const nTied  = measurements.filter(m => m === dcglW).length;
+  const nEff   = n - nTied;
+  if (nEff === 0) return null;
+
+  // Continuity-corrected normal approximation for upper tail P(X >= sMinus)
+  // Z = (sMinus - 0.5 - nEff*0.5) / sqrt(nEff*0.25)
+  const mu   = nEff * 0.5;
+  const sd   = Math.sqrt(nEff * 0.25);
+  const Z    = (sMinus - 0.5 - mu) / sd;
+  const pValue = 1 - normCDF(Z);   // P(X >= sMinus)
+
+  const pass = pValue <= alpha;
+
+  // Critical S⁻ needed to achieve significance
+  // Find smallest c where P(X >= c) <= alpha, i.e. c = ceil(mu + Z_alpha*sd + 0.5)
+  const critSMinus = Math.ceil(mu + 1.645 * sd + 0.5);
+
+  return { sMinus, sPlus, nTied, nEff, Z, pValue, pass, critSMinus, alpha, n };
+}
+
+// ── Stat helpers ──────────────────────────────────────────────────────────────
+function stats(vals: number[]) {
+  if (!vals.length) return null;
+  const sorted = [...vals].sort((a, b) => a - b);
+  const n = sorted.length;
+  const mean = vals.reduce((s, v) => s + v, 0) / n;
+  const median = n % 2 ? sorted[Math.floor(n / 2)] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+  return { n, min: sorted[0].toFixed(1), max: sorted[n - 1].toFixed(1), mean: mean.toFixed(1), median: median.toFixed(1) };
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 export default function WrsCalculator() {
-  const [bgRaw, setBgRaw] = useState("118 124 131 138 122 135 127 142 119 133");
-  const [svRaw, setSvRaw] = useState("129 141 136 152 127 144 138 148 131 140");
-  const [showDetails, setShowDetails] = useState(false);
+  const [activeTest, setActiveTest] = useState<"wrs" | "sign">("wrs");
 
-  const bg = parseValues(bgRaw);
-  const sv = parseValues(svRaw);
-  const result = bg.length >= 3 && sv.length >= 3 ? wrsStatAndCritical(bg, sv) : null;
+  // WRS state
+  const [bgRaw,      setBgRaw]      = useState("118 124 131 138 122 135 127 142 119 133");
+  const [svRaw,      setSvRaw]      = useState("129 141 136 152 127 144 138 148 131 140");
+  const [showWrsDetails, setShowWrsDetails] = useState(false);
 
-  const bgStats = bg.length > 0 ? {
-    n: bg.length,
-    min: Math.min(...bg).toFixed(1),
-    max: Math.max(...bg).toFixed(1),
-    mean: (bg.reduce((s, v) => s + v, 0) / bg.length).toFixed(1),
-  } : null;
+  // Sign Test state
+  const [signMeasRaw,  setSignMeasRaw]  = useState("1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
+  const [signDcglRaw,  setSignDcglRaw]  = useState("5000");
+  const [showSignDetails, setShowSignDetails] = useState(false);
 
-  const svStats = sv.length > 0 ? {
-    n: sv.length,
-    min: Math.min(...sv).toFixed(1),
-    max: Math.max(...sv).toFixed(1),
-    mean: (sv.reduce((s, v) => s + v, 0) / sv.length).toFixed(1),
-  } : null;
+  // WRS calculation
+  const bg     = parseValues(bgRaw);
+  const sv     = parseValues(svRaw);
+  const wrsResult = bg.length >= 3 && sv.length >= 3 ? wrsStatAndCritical(bg, sv) : null;
+  const bgStats   = stats(bg);
+  const svStats   = stats(sv);
+
+  // Sign Test calculation
+  const signMeas  = parseValues(signMeasRaw);
+  const signDcglW = Number(signDcglRaw) || 0;
+  const signResult = signMeas.length >= 4 && signDcglW > 0 ? signTest(signMeas, signDcglW) : null;
+  const signStats  = stats(signMeas);
+  const signDcglEmc = signDcglW * 3;
+  const emcViolations = signMeas.filter(m => m > signDcglEmc);
+
+  const tabCls = (t: string) => `px-5 py-2.5 rounded-lg text-sm font-bold transition-all border ${
+    activeTest === t
+      ? "bg-primary/10 border-primary/30 text-primary shadow-[0_0_12px_rgba(0,255,200,0.08)]"
+      : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/20"
+  }`;
 
   return (
     <>
       <SiteMeta
-        title="MARSSIM Wilcoxon Rank Sum Test Calculator | WRS Calculator | Kojie"
-        description="Free MARSSIM Wilcoxon Rank Sum (WRS) test calculator for nuclear decommissioning. Enter background and survey unit measurements to get instant pass/fail determination per NRC MARSSIM NUREG-1575 methodology."
-        keywords="Wilcoxon rank sum test calculator, MARSSIM WRS test, nuclear decommissioning statistics, MARSSIM survey unit clearance, NRC NUREG-1575, final status survey calculator, radiation survey statistics"
+        title="MARSSIM WRS Test & Sign Test Calculator | Nuclear Decommissioning FSS | Kojie"
+        description="Free MARSSIM statistical test calculators for nuclear decommissioning: Wilcoxon Rank Sum (WRS) test for Class 1 survey units and Sign Test for Class 2 & 3 areas. Instant pass/fail per NRC NUREG-1575 and MARSSIM Rev. 1 methodology."
+        keywords="Wilcoxon rank sum test calculator, MARSSIM WRS test, MARSSIM sign test calculator, nuclear decommissioning statistics, Class 1 survey unit clearance, Class 2 Class 3 sign test, NRC NUREG-1575, final status survey calculator, radiation survey statistics, DCGL sign test"
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
 
+        {/* Header */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
             <BarChart2 className="w-3.5 h-3.5" />
             Free Tool · No Login Required
           </div>
-          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">MARSSIM WRS Test Calculator</h1>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">MARSSIM Statistical Test Calculators</h1>
           <p className="text-muted-foreground leading-relaxed max-w-2xl">
-            Run the <strong className="text-foreground">Wilcoxon Rank Sum (WRS) test</strong> as specified in NUREG-1575 (MARSSIM, Rev. 1). Determine if your survey unit measurements are statistically indistinguishable from background — the key test for FSS clearance.
+            Run the <strong className="text-foreground">Wilcoxon Rank Sum (WRS) test</strong> for Class 1 survey units, or the <strong className="text-foreground">Sign Test</strong> for Class 2 and Class 3 areas — per NUREG-1575 (MARSSIM, Rev. 1) requirements.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Inputs */}
-          <div className="space-y-5">
-            {/* Background */}
-            <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-xs flex items-center justify-center font-mono">R</span>
-                  Reference (Background) Measurements
-                </h2>
-                {bgStats && <span className="text-xs font-mono text-muted-foreground">n = {bgStats.n}</span>}
-              </div>
-              <textarea
-                value={bgRaw}
-                onChange={e => setBgRaw(e.target.value)}
-                placeholder="Enter background measurements separated by spaces, commas, or new lines&#10;e.g.: 120 135 142 118 155 129 140&#10;&#10;Minimum 3 values required"
-                rows={5}
-                className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
-              />
-              {bgStats && (
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: "Min", value: bgStats.min },
-                    { label: "Mean", value: bgStats.mean },
-                    { label: "Max", value: bgStats.max },
-                  ].map(s => (
-                    <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
-                      <p className="text-[10px] text-muted-foreground">{s.label}</p>
-                      <p className="text-sm font-mono text-foreground">{s.value}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Survey Unit */}
-            <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">S</span>
-                  Survey Unit Measurements
-                </h2>
-                {svStats && <span className="text-xs font-mono text-muted-foreground">m = {svStats.n}</span>}
-              </div>
-              <textarea
-                value={svRaw}
-                onChange={e => setSvRaw(e.target.value)}
-                placeholder="Enter survey unit measurements&#10;e.g.: 138 151 127 144 160 133 148&#10;&#10;Minimum 3 values required"
-                rows={5}
-                className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
-              />
-              {svStats && (
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: "Min", value: svStats.min },
-                    { label: "Mean", value: svStats.mean },
-                    { label: "Max", value: svStats.max },
-                  ].map(s => (
-                    <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
-                      <p className="text-[10px] text-muted-foreground">{s.label}</p>
-                      <p className="text-sm font-mono text-foreground">{s.value}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Results */}
-          <div className="space-y-4">
-            {/* Sample size warning */}
-            {(bg.length > 0 && bg.length < 3) || (sv.length > 0 && sv.length < 3) ? (
-              <div className="flex items-start gap-2 p-3 rounded-xl bg-orange-500/5 border border-orange-500/20 text-xs text-orange-400">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>MARSSIM requires a minimum of 3 measurements in each group. Add more values to run the WRS test. Per NUREG-1575, sample sizes are typically determined during survey design based on desired α and β errors.</span>
-              </div>
-            ) : null}
-
-            {/* Result card */}
-            <div className={`rounded-2xl p-6 border ${
-              !result ? "bg-card border-border" :
-              result.pass ? "bg-primary/5 border-primary/30" : "bg-red-500/5 border-red-500/20"
-            }`}>
-              {!result ? (
-                <div className="text-center text-muted-foreground py-6">
-                  <BarChart2 className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                  <p className="text-sm">Enter at least 3 background and 3 survey measurements to run the WRS test</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    {result.pass ? (
-                      <CheckCircle2 className="w-10 h-10 text-primary shrink-0" />
-                    ) : (
-                      <AlertTriangle className="w-10 h-10 text-red-400 shrink-0" />
-                    )}
-                    <div>
-                      <p className={`text-3xl font-display font-bold ${result.pass ? "text-primary" : "text-red-400"}`}>
-                        {result.pass ? "PASS" : "FAIL"}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {result.pass
-                          ? "Survey unit statistically indistinguishable from background (α = 0.05)"
-                          : "Survey unit significantly elevated above background — remediation required"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 pt-3 border-t border-border/40">
-                    {[
-                      { label: "n (Background)", value: `${result.n} measurements` },
-                      { label: "m (Survey Unit)", value: `${result.m} measurements` },
-                      { label: "N (Combined)", value: result.N },
-                      { label: "W_s (Test Statistic)", value: result.W_s.toFixed(2) },
-                      { label: "W_critical (α = 0.05)", value: result.W_critical.toFixed(2), color: "text-secondary" },
-                      { label: "Z-score", value: result.Z.toFixed(3) },
-                      { label: "Z_critical", value: "1.645 (one-sided, α = 0.05)" },
-                      { label: "Test Result", value: result.pass ? `W_s (${result.W_s.toFixed(1)}) ≤ W_crit (${result.W_critical.toFixed(1)})` : `W_s (${result.W_s.toFixed(1)}) > W_crit (${result.W_critical.toFixed(1)})`, color: result.pass ? "text-primary" : "text-red-400" },
-                    ].map(r => (
-                      <div key={r.label} className="flex justify-between items-center">
-                        <span className="text-xs text-muted-foreground">{r.label}</span>
-                        <span className={`text-xs font-mono font-bold ${r.color ?? "text-foreground"}`}>{r.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* CTA */}
-            <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
-              <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
-              <a
-                href={PLATFORM_URL}
-                className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors"
-              >
-                Try Kojie Full Platform →
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Methodology */}
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-          <button
-            onClick={() => setShowDetails(!showDetails)}
-            className="w-full flex items-center justify-between text-left"
-          >
-            <h2 className="font-bold text-foreground flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> How the WRS Test Works (MARSSIM Methodology)</h2>
-            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showDetails ? "rotate-180" : ""}`} />
+        {/* Test selector */}
+        <div className="flex gap-2 flex-wrap">
+          <button className={tabCls("wrs")} onClick={() => setActiveTest("wrs")}>
+            <BarChart2 className="w-4 h-4 inline mr-2" />
+            WRS Test — Class 1
           </button>
-          {showDetails && (
-            <div className="prose-custom space-y-4 pt-2 border-t border-border">
-              <p>The <strong>Wilcoxon Rank Sum (WRS) test</strong> is the primary statistical test used in MARSSIM Final Status Surveys to determine whether a survey unit's radiological measurements are statistically indistinguishable from background levels.</p>
-              <h3>Why WRS and Not a t-Test?</h3>
-              <p>The WRS test is a non-parametric test — it doesn't assume a normal distribution. Radiological measurements in decommissioning surveys are often log-normally distributed and may include outliers. The WRS test is robust to these conditions, which is why MARSSIM (NUREG-1575) specifies it as the standard clearance test.</p>
-              <h3>Test Procedure</h3>
-              <ul>
-                <li>Combine all background (R) and survey (S) measurements into one dataset</li>
-                <li>Rank all measurements from lowest to highest (midranks for ties)</li>
-                <li>Compute W_s = sum of ranks assigned to survey unit measurements</li>
-                <li>Compare W_s to the critical value W_α at the specified Type I error rate (α = 0.05)</li>
-                <li>If W_s ≤ W_critical → PASS (survey unit cleared for unrestricted release)</li>
-                <li>If W_s {">"} W_critical → FAIL (survey unit not cleared; requires further investigation or remediation)</li>
-              </ul>
-              <h3>Sample Size Requirements</h3>
-              <p>MARSSIM specifies minimum sample sizes based on the desired Type I (α) and Type II (β) error rates, and the minimum detectable concentration (MDC). The survey design must be completed before data collection to ensure adequate statistical power. This calculator uses α = 0.05 (5% false positive rate) per MARSSIM Table 5.3.</p>
-              <h3>Sign Test vs. WRS Test</h3>
-              <p>MARSSIM also specifies the Sign test as an alternative when only a few measurements exceed the DCGL. For Class 1 survey units, the WRS test is typically required. For Class 2 and Class 3 areas, the Sign test may be sufficient. Kojie automatically selects the appropriate test based on survey unit classification.</p>
-              <h3>References</h3>
-              <ul>
-                <li>NUREG-1575, Rev. 1 — MARSSIM, Chapter 5 (Data Analysis and Reporting)</li>
-                <li>NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance</li>
-                <li>EPA 402-R-20-001 — MARSAME Manual</li>
-              </ul>
-            </div>
-          )}
+          <button className={tabCls("sign")} onClick={() => setActiveTest("sign")}>
+            <FlaskConical className="w-4 h-4 inline mr-2" />
+            Sign Test — Class 2 &amp; 3
+          </button>
         </div>
+
+        {/* MARSSIM test selection guide */}
+        <div className="grid grid-cols-3 gap-3 text-xs">
+          {[
+            { cls: "Class 1", test: "WRS Test", desc: "Hot zones, confirmed use areas. Uses background reference measurements.", active: activeTest === "wrs", color: "red" },
+            { cls: "Class 2", test: "Sign Test", desc: "Adjacent rooms, corridors, drain connections. No background reference required.", active: activeTest === "sign", color: "orange" },
+            { cls: "Class 3", test: "Sign Test", desc: "General areas, restrooms, closets. Minimum 4 measurements.", active: activeTest === "sign", color: "blue" },
+          ].map(c => (
+            <div key={c.cls} className={`rounded-xl border p-3 transition-all ${
+              c.color === "red"    ? (c.active ? "border-red-500/50 bg-red-500/10" : "border-border bg-card/30") :
+              c.color === "orange" ? (c.active ? "border-orange-500/50 bg-orange-500/10" : "border-border bg-card/30") :
+                                     (c.active ? "border-blue-500/50 bg-blue-500/10" : "border-border bg-card/30")
+            }`}>
+              <p className={`font-bold mb-1 ${
+                c.color === "red" ? "text-red-400" : c.color === "orange" ? "text-orange-400" : "text-blue-400"
+              }`}>{c.cls}</p>
+              <p className="font-mono text-[10px] text-primary mb-1">{c.test}</p>
+              <p className="text-muted-foreground leading-relaxed">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* ── WRS TEST ────────────────────────────────────────────────────────── */}
+        {activeTest === "wrs" && (
+          <div className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Inputs */}
+              <div className="space-y-5">
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-xs flex items-center justify-center font-mono">R</span>
+                      Reference (Background) Measurements
+                    </h2>
+                    {bgStats && <span className="text-xs font-mono text-muted-foreground">n = {bgStats.n}</span>}
+                  </div>
+                  <textarea
+                    value={bgRaw}
+                    onChange={e => setBgRaw(e.target.value)}
+                    placeholder="e.g.: 120 135 142 118 155 129 140&#10;Minimum 3 values required"
+                    rows={5}
+                    className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
+                  />
+                  {bgStats && (
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { label: "Min", value: bgStats.min },
+                        { label: "Mean", value: bgStats.mean },
+                        { label: "Median", value: bgStats.median },
+                        { label: "Max", value: bgStats.max },
+                      ].map(s => (
+                        <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
+                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-sm font-mono text-foreground">{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">S</span>
+                      Survey Unit Measurements
+                    </h2>
+                    {svStats && <span className="text-xs font-mono text-muted-foreground">m = {svStats.n}</span>}
+                  </div>
+                  <textarea
+                    value={svRaw}
+                    onChange={e => setSvRaw(e.target.value)}
+                    placeholder="e.g.: 138 151 127 144 160 133 148&#10;Minimum 3 values required"
+                    rows={5}
+                    className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
+                  />
+                  {svStats && (
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { label: "Min", value: svStats.min },
+                        { label: "Mean", value: svStats.mean },
+                        { label: "Median", value: svStats.median },
+                        { label: "Max", value: svStats.max },
+                      ].map(s => (
+                        <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
+                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-sm font-mono text-foreground">{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* WRS Result */}
+              <div className="space-y-4">
+                {(bg.length > 0 && bg.length < 3) || (sv.length > 0 && sv.length < 3) ? (
+                  <div className="flex items-start gap-2 p-3 rounded-xl bg-orange-500/5 border border-orange-500/20 text-xs text-orange-400">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>MARSSIM requires a minimum of 3 measurements in each group. Class 1 survey units typically require n ≥ 7 measurements per MARSSIM Table 5.3.</span>
+                  </div>
+                ) : null}
+
+                <div className={`rounded-2xl p-6 border ${
+                  !wrsResult ? "bg-card border-border" :
+                  wrsResult.pass ? "bg-primary/5 border-primary/30" : "bg-red-500/5 border-red-500/20"
+                }`}>
+                  {!wrsResult ? (
+                    <div className="text-center text-muted-foreground py-6">
+                      <BarChart2 className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                      <p className="text-sm">Enter at least 3 background and 3 survey measurements to run the WRS test</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        {wrsResult.pass
+                          ? <CheckCircle2 className="w-10 h-10 text-primary shrink-0" />
+                          : <AlertTriangle className="w-10 h-10 text-red-400 shrink-0" />}
+                        <div>
+                          <p className={`text-3xl font-display font-bold ${wrsResult.pass ? "text-primary" : "text-red-400"}`}>
+                            {wrsResult.pass ? "PASS" : "FAIL"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {wrsResult.pass
+                              ? "Survey unit statistically indistinguishable from background (α = 0.05)"
+                              : "Survey unit significantly elevated above background — remediation required"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="space-y-2.5 pt-3 border-t border-border/40">
+                        {[
+                          { label: "n (Background)", value: `${wrsResult.n} measurements` },
+                          { label: "m (Survey Unit)", value: `${wrsResult.m} measurements` },
+                          { label: "N (Combined)", value: wrsResult.N },
+                          { label: "W_s (Test Statistic)", value: wrsResult.W_s.toFixed(2) },
+                          { label: "W_critical (α = 0.05)", value: wrsResult.W_critical.toFixed(2), color: "text-secondary" },
+                          { label: "Z-score", value: wrsResult.Z.toFixed(3) },
+                          { label: "p-value (one-sided)", value: wrsResult.pValue.toFixed(4), color: wrsResult.pass ? "text-primary" : "text-red-400" },
+                          { label: "Decision", value: wrsResult.pass ? `W_s ≤ W_crit → CLEAR` : `W_s > W_crit → FAIL`, color: wrsResult.pass ? "text-primary" : "text-red-400" },
+                        ].map(r => (
+                          <div key={r.label} className="flex justify-between items-center">
+                            <span className="text-xs text-muted-foreground">{r.label}</span>
+                            <span className={`text-xs font-mono font-bold ${r.color ?? "text-foreground"}`}>{r.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
+                  <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
+                  <a href={PLATFORM_URL} className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors">
+                    Try Kojie Full Platform →
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* WRS Methodology */}
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <button onClick={() => setShowWrsDetails(!showWrsDetails)} className="w-full flex items-center justify-between text-left">
+                <h2 className="font-bold text-foreground flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> How the WRS Test Works (MARSSIM Methodology)</h2>
+                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showWrsDetails ? "rotate-180" : ""}`} />
+              </button>
+              {showWrsDetails && (
+                <div className="prose-custom space-y-4 pt-2 border-t border-border">
+                  <p>The <strong>Wilcoxon Rank Sum (WRS) test</strong> is the primary statistical test for Class 1 MARSSIM Final Status Surveys. It determines whether a survey unit's measurements are statistically indistinguishable from background — the key requirement for FSS clearance under NUREG-1575.</p>
+                  <h3>Why WRS Instead of a t-Test?</h3>
+                  <p>Radiological measurements are often log-normally distributed and contain outliers. The WRS is non-parametric and robust to these conditions. MARSSIM (NUREG-1575) specifies it as the standard clearance test for Class 1 survey units.</p>
+                  <h3>Test Procedure</h3>
+                  <ul>
+                    <li>Combine background (R) and survey (S) measurements into one dataset</li>
+                    <li>Rank all measurements lowest to highest (midranks for ties)</li>
+                    <li>W_s = sum of ranks assigned to survey unit measurements</li>
+                    <li>Compare W_s to the critical value W_α at α = 0.05</li>
+                    <li>PASS if W_s ≤ W_critical; FAIL if W_s {`>`} W_critical</li>
+                  </ul>
+                  <h3>References</h3>
+                  <ul>
+                    <li>NUREG-1575, Rev. 1 — MARSSIM, Chapter 9 (Statistical Testing)</li>
+                    <li>NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance</li>
+                    <li>10 CFR 20.1402 — Radiological criteria for unrestricted use</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── SIGN TEST ────────────────────────────────────────────────────────── */}
+        {activeTest === "sign" && (
+          <div className="space-y-6">
+            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300 leading-relaxed">
+              <span className="font-bold text-blue-400">MARSSIM Sign Test (NUREG-1575, Chapter 9): </span>
+              Used for Class 2 and Class 3 survey units where no background reference area measurements are available. Tests whether the median of the survey unit measurements is statistically below the DCGL_W. Minimum 4 measurements required. Enter actual measurement values (not net or background-subtracted).
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Inputs */}
+              <div className="space-y-5">
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">1</span>
+                    DCGL_W (dpm/100 cm²)
+                  </h2>
+                  <div className="space-y-2">
+                    <input
+                      type="number"
+                      value={signDcglRaw}
+                      onChange={e => setSignDcglRaw(e.target.value)}
+                      placeholder="e.g. 5000"
+                      className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { iso: "C-14", val: 5000 },
+                        { iso: "H-3", val: 15000 },
+                      ].map(p => (
+                        <button
+                          key={p.iso}
+                          onClick={() => setSignDcglRaw(String(p.val))}
+                          className="text-xs py-1.5 rounded-lg border border-border bg-background/40 text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors font-mono"
+                        >
+                          {p.iso}: {p.val.toLocaleString()}
+                        </button>
+                      ))}
+                    </div>
+                    {signDcglW > 0 && (
+                      <div className="text-[10px] font-mono text-muted-foreground pt-1 space-y-0.5">
+                        <div className="flex justify-between">
+                          <span>DCGL_W</span>
+                          <span className="text-orange-400">{signDcglW.toLocaleString()} dpm/100cm²</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>DCGL_EMC (= 3 × DCGL_W)</span>
+                          <span className="text-red-400">{signDcglEmc.toLocaleString()} dpm/100cm²</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">2</span>
+                      Survey Unit Measurements
+                    </h2>
+                    {signStats && <span className="text-xs font-mono text-muted-foreground">n = {signStats.n}</span>}
+                  </div>
+                  <textarea
+                    value={signMeasRaw}
+                    onChange={e => setSignMeasRaw(e.target.value)}
+                    placeholder="Enter measurements in dpm/100cm²&#10;e.g.: 1820 2340 980 1540 3200 760&#10;&#10;Minimum 4 values required per MARSSIM Table 5.3"
+                    rows={6}
+                    className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground/50"
+                  />
+                  {signStats && (
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { label: "Min", value: signStats.min },
+                        { label: "Mean", value: signStats.mean },
+                        { label: "Median", value: signStats.median },
+                        { label: "Max", value: signStats.max },
+                      ].map(s => (
+                        <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
+                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-sm font-mono text-foreground">{s.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {emcViolations.length > 0 && signDcglW > 0 && (
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-400">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>EMC Alert:</strong> {emcViolations.length} measurement{emcViolations.length > 1 ? "s" : ""} exceed DCGL_EMC ({signDcglEmc.toLocaleString()} dpm/100cm²): {emcViolations.join(", ")}. Each EMC exceedance requires a separate investigation regardless of Sign Test result. Raise an NCR for each.
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Sign Test Result */}
+              <div className="space-y-4">
+                <div className={`rounded-2xl p-6 border ${
+                  !signResult ? "bg-card border-border" :
+                  signResult.pass ? "bg-primary/5 border-primary/30" : "bg-red-500/5 border-red-500/20"
+                }`}>
+                  {!signResult ? (
+                    <div className="text-center text-muted-foreground py-6">
+                      <FlaskConical className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                      <p className="text-sm">Enter DCGL_W and at least 4 measurements to run the Sign Test</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
+                        {signResult.pass
+                          ? <CheckCircle2 className="w-10 h-10 text-primary shrink-0" />
+                          : <AlertTriangle className="w-10 h-10 text-red-400 shrink-0" />}
+                        <div>
+                          <p className={`text-3xl font-display font-bold ${signResult.pass ? "text-primary" : "text-red-400"}`}>
+                            {signResult.pass ? "PASS" : "FAIL"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {signResult.pass
+                              ? "Statistically significant evidence that survey unit median < DCGL_W (α = 0.05)"
+                              : "Insufficient evidence that survey unit median < DCGL_W — further decon or investigation required"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="space-y-2.5 pt-3 border-t border-border/40">
+                        {[
+                          { label: "n (total measurements)", value: signResult.n },
+                          { label: "Tied at DCGL_W (excluded)", value: signResult.nTied },
+                          { label: "n_eff (effective n)", value: signResult.nEff },
+                          { label: "S⁻ (below DCGL_W)", value: `${signResult.sMinus} of ${signResult.nEff}`, color: "text-primary" },
+                          { label: "S⁺ (above DCGL_W)", value: `${signResult.sPlus} of ${signResult.nEff}`, color: signResult.sPlus > 0 ? "text-orange-400" : "text-foreground" },
+                          { label: "Z-score (continuity corrected)", value: signResult.Z.toFixed(3) },
+                          { label: "p-value", value: signResult.pValue.toFixed(4), color: signResult.pass ? "text-primary" : "text-red-400" },
+                          { label: "α (significance level)", value: "0.05" },
+                          { label: "Min S⁻ needed to PASS", value: signResult.critSMinus, color: "text-secondary" },
+                          { label: "Decision", value: signResult.pass ? "Reject H₀ → CLEAR" : "Fail to reject H₀ → FAIL", color: signResult.pass ? "text-primary" : "text-red-400" },
+                        ].map(r => (
+                          <div key={r.label} className="flex justify-between items-center">
+                            <span className="text-xs text-muted-foreground">{r.label}</span>
+                            <span className={`text-xs font-mono font-bold ${r.color ?? "text-foreground"}`}>{r.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
+                  <p className="text-xs text-muted-foreground">Automatically select and run the correct test for each survey unit class</p>
+                  <a href={PLATFORM_URL} className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors">
+                    Try Kojie Full Platform →
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Sign Test Methodology */}
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+              <button onClick={() => setShowSignDetails(!showSignDetails)} className="w-full flex items-center justify-between text-left">
+                <h2 className="font-bold text-foreground flex items-center gap-2"><Info className="w-4 h-4 text-primary" /> How the Sign Test Works (MARSSIM Chapter 9)</h2>
+                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showSignDetails ? "rotate-180" : ""}`} />
+              </button>
+              {showSignDetails && (
+                <div className="prose-custom space-y-4 pt-2 border-t border-border">
+                  <p>The <strong>Sign Test</strong> is the primary statistical clearance test for Class 2 and Class 3 survey units in MARSSIM Final Status Surveys. Unlike the WRS test, it does not require background reference area measurements — it tests directly whether the survey unit's measurements are statistically below the DCGL_W.</p>
+                  <h3>When to Use the Sign Test</h3>
+                  <ul>
+                    <li><strong>Class 2 survey units:</strong> Adjacent rooms, corridors, mechanical areas with possible contamination transport. Minimum 5 measurements.</li>
+                    <li><strong>Class 3 survey units:</strong> General areas with no expected contamination. Minimum 4 measurements.</li>
+                    <li>The WRS test is used for Class 1 (hot zone) areas where background reference measurements are available.</li>
+                  </ul>
+                  <h3>Statistical Hypothesis</h3>
+                  <p>H₀: The median contamination level ≥ DCGL_W (area fails clearance)<br/>H_A: The median contamination level {"<"} DCGL_W (area passes clearance)</p>
+                  <p>We want to <em>reject</em> H₀ to conclude the area passes. We count S⁻ = the number of measurements strictly below DCGL_W. Under H₀, S⁻ follows a Binomial(n, 0.5) distribution. The p-value is P(X ≥ S⁻ | Binomial(n_eff, 0.5)). PASS if p-value ≤ 0.05.</p>
+                  <h3>Elevated Measurement Comparison (EMC)</h3>
+                  <p>Regardless of the Sign Test result, any single measurement exceeding DCGL_EMC (= 3 × DCGL_W) requires a separate investigation — this is the Elevated Measurement Comparison criterion from MARSSIM. An NCR must be raised for each EMC exceedance.</p>
+                  <h3>References</h3>
+                  <ul>
+                    <li>NUREG-1575, Rev. 1 — MARSSIM, Chapter 9 (Sign Test methodology)</li>
+                    <li>NUREG-1757, Vol. 2 §4.5 — Elevated Measurement Comparison</li>
+                    <li>10 CFR 20.1402 — Radiological criteria for unrestricted use</li>
+                    <li>K.A.R. 28-35-282 — Kansas Agreement State survey requirements</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

@@ -1139,6 +1139,124 @@ export default function MarssimSurvey() {
 
         {/* ── TAB 5: Regulation Map ───────────────────────────────────────── */}
         <TabsContent value="regmap" className="space-y-5 mt-4">
+          {/* ── Live Compliance Status ─────────────────────────────────────────── */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Scale className="w-4 h-4 text-primary" />
+              <p className="text-sm font-bold text-foreground">Live Compliance Status</p>
+              <span className="text-[10px] font-mono text-muted-foreground ml-auto">Auto-calculated from current survey data</span>
+            </div>
+
+            {/* Per-class sample count status */}
+            <div className="grid grid-cols-3 gap-3">
+              {([
+                {
+                  cls: "Class 1", clsKey: "1", color: "red",
+                  minWipes: 20, minSamples: 7, test: "WRS Test",
+                  testRef: "NUREG-1575 Ch. 9",
+                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                },
+                {
+                  cls: "Class 2", clsKey: "2", color: "orange",
+                  minWipes: 8, minSamples: 5, test: "Sign Test",
+                  testRef: "NUREG-1575 Ch. 9",
+                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                },
+                {
+                  cls: "Class 3", clsKey: "3", color: "blue",
+                  minWipes: 4, minSamples: 4, test: "Sign Test",
+                  testRef: "NUREG-1575 Ch. 9",
+                  dcglW: 5000, dcglEmc: 15000, iso: "C-14",
+                },
+              ] as const).map(c => {
+                const clsScans  = scans.filter(s => s.surveyClass === c.clsKey);
+                const clsSmears = smears.filter(s => s.surveyClass === c.clsKey);
+                const wipesMet  = clsSmears.length >= c.minWipes;
+                const scansMet  = clsScans.length >= c.minSamples;
+                const emcAlerts = [...clsScans, ...clsSmears].filter((s: any) => {
+                  const val = s.netDpm ?? ((s.readingCpm - s.bgCpm) || 0);
+                  return val > c.dcglEmc;
+                }).length;
+                const colorCls =
+                  c.color === "red" ? "border-red-500/40 bg-red-500/5" :
+                  c.color === "orange" ? "border-orange-500/40 bg-orange-500/5" :
+                  "border-blue-500/30 bg-blue-500/5";
+                const textCls =
+                  c.color === "red" ? "text-red-400" :
+                  c.color === "orange" ? "text-orange-400" :
+                  "text-blue-400";
+                return (
+                  <div key={c.cls} className={`rounded-xl border p-3 space-y-2 ${colorCls}`}>
+                    <div className="flex items-center justify-between">
+                      <span className={`text-xs font-bold ${textCls}`}>{c.cls}</span>
+                      <span className={`text-[9px] font-mono px-2 py-0.5 rounded border ${textCls} border-current/30 bg-current/5`}>{c.test}</span>
+                    </div>
+                    <div className="space-y-1 text-[10px] font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Scans</span>
+                        <span className={scansMet ? "text-primary" : "text-orange-400 font-bold"}>
+                          {clsScans.length} / {c.minSamples} min {scansMet ? "✓" : "⚠"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Wipes (LSC)</span>
+                        <span className={wipesMet ? "text-primary" : "text-orange-400 font-bold"}>
+                          {clsSmears.length} / {c.minWipes} min {wipesMet ? "✓" : "⚠"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">EMC alerts</span>
+                        <span className={emcAlerts === 0 ? "text-primary" : "text-red-400 font-bold"}>
+                          {emcAlerts === 0 ? "None ✓" : `${emcAlerts} NCR req'd ✗`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">DCGL_W</span>
+                        <span className="text-foreground">{c.dcglW.toLocaleString()} dpm/100cm²</span>
+                      </div>
+                    </div>
+                    <div className={`text-[9px] ${textCls} opacity-70`}>{c.testRef}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Overall survey compliance summary */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { label: "Total Scans", value: scans.length, target: 7, unit: "entries" },
+                { label: "Total Wipes", value: smears.length, target: 20, unit: "entries" },
+                { label: "Hot Zone Entries", value: hotZones.length, target: 3, unit: "zones" },
+                { label: "EMC Exceedances", value: hotZones.filter(h => h.dcglStatus.startsWith("EXCEEDS DCGL_EMC")).length, target: 0, unit: "NCRs req'd", alert: true },
+              ].map(s => (
+                <div key={s.label} className={`rounded-xl border p-3 text-center ${s.alert && s.value > 0 ? "border-red-500/30 bg-red-500/5" : "border-border bg-card/30"}`}>
+                  <p className={`text-xl font-display font-bold ${s.alert && s.value > 0 ? "text-red-400" : s.value >= s.target ? "text-primary" : "text-orange-400"}`}>{s.value}</p>
+                  <p className="text-[9px] text-muted-foreground">{s.label}</p>
+                  {!s.alert && <p className="text-[9px] font-mono text-muted-foreground/60">min {s.target}</p>}
+                  {s.alert && s.value > 0 && <p className="text-[9px] font-mono text-red-400">NCR required</p>}
+                </div>
+              ))}
+            </div>
+
+            {/* Statistical test selector guide */}
+            <div className="p-3 rounded-xl bg-card border border-border text-[10px] font-mono">
+              <p className="text-muted-foreground mb-2 font-bold text-foreground text-xs">Which Statistical Test to Use (MARSSIM Ch. 9)</p>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                {[
+                  ["Class 1 (direct rooms)", "WRS Test — requires background reference", "text-red-400"],
+                  ["Class 2 (adjacent/corridors)", "Sign Test — compare to DCGL_W directly", "text-orange-400"],
+                  ["Class 3 (general areas)", "Sign Test — minimum n = 4", "text-blue-400"],
+                  ["Any single measurement ≥ DCGL_EMC", "EMC — NCR mandatory (MARSSIM §9.4)", "text-red-400"],
+                ].map(([area, test, color]) => (
+                  <div key={area} className="flex gap-2">
+                    <span className={`${color} shrink-0`}>›</span>
+                    <span><span className="text-foreground">{area}</span><span className="text-muted-foreground"> → {test}</span></span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div>
             <p className="text-sm font-bold text-foreground mb-1">Regulation Mapping Matrix</p>
             <p className="text-[10px] text-muted-foreground">Each survey activity cross-referenced to NRC 10 CFR 20, Kansas (KDHE Agreement State), NUREG-1757, and NUREG-1575. ✓ = Required · — = Informational</p>

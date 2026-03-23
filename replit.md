@@ -168,9 +168,32 @@ All routes under `/api/`:
 - GET /marssim/surveys/:id
 - GET/POST /marssim/surveys/:id/units
 - GET/POST /marssim/units/:unitId/measurements
-- POST /marssim/units/:unitId/statistical-test — Run WRS test
+- POST /marssim/units/:unitId/statistical-test — Run WRS test AND Sign Test
 - GET /marssim/regulations — Full regulatory reference data
 - POST /marssim/ai-assist — AI guidance with regulatory citations
+
+## Regulatory Compliance Features (KUMC Smith-East Lab Decommissioning)
+
+**Isotopes**: C-14 (DCGL_W = 5,000 dpm/100cm²) and H-3 (DCGL_W = 15,000 dpm/100cm²) ONLY
+**Building**: 32,600 sqft · 4 levels · 1 building · KUMC · 3901 Rainbow Blvd, Kansas City, KS
+**Client**: KUMC · Consultant: Robert Collins / Collins Federal Services
+**Kansas Agreement State**: KDHE administers under K.S.A. 48-1601 / K.A.R. 28-35
+
+**Public tools (kojie-tools)**:
+- DCGL Calculator: pass/fail vs. DCGL_W + residual dose projection (mrem/yr via NUREG-1757 residential DCF)
+- WRS Test Calculator: Class 1 survey unit clearance per MARSSIM NUREG-1575 Ch. 9
+- Sign Test Calculator: Class 2 & 3 survey unit clearance per MARSSIM NUREG-1575 Ch. 9 (EMC alerts auto-detected)
+- 13 SEO blog posts; MARSSIM landing page
+
+**Guardian Posse QS platform**:
+- MARSSIM module: auto-classify Class 1/2/3, scan entry, smear/LSC entry, hot zone tracking, DCGL_EMC exceedances
+- Regulation Map tab: 24-item regulatory compliance matrix (10 CFR 20, 10 CFR 30, NUREG-1757, MARSSIM, Kansas KDHE)
+  with live compliance status: per-class sample counts vs. minimums, EMC alert count, statistical test selector
+- Legal & Compliance page: Privacy, Terms, Acceptable Use, DPA, Regulatory Compliance tabs
+  Regulatory Compliance tab: 24-item matrix with covered/partial/gap traffic-light status + filtering
+- WorldSocial Community Hub: live feed via WORLDSOCIAL_API_KEY
+- PaywallGate: T&C acceptance required before account creation
+- Admin bypass: racollins@gmail.com, kojie@kojie.works, cpweaeo@gmail.com
 
 ## TypeScript & Composite Projects
 
