@@ -28,7 +28,7 @@ const tools = [
   {
     icon: <Radiation className="w-7 h-7" />,
     title: "MARSSIM Software",
-    desc: "The only purpose-built AI platform for MARSSIM Final Status Survey management — survey unit tracking, statistical analysis, and NRC-ready reporting.",
+    desc: "The only purpose-built AI platform for MARSSIM FSS management — survey unit tracking, elevated measurement comparison, FSS report compilation, and NRC-ready output.",
     path: "/marssim-software",
     color: "from-accent/20 to-transparent",
     border: "hover:border-accent/50",
@@ -38,12 +38,12 @@ const tools = [
   {
     icon: <BookOpen className="w-7 h-7" />,
     title: "Expert Blog",
-    desc: "Deep technical guides on MARSSIM methodology, DCGL calculations, NRC license termination, and the future of AI in nuclear decommissioning.",
+    desc: "Deep technical guides on MARSSIM methodology, DCGL calculations, FSS report writing, elevated measurement comparison, NRC information requests, and the future of AI in nuclear decommissioning.",
     path: "/blog",
     color: "from-cyan-500/20 to-transparent",
     border: "hover:border-cyan-500/50",
     iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "5 Articles",
+    badge: "14 Articles",
   },
 ];
 
@@ -60,9 +60,9 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software"
-        description="Free tools for nuclear decommissioning professionals: DCGL Calculator, MARSSIM Wilcoxon Rank Sum Test Calculator, NRC license termination guidance, and AI-powered survey management. Powered by Guardian Posse."
-        keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402"
+        title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software, FSS Report"
+        description="Free tools for nuclear decommissioning professionals: DCGL Calculator, MARSSIM Wilcoxon Rank Sum Test, elevated measurement comparison, FSS report template guidance, background reference area selection, and NRC additional information request prevention. Powered by Guardian Posse."
+        keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request"
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-24">
 
@@ -80,7 +80,7 @@ export default function Home() {
               Problems with AI
             </h1>
             <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Free DCGL calculators, MARSSIM statistical tools, and expert guidance — built by nuclear decommissioning specialists. No login required.
+              Free DCGL calculators, MARSSIM statistical tools, FSS report guidance, and expert articles — built by nuclear decommissioning specialists. No login required.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-8">
               <button
@@ -310,6 +310,87 @@ export default function Home() {
           </div>
         </section>
 
+        {/* 5 Real Problems section */}
+        <section className="space-y-8">
+          <div className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-mono uppercase tracking-widest">
+              <Shield className="w-3 h-3" />
+              Gaps We Fill
+            </div>
+            <h2 className="text-3xl font-display font-bold text-foreground">
+              5 Problems <span className="text-secondary">Nobody Solved</span> — Until Now
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Nuclear decommissioning professionals have been working around missing tools for decades. These are the five most critical gaps — and how Kojie closes each one.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {[
+              {
+                num: "01",
+                problem: "Elevated Measurement Comparison — no calculator existed",
+                search: "\"elevated measurement comparison test nuclear\"",
+                solution: "When a reading exceeds 3×DCGL_W, NUREG-1575 requires an EMC test before survey unit acceptance. Every RPS professional faces this moment. No public calculator existed for the Z-score, critical value comparison, or remediation trigger determination — until Kojie.",
+                color: "border-l-primary",
+                tag: "EMC Test",
+              },
+              {
+                num: "02",
+                problem: "FSS report template — NUREG-1575 format, NRC-acceptable",
+                search: "\"final status survey report template NRC format\"",
+                solution: "The NUREG-1575 Appendix H format is dense and unforgiving. Facilities compile survey data but fail NRC review because the report structure is wrong, required certifications are missing, or ALARA demonstrations are buried. Kojie generates FSS report sections directly from survey unit data.",
+                color: "border-l-secondary",
+                tag: "FSS Report",
+              },
+              {
+                num: "03",
+                problem: "Nuclear decommissioning cost per square foot — no public benchmarks",
+                search: "\"nuclear decommissioning cost per square foot estimate\"",
+                solution: "Research laboratory decommissioning costs range from $12/sqft (lightly impacted, single isotope) to $95+/sqft (Class 1 hot cells, mixed contamination, structural decon required). No public database of these benchmarks existed. Kojie's QS engine uses real BOQ data to generate site-specific cost estimates.",
+                color: "border-l-orange-500",
+                tag: "Cost Estimate",
+              },
+              {
+                num: "04",
+                problem: "Background reference area selection — criteria nobody explains clearly",
+                search: "\"background reference area selection criteria MARSSIM\"",
+                solution: "Choosing an invalid reference area invalidates every WRS test in your FSS. NUREG-1575 Chapter 4 requires geographic proximity, same media type, no facility influence — but gives no decision checklist. Facilities routinely get NRC RAIs on this single point. Kojie validates reference area selections against all four NUREG criteria.",
+                color: "border-l-cyan-400",
+                tag: "Reference Area",
+              },
+              {
+                num: "05",
+                problem: "NRC additional information requests — how to prevent them",
+                search: "\"NRC RAI decommissioning additional information request\"",
+                solution: "An NRC Request for Additional Information on an FSS report halts license termination by 6–18 months and costs $50,000–$200,000 in staff time and consultant fees. The 11 most common RAI triggers are all checkable before submission. Kojie's compliance review runs every check automatically before the report leaves the facility.",
+                color: "border-l-red-400",
+                tag: "NRC RAI Prevention",
+              },
+            ].map(item => (
+              <div key={item.num} className={`flex gap-5 p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
+                <div className="shrink-0 text-[10px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
+                <div className="flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-foreground text-sm">{item.problem}</p>
+                    <span className="text-[9px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{item.tag}</span>
+                  </div>
+                  <p className="text-[11px] font-mono text-muted-foreground/70 italic">{item.search}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="text-center">
+            <button
+              onClick={() => setLoc("/blog/nrc-fss-report-rai-prevention")}
+              className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+            >
+              Read: 5 Reasons the NRC Sends RAIs on FSS Reports — and How to Prevent Each One
+              <ChevronRight className="w-3 h-3" />
+            </button>
+          </div>
+        </section>
+
         {/* About + CTA */}
         <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-card p-10 text-center">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
@@ -350,9 +431,9 @@ export default function Home() {
           </div>
           <div className="grid sm:grid-cols-3 gap-5">
             {[
-              { slug: "marssim-software-2026", title: "The Only Purpose-Built MARSSIM FSS Software in 2026", cat: "Software" },
-              { slug: "dcgl-calculator-guide", title: "DCGL Calculator: C-14 & H-3 NRC Unrestricted Release Criteria", cat: "Technical Guide" },
-              { slug: "nrc-license-termination-checklist", title: "NRC License Termination: The 14-Step Checklist (10 CFR 20.1402)", cat: "Regulatory" },
+              { slug: "nrc-fss-report-rai-prevention", title: "5 Reasons the NRC Sends RAIs on FSS Reports — and How to Prevent Each One", cat: "Regulatory Guidance" },
+              { slug: "minimum-detectable-concentration-nuclear", title: "MDC Calculator for MARSSIM: Field Instrument Detection Limits Explained", cat: "Technical Guide" },
+              { slug: "marssim-survey-unit-classification", title: "Survey Unit Classification: How to Get Class 1, 2, and 3 Right", cat: "Technical Guide" },
             ].map(post => (
               <button
                 key={post.slug}
