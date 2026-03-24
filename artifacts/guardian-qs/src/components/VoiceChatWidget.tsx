@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck } from "lucide-react";
+import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
@@ -8,6 +8,13 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   id: string;
+}
+
+interface ProjectContext {
+  name: string;
+  address?: string | null;
+  clientName?: string | null;
+  status?: string | null;
 }
 
 declare global {
@@ -45,12 +52,13 @@ function getSpeakVoice(): SpeechSynthesisVoice | null {
   );
 }
 
-export function VoiceChatWidget() {
+export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [open, setOpen] = useState(false);
+  const [projectContext, setProjectContext] = useState<ProjectContext | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "KOJIE ready. Ask me anything about Smith-East Lab decommissioning — MARSSIM, DCGL, FSS reports, survey units, or progress claims.",
+      content: "KOJIE ready. Ask me anything about nuclear decommissioning — MARSSIM, DCGL, FSS reports, survey units, or progress claims.",
       id: uid(),
     },
   ]);
@@ -69,6 +77,19 @@ export function VoiceChatWidget() {
   const messagesRef = useRef<Message[]>(messages);
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
+
+  useEffect(() => {
+    if (!projectId) {
+      setProjectContext(null);
+      return;
+    }
+    fetch(`${API_BASE}/api/projects/${projectId}`)
+      .then(r => r.ok ? r.json() : null)
+      .then((data: ProjectContext | null) => {
+        if (data?.name) setProjectContext(data);
+      })
+      .catch(() => setProjectContext(null));
+  }, [projectId]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -142,6 +163,7 @@ export function VoiceChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: history.map(m => ({ role: m.role, content: m.content })),
+          projectContext: projectContext ?? undefined,
         }),
       });
 
@@ -163,7 +185,7 @@ export function VoiceChatWidget() {
     } finally {
       setLoading(false);
     }
-  }, [loading, speakText]);
+  }, [loading, speakText, projectContext]);
 
   const startListening = useCallback(() => {
     if (loading) return;
@@ -293,10 +315,17 @@ export function VoiceChatWidget() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-foreground leading-none">KOJIE Assistant</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
-                <ShieldCheck className="w-2.5 h-2.5 text-green-400" />
-                Smith-East Lab · Secured
-              </p>
+              {projectContext ? (
+                <p className="text-[10px] text-primary mt-0.5 flex items-center gap-1 truncate" title={projectContext.name}>
+                  <FolderOpen className="w-2.5 h-2.5 shrink-0" />
+                  <span className="truncate">{projectContext.name}</span>
+                </p>
+              ) : (
+                <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
+                  <ShieldCheck className="w-2.5 h-2.5 text-green-400" />
+                  All projects · Secured
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -410,7 +439,7 @@ export function VoiceChatWidget() {
             </div>
 
             <p className="text-[9px] text-muted-foreground/60 text-center mt-2 font-mono">
-              KOJIE · Secured · Nuclear decommissioning AI only
+              KOJIE · {projectContext ? projectContext.name : "All projects"} · Secured
             </p>
           </div>
         </div>
