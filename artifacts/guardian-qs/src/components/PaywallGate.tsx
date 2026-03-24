@@ -344,7 +344,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
               </p>
             </blockquote>
-            <p className="text-xs text-muted-foreground font-mono">Robert Collins · Collins Federal Services</p>
+            <p className="text-xs text-muted-foreground font-mono">Jane Doe · Collins Federal Services</p>
           </div>
         </div>
 
@@ -373,7 +373,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   type="text"
                   value={inputName}
                   onChange={(e) => setInputName(e.target.value)}
-                  placeholder="Robert Collins"
+                  placeholder="Jane Doe"
                   className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
                 />
               </div>
@@ -571,7 +571,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <blockquote className="text-sm text-foreground italic leading-relaxed border-l-2 border-primary/40 pl-4">
                 "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
               </blockquote>
-              <p className="text-xs text-muted-foreground">— Robert Collins, Collins Federal Services</p>
+              <p className="text-xs text-muted-foreground">— Jane Doe, Collins Federal Services</p>
             </div>
 
             <div className="text-center">

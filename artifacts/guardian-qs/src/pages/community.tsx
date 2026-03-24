@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const AUTHOR_EMAIL = "racollins@gmail.com";
-const AUTHOR_NAME  = "Jane Doe";
+const AUTHOR_NAME  = "Robert Collins";
 
 const CATEGORIES = [
   { value: "general",    label: "General" },
