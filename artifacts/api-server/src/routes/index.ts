@@ -13,6 +13,7 @@ import authRouter from "./auth";
 import worldsocialRouter from "./worldsocial";
 import intakeRouter from "./intake";
 import siteBriefRouter from "./site-brief";
+import chatRouter from "./chat";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(authRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);
 router.use(siteBriefRouter);
+router.use(chatRouter);
 
 export default router;

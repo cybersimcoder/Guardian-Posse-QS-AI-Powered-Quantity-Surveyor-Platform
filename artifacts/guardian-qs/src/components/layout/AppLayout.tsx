@@ -1,5 +1,6 @@
 import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
+import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [isProjectRoute, params] = useRoute("/projects/:id/*?");
@@ -15,6 +16,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </main>
+      <VoiceChatWidget />
     </div>
   );
 }
