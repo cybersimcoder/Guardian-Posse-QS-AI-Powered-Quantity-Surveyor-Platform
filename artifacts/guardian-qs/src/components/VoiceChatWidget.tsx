@@ -21,34 +21,28 @@ function uid() {
   return Math.random().toString(36).slice(2);
 }
 
+const MALE_VOICE_NAMES = [
+  "Microsoft Guy Online (Natural) - English (United States)",
+  "Microsoft Davis Online (Natural) - English (United States)",
+  "Microsoft Mark - English (United States)",
+  "Microsoft David - English (United States)",
+  "Microsoft David Online (Natural) - English (United States)",
+  "Alex",
+  "Fred",
+  "Google US English",
+];
+
 function getSpeakVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
-  const preferred = [
-    "Microsoft Aria Online (Natural) - English (United States)",
-    "Google US English",
-    "Samantha",
-    "Karen",
-    "Alex",
-  ];
-  for (const name of preferred) {
+  for (const name of MALE_VOICE_NAMES) {
     const v = voices.find(v => v.name === name);
     if (v) return v;
   }
-  return voices.find(v => v.lang.startsWith("en")) ?? null;
-}
-
-function speak(text: string, onEnd?: () => void) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate = 0.95;
-  utt.pitch = 1.0;
-  utt.volume = 1.0;
-  const voice = getSpeakVoice();
-  if (voice) utt.voice = voice;
-  utt.onend = () => onEnd?.();
-  utt.onerror = () => onEnd?.();
-  window.speechSynthesis.speak(utt);
+  return (
+    voices.find(v => v.lang === "en-US") ??
+    voices.find(v => v.lang.startsWith("en")) ??
+    null
+  );
 }
 
 export function VoiceChatWidget() {
@@ -70,6 +64,11 @@ export function VoiceChatWidget() {
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isSpeakingRef = useRef(false);
+  const hasSentRef = useRef(false);
+  const messagesRef = useRef<Message[]>(messages);
+
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -88,15 +87,53 @@ export function VoiceChatWidget() {
     };
   }, []);
 
+  const speakText = useCallback((text: string) => {
+    if (!window.speechSynthesis || !voiceOn) return;
+    window.speechSynthesis.cancel();
+    isSpeakingRef.current = true;
+    setSpeaking(true);
+
+    const doSpeak = () => {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.rate = 0.95;
+      utt.pitch = 0.85;
+      utt.volume = 1.0;
+      utt.lang = "en-US";
+      const voice = getSpeakVoice();
+      if (voice) utt.voice = voice;
+
+      utt.onend = () => {
+        isSpeakingRef.current = false;
+        setSpeaking(false);
+      };
+      utt.onerror = () => {
+        isSpeakingRef.current = false;
+        setSpeaking(false);
+      };
+
+      window.speechSynthesis.speak(utt);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.onvoiceschanged = null;
+        doSpeak();
+      };
+    } else {
+      doSpeak();
+    }
+  }, [voiceOn]);
+
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
     setError(null);
-    const userMsg: Message = { role: "user", content: trimmed, id: uid() };
-    const history = [...messages, userMsg];
-    setMessages(history);
     setInput("");
+
+    const userMsg: Message = { role: "user", content: trimmed, id: uid() };
+    const history = [...messagesRef.current, userMsg];
+    setMessages(history);
     setLoading(true);
 
     try {
@@ -118,10 +155,7 @@ export function VoiceChatWidget() {
       const assistantMsg: Message = { role: "assistant", content: reply, id: uid() };
       setMessages(prev => [...prev, assistantMsg]);
 
-      if (voiceOn) {
-        setSpeaking(true);
-        speak(reply, () => setSpeaking(false));
-      }
+      speakText(reply);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Connection error. Please try again.";
       setError(msg);
@@ -129,19 +163,29 @@ export function VoiceChatWidget() {
     } finally {
       setLoading(false);
     }
-  }, [messages, loading, voiceOn]);
+  }, [loading, speakText]);
 
   const startListening = useCallback(() => {
+    if (loading) return;
+
+    window.speechSynthesis?.cancel();
+    isSpeakingRef.current = false;
+    setSpeaking(false);
+
     const SpeechRecognitionCtor = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     if (!SpeechRecognitionCtor) {
-      setError("Voice recognition is not supported in this browser. Use Chrome or Edge.");
+      setError("Voice input is not supported in this browser. Use Chrome or Edge.");
       return;
     }
 
     if (recognitionRef.current) {
+      recognitionRef.current.onend = null;
+      recognitionRef.current.onresult = null;
+      recognitionRef.current.onerror = null;
       recognitionRef.current.stop();
     }
 
+    hasSentRef.current = false;
     const recognition = new SpeechRecognitionCtor();
     recognition.lang = "en-US";
     recognition.continuous = false;
@@ -151,8 +195,7 @@ export function VoiceChatWidget() {
     recognition.onstart = () => {
       setListening(true);
       setError(null);
-      window.speechSynthesis?.cancel();
-      setSpeaking(false);
+      setInput("");
     };
 
     recognition.onresult = (event) => {
@@ -164,50 +207,60 @@ export function VoiceChatWidget() {
 
     recognition.onend = () => {
       setListening(false);
-      setInput(prev => {
-        if (prev.trim()) {
-          setTimeout(() => sendMessage(prev), 100);
+      if (!hasSentRef.current) {
+        hasSentRef.current = true;
+        const currentInput = inputRef.current?.value ?? "";
+        if (currentInput.trim()) {
+          sendMessage(currentInput);
         }
-        return prev;
-      });
+      }
     };
 
     recognition.onerror = (event) => {
       setListening(false);
-      if (event.error !== "aborted") {
+      hasSentRef.current = true;
+      if (event.error !== "aborted" && event.error !== "no-speech") {
         setError(`Voice error: ${event.error}. Try again.`);
       }
     };
 
     recognitionRef.current = recognition;
     recognition.start();
-  }, [sendMessage]);
+  }, [loading, sendMessage]);
 
   const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
     setListening(false);
   }, []);
 
   const toggleVoice = useCallback(() => {
-    if (speaking) {
+    if (speaking || isSpeakingRef.current) {
       window.speechSynthesis?.cancel();
+      isSpeakingRef.current = false;
       setSpeaking(false);
     }
     setVoiceOn(prev => !prev);
   }, [speaking]);
 
-  const handleKey = useCallback((e: React.KeyboardEvent) => {
+  const handleKey = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      sendMessage(input);
+      const val = (e.target as HTMLInputElement).value;
+      if (val.trim()) sendMessage(val);
     }
+  }, [sendMessage]);
+
+  const handleSendClick = useCallback(() => {
+    const val = inputRef.current?.value ?? input;
+    if (val.trim()) sendMessage(val);
   }, [input, sendMessage]);
 
   const unreadBadge = !open && messages.filter(m => m.role === "assistant").length > 1;
 
   return (
     <>
-      {/* Floating trigger button */}
       <button
         onClick={() => setOpen(o => !o)}
         aria-label="Open KOJIE voice assistant"
@@ -226,11 +279,9 @@ export function VoiceChatWidget() {
         )}
       </button>
 
-      {/* Chat panel */}
       {open && (
         <div className="fixed bottom-24 right-6 z-50 w-[370px] max-w-[calc(100vw-2rem)] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
 
-          {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-primary/10 to-secondary/5 border-b border-border">
             <div className="relative">
               <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center">
@@ -253,10 +304,7 @@ export function VoiceChatWidget() {
                 title={voiceOn ? "Mute voice" : "Enable voice"}
                 className="p-1.5 rounded-lg hover:bg-muted/40 transition-colors text-muted-foreground hover:text-foreground"
               >
-                {voiceOn
-                  ? <Volume2 className="w-4 h-4" />
-                  : <VolumeX className="w-4 h-4" />
-                }
+                {voiceOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
               </button>
               <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg hover:bg-muted/40 transition-colors text-muted-foreground hover:text-foreground">
                 <X className="w-4 h-4" />
@@ -264,11 +312,10 @@ export function VoiceChatWidget() {
             </div>
           </div>
 
-          {/* Speaking indicator */}
           {speaking && (
             <div className="flex items-center gap-2 px-4 py-2 bg-secondary/10 border-b border-border">
               <Volume2 className="w-3 h-3 text-secondary animate-pulse" />
-              <div className="flex gap-0.5">
+              <div className="flex gap-0.5 items-end">
                 {[0, 1, 2, 3].map(i => (
                   <div
                     key={i}
@@ -281,16 +328,14 @@ export function VoiceChatWidget() {
             </div>
           )}
 
-          {/* Listening indicator */}
           {listening && (
             <div className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border-b border-border">
               <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-              <p className="text-[10px] text-red-400 font-mono">Listening — speak now</p>
+              <p className="text-[10px] text-red-400 font-mono">Listening — speak now, release when done</p>
             </div>
           )}
 
-          {/* Messages */}
-          <div className="flex-1 h-80 overflow-y-auto px-4 py-3 space-y-3 scrollbar-thin">
+          <div className="flex-1 h-80 overflow-y-auto px-4 py-3 space-y-3">
             {messages.map(msg => (
               <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
@@ -323,16 +368,13 @@ export function VoiceChatWidget() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input row */}
           <div className="px-3 pb-3 pt-2 border-t border-border bg-card/80">
             <div className="flex items-center gap-2">
-              {/* Mic button */}
               <button
                 onMouseDown={startListening}
                 onMouseUp={stopListening}
                 onTouchStart={startListening}
                 onTouchEnd={stopListening}
-                onClick={listening ? stopListening : undefined}
                 disabled={loading}
                 title={listening ? "Release to send" : "Hold to speak"}
                 className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-150 disabled:opacity-40 ${
@@ -341,10 +383,7 @@ export function VoiceChatWidget() {
                     : "bg-muted hover:bg-primary/10 text-muted-foreground hover:text-primary border border-border"
                 }`}
               >
-                {listening
-                  ? <MicOff className="w-4 h-4" />
-                  : <Mic className="w-4 h-4" />
-                }
+                {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
 
               <input
@@ -359,7 +398,7 @@ export function VoiceChatWidget() {
               />
 
               <button
-                onClick={() => sendMessage(input)}
+                onClick={handleSendClick}
                 disabled={!input.trim() || loading}
                 className="shrink-0 w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
               >
