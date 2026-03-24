@@ -29,7 +29,6 @@ function uid() {
 }
 
 const MALE_VOICE_NAMES = [
-  "Microsoft Guy Online (Natural) - English (United States)",
   "Microsoft Davis Online (Natural) - English (United States)",
   "Microsoft Mark - English (United States)",
   "Microsoft David - English (United States)",
@@ -37,6 +36,7 @@ const MALE_VOICE_NAMES = [
   "Alex",
   "Fred",
   "Google US English",
+  "Microsoft Guy Online (Natural) - English (United States)",
 ];
 
 function getSpeakVoice(): SpeechSynthesisVoice | null {
