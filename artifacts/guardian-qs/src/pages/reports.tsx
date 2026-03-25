@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   FileText, Download, ShieldAlert, Loader2, CheckCircle2,
   Calendar, BarChart3, AlertTriangle, Database, FileJson, FileSpreadsheet,
   Zap, Eye, Shield, TrendingUp, Radiation, Atom, FlaskConical, ClipboardList,
-  ChevronDown, ChevronUp, Info
+  ChevronDown, ChevronUp, Info, BookOpen, BrainCircuit, FolderOpen, Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -154,6 +155,93 @@ function ReportCard({
   );
 }
 
+interface DataSourcesPayload {
+  sibSaved: boolean;
+  sibUpdatedAt: string | null;
+  totalProjects: number;
+  measurements: { total: number; verified: number; flagged: number };
+  photos: { uploaded: number; analysed: number };
+  documentIntelligence: {
+    total: number; completed: number; pending: number; failed: number;
+    categories: string[]; recentTopics: string[]; available: boolean;
+  };
+}
+
+function DataSourcesPanel() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["/api/reports/weekly"],
+    queryFn: async () => {
+      const res = await fetch(`${BASE_URL}/api/reports/weekly`);
+      if (!res.ok) throw new Error();
+      return res.json() as Promise<DataSourcesPayload>;
+    },
+    staleTime: 120000,
+  });
+
+  const sources = [
+    {
+      icon: BookOpen,
+      label: "Site Intelligence Brief",
+      status: isLoading ? "…" : data?.sibSaved ? "Saved" : "Not saved",
+      detail: isLoading ? "" : data?.sibSaved && data.sibUpdatedAt
+        ? `Updated ${new Date(data.sibUpdatedAt).toLocaleDateString()}`
+        : "Use Site Intelligence to fill in facility details",
+      ok: !!data?.sibSaved,
+      color: "text-primary",
+    },
+    {
+      icon: FolderOpen,
+      label: "Projects",
+      status: isLoading ? "…" : `${data?.totalProjects ?? 0} project${data?.totalProjects !== 1 ? "s" : ""}`,
+      detail: isLoading ? "" : `${data?.measurements?.total ?? 0} measurements · ${data?.photos?.uploaded ?? 0} photos`,
+      ok: (data?.totalProjects ?? 0) > 0,
+      color: "text-secondary",
+    },
+    {
+      icon: BrainCircuit,
+      label: "Document Intelligence",
+      status: isLoading ? "…" : data?.documentIntelligence?.available
+        ? `${data.documentIntelligence.completed} analyses`
+        : "No analyses yet",
+      detail: isLoading ? "" : data?.documentIntelligence?.available
+        ? `${data.documentIntelligence.categories.join(", ") || "Various"} · ${data.documentIntelligence.pending} pending`
+        : "Upload photos and run AI analysis to populate",
+      ok: !!data?.documentIntelligence?.available,
+      color: "text-yellow-400",
+    },
+    {
+      icon: Activity,
+      label: "Measurements",
+      status: isLoading ? "…" : `${data?.measurements?.total ?? 0} readings`,
+      detail: isLoading ? "" : `${data?.measurements?.verified ?? 0} verified · ${data?.measurements?.flagged ?? 0} flagged`,
+      ok: (data?.measurements?.total ?? 0) > 0,
+      color: "text-orange-400",
+    },
+  ];
+
+  return (
+    <div className="p-4 rounded-xl border border-border/60 bg-card/50 space-y-3">
+      <div className="flex items-center gap-2">
+        <Database className="w-4 h-4 text-primary" />
+        <p className="text-xs font-bold text-foreground font-mono uppercase tracking-wider">Live Data Sources Feeding These Reports</p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {sources.map(src => (
+          <div key={src.label} className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <src.icon className={`w-3 h-3 ${src.ok ? src.color : "text-muted-foreground/40"}`} />
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wide truncate">{src.label}</p>
+            </div>
+            <p className={`text-xs font-bold ${src.ok ? "text-foreground" : "text-muted-foreground/50"}`}>{src.status}</p>
+            <p className="text-[10px] text-muted-foreground/60 leading-tight">{src.detail}</p>
+            <div className={`h-0.5 rounded-full ${src.ok ? "bg-primary/40" : "bg-border"}`} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Reports() {
   const [weeklyState, setWeeklyState] = useState<ReportState>("idle");
   const [monthlyState, setMonthlyState] = useState<ReportState>("idle");
@@ -205,6 +293,9 @@ export default function Reports() {
           <span className="text-xs font-mono text-primary">4-Agent Consensus Active</span>
         </div>
       </div>
+
+      {/* Live data sources */}
+      <DataSourcesPanel />
 
       {/* Nuclear context banner */}
       <div className="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 flex items-start gap-3">

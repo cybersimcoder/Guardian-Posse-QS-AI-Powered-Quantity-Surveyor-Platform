@@ -206,3 +206,14 @@ export const siteBriefTable = pgTable("qs_site_brief", {
 
 export type SiteBrief = typeof siteBriefTable.$inferSelect;
 export type InsertSiteBrief = typeof siteBriefTable.$inferInsert;
+
+export const communityRepliesTable = pgTable("community_replies", {
+  id: serial("id").primaryKey(),
+  postId: text("post_id").notNull(),
+  authorName: text("author_name").notNull(),
+  authorEmail: text("author_email").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type CommunityReply = typeof communityRepliesTable.$inferSelect;

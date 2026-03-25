@@ -7,8 +7,9 @@ import {
   boqItemsTable,
   progressClaimsTable,
   siteBriefTable,
+  analysisJobsTable,
 } from "@workspace/db/schema";
-import { gte, count, avg, and, eq, desc } from "drizzle-orm";
+import { gte, count, avg, and, eq, desc, sql } from "drizzle-orm";
 
 // ── MARSSIM / Nuclear decommissioning static context (Smith-East Lab / KUMC) ──
 const MARSSIM_CONTEXT = {
@@ -100,6 +101,24 @@ async function getLiveContext() {
   }
 }
 
+async function getDocumentIntelligenceSummary() {
+  try {
+    const jobs = await db.select().from(analysisJobsTable).orderBy(desc(analysisJobsTable.createdAt)).limit(100);
+    const total = jobs.length;
+    const completed = jobs.filter(j => j.status === "completed").length;
+    const failed = jobs.filter(j => j.status === "failed").length;
+    const pending = jobs.filter(j => j.status === "queued" || j.status === "running").length;
+    const categories = [...new Set(jobs.map(j => j.category).filter(Boolean))];
+    const recentTopics = jobs
+      .filter(j => j.status === "completed")
+      .slice(0, 5)
+      .map(j => j.targetItem);
+    return { total, completed, failed, pending, categories, recentTopics, available: total > 0 };
+  } catch {
+    return { total: 0, completed: 0, failed: 0, pending: 0, categories: [], recentTopics: [], available: false };
+  }
+}
+
 function sevenDaysAgo() {
   const d = new Date();
   d.setDate(d.getDate() - 7);
@@ -161,6 +180,8 @@ router.get("/reports/weekly", async (_req, res) => {
   const totalSurveyUnits = ctx.surveyClasses.reduce((s: number, c: any) => s + c.units.length, 0);
   const scanCoverage = Math.round((surveyUnitsScanned / totalSurveyUnits) * 100);
 
+  const docIntel = await getDocumentIntelligenceSummary();
+
   res.json({
     generatedAt: new Date().toISOString(),
     periodStart: since.toISOString(),
@@ -199,6 +220,7 @@ router.get("/reports/weekly", async (_req, res) => {
       avgCompletion: Math.round(avgCompletion * 10) / 10,
       variance: boqVariance,
     },
+    documentIntelligence: docIntel,
     sovereignHash: `S144-W-${Date.now().toString(16).toUpperCase()}`,
   });
 });

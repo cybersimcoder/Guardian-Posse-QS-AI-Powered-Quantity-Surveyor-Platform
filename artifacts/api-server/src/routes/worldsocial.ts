@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { db } from "@workspace/db";
+import { communityRepliesTable } from "@workspace/db/schema";
+import { eq, desc } from "drizzle-orm";
 import * as ws from "../lib/worldsocialService";
 
 const router = Router();
@@ -8,6 +11,11 @@ const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail
 function isAdminOrManager(email?: string): boolean {
   if (!email) return false;
   return ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
+function sanitizeText(s: unknown, max = 500): string {
+  if (typeof s !== "string") return "";
+  return s.trim().slice(0, max);
 }
 
 async function generateAiTip(category: string, tone: string): Promise<string> {
@@ -30,7 +38,6 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
   const toneGuide = toneInstructions[tone] ?? toneInstructions.professional;
   const prompt = `Generate a concise, practical tip (2-4 sentences) about ${topic} for nuclear decommissioning professionals. ${toneGuide} Do not include a title — just the tip content. Make it specific and actionable. Focus on Kojie.works platform capabilities if relevant.`;
 
-  // Try Gemini first
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
     try {
@@ -48,12 +55,9 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) return text.trim();
       }
-    } catch {
-      // fall through
-    }
+    } catch { /* fall through */ }
   }
 
-  // Try Anthropic
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   if (anthropicKey) {
     try {
@@ -76,21 +80,16 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
         const text = data?.content?.[0]?.text;
         if (text) return text.trim();
       }
-    } catch {
-      // fall through
-    }
+    } catch { /* fall through */ }
   }
 
-  // Try OpenAI
-  const openaiKey = process.env.OPENAI_API_KEY;
+  const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+  const openaiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
   if (openaiKey) {
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetch(`${openaiBase}/chat/completions`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${openaiKey}`,
-        },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openaiKey}` },
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [{ role: "user", content: prompt }],
@@ -103,24 +102,21 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
         const text = data?.choices?.[0]?.message?.content;
         if (text) return text.trim();
       }
-    } catch {
-      // fall through
-    }
+    } catch { /* fall through */ }
   }
 
-  // Template fallback
-  const templates: Record<string, string> = {
-    general: "Always document your site characterisation data before beginning any decommissioning work. A well-organised data package will streamline NRC licence termination and reduce costly re-surveys.",
-    dcgl: "For Smith-East Lab, C-14 DCGL_W is 5,000 dpm/100cm² and H-3 DCGL_W is 15,000 dpm/100cm² (LSC only). Ensure all surface activity measurements are taken within 15 cm of the surface and documented against these site-specific thresholds.",
-    marssim: "When designing your MARSSIM Final Status Survey, classify survey units as Class 1, 2, or 3 based on prior use history. Class 1 areas require a minimum of 7 measurements for structure surfaces — use the WRS Test Calculator on Kojie.works to verify your sample sizes.",
-    radiation: "Always perform instrument calibration checks at the start and end of each survey shift. Record the calibration source reading, background level, and instrument efficiency on every data sheet — this is required for NRC review.",
-    compliance: "10 CFR 20.1402 requires that the dose to a member of the public from residual radioactivity not exceed 25 mrem/year. Ensure your DCGL calculations account for all relevant exposure pathways, including ingestion, inhalation, and direct exposure.",
-    reporting: "Progress claims should be tied to measurable, verifiable milestones. Use Kojie.works to generate claim reports with supporting photographic evidence and radiation survey data to strengthen your claim package.",
+  const fallbacks: Record<string, string> = {
+    dcgl: "Remember: DCGL_EMC = 3 × DCGL_W. Always verify your site-specific DCGLs against the characterisation report before classifying survey units.",
+    marssim: "Class 1 areas require the highest measurement density — plan for at least the minimum MARSSIM sample count to ensure your Wilcoxon Rank Sum test has statistical power.",
+    radiation: "Always document calibration certificates alongside survey data. NRC reviewers expect traceability from instrument to NIST-traceable source.",
+    compliance: "Submit your FSS report checklist against NUREG-1575 Appendix H before final submission — it prevents 90% of RAIs.",
+    reporting: "Progress claims should reference survey unit completion percentages, not just area coverage. BOQ line items tied to MARSSIM phases give clients clear milestone visibility.",
+    general: "Maintaining a structured photo library with GPS coordinates and timestamps is one of the fastest ways to accelerate NRC FSS review acceptance.",
   };
-  return templates[category] ?? templates.general;
+  return fallbacks[category] ?? fallbacks.general;
 }
 
-// ─── GET /api/worldsocial/feed ───────────────────────────────────────────────
+// ─── GET /api/worldsocial/feed ────────────────────────────────────────────────
 
 router.get("/worldsocial/feed", async (req, res) => {
   try {
@@ -133,14 +129,14 @@ router.get("/worldsocial/feed", async (req, res) => {
   }
 });
 
-// ─── POST /api/worldsocial/post ──────────────────────────────────────────────
+// ─── POST /api/worldsocial/post — open to any authenticated user ─────────────
 
 router.post("/worldsocial/post", async (req, res) => {
   const { content, author_name, author_email, visibility, image_url } = req.body;
 
-  if (!isAdminOrManager(author_email)) {
-    return res.status(403).json({ error: "Admin or manager role required to post" });
-  }
+  const name = sanitizeText(author_name, 100) || "Community Member";
+  const email = sanitizeText(author_email, 200);
+
   if (!content || typeof content !== "string" || content.trim().length === 0) {
     return res.status(400).json({ error: "Content is required" });
   }
@@ -151,8 +147,8 @@ router.post("/worldsocial/post", async (req, res) => {
   try {
     const post = await ws.createPost(
       content.trim(),
-      author_name ?? "Kojie.works",
-      author_email,
+      name,
+      email || "community@kojie.works",
       visibility ?? "public",
       image_url,
     );
@@ -160,6 +156,55 @@ router.post("/worldsocial/post", async (req, res) => {
   } catch (err: any) {
     console.error("WorldSocial post error:", err.message);
     return res.status(503).json({ error: "Failed to post to WorldSocial", detail: err.message });
+  }
+});
+
+// ─── GET /api/worldsocial/post/:id/replies ───────────────────────────────────
+
+router.get("/worldsocial/post/:id/replies", async (req, res) => {
+  try {
+    const replies = await db
+      .select()
+      .from(communityRepliesTable)
+      .where(eq(communityRepliesTable.postId, req.params.id))
+      .orderBy(communityRepliesTable.createdAt);
+    return res.json({ replies, count: replies.length });
+  } catch (err: any) {
+    console.error("Replies fetch error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch replies" });
+  }
+});
+
+// ─── POST /api/worldsocial/post/:id/reply ────────────────────────────────────
+
+router.post("/worldsocial/post/:id/reply", async (req, res) => {
+  const postId = req.params.id;
+  const { content, author_name, author_email } = req.body;
+
+  const name = sanitizeText(author_name, 100) || "Community Member";
+  const email = sanitizeText(author_email, 200) || "community@kojie.works";
+  const text = sanitizeText(content, 2000);
+
+  if (!text) {
+    return res.status(400).json({ error: "Reply content is required" });
+  }
+
+  try {
+    const [reply] = await db
+      .insert(communityRepliesTable)
+      .values({ postId, authorName: name, authorEmail: email, content: text })
+      .returning();
+
+    // Bump comments_count on the WorldSocial post
+    try {
+      const parent = await ws.getPost(postId);
+      await ws.updatePost(postId, { comments_count: (parent.comments_count ?? 0) + 1 });
+    } catch { /* best-effort — don't fail if WS update errors */ }
+
+    return res.status(201).json(reply);
+  } catch (err: any) {
+    console.error("Reply insert error:", err.message);
+    return res.status(500).json({ error: "Failed to save reply" });
   }
 });
 
