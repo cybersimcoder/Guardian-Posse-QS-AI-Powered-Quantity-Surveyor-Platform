@@ -23,6 +23,7 @@ import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
 import AdminPanel from "@/pages/admin";
+import ProjectTimeline from "@/pages/timeline";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -48,6 +49,7 @@ function Router() {
         <Route path="/projects/:id/claims" component={ProgressClaims} />
         <Route path="/projects/:id/marssim" component={MarssimSurvey} />
         <Route path="/projects/:id/alara" component={ALARADashboard} />
+        <Route path="/projects/:id/timeline" component={ProjectTimeline} />
         
         {/* Global Routes */}
         <Route path="/reports" component={Reports} />

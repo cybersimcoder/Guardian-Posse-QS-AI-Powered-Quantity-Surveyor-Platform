@@ -117,8 +117,9 @@ Complete implementation of the Multi-Agency Radiation Survey and Site Investigat
 5. **Measurement Dashboard** (`/projects/:id/measurements`) — BOQ tracking
 6. **Progress Claims** (`/projects/:id/claims`) — Payment claims
 7. **MARSSIM Surveys** (`/projects/:id/marssim`) — Full radiation survey management
-8. **Reports** (`/reports`) — System reports
-9. **Settings** (`/settings`) — Configuration
+8. **Project Timeline** (`/projects/:id/timeline`) — Gantt/swimlane timeline pulling from progress claims, MARSSIM surveys, survey units, NCR events, and photo sessions (all from existing DB data, no new tables required)
+9. **Reports** (`/reports`) — System reports
+10. **Settings** (`/settings`) — Configuration
 
 ### Database Tables
 - `qs_projects` — Construction projects

@@ -10,6 +10,11 @@ import {
   progressClaimsTable,
   analysisJobsTable,
 } from "@workspace/db";
+import {
+  marssimSurveysTable,
+  surveyUnitsTable,
+  ncrEventsTable,
+} from "@workspace/db";
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
@@ -810,5 +815,96 @@ function calculateConsensus(agentResults: Array<{ value: number; confidence: num
 
   return { value: Math.round(median * 10) / 10, mean: Math.round(mean * 10) / 10, median, stdDev: Math.round(stdDev * 100) / 100, confidence, agreementLevel };
 }
+
+// ─── Project Timeline Aggregation ────────────────────────────────────────────
+router.get("/projects/:id/timeline", async (req, res) => {
+  const projectId = parseInt(req.params.id, 10);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project ID" });
+
+  try {
+    const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
+    if (!project) return res.status(404).json({ error: "Project not found" });
+
+    const [claims, ncr, surveys, units, photos] = await Promise.all([
+      db.select().from(progressClaimsTable)
+        .where(eq(progressClaimsTable.projectId, projectId))
+        .orderBy(progressClaimsTable.claimNumber),
+      db.select().from(ncrEventsTable)
+        .where(eq(ncrEventsTable.projectId, projectId))
+        .orderBy(ncrEventsTable.createdAt),
+      db.select().from(marssimSurveysTable)
+        .where(eq(marssimSurveysTable.projectId, projectId))
+        .orderBy(marssimSurveysTable.createdAt),
+      db.select().from(surveyUnitsTable)
+        .where(
+          sql`${surveyUnitsTable.surveyId} IN (
+            SELECT id FROM marssim_surveys WHERE project_id = ${projectId}
+          )`
+        )
+        .orderBy(surveyUnitsTable.createdAt),
+      db.select().from(photoSetsTable)
+        .where(eq(photoSetsTable.projectId, projectId))
+        .orderBy(photoSetsTable.captureDate),
+    ]);
+
+    return res.json({
+      project: {
+        id: project.id,
+        name: project.name,
+        status: project.status,
+        overallCompletion: project.overallCompletion,
+        createdAt: project.createdAt.toISOString(),
+      },
+      claims: claims.map(c => ({
+        id: c.id,
+        claimNumber: c.claimNumber,
+        periodStart: c.periodStart,
+        periodEnd: c.periodEnd,
+        totalValue: c.totalValue,
+        status: c.status,
+      })),
+      ncr: ncr.map(n => ({
+        id: n.id,
+        unitName: n.unitName,
+        breachType: n.breachType,
+        exceedanceFactor: n.exceedanceFactor,
+        status: n.status,
+        createdAt: n.createdAt.toISOString(),
+        resolvedAt: n.resolvedAt ? n.resolvedAt.toISOString() : null,
+      })),
+      surveys: surveys.map(s => ({
+        id: s.id,
+        surveyName: s.surveyName,
+        surveyType: s.surveyType,
+        status: s.status,
+        totalSurveyUnits: s.totalSurveyUnits,
+        passingUnits: s.passingUnits,
+        failingUnits: s.failingUnits,
+        createdAt: s.createdAt.toISOString(),
+        updatedAt: s.updatedAt.toISOString(),
+      })),
+      units: units.map(u => ({
+        id: u.id,
+        unitName: u.unitName,
+        classification: u.classification,
+        status: u.status,
+        createdAt: u.createdAt.toISOString(),
+      })),
+      photoSets: photos
+        .filter(p => p.captureDate)
+        .map(p => ({
+          id: p.id,
+          captureDate: p.captureDate,
+          floor: p.floor,
+          area: p.area,
+          photoCount: p.photoCount,
+          building: p.building,
+        })),
+    });
+  } catch (err) {
+    console.error("[Timeline]", err);
+    return res.status(500).json({ error: "Failed to load timeline data" });
+  }
+});
 
 export default router;
