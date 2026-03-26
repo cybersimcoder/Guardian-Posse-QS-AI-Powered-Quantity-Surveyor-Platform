@@ -181,6 +181,18 @@ Non-Conformance Report events auto-created server-side whenever a radiation meas
 - Class 1: min 7 (WRS test), Class 2: min 5 (Sign test), Class 3: min 4 (Sign test)
 - Per-unit progress bars; shows exact shortfall count and relevant regulation reference
 
+### Knowledge Graph (`/knowledge-graph`)
+
+D3 force-directed interactive network showing every nuclear project data domain and how they connect.
+
+- **12 domain nodes**: Project Hub, XER Schedule, Survey Units, Measurements, NCR Events, ALARA Workers, BOQ/Claims, Vendors/Supply, Documents, Buildings, Isotopes/DCGL, Regulatory
+- **21 typed edges**: solid (direct dependency) and dashed (indirect/derived) with relationship labels
+- **Physics simulation**: D3 forceSimulation with forceManyBody, forceLink, forceCenter, forceCollide; draggable nodes, zoom/pan
+- **Live API data badges**: real measurement counts, NCR status, collective dose, worker count per node
+- **Click-to-inspect detail panel**: slides in from the right with recharts visualizations — RadarChart (hub), AreaChart (measurements), PieChart (NCR/BOQ), BarChart (ALARA, Isotopes, XER, Survey Units)
+- **Connection map**: each detail panel shows all neighbouring domains with relationship direction labels
+- **Navigation CTA**: each detail panel has a direct link to the corresponding platform page
+
 ### Branding (Guardian Posse)
 - Primary: Teal (#00ffc8), Cyan (#00e4ff), Gold (#d4a843)
 - MARSSIM accent: Safety Orange (#FF6B00)
