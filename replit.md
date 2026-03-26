@@ -134,6 +134,53 @@ Complete implementation of the Multi-Agency Radiation Survey and Site Investigat
 - `marssim_radiation_measurements` — Individual radiation readings
 - `stitch_jobs` — Panorama stitching async jobs
 
+### In-Browser ML Analytics (guardian-qs)
+
+Five complementary models run entirely in the browser via TF.js — no server round-trip:
+
+| Model | File | Min readings | Description |
+|---|---|---|---|
+| Rate of Change | `analyticsEngine.ts` | 3 | Rolling window % delta — detects sudden contamination events |
+| Ulcer Index | `analyticsEngine.ts` | 5 | Downside deviation from DCGL_W — measures sustained stress |
+| DCA-BiLSTM | `dcaBiLSTM.ts` | 10 | Dual CNN (k=3+k=7) + BiLSTM + Attention autoencoder |
+| Bagging ×5 | `dcaBiLSTM.ts` | 12 | 5 bootstrap DCA-BiLSTM ensembles; outputs mean ± CI |
+| CLAM | `clamModel.ts` | 5 | Lighter single CNN + LSTM + Attention for sparse-data units |
+| Random Forest | `analyticsEngine.ts` | 1 | 50-tree CART; knowledge-seeded 1,200 synthetic profiles (MARSSIM/NRC); predicts FSS pass/fail |
+
+Widget entry-point: `src/components/TemporalAnalysisWidget.tsx` — 3 tabs:
+- **Formula Signals** — RoC + Ulcer Index (instant, no training)
+- **Neural Models** — run DCA-BiLSTM / Bagging / CLAM per unit
+- **FSS Risk** — Random Forest FSS failure probability for all units
+
+Mounted full-width on `Measurement Dashboard` page via lazy import.
+
+### ALARA Worker Dose Tracking
+
+Full dose tracking module per NRC 10 CFR 20.1201:
+
+- **DB table**: `alara_dose_records` — worker dose events (doseRate, timeInArea, ppeFactor, effectiveDose)
+- **API routes**: `POST /api/projects/:id/dose-records`, `GET /api/projects/:id/dose-records`, `GET /api/projects/:id/dose-summary`, `DELETE /api/dose-records/:id`
+- **Frontend page**: `/projects/:id/alara` — per-worker dose status, annual limit progress bars, collective dose, bar chart of dose events by activity type
+- **Annual limit**: 5,000 mrem/year · Warning threshold: 500 mrem cumulative
+- **ALARA statuses**: ok | warning | critical (mapped to teal / yellow / orange)
+
+### NCR Auto-Trigger on DCGL Breach
+
+Non-Conformance Report events auto-created server-side whenever a radiation measurement exceeds DCGL_W or DCGL_EMC:
+
+- **DB table**: `marssim_ncr_events` — breach type, measured value, limit, exceedance factor, status lifecycle
+- **API routes**: `GET /api/projects/:id/ncr-events`, `PATCH /api/ncr-events/:id` (acknowledge / resolve / waive)
+- **Frontend component**: `NCRAlertPanel.tsx` — live polling (30 s), one-click acknowledge/resolve workflow; embedded in MARSSIM Overview tab
+- **NCR lifecycle**: open → acknowledged → resolved | waived
+- **Server behaviour**: NCR creation failure is non-fatal (does not fail the measurement save)
+
+### Sample Count Live Validation
+
+`SampleCountValidator.tsx` — live validation component embedded in MARSSIM Overview tab:
+- Fetches live survey units from API, checks each against NUREG-1575 minimum sample counts
+- Class 1: min 7 (WRS test), Class 2: min 5 (Sign test), Class 3: min 4 (Sign test)
+- Per-unit progress bars; shows exact shortfall count and relevant regulation reference
+
 ### Branding (Guardian Posse)
 - Primary: Teal (#00ffc8), Cyan (#00e4ff), Gold (#d4a843)
 - MARSSIM accent: Safety Orange (#FF6B00)

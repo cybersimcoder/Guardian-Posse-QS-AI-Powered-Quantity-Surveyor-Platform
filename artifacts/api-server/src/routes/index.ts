@@ -14,6 +14,7 @@ import worldsocialRouter from "./worldsocial";
 import intakeRouter from "./intake";
 import siteBriefRouter from "./site-brief";
 import chatRouter from "./chat";
+import alaraRouter from "./alara";
 
 const router: IRouter = Router();
 
@@ -21,6 +22,7 @@ router.use(healthRouter);
 router.use(projectsRouter);
 router.use(storageRouter);
 router.use(marssimRouter);
+router.use(alaraRouter);
 router.use(photosRouter);
 router.use(reportsRouter);
 router.use(documentsRouter);

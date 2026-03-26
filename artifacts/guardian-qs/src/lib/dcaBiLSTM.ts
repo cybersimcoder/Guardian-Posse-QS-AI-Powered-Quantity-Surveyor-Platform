@@ -275,7 +275,14 @@ export class DCABiLSTMDetector {
     this.trained = false;
   }
 
+  // ─── Snapshot (for bagging) ──────────────────────────────────────────────────
+
+  getMean() { return this.mean; }
+  getStd()  { return this.std;  }
+
   // ─── Layer summary for display ───────────────────────────────────────────────
+
+  static get minReadings(): number { return 10; }
 
   static layerSummary() {
     return [
@@ -288,5 +295,116 @@ export class DCABiLSTMDetector {
       { name: "Bottleneck", shape: "[16]", desc: "Compressed latent representation", color: "text-green-400" },
       { name: "Reconstruction", shape: "[T]", desc: "Re-synthesised sequence — error = anomaly", color: "text-red-400" },
     ];
+  }
+}
+
+// ─── Bagging Ensemble ──────────────────────────────────────────────────────────
+// Trains N independent DCA-BiLSTM detectors on bootstrap samples.
+// Aggregates scores as mean ± std, giving uncertainty-quantified anomaly estimates.
+
+export interface BaggingResult extends AnomalyResult {
+  scoreStd: number[];       // Per-step std across the ensemble
+  confidence: number;       // 1 - normalised mean std (how certain the ensemble is)
+  lowerBound: number[];     // score - 1.5 * std (lower confidence bound)
+  upperBound: number[];     // score + 1.5 * std (upper confidence bound)
+}
+
+export class BaggingDCABiLSTM {
+  private detectors: DCABiLSTMDetector[] = [];
+  private nEstimators: number;
+  private seqLen: number;
+  public trained = false;
+
+  constructor(seqLen: number, nEstimators = 5) {
+    this.seqLen = seqLen;
+    this.nEstimators = nEstimators;
+  }
+
+  static get minReadings(): number { return 12; }  // Needs a bit more than base model
+
+  async train(
+    rawValues: number[],
+    epochs = 30,
+    onProgress?: (p: TrainingProgress & { estimator: number }) => void,
+  ): Promise<void> {
+    if (rawValues.length < BaggingDCABiLSTM.minReadings) return;
+
+    this.dispose();
+
+    const n = rawValues.length;
+    // Deterministic bootstrap seeds
+    const seeds = [42, 137, 271, 314, 999, 1618, 2718, 31415].slice(0, this.nEstimators);
+
+    for (let i = 0; i < this.nEstimators; i++) {
+      const seed = seeds[i]!;
+      // Bootstrap: sample n values with replacement using a seeded LCG
+      let s = seed >>> 0;
+      const lcg = () => {
+        s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+        s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+        s ^= s >>> 16;
+        return (s >>> 0) / 0xffffffff;
+      };
+      const bootstrapped = Array.from({ length: n }, () => rawValues[Math.floor(lcg() * n)]!);
+
+      const det = new DCABiLSTMDetector(this.seqLen);
+      await det.train(bootstrapped, epochs, p =>
+        onProgress?.({ ...p, totalEpochs: epochs * this.nEstimators, epoch: i * epochs + p.epoch, estimator: i + 1 }),
+      );
+      this.detectors.push(det);
+    }
+    this.trained = true;
+  }
+
+  async analyse(rawValues: number[]): Promise<BaggingResult | null> {
+    if (!this.trained || !this.detectors.length) return null;
+
+    const results = await Promise.all(this.detectors.map(d => d.analyse(rawValues)));
+    const valid = results.filter((r): r is AnomalyResult => r !== null);
+    if (!valid.length) return null;
+
+    const T = valid[0]!.scores.length;
+    const aggregate = (key: keyof Pick<AnomalyResult, "scores" | "attentionWeights" | "reconstructed">) => {
+      const matrix = valid.map(r => r[key] as number[]);
+      const mean = Array.from({ length: T }, (_, i) =>
+        matrix.reduce((acc, row) => acc + (row[i] ?? 0), 0) / matrix.length,
+      );
+      const std = Array.from({ length: T }, (_, i) => {
+        const vals = matrix.map(row => row[i] ?? 0);
+        const m = mean[i]!;
+        return Math.sqrt(vals.reduce((acc, v) => acc + (v - m) ** 2, 0) / vals.length);
+      });
+      return { mean, std };
+    };
+
+    const { mean: scores, std: scoreStd } = aggregate("scores");
+    const { mean: attentionWeights } = aggregate("attentionWeights");
+    const { mean: reconstructed } = aggregate("reconstructed");
+
+    const lowerBound = scores.map((s, i) => Math.max(0, s - 1.5 * (scoreStd[i] ?? 0)));
+    const upperBound = scores.map((s, i) => Math.min(1, s + 1.5 * (scoreStd[i] ?? 0)));
+
+    const avgStd = scoreStd.reduce((a, b) => a + b, 0) / scoreStd.length;
+    const confidence = Math.max(0, 1 - avgStd * 4);
+
+    // Use majority vote for trend
+    const trendCounts: Record<string, number> = {};
+    for (const r of valid) trendCounts[r.trendDirection] = (trendCounts[r.trendDirection] ?? 0) + 1;
+    const trendDirection = (Object.entries(trendCounts).sort((a, b) => b[1] - a[1])[0]![0]) as AnomalyResult["trendDirection"];
+    const trendConfidence = valid.reduce((a, b) => a + b.trendConfidence, 0) / valid.length;
+    const overallAnomalyScore = valid.reduce((a, b) => a + b.overallAnomalyScore, 0) / valid.length;
+    const predictedNext = valid.reduce((a, b) => a + b.predictedNext, 0) / valid.length;
+
+    return {
+      scores, scoreStd, attentionWeights, reconstructed,
+      lowerBound, upperBound, confidence,
+      trendDirection, trendConfidence, overallAnomalyScore, predictedNext,
+    };
+  }
+
+  dispose(): void {
+    for (const d of this.detectors) d.dispose();
+    this.detectors = [];
+    this.trained = false;
   }
 }

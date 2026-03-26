@@ -63,6 +63,18 @@ export default function MeasurementsDashboard() {
         </Card>
       </div>
 
+      {/* ─── Radiation Survey Analytics ─────────────────────────────────── */}
+      <div className="rounded-2xl border border-primary/20 bg-card p-5 lg:p-6">
+        <Suspense fallback={
+          <div className="flex items-center gap-2 py-4 text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span className="text-sm font-mono">Loading analytics engine…</span>
+          </div>
+        }>
+          {projectId > 0 && <TemporalAnalysisWidget projectId={projectId} />}
+        </Suspense>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <Card className="bg-card border-border">
@@ -115,18 +127,6 @@ export default function MeasurementsDashboard() {
         </div>
 
         <div className="space-y-6">
-          {/* DCA-BiLSTM Temporal Analysis */}
-          <div className="rounded-xl border border-primary/20 bg-card p-5">
-            <Suspense fallback={
-              <div className="flex items-center gap-2 py-4 text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span className="text-sm font-mono">Loading DCA-BiLSTM engine…</span>
-              </div>
-            }>
-              {projectId > 0 && <TemporalAnalysisWidget projectId={projectId} />}
-            </Suspense>
-          </div>
-
           <h3 className="font-display font-bold text-xl">Recent Verified Measurements</h3>
           <div className="space-y-4">
             {DEMO_MEASUREMENTS.map(m => (

@@ -4,6 +4,7 @@ import {
   marssimSurveysTable,
   surveyUnitsTable,
   radiationMeasurementsTable,
+  ncrEventsTable,
 } from "@workspace/db/schema";
 import { eq, and, sql } from "drizzle-orm";
 
@@ -182,7 +183,39 @@ router.post("/marssim/units/:unitId/measurements", async (req, res) => {
       .set({ actualSampleCount: sql`actual_sample_count + 1`, status: "in_progress" })
       .where(eq(surveyUnitsTable.id, surveyUnitId));
 
-    return res.status(201).json(formatMeasurement(measurement));
+    // ── NCR Auto-trigger on DCGL breach ────────────────────────────────────
+    // Silently insert NCR event if DCGL_W or DCGL_EMC is exceeded.
+    if ((exceededDcglW || exceededDcglEmc) && survey && unitRow) {
+      const breachType = (exceededDcglW && exceededDcglEmc) ? "both"
+        : exceededDcglEmc ? "dcgl_emc" : "dcgl_w";
+      const limitValue = exceededDcglEmc ? (survey.dcglEmc ?? survey.dcglW ?? 0) : (survey.dcglW ?? 0);
+      const exceedanceFactor = limitValue > 0 ? netValue / limitValue : 1;
+      try {
+        await db.insert(ncrEventsTable).values({
+          projectId: unitRow.surveyId > 0 ? survey.projectId : 0,   // project from survey
+          surveyId: unitRow.surveyId,
+          surveyUnitId,
+          measurementId: measurement.id,
+          breachType,
+          measuredValue: netValue,
+          limitValue,
+          exceedanceFactor,
+          unitName: unitRow.unitName,
+          surveyName: survey.surveyName,
+          status: "open",
+          autoTriggered: true,
+        });
+        console.log(`[NCR] Auto-triggered: unit="${unitRow.unitName}" type=${breachType} value=${netValue} limit=${limitValue} factor=${exceedanceFactor.toFixed(2)}`);
+      } catch (ncrErr) {
+        // NCR creation failure should not fail the measurement save
+        console.error("[NCR] Failed to create auto-triggered NCR:", ncrErr);
+      }
+    }
+
+    return res.status(201).json({
+      ...formatMeasurement(measurement),
+      ncrTriggered: exceededDcglW || exceededDcglEmc,
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Failed to add measurement" });
@@ -960,6 +993,46 @@ router.get("/projects/:projectId/measurements/timeseries", async (req, res) => {
   } catch (err: any) {
     console.error("Timeseries fetch error:", err.message);
     return res.status(500).json({ error: "Failed to fetch measurement timeseries" });
+  }
+});
+
+// ─── NCR Events ──────────────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/ncr-events", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const events = await db.select().from(ncrEventsTable)
+      .where(eq(ncrEventsTable.projectId, projectId))
+      .orderBy(sql`${ncrEventsTable.createdAt} DESC`);
+    return res.json(events);
+  } catch (err) {
+    console.error("[NCR] GET error:", err);
+    return res.status(500).json({ error: "Failed to fetch NCR events" });
+  }
+});
+
+router.patch("/ncr-events/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const { status, acknowledgedBy, resolutionNotes } = req.body;
+    const updates: Record<string, unknown> = { status };
+    if (status === "acknowledged" && acknowledgedBy) {
+      updates.acknowledgedBy = acknowledgedBy;
+      updates.acknowledgedAt = new Date();
+    }
+    if ((status === "resolved" || status === "waived") && resolutionNotes) {
+      updates.resolutionNotes = resolutionNotes;
+      updates.resolvedAt = new Date();
+    }
+    const [updated] = await db.update(ncrEventsTable)
+      .set(updates as any)
+      .where(eq(ncrEventsTable.id, id))
+      .returning();
+    if (!updated) return res.status(404).json({ error: "NCR event not found" });
+    return res.json(updated);
+  } catch (err) {
+    console.error("[NCR] PATCH error:", err);
+    return res.status(500).json({ error: "Failed to update NCR event" });
   }
 });
 

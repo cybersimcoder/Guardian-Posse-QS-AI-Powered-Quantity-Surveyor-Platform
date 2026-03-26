@@ -1,0 +1,489 @@
+/**
+ * ALARA / Worker Dose Tracking Dashboard
+ *
+ * NRC 10 CFR 20.1201 — Annual occupational limit: 5,000 mrem whole body
+ * ALARA principle: As Low As Reasonably Achievable
+ * Internal warning threshold: 500 mrem cumulative (triggers ALARA review)
+ */
+
+import { useState, useMemo } from "react";
+import { useRoute } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Shield, UserCheck, Activity, AlertTriangle, CheckCircle2,
+  Plus, Trash2, ChevronDown, ChevronUp, Clock, Zap, Info, Loader2,
+  BarChart2, Users, ArrowRight, TrendingUp,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Cell,
+  Tooltip as RechartsTooltip, ReferenceLine,
+} from "recharts";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface DoseRecord {
+  id: number; projectId: number; surveyId: number | null; surveyUnitId: number | null;
+  workerName: string; workerId: string | null; activityType: string;
+  doseRate: number; doseUnit: string; timeInAreaMinutes: number;
+  calculatedDoseMrem: number; ppeFactor: number; effectiveDoseMrem: number;
+  entryDatetime: string; exitDatetime: string | null;
+  loggedBy: string; notes: string | null; createdAt: string;
+}
+
+interface WorkerSummary {
+  workerName: string; workerId: string | null;
+  totalEffectiveDoseMrem: number; recordCount: number; lastEntry: string;
+  activities: string; avgDoseRateMremHr: number; totalTimeMinutes: number;
+  pctOfAnnualLimit: number; alaraStatus: "ok" | "warning" | "critical";
+  annualLimitMrem: number;
+}
+
+interface DoseSummary {
+  workers: WorkerSummary[]; projectId: number;
+  collectiveDoseMrem: number; workerCount: number;
+  annualLimitMrem: number; alaraWarningMrem: number;
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const ACTIVITY_TYPES = ["scanning", "sampling", "decon", "supervision", "inspection", "setup", "other"];
+const ACTIVITY_COLORS: Record<string, string> = {
+  scanning: "#00ffc8", sampling: "#d4a843", decon: "#FF6B00",
+  supervision: "#60a5fa", inspection: "#a78bfa", setup: "#34d399", other: "#9ca3af",
+};
+
+function statusColor(s: WorkerSummary["alaraStatus"]) {
+  return s === "critical" ? "text-orange-400" : s === "warning" ? "text-yellow-400" : "text-primary";
+}
+function statusBg(s: WorkerSummary["alaraStatus"]) {
+  return s === "critical" ? "bg-orange-400/10 border-orange-400/30 text-orange-400"
+    : s === "warning" ? "bg-yellow-400/10 border-yellow-400/30 text-yellow-400"
+    : "bg-primary/10 border-primary/30 text-primary";
+}
+function fmt1(n: number) { return n.toFixed(1); }
+function fmtDate(iso: string) { return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+
+// ─── Add Dose Record Modal ────────────────────────────────────────────────────
+
+function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState({
+    workerName: "", workerId: "", activityType: "scanning",
+    doseRate: "", timeInAreaMinutes: "", ppeFactor: "1.0",
+    entryDatetime: new Date().toISOString().slice(0, 16),
+    loggedBy: "", notes: "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const calcDose = form.doseRate && form.timeInAreaMinutes && form.ppeFactor
+    ? ((Number(form.doseRate) * Number(form.timeInAreaMinutes)) / 60) * Number(form.ppeFactor)
+    : null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSaving(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/projects/${projectId}/dose-records`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          doseRate: Number(form.doseRate),
+          timeInAreaMinutes: Number(form.timeInAreaMinutes),
+          ppeFactor: Number(form.ppeFactor),
+          workerId: form.workerId || undefined,
+          notes: form.notes || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error ?? "Save failed");
+      }
+      onSaved();
+    } catch (err: any) {
+      setError(err.message ?? "Unknown error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-[#0d1117] border border-border rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-border flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-display font-bold">Log Dose Event</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Per NRC 10 CFR 20.1201 ALARA record</p>
+          </div>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors text-sm">✕</button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Worker Name *</label>
+              <input value={form.workerName} onChange={e => setForm(f => ({ ...f, workerName: e.target.value }))} required
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                placeholder="J. Smith" />
+            </div>
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Badge / ID</label>
+              <input value={form.workerId} onChange={e => setForm(f => ({ ...f, workerId: e.target.value }))}
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                placeholder="WK-001" />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Activity Type *</label>
+            <select value={form.activityType} onChange={e => setForm(f => ({ ...f, activityType: e.target.value }))}
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none">
+              {ACTIVITY_TYPES.map(a => <option key={a} value={a}>{a.charAt(0).toUpperCase() + a.slice(1)}</option>)}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Dose Rate (mrem/hr) *</label>
+              <input type="number" step="0.01" min="0" value={form.doseRate} onChange={e => setForm(f => ({ ...f, doseRate: e.target.value }))} required
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                placeholder="2.5" />
+            </div>
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Time in Area (min) *</label>
+              <input type="number" step="1" min="0" value={form.timeInAreaMinutes} onChange={e => setForm(f => ({ ...f, timeInAreaMinutes: e.target.value }))} required
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                placeholder="45" />
+            </div>
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">PPE Factor (0–1)</label>
+              <input type="number" step="0.01" min="0" max="1" value={form.ppeFactor} onChange={e => setForm(f => ({ ...f, ppeFactor: e.target.value }))}
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                placeholder="1.0" />
+            </div>
+          </div>
+
+          {calcDose !== null && (
+            <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-primary" />
+                <span className="text-sm font-mono">
+                  Effective dose: <span className={`font-black text-lg ${calcDose > 100 ? "text-orange-400" : calcDose > 20 ? "text-yellow-400" : "text-primary"}`}>{calcDose.toFixed(2)}</span> mrem
+                </span>
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-0.5 ml-6">
+                {fmt1(Number(form.doseRate))} mrem/hr × {form.timeInAreaMinutes} min / 60 × PPE {form.ppeFactor}
+              </p>
+            </div>
+          )}
+
+          <div>
+            <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Entry Date/Time *</label>
+            <input type="datetime-local" value={form.entryDatetime} onChange={e => setForm(f => ({ ...f, entryDatetime: e.target.value }))} required
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none" />
+          </div>
+
+          <div>
+            <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Logged by (RP / QS) *</label>
+            <input value={form.loggedBy} onChange={e => setForm(f => ({ ...f, loggedBy: e.target.value }))} required
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+              placeholder="Robert Collins" />
+          </div>
+
+          <div>
+            <label className="text-xs font-mono text-muted-foreground uppercase mb-1 block">Notes</label>
+            <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2}
+              className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none resize-none"
+              placeholder="e.g. Area D/B junction, wore half-face respirator…" />
+          </div>
+
+          {error && <p className="text-sm text-red-400">{error}</p>}
+
+          <button type="submit" disabled={saving}
+            className="w-full py-3 rounded-xl bg-primary text-background font-bold text-sm hover:bg-primary/80 disabled:opacity-50 transition-all flex items-center justify-center gap-2">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            {saving ? "Saving…" : "Log Dose Event"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
+
+export default function ALARADashboard() {
+  const [match, params] = useRoute("/projects/:id/alara");
+  const projectId = Number(params?.id ?? 0);
+  const qc = useQueryClient();
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
+
+  const { data: summary, isLoading: summaryLoading } = useQuery<DoseSummary>({
+    queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`],
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-summary`).then(r => r.json()),
+    staleTime: 15000,
+    enabled: projectId > 0,
+  });
+
+  const { data: records = [], isLoading: recordsLoading } = useQuery<DoseRecord[]>({
+    queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`],
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-records`).then(r => r.json()),
+    staleTime: 15000,
+    enabled: projectId > 0,
+  });
+
+  const { mutate: deleteRecord } = useMutation({
+    mutationFn: (id: number) => fetch(`${API_BASE}/api/dose-records/${id}`, { method: "DELETE" }).then(r => r.json()),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`] });
+      qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`] });
+    },
+  });
+
+  const handleSaved = () => {
+    setShowAddModal(false);
+    qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`] });
+    qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`] });
+  };
+
+  // Dose rate chart data from records (last 30)
+  const chartData = useMemo(() => {
+    return [...records].reverse().slice(0, 30).map(r => ({
+      date: new Date(r.entryDatetime).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      dose: r.effectiveDoseMrem,
+      activity: r.activityType,
+      worker: r.workerName,
+    }));
+  }, [records]);
+
+  const isLoading = summaryLoading || recordsLoading;
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Shield className="w-6 h-6 text-primary" />
+            <h1 className="text-3xl font-display font-bold text-foreground">ALARA Dose Tracking</h1>
+          </div>
+          <p className="text-muted-foreground text-sm">
+            Worker radiation exposure — NRC 10 CFR 20.1201 · Annual limit: 5,000 mrem · ALARA principle applies
+          </p>
+        </div>
+        <button onClick={() => setShowAddModal(true)}
+          className="flex items-center gap-2 px-4 py-2.5 bg-primary text-background rounded-xl font-bold text-sm hover:bg-primary/80 transition-all shrink-0">
+          <Plus className="w-4 h-4" /> Log Dose Event
+        </button>
+      </div>
+
+      {/* Regulatory Context Banner */}
+      <div className="p-4 rounded-xl bg-card border border-primary/20 flex items-start gap-3">
+        <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <div className="text-sm space-y-0.5">
+          <p className="text-foreground font-semibold">ALARA (As Low As Reasonably Achievable) — 10 CFR 20.1101</p>
+          <p className="text-muted-foreground text-xs leading-relaxed">
+            Whole-body annual limit: <span className="text-foreground font-mono">5,000 mrem</span> (50 mSv).
+            Gestation period: <span className="text-foreground font-mono">500 mrem</span> total.
+            KUMC Smith-East Lab radionuclides: C-14 and H-3 — LSC measurement only.
+            Effective dose = Dose Rate × Time × PPE Factor.
+          </p>
+        </div>
+      </div>
+
+      {isLoading && (
+        <div className="flex items-center gap-2 py-6 text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Loading dose records…</span>
+        </div>
+      )}
+
+      {!isLoading && summary && (
+        <>
+          {/* Summary Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: "Workers Tracked", value: summary.workerCount, icon: Users, color: "text-primary" },
+              { label: "Collective Dose", value: `${summary.collectiveDoseMrem.toFixed(1)} mrem`, icon: Activity, color: "text-yellow-400" },
+              { label: "Total Events", value: records.length, icon: Clock, color: "text-blue-400" },
+              {
+                label: "ALARA Alerts",
+                value: summary.workers.filter(w => w.alaraStatus !== "ok").length,
+                icon: AlertTriangle,
+                color: summary.workers.some(w => w.alaraStatus === "critical") ? "text-orange-400" : "text-yellow-400",
+              },
+            ].map(s => (
+              <Card key={s.label} className="glass-panel border-border/50">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className={`p-2 rounded-lg bg-card ${s.color}`}><s.icon className="w-4 h-4" /></div>
+                    <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider">{s.label}</p>
+                  </div>
+                  <p className={`text-2xl font-mono font-bold ${s.color}`}>{s.value}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Per-worker breakdown */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-display font-bold">Worker Dose Status</h2>
+            {!summary.workers.length && (
+              <div className="text-center py-8">
+                <Shield className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
+                <p className="text-muted-foreground">No dose records yet — log the first event above.</p>
+              </div>
+            )}
+            {summary.workers.map(w => {
+              const expanded = expandedWorker === w.workerName;
+              const workerRecords = records.filter(r => r.workerName === w.workerName);
+              return (
+                <div key={w.workerName} className="rounded-2xl border border-border bg-card">
+                  <button
+                    className="w-full p-5 flex items-center gap-4 text-left hover:bg-white/5 transition-colors rounded-2xl"
+                    onClick={() => setExpandedWorker(expanded ? null : w.workerName)}
+                  >
+                    <div className="p-2.5 rounded-xl bg-primary/10"><UserCheck className="w-5 h-5 text-primary" /></div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-bold text-foreground">{w.workerName}</p>
+                        {w.workerId && <span className="text-[10px] font-mono text-muted-foreground/60">#{w.workerId}</span>}
+                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${statusBg(w.alaraStatus)}`}>
+                          {w.alaraStatus.toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground flex-wrap">
+                        <span>{w.recordCount} events · {fmt1(w.totalTimeMinutes)} min</span>
+                        <span className="font-mono">{w.activities}</span>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <p className={`text-2xl font-mono font-black ${statusColor(w.alaraStatus)}`}>
+                        {w.totalEffectiveDoseMrem.toFixed(1)}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">mrem ({w.pctOfAnnualLimit}% of limit)</p>
+                    </div>
+                    {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
+                  </button>
+
+                  {/* Expanded detail */}
+                  {expanded && (
+                    <div className="border-t border-border p-5 space-y-4">
+                      {/* Progress bar */}
+                      <div>
+                        <div className="flex justify-between text-xs mb-1">
+                          <span className="text-muted-foreground">Annual limit progress</span>
+                          <span className={`font-mono font-bold ${statusColor(w.alaraStatus)}`}>
+                            {w.totalEffectiveDoseMrem.toFixed(1)} / {w.annualLimitMrem.toLocaleString()} mrem
+                          </span>
+                        </div>
+                        <div className="h-3 rounded-full bg-border overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${w.alaraStatus === "critical" ? "bg-orange-400" : w.alaraStatus === "warning" ? "bg-yellow-400" : "bg-primary"}`}
+                            style={{ width: `${Math.min(w.pctOfAnnualLimit, 100)}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[10px] text-muted-foreground/50 mt-0.5">
+                          <span>0 mrem</span>
+                          <span className="text-yellow-400/60">Warning: 500 mrem</span>
+                          <span className="text-orange-400/60">Limit: 5,000 mrem</span>
+                        </div>
+                      </div>
+
+                      {/* Stats grid */}
+                      <div className="grid grid-cols-3 gap-3 text-center">
+                        {[
+                          { label: "Avg Dose Rate", value: `${w.avgDoseRateMremHr.toFixed(2)} mrem/hr` },
+                          { label: "Total Time", value: `${fmt1(w.totalTimeMinutes)} min` },
+                          { label: "Last Event", value: w.lastEntry ? new Date(w.lastEntry).toLocaleDateString() : "—" },
+                        ].map(s => (
+                          <div key={s.label} className="bg-background/40 rounded-xl p-3">
+                            <p className="text-sm font-mono font-bold text-foreground">{s.value}</p>
+                            <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Individual records */}
+                      <div>
+                        <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2">Events</p>
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                          {workerRecords.map(r => (
+                            <div key={r.id} className="flex items-center gap-3 p-3 rounded-xl bg-background/40 text-xs">
+                              <div className="w-2 h-2 rounded-full shrink-0"
+                                style={{ background: ACTIVITY_COLORS[r.activityType] ?? "#9ca3af" }} />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-mono capitalize">{r.activityType}</span>
+                                  <span className="text-muted-foreground">·</span>
+                                  <span className="font-mono font-bold">{r.effectiveDoseMrem.toFixed(2)} mrem</span>
+                                  <span className="text-muted-foreground/50">({r.doseRate} mrem/hr × {r.timeInAreaMinutes} min)</span>
+                                </div>
+                                <p className="text-muted-foreground/60 mt-0.5">{fmtDate(r.entryDatetime)}{r.notes ? ` — ${r.notes}` : ""}</p>
+                              </div>
+                              <button onClick={() => deleteRecord(r.id)}
+                                className="p-1 text-muted-foreground/30 hover:text-red-400 transition-colors shrink-0">
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Dose events chart */}
+          {chartData.length > 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <h2 className="text-base font-display font-bold mb-4 flex items-center gap-2">
+                <BarChart2 className="w-4 h-4 text-primary" /> Dose Events (last {chartData.length})
+              </h2>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#666" }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "#666" }} tickLine={false} axisLine={false} width={50}
+                    label={{ value: "mrem", angle: -90, position: "insideLeft", fill: "#666", fontSize: 10 }} />
+                  <RechartsTooltip contentStyle={{ background: "#0d1117", border: "1px solid #333", borderRadius: 8, fontSize: 11 }}
+                    formatter={(v: number, _n: string, entry: any) => [`${v.toFixed(2)} mrem`, `${entry.payload.worker} (${entry.payload.activity})`]} />
+                  <ReferenceLine y={100} stroke="#FF6B00" strokeDasharray="3 2" label={{ value: "100 mrem", fill: "#FF6B00", fontSize: 9 }} strokeOpacity={0.5} />
+                  <Bar dataKey="dose" radius={[3, 3, 0, 0]}>
+                    {chartData.map((d, i) => (
+                      <Cell key={i} fill={ACTIVITY_COLORS[d.activity] ?? "#9ca3af"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+              {/* Activity legend */}
+              <div className="flex flex-wrap gap-3 mt-3 text-[10px] font-mono">
+                {Object.entries(ACTIVITY_COLORS).map(([act, col]) => (
+                  <div key={act} className="flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: col }} />
+                    {act}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {showAddModal && (
+        <AddDoseModal projectId={projectId} onClose={() => setShowAddModal(false)} onSaved={handleSaved} />
+      )}
+    </div>
+  );
+}

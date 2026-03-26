@@ -7,7 +7,7 @@ import {
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
   Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
-  ClipboardList, CircleDot, Pencil
+  ClipboardList, CircleDot, Pencil, ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { AiAssistModal } from "@/components/AiAssistModal";
 import { exportMarsSimStatusPDF } from "@/lib/export-reports";
+import NCRAlertPanel from "@/components/NCRAlertPanel";
+import SampleCountValidator from "@/components/SampleCountValidator";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -638,6 +640,26 @@ export default function MarssimSurvey() {
 
         {/* ── TAB 1: Overview & Intelligence ─────────────────────────────── */}
         <TabsContent value="overview" className="space-y-5 mt-4">
+
+          {/* Live NCR Alert Panel + Sample Count Validator */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldAlert className="w-4 h-4 text-orange-400" />
+                <h3 className="text-sm font-display font-bold text-foreground">Non-Conformance Reports</h3>
+                <span className="text-[9px] font-mono text-muted-foreground/50 ml-auto">Auto-created on DCGL breach</span>
+              </div>
+              <NCRAlertPanel projectId={projectId} compact />
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle className="w-4 h-4 text-primary" />
+                <h3 className="text-sm font-display font-bold text-foreground">Sample Count Validation</h3>
+                <span className="text-[9px] font-mono text-muted-foreground/50 ml-auto">NUREG-1575 minimums</span>
+              </div>
+              <SampleCountValidator projectId={projectId} />
+            </div>
+          </div>
 
           {/* Building map */}
           <div className="bg-card border border-border rounded-xl p-4">

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap } from "lucide-react";
 
 interface SidebarProps {
   projectId?: string;
@@ -28,6 +28,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Measurement & BOQ", path: `/projects/${projectId}/measurements`, icon: LineChart },
     { name: "Progress Claims", path: `/projects/${projectId}/claims`, icon: FileSpreadsheet },
     { name: "MARSSIM Surveys", path: `/projects/${projectId}/marssim`, icon: Shield, highlight: "orange" },
+    { name: "ALARA Dose Tracking", path: `/projects/${projectId}/alara`, icon: Zap, highlight: "orange" },
   ] : [];
 
   return (

@@ -91,3 +91,71 @@ export const stitchJobsTable = pgTable("stitch_jobs", {
 export const insertStitchJobSchema = createInsertSchema(stitchJobsTable).omit({ id: true, createdAt: true });
 export type InsertStitchJob = z.infer<typeof insertStitchJobSchema>;
 export type StitchJob = typeof stitchJobsTable.$inferSelect;
+
+// ─── NCR (Non-Conformance Report) Auto-Triggered Events ───────────────────────
+// Auto-created whenever a measurement exceeds DCGL_W or DCGL_EMC.
+// The RP / QS must acknowledge and resolve each NCR.
+
+export const ncrEventsTable = pgTable("marssim_ncr_events", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  surveyId: integer("survey_id").notNull().references(() => marssimSurveysTable.id),
+  surveyUnitId: integer("survey_unit_id").notNull().references(() => surveyUnitsTable.id),
+  measurementId: integer("measurement_id").notNull().references(() => radiationMeasurementsTable.id),
+
+  breachType: text("breach_type").notNull(),   // "dcgl_w" | "dcgl_emc" | "both"
+  measuredValue: doublePrecision("measured_value").notNull(),
+  limitValue: doublePrecision("limit_value").notNull(),   // The DCGL that was breached
+  exceedanceFactor: doublePrecision("exceedance_factor").notNull(), // measuredValue / limitValue
+
+  unitName: text("unit_name").notNull(),
+  surveyName: text("survey_name").notNull(),
+
+  status: text("status").notNull().default("open"),  // open | acknowledged | resolved | waived
+  acknowledgedBy: text("acknowledged_by"),
+  acknowledgedAt: timestamp("acknowledged_at"),
+  resolutionNotes: text("resolution_notes"),
+  resolvedAt: timestamp("resolved_at"),
+
+  autoTriggered: boolean("auto_triggered").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertNcrEventSchema = createInsertSchema(ncrEventsTable).omit({ id: true, createdAt: true });
+export type InsertNcrEvent = z.infer<typeof insertNcrEventSchema>;
+export type NcrEvent = typeof ncrEventsTable.$inferSelect;
+
+// ─── ALARA Worker Dose Records ────────────────────────────────────────────────
+// Tracks individual radiation dose events for ALARA compliance.
+// Annual occupational limit = 5,000 mrem (NRC 10 CFR 20.1201).
+// ALARA target: keep dose ALARA; warning threshold at 500 mrem/quarter.
+
+export const alaraDoseRecordsTable = pgTable("alara_dose_records", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projectsTable.id),
+  surveyId: integer("survey_id").references(() => marssimSurveysTable.id),
+  surveyUnitId: integer("survey_unit_id").references(() => surveyUnitsTable.id),
+
+  workerName: text("worker_name").notNull(),
+  workerId: text("worker_id"),                    // Badge / employee number
+  activityType: text("activity_type").notNull(),  // scanning | sampling | decon | supervision | inspection
+
+  doseRate: doublePrecision("dose_rate").notNull(),         // mrem/hr at the work location
+  doseUnit: text("dose_unit").notNull().default("mrem/hr"),
+  timeInAreaMinutes: doublePrecision("time_in_area_minutes").notNull(),
+  calculatedDoseMrem: doublePrecision("calculated_dose_mrem").notNull(), // doseRate * time / 60
+
+  ppeFactor: doublePrecision("ppe_factor").notNull().default(1.0),   // 0–1 dosimetry correction for shielding
+  effectiveDoseMrem: doublePrecision("effective_dose_mrem").notNull(), // calculatedDose * ppeFactor
+
+  entryDatetime: timestamp("entry_datetime").notNull(),
+  exitDatetime: timestamp("exit_datetime"),
+
+  loggedBy: text("logged_by").notNull(),    // RP / QS who entered this record
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAlaraDoseRecordSchema = createInsertSchema(alaraDoseRecordsTable).omit({ id: true, createdAt: true });
+export type InsertAlaraDoseRecord = z.infer<typeof insertAlaraDoseRecordSchema>;
+export type AlaraDoseRecord = typeof alaraDoseRecordsTable.$inferSelect;
