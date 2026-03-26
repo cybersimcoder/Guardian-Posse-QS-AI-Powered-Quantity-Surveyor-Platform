@@ -31,7 +31,7 @@ const IDENTITY_KEY = "kojie_community_identity";
 interface Identity { name: string; email: string }
 interface FeedPost {
   id: string; author: string; author_email: string; avatar: string;
-  content: string; image: string | null; likes_count: number;
+  content: string; image: string | null; likes_count: number; liked_by: string[];
   comments_count: number; shares_count: number; visibility: string; created_at: string;
 }
 interface Reply {
@@ -226,6 +226,9 @@ export default function Community() {
   const [visibility, setVisibility] = useState("public");
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
 
+  // Optimistic like state: postId -> { likes_count, liked_by }
+  const [likeOverrides, setLikeOverrides] = useState<Map<string, { likes_count: number; liked_by: string[] }>>(new Map());
+
   const [category, setCategory] = useState("general");
   const [tone, setTone]         = useState("professional");
   const [generatedTip, setGeneratedTip] = useState("");
@@ -317,6 +320,41 @@ export default function Community() {
       toast({ title: "Post deleted" });
     },
     onError: (e: Error) => toast({ title: "Delete failed", description: e.message, variant: "destructive" }),
+  });
+
+  const likeMutation = useMutation({
+    mutationFn: async ({ postId, email }: { postId: string; email: string }) => {
+      const res = await fetch(`${BASE_URL}/api/worldsocial/post/${postId}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author_email: email }),
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.error ?? "Failed to like"); }
+      return res.json() as Promise<{ liked: boolean; likes_count: number; liked_by: string[] }>;
+    },
+    onMutate: ({ postId, email }) => {
+      // Optimistic update
+      setLikeOverrides(prev => {
+        const next = new Map(prev);
+        const post = feedData?.posts.find(p => p.id === postId);
+        const current = next.get(postId) ?? { likes_count: post?.likes_count ?? 0, liked_by: post?.liked_by ?? [] };
+        const alreadyLiked = current.liked_by.includes(email);
+        const newLikedBy = alreadyLiked ? current.liked_by.filter(e => e !== email) : [...current.liked_by, email];
+        next.set(postId, { likes_count: newLikedBy.length, liked_by: newLikedBy });
+        return next;
+      });
+    },
+    onSuccess: (data, { postId }) => {
+      setLikeOverrides(prev => {
+        const next = new Map(prev);
+        next.set(postId, { likes_count: data.likes_count, liked_by: data.liked_by });
+        return next;
+      });
+    },
+    onError: (_err, { postId }) => {
+      setLikeOverrides(prev => { const next = new Map(prev); next.delete(postId); return next; });
+      toast({ title: "Couldn't update like", variant: "destructive" });
+    },
   });
 
   const toggleReplies = (postId: string) => {
@@ -525,6 +563,8 @@ export default function Community() {
           )}
 
           {feedData?.posts.map(post => {
+            const likeState = likeOverrides.get(post.id) ?? { likes_count: post.likes_count, liked_by: post.liked_by ?? [] };
+            const hasLiked = identity ? likeState.liked_by.includes(identity.email) : false;
             const repliesOpen = expandedReplies.has(post.id);
             const canDelete = isAdmin || (identity?.email && post.author_email === identity.email);
             return (
@@ -560,10 +600,17 @@ export default function Community() {
                 )}
 
                 <div className="flex items-center gap-4 pt-1">
-                  <div className="flex items-center gap-1.5 text-muted-foreground/60">
-                    <Heart className="w-3.5 h-3.5" />
-                    <span className="text-xs tabular-nums">{post.likes_count}</span>
-                  </div>
+                  <button
+                    onClick={() => identity && likeMutation.mutate({ postId: post.id, email: identity.email })}
+                    disabled={!identity || likeMutation.isPending}
+                    title={identity ? (hasLiked ? "Unlike" : "Like this post") : "Set up your profile to like posts"}
+                    className={`flex items-center gap-1.5 text-xs transition-colors group ${
+                      hasLiked ? "text-red-400" : "text-muted-foreground/60 hover:text-red-400"
+                    } disabled:opacity-40 disabled:cursor-not-allowed`}
+                  >
+                    <Heart className={`w-3.5 h-3.5 transition-transform group-hover:scale-110 ${hasLiked ? "fill-red-400" : ""}`} />
+                    <span className="tabular-nums">{likeState.likes_count}</span>
+                  </button>
                   <button
                     onClick={() => toggleReplies(post.id)}
                     className={`flex items-center gap-1.5 text-xs transition-colors ${repliesOpen ? "text-primary" : "text-muted-foreground/60 hover:text-primary"}`}

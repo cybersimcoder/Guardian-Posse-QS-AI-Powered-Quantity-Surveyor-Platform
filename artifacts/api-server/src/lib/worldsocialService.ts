@@ -89,6 +89,7 @@ export interface FeedPost {
   content: string;
   image: string | null;
   likes_count: number;
+  liked_by: string[];
   comments_count: number;
   shares_count: number;
   visibility: string;
@@ -105,6 +106,7 @@ function initials(name: string): string {
 }
 
 function mapToFeed(p: WsPost): FeedPost {
+  const likedBy = Array.isArray(p.likes) ? p.likes.map(String) : [];
   return {
     id: p.id,
     author: p.author_name ?? "Anonymous",
@@ -112,7 +114,8 @@ function mapToFeed(p: WsPost): FeedPost {
     avatar: initials(p.author_name ?? "?"),
     content: p.content ?? "",
     image: p.image_url ?? null,
-    likes_count: Array.isArray(p.likes) ? p.likes.length : 0,
+    likes_count: likedBy.length,
+    liked_by: likedBy,
     comments_count: p.comments_count ?? 0,
     shares_count: p.shares_count ?? 0,
     visibility: p.visibility ?? "public",
@@ -170,6 +173,17 @@ export async function updatePost(postId: string, updateData: Record<string, unkn
   const res = await wsPut(`/Post/${postId}`, updateData);
   if (!res.ok) throw new Error(`WorldSocial update failed: ${res.status}`);
   return res.json() as Promise<WsPost>;
+}
+
+export async function toggleLike(postId: string, email: string): Promise<{ liked: boolean; likes_count: number; liked_by: string[] }> {
+  const post = await getPost(postId);
+  const currentLikes: string[] = Array.isArray(post.likes) ? post.likes.map(String) : [];
+  const alreadyLiked = currentLikes.includes(email);
+  const newLikes = alreadyLiked
+    ? currentLikes.filter(e => e !== email)
+    : [...currentLikes, email];
+  await updatePost(postId, { likes: newLikes });
+  return { liked: !alreadyLiked, likes_count: newLikes.length, liked_by: newLikes };
 }
 
 export async function deletePost(postId: string): Promise<void> {

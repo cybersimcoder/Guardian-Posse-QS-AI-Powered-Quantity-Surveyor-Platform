@@ -208,6 +208,25 @@ router.post("/worldsocial/post/:id/reply", async (req, res) => {
   }
 });
 
+// ─── POST /api/worldsocial/post/:id/like ─────────────────────────────────────
+
+router.post("/worldsocial/post/:id/like", async (req, res) => {
+  const postId = req.params.id;
+  const email = sanitizeText(req.body.author_email, 200);
+
+  if (!email || !email.includes("@")) {
+    return res.status(400).json({ error: "A valid author_email is required to like a post" });
+  }
+
+  try {
+    const result = await ws.toggleLike(postId, email);
+    return res.json(result);
+  } catch (err: any) {
+    console.error("Like toggle error:", err.message);
+    return res.status(503).json({ error: "Failed to toggle like", detail: err.message });
+  }
+});
+
 // ─── POST /api/worldsocial/share-tip ─────────────────────────────────────────
 
 router.post("/worldsocial/share-tip", async (req, res) => {
@@ -266,10 +285,14 @@ router.get("/worldsocial/connection-test", async (_req, res) => {
 
 router.delete("/worldsocial/post/:id", async (req, res) => {
   const { author_email } = req.body;
-  if (!isAdminOrManager(author_email)) {
-    return res.status(403).json({ error: "Admin or manager role required" });
-  }
+  const email = sanitizeText(author_email, 200);
+
   try {
+    const post = await ws.getPost(req.params.id);
+    const isOwner = email && post.author_email === email;
+    if (!isOwner && !isAdminOrManager(email)) {
+      return res.status(403).json({ error: "You can only delete your own posts" });
+    }
     await ws.deletePost(req.params.id);
     return res.json({ deleted: true });
   } catch (err: any) {
