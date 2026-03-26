@@ -875,4 +875,92 @@ const MARSSIM_REGULATIONS_REFERENCE = {
   ],
 };
 
+// ─── GET /api/projects/:id/measurements/timeseries ───────────────────────────
+// Returns per-survey-unit ordered measurement sequences for DCA-BiLSTM analysis
+
+router.get("/projects/:projectId/measurements/timeseries", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+
+    // Get all survey units for this project across all surveys
+    const surveys = await db
+      .select({ id: marssimSurveysTable.id, dcglW: marssimSurveysTable.dcglW, dcglEmc: marssimSurveysTable.dcglEmc })
+      .from(marssimSurveysTable)
+      .where(eq(marssimSurveysTable.projectId, projectId));
+
+    if (!surveys.length) {
+      return res.json({ surveyUnits: [], totalReadings: 0 });
+    }
+
+    const surveyIds = surveys.map(s => s.id);
+    const dcglW = surveys[0]?.dcglW ?? 5000;
+    const dcglEmc = surveys[0]?.dcglEmc ?? 15000;
+
+    // Get all survey units
+    const units = await db
+      .select()
+      .from(surveyUnitsTable)
+      .where(sql`${surveyUnitsTable.surveyId} = ANY(${sql`ARRAY[${sql.join(surveyIds.map(id => sql`${id}`), sql`, `)}]::integer[]`})`);
+
+    if (!units.length) {
+      return res.json({ surveyUnits: [], totalReadings: 0 });
+    }
+
+    const unitIds = units.map(u => u.id);
+
+    // Get all measurements ordered by time
+    const allMeasurements = await db
+      .select()
+      .from(radiationMeasurementsTable)
+      .where(sql`${radiationMeasurementsTable.surveyUnitId} = ANY(${sql`ARRAY[${sql.join(unitIds.map(id => sql`${id}`), sql`, `)}]::integer[]`})`)
+      .orderBy(radiationMeasurementsTable.measuredAt);
+
+    // Group by survey unit
+    const byUnit = new Map<number, typeof allMeasurements>();
+    for (const m of allMeasurements) {
+      const arr = byUnit.get(m.surveyUnitId) ?? [];
+      arr.push(m);
+      byUnit.set(m.surveyUnitId, arr);
+    }
+
+    const surveyUnits = units
+      .filter(u => (byUnit.get(u.id)?.length ?? 0) > 0)
+      .map(u => {
+        const readings = byUnit.get(u.id) ?? [];
+        return {
+          id: u.id,
+          name: u.unitName,
+          classification: u.classification,
+          location: u.location,
+          status: u.status,
+          readings: readings.map(r => ({
+            id: r.id,
+            timestamp: r.measuredAt,
+            value: r.netValue ?? r.value,
+            rawValue: r.value,
+            unit: r.unit,
+            measurementType: r.measurementType,
+            exceededDcglW: r.exceededDcglW,
+            exceededDcglEmc: r.exceededDcglEmc,
+            locationX: r.locationX,
+            locationY: r.locationY,
+          })),
+          readingCount: readings.length,
+          dcglW,
+          dcglEmc,
+        };
+      });
+
+    return res.json({
+      surveyUnits,
+      totalReadings: allMeasurements.length,
+      dcglW,
+      dcglEmc,
+    });
+  } catch (err: any) {
+    console.error("Timeseries fetch error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch measurement timeseries" });
+  }
+});
+
 export default router;

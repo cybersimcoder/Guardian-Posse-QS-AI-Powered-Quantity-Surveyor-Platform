@@ -1,13 +1,18 @@
+import { Suspense, lazy } from "react";
 import { useRoute } from "wouter";
-import { Activity, ArrowUpRight, TrendingUp, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Activity, ArrowUpRight, TrendingUp, AlertTriangle, ShieldCheck, Brain, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { DEMO_BOQ, DEMO_MEASUREMENTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, Legend } from "recharts";
 
+// Lazy-load TF.js widget so it doesn't bloat the initial bundle
+const TemporalAnalysisWidget = lazy(() => import("@/components/TemporalAnalysisWidget"));
+
 export default function MeasurementsDashboard() {
   const [match, params] = useRoute("/projects/:id/measurements");
+  const projectId = Number(params?.id ?? 0);
 
   const chartData = DEMO_BOQ.map(item => ({
     name: item.itemCode,
@@ -110,6 +115,18 @@ export default function MeasurementsDashboard() {
         </div>
 
         <div className="space-y-6">
+          {/* DCA-BiLSTM Temporal Analysis */}
+          <div className="rounded-xl border border-primary/20 bg-card p-5">
+            <Suspense fallback={
+              <div className="flex items-center gap-2 py-4 text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="text-sm font-mono">Loading DCA-BiLSTM engine…</span>
+              </div>
+            }>
+              {projectId > 0 && <TemporalAnalysisWidget projectId={projectId} />}
+            </Suspense>
+          </div>
+
           <h3 className="font-display font-bold text-xl">Recent Verified Measurements</h3>
           <div className="space-y-4">
             {DEMO_MEASUREMENTS.map(m => (
