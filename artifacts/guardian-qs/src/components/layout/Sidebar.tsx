@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2 } from "lucide-react";
+import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
   projectId?: string;
@@ -8,6 +9,7 @@ interface SidebarProps {
 
 export function Sidebar({ projectId }: SidebarProps) {
   const [location] = useLocation();
+  const { userEmail, signOut, openBillingPortal } = useAuth();
 
   const globalNav = [
     { name: "All Projects", path: "/", icon: LayoutDashboard },
@@ -98,18 +100,43 @@ export function Sidebar({ projectId }: SidebarProps) {
         </div>
       </div>
 
-      <div className="p-4 border-t border-border/50">
-        <div className="bg-background rounded-lg p-3 border border-border flex items-center gap-3">
-          <div className="w-8 h-8 rounded overflow-hidden bg-white flex items-center justify-center">
-            <img src="/kojie-logo.jpg" alt="Kojie" className="w-8 h-8 object-contain" />
+      <div className="p-4 border-t border-border/50 space-y-2">
+        {/* Logged-in user card */}
+        {userEmail && (
+          <div className="bg-background rounded-lg px-3 py-2.5 border border-border/60">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <UserCircle2 className="w-4 h-4 text-primary shrink-0" />
+              <p className="text-xs text-foreground/80 truncate flex-1 font-mono">{userEmail}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium text-foreground">Relay Node Active</p>
-            <p className="text-xs text-primary flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-              Connected
-            </p>
-          </div>
+        )}
+
+        {/* Action buttons */}
+        <div className="flex gap-2">
+          {openBillingPortal && (
+            <button
+              onClick={openBillingPortal}
+              title="Manage billing"
+              className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              <span>Billing</span>
+            </button>
+          )}
+          <button
+            onClick={signOut}
+            title="Sign out"
+            className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-red-400 hover:border-red-400/30 transition-all"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign out</span>
+          </button>
+        </div>
+
+        {/* Relay status */}
+        <div className="flex items-center gap-2 px-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+          <p className="text-[10px] text-muted-foreground/50 font-mono">Relay Node · Connected</p>
         </div>
       </div>
     </aside>

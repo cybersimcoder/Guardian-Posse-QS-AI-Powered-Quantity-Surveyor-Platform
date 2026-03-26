@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { AuthContext } from "@/lib/authContext";
 import {
   Loader2, Shield, CheckCircle, Zap, Star, Users,
   HeadphonesIcon, Tag, AlertCircle, ArrowRight, Lock,
@@ -207,35 +208,31 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setEmail("");
   };
 
+  const openBillingPortal = useCallback(async () => {
+    try {
+      const res  = await fetch(`${BASE_URL}/api/stripe/customer-portal`, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      window.open(data.url ?? PORTAL_DIRECT_LINK, "_blank");
+    } catch {
+      window.open(PORTAL_DIRECT_LINK, "_blank");
+    }
+  }, [email]);
+
+  const authValue = useMemo(() => ({
+    userEmail: email,
+    signOut: handleSignOut,
+    openBillingPortal,
+  }), [email, handleSignOut, openBillingPortal]);
+
   if (step === "granted") {
     return (
-      <div>
+      <AuthContext.Provider value={authValue}>
         {children}
-        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-3">
-          <button
-            onClick={async () => {
-              try {
-                const res  = await fetch(`${BASE_URL}/api/stripe/customer-portal`, {
-                  method:  "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body:    JSON.stringify({ email }),
-                });
-                const data = await res.json();
-                window.open(data.url ?? PORTAL_DIRECT_LINK, "_blank");
-              } catch {
-                window.open(PORTAL_DIRECT_LINK, "_blank");
-              }
-            }}
-            className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono"
-          >
-            Manage billing
-          </button>
-          <span className="text-muted-foreground/20">·</span>
-          <button onClick={handleSignOut} className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground transition-colors font-mono">
-            Sign out
-          </button>
-        </div>
-      </div>
+      </AuthContext.Provider>
     );
   }
 
