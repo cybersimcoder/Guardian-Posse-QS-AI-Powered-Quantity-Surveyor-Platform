@@ -16,6 +16,7 @@ export function Sidebar({ projectId }: SidebarProps) {
   const globalNav = [
     { name: "All Projects",          path: "/",                 icon: LayoutDashboard },
     { name: "System Reports",        path: "/reports",          icon: FileText },
+    { name: "Project Calendar",      path: "/calendar",         icon: CalendarDays, highlight: "teal" },
     { name: "Document Intelligence", path: "/documents",        icon: FileCode2 },
     { name: "Site Intelligence Brief",path: "/site-intelligence",icon: Brain,   highlight: "teal" },
     { name: "Knowledge Graph",       path: "/knowledge-graph",  icon: Network, highlight: "teal" },

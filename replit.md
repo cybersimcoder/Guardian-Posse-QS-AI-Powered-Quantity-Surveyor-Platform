@@ -118,8 +118,9 @@ Complete implementation of the Multi-Agency Radiation Survey and Site Investigat
 6. **Progress Claims** (`/projects/:id/claims`) — Payment claims
 7. **MARSSIM Surveys** (`/projects/:id/marssim`) — Full radiation survey management
 8. **Project Timeline** (`/projects/:id/timeline`) — Gantt/swimlane timeline pulling from progress claims, MARSSIM surveys, survey units, NCR events, and photo sessions (all from existing DB data, no new tables required)
-9. **Reports** (`/reports`) — System reports
-10. **Settings** (`/settings`) — Configuration
+9. **Project Calendar** (`/calendar`) — Monthly grid calendar; auto-populates from all existing DB dates (claims, NCR events, photo sessions, surveys); "Extract from Docs" button reads the Document Intelligence knowledge bank and saves structured date events to DB; manual event creation with type/project tagging; click-to-detail panel; stored events deletable
+10. **Reports** (`/reports`) — System reports
+11. **Settings** (`/settings`) — Configuration
 
 ### Database Tables
 - `qs_projects` — Construction projects

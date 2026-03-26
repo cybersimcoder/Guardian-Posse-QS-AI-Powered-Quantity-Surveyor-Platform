@@ -239,6 +239,26 @@ export const siteBriefTable = pgTable("qs_site_brief", {
 export type SiteBrief = typeof siteBriefTable.$inferSelect;
 export type InsertSiteBrief = typeof siteBriefTable.$inferInsert;
 
+// ── Project Calendar Events ───────────────────────────────────────────────────
+// Sources: document-extracted, manual, or auto-tagged regulatory dates.
+// Auto-generated events (claims/NCR/photos) are derived at query-time, not stored here.
+export const calendarEventsTable = pgTable("qs_calendar_events", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projectsTable.id),
+  title: text("title").notNull(),
+  date: date("date").notNull(),
+  endDate: date("end_date"),
+  type: text("type").notNull().default("manual"), // manual | regulatory | milestone | document | survey
+  notes: text("notes"),
+  sourceDocument: text("source_document"),
+  sourceDocumentId: text("source_document_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCalendarEventSchema = createInsertSchema(calendarEventsTable).omit({ id: true, createdAt: true });
+export type CalendarEvent = typeof calendarEventsTable.$inferSelect;
+export type InsertCalendarEvent = typeof calendarEventsTable.$inferInsert;
+
 export const communityRepliesTable = pgTable("community_replies", {
   id: serial("id").primaryKey(),
   postId: text("post_id").notNull(),

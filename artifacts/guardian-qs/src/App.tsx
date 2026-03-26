@@ -24,6 +24,7 @@ import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
 import AdminPanel from "@/pages/admin";
 import ProjectTimeline from "@/pages/timeline";
+import ProjectCalendar from "@/pages/calendar";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/projects/:id/timeline" component={ProjectTimeline} />
         
         {/* Global Routes */}
+        <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />
         <Route path="/documents" component={Documents} />
         <Route path="/settings" component={Settings} />
