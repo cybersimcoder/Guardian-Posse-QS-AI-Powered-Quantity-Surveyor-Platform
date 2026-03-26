@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -11,17 +11,22 @@ export function Sidebar({ projectId }: SidebarProps) {
   const [location] = useLocation();
   const { userEmail, signOut, openBillingPortal } = useAuth();
 
+  const isAdminUser = userEmail === "kojie@kojie.works";
+
   const globalNav = [
-    { name: "All Projects", path: "/", icon: LayoutDashboard },
-    { name: "System Reports", path: "/reports", icon: FileText },
-    { name: "Document Intelligence", path: "/documents", icon: FileCode2 },
-    { name: "Site Intelligence Brief", path: "/site-intelligence", icon: Brain, highlight: "teal" },
-    { name: "Knowledge Graph",         path: "/knowledge-graph",   icon: Network, highlight: "teal" },
-    { name: "Blog", path: "/blogs", icon: BookOpen },
-    { name: "Community Hub", path: "/community", icon: Users },
-    { name: "Lead Capture", path: "/leads", icon: Mail },
-    { name: "Settings", path: "/settings", icon: Settings },
-    { name: "Legal & Compliance", path: "/legal", icon: Scale },
+    { name: "All Projects",          path: "/",                 icon: LayoutDashboard },
+    { name: "System Reports",        path: "/reports",          icon: FileText },
+    { name: "Document Intelligence", path: "/documents",        icon: FileCode2 },
+    { name: "Site Intelligence Brief",path: "/site-intelligence",icon: Brain,   highlight: "teal" },
+    { name: "Knowledge Graph",       path: "/knowledge-graph",  icon: Network, highlight: "teal" },
+    { name: "Blog",                  path: "/blogs",            icon: BookOpen },
+    { name: "Community Hub",         path: "/community",        icon: Users },
+    ...(isAdminUser ? [
+      { name: "Lead Capture",  path: "/leads", icon: Mail },
+      { name: "Admin Panel",   path: "/admin", icon: Lock, highlight: "teal" },
+    ] : []),
+    { name: "Settings",              path: "/settings",         icon: Settings },
+    { name: "Legal & Compliance",    path: "/legal",            icon: Scale },
   ];
 
   const projectNav = projectId ? [

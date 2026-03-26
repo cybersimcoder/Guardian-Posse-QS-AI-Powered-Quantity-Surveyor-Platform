@@ -176,11 +176,43 @@ export const leadsTable = pgTable("leads", {
   message: text("message"),
   source: text("source").notNull().default("website"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Enhanced lead capture fields
+  role: text("role"),
+  howFound: text("how_found"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  referrer: text("referrer"),
+  leadScore: integer("lead_score").notNull().default(0),
+  followupStage: text("followup_stage").notNull().default("new"),
+  isQualified: boolean("is_qualified").notNull().default(false),
+  magnetDownloaded: text("magnet_downloaded"),
 });
 
 export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true });
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leadsTable.$inferSelect;
+
+// ── User Session Tracking ─────────────────────────────────────────────────
+export const userSessionsTable = pgTable("user_sessions", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  name: text("name"),
+  eventType: text("event_type").notNull(), // "signup" | "signin" | "stripe_success" | "signin_fail"
+  success: boolean("success").notNull().default(true),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  hasSubscription: boolean("has_subscription").notNull().default(false),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  referrer: text("referrer"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  country: text("country"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type UserSession = typeof userSessionsTable.$inferSelect;
 
 export const siteBriefTable = pgTable("qs_site_brief", {
   id: serial("id").primaryKey(),

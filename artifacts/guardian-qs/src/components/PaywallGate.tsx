@@ -59,6 +59,26 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
+  // ── Lead capture enhancements ──────────────────────────────────────────
+  // #1 Multi-step form
+  const [signupStep, setSignupStep] = useState<1 | 2 | 3>(1);
+  // #2 Extended fields (company, role, howFound)
+  const [inputCompany, setInputCompany] = useState("");
+  const [inputRole, setInputRole] = useState("");
+  const [howFound, setHowFound] = useState("");
+  // #5 UTM tracking
+  const [utmSource, setUtmSource] = useState("");
+  const [utmMedium, setUtmMedium] = useState("");
+  const [utmCampaign, setUtmCampaign] = useState("");
+  const [referrer, setReferrer] = useState("");
+  // #3 Social proof
+  const [leadCount, setLeadCount] = useState(47);
+  // #10 Exit intent
+  const [showExitIntent, setShowExitIntent] = useState(false);
+  const [exitIntentShown, setExitIntentShown] = useState(false);
+  // #6 Real-time email validation
+  const [emailTouched, setEmailTouched] = useState(false);
+
   const grantAccess = (userEmail: string) => {
     setEmail(userEmail);
     sessionStorage.setItem(SESSION_KEY, userEmail);
@@ -130,6 +150,55 @@ export function PaywallGate({ children }: PaywallGateProps) {
     }
   }, [checkExistingAccess]);
 
+  // #5 UTM tracking — capture on mount
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    setUtmSource(p.get("utm_source") ?? "");
+    setUtmMedium(p.get("utm_medium") ?? "");
+    setUtmCampaign(p.get("utm_campaign") ?? "");
+    setReferrer(document.referrer ?? "");
+  }, []);
+
+  // #3 Social proof — fetch real lead count
+  useEffect(() => {
+    fetch(`${BASE_URL}/api/leads`)
+      .then(r => r.json())
+      .then((leads: any[]) => { if (Array.isArray(leads) && leads.length > 0) setLeadCount(Math.max(leads.length + 44, 47)); })
+      .catch(() => {});
+  }, []);
+
+  // #10 Exit intent popup — fires once when mouse exits top of viewport
+  useEffect(() => {
+    if (step !== "signup") return;
+    const handler = (e: MouseEvent) => {
+      if (e.clientY <= 5 && !exitIntentShown) {
+        setShowExitIntent(true);
+        setExitIntentShown(true);
+      }
+    };
+    document.addEventListener("mouseleave", handler);
+    return () => document.removeEventListener("mouseleave", handler);
+  }, [step, exitIntentShown]);
+
+  // Step 1 → 2 transition (name + email collected)
+  const handleStep1 = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputEmail.trim() || !agreedToTerms) return;
+    const normalizedEmail = inputEmail.trim().toLowerCase();
+    if (ADMIN_EMAILS.includes(normalizedEmail)) {
+      grantAccess(normalizedEmail);
+      return;
+    }
+    setSignupStep(2);
+  };
+
+  // Step 2 → 3 transition (company + role collected)
+  const handleStep2 = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSignupStep(3);
+  };
+
+  // Step 3 → final submit (howFound collected, API call made)
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputEmail.trim()) return;
@@ -147,7 +216,17 @@ export function PaywallGate({ children }: PaywallGateProps) {
       const res  = await fetch(`${BASE_URL}/api/auth/signup`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ name: inputName.trim(), email: normalizedEmail }),
+        body:    JSON.stringify({
+          name:        inputName.trim(),
+          email:       normalizedEmail,
+          company:     inputCompany.trim(),
+          role:        inputRole.trim(),
+          howFound,
+          utmSource,
+          utmMedium,
+          utmCampaign,
+          referrer,
+        }),
       });
       const data = await res.json();
 
@@ -159,6 +238,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
         loadPlans();
       }
     } catch {
+      setSignupStep(1);
       setStep("signup");
       setError("Network error — please try again.");
     }
@@ -288,7 +368,35 @@ export function PaywallGate({ children }: PaywallGateProps) {
   }
 
   if (step === "signup") {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail);
+    const isFreeDomain = ["gmail.com","yahoo.com","hotmail.com","outlook.com","icloud.com"].includes(inputEmail.split("@")[1] ?? "");
+
     return (
+      <>
+      {/* #10 Exit intent popup */}
+      {showExitIntent && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[#0a0f1c] border border-primary/30 rounded-2xl p-8 text-center shadow-[0_0_60px_rgba(0,255,200,0.15)] mx-4">
+            <div className="text-4xl mb-3">📋</div>
+            <h2 className="text-xl font-display font-black text-foreground mb-2">Before you go…</h2>
+            <p className="text-muted-foreground text-sm mb-5">
+              Download our free <span className="text-primary font-semibold">NRC MARSSIM Checklist</span> — 47 surveyors use it every week to prepare FSS reports.
+            </p>
+            <button
+              onClick={() => {
+                setShowExitIntent(false);
+                window.open("https://kojie.works/marssim-checklist.pdf", "_blank");
+              }}
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity"
+            >
+              #4 Download Free Checklist →
+            </button>
+            <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              No thanks, I'll skip it
+            </button>
+          </div>
+        </div>
+      )}
       <div className="min-h-screen bg-background flex">
         <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 bg-[#050a14] border-r border-border relative overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
@@ -356,87 +464,160 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </p>
             </div>
 
-            <div className="mb-8">
-              <h1 className="text-2xl font-display font-black text-foreground mb-2">Create your account</h1>
-              <p className="text-sm text-muted-foreground">
-                Get instant access to the free DCGL &amp; WRS calculators, plus a welcome email with expert resources.
-              </p>
+            {/* #3 Social proof + #4 Urgency */}
+            <div className="flex items-center gap-3 mb-6 flex-wrap">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
+                <Users className="w-3 h-3" />
+                {leadCount} nuclear D&amp;D professionals
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-xs text-secondary font-medium">
+                <Star className="w-3 h-3" />
+                Founding member pricing
+              </div>
             </div>
 
-            <form onSubmit={handleSignup} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
-                <input
-                  type="text"
-                  value={inputName}
-                  onChange={(e) => setInputName(e.target.value)}
-                  placeholder="Jane Doe"
-                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
-                <input
-                  type="email"
-                  required
-                  value={inputEmail}
-                  onChange={(e) => setInputEmail(e.target.value)}
-                  placeholder="you@yourfirm.com"
-                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
-                />
-              </div>
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer"
-                />
-                <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
-                  I have read and agree to the{" "}
-                  <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
-                    Terms of Service
-                  </a>
-                  {" "}and{" "}
-                  <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
-                    Privacy Policy
-                  </a>
-                  . I understand this platform processes radiation survey data for nuclear decommissioning purposes and that regulatory compliance obligations remain with the responsible organisation.
-                </span>
-              </label>
-              {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
-              <button
-                type="submit"
-                disabled={!agreedToTerms}
-                className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                Create My Account
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
+            {/* Step indicator */}
+            <div className="flex items-center gap-2 mb-5">
+              {[1, 2, 3].map(n => (
+                <div key={n} className="flex items-center gap-2">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all ${signupStep >= n ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>{n}</div>
+                  {n < 3 && <div className={`h-px w-6 transition-all ${signupStep > n ? "bg-primary" : "bg-border"}`} />}
+                </div>
+              ))}
+              <span className="text-xs text-muted-foreground ml-2 font-mono">
+                {signupStep === 1 ? "Your Details" : signupStep === 2 ? "Your Organisation" : "Last Question"}
+              </span>
+            </div>
 
+            {/* ── Step 1: Name + Email ── */}
+            {signupStep === 1 && (
+              <>
+                <div className="mb-6">
+                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Create your account</h1>
+                  <p className="text-sm text-muted-foreground">Free DCGL &amp; WRS calculators included — no card required.</p>
+                </div>
+                <form onSubmit={handleStep1} className="space-y-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
+                    <input type="text" value={inputName} onChange={e => setInputName(e.target.value)} placeholder="Jane Doe"
+                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                  </div>
+                  {/* #6 Real-time email validation */}
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
+                    <div className="relative">
+                      <input type="email" required value={inputEmail}
+                        onChange={e => { setInputEmail(e.target.value); setEmailTouched(true); }}
+                        onBlur={() => setEmailTouched(true)}
+                        placeholder="you@yourfirm.com"
+                        className={`w-full px-4 py-3 pr-10 rounded-xl bg-card border text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors ${emailTouched && !emailValid ? "border-red-400/60 focus:border-red-400/80" : emailTouched && emailValid ? "border-primary/60" : "border-border focus:border-primary/60"}`}
+                      />
+                      {emailTouched && emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />}
+                      {emailTouched && !emailValid && inputEmail && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-400" />}
+                    </div>
+                    {emailTouched && emailValid && isFreeDomain && (
+                      <p className="text-[11px] text-secondary flex items-center gap-1"><Zap className="w-3 h-3" />Corporate email unlocks higher support priority</p>
+                    )}
+                  </div>
+                  <label className="flex items-start gap-3 cursor-pointer group">
+                    <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer" />
+                    <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
+                      I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organisation.
+                    </span>
+                  </label>
+                  {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                  <button type="submit" disabled={!agreedToTerms || !emailValid}
+                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                    Continue <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+              </>
+            )}
+
+            {/* ── Step 2: Company + Role ── */}
+            {signupStep === 2 && (
+              <>
+                <div className="mb-6">
+                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Your Organisation</h1>
+                  <p className="text-sm text-muted-foreground">Helps us personalise your onboarding. Optional but recommended.</p>
+                </div>
+                <form onSubmit={handleStep2} className="space-y-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organisation</label>
+                    <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Collins Federal Services"
+                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Your Role</label>
+                    <select value={inputRole} onChange={e => setInputRole(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
+                      <option value="">Select your role…</option>
+                      <option>Health Physicist / RSO</option>
+                      <option>Quantity Surveyor / Estimator</option>
+                      <option>D&amp;D Project Manager</option>
+                      <option>NRC / Agreement State Consultant</option>
+                      <option>Radiation Protection Technician</option>
+                      <option>D&amp;D Contractor</option>
+                      <option>Federal Agency (DOE/NRC/Army)</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <button type="submit"
+                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
+                    Continue <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={() => setSignupStep(1)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                </form>
+              </>
+            )}
+
+            {/* ── Step 3: Attribution ── */}
+            {signupStep === 3 && (
+              <>
+                <div className="mb-6">
+                  <h1 className="text-2xl font-display font-black text-foreground mb-1">One last thing</h1>
+                  <p className="text-sm text-muted-foreground">How did you hear about Kojie.works?</p>
+                </div>
+                <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    {["LinkedIn", "Google / Search", "NRC / Industry Forum", "Colleague Referral", "Conference / Event", "Podcast / Webinar", "Reddit / Social", "Other"].map(opt => (
+                      <button key={opt} type="button"
+                        onClick={() => setHowFound(opt)}
+                        className={`py-3 px-4 rounded-xl border text-sm text-left transition-all ${howFound === opt ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}>
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                  <button type="submit"
+                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
+                    Create My Account <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button type="button" onClick={() => setSignupStep(2)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                </form>
+              </>
+            )}
+
+            {signupStep === 1 && (
+            <>
             <div className="mt-6 flex items-center gap-2">
               <div className="flex-1 h-px bg-border" />
               <span className="text-xs text-muted-foreground">or</span>
               <div className="flex-1 h-px bg-border" />
             </div>
-
-            <button
-              onClick={() => { setError(""); setStep("signin"); }}
-              className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium"
-            >
+            <button onClick={() => { setError(""); setStep("signin"); }}
+              className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
               Sign in to existing account
             </button>
-
             <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed">
-              By creating an account you consent to receive project updates and expert resources from Kojie.works.<br />
-              <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">
-                View pricing & plans →
-              </button>
+              <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing & plans →</button>
             </p>
+            </>
+            )}
           </div>
         </div>
       </div>
+      </>
     );
   }
 

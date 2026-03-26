@@ -1,15 +1,61 @@
 import { Router } from 'express';
-import { db, leadsTable } from '@workspace/db';
-import { eq } from 'drizzle-orm';
+import { db, leadsTable, userSessionsTable } from '@workspace/db';
+import { eq, desc } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail } from '../emailService';
 
 const router = Router();
-
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
 
+// ── Helpers ───────────────────────────────────────────────────────────────
+function computeLeadScore(data: {
+  email: string; name?: string; company?: string; role?: string;
+  howFound?: string; utmSource?: string; message?: string;
+}): number {
+  let score = 0;
+  if (data.name?.trim())    score += 5;
+  if (data.company?.trim()) score += 10;
+  if (data.role?.trim())    score += 10;
+  if (data.howFound)        score += 5;
+  if (data.utmSource)       score += 5;
+  if (data.message?.trim()) score += 5;
+  // Bonus for corporate email (not gmail/yahoo/hotmail/outlook)
+  const domain = data.email.split('@')[1] ?? '';
+  const free = ['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','aol.com'];
+  if (!free.includes(domain)) score += 20;
+  return score;
+}
+
+function logSession(payload: {
+  email: string; name?: string; eventType: string; success: boolean;
+  isAdmin: boolean; hasSubscription: boolean; req: any;
+  utmSource?: string; utmMedium?: string; utmCampaign?: string; referrer?: string;
+}) {
+  const ip = (payload.req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim()
+             ?? payload.req.socket?.remoteAddress ?? null;
+  const ua = payload.req.headers['user-agent'] ?? null;
+  return db.insert(userSessionsTable).values({
+    email:           payload.email,
+    name:            payload.name ?? null,
+    eventType:       payload.eventType,
+    success:         payload.success,
+    isAdmin:         payload.isAdmin,
+    hasSubscription: payload.hasSubscription,
+    ipAddress:       ip,
+    userAgent:       ua,
+    referrer:        payload.referrer ?? null,
+    utmSource:       payload.utmSource ?? null,
+    utmMedium:       payload.utmMedium ?? null,
+    utmCampaign:     payload.utmCampaign ?? null,
+  }).catch(err => console.error('Session log failed (non-fatal):', err));
+}
+
+// ── POST /auth/signup ─────────────────────────────────────────────────────
 router.post('/auth/signup', async (req, res) => {
-  const { name, email } = req.body as { name?: string; email?: string };
+  const {
+    name, email, company, role, howFound,
+    utmSource, utmMedium, utmCampaign, referrer, message,
+  } = req.body as Record<string, string | undefined>;
 
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'A valid email address is required' });
@@ -17,35 +63,99 @@ router.post('/auth/signup', async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
   const trimmedName = name?.trim() ?? '';
+  const isAdmin = ADMIN_EMAILS.includes(normalizedEmail);
 
-  if (ADMIN_EMAILS.includes(normalizedEmail)) {
+  if (isAdmin) {
+    logSession({ email: normalizedEmail, name: trimmedName, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req, utmSource, utmMedium, utmCampaign, referrer });
     return res.json({ active: true, isAdmin: true, firstTime: false });
   }
 
-  const existingLeads = await db
-    .select()
-    .from(leadsTable)
-    .where(eq(leadsTable.email, normalizedEmail))
-    .limit(1);
-
-  const isFirstTime = existingLeads.length === 0;
+  const existing = await db.select().from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
+  const isFirstTime = existing.length === 0;
 
   if (isFirstTime) {
+    const score = computeLeadScore({ email: normalizedEmail, name: trimmedName, company, role, howFound, utmSource, message });
     await db.insert(leadsTable).values({
-      email: normalizedEmail,
-      name: trimmedName || null,
-      source: 'platform-signup',
+      email:      normalizedEmail,
+      name:       trimmedName || null,
+      company:    company?.trim() || null,
+      role:       role?.trim() || null,
+      howFound:   howFound || null,
+      utmSource:  utmSource || null,
+      utmMedium:  utmMedium || null,
+      utmCampaign:utmCampaign || null,
+      referrer:   referrer || null,
+      message:    message?.trim() || null,
+      source:     'platform-signup',
+      leadScore:  score,
+      isQualified: score >= 30,
+      followupStage: 'new',
     });
 
-    try {
-      await sendWelcomeEmail(normalizedEmail, trimmedName || 'there');
-    } catch (err) {
-      console.error('Welcome email failed (non-fatal):', err);
-    }
+    sendWelcomeEmail(normalizedEmail, trimmedName || 'there').catch(err =>
+      console.error('Welcome email failed (non-fatal):', err)
+    );
   }
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
+  logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
   return res.json({ ...status, isAdmin: false, firstTime: isFirstTime });
+});
+
+// ── GET /admin/sessions ───────────────────────────────────────────────────
+router.get('/admin/sessions', async (req, res) => {
+  const adminKey = req.headers['x-admin-key'] as string | undefined;
+  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
+  return res.json(sessions);
+});
+
+// ── GET /admin/leads ──────────────────────────────────────────────────────
+router.get('/admin/leads', async (req, res) => {
+  const adminKey = req.headers['x-admin-key'] as string | undefined;
+  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
+  return res.json(leads);
+});
+
+// ── GET /admin/stats ──────────────────────────────────────────────────────
+router.get('/admin/stats', async (req, res) => {
+  const adminKey = req.headers['x-admin-key'] as string | undefined;
+  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  const [sessions, leads] = await Promise.all([
+    db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
+    db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),
+  ]);
+  const stats = {
+    totalSessions:      sessions.length,
+    uniqueEmails:       new Set(sessions.map(s => s.email)).size,
+    signups:            sessions.filter(s => s.eventType === 'signup').length,
+    signins:            sessions.filter(s => s.eventType === 'signin').length,
+    admins:             sessions.filter(s => s.isAdmin).length,
+    subscribers:        sessions.filter(s => s.hasSubscription).length,
+    totalLeads:         leads.length,
+    qualifiedLeads:     leads.filter(l => l.isQualified).length,
+    avgLeadScore:       leads.length ? Math.round(leads.reduce((s, l) => s + (l.leadScore ?? 0), 0) / leads.length) : 0,
+    sourceBreakdown:    Object.entries(leads.reduce((acc: Record<string, number>, l) => {
+                          acc[l.utmSource ?? 'direct'] = (acc[l.utmSource ?? 'direct'] ?? 0) + 1;
+                          return acc;
+                        }, {})).map(([source, count]) => ({ source, count })),
+    eventBreakdown:     Object.entries(sessions.reduce((acc: Record<string, number>, s) => {
+                          acc[s.eventType] = (acc[s.eventType] ?? 0) + 1;
+                          return acc;
+                        }, {})).map(([event, count]) => ({ event, count })),
+    dailyActivity:      (() => {
+                          const map: Record<string, { date: string; signups: number; signins: number }> = {};
+                          sessions.forEach(s => {
+                            const d = s.createdAt.toISOString().slice(0, 10);
+                            if (!map[d]) map[d] = { date: d, signups: 0, signins: 0 };
+                            if (s.eventType === 'signup')  map[d].signups++;
+                            if (s.eventType === 'signin')  map[d].signins++;
+                          });
+                          return Object.values(map).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+                        })(),
+  };
+  return res.json(stats);
 });
 
 export default router;

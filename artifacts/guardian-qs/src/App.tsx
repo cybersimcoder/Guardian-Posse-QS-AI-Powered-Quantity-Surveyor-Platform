@@ -22,6 +22,7 @@ import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
+import AdminPanel from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -58,6 +59,7 @@ function Router() {
         <Route path="/community" component={Community} />
         <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
         <Route path="/knowledge-graph" component={KnowledgeGraph} />
+        <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />
       </Switch>
