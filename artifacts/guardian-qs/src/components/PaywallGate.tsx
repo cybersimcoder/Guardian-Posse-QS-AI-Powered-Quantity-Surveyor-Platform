@@ -76,6 +76,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
   // #10 Exit intent
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [exitIntentShown, setExitIntentShown] = useState(false);
+  const [exitEmail, setExitEmail] = useState("");
+  const [exitSubmitting, setExitSubmitting] = useState(false);
+  const [exitSuccess, setExitSuccess] = useState(false);
   // #6 Real-time email validation
   const [emailTouched, setEmailTouched] = useState(false);
 
@@ -373,27 +376,87 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
     return (
       <>
-      {/* #10 Exit intent popup */}
+      {/* Exit intent popup */}
       {showExitIntent && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="w-full max-w-md bg-[#0a0f1c] border border-primary/30 rounded-2xl p-8 text-center shadow-[0_0_60px_rgba(0,255,200,0.15)] mx-4">
-            <div className="text-4xl mb-3">📋</div>
-            <h2 className="text-xl font-display font-black text-foreground mb-2">Before you go…</h2>
-            <p className="text-muted-foreground text-sm mb-5">
-              Download our free <span className="text-primary font-semibold">NRC MARSSIM Checklist</span> — 47 surveyors use it every week to prepare FSS reports.
-            </p>
-            <button
-              onClick={() => {
-                setShowExitIntent(false);
-                window.open("https://kojie.works/marssim-checklist.pdf", "_blank");
-              }}
-              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity"
-            >
-              #4 Download Free Checklist →
-            </button>
-            <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-              No thanks, I'll skip it
-            </button>
+            {exitSuccess ? (
+              <>
+                <div className="text-4xl mb-3">✅</div>
+                <h2 className="text-xl font-display font-black text-foreground mb-2">Your checklist is downloading!</h2>
+                <p className="text-muted-foreground text-sm mb-5">
+                  Check your downloads folder for the <span className="text-primary font-semibold">MARSSIM FSS Checklist</span>. We'll be in touch.
+                </p>
+                <button
+                  onClick={() => { setShowExitIntent(false); setExitSuccess(false); }}
+                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
+                >
+                  Continue to site →
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="text-4xl mb-3">📋</div>
+                <h2 className="text-xl font-display font-black text-foreground mb-2">Before you go…</h2>
+                <p className="text-muted-foreground text-sm mb-5">
+                  Download our free <span className="text-primary font-semibold">NRC MARSSIM FSS Checklist</span> — 47 surveyors use it every week to prepare Final Status Survey reports.
+                </p>
+                <input
+                  type="email"
+                  placeholder="your@email.com"
+                  value={exitEmail}
+                  onChange={e => setExitEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground"
+                  onKeyDown={async e => {
+                    if (e.key === "Enter" && exitEmail.includes("@")) {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                />
+                <button
+                  disabled={!exitEmail.includes("@") || exitSubmitting}
+                  onClick={async () => {
+                    if (!exitEmail.includes("@")) return;
+                    setExitSubmitting(true);
+                    try {
+                      await fetch(`${BASE_URL}/api/leads`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          email: exitEmail,
+                          source: "exit_intent_checklist",
+                          magnetDownloaded: "marssim-checklist",
+                          utmSource,
+                          utmMedium,
+                          utmCampaign,
+                          referrer,
+                        }),
+                      });
+                    } catch { /* non-fatal */ }
+                    // Trigger download
+                    const a = document.createElement("a");
+                    a.href = `${BASE_URL}/api/documents/marssim-checklist`;
+                    a.download = "MARSSIM-FSS-Checklist.docx";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setExitSubmitting(false);
+                    setExitSuccess(true);
+                    setLeadCount(n => n + 1);
+                  }}
+                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {exitSubmitting ? (
+                    <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin inline-block" /> Generating…</>
+                  ) : (
+                    "Download Free Checklist →"
+                  )}
+                </button>
+                <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                  No thanks, I'll skip it
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

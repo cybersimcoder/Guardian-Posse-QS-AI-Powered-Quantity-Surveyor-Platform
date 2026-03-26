@@ -2,6 +2,9 @@ import { Router } from "express";
 import crypto from "crypto";
 import mammoth from "mammoth";
 import * as XLSX from "xlsx";
+import {
+  Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
+} from "docx";
 
 const router = Router();
 
@@ -408,6 +411,196 @@ function analyseSchedule(tables: XerTables) {
     consensus: { agreementLevel, meanConfidence: Math.round(mean * 10) / 10, stddev: Math.round(stddev * 10) / 10, sovereign144Hash: `S144-XER-${hash}` },
   };
 }
+
+// ── MARSSIM FSS Preparation Checklist Generator ───────────────────────────────
+router.get("/documents/marssim-checklist", async (_req, res) => {
+  try {
+    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const h = (text: string, level: HeadingLevel = HeadingLevel.HEADING_2) =>
+      new Paragraph({
+        text,
+        heading: level,
+        spacing: { before: 280, after: 100 },
+      });
+
+    const p = (text: string, opts?: { bold?: boolean; italic?: boolean }) =>
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        spacing: { after: 100 },
+        children: [new TextRun({ text, bold: opts?.bold, italics: opts?.italic, size: 22, font: "Calibri" })],
+      });
+
+    const blank = () => new Paragraph({ text: "", spacing: { after: 60 } });
+
+    const item = (text: string, sub = false) =>
+      new Paragraph({
+        spacing: { after: 80 },
+        indent: { left: sub ? 720 : 360 },
+        children: [
+          new TextRun({ text: "☐  ", size: 22, font: "Calibri", bold: true }),
+          new TextRun({ text, size: 22, font: "Calibri" }),
+        ],
+      });
+
+    const note = (text: string) =>
+      new Paragraph({
+        spacing: { after: 60 },
+        indent: { left: 720 },
+        children: [new TextRun({ text: `⚑ Note: ${text}`, size: 20, font: "Calibri", italics: true, color: "666666" })],
+      });
+
+    const doc = new Document({
+      styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },
+      sections: [{
+        properties: {},
+        children: [
+          // Cover
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 400, after: 80 },
+            children: [new TextRun({ text: "KOJIE.WORKS  ·  powered by Guardian Posse", size: 18, font: "Calibri", color: "888888" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 120 },
+            children: [new TextRun({ text: "NRC MARSSIM Final Status Survey", size: 40, font: "Calibri", bold: true, color: "00A88A" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: "Preparation Checklist", size: 36, font: "Calibri", bold: true })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: `Effective: ${today}  ·  Regulatory Basis: MARSSIM Rev.1 / NUREG-1757 Vol.2`, size: 18, font: "Calibri", italics: true, color: "888888" })],
+          }),
+          blank(),
+          p("This checklist is provided as a practical reference for radiation protection professionals preparing for NRC-regulated Final Status Surveys (FSS). It is not a substitute for site-specific Radiological Survey Plans or regulatory guidance documents.", { italic: true }),
+          blank(),
+
+          // Section 1
+          h("1.  Pre-Survey Planning & Scoping", HeadingLevel.HEADING_1),
+          p("Survey Unit Classification", { bold: true }),
+          item("Define survey unit boundaries per MARSSIM Rev.1 Chapter 4 criteria"),
+          item("Classify all survey units as Class 1, 2, or 3 based on prior use history"),
+          item("Document rationale for each classification in the Radiological Survey Plan (RSP)"),
+          note("Class 1 areas: any known/likely radiological contamination above release criteria. Requires 100% direct scan coverage + statistical samples."),
+          blank(),
+          p("DCGL Confirmation", { bold: true }),
+          item("Confirm DCGL_W (whole-unit average) with state/NRC for each isotope"),
+          item("Calculate DCGL_EMC = 3 × DCGL_W for each isotope (elevated measurement criterion)"),
+          item("Document all DCGLs in the RSP with regulatory citation"),
+          note("C-14 DCGL_W = 5,000 dpm/100cm² · H-3 DCGL_W = 10,000–20,000 dpm/100cm² (facility-specific). Confirm with KDHE/NRC."),
+          blank(),
+          p("Sample Size Calculations", { bold: true }),
+          item("Calculate minimum sample sizes using WRS test parameters (α=0.05, β=0.10)"),
+          item("Confirm LBGR = DCGL_W / 2 is achievable with available instruments"),
+          item("Calculate TURBO values for each survey unit"),
+          item("Document statistical power calculations in RSP"),
+          blank(),
+
+          // Section 2
+          h("2.  Instrumentation & Calibration", HeadingLevel.HEADING_1),
+          p("Radiation Survey Instruments", { bold: true }),
+          item("Ludlum 44-9 pancake GM probe — primary beta/gamma surface contamination"),
+          item("NaI scintillation detector — gamma scanning (Cs-137, Co-60)"),
+          item("Alpha probe (ZnS scintillator) — if alpha emitters present"),
+          item("Liquid Scintillation Counter (LSC) — required for H-3 and C-14 (cannot be scanned)"),
+          note("H-3 (18.6 keV max β⁻) and C-14 (156 keV max β⁻) are too low-energy for direct scanning. LSC of smear wipes is the ONLY valid method per NUREG-1757 Vol.2 §3.4."),
+          blank(),
+          p("Calibration Requirements", { bold: true }),
+          item("Instrument calibration date ≤12 months prior to FSS (NRC requirement)"),
+          item("Calibration traceable to NIST standards"),
+          item("Calibration certificates on file and available for NRC inspection"),
+          item("Background measurements taken at each instrument at survey start and end"),
+          item("Source check performed daily during survey operations"),
+          blank(),
+
+          // Section 3
+          h("3.  Survey Execution", HeadingLevel.HEADING_1),
+          p("Class 1 Survey Units", { bold: true }),
+          item("100% direct scan coverage of all accessible surfaces"),
+          item("Statistical smear/wipe samples at required grid density"),
+          item("In-situ measurements at elevated reading locations (> 2× background)"),
+          item("Chain-of-custody documentation for all hot-zone entries"),
+          item("Access log: surveyor name, date/time, instrument serial#, purpose"),
+          note("Class 1 structure survey units: ≤100 m² per MARSSIM guidance. Larger units require technical justification."),
+          blank(),
+          p("Class 2/3 Survey Units", { bold: true }),
+          item("Statistical samples per minimum sample size calculation"),
+          item("Random grid or systematic grid pattern documented"),
+          item("Scan coverage per RSP requirements (typically 10–25%)"),
+          blank(),
+          p("H-3 / C-14 Specific Protocol", { bold: true }),
+          item("Smear wipes collected using 100 cm² template"),
+          item("Wipes stored in sealed vials, refrigerated within 4 hours of collection"),
+          item("LSC analysis performed within 30 days of collection"),
+          item("Bioassay (urinalysis) arranged for personnel with HTO exposure potential"),
+          blank(),
+          p("Documentation During Survey", { bold: true }),
+          item("Survey data sheets completed in real time (not reconstructed)"),
+          item("Photographs of all Class 1 areas and elevated reading locations"),
+          item("GPS coordinates recorded for outdoor/land areas"),
+          item("Instrument anomalies and corrective actions documented"),
+          blank(),
+
+          // Section 4
+          h("4.  Statistical Analysis & Testing", HeadingLevel.HEADING_1),
+          item("Wilcoxon Rank Sum (WRS) test performed for each survey unit"),
+          item("Elevated Measurement Comparison (EMC) test: no individual result > DCGL_EMC"),
+          item("TURBO calculation verified against minimum sample sizes"),
+          item("Sign test performed if reference area unavailable"),
+          item("All statistical computations independently verified"),
+          item("Units with inconclusive WRS results flagged for additional sampling"),
+          note("A survey unit passes FSS if: (1) WRS test null hypothesis not rejected at α=0.05, AND (2) no single measurement exceeds DCGL_EMC."),
+          blank(),
+
+          // Section 5
+          h("5.  Decommissioning Survey Approval Request (DSAR)", HeadingLevel.HEADING_1),
+          item("DSAR prepared per NUREG-1700 format and requirements"),
+          item("Survey unit data summary tables completed for all units"),
+          item("Statistical test results tabulated (WRS p-values, EMC results)"),
+          item("Instrument list with calibration dates included"),
+          item("All survey data sheets attached as appendices"),
+          item("Chain-of-custody records for all wipe samples attached"),
+          item("Photo documentation index included"),
+          item("QA/QC review by independent RP reviewer completed"),
+          item("Regulatory authority (KDHE / NRC) submission package prepared"),
+          blank(),
+
+          // Section 6
+          h("6.  Final Review & Submission", HeadingLevel.HEADING_1),
+          item("RSP vs. actual survey execution discrepancies documented and justified"),
+          item("All NCR (non-conformance) items resolved or formally waived"),
+          item("DSAR transmitted to KDHE/NRC with certified mail / electronic submission receipt"),
+          item("License termination application prepared (if this is the final FSS)"),
+          item("Records retention plan confirmed (minimum 3 years post-termination)"),
+          blank(),
+
+          // Footer
+          blank(),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({
+              text: `KOJIE.WORKS · cpwe.biz (Guardian Posse), LLC · Generated ${today} · For professional use only`,
+              size: 16, font: "Calibri", italics: true, color: "AAAAAA",
+            })],
+          }),
+        ],
+      }],
+    });
+
+    const buffer = await Packer.toBuffer(doc);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.setHeader("Content-Disposition", `attachment; filename="MARSSIM-FSS-Checklist-${new Date().toISOString().split("T")[0]}.docx"`);
+    res.send(buffer);
+  } catch (err: any) {
+    console.error("[Checklist]", err);
+    res.status(500).json({ error: "Failed to generate checklist", message: err?.message });
+  }
+});
 
 // ── Legacy XER route (kept for backward compat) ───────────────────────────────
 router.post("/documents/parse-xer", (req, res) => {
