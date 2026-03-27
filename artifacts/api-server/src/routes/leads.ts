@@ -1,30 +1,82 @@
 import { Router } from "express";
 import { db, leadsTable, insertLeadSchema } from "@workspace/db";
-import { desc } from "drizzle-orm";
+import { desc, eq, count } from "drizzle-orm";
+import { sendWelcomeEmail } from "../emailService";
 
 const router = Router();
 
-router.post("/leads", async (req, res) => {
+const ADMIN_KEY = process.env.ADMIN_KEY ?? "kojie-admin-2025";
+
+function requireAdmin(req: any, res: any, next: any) {
+  const key = req.headers["x-admin-key"] as string | undefined;
+  if (key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+  next();
+}
+
+// Public: returns total lead count only — safe for social proof counter
+router.get("/leads/count", async (_req, res) => {
   try {
-    const parsed = insertLeadSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Invalid lead data", details: parsed.error.flatten() });
-    }
-    const [lead] = await db.insert(leadsTable).values(parsed.data).returning();
-    return res.status(201).json(lead);
+    const [{ value }] = await db.select({ value: count() }).from(leadsTable);
+    return res.json({ count: Number(value) });
   } catch (err) {
-    console.error("Lead capture error:", err);
-    return res.status(500).json({ error: "Failed to save lead" });
+    console.error("Lead count error:", err);
+    return res.status(500).json({ error: "Failed to count leads" });
   }
 });
 
-router.get("/leads", async (_req, res) => {
+// Protected: full lead list — admin only
+router.get("/leads", requireAdmin, async (_req, res) => {
   try {
     const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt));
     return res.json(leads);
   } catch (err) {
     console.error("Leads fetch error:", err);
     return res.status(500).json({ error: "Failed to fetch leads" });
+  }
+});
+
+// Public: capture a new lead (exit intent, tools page, etc.)
+router.post("/leads", async (req, res) => {
+  try {
+    const parsed = insertLeadSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid lead data", details: parsed.error.flatten() });
+    }
+
+    const normalizedEmail = parsed.data.email.trim().toLowerCase();
+
+    // Deduplicate — check if email already exists
+    const existing = await db
+      .select({ id: leadsTable.id })
+      .from(leadsTable)
+      .where(eq(leadsTable.email, normalizedEmail))
+      .limit(1);
+
+    if (existing.length > 0) {
+      // Return the existing record silently — no duplicate, no error
+      const [lead] = await db
+        .select()
+        .from(leadsTable)
+        .where(eq(leadsTable.email, normalizedEmail))
+        .limit(1);
+      return res.status(200).json(lead);
+    }
+
+    const [lead] = await db
+      .insert(leadsTable)
+      .values({ ...parsed.data, email: normalizedEmail })
+      .returning();
+
+    // Send a nurture email for any new lead (e.g. exit intent checklist download)
+    const name = parsed.data.name?.trim() || "there";
+    sendWelcomeEmail(normalizedEmail, name).catch(err =>
+      console.error("Lead nurture email failed (non-fatal):", err)
+    );
+
+    return res.status(201).json(lead);
+  } catch (err) {
+    console.error("Lead capture error:", err);
+    return res.status(500).json({ error: "Failed to save lead" });
   }
 });
 

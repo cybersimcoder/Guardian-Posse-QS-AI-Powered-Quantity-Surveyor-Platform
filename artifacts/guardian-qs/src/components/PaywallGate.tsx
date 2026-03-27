@@ -84,7 +84,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const grantAccess = (userEmail: string) => {
     setEmail(userEmail);
-    sessionStorage.setItem(SESSION_KEY, userEmail);
+    localStorage.setItem(SESSION_KEY, userEmail);
     setStep("granted");
   };
 
@@ -145,7 +145,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
       return;
     }
 
-    const saved = sessionStorage.getItem(SESSION_KEY);
+    const saved = localStorage.getItem(SESSION_KEY);
     if (saved) {
       checkExistingAccess(saved);
     } else {
@@ -162,11 +162,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setReferrer(document.referrer ?? "");
   }, []);
 
-  // #3 Social proof — fetch real lead count
+  // #3 Social proof — fetch real lead count (public endpoint, no auth needed)
   useEffect(() => {
-    fetch(`${BASE_URL}/api/leads`)
+    fetch(`${BASE_URL}/api/leads/count`)
       .then(r => r.json())
-      .then((leads: any[]) => { if (Array.isArray(leads) && leads.length > 0) setLeadCount(Math.max(leads.length + 44, 47)); })
+      .then((data: { count?: number }) => { if (typeof data.count === "number") setLeadCount(Math.max(data.count + 44, 47)); })
       .catch(() => {});
   }, []);
 
@@ -262,7 +262,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setCheckoutLoading(true);
     setError("");
     try {
-      const userEmail = inputEmail.trim().toLowerCase() || sessionStorage.getItem(SESSION_KEY) || "";
+      const userEmail = inputEmail.trim().toLowerCase() || localStorage.getItem(SESSION_KEY) || "";
       if (!userEmail) { setStep("signup"); return; }
       const res  = await fetch(`${BASE_URL}/api/stripe/checkout`, {
         method:  "POST",
@@ -283,7 +283,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
   };
 
   const handleSignOut = () => {
-    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
     setStep("signup");
     setInputEmail("");
     setInputName("");
