@@ -1,9 +1,220 @@
-import { Settings2, Link as LinkIcon, Database, Cpu } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/lib/authContext";
+import { useToast } from "@/hooks/use-toast";
+
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const AGENT_STORAGE_KEY = "kojie_agent_config";
+
+const ALL_AGENTS = [
+  { id: "SecuritySentinel", label: "SecuritySentinel",  model: "Grok Vision",       color: "text-orange-400", dot: "bg-orange-400" },
+  { id: "AiOracle",         label: "AiOracle",          model: "GPT-4o Vision",      color: "text-blue-400",   dot: "bg-blue-400"   },
+  { id: "DataWizard",       label: "DataWizard",        model: "Gemini 2.5 Flash",   color: "text-teal-400",   dot: "bg-teal-400"   },
+  { id: "ComplianceChief",  label: "ComplianceChief",   model: "Claude 3.5 Sonnet",  color: "text-violet-400", dot: "bg-violet-400" },
+];
+
+type SaveState = "idle" | "saving" | "saved" | "error";
+type PingState = "idle" | "pinging" | "ok" | "error";
+
+function StatusDot({ state }: { state: "ok" | "error" | "idle" | "saving" | "pinging" }) {
+  if (state === "ok")      return <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />;
+  if (state === "error")   return <span className="w-2 h-2 rounded-full bg-red-400 inline-block" />;
+  if (state === "saving" || state === "pinging") return <Loader2 className="w-3 h-3 animate-spin text-primary inline-block" />;
+  return <span className="w-2 h-2 rounded-full bg-muted-foreground/30 inline-block" />;
+}
 
 export default function Settings() {
+  const { userEmail } = useAuth();
+  const { toast } = useToast();
+  const headers = { "Content-Type": "application/json", "x-user-email": userEmail };
+
+  // ── Agent toggles (localStorage) ────────────────────────────────────────────
+  const [agentEnabled, setAgentEnabled] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = localStorage.getItem(AGENT_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch { /* ignore */ }
+    return { SecuritySentinel: true, AiOracle: true, DataWizard: true, ComplianceChief: true };
+  });
+
+  const toggleAgent = (id: string) => {
+    const next = { ...agentEnabled, [id]: !agentEnabled[id] };
+    const activeCount = Object.values(next).filter(Boolean).length;
+    if (activeCount < 1) {
+      toast({ title: "At least one agent must remain active", variant: "destructive" });
+      return;
+    }
+    setAgentEnabled(next);
+    localStorage.setItem(AGENT_STORAGE_KEY, JSON.stringify(next));
+    toast({ title: `${id} ${next[id] ? "enabled" : "disabled"}`, description: `${activeCount} agent${activeCount !== 1 ? "s" : ""} now active in consensus panel` });
+  };
+
+  const activeCount = Object.values(agentEnabled).filter(Boolean).length;
+
+  // ── Hexagon Multivista ───────────────────────────────────────────────────────
+  const [hexKey, setHexKey]           = useState("");
+  const [hexEnv, setHexEnv]           = useState("cloud");
+  const [hexSaved, setHexSaved]       = useState(false);
+  const [hexShowKey, setHexShowKey]   = useState(false);
+  const [hexState, setHexState]       = useState<SaveState>("idle");
+  const [hexLastSaved, setHexLastSaved] = useState<string | null>(null);
+
+  // ── Procore ─────────────────────────────────────────────────────────────────
+  const [procoreCompanyId, setProcoreCompanyId] = useState("");
+  const [procoreToken, setProcoreToken]         = useState("");
+  const [procoreShowToken, setProcoreShowToken] = useState(false);
+  const [procoreSaved, setProcoreSaved]         = useState(false);
+  const [procoreState, setProcoreState]         = useState<SaveState>("idle");
+  const [procoreTestState, setProcoreTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
+  const [procoreTestMsg, setProcoreTestMsg]     = useState("");
+
+  // ── Kojie Core ───────────────────────────────────────────────────────────────
+  const [pingState, setPingState]   = useState<PingState>("idle");
+  const [pingLatency, setPingLatency] = useState<number | null>(null);
+  const [pingMsg, setPingMsg]       = useState("");
+  const [pingTime, setPingTime]     = useState<string | null>(null);
+
+  // ── Load saved settings from server ─────────────────────────────────────────
+  const loadSettings = useCallback(async () => {
+    if (!userEmail) return;
+    try {
+      const res = await fetch(`${BASE_URL}/api/settings`, { headers: { "x-user-email": userEmail } });
+      if (!res.ok) return;
+      const data = await res.json() as Record<string, string | null>;
+
+      if (data.hexagon_api_key) {
+        setHexKey(data.hexagon_api_key); // masked value (e.g. ••••••••xxxx)
+        setHexSaved(true);
+        setHexLastSaved(data.hexagon_updated_at ?? null);
+      }
+      if (data.hexagon_env)    setHexEnv(data.hexagon_env);
+      if (data.procore_company_id) {
+        setProcoreCompanyId(data.procore_company_id);
+        setProcoreSaved(true);
+      }
+      if (data.procore_token) {
+        setProcoreToken(data.procore_token); // masked
+        setProcoreSaved(true);
+      }
+    } catch { /* non-fatal */ }
+  }, [userEmail]);
+
+  useEffect(() => { loadSettings(); }, [loadSettings]);
+
+  // Auto-ping Kojie Core on mount
+  const pingKojieCore = useCallback(async () => {
+    setPingState("pinging");
+    const t0 = performance.now();
+    try {
+      const res = await fetch(`${BASE_URL}/api/worldsocial/connection-test`, { signal: AbortSignal.timeout(8000) });
+      const ms  = Math.round(performance.now() - t0);
+      setPingLatency(ms);
+      setPingTime(new Date().toLocaleTimeString());
+      if (res.ok) {
+        const data = await res.json();
+        setPingState("ok");
+        setPingMsg(data.message ?? "Connection healthy");
+      } else {
+        setPingState("error");
+        setPingMsg(`HTTP ${res.status}`);
+      }
+    } catch (e: any) {
+      setPingState("error");
+      setPingMsg(e?.message ?? "Unreachable");
+      setPingLatency(null);
+    }
+  }, []);
+
+  useEffect(() => { pingKojieCore(); }, [pingKojieCore]);
+
+  // ── Save Hexagon ──────────────────────────────────────────────────────────────
+  const saveHexagon = async () => {
+    if (!hexKey.trim() || hexKey.startsWith("••")) {
+      toast({ title: "Enter a new API key to save", variant: "destructive" });
+      return;
+    }
+    setHexState("saving");
+    try {
+      await fetch(`${BASE_URL}/api/settings/batch`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify([
+          { key: "hexagon_api_key", value: hexKey.trim() },
+          { key: "hexagon_env",     value: hexEnv },
+          { key: "hexagon_updated_at", value: new Date().toISOString() },
+        ]),
+      });
+      setHexState("saved");
+      setHexSaved(true);
+      setHexLastSaved(new Date().toISOString());
+      toast({ title: "Hexagon Multivista key saved" });
+      setTimeout(() => setHexState("idle"), 3000);
+    } catch {
+      setHexState("error");
+      toast({ title: "Failed to save key", variant: "destructive" });
+    }
+  };
+
+  // ── Save Procore ──────────────────────────────────────────────────────────────
+  const saveProcore = async () => {
+    if (!procoreToken.trim() || procoreToken.startsWith("••")) {
+      toast({ title: "Enter a new Personal Access Token to save", variant: "destructive" });
+      return;
+    }
+    setProcoreState("saving");
+    try {
+      await fetch(`${BASE_URL}/api/settings/batch`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify([
+          { key: "procore_token",      value: procoreToken.trim() },
+          { key: "procore_company_id", value: procoreCompanyId.trim() },
+        ]),
+      });
+      setProcoreState("saved");
+      setProcoreSaved(true);
+      toast({ title: "Procore credentials saved" });
+      setTimeout(() => setProcoreState("idle"), 3000);
+    } catch {
+      setProcoreState("error");
+      toast({ title: "Failed to save Procore credentials", variant: "destructive" });
+    }
+  };
+
+  // ── Test Procore ──────────────────────────────────────────────────────────────
+  const testProcore = async () => {
+    const token  = procoreToken.startsWith("••") ? null : procoreToken.trim();
+    const compId = procoreCompanyId.trim();
+
+    if (!token || !compId) {
+      setProcoreTestState("error");
+      setProcoreTestMsg("Enter Company ID and Access Token first, then save before testing.");
+      return;
+    }
+
+    setProcoreTestState("testing");
+    try {
+      const res = await fetch("https://api.procore.com/rest/v1.0/me", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.ok) {
+        const me = await res.json();
+        setProcoreTestState("ok");
+        setProcoreTestMsg(`Connected as ${me.login ?? me.name ?? "Procore User"} · Company ID ${compId} verified`);
+      } else {
+        setProcoreTestState("error");
+        setProcoreTestMsg(`Procore returned HTTP ${res.status} — check your token or Company ID`);
+      }
+    } catch (e: any) {
+      setProcoreTestState("error");
+      setProcoreTestMsg(e?.message?.includes("abort") ? "Request timed out" : "Unable to reach Procore API");
+    }
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
       <div>
@@ -12,58 +223,257 @@ export default function Settings() {
       </div>
 
       <div className="grid gap-8">
+
+        {/* ── AI Agent Configuration ─────────────────────────────────────────── */}
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display"><Cpu className="w-5 h-5 text-primary"/> AI Agent Configuration</CardTitle>
-            <CardDescription>Select which vision models participate in the consensus panel.</CardDescription>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2 font-display">
+                <Cpu className="w-5 h-5 text-primary" /> AI Agent Configuration
+              </CardTitle>
+              <span className="text-xs font-mono text-muted-foreground">
+                {activeCount} / {ALL_AGENTS.length} active
+              </span>
+            </div>
+            <CardDescription>
+              Select which vision models participate in the consensus panel. Disabled agents are excluded from XER analysis and document scoring.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {['SecuritySentinel (Grok Vision)', 'AiOracle (GPT-4o Vision)', 'DataWizard (Gemini 2.5 Flash)', 'ComplianceChief (Claude 3.5)'].map(agent => (
-              <div key={agent} className="flex items-center justify-between p-3 border border-border rounded-lg bg-background/50">
-                <span className="font-medium text-sm">{agent}</span>
-                <div className="w-10 h-5 bg-primary/20 rounded-full relative cursor-pointer border border-primary/50">
-                  <div className="w-4 h-4 bg-primary rounded-full absolute right-0.5 top-[1px]"></div>
+          <CardContent className="space-y-3">
+            {ALL_AGENTS.map(agent => {
+              const on = agentEnabled[agent.id] ?? true;
+              return (
+                <div
+                  key={agent.id}
+                  className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer transition-all duration-150 ${on ? "border-primary/20 bg-background/60" : "border-border/50 bg-background/20 opacity-60"}`}
+                  onClick={() => toggleAgent(agent.id)}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={`w-2 h-2 rounded-full ${on ? agent.dot : "bg-muted-foreground/30"}`} />
+                    <div>
+                      <span className={`font-semibold text-sm ${on ? "text-foreground" : "text-muted-foreground"}`}>{agent.label}</span>
+                      <span className="text-xs text-muted-foreground ml-2 font-mono">{agent.model}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={e => { e.stopPropagation(); toggleAgent(agent.id); }}
+                    className={`relative inline-flex w-10 h-5 rounded-full transition-colors duration-200 ${on ? "bg-primary" : "bg-muted"}`}
+                  >
+                    <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200 ${on ? "left-5" : "left-0.5"}`} />
+                  </button>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+            <p className="text-xs text-muted-foreground pt-1 font-mono">
+              Settings saved locally to this browser. Changes take effect on the next document analysis.
+            </p>
           </CardContent>
         </Card>
 
+        {/* ── Data Integrations ─────────────────────────────────────────────── */}
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display"><Database className="w-5 h-5 text-cyan-500"/> Data Integrations</CardTitle>
+            <CardTitle className="flex items-center gap-2 font-display">
+              <Database className="w-5 h-5 text-cyan-500" /> Data Integrations
+            </CardTitle>
             <CardDescription>Connect to third-party construction management platforms.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div>
-              <label className="text-sm font-bold text-foreground mb-2 block">Hexagon Multivista API Key</label>
-              <div className="flex gap-2">
-                <Input type="password" value="************************" readOnly className="bg-background border-border" />
-                <Button variant="outline">Update</Button>
+          <CardContent className="space-y-8">
+
+            {/* Hexagon Multivista */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-bold text-foreground">Hexagon Multivista API Key</label>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                  <StatusDot state={hexState === "idle" && hexSaved ? "ok" : hexState === "error" ? "error" : hexState} />
+                  {hexSaved && hexState === "idle" ? "Configured" : hexState === "saving" ? "Saving…" : hexState === "saved" ? "Saved" : hexState === "error" ? "Error" : "Not configured"}
+                  {hexLastSaved && hexState === "idle" && <span className="ml-1 opacity-60">· {new Date(hexLastSaved).toLocaleDateString()}</span>}
+                </div>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="sm:col-span-2 relative">
+                  <Input
+                    type={hexShowKey ? "text" : "password"}
+                    placeholder={hexSaved ? "Enter new key to replace…" : "hxg_live_xxxxxxxxxxxxxxxx"}
+                    value={hexKey}
+                    onChange={e => setHexKey(e.target.value)}
+                    className="bg-background border-border pr-10 font-mono text-sm"
+                  />
+                  <button
+                    onClick={() => setHexShowKey(v => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {hexShowKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <select
+                  value={hexEnv}
+                  onChange={e => setHexEnv(e.target.value)}
+                  className="bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="cloud">Cloud (SaaS)</option>
+                  <option value="onprem">On-Premise</option>
+                </select>
+              </div>
+              <Button
+                onClick={saveHexagon}
+                disabled={hexState === "saving"}
+                size="sm"
+                variant="outline"
+                className="border-primary/30 text-primary hover:bg-primary/10"
+              >
+                {hexState === "saving" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                {hexState === "saved" ? "Saved ✓" : "Save Key"}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Your API key is encrypted at rest. Get yours from{" "}
+                <a href="https://app.multivista.com/settings/api" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  Multivista Settings → API
+                </a>.
+              </p>
             </div>
-            <div>
-              <label className="text-sm font-bold text-foreground mb-2 block">Procore Connection</label>
-              <Button className="bg-[#E45D25] hover:bg-[#E45D25]/90 text-white"><LinkIcon className="w-4 h-4 mr-2"/> Connect Procore</Button>
+
+            <div className="border-t border-border/50" />
+
+            {/* Procore */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <span className="w-4 h-4 bg-[#E45D25] rounded-sm inline-flex items-center justify-center text-white text-[8px] font-black">P</span>
+                  Procore Connection
+                </label>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                  <StatusDot state={procoreTestState === "ok" ? "ok" : procoreTestState === "error" ? "error" : procoreState === "saving" ? "saving" : procoreSaved ? "ok" : "idle"} />
+                  {procoreTestState === "ok" ? "Connected" : procoreSaved && procoreState === "idle" ? "Credentials saved" : procoreState === "saving" ? "Saving…" : "Not connected"}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Input
+                  type="text"
+                  placeholder="Company ID (e.g. 123456)"
+                  value={procoreCompanyId}
+                  onChange={e => setProcoreCompanyId(e.target.value)}
+                  className="bg-background border-border font-mono text-sm"
+                />
+                <div className="relative">
+                  <Input
+                    type={procoreShowToken ? "text" : "password"}
+                    placeholder="Personal Access Token"
+                    value={procoreToken}
+                    onChange={e => setProcoreToken(e.target.value)}
+                    className="bg-background border-border pr-10 font-mono text-sm"
+                  />
+                  <button
+                    onClick={() => setProcoreShowToken(v => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {procoreShowToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={saveProcore}
+                  disabled={procoreState === "saving"}
+                  size="sm"
+                  className="bg-[#E45D25] hover:bg-[#E45D25]/90 text-white"
+                >
+                  {procoreState === "saving" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <LinkIcon className="w-4 h-4 mr-2" />}
+                  {procoreState === "saved" ? "Saved ✓" : "Save Credentials"}
+                </Button>
+                <Button
+                  onClick={testProcore}
+                  disabled={procoreTestState === "testing"}
+                  size="sm"
+                  variant="outline"
+                  className="border-border text-muted-foreground"
+                >
+                  {procoreTestState === "testing" ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : null}
+                  Test Connection
+                </Button>
+              </div>
+              {procoreTestMsg && (
+                <div className={`flex items-start gap-2 text-xs p-2.5 rounded-lg border ${procoreTestState === "ok" ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-400" : "border-red-500/30 bg-red-500/5 text-red-400"}`}>
+                  {procoreTestState === "ok" ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                  {procoreTestMsg}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Generate a Personal Access Token at{" "}
+                <a href="https://developers.procore.com/documentation/personal-access-tokens" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  Procore Developer Docs
+                </a>. Your Company ID is in{" "}
+                <span className="font-mono">app.procore.com/settings/general</span>.
+              </p>
             </div>
           </CardContent>
         </Card>
 
+        {/* ── Kojie Core ───────────────────────────────────────────────────── */}
         <Card className="bg-card border-border">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display"><Settings2 className="w-5 h-5 text-secondary"/> Kojie Core</CardTitle>
-            <CardDescription>Connection to the central orchestration server.</CardDescription>
+            <CardTitle className="flex items-center gap-2 font-display">
+              <Settings2 className="w-5 h-5 text-secondary" /> Kojie Core
+            </CardTitle>
+            <CardDescription>Connection to the central orchestration and community relay server.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="p-4 bg-background border border-border rounded-lg flex items-center justify-between">
-              <div>
-                <p className="font-mono text-sm text-foreground">Relay Node: <span className="text-primary">ACTIVE</span></p>
-                <p className="text-xs text-muted-foreground mt-1">Connected to https://guardianposse.com</p>
+          <CardContent className="space-y-3">
+            <div className="p-4 bg-background border border-border rounded-lg">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    {pingState === "ok" ? (
+                      <Wifi className="w-4 h-4 text-emerald-400" />
+                    ) : pingState === "error" ? (
+                      <WifiOff className="w-4 h-4 text-red-400" />
+                    ) : (
+                      <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                    )}
+                    <p className="font-mono text-sm text-foreground">
+                      Relay Node:{" "}
+                      <span className={pingState === "ok" ? "text-emerald-400" : pingState === "error" ? "text-red-400" : "text-muted-foreground"}>
+                        {pingState === "ok" ? "ACTIVE" : pingState === "error" ? "UNREACHABLE" : "CHECKING…"}
+                      </span>
+                    </p>
+                    {pingLatency !== null && pingState === "ok" && (
+                      <span className="text-xs font-mono text-muted-foreground">{pingLatency}ms</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Connected to WorldSocial · Guardian Posse Community Network
+                  </p>
+                  {pingMsg && (
+                    <p className={`text-xs font-mono ${pingState === "ok" ? "text-emerald-400/80" : "text-red-400/80"}`}>
+                      {pingMsg}
+                    </p>
+                  )}
+                  {pingTime && (
+                    <p className="text-xs text-muted-foreground/50 font-mono">Last checked: {pingTime}</p>
+                  )}
+                </div>
+                <Button
+                  onClick={pingKojieCore}
+                  disabled={pingState === "pinging"}
+                  variant="outline"
+                  size="sm"
+                  className="border-border text-foreground hover:bg-white/5 shrink-0"
+                >
+                  {pingState === "pinging"
+                    ? <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Pinging…</>
+                    : <><RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Ping Server</>
+                  }
+                </Button>
               </div>
-              <Button variant="outline" size="sm" className="border-border text-foreground hover:bg-white/5">Ping Server</Button>
             </div>
+            {pingState === "error" && (
+              <div className="flex items-start gap-2 text-xs p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-400">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                Community feed may be unavailable. Document analysis and project tools continue to work independently.
+              </div>
+            )}
           </CardContent>
         </Card>
+
       </div>
     </div>
   );

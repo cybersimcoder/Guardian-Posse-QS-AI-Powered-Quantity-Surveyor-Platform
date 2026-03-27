@@ -16,6 +16,7 @@ import siteBriefRouter from "./site-brief";
 import chatRouter from "./chat";
 import alaraRouter from "./alara";
 import calendarRouter from "./calendar";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
@@ -36,5 +37,6 @@ router.use(intakeRouter);
 router.use(siteBriefRouter);
 router.use(chatRouter);
 router.use(calendarRouter);
+router.use(settingsRouter);
 
 export default router;

@@ -269,3 +269,12 @@ export const communityRepliesTable = pgTable("community_replies", {
 });
 
 export type CommunityReply = typeof communityRepliesTable.$inferSelect;
+
+export const platformSettingsTable = pgTable("platform_settings", {
+  id:        serial("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  key:       text("key").notNull(),
+  value:     text("value"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+export type PlatformSetting = typeof platformSettingsTable.$inferSelect;

@@ -611,6 +611,24 @@ router.post("/documents/parse-xer", (req, res) => {
     }
     const tables = parseXER(content);
     const analysis = analyseSchedule(tables);
+
+    // Respect the ?agents= query param — comma-separated list of enabled agent names
+    const agentsParam = req.query.agents as string | undefined;
+    if (agentsParam) {
+      const enabled = new Set(agentsParam.split(",").map(s => s.trim()).filter(Boolean));
+      if (enabled.size > 0) {
+        analysis.agents = analysis.agents.filter((a: any) => enabled.has(a.agentName));
+        const confidences = analysis.agents.map((a: any) => a.confidence as number);
+        if (confidences.length > 0) {
+          const mean = confidences.reduce((s: number, v: number) => s + v, 0) / confidences.length;
+          const stddev = Math.sqrt(confidences.map((v: number) => (v - mean) ** 2).reduce((s: number, v: number) => s + v, 0) / confidences.length);
+          analysis.consensus.agreementLevel = stddev < 3 ? "UNANIMOUS" : stddev < 6 ? "STRONG" : stddev < 10 ? "MODERATE" : "DISPUTED";
+          analysis.consensus.meanConfidence = Math.round(mean * 10) / 10;
+          analysis.consensus.stddev = Math.round(stddev * 10) / 10;
+        }
+      }
+    }
+
     res.json({ success: true, parsedAt: new Date().toISOString(), ...analysis });
   } catch (err: any) {
     res.status(500).json({ error: "parse_failed", message: err?.message ?? "XER parsing failed" });
