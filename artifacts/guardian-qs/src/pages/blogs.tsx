@@ -1,7 +1,5 @@
 import { BookOpen, ExternalLink, Clock, Tag } from "lucide-react";
 
-const BASE_SITE = `${window.location.origin}/kojie-tools`;
-
 const POSTS = [
   { slug: "marssim-software-2026", title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026", category: "Software", readTime: "8 min read" },
   { slug: "dcgl-calculator-guide", title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained", category: "Technical Guide", readTime: "10 min read" },
@@ -26,6 +24,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function Blogs() {
+  const BASE_SITE = `${window.location.origin}/kojie-tools`;
   return (
     <div className="p-6 md:p-10 space-y-8 max-w-5xl mx-auto">
       <div className="flex items-start justify-between gap-4 flex-wrap">

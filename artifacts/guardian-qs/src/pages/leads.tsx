@@ -54,11 +54,15 @@ function exportCsv(leads: Lead[]) {
   URL.revokeObjectURL(url);
 }
 
+const ADMIN_KEY = "kojie-admin-2025";
+
 export default function Leads() {
   const { data: leads = [], isLoading, isError } = useQuery<Lead[]>({
     queryKey: ["/api/leads"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/leads`);
+      const res = await fetch(`${BASE_URL}/api/leads`, {
+        headers: { "x-admin-key": ADMIN_KEY },
+      });
       if (!res.ok) throw new Error("Failed to fetch leads");
       return res.json();
     },
