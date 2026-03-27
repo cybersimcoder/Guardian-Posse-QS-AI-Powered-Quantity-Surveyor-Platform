@@ -14,8 +14,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "26 March 2026";
-const VERSION = "v4.0.0";
+const EFFECTIVE_DATE = "27 March 2026";
+const VERSION = "v4.1.0";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
@@ -86,7 +86,7 @@ function PrivacyPolicy() {
         </div>
         <KeyPoint type="green">Site investigation photos and survey data are processed by AI agents solely to support quantity surveying and decommissioning progress documentation for the Client's licensed facility. We never sell your data or use it to train AI models.</KeyPoint>
         <KeyPoint type="green">Sovereign 144 hashes are one-way cryptographic fingerprints — they verify data integrity but cannot reconstruct your original data.</KeyPoint>
-        <KeyPoint type="blue">AI analysis runs on compute infrastructure within the United States. Vision model providers (Google, OpenAI, Anthropic, xAI) process data under enterprise agreements — no training on your data.</KeyPoint>
+        <KeyPoint type="blue">AI analysis runs across four genuinely different model families (Grok Vision, GPT-4o, Gemini 2.5 Flash, Claude Sonnet) via enterprise agreements — no training on your data. A Guardian Posse relay connects this platform to gpcybersecurity.com for task orchestration; measurement results submitted to that relay are governed by the same data handling standards described here.</KeyPoint>
         <KeyPoint type="yellow">Radiation survey measurements and financial BOQ data are encrypted at rest (AES-256) and in transit (TLS 1.3). Retention is 10 years minimum per NRC decommissioning record requirements and applicable state law.</KeyPoint>
         <KeyPoint type="orange">Access to each project environment is restricted exclusively to personnel authorised by the Client and the Consultant of record. No cross-project data access is possible.</KeyPoint>
       </div>
@@ -123,10 +123,10 @@ function PrivacyPolicy() {
         <P>Site photos and survey data are processed through the <Highlight>4-Agent Consensus Engine</Highlight> — each submission is independently analysed by four AI models to reach statistical consensus:</P>
         <div className="grid grid-cols-2 gap-2 not-prose">
           {[
-            { name: "SecuritySentinel", model: "xAI Grok Vision", role: "Image integrity & chain of custody verification" },
+            { name: "SecuritySentinel", model: "xAI Grok-2 Vision", role: "Image integrity & chain of custody verification" },
             { name: "AiOracle", model: "OpenAI GPT-4o Vision", role: "Object identification & predictive estimation" },
-            { name: "DataWizard", model: "Google Gemini 2.5 Flash", role: "Statistical analysis & consensus calculation" },
-            { name: "ComplianceChief", model: "Anthropic Claude 3.5", role: "MARSSIM standards validation & precise measurement" },
+            { name: "DataWizard", model: "Google Gemini 2.5 Flash Vision", role: "Statistical analysis & BOQ correlation (Gemini native API)" },
+            { name: "ComplianceChief", model: "Anthropic Claude Sonnet Vision", role: "MARSSIM standards validation & precise measurement (Claude native API)" },
           ].map(agent => (
             <div key={agent.name} className="bg-background/50 border border-border rounded-lg p-3">
               <p className="text-xs font-bold text-foreground">{agent.name}</p>
@@ -423,6 +423,7 @@ function DataProcessingAgreement() {
             { measure: "Data Isolation", detail: "Each Client project is stored in an isolated tenant environment. PostgreSQL Row Level Security (RLS) prevents any cross-project data access. Object storage is project-specific with dedicated access credentials." },
             { measure: "Nuclear Data Handling", detail: "MARSSIM radiation survey data is classified as sensitive nuclear materials information. Access to raw measurement data, hot-zone records, and DCGL exceedance reports is logged and auditable per NRC requirements." },
             { measure: "Incident Response", detail: "Security incidents are reported to the Consultant and Client within 24 hours. Security incident logs are maintained for the full 10-year project retention period. Automated anomaly detection via the SecuritySentinel (Grok) agent." },
+            { measure: "Guardian Posse Relay Authentication", detail: "The relay connection to gpcybersecurity.com authenticates via a CROSS_PLATFORM_SSO_SECRET shared token. In the absence of this token the relay operates in local-only mode with no data transmitted to the platform. All relay traffic is encrypted with TLS 1.3. The relay heartbeat transmits no personal or project data — only operational metrics." },
           ].map(({ measure, detail }) => (
             <div key={measure} className="bg-background/50 border border-border rounded-lg p-3 flex gap-3">
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -448,12 +449,13 @@ function DataProcessingAgreement() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { name: "Google Cloud Platform", purpose: "Infrastructure hosting, object storage, key management", location: "US (no cross-border)" },
-                { name: "Google Gemini 2.5 Flash", purpose: "DataWizard — statistical analysis & consensus calculation", location: "US (no training)" },
-                { name: "OpenAI GPT-4o", purpose: "AiOracle — photo analysis & predictive estimation", location: "US (no training)" },
-                { name: "Anthropic Claude 3.5", purpose: "ComplianceChief — MARSSIM standards validation", location: "US (no training)" },
-                { name: "xAI Grok", purpose: "SecuritySentinel — image integrity & chain of custody", location: "US (no training)" },
-                { name: "Neon PostgreSQL", purpose: "Relational database for project, survey & claims data", location: "US (us-east-1)" },
+                { name: "Google Cloud Platform / GCS", purpose: "Infrastructure hosting, object storage (photos), key management", location: "US (no cross-border)" },
+                { name: "Google Gemini 2.5 Flash Vision", purpose: "DataWizard — statistical vision analysis & BOQ correlation via Gemini native API", location: "US (no training)" },
+                { name: "OpenAI GPT-4o Vision", purpose: "AiOracle — photo quantity analysis & intent parsing for NL questions", location: "US (no training)" },
+                { name: "Anthropic Claude Sonnet Vision", purpose: "ComplianceChief — MARSSIM regulatory validation via Claude native Messages API", location: "US (no training)" },
+                { name: "xAI Grok-2 Vision", purpose: "SecuritySentinel — image integrity & chain of custody", location: "US (no training)" },
+                { name: "Guardian Posse (gpcybersecurity.com)", purpose: "Local Agent Relay — task dispatch, orchestration, and Sovereign 144 verification hub. Receives consensus measurement results when relay tasks are dispatched by the Agent Guild. No raw photo data is transmitted — only derived measurement results, confidence scores, and sovereign hashes.", location: "US (cpwe.biz — same legal entity)" },
+                { name: "Neon PostgreSQL", purpose: "Relational database for project, survey, claims & platform settings data", location: "US (us-east-1)" },
                 { name: "Stripe", purpose: "Payment processing & subscription management", location: "US (PCI DSS Level 1)" },
               ].map(row => (
                 <tr key={row.name}>
@@ -466,6 +468,40 @@ function DataProcessingAgreement() {
           </table>
         </div>
         <P>The Consultant and Client will be notified 30 days before any sub-processor changes. Sub-processor agreements are available on request to authorised project personnel.</P>
+      </SectionBlock>
+
+      <SectionBlock title="Guardian Posse Relay — Data Flow Disclosure" icon={<Server className="w-4 h-4" />}>
+        <P>The {PLATFORM} server operates a <Highlight>Local Agent Relay</Highlight> that connects to the Guardian Posse platform at <Highlight>gpcybersecurity.com</Highlight> (operated by {COMPANY} — the same legal entity). The relay enables task dispatch from the Agent Guild and Sovereign 144 mathematical verification. The following data flows are active when the relay is enabled:</P>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono">Direction</th>
+                <th className="text-left py-2 pr-4 text-muted-foreground font-mono">Data Transmitted</th>
+                <th className="text-left py-2 text-muted-foreground font-mono">Personal / Sensitive?</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {[
+                { dir: "kojie.works → gpcybersecurity.com", data: "Relay registration: relay name, platform type, capabilities list, version, home domain. No personal or project data.", personal: "No" },
+                { dir: "kojie.works → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
+                { dir: "kojie.works → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
+                { dir: "gpcybersecurity.com → kojie.works (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
+              ].map(row => (
+                <tr key={row.dir}>
+                  <td className="py-2 pr-4 text-foreground font-medium font-mono text-[10px]">{row.dir}</td>
+                  <td className="py-2 pr-4 text-muted-foreground">{row.data}</td>
+                  <td className={`py-2 font-mono text-[10px] ${row.personal === "No" ? "text-emerald-400" : "text-orange-400"}`}>{row.personal}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-3">
+          <p className="text-xs font-bold text-cyan-400 mb-1.5">Same Legal Entity</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Both <Highlight>kojie.works</Highlight> and <Highlight>gpcybersecurity.com</Highlight> are operated by <Highlight>{COMPANY}</Highlight>. Measurement results transmitted to the Guardian Posse relay remain within the same corporate data environment and are subject to identical security, retention, and access control standards. No measurement data is disclosed to any third party through the relay protocol.</p>
+        </div>
+        <P>The relay operates in <Highlight>local-only mode</Highlight> by default (no data transmitted) until the CROSS_PLATFORM_SSO_SECRET environment variable is configured. The relay's current registration status is visible in the platform Settings page under Kojie Core.</P>
       </SectionBlock>
 
       <SectionBlock title="Regulatory Data Commitments" icon={<FileText className="w-4 h-4" />}>
