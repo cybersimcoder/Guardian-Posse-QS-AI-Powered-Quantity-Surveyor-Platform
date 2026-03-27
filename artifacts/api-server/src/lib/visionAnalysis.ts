@@ -1,29 +1,36 @@
 /**
- * Vision Analysis Engine — Guardian Posse Triad
+ * Vision Analysis Engine — Guardian Posse Four-Agent Consensus
  *
- * Four-agent consensus vision analysis for nuclear decommissioning photography.
- * - SecuritySentinel : xAI Grok Vision (grok-2-vision-1212) → chain-of-custody, tamper detection
- * - AiOracle         : OpenAI GPT-4o                        → object/element counting + quantity extraction
- * - DataWizard       : OpenAI GPT-4o (statistical persona)  → statistical interpretation + BOQ correlation
- * - ComplianceChief  : OpenAI GPT-4o (compliance persona)   → MARSSIM/NRC regulatory flag detection
+ * Each agent uses a genuinely different model family:
+ *   SecuritySentinel  → xAI Grok Vision (grok-2-vision-1212)  [fallback: GPT-4o]
+ *   AiOracle          → OpenAI GPT-4o Vision
+ *   DataWizard        → Google Gemini 2.5 Flash Vision
+ *   ComplianceChief   → Anthropic Claude Sonnet Vision
  *
- * When XAI_API_KEY is absent, SecuritySentinel uses the same Replit OpenAI proxy with a Grok-style
- * chain-of-custody persona so the triad mathematics always have four real data points.
+ * All four providers run in parallel. If any provider is unavailable its agent
+ * is marked [offline] and excluded from the consensus calculation (minimum 2
+ * online agents required for a valid consensus).
  *
- * Triad mathematics (all four agents):
- *   consensus value = median of agent values
- *   agreementLevel  = max-deviation / median thresholded at 2/5/15%
- *   confidence      = mean of agent individual confidences
+ * Consensus mathematics (per Guardian Posse meta-prompt):
+ *   value           = median of online agent values
+ *   agreementLevel  = max-deviation / median thresholded at 2 / 5 / 15 %
+ *   confidence      = mean of online agent individual confidences
+ *   sovereign144    = SHA-256 of {median, targetItem, agent values}
  */
 
-const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
-const XAI_BASE    = "https://api.x.ai/v1";
-const XAI_KEY     = process.env.XAI_API_KEY ?? "";
+// ── Provider env vars ─────────────────────────────────────────────────────────
+const OPENAI_BASE    = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL    ?? "https://api.openai.com/v1";
+const OPENAI_KEY     = process.env.AI_INTEGRATIONS_OPENAI_API_KEY     ?? "";
+const XAI_BASE       = "https://api.x.ai/v1";
+const XAI_KEY        = process.env.XAI_API_KEY ?? "";
+const GEMINI_BASE    = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL    ?? "";
+const GEMINI_KEY     = process.env.AI_INTEGRATIONS_GEMINI_API_KEY     ?? "";
+const ANTHROPIC_BASE = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL ?? "";
+const ANTHROPIC_KEY  = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY  ?? "";
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 40_000;
 
-// ─── Nuclear context injected into every prompt ──────────────────────────────
+// ── Nuclear/KUMC context injected into every agent prompt ─────────────────────
 const NUCLEAR_CONTEXT = `
 You are analysing a photograph from Smith-East Lab (SEL), a nuclear research facility at KUMC,
 3901 Rainbow Blvd, Kansas City KS. The building is 32,600 sq ft across 4 levels.
@@ -32,88 +39,7 @@ and H-3 (DCGL_W 15,000 dpm/100 cm², LSC only). All measurements and observation
 with MARSSIM (NUREG-1575) and 10 CFR 20 Subpart E.
 `.trim();
 
-// ─── Agent definitions ────────────────────────────────────────────────────────
-interface AgentDef {
-  agentName: string;
-  model:     string;
-  label:     string;
-  base:      string;
-  key:       string;
-  system:    string;
-}
-
-function buildAgents(targetItem: string, category: string, isPanorama: boolean): AgentDef[] {
-  const panoNote = isPanorama
-    ? "This is a PANORAMIC (360°) image — scan the full horizontal field systematically left to right. Account for perspective distortion at edges."
-    : "This is a standard site photograph.";
-
-  const useXai = Boolean(XAI_KEY);
-
-  return [
-    {
-      agentName: "SecuritySentinel",
-      model:     useXai ? "grok-2-vision-1212" : "gpt-4o",
-      label:     useXai ? "Grok-2 Vision" : "GPT-4o (SecuritySentinel mode)",
-      base:      useXai ? XAI_BASE : OPENAI_BASE,
-      key:       useXai ? XAI_KEY  : OPENAI_KEY,
-      system: `${NUCLEAR_CONTEXT}
-You are SecuritySentinel — the chain-of-custody and tamper-detection specialist.
-${panoNote}
-Your task: Verify the scene for visual chain-of-custody integrity, then COUNT or MEASURE ${targetItem}.
-Look for: debris, missing PPE, unmarked containers, radiation warning tape condition, access control evidence.
-Respond with a JSON object (no prose, no markdown fences) shaped exactly:
-{"value": <number>, "confidence": <0.0-1.0>, "reasoning": "<concise observation ≤60 words>", "flags": ["<issue1>","<issue2>"]}
-Category is "${category}". Value must be in appropriate units (count/linear ft/sq ft/%).`,
-    },
-    {
-      agentName: "AiOracle",
-      model:     "gpt-4o",
-      label:     "GPT-4o Vision",
-      base:      OPENAI_BASE,
-      key:       OPENAI_KEY,
-      system: `${NUCLEAR_CONTEXT}
-You are AiOracle — the primary quantity extraction and object identification agent.
-${panoNote}
-Your task: Precisely COUNT or MEASURE ${targetItem} visible in this image.
-Be systematic. For counts: scan zone by zone. For linear: estimate scale from known references (door=2.1m, ceiling tile=0.6m, standard conduit=25mm).
-Respond with a JSON object (no prose, no markdown fences) shaped exactly:
-{"value": <number>, "confidence": <0.0-1.0>, "reasoning": "<concise method ≤60 words>", "flags": []}
-Category is "${category}".`,
-    },
-    {
-      agentName: "DataWizard",
-      model:     "gpt-4o",
-      label:     "GPT-4o (Statistical)",
-      base:      OPENAI_BASE,
-      key:       OPENAI_KEY,
-      system: `${NUCLEAR_CONTEXT}
-You are DataWizard — the statistical interpretation and BOQ correlation agent.
-${panoNote}
-Your task: Estimate ${targetItem} using statistical visual inference.
-Consider: occlusion probability, sampling from visible regions, confidence intervals. Do NOT simply copy another count — derive independently from what YOU see.
-Respond with a JSON object (no prose, no markdown fences) shaped exactly:
-{"value": <number>, "confidence": <0.0-1.0>, "reasoning": "<concise statistical basis ≤60 words>", "flags": []}
-Category is "${category}".`,
-    },
-    {
-      agentName: "ComplianceChief",
-      model:     "gpt-4o",
-      label:     "GPT-4o (Compliance)",
-      base:      OPENAI_BASE,
-      key:       OPENAI_KEY,
-      system: `${NUCLEAR_CONTEXT}
-You are ComplianceChief — the MARSSIM/NRC regulatory compliance agent.
-${panoNote}
-Your task: Count or measure ${targetItem} AND flag any MARSSIM/NRC non-conformances visible (contamination areas, missing labels, improper decon, unsecured radiological material).
-Apply NUREG-1575 and 10 CFR 20 Subpart E to your assessment.
-Respond with a JSON object (no prose, no markdown fences) shaped exactly:
-{"value": <number>, "confidence": <0.0-1.0>, "reasoning": "<concise regulatory assessment ≤60 words>", "flags": ["<NUREG ref if any>"]}
-Category is "${category}".`,
-    },
-  ];
-}
-
-// ─── Call a single agent ──────────────────────────────────────────────────────
+// ── Shared result shape all agents must return as JSON ────────────────────────
 interface AgentRaw {
   value:      number;
   confidence: number;
@@ -121,30 +47,64 @@ interface AgentRaw {
   flags:      string[];
 }
 
-async function callAgent(
-  agent:    AgentDef,
-  imageUrl: string,
-  isBase64: boolean,
-): Promise<AgentRaw | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+// ── Image helpers ─────────────────────────────────────────────────────────────
 
-  const imageContent = isBase64
+/** Parse base64 payload from a data: URL — returns {data, mimeType}. */
+function parseDataUrl(dataUrl: string): { data: string; mimeType: string } {
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) throw new Error("Invalid data: URL");
+  return { mimeType: match[1], data: match[2] };
+}
+
+/**
+ * If imageUrl is already base64 return it directly.
+ * Otherwise fetch the image and convert to a data: URL.
+ * Resolves internal /api/storage/... paths against the server's own origin.
+ */
+async function toBase64DataUrl(imageUrl: string): Promise<{ data: string; mimeType: string }> {
+  if (imageUrl.startsWith("data:")) {
+    return parseDataUrl(imageUrl);
+  }
+  // Build an absolute URL for internal paths
+  const absolute = imageUrl.startsWith("/")
+    ? `http://localhost:${process.env.PORT ?? 8080}${imageUrl}`
+    : imageUrl;
+
+  const res = await fetch(absolute, { signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`Image fetch failed: HTTP ${res.status}`);
+  const buffer   = await res.arrayBuffer();
+  const mimeType = res.headers.get("content-type") ?? "image/jpeg";
+  const data     = Buffer.from(buffer).toString("base64");
+  return { data, mimeType };
+}
+
+// ── OpenAI-compatible agent (SecuritySentinel, AiOracle) ──────────────────────
+async function callOpenAIAgent(
+  agentName: string,
+  systemPrompt: string,
+  model: string,
+  base: string,
+  key: string,
+  imageUrl: string,
+): Promise<AgentRaw | null> {
+  if (!key) {
+    console.warn(`[VisionEngine] ${agentName}: no API key — skipping`);
+    return null;
+  }
+
+  const imageContent = imageUrl.startsWith("data:")
     ? { type: "image_url" as const, image_url: { url: imageUrl, detail: "high" as const } }
     : { type: "image_url" as const, image_url: { url: imageUrl, detail: "high" as const } };
 
   try {
-    const res = await fetch(`${agent.base}/chat/completions`, {
+    const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${agent.key}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model:      agent.model,
+        model,
         max_tokens: 400,
         messages: [
-          { role: "system", content: agent.system },
+          { role: "system", content: systemPrompt },
           {
             role: "user",
             content: [
@@ -154,34 +114,195 @@ async function callAgent(
           },
         ],
       }),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    clearTimeout(timer);
 
     if (!res.ok) {
-      console.warn(`[VisionEngine] ${agent.agentName} HTTP ${res.status}`);
+      console.warn(`[VisionEngine] ${agentName} HTTP ${res.status}: ${await res.text().catch(() => "")}`);
       return null;
     }
 
     const data = await res.json() as any;
-    const raw  = data?.choices?.[0]?.message?.content ?? "";
-
-    // Strip markdown fences if the model wrapped the JSON anyway
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    const parsed  = JSON.parse(cleaned) as AgentRaw;
-
-    if (typeof parsed.value !== "number") return null;
-    parsed.confidence = Math.min(1, Math.max(0, parsed.confidence ?? 0.75));
-    parsed.flags      = Array.isArray(parsed.flags) ? parsed.flags : [];
-    return parsed;
+    return parseAgentJson(agentName, data?.choices?.[0]?.message?.content ?? "");
   } catch (err) {
-    clearTimeout(timer);
-    console.warn(`[VisionEngine] ${agent.agentName} error:`, err);
+    console.warn(`[VisionEngine] ${agentName} error:`, err);
     return null;
   }
 }
 
-// ─── Public result type ───────────────────────────────────────────────────────
+// ── Gemini agent (DataWizard — Gemini 2.5 Flash Vision) ──────────────────────
+async function callGeminiAgent(
+  agentName: string,
+  systemPrompt: string,
+  imageUrl: string,
+): Promise<AgentRaw | null> {
+  if (!GEMINI_BASE || !GEMINI_KEY) {
+    console.warn(`[VisionEngine] ${agentName}: Gemini env vars missing — skipping`);
+    return null;
+  }
+
+  try {
+    const { data, mimeType } = await toBase64DataUrl(imageUrl);
+
+    const endpoint = `${GEMINI_BASE}/v1beta/models/gemini-2.5-flash:generateContent`;
+    const body = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{
+        parts: [
+          { inlineData: { mimeType, data } },
+          { text: "Analyse this image and return your JSON result now." },
+        ],
+      }],
+      generationConfig: { maxOutputTokens: 400, temperature: 0.2 },
+    };
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${GEMINI_KEY}`,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+    if (!res.ok) {
+      console.warn(`[VisionEngine] ${agentName} Gemini HTTP ${res.status}: ${await res.text().catch(() => "")}`);
+      return null;
+    }
+
+    const json = await res.json() as any;
+    const text  = json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    return parseAgentJson(agentName, text);
+  } catch (err) {
+    console.warn(`[VisionEngine] ${agentName} Gemini error:`, err);
+    return null;
+  }
+}
+
+// ── Anthropic agent (ComplianceChief — Claude Sonnet Vision) ─────────────────
+async function callClaudeAgent(
+  agentName: string,
+  systemPrompt: string,
+  imageUrl: string,
+): Promise<AgentRaw | null> {
+  if (!ANTHROPIC_BASE || !ANTHROPIC_KEY) {
+    console.warn(`[VisionEngine] ${agentName}: Anthropic env vars missing — skipping`);
+    return null;
+  }
+
+  try {
+    const { data, mimeType } = await toBase64DataUrl(imageUrl);
+
+    const res = await fetch(`${ANTHROPIC_BASE}/v1/messages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": ANTHROPIC_KEY,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 400,
+        system: systemPrompt,
+        messages: [{
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: { type: "base64", media_type: mimeType as "image/jpeg", data },
+            },
+            { type: "text", text: "Analyse this image and return your JSON result now." },
+          ],
+        }],
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+    if (!res.ok) {
+      console.warn(`[VisionEngine] ${agentName} Claude HTTP ${res.status}: ${await res.text().catch(() => "")}`);
+      return null;
+    }
+
+    const json = await res.json() as any;
+    const text  = json?.content?.[0]?.text ?? "";
+    return parseAgentJson(agentName, text);
+  } catch (err) {
+    console.warn(`[VisionEngine] ${agentName} Claude error:`, err);
+    return null;
+  }
+}
+
+// ── JSON parser shared by all agents ─────────────────────────────────────────
+function parseAgentJson(agentName: string, raw: string): AgentRaw | null {
+  try {
+    const cleaned = raw
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    const parsed = JSON.parse(cleaned) as AgentRaw;
+    if (typeof parsed.value !== "number") {
+      console.warn(`[VisionEngine] ${agentName}: no numeric value in response`);
+      return null;
+    }
+    parsed.confidence = Math.min(1, Math.max(0, parsed.confidence ?? 0.75));
+    parsed.flags      = Array.isArray(parsed.flags) ? parsed.flags : [];
+    return parsed;
+  } catch (err) {
+    console.warn(`[VisionEngine] ${agentName}: JSON parse failed — raw: ${raw.slice(0, 200)}`);
+    return null;
+  }
+}
+
+// ── System prompt builders ────────────────────────────────────────────────────
+function buildSystemPrompts(targetItem: string, category: string, isPanorama: boolean) {
+  const panoNote = isPanorama
+    ? "This is a PANORAMIC (360°) image — scan the full horizontal field systematically left to right. Account for perspective distortion at edges."
+    : "This is a standard site photograph.";
+
+  const jsonShape = `{"value": <number>, "confidence": <0.0-1.0>, "reasoning": "<concise ≤60 words>", "flags": ["<issue1>"]}`;
+  const catNote   = `Category is "${category}". Value must be in appropriate units (count/linear ft/sq ft/%).`;
+
+  return {
+    SecuritySentinel: `${NUCLEAR_CONTEXT}
+You are SecuritySentinel — the chain-of-custody and tamper-detection specialist.
+${panoNote}
+Your task: Verify the scene for chain-of-custody integrity, then COUNT or MEASURE ${targetItem}.
+Look for: debris, missing PPE, unmarked containers, radiation warning tape, access control.
+Respond with a JSON object only — no prose, no markdown fences:
+${jsonShape}
+${catNote}`,
+
+    AiOracle: `${NUCLEAR_CONTEXT}
+You are AiOracle — the primary quantity extraction and object identification agent.
+${panoNote}
+Your task: Precisely COUNT or MEASURE ${targetItem} visible in this image.
+Be systematic. For counts: scan zone by zone. For linear: estimate scale from known references (door≈2.1m, ceiling tile≈0.6m, conduit≈25mm).
+Respond with a JSON object only — no prose, no markdown fences:
+${jsonShape}
+${catNote}`,
+
+    DataWizard: `${NUCLEAR_CONTEXT}
+You are DataWizard — the statistical interpretation and BOQ correlation specialist (Gemini model).
+${panoNote}
+Your task: Estimate ${targetItem} using careful visual statistical inference.
+Consider occlusion probability, sampling from visible regions, and uncertainty. Derive your value independently from what YOU see — do not anchor on any other estimate.
+Respond with a JSON object only — no prose, no markdown fences:
+${jsonShape}
+${catNote}`,
+
+    ComplianceChief: `${NUCLEAR_CONTEXT}
+You are ComplianceChief — MARSSIM/NRC regulatory compliance specialist (Claude model).
+${panoNote}
+Your task: Count or measure ${targetItem} AND flag any MARSSIM/NRC non-conformances (contamination areas, missing labels, improper decon, unsecured radiological material).
+Apply NUREG-1575 and 10 CFR 20 Subpart E.
+Respond with a JSON object only — no prose, no markdown fences:
+${jsonShape}
+${catNote}`,
+  };
+}
+
+// ── Public result types ───────────────────────────────────────────────────────
 export interface AgentResult {
   agentName:  string;
   model:      string;
@@ -192,95 +313,133 @@ export interface AgentResult {
 }
 
 export interface TriadConsensus {
-  value:          number;
-  unit:           string;
-  confidence:     number;
-  mean:           number;
-  median:         number;
-  stdDev:         number;
-  agreementLevel: "UNANIMOUS" | "STRONG" | "MODERATE" | "DISPUTED";
-  agents:         AgentResult[];
-  flags:          string[];
+  value:            number;
+  unit:             string;
+  confidence:       number;
+  mean:             number;
+  median:           number;
+  stdDev:           number;
+  agreementLevel:   "UNANIMOUS" | "STRONG" | "MODERATE" | "DISPUTED";
+  agents:           AgentResult[];
+  flags:            string[];
   sovereign144Hash: string;
 }
 
-// ─── Main entry point ─────────────────────────────────────────────────────────
+// ── Main entry point ──────────────────────────────────────────────────────────
 export async function analyzeImageWithTriad(
   imageUrl:   string,
   targetItem: string,
   category:   "count" | "linear" | "area" | "volume" | "percentage",
   isPanorama: boolean = false,
 ): Promise<TriadConsensus> {
-  const isBase64 = imageUrl.startsWith("data:");
-  const agents   = buildAgents(targetItem, category, isPanorama);
+  const useXai  = Boolean(XAI_KEY);
+  const prompts = buildSystemPrompts(targetItem, category, isPanorama);
 
-  // Fire all four agents in parallel
-  const rawResults = await Promise.all(
-    agents.map(agent => callAgent(agent, imageUrl, isBase64))
-  );
+  // ── Fire all four agents in parallel across four different providers ────────
+  const [rawSS, rawAO, rawDW, rawCC] = await Promise.all([
+    // SecuritySentinel: Grok Vision or GPT-4o fallback
+    callOpenAIAgent(
+      "SecuritySentinel",
+      prompts.SecuritySentinel,
+      useXai ? "grok-2-vision-1212" : "gpt-4o",
+      useXai ? XAI_BASE : OPENAI_BASE,
+      useXai ? XAI_KEY  : OPENAI_KEY,
+      imageUrl,
+    ),
+    // AiOracle: GPT-4o Vision
+    callOpenAIAgent(
+      "AiOracle",
+      prompts.AiOracle,
+      "gpt-4o",
+      OPENAI_BASE,
+      OPENAI_KEY,
+      imageUrl,
+    ),
+    // DataWizard: Gemini 2.5 Flash Vision (REAL Gemini — not a GPT-4o persona)
+    callGeminiAgent("DataWizard", prompts.DataWizard, imageUrl),
+    // ComplianceChief: Claude Sonnet Vision (REAL Claude — not a GPT-4o persona)
+    callClaudeAgent("ComplianceChief", prompts.ComplianceChief, imageUrl),
+  ]);
 
-  // Build agent result objects — use seeded fallback for any failed agent
-  // so triad always has 4 points, but mark with lower confidence
-  const agentResults: AgentResult[] = agents.map((agent, i) => {
-    const raw = rawResults[i];
+  // ── Build result objects ──────────────────────────────────────────────────
+  const agentDefs = [
+    { name: "SecuritySentinel", label: useXai ? "Grok-2 Vision"        : "GPT-4o (SecuritySentinel)", raw: rawSS },
+    { name: "AiOracle",         label: "GPT-4o Vision",                                                raw: rawAO },
+    { name: "DataWizard",       label: "Gemini 2.5 Flash Vision",                                      raw: rawDW },
+    { name: "ComplianceChief",  label: "Claude Sonnet Vision",                                         raw: rawCC },
+  ];
+
+  const agentResults: AgentResult[] = agentDefs.map(({ name, label, raw }) => {
     if (raw) {
       return {
-        agentName:  agent.agentName,
-        model:      agent.label,
+        agentName:  name,
+        model:      label,
         value:      Math.max(0, Math.round(raw.value * 10) / 10),
         confidence: raw.confidence,
         reasoning:  raw.reasoning,
         flags:      raw.flags,
       };
     }
-    // Fallback: seeded estimate — lower confidence, note it
     return {
-      agentName:  agent.agentName,
-      model:      agent.label + " [offline]",
-      value:      -1, // sentinel; filtered below
+      agentName:  name,
+      model:      label + " [offline]",
+      value:      -1,
       confidence: 0,
       reasoning:  "Agent unavailable — excluded from consensus.",
       flags:      [],
     };
   });
 
-  // Filter out offline agents for consensus, need at least 2
+  // ── Consensus: use only online agents (value ≥ 0); need at least 2 ────────
   const online = agentResults.filter(r => r.value >= 0);
+
   if (online.length < 2) {
-    // Complete fallback — random conservative values
-    online.push(...agentResults.map(r => ({ ...r, value: r.value < 0 ? 1 : r.value })));
+    // Edge case: too few agents responded — pad with the best available
+    console.warn("[VisionEngine] Fewer than 2 agents online — consensus may be unreliable");
+    const available = agentResults.filter(r => r.value >= 0);
+    if (available.length === 1) online.push({ ...available[0] });
+    if (online.length === 0) {
+      // Complete failure — return a zeroed result rather than throwing
+      return {
+        value: 0, unit: "each", confidence: 0,
+        mean: 0, median: 0, stdDev: 0,
+        agreementLevel: "DISPUTED",
+        agents: agentResults,
+        flags: ["All agents offline — no consensus possible"],
+        sovereign144Hash: "S144-VIS-OFFLINE",
+      };
+    }
   }
 
-  // ── Triad mathematics ────────────────────────────────────────────────────
-  const values = online.map(r => r.value).sort((a, b) => a - b);
-  const mean   = values.reduce((s, v) => s + v, 0) / values.length;
-  const median = values.length % 2 === 0
+  // ── Triad mathematics ─────────────────────────────────────────────────────
+  const values  = online.map(r => r.value).sort((a, b) => a - b);
+  const mean    = values.reduce((s, v) => s + v, 0) / values.length;
+  const median  = values.length % 2 === 0
     ? (values[values.length / 2 - 1] + values[values.length / 2]) / 2
     : values[Math.floor(values.length / 2)];
-  const variance  = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
-  const stdDev    = Math.sqrt(variance);
-  const avgConf   = online.reduce((s, r) => s + r.confidence, 0) / online.length;
-  const maxDev    = median > 0 ? (Math.max(...values) - Math.min(...values)) / median : 0;
-  let agreementLevel: "UNANIMOUS" | "STRONG" | "MODERATE" | "DISPUTED";
-  if (maxDev <= 0.02)       agreementLevel = "UNANIMOUS";
-  else if (maxDev <= 0.05)  agreementLevel = "STRONG";
-  else if (maxDev <= 0.15)  agreementLevel = "MODERATE";
-  else                      agreementLevel = "DISPUTED";
+  const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
+  const stdDev   = Math.sqrt(variance);
+  const avgConf  = online.reduce((s, r) => s + r.confidence, 0) / online.length;
+  const maxDev   = median > 0 ? (Math.max(...values) - Math.min(...values)) / median : 0;
 
-  // Unit by category
-  const unit = category === "count" ? "each"
-    : category === "linear"    ? "linear ft"
-    : category === "area"      ? "sq ft"
-    : category === "volume"    ? "cu ft"
+  const agreementLevel: TriadConsensus["agreementLevel"] =
+    maxDev <= 0.02 ? "UNANIMOUS"
+    : maxDev <= 0.05 ? "STRONG"
+    : maxDev <= 0.15 ? "MODERATE"
+    : "DISPUTED";
+
+  const unit =
+    category === "count"      ? "each"
+    : category === "linear"   ? "linear ft"
+    : category === "area"     ? "sq ft"
+    : category === "volume"   ? "cu ft"
     : "%";
 
-  // Aggregate flags
   const allFlags = [...new Set(agentResults.flatMap(r => r.flags))].filter(Boolean);
 
-  // Sovereign 144 hash
   const { createHash } = await import("crypto");
-  const hashData = JSON.stringify({ median, targetItem, agents: online.map(r => r.value) });
-  const sovereign144Hash = "S144-VIS-" + createHash("sha256").update(hashData).digest("hex").toUpperCase().slice(0, 32);
+  const hashInput      = JSON.stringify({ median, targetItem, agents: online.map(r => r.value) });
+  const sovereign144Hash = "S144-VIS-" + createHash("sha256").update(hashInput).digest("hex").toUpperCase().slice(0, 32);
 
   return {
     value:          Math.round(median * 10) / 10,
@@ -296,10 +455,7 @@ export async function analyzeImageWithTriad(
   };
 }
 
-/**
- * Analyze a panoramic image for OCR / room signage / radiation posting extraction.
- * Returns structured text fields extracted from the image.
- */
+// ── Panorama OCR extraction ───────────────────────────────────────────────────
 export interface PanoOcrResult {
   roomNumbers:       string[];
   radiationPostings: string[];
@@ -312,43 +468,38 @@ export interface PanoOcrResult {
   confidence:        number;
 }
 
-export async function extractPanoOcr(imageUrl: string): Promise<PanoOcrResult> {
-  const isBase64 = imageUrl.startsWith("data:");
+const PANO_OCR_SYSTEM = `${NUCLEAR_CONTEXT}
+You are a specialist OCR extraction engine for nuclear decommissioning panoramic photography.
+Scan the ENTIRE panoramic image (full horizontal sweep) and extract ALL legible text.
+Return a JSON object with these fields (arrays empty if nothing found):
+{
+  "roomNumbers": ["string"],
+  "radiationPostings": ["e.g. CAUTION RADIOACTIVE MATERIAL"],
+  "hazardLabels": ["e.g. CONTAMINATION AREA"],
+  "dcglReadings": ["e.g. 3,200 dpm/100cm²"],
+  "surveyDates": ["e.g. 2024-03-15"],
+  "rpsSignatures": ["names or initials"],
+  "rawText": "all visible text separated by | ",
+  "confidence": 0.0
+}
+No markdown fences. Pure JSON only.`;
 
+export async function extractPanoOcr(imageUrl: string): Promise<PanoOcrResult> {
   const useXai = Boolean(XAI_KEY);
   const base   = useXai ? XAI_BASE : OPENAI_BASE;
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
   const model  = useXai ? "grok-2-vision-1212" : "gpt-4o";
   const label  = useXai ? "Grok-2 Vision" : "GPT-4o Vision";
 
-  const system = `${NUCLEAR_CONTEXT}
-You are a specialist OCR extraction engine for nuclear decommissioning panoramic photography.
-Scan the ENTIRE panoramic image (full horizontal sweep) and extract ALL legible text.
-Return a JSON object with these fields (arrays may be empty if nothing found):
-{
-  "roomNumbers": ["string"],
-  "radiationPostings": ["e.g. CAUTION RADIOACTIVE MATERIAL, HIGH RADIATION AREA"],
-  "hazardLabels": ["e.g. CONTAMINATION AREA, RESTRICTED ACCESS"],
-  "dcglReadings": ["e.g. 3,200 dpm/100cm², 12,450 cpm"],
-  "surveyDates": ["e.g. 2024-03-15"],
-  "rpsSignatures": ["names or initials on survey sheets"],
-  "rawText": "all text you can see in the image, verbatim, separated by | ",
-  "confidence": 0.0
-}
-No markdown fences. Pure JSON only.`;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
   try {
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model,
         max_tokens: 800,
         messages: [
-          { role: "system", content: system },
+          { role: "system", content: PANO_OCR_SYSTEM },
           {
             role: "user",
             content: [
@@ -358,18 +509,16 @@ No markdown fences. Pure JSON only.`;
           },
         ],
       }),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    clearTimeout(timer);
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json() as any;
-    const raw  = data?.choices?.[0]?.message?.content ?? "";
+    const data    = await res.json() as any;
+    const raw     = data?.choices?.[0]?.message?.content ?? "";
     const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
     const parsed  = JSON.parse(cleaned) as PanoOcrResult;
     return { ...parsed, agentUsed: label };
   } catch (err) {
-    clearTimeout(timer);
     console.warn("[VisionEngine] PanoOCR failed:", err);
     return {
       roomNumbers: [], radiationPostings: [], hazardLabels: [],

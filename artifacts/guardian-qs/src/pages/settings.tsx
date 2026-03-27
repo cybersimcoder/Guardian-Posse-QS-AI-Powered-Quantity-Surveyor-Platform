@@ -104,19 +104,31 @@ export default function Settings() {
 
   useEffect(() => { loadSettings(); }, [loadSettings]);
 
-  // Auto-ping Kojie Core on mount
+  // Relay status detail
+  const [relayRegistered, setRelayRegistered]   = useState(false);
+  const [relayId, setRelayId]                   = useState<string | null>(null);
+  const [relayActiveJobs, setRelayActiveJobs]   = useState(0);
+  const [relayCapabilities, setRelayCapabilities] = useState<string[]>([]);
+
+  // Ping Kojie Core / relay status
   const pingKojieCore = useCallback(async () => {
     setPingState("pinging");
     const t0 = performance.now();
     try {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/connection-test`, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${BASE_URL}/api/relay/status`, { signal: AbortSignal.timeout(8000) });
       const ms  = Math.round(performance.now() - t0);
       setPingLatency(ms);
       setPingTime(new Date().toLocaleTimeString());
       if (res.ok) {
         const data = await res.json();
-        setPingState("ok");
-        setPingMsg(data.message ?? "Connection healthy");
+        setPingState(data.online ? "ok" : "error");
+        setPingMsg(data.online
+          ? `Relay online · ${data.registered ? "Registered with Guardian Posse" : "Local-only mode (no SSO secret)"}`
+          : "Relay offline");
+        setRelayRegistered(data.registered ?? false);
+        setRelayId(data.relayId ?? null);
+        setRelayActiveJobs(data.activeJobs ?? 0);
+        setRelayCapabilities(data.capabilities ?? []);
       } else {
         setPingState("error");
         setPingMsg(`HTTP ${res.status}`);
@@ -415,10 +427,12 @@ export default function Settings() {
             <CardTitle className="flex items-center gap-2 font-display">
               <Settings2 className="w-5 h-5 text-secondary" /> Kojie Core
             </CardTitle>
-            <CardDescription>Connection to the central orchestration and community relay server.</CardDescription>
+            <CardDescription>
+              Guardian Posse Local Agent Relay — connects to gpcybersecurity.com for task dispatch, agent orchestration, and Sovereign 144 verification.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="p-4 bg-background border border-border rounded-lg">
+            <div className="p-4 bg-background border border-border rounded-lg space-y-3">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -432,16 +446,13 @@ export default function Settings() {
                     <p className="font-mono text-sm text-foreground">
                       Relay Node:{" "}
                       <span className={pingState === "ok" ? "text-emerald-400" : pingState === "error" ? "text-red-400" : "text-muted-foreground"}>
-                        {pingState === "ok" ? "ACTIVE" : pingState === "error" ? "UNREACHABLE" : "CHECKING…"}
+                        {pingState === "ok" ? "ACTIVE" : pingState === "error" ? "OFFLINE" : "CHECKING…"}
                       </span>
                     </p>
                     {pingLatency !== null && pingState === "ok" && (
                       <span className="text-xs font-mono text-muted-foreground">{pingLatency}ms</span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Connected to WorldSocial · Guardian Posse Community Network
-                  </p>
                   {pingMsg && (
                     <p className={`text-xs font-mono ${pingState === "ok" ? "text-emerald-400/80" : "text-red-400/80"}`}>
                       {pingMsg}
@@ -459,16 +470,38 @@ export default function Settings() {
                   className="border-border text-foreground hover:bg-white/5 shrink-0"
                 >
                   {pingState === "pinging"
-                    ? <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Pinging…</>
-                    : <><RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Ping Server</>
+                    ? <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Checking…</>
+                    : <><RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Refresh</>
                   }
                 </Button>
               </div>
+
+              {/* Relay detail rows */}
+              {pingState === "ok" && (
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 border-t border-border/40 text-xs font-mono">
+                  <span className="text-muted-foreground">Platform</span>
+                  <span className="text-foreground">gpcybersecurity.com</span>
+                  <span className="text-muted-foreground">Registration</span>
+                  <span className={relayRegistered ? "text-emerald-400" : "text-amber-400"}>
+                    {relayRegistered ? `Registered · ${relayId ?? ""}` : "Local-only (CROSS_PLATFORM_SSO_SECRET not set)"}
+                  </span>
+                  <span className="text-muted-foreground">Heartbeat</span>
+                  <span className="text-foreground">Every 30 seconds</span>
+                  <span className="text-muted-foreground">Active jobs</span>
+                  <span className="text-foreground">{relayActiveJobs}</span>
+                  {relayCapabilities.length > 0 && (
+                    <>
+                      <span className="text-muted-foreground">Capabilities</span>
+                      <span className="text-foreground">{relayCapabilities.join(" · ")}</span>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
             {pingState === "error" && (
               <div className="flex items-start gap-2 text-xs p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-400">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                Community feed may be unavailable. Document analysis and project tools continue to work independently.
+                Relay is offline. Vision analysis and project tools continue to work independently.
               </div>
             )}
           </CardContent>

@@ -43,14 +43,34 @@ artifacts-monorepo/
 
 ## Application Features
 
-### Core Concept: Agent Consensus
-4 AI agents independently analyze construction photos and reach statistical consensus:
-- **SecuritySentinel** (Grok Vision) — Image integrity, chain of custody
-- **AiOracle** (GPT-4o Vision) — Object identification, predictive estimates
-- **DataWizard** (Gemini 2.5 Flash) — Statistical analysis, consensus calculations
-- **ComplianceChief** (Claude 3.5 Sonnet) — Standards validation, precise counting
+### Core Concept: Agent Consensus — Four Real Model Families
+4 AI agents independently analyze construction photos and reach statistical consensus. Each uses a genuinely different model provider:
+- **SecuritySentinel** — xAI Grok Vision (`grok-2-vision-1212`) / GPT-4o fallback — chain-of-custody, tamper detection
+- **AiOracle** — OpenAI GPT-4o Vision — object identification, quantity extraction
+- **DataWizard** — Google Gemini 2.5 Flash Vision (`AI_INTEGRATIONS_GEMINI_*`) — statistical inference, BOQ correlation
+- **ComplianceChief** — Anthropic Claude Sonnet Vision (`AI_INTEGRATIONS_ANTHROPIC_*`) — MARSSIM/NRC compliance, precise counting
 
-Consensus protocol: Mean, Median, StdDev → Agreement level (UNANIMOUS/STRONG/MODERATE/DISPUTED) → Sovereign 144 verification hash
+Vision pipeline: `analyzeImageWithTriad()` in `artifacts/api-server/src/lib/visionAnalysis.ts`
+- Fetches images as base64 for Gemini (inlineData) and Claude (base64 source block)
+- All four agents fire in parallel; offline agents excluded from consensus
+- Consensus: Mean, Median, StdDev → UNANIMOUS/STRONG/MODERATE/DISPUTED → Sovereign 144 hash
+
+### Guardian Posse Relay Protocol
+`artifacts/api-server/src/lib/guardianPosseRelay.ts`
+- Registers kojie.works with `gpcybersecurity.com` on startup (POST `/local-agent/api/relay/register`)
+- 30-second heartbeat: POST `/local-agent/api/relay/checkin` picks up dispatched tasks
+- Submits results back: POST `/local-agent/api/relay/result`
+- When `CROSS_PLATFORM_SSO_SECRET` is unset, runs in local-only mode (relay stays active for local tasks)
+- Relay status API: GET `/api/relay/status` — used by Settings page
+
+### Natural Language Vision Question Interface
+`artifacts/api-server/src/routes/vision-question.ts`
+- POST `/api/qs/ask` — accepts plain-English question + photo URL(s)
+- GPT-4o parses intent: target_item, category, location, time_range
+- Runs 4-agent vision consensus on each photo
+- Aggregates across multiple photos, returns consensus value + agreement + Sovereign 144 hash
+- GET `/api/qs/suggested-questions` — returns 10 construction QS example questions
+- Inbound relay callbacks: POST `/api/qs/agent-result`, POST `/api/qs/reanalyze`
 
 ### Photo Upload & Storage (Object Storage)
 - Presigned URL flow: client → POST /api/storage/uploads/request-url → PUT to GCS → register in DB

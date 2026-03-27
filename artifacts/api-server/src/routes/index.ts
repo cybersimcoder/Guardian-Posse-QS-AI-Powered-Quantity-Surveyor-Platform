@@ -17,6 +17,8 @@ import chatRouter from "./chat";
 import alaraRouter from "./alara";
 import calendarRouter from "./calendar";
 import settingsRouter from "./settings";
+import relayRouter from "./relay";
+import visionQuestionRouter from "./vision-question";
 
 const router: IRouter = Router();
 
@@ -38,5 +40,7 @@ router.use(siteBriefRouter);
 router.use(chatRouter);
 router.use(calendarRouter);
 router.use(settingsRouter);
+router.use(relayRouter);
+router.use(visionQuestionRouter);
 
 export default router;
