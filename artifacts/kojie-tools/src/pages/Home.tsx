@@ -43,7 +43,7 @@ const tools = [
     color: "from-cyan-500/20 to-transparent",
     border: "hover:border-cyan-500/50",
     iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "14 Articles",
+    badge: "15 Articles",
   },
 ];
 
@@ -221,10 +221,10 @@ export default function Home() {
                 <div className="space-y-1.5">
                   <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Agent tile results</p>
                   {[
-                    { agent: "SecuritySentinel", model: "Grok-2", count: 47, conf: "91%" },
-                    { agent: "AiOracle", model: "GPT-4o", count: 49, conf: "94%" },
-                    { agent: "DataWizard", model: "GPT-4o", count: 46, conf: "88%" },
-                    { agent: "ComplianceChief", model: "GPT-4o", count: 48, conf: "90%" },
+                    { agent: "SecuritySentinel", model: "Grok-2 Vision", count: 47, conf: "91%" },
+                    { agent: "AiOracle", model: "GPT-4o Vision", count: 49, conf: "94%" },
+                    { agent: "DataWizard", model: "Gemini 2.5 Flash", count: 46, conf: "88%" },
+                    { agent: "ComplianceChief", model: "Claude Sonnet", count: 48, conf: "90%" },
                   ].map(a => (
                     <div key={a.agent} className="flex items-center justify-between">
                       <span className="text-muted-foreground">{a.agent}</span>
