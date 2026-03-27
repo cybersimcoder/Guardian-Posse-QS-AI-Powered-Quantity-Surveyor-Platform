@@ -1,0 +1,773 @@
+Meta Prompt: Guardian Posse AI Quantity Surveyor — Vision Intelligence Platform
+Project Overview
+Build an AI-powered Quantity Surveyor application that processes construction progress photography (including 360-degree panoramas from providers like Hexagon Multivista) and uses multi-model vision AI with agent consensus to accurately count, measure, and verify installed quantities on construction sites. The app connects to Guardian Posse (guardianposse.com) as home base for agent orchestration, and delivers verified answers to questions like "how much cable has been pulled?" "how many hangers are installed?" and "are all cable trays in place?"
+
+This replaces the traditional workflow of receiving progress photos → dispatching a human quantity surveyor to the site to physically count and measure → manually compiling reports. Instead: upload photos → AI vision analyzes → agents reach consensus → verified quantities delivered.
+
+The Problem This Solves
+Construction projects receive regular photo documentation (often thousands of photos per update — the Hexagon Multivista platform delivers 1,000+ photos organized by building, wing, floor, and area). Today, verifying installed quantities from these photos requires:
+
+A human quantity surveyor visits the site
+They physically measure cable runs, count fixtures, verify tray installations
+They compile measurements into reports
+Reports are compared against schedule and BOQ (Bill of Quantities)
+Discrepancies trigger re-inspection
+This is slow, expensive, and error-prone. The AI Quantity Surveyor automates steps 1-4 with vision AI and agent consensus, making step 5 instant.
+
+Core Concept: Focus Group Consensus
+The key differentiator is agent consensus — not a single AI making a judgment call, but a focus group of specialized agents each analyzing the same images independently, then reaching mathematical consensus on quantities. This is critical because construction measurement accuracy directly impacts payment (progress claims), scheduling, and contractual compliance.
+
+Consensus Protocol
+Individual Analysis: Each vision-capable agent independently processes the image(s)
+Quantity Proposals: Each agent submits its count/measurement with confidence level
+Statistical Consensus: The system calculates median, mean, standard deviation, and outlier detection
+Confidence Scoring: Final answer includes a consensus confidence percentage
+Sovereign 144 Verification: The consensus result is hashed through the Truth Filter
+Flagging: If agent disagreement exceeds threshold (>15% deviation), the item is flagged for human review
+Example consensus flow:
+
+Question: "How many cable tray hangers are visible in this section?"
+Agent Results:
+  SecuritySentinel (Grok Vision):   47 hangers (confidence: 82%)
+  AiOracle (GPT-4 Vision):         49 hangers (confidence: 88%)
+  DataWizard (Gemini 2.5 Flash):   48 hangers (confidence: 91%)
+  ComplianceChief (Claude Vision):  48 hangers (confidence: 85%)
+Consensus: 48 hangers
+  Mean: 48.0 | Median: 48 | Std Dev: 0.82
+  Consensus Confidence: 87%
+  Sovereign 144 Verified: YES (RRI = 1)
+  Status: HIGH CONFIDENCE — no human review required
+Technology Stack
+Frontend
+React Native (Expo) for mobile (field workers uploading from phones)
+React web app for office/desktop use
+Expo Camera for direct photo capture on mobile
+Pannellum or Photo Sphere Viewer for 360-degree panorama rendering in browser
+Canvas-based annotation for marking up images with measurements
+Drag-and-drop upload for bulk photo ingestion (handling 1,000+ images)
+Backend
+Flask (consistent with Guardian Posse platform)
+PostgreSQL for project data, measurement records, audit trails
+Replit Object Storage or S3-compatible storage for image files
+Background workers for processing large photo batches asynchronously
+WebSocket for real-time progress updates during batch analysis
+Vision AI Providers (Multi-Model for Consensus)
+Google Gemini 2.5 Flash — primary vision model, excellent at spatial reasoning and counting
+OpenAI GPT-4o / GPT-4 Vision — strong object identification and measurement estimation
+Anthropic Claude 3.5 Sonnet — precise analytical counting with chain-of-thought reasoning
+xAI Grok Vision — fast inference for bulk processing
+Perplexity — research augmentation (look up fixture specs, cable tray standards)
+Connection to GPCybersecurity.com (Home Base Relay)
+kojie.works registers as a Local Agent Relay on https://gpcybersecurity.com
+HTTP polling check-in every 30 seconds to gpcybersecurity.com relay gateway
+Agent orchestration via the Guardian Posse Relay Fleet dispatch system
+Access to all 12 agents, Sovereign 144 Truth Engine, Project Controls, threat intel APIs, and MCP tools
+Authentication via cross-platform SSO (CROSS_PLATFORM_SSO_SECRET)
+Results sync back to Guardian Posse Project Controls Command Center
+Application Architecture
+┌─────────────────────────────────────────────────────────────────┐
+│                    QUANTITY SURVEYOR APP                         │
+│              kojie.works (Separate Replit Deployment)            │
+│                                                                 │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────┐ │
+│  │ Photo Upload  │  │ Pano Viewer  │  │ Measurement Dashboard │ │
+│  │ (Bulk/Single) │  │ (360° View)  │  │ (Quantities/Reports)  │ │
+│  └──────┬───────┘  └──────┬───────┘  └───────────┬───────────┘ │
+│         │                 │                       │             │
+│  ┌──────▼─────────────────▼───────────────────────▼───────────┐ │
+│  │              VISION ANALYSIS ENGINE                         │ │
+│  │                                                             │ │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐         │ │
+│  │  │ Gemini  │ │ GPT-4o  │ │ Claude  │ │  Grok   │         │ │
+│  │  │ Vision  │ │ Vision  │ │ Vision  │ │ Vision  │         │ │
+│  │  └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘         │ │
+│  │       └───────────┼──────────┼──────────┘                 │ │
+│  │                   ▼                                        │ │
+│  │         CONSENSUS ENGINE                                   │ │
+│  │    (Statistical Agreement + Sovereign 144 Verification)    │ │
+│  └─────────────────────┬───────────────────────────────────── │ │
+│                        │                                       │ │
+│  ┌─────────────────────▼─────────────────────────────────────┐ │
+│  │         RELAY CLIENT (connects to gpcybersecurity.com)     │ │
+│  │  • Registers as Local Agent Relay on startup               │ │
+│  │  • HTTP polling check-in every 30 seconds                  │ │
+│  │  • Picks up dispatched tasks from Agent Guild              │ │
+│  │  • Submits results back to platform                        │ │
+│  └─────────────────────┬─────────────────────────────────────┘ │
+│                        │                                       │ │
+└────────────────────────┼───────────────────────────────────────┘
+                         │ Relay API (Cross-Platform SSO)
+                         │ POST /local-agent/api/relay/checkin
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              GUARDIAN POSSE CYBERSECURITY (Home Base)            │
+│              gpcybersecurity.com                                 │
+│                                                                 │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────┐ │
+│  │ Local Agent  │  │ Agent Guild  │  │ Cross-Platform        │ │
+│  │ Relay Gateway│  │ Task         │  │ SSO & Auth            │ │
+│  │ (Check-In &  │  │ Dispatch     │  │                       │ │
+│  │  Commands)   │  │              │  │                       │ │
+│  └──────┬───────┘  └──────┬───────┘  └───────────┬───────────┘ │
+│         │                 │                       │             │
+│  ┌──────▼─────────────────▼───────────────────────▼───────────┐ │
+│  │                  PLATFORM TOOLS & SERVICES                  │ │
+│  │                                                             │ │
+│  │  ┌─────────┐ ┌─────────┐ ┌──────────┐ ┌────────────────┐  │ │
+│  │  │12-Agent │ │Project  │ │Sovereign │ │ Threat Intel   │  │ │
+│  │  │Fleet &  │ │Controls │ │144 Truth │ │ Hub (10 APIs)  │  │ │
+│  │  │Symphony │ │Command  │ │Engine &  │ │ AbuseIPDB,     │  │ │
+│  │  │Conductor│ │Center   │ │Math      │ │ VirusTotal,    │  │ │
+│  │  │         │ │         │ │Proofs    │ │ Shodan, etc.   │  │ │
+│  │  └─────────┘ └─────────┘ └──────────┘ └────────────────┘  │ │
+│  │                                                             │ │
+│  │  ┌─────────┐ ┌─────────┐ ┌──────────┐ ┌────────────────┐  │ │
+│  │  │MCP Tool │ │Blue Team│ │Compliance│ │ Nightshift     │  │ │
+│  │  │System   │ │Command  │ │Automation│ │ Autonomous     │  │ │
+│  │  │(16 tools│ │Center   │ │(NIST,    │ │ Missions       │  │ │
+│  │  │)        │ │         │ │CMMC)     │ │                │  │ │
+│  │  └─────────┘ └─────────┘ └──────────┘ └────────────────┘  │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+Agent Roles for Quantity Surveying
+All 12 Guardian Posse agents participate, each contributing their specialization to the quantity survey process:
+
+Agent	QS Role	What They Do
+SecuritySentinel	Image Integrity Verifier	Validates photo metadata (GPS, timestamp, camera), detects tampering or re-used photos, ensures chain of custody
+DocuGenius	Report Generator	Compiles measurement data into professional QS reports, progress claims, BOQ comparisons
+AiOracle	Predictive Estimator	Based on current progress photos, predicts completion percentages and forecasts remaining quantities
+DataWizard	Statistical Analyst	Runs consensus calculations, outlier detection, confidence scoring across multi-model results
+UXWhisperer	Visual Annotator	Generates annotated images with measurement overlays, bounding boxes around counted items, heatmaps
+PerformancePro	Schedule Comparator	Compares measured quantities against project schedule milestones, flags ahead/behind schedule items
+CloudCaptain	Data Pipeline Manager	Manages bulk photo ingestion (1,000+ images), parallel processing, storage optimization
+CodeGuardian	Quality Assurance	Validates measurement methodology, checks for double-counting, ensures consistent measurement standards
+NetSentinel	Spatial Mapper	Processes 360-degree panoramas, creates spatial relationships between objects, maps photo locations to floor plans
+ComplianceChief	Standards Validator	Validates measurements against construction codes, specifications, and contract requirements
+ThreatHunter	Anomaly Detector	Identifies defects, missing installations, incorrect materials, safety hazards in photos
+IncidentCommander	Discrepancy Handler	Manages flagged items, coordinates re-inspection requests, tracks resolution of measurement disputes
+Core Features
+1. Photo Upload & Organization
+Single Photo Upload:
+
+Drag-and-drop or camera capture
+Immediate vision analysis with real-time results
+Auto-detect photo content type (electrical, mechanical, structural, etc.)
+Bulk Photo Ingestion:
+
+Upload ZIP files or folder structures (matching Multivista organization)
+Parse email notifications from Hexagon Multivista for automatic photo import
+Organize by: Project → Building → Wing/Floor → Area → Date
+Background processing with progress bar for large batches (1,000+ photos)
+Queue management with priority ordering
+Photo Organization Structure (matching Multivista format):
+
+Project Liano (10001 Lima Road)
+├── Building 1
+│   ├── Exterior (91 photos)
+│   ├── Wing A - Interior (95 photos)
+│   ├── Wing B - Interior (92 photos)
+│   ├── Wing C - Interior (72 photos)
+│   ├── Wing D - Interior (98 photos)
+│   └── Core E - Interior (146 photos)
+├── Building 2
+│   ├── Exterior (91 photos)
+│   ├── Wing A - Interior (94 photos)
+│   ├── Wing B - Interior (36 photos)
+│   ├── Core E - Interior (138 photos)
+│   └── Wing D - Interior (94 photos)
+└── Total: 1,046 photos this update
+Multivista Email Integration:
+
+Parse incoming Multivista notification emails automatically
+Extract project name, building/wing structure, photo counts
+Optional: API integration with Multivista platform to pull photos directly
+Support for other construction photo platforms (Procore, OpenSpace, HoloBuilder)
+2. 360-Degree Panorama Viewer & Analysis
+Panorama Rendering:
+
+Full 360-degree photo sphere viewer embedded in the app
+Pinch-to-zoom on mobile, mouse drag on desktop
+Hotspot markers showing detected items (click to see count/measurement)
+Side-by-side comparison: previous visit vs. current visit
+Panorama Vision Analysis:
+
+Slice the 360-degree image into overlapping segments for AI analysis
+Stitch segment results back together with de-duplication logic
+Spatial awareness: understand that items near seams might be double-counted
+Generate a "flattened" annotated view showing all detected items
+Pano-Specific Measurements:
+
+Estimate room dimensions from panoramic distortion calibration
+Count items around the full 360-degree view
+Identify installation progress by comparing current pano to previous pano of same location
+Generate coverage maps showing which areas have been photographed
+3. Quantity Measurement Types
+The system must handle these construction quantity categories:
+
+Linear Measurements (length):
+
+Cable runs (feet/meters of cable pulled)
+Conduit installed
+Pipe runs (mechanical)
+Ductwork length
+Cable tray runs
+Wall framing (linear feet of studs)
+Count Measurements (quantity):
+
+Cable tray hangers installed
+Light fixtures mounted
+Electrical outlets/receptacles
+Sprinkler heads
+HVAC diffusers/grilles
+Structural connections/bolts
+Ceiling grid sections
+Door frames
+Machines/equipment placed
+Fire alarm devices
+Area Measurements (square footage):
+
+Drywall installed
+Flooring laid
+Ceiling tiles placed
+Insulation coverage
+Waterproofing membrane
+Painting completed
+Volume/Weight (estimated):
+
+Concrete poured (cubic yards)
+Steel installed (tons)
+Fill material (cubic yards)
+Percentage Complete:
+
+Overall area completion percentage
+Trade-specific completion (electrical %, mechanical %, etc.)
+Compare against scheduled completion percentage
+4. Question Interface (Natural Language)
+Users ask questions in plain English, and the system translates them into vision analysis tasks:
+
+Example Questions:
+
+"How many cable tray hangers are installed in Building 1, Wing A?"
+"What is the total linear footage of cable tray in this photo?"
+"How many light fixtures have been hung since last week?"
+"Are all the sprinkler heads installed in Wing B? Compare against the 92 shown on drawings."
+"Show me the completion percentage for electrical rough-in across all wings."
+"How many machines are visible on the production floor?"
+"Count the number of ceiling grid sections installed in Core E."
+"What's different between last week's photos and this week's for Wing D?"
+"How much ductwork has been installed? Give me linear feet."
+"Are there any areas where cable trays are missing hangers?"
+Question Processing Pipeline:
+
+NLP parses the question to identify: measurement type, target object, location, time range
+System selects relevant photos from the organized library
+Vision agents analyze the selected photos
+Consensus engine produces the answer
+Result includes: number, confidence, annotated photo evidence, comparison data
+5. Measurement Dashboard
+Project Overview:
+
+Total quantities measured across all categories
+Progress bars: measured vs. BOQ (Bill of Quantities) planned
+Completion percentage by trade, building, wing, floor
+Timeline view showing quantity progression over time
+Detailed Measurement View:
+
+Drill into any measurement category
+See individual photo evidence for each count
+View agent consensus breakdown (which agents agreed/disagreed)
+Annotated photos showing exactly what was counted
+Export to CSV, PDF, or directly to project management tools
+Comparison View:
+
+Side-by-side: This week vs. last week
+Delta report: "42 new hangers installed since March 3"
+Progress velocity: "Averaging 15 fixtures per day this week"
+Schedule comparison: "12% ahead of schedule on electrical rough-in"
+Alert System:
+
+Quantity exceeds BOQ (over-installation)
+Progress behind schedule threshold
+Quality anomalies detected (crooked installations, missing components)
+Safety hazards visible in photos
+Low-confidence measurements requiring human verification
+6. Bill of Quantities (BOQ) Integration
+BOQ Import:
+
+Upload BOQ spreadsheets (Excel/CSV)
+Parse quantity takeoff data: item, description, unit, planned quantity, unit cost
+Map BOQ line items to vision detection categories
+BOQ Tracking:
+
+Automatic: photo analysis results update BOQ completion percentages
+Manual override: QS can adjust AI-measured quantities
+Variance tracking: planned vs. measured vs. approved
+Cost impact: quantity changes × unit rates = cost impact
+Progress Claims:
+
+Generate monthly progress claims based on measured quantities
+Photo evidence attached to each claim line item
+Sovereign 144 verification hash on every measurement
+Approval workflow: QS review → PM approval → client submission
+7. Historical Comparison & Time-Lapse
+Photo Timeline:
+
+For each location, view all historical photos in chronological order
+AI-generated time-lapse showing construction progress
+Automated change detection: highlight what's new since last photo set
+Quantity Trending:
+
+Charts showing installation rates over time
+Predictive completion dates based on current velocity
+Seasonal/weather impact analysis on installation rates
+Before/After Analysis:
+
+Select any two dates and see what changed
+Quantity delta reports with photo evidence
+Perfect for weekly progress meetings and monthly reporting
+Data Model
+Core Tables
+class QSProject(db.Model):
+    __tablename__ = 'qs_projects'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    address = db.Column(db.String(500))
+    client_name = db.Column(db.String(255))
+    owner_id = db.Column(db.String(50), db.ForeignKey('users.id'))
+    guardian_posse_project_id = db.Column(db.Integer)
+    status = db.Column(db.String(30), default='active')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class QSPhotoSet(db.Model):
+    __tablename__ = 'qs_photo_sets'
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('qs_projects.id'))
+    source = db.Column(db.String(50))  # 'multivista', 'manual', 'procore', 'mobile'
+    building = db.Column(db.String(100))
+    wing = db.Column(db.String(100))
+    floor = db.Column(db.String(50))
+    area = db.Column(db.String(100))
+    photo_type = db.Column(db.String(30))  # 'standard', 'panorama_360', 'aerial'
+    photo_count = db.Column(db.Integer)
+    capture_date = db.Column(db.Date)
+    processing_status = db.Column(db.String(30))  # 'queued', 'processing', 'complete', 'failed'
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+class QSPhoto(db.Model):
+    __tablename__ = 'qs_photos'
+    id = db.Column(db.Integer, primary_key=True)
+    photo_set_id = db.Column(db.Integer, db.ForeignKey('qs_photo_sets.id'))
+    file_url = db.Column(db.String(500))
+    thumbnail_url = db.Column(db.String(500))
+    is_panorama = db.Column(db.Boolean, default=False)
+    gps_lat = db.Column(db.Float)
+    gps_lng = db.Column(db.Float)
+    exif_data = db.Column(db.JSON)
+    analysis_status = db.Column(db.String(30))  # 'pending', 'analyzing', 'complete'
+    analysis_results = db.Column(db.JSON)
+class QSMeasurement(db.Model):
+    __tablename__ = 'qs_measurements'
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('qs_projects.id'))
+    photo_id = db.Column(db.Integer, db.ForeignKey('qs_photos.id'))
+    question_id = db.Column(db.Integer, db.ForeignKey('qs_questions.id'))
+    category = db.Column(db.String(50))  # 'count', 'linear', 'area', 'volume', 'percentage'
+    item_type = db.Column(db.String(100))  # 'cable_tray_hanger', 'light_fixture', etc.
+    measured_value = db.Column(db.Float)
+    unit = db.Column(db.String(30))  # 'each', 'linear_ft', 'sq_ft', 'cu_yd', 'percent'
+    consensus_confidence = db.Column(db.Float)
+    agent_results = db.Column(db.JSON)  # Individual agent responses
+    consensus_method = db.Column(db.String(30))  # 'median', 'mean', 'unanimous'
+    sovereign_144_hash = db.Column(db.String(64))
+    verified = db.Column(db.Boolean, default=False)
+    human_override_value = db.Column(db.Float)
+    human_override_by = db.Column(db.String(50))
+    measured_at = db.Column(db.DateTime, default=datetime.utcnow)
+class QSQuestion(db.Model):
+    __tablename__ = 'qs_questions'
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('qs_projects.id'))
+    question_text = db.Column(db.Text, nullable=False)
+    parsed_intent = db.Column(db.JSON)  # NLP extraction: object, location, time range, measurement type
+    status = db.Column(db.String(30))  # 'submitted', 'analyzing', 'answered', 'flagged'
+    answer_text = db.Column(db.Text)
+    answer_value = db.Column(db.Float)
+    answer_unit = db.Column(db.String(30))
+    confidence = db.Column(db.Float)
+    photo_evidence = db.Column(db.JSON)  # List of photo IDs used as evidence
+    asked_by = db.Column(db.String(50), db.ForeignKey('users.id'))
+    asked_at = db.Column(db.DateTime, default=datetime.utcnow)
+    answered_at = db.Column(db.DateTime)
+class QSBOQItem(db.Model):
+    __tablename__ = 'qs_boq_items'
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('qs_projects.id'))
+    item_code = db.Column(db.String(50))
+    description = db.Column(db.String(500))
+    unit = db.Column(db.String(30))
+    planned_quantity = db.Column(db.Float)
+    measured_quantity = db.Column(db.Float, default=0)
+    approved_quantity = db.Column(db.Float, default=0)
+    unit_rate = db.Column(db.Float)
+    variance = db.Column(db.Float)
+    completion_pct = db.Column(db.Float, default=0)
+class QSProgressClaim(db.Model):
+    __tablename__ = 'qs_progress_claims'
+    id = db.Column(db.Integer, primary_key=True)
+    project_id = db.Column(db.Integer, db.ForeignKey('qs_projects.id'))
+    claim_number = db.Column(db.Integer)
+    period_start = db.Column(db.Date)
+    period_end = db.Column(db.Date)
+    total_value = db.Column(db.Float)
+    status = db.Column(db.String(30))  # 'draft', 'submitted', 'approved', 'paid'
+    line_items = db.Column(db.JSON)
+    sovereign_144_hash = db.Column(db.String(64))
+    generated_at = db.Column(db.DateTime, default=datetime.utcnow)
+Vision Analysis Pipeline
+Step 1: Photo Preprocessing
+Input: Raw photo (JPEG/PNG/TIFF, up to 50MB)
+├── Extract EXIF metadata (GPS, timestamp, camera model, orientation)
+├── Generate thumbnail (400x300) for grid view
+├── Detect if panorama (equirectangular projection check)
+├── If panorama: slice into 6 overlapping segments (60° each with 10° overlap)
+├── Auto-rotate based on EXIF orientation
+├── Normalize exposure/white balance for consistent analysis
+└── Output: Processed image(s) ready for vision API
+Step 2: Multi-Model Vision Analysis
+For each processed image:
+├── Send to Gemini 2.5 Flash with structured prompt
+├── Send to GPT-4o Vision with structured prompt
+├── Send to Claude 3.5 Sonnet Vision with structured prompt
+├── Send to Grok Vision with structured prompt
+│
+│   Structured Prompt Template:
+│   "You are a construction quantity surveyor analyzing a job site photo.
+│    Identify and count all visible instances of: [target_item].
+│    For each instance found:
+│    1. Mark its approximate location in the image (top-left, center, etc.)
+│    2. Assess installation quality (properly installed / needs attention)
+│    3. Provide confidence level (0-100) for this detection
+│    Return your count, locations, and confidence as structured JSON."
+│
+└── Collect all 4 responses with individual confidence scores
+Step 3: Consensus Calculation
+Agent Results: [47, 49, 48, 48]
+├── Calculate Mean: 48.0
+├── Calculate Median: 48
+├── Calculate Std Deviation: 0.82
+├── Outlier Detection: |47 - 48| / 0.82 = 1.22σ (within 2σ, no outlier)
+├── Weighted Average (by confidence): 48.1
+├── Consensus Value: 48 (median, rounded)
+├── Consensus Confidence: 87% (average of individual confidences)
+├── Agreement Level: 
+│   ├── UNANIMOUS: all agents within 2% → highest confidence
+│   ├── STRONG: all agents within 5% → high confidence  
+│   ├── MODERATE: all agents within 15% → medium confidence
+│   └── DISPUTED: agents differ by >15% → flag for human review
+└── Generate Sovereign 144 truth hash of consensus result
+Step 4: Panorama Reassembly (if applicable)
+6 segment results:
+├── De-duplicate items detected in overlap zones
+├── Spatial mapping: convert segment-local positions to 360° coordinates
+├── Merge counts with overlap correction factor
+├── Generate annotated panorama with detection markers
+└── Final count = sum of unique items across all segments
+Step 5: Result Storage & Reporting
+├── Store measurement in QSMeasurement table
+├── Update BOQ completion percentages
+├── Generate annotated photo with bounding boxes / markers
+├── Compare against previous measurement for same location
+├── Calculate delta (new installations since last survey)
+├── Push results to Guardian Posse Project Controls via API
+└── Send notification if quantity exceeds threshold or falls behind schedule
+Vision Prompt Library (Item-Specific)
+Each construction item type gets a specialized prompt for accurate detection:
+
+Cable Tray Hangers
+"Analyze this construction photo for cable tray support hangers.
+Cable tray hangers are typically metal brackets or threaded rods suspended from
+the ceiling/structure that support cable tray sections. They appear as vertical
+supports connecting the cable tray to the overhead structure.
+Count every visible hanger. Include partially visible hangers at image edges.
+Do not count the cable tray sections themselves — only the vertical supports."
+Light Fixtures
+"Count all light fixtures visible in this construction photo.
+Include: recessed can lights, fluorescent troffer fixtures, LED panel lights,
+pendant fixtures, emergency lights, exit signs with lights.
+Exclude: temporary construction lighting (work lights on tripods).
+Note whether fixtures appear energized (illuminated) or installed but not powered."
+Cable Tray Sections
+"Identify all cable tray sections in this photo.
+Estimate the linear footage of cable tray visible. Use ceiling tiles
+(typically 2'x4' or 2'x2') or other known references for scale.
+Note the tray type: ladder, solid bottom, wire mesh, channel.
+Note if trays appear loaded (cables installed) or empty."
+Sprinkler Heads
+"Count all fire sprinkler heads visible in this photo.
+Sprinkler heads are typically brass or chrome circular devices mounted on
+the ceiling, often with a small deflector plate. They may be pendant
+(hanging down), upright (pointing up), or sidewall mounted.
+Include concealed sprinkler heads (smooth circular discs flush with ceiling)."
+App Screens & Navigation
+1. Projects Dashboard
+List of all active construction projects
+Photo count, last update date, overall completion percentage per project
+"New Project" button with project details form
+Search and filter by client, status, date
+2. Photo Library
+Grid view of all photos organized by building/wing/floor
+Filter by date range, building, wing, area, photo type
+Bulk select for batch analysis
+Upload button (single, bulk, or ZIP)
+Integration status indicators (Multivista sync, etc.)
+3. Panorama Viewer
+Full 360-degree panoramic photo viewer
+Interactive hotspots marking detected items
+Click hotspot to see item details and count
+Compare mode: overlay previous pano for change detection
+Measurement tool: click two points for estimated distance
+4. Ask a Question
+Natural language input field
+Suggested questions based on project type and recent uploads
+Question history with answers
+Real-time processing indicator showing agent analysis progress
+Answer card with: value, confidence, agent breakdown, photo evidence
+5. Measurement Dashboard
+BOQ progress tracking with bar charts
+Quantity summary by trade (electrical, mechanical, structural, etc.)
+Timeline graphs showing installation velocity
+Alerts for items behind schedule or over-installed
+Export to PDF/Excel for reporting
+6. Progress Claims
+Generate payment claims based on measured quantities
+Review and adjust before submission
+Attach photo evidence to each line item
+Track claim status: draft → submitted → approved → paid
+7. Reports
+Weekly progress report (auto-generated)
+Monthly quantity survey report
+Variance analysis report (planned vs. actual)
+Deficiency report (anomalies and quality issues detected)
+All reports include Sovereign 144 verification badge
+8. Settings
+Project configuration (BOQ import, schedule import)
+Photo source integrations (Multivista, Procore, OpenSpace)
+Agent configuration (which AI models to use for consensus)
+Notification preferences
+Guardian Posse platform connection settings
+Guardian Posse Platform API Integration
+Endpoints kojie.works Calls on gpcybersecurity.com
+The QS app at kojie.works connects to the Guardian Posse platform at gpcybersecurity.com as a relay client. All relay API calls go to gpcybersecurity.com:
+
+# Relay registration (one-time setup — kojie.works registers itself as a relay)
+POST https://gpcybersecurity.com/local-agent/api/relay/register
+  Body: { relay_name: "kojie.works QS Relay", platform: "quantity_surveyor", capabilities: [...] }
+# Relay heartbeat & command pickup (every 30 seconds)
+POST https://gpcybersecurity.com/local-agent/api/relay/checkin
+  Body: { relay_id, status: "online", current_load: {...}, system_metrics: {...} }
+# Submit analysis results back to Guardian Posse
+POST https://gpcybersecurity.com/local-agent/api/relay/result
+  Body: { dispatch_id, status: "completed", result: { consensus_value, agent_results, sovereign_144_hash } }
+# Agent orchestration (request agent fleet tasks)
+POST https://gpcybersecurity.com/api/agent-orchestra/dispatch
+  Body: { task: "quantity_survey", photos: [...], question: "...", consensus_required: true }
+# Project Controls integration (update quantities in Project Controls Command Center)
+POST https://gpcybersecurity.com/api/project-controls/update-quantities
+  Body: { project_id, measurements: [...], sovereign_144_hash }
+# Sovereign 144 verification (verify math proofs)
+POST https://gpcybersecurity.com/api/mathematics/solver/validate-packet
+  Body: { data_hash, proof_sequence, rri_assertion }
+# Threat Intel APIs (access all 10 threat intel sources)
+POST https://gpcybersecurity.com/api/threat-intel/assess
+  Body: { target, check_types: ["abuseipdb", "virustotal", "shodan", "phishing", "observatory"] }
+# MCP Tool execution (access all 16 platform tools)
+POST https://gpcybersecurity.com/api/mcp/execute
+  Body: { tool_name: "virustotal_scan", parameters: {...} }
+Endpoints kojie.works Exposes (for gpcybersecurity.com to Call Back)
+# Receive agent results from Guardian Posse orchestration
+POST https://kojie.works/api/qs/agent-result
+  Body: { task_id, agent_id, results: {...}, confidence }
+# Trigger re-analysis from Guardian Posse command center
+POST https://kojie.works/api/qs/reanalyze
+  Body: { measurement_id, reason, requested_by }
+# Pull latest measurements (for Project Controls dashboard on gpcybersecurity.com)
+GET https://kojie.works/api/qs/measurements?project_id=X&since=2026-03-01
+Accuracy & Verification
+Calibration System
+First-time setup: user provides a "calibration photo" with known quantities
+System compares AI counts against known values to calculate accuracy baseline
+Per-project calibration factor applied to all subsequent measurements
+Periodic re-calibration recommended (monthly)
+Human-in-the-Loop
+Any measurement with consensus confidence < 75% is flagged for human review
+Human QS can view the annotated photo, adjust the count, and approve
+Human overrides are tracked separately (AI measured vs. human approved)
+Over time, human corrections train the system to improve accuracy
+Audit Trail
+Every measurement has a complete audit trail:
+Original photos used
+Individual agent responses with timestamps
+Consensus calculation details
+Any human overrides with reason
+Sovereign 144 verification hash
+Audit trail is immutable — required for construction payment disputes
+Branding & Design
+Visual Identity (Guardian Posse Family)
+Primary Colors: Teal (#00ffc8), Cyan (#00e4ff), Gold (#d4a843)
+Construction Accent: Safety Orange (#FF6B00) for measurement highlights and alerts
+Backgrounds: Dark theme (#0a0f1c) with light theme option for outdoor/field use
+Fonts: Cinzel (headings), Inter (body), Space Mono (measurements/data)
+App Name: "Guardian Posse QS" or "Guardian Surveyor"
+Tagline: "AI-Verified Quantity Intelligence"
+Design Considerations
+High contrast mode for outdoor/bright-light field use on mobile
+Large touch targets for gloved construction workers
+Offline mode: queue photos and questions when no connectivity, sync when back online
+Voice input: ask questions by speaking (useful when hands are occupied on-site)
+Revenue Model
+Included in Guardian Posse Pro subscription ($49/month or $499/year) for basic use
+Enterprise tier for large construction firms: per-project pricing with unlimited photos
+Per-analysis pricing for non-subscribers: $0.10 per photo analyzed
+API access for integration with other construction management platforms
+Company Information
+Developer: Guardian Posse Cybersecurity (CPWE AI)
+Founders: James Collins & Chris Stephens & Greg Hyatt (RRI)
+Address: 225 S. Arkansas Avenue, Russellville, AR 72801
+Phone: (479) 324-2884
+Email: james@cpwe.biz
+Platform: https://gpcybersecurity.com
+QS App Domain: https://kojie.works
+Relay Connection: kojie.works → gpcybersecurity.com
+The Quantity Surveyor app at kojie.works connects to the Guardian Posse platform at gpcybersecurity.com as a Local Agent Relay client. This gives kojie.works full access to Guardian Posse's 12-agent fleet, Sovereign 144 Truth Engine, 10 threat intel APIs, 16 MCP tools, Project Controls Command Center, compliance automation, and all platform services.
+
+How It Works
+kojie.works runs a relay client that registers with gpcybersecurity.com on startup and checks in every 30 seconds via HTTP polling. The Guardian Posse platform can dispatch tasks to kojie.works through the Agent Guild, and kojie.works submits results back.
+
+Relay Registration (kojie.works → gpcybersecurity.com)
+On startup, kojie.works registers itself as a relay on the Guardian Posse platform:
+
+# Initial relay registration
+POST https://gpcybersecurity.com/local-agent/api/relay/register
+Headers:
+  Authorization: Bearer <CROSS_PLATFORM_SSO_TOKEN>
+  Content-Type: application/json
+Body: {
+  "relay_name": "kojie.works QS Relay",
+  "platform": "quantity_surveyor",
+  "capabilities": ["vision_analysis", "consensus_engine", "photo_processing", "measurement_reporting"],
+  "version": "1.0.0",
+  "home_domain": "kojie.works"
+}
+Response: {
+  "relay_id": "<assigned_relay_id>",
+  "api_key": "<relay_api_key>",
+  "checkin_interval": 30
+}
+Periodic Check-In (kojie.works → gpcybersecurity.com)
+Every 30 seconds, kojie.works checks in with gpcybersecurity.com to report status and pick up any queued commands:
+
+# Relay heartbeat and command pickup
+POST https://gpcybersecurity.com/local-agent/api/relay/checkin
+Headers:
+  X-Relay-ID: <relay_id>
+  X-Relay-Key: <relay_api_key>
+Body: {
+  "status": "online",
+  "current_load": { "active_analyses": 3, "queue_depth": 12 },
+  "capabilities_active": ["vision_analysis", "consensus_engine"],
+  "system_metrics": {
+    "cpu_usage": 45,
+    "memory_usage": 62,
+    "gpu_available": true
+  }
+}
+Response: {
+  "commands": [
+    {
+      "dispatch_id": "qs_task_abc123",
+      "command_type": "vision_analysis",
+      "payload": { "photo_ids": [...], "question": "Count cable tray hangers", "consensus_required": true }
+    }
+  ],
+  "platform_status": "operational"
+}
+Task Dispatch Flow
+gpcybersecurity.com (Guardian Posse Platform)
+         │
+         │  Agent Guild dispatches QS task
+         │  (or Nightshift mission, or manual dispatch)
+         ▼
+    Relay Command Queue
+         │
+         │  kojie.works picks up via check-in polling
+         ▼
+    kojie.works (QS App)
+         │
+         ├── Receives vision analysis task
+         ├── Processes photos through multi-model consensus
+         ├── Generates measurements with Sovereign 144 hash
+         │
+         │  POST https://gpcybersecurity.com/local-agent/api/relay/result
+         ▼
+    gpcybersecurity.com
+         │
+         ├── Results stored in Project Controls Command Center
+         ├── BOQ updated with new measurements
+         ├── Sovereign 144 verification applied
+         └── Notifications sent to project stakeholders
+Result Submission (kojie.works → gpcybersecurity.com)
+# Submit analysis results back to Guardian Posse
+POST https://gpcybersecurity.com/local-agent/api/relay/result
+Headers:
+  X-Relay-ID: <relay_id>
+  X-Relay-Key: <relay_api_key>
+Body: {
+  "dispatch_id": "qs_task_abc123",
+  "status": "completed",
+  "result": {
+    "measurement_type": "count",
+    "item_type": "cable_tray_hanger",
+    "consensus_value": 48,
+    "consensus_confidence": 0.87,
+    "agent_results": [
+      { "agent": "SecuritySentinel", "model": "grok-vision", "value": 47, "confidence": 0.82 },
+      { "agent": "AiOracle", "model": "gpt-4o", "value": 49, "confidence": 0.88 },
+      { "agent": "DataWizard", "model": "gemini-2.5-flash", "value": 48, "confidence": 0.91 },
+      { "agent": "ComplianceChief", "model": "claude-3.5-sonnet", "value": 48, "confidence": 0.85 }
+    ],
+    "agreement_level": "STRONG",
+    "sovereign_144_hash": "<verification_hash>",
+    "photo_evidence": ["photo_001.jpg", "photo_002.jpg"],
+    "annotated_images": ["annotated_001.jpg"]
+  },
+  "processing_time_ms": 12400
+}
+What kojie.works Gets Access To (via gpcybersecurity.com Relay)
+By connecting as a relay to gpcybersecurity.com, the QS app at kojie.works gains access to:
+
+Platform Capability	How kojie.works Uses It
+12-Agent Fleet	Dispatch agents for vision analysis consensus, anomaly detection, report generation
+Symphony Conductor v2.0	Chain agent workflows (photo analysis → measurement → BOQ update → report)
+Sovereign 144 Truth Engine	Verify measurement consensus with mathematical proofs
+10 Threat Intel APIs	Validate photo metadata integrity, check for tampering indicators
+16 MCP Tools	Access platform tools for scanning, analysis, and verification
+Project Controls Command Center	Sync QS measurements into project schedules and EVM tracking
+Compliance Automation	Map measurement processes to NIST/CMMC controls
+Blue Team Command Center	Security validation of photo uploads and data integrity
+Nightshift Autonomous Missions	Schedule overnight batch photo analysis across large photo sets
+CRM Nerve Center	Track client project delivery and progress claims
+Knowledge Vault	Store and retrieve construction measurement knowledge
+Notification Hub	Send alerts via Slack, email when measurements complete
+Agent Guild Visibility
+Once registered, the kojie.works relay appears in the gpcybersecurity.com Agent Guild Dashboard. Platform operators can:
+
+View kojie.works relay status (online/offline) and current workload
+Dispatch QS analysis tasks directly from the Agent Guild
+Monitor vision consensus results in real time
+Access measurement history and audit trails
+Trigger re-analysis of flagged measurements
+Cross-Platform SSO
+Authentication between kojie.works and gpcybersecurity.com uses the shared CROSS_PLATFORM_SSO_SECRET for token signing, ensuring seamless user identity across:
+
+gpcybersecurity.com (Guardian Posse home base — relay host)
+kojie.works (QS app — relay client)
+QS mobile app (field deployment, authenticates through kojie.works)
+Users log in once on either platform and are recognized on both.
