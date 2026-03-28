@@ -18,6 +18,7 @@ const TOOL_LINKS = [
   { label: "ALARA Estimator",     path: "/alara-calculator",     desc: "Annual dose & 10 CFR 20 limits"   },
   { label: "Scan Grid Planner",   path: "/scan-planner",         desc: "MARSSIM scan spacing & coverage"  },
   { label: "Hot Spot Evaluator",  path: "/hotspot-evaluator",    desc: "MARSSIM §8.5 area-weighted clear" },
+  { label: "Data Normalizer",     path: "/data-normalizer",      desc: "Any lab CSV → dpm/100cm² + DCGL" },
 ];
 
 const TOP_LINKS = [
@@ -91,7 +92,7 @@ export default function Nav() {
                 <div className="absolute left-0 top-full mt-1.5 w-72 rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                   <div className="px-3 pt-3 pb-1">
                     <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 mb-2">
-                      8 Free Calculators
+                      {TOOL_LINKS.length} Free Tools
                     </p>
                     {TOOL_LINKS.map(l => (
                       <button

@@ -19,6 +19,7 @@ import calendarRouter from "./calendar";
 import settingsRouter from "./settings";
 import relayRouter from "./relay";
 import visionQuestionRouter from "./vision-question";
+import dataNormalizeRouter from "./data-normalize";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(calendarRouter);
 router.use(settingsRouter);
 router.use(relayRouter);
 router.use(visionQuestionRouter);
+router.use(dataNormalizeRouter);
 
 export default router;

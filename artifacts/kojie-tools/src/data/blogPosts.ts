@@ -1688,4 +1688,72 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The Kojie Hot Spot Evaluator takes your measurement dataset (manual entry or bulk paste), DCGL_W and DCGL_EMC values, and survey unit total area. It classifies each measurement as below DCGL_W, above DCGL_W (potential hot spot), or above DCGL_EMC (mandatory remediation). For hot spot measurements, it computes the area-weighted average and renders a bar chart showing each measurement against DCGL_W and EMC reference lines. A remediation table shows the required DF and recommended decon method for each measurement above DCGL_W.</p>
     `.trim(),
   },
+  {
+    slug: "nuclear-survey-data-normalization-unit-conversion",
+    title: "Nuclear Survey Data: Why Every Lab Speaks a Different Language",
+    date: "2026-03-28",
+    readTime: "9 min read",
+    category: "Data Management",
+    image: "/kojie-tools/blog-hotspot.png",
+    imageAlt: "Nuclear radiation survey data spreadsheets showing inconsistent column formats and units",
+    tags: ["data normalization", "nuclear lab data", "dpm", "MARSSIM", "unit conversion", "LSC", "smear survey"],
+    excerpt: "Every LSC lab, every GM tube, every gamma spectrometer outputs its own CSV format with its own units. The result: RPSs spend hours re-typing data before any MARSSIM analysis can begin. Here's why the problem is worse than you think — and how to fix it in seconds.",
+    toolCta: { label: "Normalize your lab data now — any format, any units:", text: "Nuclear Data Normalizer →", path: "/data-normalizer" },
+    content: `
+<h2>The Problem Nobody Talks About</h2>
+<p>Ask a Radiation Protection Surveyor how long they spend preparing data before they can run a MARSSIM statistical test, and you'll get a sheepish answer. The survey itself — scanning 8,000 square feet with a large-area gas proportional detector — takes two days. The data reduction that follows takes another day and a half.</p>
+<p>That's not an analysis problem. It's a format problem.</p>
+<p>Nuclear survey data arrives from at least five distinct sources on a typical decommissioning project, each speaking its own dialect:</p>
+<ul>
+<li><strong>Liquid Scintillation Counter (LSC) labs</strong> for C-14 and H-3 smear analysis — typically deliver results in dpm, pCi/mL, or Bq, with lab-specific column names and sometimes two separate result columns (gross and net)</li>
+<li><strong>Gamma spectrometry labs</strong> for Cs-137, Co-60, and other gamma emitters — results in Bq/cm², pCi, or activity concentrations, often with separate uncertainty and MDA columns</li>
+<li><strong>Field instrument data</strong> from GM tubes and pancake probes — raw CPM readings, sometimes with efficiency-corrected dpm/100cm² already computed, sometimes not</li>
+<li><strong>Gas proportional counter (GPC) output</strong> for alpha and beta surveys — CPM with instrument-specific detection efficiencies buried in a calibration certificate PDF</li>
+<li><strong>In-situ gamma spectrometry (ISGS)</strong> reports — activity concentrations in soil (pCi/g) that need geometric conversion to surface contamination equivalents</li>
+</ul>
+<p>MARSSIM wants everything in <strong>dpm/100cm²</strong>. Getting there requires a series of conversions that are individually simple but collectively exhausting — especially when column headers change between labs and the units aren't always where you expect them.</p>
+
+<h2>The Unit Conversion Problem in Detail</h2>
+<p>The most fundamental issue is that "dpm" and "dpm/100cm²" look similar but mean very different things. When an LSC lab reports "45.2 dpm" for a smear sample, that is the total disintegrations per minute detected from the smear itself — not the surface concentration. To get to dpm/100cm², you need two more corrections:</p>
+<ol>
+<li><strong>Collection efficiency correction:</strong> A smear collects only a fraction of the surface contamination. NUREG-1507 specifies a default collection efficiency of 10% (0.10) for most surfaces and nuclides. So the surface concentration is the measured dpm divided by 0.10 — multiplied by a factor of 10.</li>
+<li><strong>Area normalisation:</strong> If the swab covered 100 cm² (the MARSSIM standard), no area correction is needed. If it covered a different area (some protocols use 300 cm² wipes), the result must be scaled to per-100cm².</li>
+</ol>
+<p>So a lab report of "45.2 dpm" on a standard 100 cm² smear becomes: 45.2 / 0.10 = <strong>452 dpm/100cm²</strong>. Compare that to a C-14 DCGL_W of 5,000 dpm/100cm² for an unrestricted release scenario, and you have a result at 9% of DCGL — well clear. Miss the collection efficiency correction, and the raw 45.2 dpm number looks like it's at 0.9% of DCGL — still clear, but with a false sense of margin that masks the real conversion error.</p>
+<p>For CPM data from field instruments, the conversion requires the instrument's detection efficiency for the specific nuclide being measured. A GM pancake probe operated over a C-14-contaminated surface has a typical detection efficiency of around 4% for C-14 (a weak beta emitter). So 200 CPM / 0.04 = 5,000 dpm/100cm² — right at the DCGL_W limit. Use the wrong efficiency (say, a Cs-137 efficiency of 25%), and you calculate 800 dpm/100cm² — a factor of 6 below the correct value.</p>
+
+<h2>The Five Most Common Unit Confusion Mistakes</h2>
+<p>In reviewing FSS reports and supporting data packages over many projects, the same errors recur:</p>
+<ol>
+<li><strong>Not applying collection efficiency.</strong> Raw LSC dpm values used directly as dpm/100cm² — underestimates surface concentration by 10× at the default collection efficiency.</li>
+<li><strong>Mixing Bq and dpm.</strong> 1 Bq = 1 disintegration per second = 60 dpm. A result in Bq/cm² is 6,000 dpm/100cm² — not 100 times lower than it appears.</li>
+<li><strong>Confusing pCi/cm² and pCi/100cm².</strong> One pCi/100cm² = 2.22 dpm/100cm². One pCi/cm² = 222 dpm/100cm². A factor of 100 difference in the same-looking unit.</li>
+<li><strong>Using the wrong instrument efficiency for the nuclide.</strong> Efficiencies are calibrated for specific source geometries and nuclides. An efficiency measured with a Cs-137 check source is not valid for C-14 or H-3 surveys.</li>
+<li><strong>Ignoring units that are already normalised.</strong> Some labs report dpm/100cm² directly (they apply the collection efficiency in their lab calculation). Double-applying the correction inflates the surface concentration by 10×.</li>
+</ol>
+<p>None of these errors are obvious from looking at a spreadsheet with mismatched headers. And yet they can swing a pass/fail determination by an order of magnitude.</p>
+
+<h2>Why Software Hasn't Solved This</h2>
+<p>Every radiation data management system that exists today — and there are several — requires data to arrive in a specific format. You configure templates for each lab, each instrument type, each project. That template configuration takes hours. When a lab changes their report format between rounds (which happens constantly), the template breaks and someone re-does the configuration.</p>
+<p>The fundamental problem is that nuclear data software assumes format normalisation is a one-time setup problem. In reality, it is a continuous problem. Labs change their LIMS systems. Field teams switch instruments. A new subcontractor uses different column headers. The data is always in motion.</p>
+<p>What's needed is a normaliser that understands nuclear units semantically — that can look at a column called "Net DPM" and recognise it as a result, or see "MDA (pCi)" and understand it as the minimum detectable activity in picocuries. That's a recognition problem, not a template problem.</p>
+
+<h2>The Koji Data Normaliser: How It Works</h2>
+<p>The free Kojie Nuclear Data Normaliser accepts any CSV or tab-separated file — directly pasted or drag-and-dropped. It auto-detects column roles using a comprehensive synonym dictionary built from real nuclear lab output formats, covering every common variant of "sample ID," "result," "units," "MDA," and "detection flag" across LSC labs, gamma spectrometry labs, and field instrument exports.</p>
+<p>Once columns are identified (and the user can override any detection), the tool applies deterministic unit conversion math:</p>
+<ul>
+<li>pCi/100cm² × 2.22 → dpm/100cm²</li>
+<li>Bq/cm² × 6,000 → dpm/100cm²</li>
+<li>CPM ÷ instrument efficiency → dpm/100cm²</li>
+<li>Total dpm from smear ÷ (collection efficiency × area factor) → dpm/100cm²</li>
+</ul>
+<p>All conversion assumptions are documented in the output — collection efficiency used, instrument efficiency applied, swab area assumed. The normalised CSV can be downloaded immediately and imported directly into any MARSSIM statistical analysis tool, or pasted into the Kojie WRS Calculator for clearance testing.</p>
+<p>For the KUMC Smith-East Lab (32,600 ft², 4 levels, C-14 and H-3 only), the DCGL preset loads automatically: C-14 DCGL_W = 5,000 dpm/100cm², H-3 DCGL_W = 15,000 dpm/100cm². Each row is compared and flagged pass/fail in the normalised output.</p>
+
+<h2>What This Enables</h2>
+<p>A day and a half of data reduction becomes minutes. An RPS can take the raw LSC report from the lab, paste it directly, confirm the auto-detected column mapping, select the collection efficiency, and have a MARSSIM-ready normalised dataset with DCGL comparison in under two minutes. That dataset flows directly into the WRS test, the Sign Test, and eventually the FSS report — without manual reformatting at any step.</p>
+<p>On a project with 200 smear samples per survey round and four survey rounds per project phase, that represents roughly 40 hours of data reduction saved per project phase. Across the decommissioning lifecycle of a research facility, that number exceeds 200 hours.</p>
+<p>More importantly, it eliminates the class of errors that arise when a tired surveyor misreads a column header at 9pm and applies the wrong conversion factor to 50 rows of data.</p>
+    `.trim(),
+  },
 ];
