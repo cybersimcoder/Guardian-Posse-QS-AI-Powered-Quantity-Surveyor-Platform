@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -31,6 +31,7 @@ export function Sidebar({ projectId }: SidebarProps) {
   ];
 
   const calculatorNav = [
+    { name: "DAC Calculator",           path: "/kojie-tools/dac-calculator",          icon: Wind },
     { name: "DCGL Calculator",         path: "/kojie-tools/dcgl-calculator",        icon: Radiation },
     { name: "WRS Test Calculator",     path: "/kojie-tools/wrs-calculator",          icon: BarChart3 },
     { name: "Sample Size Calculator",  path: "/kojie-tools/sample-size-calculator",  icon: Hash },
