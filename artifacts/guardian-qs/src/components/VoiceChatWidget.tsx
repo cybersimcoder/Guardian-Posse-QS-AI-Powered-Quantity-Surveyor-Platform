@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen } from "lucide-react";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
@@ -17,10 +18,43 @@ interface ProjectContext {
   status?: string | null;
 }
 
+interface SpeechRecognitionAlternative {
+  transcript: string;
+  confidence: number;
+}
+interface SpeechRecognitionResult {
+  readonly length: number;
+  [index: number]: SpeechRecognitionAlternative;
+  isFinal: boolean;
+}
+interface SpeechRecognitionResultList {
+  readonly length: number;
+  [index: number]: SpeechRecognitionResult;
+}
+interface SpeechRecognitionEvent extends Event {
+  readonly results: SpeechRecognitionResultList;
+}
+interface SpeechRecognitionErrorEvent extends Event {
+  readonly error: string;
+}
+interface KojieSpeechRecognition extends EventTarget {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onstart: ((ev: Event) => void) | null;
+  onend: ((ev: Event) => void) | null;
+  onresult: ((ev: SpeechRecognitionEvent) => void) | null;
+  onerror: ((ev: SpeechRecognitionErrorEvent) => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
 declare global {
   interface Window {
-    SpeechRecognition: typeof SpeechRecognition;
-    webkitSpeechRecognition: typeof SpeechRecognition;
+    SpeechRecognition: { new(): KojieSpeechRecognition } | undefined;
+    webkitSpeechRecognition: { new(): KojieSpeechRecognition } | undefined;
   }
 }
 
@@ -69,7 +103,7 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [voiceOn, setVoiceOn] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<KojieSpeechRecognition | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const isSpeakingRef = useRef(false);
@@ -83,7 +117,7 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
       setProjectContext(null);
       return;
     }
-    fetch(`${API_BASE}/api/projects/${projectId}`)
+    fetch(`${API_BASE}/api/projects/${projectId}`, { headers: apiHeaders() })
       .then(r => r.ok ? r.json() : null)
       .then((data: ProjectContext | null) => {
         if (data?.name) setProjectContext(data);
