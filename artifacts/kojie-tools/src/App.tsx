@@ -15,6 +15,7 @@ import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
 import DacCalculator from "@/pages/DacCalculator";
+import SumOfFractionsCalculator from "@/pages/SumOfFractionsCalculator";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
 import BlogList from "@/pages/BlogList";
@@ -30,6 +31,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/dac-calculator" component={DacCalculator} />
+          <Route path="/sum-of-fractions" component={SumOfFractionsCalculator} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/blog" component={BlogList} />
