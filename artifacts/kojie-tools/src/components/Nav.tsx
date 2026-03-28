@@ -1,47 +1,127 @@
 import { useLocation } from "wouter";
-import { useState } from "react";
-import { Menu, X, Zap } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Menu, X, Zap, ChevronDown, Calculator } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
-const links = [
-  { label: "DCGL Calculator", path: "/dcgl-calculator" },
-  { label: "WRS Calculator", path: "/wrs-calculator" },
-  { label: "N_min Calculator", path: "/sample-size-calculator" },
-  { label: "Sign Test", path: "/sign-test-calculator" },
-  { label: "Waste Class", path: "/waste-classification" },
-  { label: "Blog", path: "/blog" },
+const TOOL_LINKS = [
+  { label: "DCGL Calculator",     path: "/dcgl-calculator",      desc: "Pass/fail vs DCGL_W"              },
+  { label: "WRS Calculator",      path: "/wrs-calculator",       desc: "Class 1 survey unit clearance"    },
+  { label: "N_min Calculator",    path: "/sample-size-calculator",desc: "MARSSIM sample size"              },
+  { label: "Sign Test",           path: "/sign-test-calculator", desc: "Exact binomial clearance test"    },
+  { label: "Waste Classification",path: "/waste-classification", desc: "10 CFR 61.55 summing fractions"  },
+  { label: "Decay-in-Storage",    path: "/decay-storage",        desc: "Optimise disposal timing & cost" },
+  { label: "Smear Converter",     path: "/smear-converter",      desc: "dpm/100cm² → Ci/m³"              },
+  { label: "Volume Estimator",    path: "/volume-estimator",     desc: "D&D waste volume & containers"   },
+];
+
+const TOP_LINKS = [
+  { label: "Blog",             path: "/blog"             },
   { label: "MARSSIM Software", path: "/marssim-software" },
 ];
 
 export default function Nav() {
   const [loc, setLoc] = useLocation();
-  const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [toolsOpen,  setToolsOpen]  = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const isToolActive = TOOL_LINKS.some(l => loc === l.path);
+  const isActive = (path: string) => loc === path || loc.startsWith(path + "/");
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const navigate = (path: string) => {
+    setLoc(path);
+    setMobileOpen(false);
+    setToolsOpen(false);
+  };
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
+
           {/* Logo */}
-          <button onClick={() => setLoc("/")} className="flex items-center gap-2.5 group">
+          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 group shrink-0">
             <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Zap className="w-4 h-4 text-primary" />
             </div>
             <div className="text-left">
-              <span className="text-sm font-bold text-primary font-display tracking-wider">KOJIE<span className="text-foreground">.WORKS</span></span>
+              <span className="text-sm font-bold text-primary font-display tracking-wider">
+                KOJIE<span className="text-foreground">.WORKS</span>
+              </span>
               <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">Nuclear Tools</div>
             </div>
           </button>
 
           {/* Desktop links */}
           <div className="hidden md:flex items-center gap-1">
-            {links.map(l => (
+
+            {/* Free Tools dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setToolsOpen(o => !o)}
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
+                  isToolActive || toolsOpen
+                    ? "text-primary bg-primary/10"
+                    : "text-muted-foreground hover:text-foreground hover:bg-card"
+                }`}
+              >
+                <Calculator className="w-3.5 h-3.5" />
+                Free Tools
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {toolsOpen && (
+                <div className="absolute left-0 top-full mt-1.5 w-72 rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                  <div className="px-3 pt-3 pb-1">
+                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 mb-2">
+                      8 Free Calculators
+                    </p>
+                    {TOOL_LINKS.map(l => (
+                      <button
+                        key={l.path}
+                        onClick={() => navigate(l.path)}
+                        className={`w-full text-left px-3 py-2.5 rounded-xl transition-all mb-0.5 group/item ${
+                          isActive(l.path)
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground hover:bg-muted/60"
+                        }`}
+                      >
+                        <div className="text-sm font-medium leading-tight">{l.label}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">{l.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="border-t border-border px-3 py-2.5">
+                    <a href={PLATFORM_URL}
+                      className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-all text-xs font-bold">
+                      Full Kojie.works Platform
+                      <span className="text-[10px] opacity-70">→ guardian-qs</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Blog & MARSSIM */}
+            {TOP_LINKS.map(l => (
               <button
                 key={l.path}
-                onClick={() => setLoc(l.path)}
+                onClick={() => navigate(l.path)}
                 className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                  loc === l.path
+                  isActive(l.path)
                     ? "text-primary bg-primary/10"
                     : "text-muted-foreground hover:text-foreground hover:bg-card"
                 }`}
@@ -49,6 +129,7 @@ export default function Nav() {
                 {l.label}
               </button>
             ))}
+
             <a
               href={PLATFORM_URL}
               className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
@@ -57,26 +138,43 @@ export default function Nav() {
             </a>
           </div>
 
-          {/* Mobile menu button */}
-          <button onClick={() => setOpen(!open)} className="md:hidden p-2 text-muted-foreground hover:text-foreground">
-            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {/* Mobile hamburger */}
+          <button
+            onClick={() => setMobileOpen(o => !o)}
+            className="md:hidden p-2 text-muted-foreground hover:text-foreground"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {/* Mobile menu */}
-        {open && (
-          <div className="md:hidden py-3 border-t border-border space-y-1">
-            {links.map(l => (
+        {mobileOpen && (
+          <div className="md:hidden py-3 border-t border-border space-y-0.5">
+            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-3 pt-1 pb-2">Free Tools</p>
+            {TOOL_LINKS.map(l => (
               <button
                 key={l.path}
-                onClick={() => { setLoc(l.path); setOpen(false); }}
+                onClick={() => navigate(l.path)}
                 className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
-                  loc === l.path ? "text-primary bg-primary/10" : "text-muted-foreground"
+                  isActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
                 }`}
               >
                 {l.label}
               </button>
             ))}
+            <div className="border-t border-border pt-2 mt-2 space-y-0.5">
+              {TOP_LINKS.map(l => (
+                <button
+                  key={l.path}
+                  onClick={() => navigate(l.path)}
+                  className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
+                    isActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
             <a
               href={PLATFORM_URL}
               className="block w-full text-center mt-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"

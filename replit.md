@@ -265,7 +265,11 @@ All routes under `/api/`:
 - WRS Test Calculator: Class 1 survey unit clearance per MARSSIM NUREG-1575 Ch. 9
 - Sign Test Calculator: Class 2 & 3 survey unit clearance per MARSSIM NUREG-1575 Ch. 9 (EMC alerts auto-detected)
 - Waste Classification Calculator (/waste-classification): 10 CFR 61.55 summing-fractions rule, 13-nuclide DB, KUMC C-14/H-3 presets, μCi/g unit conversion with material density, bar chart of fraction-of-limits, disposal cost estimator by class ($40–$50,000/ft³)
-- 18 SEO blog posts; MARSSIM landing page
+- Decay-in-Storage Calculator (/decay-storage): A(t) = A₀·2^(-t/t½), 7 nuclides, time-to-class outputs, decay curve chart, milestone table, disposal cost savings estimator
+- Smear-to-Concentration Converter (/smear-converter): dpm/100cm² → Ci/m³/μCi/g/Bq/m³, smear efficiency + depth + density correction, single-nuclide waste class assessment, copy button + link to waste classifier
+- Waste Volume Estimator (/volume-estimator): room-by-room builder with surface checkboxes, decon depth + material type per surface, ancillary streams (DAW, labware, HEPA), container count (55-gal drum/super sack/B-25 box), disposal cost by class
+- Nav: "Free Tools" dropdown (8 calculators), Blog, MARSSIM Software as top-level items
+- 21 SEO blog posts; MARSSIM landing page
 
 **Guardian Posse QS platform**:
 - MARSSIM module: auto-classify Class 1/2/3, scan entry, smear/LSC entry, hot zone tracking, DCGL_EMC exceedances

@@ -1,0 +1,363 @@
+/**
+ * Decay-in-Storage (DIS) Calculator
+ *
+ * Computes radioactive decay over storage time using A(t) = A₀ · 2^(-t/t½).
+ * Determines when a waste stream crosses class thresholds (10 CFR 61.55),
+ * enabling cost-optimised disposal timing decisions.
+ */
+import { useState, useMemo } from "react";
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ReferenceLine, ResponsiveContainer, Legend,
+} from "recharts";
+import { Clock, AlertTriangle, CheckCircle2, TrendingDown, DollarSign } from "lucide-react";
+
+// ── Nuclide data (practical DIS candidates — half-life < 200 yr) ─────────────
+interface DisNuclide {
+  symbol: string;
+  name: string;
+  halfLifeYr: number;
+  table: 1 | 2;
+  classA: number;
+  classB: number | null;
+  classC: number | null;
+  kumc?: boolean;
+}
+
+const DIS_NUCLIDES: DisNuclide[] = [
+  { symbol: "H-3",   name: "Tritium",       halfLifeYr: 12.32,  table: 2, classA: 40,   classB: null, classC: null,  kumc: true },
+  { symbol: "Mn-54", name: "Manganese-54",  halfLifeYr: 0.855,  table: 2, classA: 7.6,  classB: null, classC: null  },
+  { symbol: "Fe-55", name: "Iron-55",       halfLifeYr: 2.73,   table: 2, classA: 960,  classB: null, classC: null  },
+  { symbol: "Co-60", name: "Cobalt-60",     halfLifeYr: 5.27,   table: 2, classA: 700,  classB: null, classC: null  },
+  { symbol: "Ni-63", name: "Nickel-63",     halfLifeYr: 100,    table: 2, classA: 3.5,  classB: 70,   classC: 700   },
+  { symbol: "Sr-90", name: "Strontium-90",  halfLifeYr: 28.8,   table: 2, classA: 0.04, classB: 150,  classC: 7000  },
+  { symbol: "Cs-137",name: "Cesium-137",    halfLifeYr: 30.2,   table: 2, classA: 1,    classB: 44,   classC: 4600  },
+];
+
+type WasteClass = "Exempt" | "Class A" | "Class B" | "Class C" | "GTCC";
+
+const CLASS_COLOR: Record<WasteClass, string> = {
+  Exempt:   "#51cf66",
+  "Class A":"#00ffc8",
+  "Class B":"#ffd43b",
+  "Class C":"#FF6B00",
+  GTCC:     "#ff4757",
+};
+
+const DISPOSAL_COST_MID: Record<WasteClass, number> = {
+  Exempt:   0,
+  "Class A": 80,
+  "Class B": 500,
+  "Class C": 3000,
+  GTCC:     30000,
+};
+
+function getClass(n: DisNuclide, c: number): WasteClass {
+  if (c <= 0)                          return "Exempt";
+  if (c <= n.classA * 0.1)            return "Exempt";        // screening threshold
+  if (c <= n.classA)                   return "Class A";
+  if (n.classB != null && c <= n.classB) return "Class B";
+  if (n.classC != null && c <= n.classC) return "Class C";
+  if (n.classB == null && n.classC == null) return "Class B"; // Table 2, only classA listed
+  return "GTCC";
+}
+
+function timeToLimit(c0: number, limit: number, halfLifeYr: number): number | null {
+  if (c0 <= limit) return 0;
+  return halfLifeYr * Math.log2(c0 / limit);
+}
+
+function fmt(yr: number): string {
+  if (yr < 0.5)  return `${(yr * 12).toFixed(1)} months`;
+  if (yr < 2)    return `${(yr * 12).toFixed(0)} months`;
+  return `${yr.toFixed(1)} years`;
+}
+
+function fmtConc(v: number): string {
+  if (v <= 0)      return "0";
+  if (v < 0.0001)  return v.toExponential(2);
+  if (v < 0.01)    return v.toFixed(5);
+  if (v >= 100)    return v.toFixed(1);
+  return v.toPrecision(3);
+}
+
+function fmtCost(n: number): string {
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+  if (n >= 1000) return `$${(n / 1000).toFixed(0)}K`;
+  return `$${n.toFixed(0)}`;
+}
+
+const MILESTONES = [0, 1, 2, 5, 10, 20, 30, 50];
+
+export default function DecayStorageCalculator() {
+  const [nuclideSymbol, setNuclideSymbol] = useState("H-3");
+  const [conc0, setConc0] = useState("0.85");
+  const [volume, setVolume] = useState("");
+
+  const nuclide = DIS_NUCLIDES.find(n => n.symbol === nuclideSymbol)!;
+  const c0 = parseFloat(conc0) || 0;
+
+  const currentClass = useMemo(() => getClass(nuclide, c0), [nuclide, c0]);
+
+  // Time to each threshold
+  const timeToA   = useMemo(() => timeToLimit(c0, nuclide.classA, nuclide.halfLifeYr), [c0, nuclide]);
+  const timeToB   = useMemo(() => nuclide.classB ? timeToLimit(c0, nuclide.classB, nuclide.halfLifeYr) : null, [c0, nuclide]);
+  const timeToC   = useMemo(() => nuclide.classC ? timeToLimit(c0, nuclide.classC, nuclide.halfLifeYr) : null, [c0, nuclide]);
+  const timeToExempt = useMemo(() => timeToLimit(c0, nuclide.classA * 0.1, nuclide.halfLifeYr), [c0, nuclide]);
+
+  // Chart data — log scale concentration over time
+  const maxYr = useMemo(() => {
+    const tA = timeToA ?? 0;
+    return Math.min(Math.max(tA * 1.5, 20, nuclide.halfLifeYr * 3), 100);
+  }, [nuclide, timeToA]);
+
+  const chartData = useMemo(() => {
+    if (c0 <= 0) return [];
+    const pts: { yr: number; conc: number }[] = [];
+    const steps = 80;
+    for (let i = 0; i <= steps; i++) {
+      const yr = (i / steps) * maxYr;
+      const conc = c0 * Math.pow(2, -yr / nuclide.halfLifeYr);
+      pts.push({ yr: parseFloat(yr.toFixed(2)), conc: parseFloat(conc.toPrecision(4)) });
+    }
+    return pts;
+  }, [c0, nuclide, maxYr]);
+
+  // Milestone table
+  const milestoneRows = useMemo(() => MILESTONES.map(yr => {
+    const conc = c0 * Math.pow(2, -yr / nuclide.halfLifeYr);
+    return { yr, conc, cls: getClass(nuclide, conc) };
+  }), [c0, nuclide]);
+
+  // Cost savings
+  const vol = parseFloat(volume) || 0;
+  const savingsA = vol > 0 && currentClass !== "Class A" && currentClass !== "Exempt"
+    ? (DISPOSAL_COST_MID[currentClass] - DISPOSAL_COST_MID["Class A"]) * vol
+    : null;
+
+  const needsDIS = currentClass !== "Exempt" && currentClass !== "Class A";
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <div className="border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-mono text-xs uppercase tracking-wider mb-6">
+            <TrendingDown className="w-3.5 h-3.5" />
+            Decay-in-Storage · 10 CFR 61.56
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
+            Decay-in-Storage<br />
+            <span className="text-emerald-400">Calculator</span>
+          </h1>
+          <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
+            Compute radioactive decay over storage time to optimise disposal timing and waste class.
+            A(t) = A₀ · 2<sup>−t/t½</sup> — reduces disposal costs by waiting for Class A eligibility.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* Inputs */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display font-bold text-lg mb-5">Waste Stream Parameters</h2>
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Radionuclide</label>
+              <select
+                value={nuclideSymbol}
+                onChange={e => setNuclideSymbol(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-border bg-muted/30 text-sm font-mono appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              >
+                {DIS_NUCLIDES.map(n => (
+                  <option key={n.symbol} value={n.symbol}>
+                    {n.symbol} — {n.name} (t½ = {n.halfLifeYr >= 1 ? n.halfLifeYr + " yr" : (n.halfLifeYr * 365.25).toFixed(0) + " d"})
+                    {n.kumc ? " ★ KUMC" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Starting Concentration (Ci/m³)</label>
+              <input
+                type="number" min="0" step="any"
+                value={conc0}
+                onChange={e => setConc0(e.target.value)}
+                placeholder="e.g. 0.85"
+                className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Waste Volume (ft³) — optional</label>
+              <input
+                type="number" min="0" step="any"
+                value={volume}
+                onChange={e => setVolume(e.target.value)}
+                placeholder="for cost savings estimate"
+                className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              />
+            </div>
+          </div>
+          {/* KUMC shortcut */}
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={() => { setNuclideSymbol("H-3"); setConc0("0.85"); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-mono border font-bold transition-all hover:opacity-80"
+              style={{ background: "#10b98115", borderColor: "#10b98140", color: "#10b981" }}>
+              ⚛ KUMC H-3 preset
+            </button>
+          </div>
+        </div>
+
+        {/* Results */}
+        {c0 > 0 && (
+          <>
+            {/* Current class & DIS verdict */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="rounded-2xl border p-5"
+                style={{ background: `${CLASS_COLOR[currentClass]}12`, borderColor: `${CLASS_COLOR[currentClass]}40` }}>
+                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Current Waste Class</p>
+                <div className="text-4xl font-display font-black" style={{ color: CLASS_COLOR[currentClass] }}>{currentClass}</div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  C₀ = {fmtConc(c0)} Ci/m³ · Class A limit = {fmtConc(nuclide.classA)} Ci/m³
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5">
+                {needsDIS ? (
+                  <>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Clock className="w-4 h-4 text-emerald-400" />
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Time to Class A</p>
+                    </div>
+                    <div className="text-3xl font-display font-black text-emerald-400">
+                      {timeToA != null ? fmt(timeToA) : "Already Class A"}
+                    </div>
+                    {savingsA != null && (
+                      <div className="flex items-center gap-1.5 mt-2 text-xs text-emerald-300">
+                        <DollarSign className="w-3.5 h-3.5" />
+                        Potential savings vs. dispose now: <strong>{fmtCost(savingsA)}</strong>
+                        <span className="text-muted-foreground">(for {vol} ft³)</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <p className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Already Class A or Exempt</p>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      No decay-in-storage needed — waste already qualifies for Class A disposal.
+                      {timeToExempt != null && timeToExempt > 0 &&
+                        ` Time to exempt screening threshold (0.1× Class A): ${fmt(timeToExempt)}.`}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Time to each class */}
+            {needsDIS && (
+              <div className="rounded-2xl border border-border bg-card p-6">
+                <h3 className="font-display font-bold mb-4">Storage Duration to Change Class</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: "→ Class A",  time: timeToA,     cls: "Class A"  as WasteClass },
+                    { label: "→ Class B",  time: timeToB,     cls: "Class B"  as WasteClass },
+                    { label: "→ Class C",  time: timeToC,     cls: "Class C"  as WasteClass },
+                    { label: "→ Exempt",   time: timeToExempt, cls: "Exempt"  as WasteClass },
+                  ].filter(r => r.time != null && r.time > 0).map(r => (
+                    <div key={r.label} className="rounded-xl p-3 border text-center"
+                      style={{ background: `${CLASS_COLOR[r.cls]}10`, borderColor: `${CLASS_COLOR[r.cls]}30` }}>
+                      <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">{r.label}</div>
+                      <div className="font-display font-bold text-lg" style={{ color: CLASS_COLOR[r.cls] }}>
+                        {fmt(r.time!)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Decay chart */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-1">Decay Curve — {nuclideSymbol}</h3>
+              <p className="text-xs text-muted-foreground mb-5">
+                Concentration (Ci/m³) vs. storage time. Dashed lines show 10 CFR 61.55 class limits.
+              </p>
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <XAxis dataKey="yr" tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}yr`} label={{ value: "Years in storage", position: "insideBottom", offset: -5, fill: "#666", fontSize: 10 }} />
+                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => fmtConc(v)} />
+                  <Tooltip
+                    contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                    formatter={(v: number) => [`${fmtConc(v)} Ci/m³`, "Concentration"]}
+                    labelFormatter={v => `Year ${v}`}
+                  />
+                  <Line dataKey="conc" stroke="#10b981" strokeWidth={2.5} dot={false} name="Concentration" />
+                  <ReferenceLine y={nuclide.classA} stroke={CLASS_COLOR["Class A"]} strokeDasharray="5 3"
+                    label={{ value: `Class A = ${fmtConc(nuclide.classA)}`, fill: CLASS_COLOR["Class A"], fontSize: 9, position: "insideTopLeft" }} />
+                  {nuclide.classB && (
+                    <ReferenceLine y={nuclide.classB} stroke={CLASS_COLOR["Class B"]} strokeDasharray="5 3"
+                      label={{ value: `Class B = ${fmtConc(nuclide.classB)}`, fill: CLASS_COLOR["Class B"], fontSize: 9, position: "insideTopLeft" }} />
+                  )}
+                  {nuclide.classC && (
+                    <ReferenceLine y={nuclide.classC} stroke={CLASS_COLOR["Class C"]} strokeDasharray="5 3"
+                      label={{ value: `Class C = ${fmtConc(nuclide.classC)}`, fill: CLASS_COLOR["Class C"], fontSize: 9, position: "insideTopLeft" }} />
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Milestone table */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-4">Concentration at Key Storage Milestones</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                      <th className="text-left py-2 pr-4">Storage time</th>
+                      <th className="text-right pr-4">Concentration (Ci/m³)</th>
+                      <th className="text-right pr-4">% of Class A limit</th>
+                      <th className="text-right pr-4">Remaining half-lives</th>
+                      <th className="text-center">Waste Class</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {milestoneRows.map((r, i) => (
+                      <tr key={i} className={`border-b border-border/50 transition-colors ${r.cls === "Class A" || r.cls === "Exempt" ? "bg-emerald-500/5" : ""}`}>
+                        <td className="py-2.5 pr-4 font-mono font-bold">{r.yr === 0 ? "Now" : `${r.yr} yr`}</td>
+                        <td className="text-right pr-4 font-mono">{fmtConc(r.conc)}</td>
+                        <td className="text-right pr-4 font-mono text-muted-foreground">{((r.conc / nuclide.classA) * 100).toFixed(1)}%</td>
+                        <td className="text-right pr-4 font-mono text-muted-foreground">{(r.yr / nuclide.halfLifeYr).toFixed(2)}</td>
+                        <td className="text-center py-2.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                            style={{ background: `${CLASS_COLOR[r.cls]}20`, color: CLASS_COLOR[r.cls] }}>
+                            {r.cls}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Disclaimer */}
+        <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+          <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+          <div className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">Regulatory Note.</strong> Decay-in-storage is permissible under 10 CFR 61.56(a) waste form requirements.
+            Storage facilities must be licensed or exempted. Waste must remain characterised and documented throughout storage.
+            Multi-nuclide waste streams require full summing-fractions analysis — consult your HP/RSO and Agreement State (KDHE for Kansas).
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

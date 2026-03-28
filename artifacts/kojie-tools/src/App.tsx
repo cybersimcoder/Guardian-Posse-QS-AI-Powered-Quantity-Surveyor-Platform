@@ -2,6 +2,9 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
+import DecayStorageCalculator from "@/pages/DecayStorageCalculator";
+import SmearConverter from "@/pages/SmearConverter";
+import VolumeEstimator from "@/pages/VolumeEstimator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -28,6 +31,9 @@ function Router() {
           <Route path="/sample-size-calculator" component={SampleSizeCalculator} />
           <Route path="/sign-test-calculator" component={SignTestCalculator} />
           <Route path="/waste-classification" component={WasteClassCalculator} />
+          <Route path="/decay-storage" component={DecayStorageCalculator} />
+          <Route path="/smear-converter" component={SmearConverter} />
+          <Route path="/volume-estimator" component={VolumeEstimator} />
           <Route component={NotFound} />
         </Switch>
       </main>

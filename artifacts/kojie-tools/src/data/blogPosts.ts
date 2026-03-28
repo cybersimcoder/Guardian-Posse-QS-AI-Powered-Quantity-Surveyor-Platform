@@ -1164,7 +1164,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     imageAlt: "10 CFR 61 Waste Classification diagram showing Class A B C and GTCC",
     toolCta: { label: "Use the free calculator:", text: "10 CFR 61 Waste Classification Calculator →", path: "/waste-classification" },
     content: `
-<h2>Why Waste Classification Is the Largest D&D Cost Driver</h2>
+<h2>Why Waste Classification Is the Largest D&amp;D Cost Driver</h2>
 <p>In most nuclear laboratory decommissioning projects, the radiological survey work accounts for 10–20% of the total project cost. The remaining 80–90% is waste disposal. And the single biggest lever in waste disposal cost is classification under 10 CFR 61.</p>
 <p>Class A waste can cost $40–$120 per cubic foot to dispose. Class C waste costs $1,000–$5,000 per cubic foot. That is a 25–100× difference in disposal cost per unit volume — all based on the radionuclide concentration in the waste stream. For a 500 ft³ waste stream that is misclassified from Class A to Class C, the difference in disposal cost can exceed $2 million.</p>
 <p>Understanding 10 CFR 61 waste classification is therefore not an academic exercise. It is a core project management and financial competency for any nuclear D&D project.</p>
@@ -1254,6 +1254,228 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <li>Full 10 CFR 61.55 reference table for all 13 nuclides</li>
 </ul>
 <p>The calculator is a planning and scoping tool. Final waste classification for disposal must be performed or reviewed by a licensed Radiation Protection professional in accordance with your facility's Radiation Protection Program and applicable Agreement State regulations (KDHE for Kansas).</p>
+    `.trim(),
+  },
+  {
+    slug: "decay-in-storage-nuclear-dd-cost-strategy",
+    title: "Decay-in-Storage: The Nuclear D&D Cost Strategy Most Projects Ignore",
+    category: "Waste Management",
+    readTime: "8 min read",
+    excerpt: "When a waste stream measures just above Class A limits, storing it while short-lived isotopes decay can reduce disposal costs by 5–100× per cubic foot. Decay-in-storage (DIS) is explicitly permitted under 10 CFR 61.56 — yet most D&D projects never model it.",
+    tags: ["Decay-in-Storage", "10 CFR 61", "LLW", "Cost Optimisation", "H-3", "Co-60", "Waste Management"],
+    image: "/kojie-tools/blog-decay-storage.png",
+    imageAlt: "Radioactive decay curve showing waste class reduction over storage time",
+    toolCta: { label: "Model your waste stream:", text: "Decay-in-Storage Calculator →", path: "/decay-storage" },
+    content: `
+<h2>The Problem: Dispose Now at High Cost, or Wait?</h2>
+<p>Consider a waste stream from a nuclear laboratory with Co-60 measured at 800 Ci/m³ — just above the 10 CFR 61.55 Class A limit of 700 Ci/m³. Disposed immediately, this waste is Class B, costing $200–$800/ft³. Store it for one Co-60 half-life (5.27 years) and the activity drops to 400 Ci/m³ — well below Class A limits. The same waste now costs $40–$120/ft³ to dispose. For 300 ft³ of waste, that timing decision is worth $48,000–$204,000.</p>
+<p>This is the core of decay-in-storage (DIS): using radioactive decay as a cost-reduction tool. It is not a loophole — it is explicitly contemplated by the regulatory framework and is standard practice in the medical isotope and research reactor sectors.</p>
+
+<h2>The Regulatory Basis</h2>
+<p>10 CFR 61.56(a) specifies waste form requirements for near-surface disposal. Decay-in-storage is an accepted practice under these regulations, subject to:</p>
+<ul>
+<li>Storage at a licensed or appropriately exempted facility</li>
+<li>Maintained waste characterisation and documentation throughout storage</li>
+<li>Re-survey/re-characterisation before disposal if storage period exceeds one half-life</li>
+<li>NRC/Agreement State notification may be required for longer storage periods</li>
+</ul>
+<p>For short-lived isotopes (half-life &lt; 65 days), some Agreement States permit DIS to background under 10 CFR 20.2001 as "decay-in-storage to exempt" — eliminating LLW disposal costs entirely. For longer half-lives, DIS is a class-reduction strategy rather than elimination.</p>
+
+<h2>Which Isotopes Benefit Most</h2>
+<p>DIS is practical when: (1) the isotope has a half-life short enough that decay to the target class occurs within a project-acceptable timeframe, and (2) the starting concentration is not so far above the target limit that decay would take decades.</p>
+<ul>
+<li><strong>Mn-54 (0.855 yr)</strong> — Decays from any class to exempt in 4–6 years. Extremely viable DIS candidate.</li>
+<li><strong>Co-60 (5.27 yr)</strong> — One of the most common DIS candidates in reactor D&D. Class B to Class A in 5.3 years if starting &lt;2× Class A limit.</li>
+<li><strong>Fe-55 (2.73 yr)</strong> — Class A limit is very high (960 Ci/m³); most waste is already Class A. DIS rarely needed.</li>
+<li><strong>H-3 (12.3 yr)</strong> — Relevant for research labs. If starting &lt;2× Class A (40 Ci/m³), DIS achieves Class A in &lt;13 years.</li>
+<li><strong>Sr-90 (28.8 yr)</strong> — Half-life is long but Class A limit is very low (0.04 Ci/m³). DIS for Sr-90 is often a decades-long commitment — viable only for specific project structures.</li>
+<li><strong>Cs-137 (30.2 yr)</strong> — Similar to Sr-90; viable only if starting concentration is close to the target limit.</li>
+<li><strong>C-14 (5,730 yr)</strong> — Not a DIS candidate. Decay over project-relevant timescales is negligible.</li>
+</ul>
+
+<h2>The DIS Calculation</h2>
+<p>The fundamental equation is radioactive decay:</p>
+<pre>A(t) = A₀ × 2^(−t/t½)</pre>
+<p>To find the time required to reach a target concentration limit L:</p>
+<pre>t = t½ × log₂(A₀/L) = t½ × ln(A₀/L) / ln(2)</pre>
+<p>For Co-60 starting at 1,000 Ci/m³ targeting Class A (700 Ci/m³):</p>
+<pre>t = 5.27 × log₂(1000/700) = 5.27 × 0.515 = 2.7 years</pre>
+<p>For a 200 ft³ waste stream, waiting 2.7 years before disposal saves approximately:</p>
+<pre>200 ft³ × ($500 − $80)/ft³ = $84,000</pre>
+<p>This calculation does not account for storage costs (facility rental, continued surveillance, documentation) which must be deducted to determine net savings. For most projects, storage costs are $5–$20/ft³/year, making DIS financially attractive for any waste stream that transitions class within 3–10 years.</p>
+
+<h2>Multi-Nuclide Waste Streams</h2>
+<p>Most D&D waste contains multiple nuclides. The summing-fractions rule (10 CFR 61.55(a)(5)) applies at every point in time — so DIS modelling for mixed waste requires tracking each nuclide's decay independently and re-applying the summing-fractions rule at each time step.</p>
+<p>A waste stream containing Co-60 (Class B component) and Ni-63 (Class A) may reach overall Class A when the Co-60 decays to Class A — even if Ni-63 remains unchanged — provided the recalculated summing fraction drops below 1.0.</p>
+
+<h2>Practical Considerations for D&D Projects</h2>
+<ul>
+<li><strong>Storage facility licensing</strong>: Waste stored &gt;90 days on-site may trigger licensing requirements. Coordinate with your Agreement State (KDHE for Kansas).</li>
+<li><strong>Documentation</strong>: Waste characterisation data, container records, and storage location must be maintained throughout. This is a documented QA process, not informal storage.</li>
+<li><strong>Re-characterisation</strong>: If storage extends beyond one half-life, NRC guidance recommends re-characterisation to verify the calculated activity aligns with residual measurements.</li>
+<li><strong>Disposal facility lead times</strong>: LLW disposal facilities (especially Class B/C facilities) have long lead times — 6–18 months is common. Plan DIS timing to include this lead time in your disposal scheduling.</li>
+<li><strong>Project cash flow</strong>: DIS defers disposal cost. In fixed-fee contracts, this benefits the contractor. In cost-plus contracts, the client may prefer earlier disposal to close out liabilities.</li>
+</ul>
+
+<h2>Using the Kojie Decay-in-Storage Calculator</h2>
+<p>The Kojie DIS Calculator models radioactive decay for seven common D&D nuclides (H-3, Mn-54, Fe-55, Co-60, Ni-63, Sr-90, Cs-137) with KUMC presets. For a given starting concentration, it outputs: time to reach Class A, time to reach exempt threshold (0.1× Class A), a full decay curve chart, and concentration at 1/2/5/10/20/30/50-year milestones. Enter your waste volume (ft³) to see estimated disposal cost savings from waiting vs. disposing now.</p>
+    `.trim(),
+  },
+  {
+    slug: "smear-surface-activity-to-waste-classification",
+    title: "Converting Surface Smear Results to Waste Classification Inputs",
+    category: "Characterisation",
+    readTime: "7 min read",
+    excerpt: "Radiological surveys report contamination in dpm/100cm². Waste classification under 10 CFR 61.55 requires Ci/m³. Bridging these two units requires smear efficiency, contamination depth, and material density — three parameters most D&D practitioners handle inconsistently.",
+    tags: ["Smear Survey", "dpm/100cm²", "Ci/m³", "Waste Classification", "Characterisation", "MARSSIM", "10 CFR 61"],
+    image: "/kojie-tools/blog-smear-converter.png",
+    imageAlt: "Nuclear laboratory smear survey converting dpm to Ci per cubic metre",
+    toolCta: { label: "Convert your smear results:", text: "Smear-to-Concentration Converter →", path: "/smear-converter" },
+    content: `
+<h2>The Unit Bridge Problem</h2>
+<p>Every nuclear laboratory D&D project generates two different streams of activity data that need to talk to each other: radiological survey data in dpm/100cm² and waste classification data in Ci/m³. The MARSSIM Final Status Survey framework uses dpm/100cm² as the fundamental measurement unit for surface contamination. 10 CFR 61.55, which determines how waste must be disposed, requires concentration in Ci/m³ (or µCi/g).</p>
+<p>Converting between these units is straightforward in principle but requires four parameters — each of which carries significant uncertainty if not properly measured or justified.</p>
+
+<h2>The Four Parameters</h2>
+<h3>1. Measured surface activity (dpm/100cm²)</h3>
+<p>This is the direct smear result after counting in a gas-flow proportional counter, liquid scintillation counter, or other appropriate detector. For alpha and beta emitters in laboratory settings, the smear result includes the instrument efficiency correction — many lab protocols report in dpm directly, having already divided by detector efficiency.</p>
+<p>If your result is in cpm (counts per minute), you must divide by detector efficiency to get dpm: <code>dpm = cpm / η_detector</code>. Detector efficiency must be documented in the instrument calibration record for the specific source geometry and radionuclide.</p>
+
+<h3>2. Smear efficiency (η_smear)</h3>
+<p>A smear collects only a fraction of the surface contamination. The fraction actually transferred to the smear medium is the smear efficiency. NUREG-1575 (MARSSIM) uses a default smear efficiency of 10% (0.10) in the absence of site-specific data.</p>
+<p>The actual surface contamination is therefore:</p>
+<pre>actual dpm/100cm² = measured dpm/100cm² ÷ η_smear</pre>
+<p>Using the wrong smear efficiency is one of the most common errors in D&D waste characterisation. A project that assumes 10% smear efficiency when the actual efficiency is 5% will underestimate actual contamination by a factor of 2 — potentially misclassifying Class B waste as Class A.</p>
+<p>Smear efficiencies for common surfaces:</p>
+<ul>
+<li>Loose, transferable contamination: 20–30%</li>
+<li>Standard painted or sealed surfaces: 10% (MARSSIM default)</li>
+<li>Fixed contamination on rough/porous concrete: 5–8%</li>
+<li>Wet surfaces: 10–20% (higher transfer)</li>
+</ul>
+
+<h3>3. Contamination depth (cm)</h3>
+<p>Converting surface activity (dpm/cm²) to volumetric concentration (dpm/cm³) requires assuming a depth over which the contamination is distributed. This is the most uncertain of the four parameters and must be justified for each waste stream.</p>
+<p>Typical values used in D&D waste characterisation:</p>
+<ul>
+<li>Surface decontamination (chemical or mechanical): 0.1–0.5 cm</li>
+<li>Sealed concrete floor: 0.5–1.0 cm</li>
+<li>Unsealed porous concrete: 1–3 cm (requires core sampling to verify)</li>
+<li>Drywall/gypsum board: 0.25–0.5 cm</li>
+<li>Metal surfaces: 0.05–0.1 cm</li>
+</ul>
+<p>For conservative waste characterisation, use the smallest defensible contamination depth. This produces the highest volumetric concentration (most conservative classification). For waste volume minimisation, core drilling and direct measurement of contamination depth is required.</p>
+
+<h3>4. Material density (g/cm³)</h3>
+<p>Converting from Ci/m³ to µCi/g requires the bulk density of the material: <code>µCi/g = Ci/m³ ÷ density</code>. Material densities in nuclear D&D:</p>
+<ul>
+<li>Concrete: 2.2–2.4 g/cm³</li>
+<li>Soil: 1.4–1.7 g/cm³</li>
+<li>Steel/metal: 7.8 g/cm³</li>
+<li>Drywall: 0.85 g/cm³</li>
+<li>Mixed solid waste (DAW): ~1.0 g/cm³ bulk</li>
+</ul>
+
+<h2>The Full Conversion Chain</h2>
+<p>Combining all four steps:</p>
+<ol>
+<li>Correct for detector efficiency (if reporting cpm): <code>dpm/100cm² = cpm/100cm² ÷ η_detector</code></li>
+<li>Correct for smear efficiency: <code>actual dpm/100cm² = measured dpm/100cm² ÷ η_smear</code></li>
+<li>Convert to per-cm²: <code>dpm/cm² = dpm/100cm² ÷ 100</code></li>
+<li>Convert to volumetric: <code>dpm/cm³ = dpm/cm² ÷ depth_cm</code></li>
+<li>Convert to Ci/m³: <code>Ci/m³ = dpm/cm³ × 10⁶ ÷ 2.22×10¹²</code></li>
+</ol>
+<p>The conversion factor 2.22×10¹² dpm/Ci comes from: 1 Ci = 3.7×10¹⁰ Bq = 3.7×10¹⁰ dis/s = 3.7×10¹⁰ × 60 dis/min = 2.22×10¹² dpm.</p>
+
+<h2>Worked Example: KUMC C-14 Smear</h2>
+<p>A smear on a concrete floor in the KUMC Smith-East Lab counts 3,000 cpm. The liquid scintillation counter efficiency for C-14 is 85%. Smear efficiency is assumed 10% (MARSSIM default). Contamination depth is assumed 0.5 cm. Material density is 2.3 g/cm³.</p>
+<ol>
+<li>dpm/100cm² = 3,000 ÷ 0.85 = 3,529 dpm/100cm²</li>
+<li>Actual dpm/100cm² = 3,529 ÷ 0.10 = 35,294 dpm/100cm²</li>
+<li>dpm/cm² = 35,294 ÷ 100 = 352.9 dpm/cm²</li>
+<li>dpm/cm³ = 352.9 ÷ 0.5 = 705.9 dpm/cm³</li>
+<li>Ci/m³ = 705.9 × 10⁶ ÷ 2.22×10¹² = 3.18×10⁻⁴ Ci/m³ = 0.000318 Ci/m³</li>
+</ol>
+<p>The 10 CFR 61.55 Class A limit for C-14 is 8 Ci/m³. This result (0.000318 Ci/m³) is 0.004% of the Class A limit — firmly Class A, consistent with expected research-level contamination at KUMC.</p>
+
+<h2>Using the Kojie Smear Converter</h2>
+<p>The Kojie Smear-to-Concentration Converter performs this full conversion chain with inputs for detector efficiency, smear efficiency, contamination depth, and material density. Results are shown in Ci/m³, µCi/g, and Bq/m³, with a single-nuclide waste class assessment against 10 CFR 61.55 limits. A "Copy Ci/m³" button and direct link to the Waste Classification Calculator makes the workflow seamless from field measurement to waste class determination.</p>
+    `.trim(),
+  },
+  {
+    slug: "estimating-waste-volumes-nuclear-laboratory-dd",
+    title: "Estimating Waste Volumes for Nuclear Laboratory Decommissioning Projects",
+    category: "Project Management",
+    readTime: "9 min read",
+    excerpt: "Waste volume estimation is the first step in any nuclear D&D cost model. Get it wrong by a factor of 2 and your budget is off by hundreds of thousands of dollars. This guide walks through the methodology for estimating LLW volumes from room dimensions, surface contamination maps, and ancillary waste streams.",
+    tags: ["Waste Volume", "D&D", "Project Management", "LLW", "Cost Estimating", "Nuclear Decommissioning"],
+    image: "/kojie-tools/blog-volume-estimator.png",
+    imageAlt: "Nuclear decommissioning waste volume estimation diagram with room dimensions",
+    toolCta: { label: "Estimate your project waste volumes:", text: "Waste Volume Estimator →", path: "/volume-estimator" },
+    content: `
+<h2>Why Waste Volume Is the Most Important Project Variable</h2>
+<p>In nuclear D&D projects, disposal cost typically represents 60–90% of the total project budget. And disposal cost is almost entirely driven by two variables: waste classification (Class A/B/C/GTCC) and waste volume (ft³). Estimating waste volume accurately at the project planning stage is therefore the single most important thing a D&D quantity surveyor can do.</p>
+<p>A 2× error in waste volume is a 2× error in disposal cost. For a project with $500,000 in Class A disposal costs, a volume overestimate of 2× means you budgeted $500,000 more than necessary. A volume underestimate of 2× means your project is $500,000 over budget with no contingency.</p>
+
+<h2>The Three Sources of D&D Waste Volume</h2>
+<h3>1. Structural material removal</h3>
+<p>The largest volume contributor in most D&D projects. Contaminated structural materials — concrete floors and walls, tile, drywall, steel, piping — must be characterised and, if above free-release criteria, disposed as LLW.</p>
+<p>Estimating structural waste volume requires:</p>
+<ul>
+<li>Room dimensions (from as-built drawings or field measurement)</li>
+<li>Identification of which surfaces are contaminated (from Initial Characterisation Survey)</li>
+<li>Estimated contamination depth per surface (from ICS core samples or conservative assumption)</li>
+<li>Material type per surface (drives density and therefore weight)</li>
+</ul>
+<p>Volume = surface area × contamination depth. For a 1,000 ft² concrete floor at 0.5-inch contamination depth:</p>
+<pre>V = 1,000 ft² × (0.5/12) ft = 41.7 ft³ = ~3 tonnes of concrete</pre>
+<p>At Class A disposal costs ($40–$120/ft³), that single floor surface contributes $1,668–$5,000 to disposal cost.</p>
+
+<h3>2. Dry active waste (DAW)</h3>
+<p>PPE (gloves, tyvek suits, booties, respiratory equipment), bench paper, plastic sheeting, and other soft waste generated during decommissioning activities. DAW volume is typically 2–5% of the working volume of contaminated spaces per month of active decommissioning.</p>
+<p>For a 10,000 ft² laboratory decommissioning project lasting 6 months:</p>
+<ul>
+<li>Estimated DAW: 10,000 ft² × 10 ft ceiling × 0.5% × 6 months = 3,000 ft³</li>
+</ul>
+<p>DAW from C-14 and H-3 labs is almost always Class A. DAW from activation product labs may be Class B/C depending on Co-60, Cs-137, and Ni-63 concentrations in the waste.</p>
+
+<h3>3. Ancillary waste streams</h3>
+<p>Liquid scintillation vials (LSVs) — common in C-14 and H-3 research labs — may qualify for special disposal under some Agreement States. Contaminated labware (glassware, flasks, rotary evaporators, fume hoods) may be decontaminated to free-release if cost-effective, or disposed as LLW. HEPA filters from contaminated areas require activity characterisation before disposal — do not assume Class A.</p>
+
+<h2>The Decontaminate-vs-Dispose Decision</h2>
+<p>Not all contaminated material must be disposed as LLW. If surface contamination can be reduced below free-release criteria (10 CFR 20.2002 or Agreement State equivalent), the material can be disposed as ordinary waste. The decontaminate-vs-dispose decision depends on:</p>
+<ul>
+<li><strong>Decontamination cost</strong>: Chemical decon, media blasting, or manual scrubbing cost $20–$200/ft² of surface treated</li>
+<li><strong>Disposal cost avoided</strong>: Material weight × disposal cost per lb (or volume × disposal cost per ft³)</li>
+<li><strong>Success probability</strong>: Some contamination (particularly fixed C-14 in concrete) resists decontamination to free-release levels</li>
+</ul>
+<p>The break-even is typically: decontaminate if cost &lt; (disposal cost × material volume). For Class A concrete at $80/ft³, treating one ton (14 ft³) of concrete costs $1,120 to dispose. Decontamination costs need to be below $1,120 to be worth it — achievable with surface grinding but not always with chemical decon.</p>
+
+<h2>Standard D&D Container Sizes</h2>
+<p>LLW must be packaged in approved containers before transport to the disposal facility. Standard containers and their volumes:</p>
+<ul>
+<li><strong>30-gallon drum</strong>: 4.0 ft³, max 400 lb. Used for small volumes, high-activity material.</li>
+<li><strong>55-gallon drum</strong>: 7.35 ft³, max 800 lb. Standard for laboratory waste.</li>
+<li><strong>Super sack / 1-ton tote</strong>: 35 ft³, max 2,000 lb. Good for bulk dry material.</li>
+<li><strong>4×4×7 steel box</strong>: 112 ft³, max 8,000 lb. Standard for structural debris.</li>
+<li><strong>B-25 box</strong>: 104 ft³, max 7,000 lb. Common in reactor D&D.</li>
+</ul>
+<p>Container selection affects shipping cost (number of truck loads = containers ÷ truck capacity) and disposal facility surcharges per container. Using fewer, larger containers reduces handling costs.</p>
+
+<h2>The KUMC Smith-East Lab Volume Model</h2>
+<p>For the KUMC Smith-East Lab (32,600 ft² across 4 levels, C-14 and H-3 only), a preliminary waste volume estimate based on ICS data might look like:</p>
+<ul>
+<li>Contaminated floor area: ~8,000 ft² (selected labs and corridors), 0.5-inch concrete decon → ~333 ft³</li>
+<li>Wall surfaces: ~3,000 ft² at 0.25-inch depth → ~62 ft³</li>
+<li>DAW from 8-month decontamination: ~200 ft³</li>
+<li>Labware and LSVs: ~80 ft³</li>
+<li>Total estimated waste volume: ~675 ft³, all Class A</li>
+<li>Estimated disposal cost: $27,000–$81,000 (Class A at $40–$120/ft³)</li>
+</ul>
+<p>This is an order-of-magnitude estimate for planning and contract scoping. Actual volumes depend on ICS characterisation results which define the true extent of contamination.</p>
+
+<h2>Using the Kojie Volume Estimator</h2>
+<p>The Kojie D&D Waste Volume Estimator allows you to build a room-by-room model of your facility, specify contaminated surfaces with material type and decon depth, add ancillary waste streams, and output total volume, weight, container count (for all standard container types), and disposal cost range by waste class. A KUMC typical rooms preset loads representative room dimensions for rapid project scoping.</p>
     `.trim(),
   },
 ];
