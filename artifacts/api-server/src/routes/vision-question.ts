@@ -165,7 +165,11 @@ router.post("/qs/ask", async (req, res) => {
     }
 
     // Step 4: aggregate across multiple photos if provided
-    const totalValue = valid.reduce((sum, r) => sum + r.value, 0);
+    // For percentage/area/volume categories, average rather than sum across photos
+    const isAveragingCategory = intent.category === "percentage" || intent.category === "area" || intent.category === "volume";
+    const totalValue = isAveragingCategory
+      ? Math.round((valid.reduce((sum, r) => sum + r.value, 0) / valid.length) * 10) / 10
+      : Math.round(valid.reduce((sum, r) => sum + r.value, 0) * 10) / 10;
     const avgConf    = valid.reduce((sum, r) => sum + r.confidence, 0) / valid.length;
     const allFlags   = [...new Set(valid.flatMap(r => r.flags))].filter(Boolean);
 
@@ -203,14 +207,20 @@ router.post("/qs/ask", async (req, res) => {
         per_photo:        valid.map((r, i) => ({
           photo_url:      imageUrls[i],
           value:          r.value,
+          unit:           r.unit,
           confidence:     r.confidence,
           agreement:      r.agreementLevel,
+          mean:           r.mean,
+          median:         r.median,
+          std_dev:        r.stdDev,
+          flags:          r.flags,
           agents:         r.agents.map(a => ({
             name:         a.agentName,
             model:        a.model,
             value:        a.value,
             confidence:   a.confidence,
             reasoning:    a.reasoning,
+            flags:        a.flags,
           })),
         })),
       },
@@ -230,16 +240,18 @@ router.post("/qs/ask", async (req, res) => {
 router.get("/qs/suggested-questions", (_req, res) => {
   res.json({
     questions: [
-      "How many cable tray hangers are visible in this photo?",
-      "Count all light fixtures installed in this area.",
-      "What is the linear footage of cable tray visible?",
-      "How many sprinkler heads are installed?",
-      "Are there any MARSSIM non-conformances visible?",
-      "What is the installation completion percentage for this wing?",
-      "Count all ceiling grid sections visible.",
-      "How many electrical outlets/receptacles are installed?",
-      "Are there any missing radiation warning labels?",
-      "What equipment is visible on the production floor?",
+      "How many radiation warning signs are visible in this area?",
+      "Are there any missing CAUTION RADIOACTIVE MATERIAL postings?",
+      "Count all fume hoods and biological safety cabinets visible.",
+      "What is the decontamination completion percentage for this room?",
+      "Are there any unmarked or improperly labelled containers visible?",
+      "How many linear feet of contaminated piping are visible?",
+      "Count all survey unit boundary markers in this corridor.",
+      "Are there MARSSIM non-conformances visible — missing labels, improper decon, unsecured material?",
+      "What large equipment items remain for removal in this room?",
+      "Estimate the square footage of floor area that has been decontaminated.",
+      "Are radiation area boundaries and roping clearly established?",
+      "Count all survey point markers (flags or stickers) visible in this scan.",
     ],
   });
 });

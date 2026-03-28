@@ -92,9 +92,19 @@ async function callOpenAIAgent(
     return null;
   }
 
-  const imageContent = imageUrl.startsWith("data:")
-    ? { type: "image_url" as const, image_url: { url: imageUrl, detail: "high" as const } }
-    : { type: "image_url" as const, image_url: { url: imageUrl, detail: "high" as const } };
+  // Convert internal/non-public URLs to base64 so GPT-4o / Grok can access them
+  let imageContent: { type: "image_url"; image_url: { url: string; detail: "high" } };
+  if (imageUrl.startsWith("data:") || (imageUrl.startsWith("http") && !imageUrl.startsWith("http://localhost"))) {
+    imageContent = { type: "image_url", image_url: { url: imageUrl, detail: "high" } };
+  } else {
+    // Internal path or localhost URL — convert to base64 data URL
+    try {
+      const { data, mimeType } = await toBase64DataUrl(imageUrl);
+      imageContent = { type: "image_url", image_url: { url: `data:${mimeType};base64,${data}`, detail: "high" } };
+    } catch {
+      imageContent = { type: "image_url", image_url: { url: imageUrl, detail: "high" } };
+    }
+  }
 
   try {
     const res = await fetch(`${base}/chat/completions`, {
@@ -102,7 +112,7 @@ async function callOpenAIAgent(
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model,
-        max_tokens: 400,
+        max_tokens: 1024,
         messages: [
           { role: "system", content: systemPrompt },
           {
@@ -153,7 +163,7 @@ async function callGeminiAgent(
           { text: "Analyse this image and return your JSON result now." },
         ],
       }],
-      generationConfig: { maxOutputTokens: 400, temperature: 0.2 },
+      generationConfig: { maxOutputTokens: 1024, temperature: 0.2 },
     };
 
     const res = await fetch(endpoint, {
@@ -203,7 +213,7 @@ async function callClaudeAgent(
       },
       body: JSON.stringify({
         model: "claude-sonnet-4-6",
-        max_tokens: 400,
+        max_tokens: 1024,
         system: systemPrompt,
         messages: [{
           role: "user",
@@ -236,17 +246,32 @@ async function callClaudeAgent(
 // ── JSON parser shared by all agents ─────────────────────────────────────────
 function parseAgentJson(agentName: string, raw: string): AgentRaw | null {
   try {
+    // Strip markdown fences and any leading/trailing whitespace
     const cleaned = raw
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/i, "")
       .trim();
-    const parsed = JSON.parse(cleaned) as AgentRaw;
-    if (typeof parsed.value !== "number") {
+
+    // Extract first JSON object if there's extra prose before/after
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.warn(`[VisionEngine] ${agentName}: no JSON object found — raw: ${raw.slice(0, 200)}`);
+      return null;
+    }
+
+    const parsed = JSON.parse(jsonMatch[0]) as AgentRaw;
+
+    // Coerce string numbers ("47" → 47) for robustness
+    if (typeof parsed.value === "string") {
+      parsed.value = parseFloat(parsed.value as unknown as string);
+    }
+    if (typeof parsed.value !== "number" || isNaN(parsed.value)) {
       console.warn(`[VisionEngine] ${agentName}: no numeric value in response`);
       return null;
     }
-    parsed.confidence = Math.min(1, Math.max(0, parsed.confidence ?? 0.75));
+    parsed.confidence = Math.min(1, Math.max(0, Number(parsed.confidence) || 0.75));
     parsed.flags      = Array.isArray(parsed.flags) ? parsed.flags : [];
+    parsed.reasoning  = String(parsed.reasoning ?? "").slice(0, 200);
     return parsed;
   } catch (err) {
     console.warn(`[VisionEngine] ${agentName}: JSON parse failed — raw: ${raw.slice(0, 200)}`);
