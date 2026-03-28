@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { auditMiddleware } from "../middleware/security.js";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -20,9 +21,11 @@ import settingsRouter from "./settings";
 import relayRouter from "./relay";
 import visionQuestionRouter from "./vision-question";
 import dataNormalizeRouter from "./data-normalize";
+import auditRouter from "./audit";
 
 const router: IRouter = Router();
 
+router.use(auditMiddleware);
 router.use(healthRouter);
 router.use(projectsRouter);
 router.use(storageRouter);
@@ -44,5 +47,6 @@ router.use(settingsRouter);
 router.use(relayRouter);
 router.use(visionQuestionRouter);
 router.use(dataNormalizeRouter);
+router.use(auditRouter);
 
 export default router;

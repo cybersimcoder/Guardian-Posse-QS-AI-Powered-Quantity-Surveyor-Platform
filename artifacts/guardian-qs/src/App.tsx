@@ -1,8 +1,10 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { logNav } from "@/lib/api";
 
 import { PaywallGate } from "@/components/PaywallGate";
 import Dashboard from "@/pages/dashboard";
@@ -36,9 +38,18 @@ const queryClient = new QueryClient({
   },
 });
 
+function NavLogger() {
+  const [location] = useLocation();
+  useEffect(() => {
+    logNav(location, "page_view");
+  }, [location]);
+  return null;
+}
+
 function Router() {
   return (
     <AppLayout>
+      <NavLogger />
       <Switch>
         <Route path="/" component={Dashboard} />
         

@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
-import { Plus, HardHat, Camera, CheckCircle2, ArrowRight, Trash2, AlertTriangle, Brain } from "lucide-react";
+import {
+  Plus, HardHat, Camera, CheckCircle2, ArrowRight, Trash2,
+  AlertTriangle, Brain, FolderOpen, Upload, Wifi, Shield,
+  Zap, FileText, Atom,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { NewProjectModal } from "@/components/NewProjectModal";
+import { useAuth } from "@/lib/authContext";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 
 export default function Dashboard() {
@@ -18,38 +24,40 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [showNewProject, setShowNewProject] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
+  const { userEmail } = useAuth();
 
   const hasKnowledge = !!localStorage.getItem(KNOWLEDGE_BANK_KEY);
 
-  const { data: projectsData, isLoading } = useQuery({
-    queryKey: ['/api/projects'],
+  const { data: projects = [], isLoading, isError } = useQuery<any[]>({
+    queryKey: ["/api/projects", userEmail],
     queryFn: async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/projects`);
-        if (!res.ok) throw new Error('Failed');
-        return await res.json();
-      } catch (e) {
-        return DEMO_PROJECTS;
-      }
-    }
+      const res = await fetch(`${API_BASE}/api/projects`, {
+        headers: apiHeaders(),
+      });
+      if (!res.ok) throw new Error("Failed to load projects");
+      return res.json();
+    },
+    enabled: !!userEmail,
+    retry: false,
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await fetch(`${BASE_URL}/api/projects/${id}`, { method: "DELETE" });
+      const res = await fetch(`${API_BASE}/api/projects/${id}`, {
+        method: "DELETE",
+        headers: apiHeaders(),
+      });
       if (!res.ok) throw new Error("Delete failed");
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", userEmail] });
       setDeleteTarget(null);
     },
   });
 
-  const projects = projectsData?.length ? projectsData : DEMO_PROJECTS;
-
   const handleProjectCreated = () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+    queryClient.invalidateQueries({ queryKey: ["/api/projects", userEmail] });
   };
 
   return (
@@ -57,31 +65,47 @@ export default function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
-          <p className="text-muted-foreground mt-1">Kojie command center — nuclear decommissioning intelligence platform.</p>
+          <p className="text-muted-foreground mt-1">
+            Kojie command center — nuclear decommissioning intelligence platform.
+          </p>
         </div>
         <div className="flex items-center gap-3">
           {hasKnowledge && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-mono cursor-pointer" onClick={() => setShowNewProject(true)}>
+            <div
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary font-mono cursor-pointer"
+              onClick={() => setShowNewProject(true)}
+            >
               <Brain className="w-3.5 h-3.5" />
               Knowledge Ready
             </div>
           )}
-          <Button
-            className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20"
-            onClick={() => setShowNewProject(true)}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            NEW PROJECT
-          </Button>
+          {projects.length > 0 && (
+            <Button
+              className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20"
+              onClick={() => setShowNewProject(true)}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              NEW PROJECT
+            </Button>
+          )}
         </div>
       </div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {[1, 2, 3].map(i => (
+          {[1, 2, 3].map((i) => (
             <div key={i} className="h-64 bg-card rounded-2xl animate-pulse" />
           ))}
         </div>
+      ) : isError ? (
+        <div className="flex flex-col items-center justify-center py-24 text-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-destructive/10 flex items-center justify-center">
+            <AlertTriangle className="w-7 h-7 text-destructive" />
+          </div>
+          <p className="text-muted-foreground text-sm">Could not load projects. Please refresh the page.</p>
+        </div>
+      ) : projects.length === 0 ? (
+        <EmptyState onNewProject={() => setShowNewProject(true)} userEmail={userEmail} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {projects.map((project: any) => (
@@ -94,21 +118,32 @@ export default function Dashboard() {
                       <div className="p-3 bg-muted rounded-xl">
                         <HardHat className="w-6 h-6 text-primary" />
                       </div>
-                      <Badge variant={project.status === 'active' ? 'default' : 'secondary'} className="bg-primary/10 text-primary border-primary/20">
+                      <Badge
+                        variant={project.status === "active" ? "default" : "secondary"}
+                        className="bg-primary/10 text-primary border-primary/20"
+                      >
                         {project.status.toUpperCase()}
                       </Badge>
                     </div>
 
-                    <h3 className="text-xl font-bold text-foreground mb-1 group-hover:text-primary transition-colors">{project.name}</h3>
+                    <h3 className="text-xl font-bold text-foreground mb-1 group-hover:text-primary transition-colors">
+                      {project.name}
+                    </h3>
                     <p className="text-sm text-muted-foreground mb-6 flex-1">{project.clientName}</p>
 
                     <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-background/50 rounded-xl border border-border/50">
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1"><Camera className="w-3 h-3"/> Photos</p>
-                        <p className="text-lg font-mono text-foreground">{(project.photoCount ?? 0).toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1">
+                          <Camera className="w-3 h-3" /> Photos
+                        </p>
+                        <p className="text-lg font-mono text-foreground">
+                          {(project.photoCount ?? 0).toLocaleString()}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/> Progress</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" /> Progress
+                        </p>
                         <p className="text-lg font-mono text-foreground">{project.overallCompletion ?? 0}%</p>
                       </div>
                     </div>
@@ -124,9 +159,12 @@ export default function Dashboard() {
                 </Card>
               </Link>
 
-              {/* Delete button — appears on hover */}
               <button
-                onClick={e => { e.preventDefault(); e.stopPropagation(); setDeleteTarget({ id: project.id, name: project.name }); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setDeleteTarget({ id: project.id, name: project.name });
+                }}
                 className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:bg-destructive hover:text-white z-10 shadow-md"
                 title="Delete project"
               >
@@ -135,7 +173,6 @@ export default function Dashboard() {
             </div>
           ))}
 
-          {/* Add project card */}
           <button
             onClick={() => setShowNewProject(true)}
             className="group border-2 border-dashed border-border hover:border-primary/40 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:bg-primary/5 min-h-[200px]"
@@ -144,16 +181,19 @@ export default function Dashboard() {
               <Plus className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-bold text-muted-foreground group-hover:text-foreground transition-colors">Add New Project</p>
+              <p className="text-sm font-bold text-muted-foreground group-hover:text-foreground transition-colors">
+                Add New Project
+              </p>
               <p className="text-xs text-muted-foreground/60 mt-1">AI-assisted configuration</p>
-              {hasKnowledge && <p className="text-xs text-primary mt-1 font-mono">Knowledge Bank ready</p>}
+              {hasKnowledge && (
+                <p className="text-xs text-primary mt-1 font-mono">Knowledge Bank ready</p>
+              )}
             </div>
           </button>
         </div>
       )}
 
-      {/* Delete confirmation dialog */}
-      <Dialog open={!!deleteTarget} onOpenChange={v => { if (!v) setDeleteTarget(null); }}>
+      <Dialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
         <DialogContent className="bg-card border-border max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 font-display text-xl text-destructive">
@@ -163,12 +203,17 @@ export default function Dashboard() {
           </DialogHeader>
           <div className="py-3">
             <p className="text-sm text-muted-foreground">
-              Are you sure you want to permanently delete <span className="font-bold text-foreground">"{deleteTarget?.name}"</span>?
-              This will remove all project data, photos, measurements, and survey records. This action cannot be undone.
+              Are you sure you want to permanently delete{" "}
+              <span className="font-bold text-foreground">"{deleteTarget?.name}"</span>? This will remove all
+              project data, photos, measurements, and survey records. This action cannot be undone.
             </p>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setDeleteTarget(null)} className="border-border text-xs">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              className="border-border text-xs"
+            >
               Cancel
             </Button>
             <Button
@@ -187,6 +232,98 @@ export default function Dashboard() {
         onClose={() => setShowNewProject(false)}
         onCreated={handleProjectCreated}
       />
+    </div>
+  );
+}
+
+function EmptyState({
+  onNewProject,
+  userEmail,
+}: {
+  onNewProject: () => void;
+  userEmail: string;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-center gap-8 max-w-2xl mx-auto">
+      <div className="relative">
+        <div className="w-24 h-24 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <FolderOpen className="w-12 h-12 text-primary" />
+        </div>
+        <div className="absolute -top-2 -right-2 w-8 h-8 rounded-xl bg-secondary/20 border border-secondary/30 flex items-center justify-center">
+          <Zap className="w-4 h-4 text-secondary" />
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="text-3xl font-display font-black text-foreground">
+          Your workspace is ready.
+        </h2>
+        <p className="text-muted-foreground text-base leading-relaxed max-w-lg">
+          Welcome to Kojie.works. No projects have been added to your account yet — create your first one
+          and the AI team will configure it automatically based on your building type and isotope set.
+        </p>
+        {userEmail && (
+          <p className="text-xs font-mono text-muted-foreground/60">
+            Signed in as {userEmail}
+          </p>
+        )}
+      </div>
+
+      <Button
+        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20 px-8 py-6 text-base"
+        onClick={onNewProject}
+      >
+        <Plus className="w-5 h-5 mr-2" />
+        Create Your First Project
+      </Button>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full pt-4">
+        <OnboardingCard
+          icon={Upload}
+          title="Upload Photos"
+          description="Drag-and-drop site photos — the AI reads them immediately for quantity surveying."
+        />
+        <OnboardingCard
+          icon={Wifi}
+          title="Connect Integrations"
+          description="Link Multivista, Procore, or direct LSC lab data feeds for live survey data."
+        />
+        <OnboardingCard
+          icon={Atom}
+          title="MARSSIM Surveys"
+          description="Configure DCGL values, survey units, and isotope sets for NRC-ready FSS reports."
+        />
+      </div>
+
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-card border border-border/50 text-xs text-muted-foreground">
+        <Shield className="w-4 h-4 text-primary shrink-0" />
+        <span>
+          Your projects are private to your account — no other user can see your data.
+          All API calls are logged and audited in real time by Guardian Posse Security.
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function OnboardingCard({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex flex-col gap-3 p-5 bg-card border border-border/50 rounded-2xl text-left">
+      <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+        <Icon className="w-5 h-5 text-primary" />
+      </div>
+      <div>
+        <p className="text-sm font-bold text-foreground mb-1">{title}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+      </div>
     </div>
   );
 }

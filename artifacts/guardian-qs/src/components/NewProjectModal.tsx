@@ -178,7 +178,8 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
           }
         : undefined;
 
-      const res = await fetch(`${BASE_URL}/api/projects/ai-assist`, {
+      const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+      const res = await fetch(`${API_BASE}/api/projects/ai-assist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, address, clientName, projectType, buildingCount: Number(buildingCount), knowledgeContext }),
@@ -201,9 +202,11 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/projects`, {
+      const API_BASE2 = BASE_URL.replace("/guardian-qs", "/api-server");
+      const { apiHeaders } = await import("@/lib/api");
+      const res = await fetch(`${API_BASE2}/api/projects`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({ name: name || analysis?.suggestedName, address, clientName }),
       });
       if (!res.ok) throw new Error();

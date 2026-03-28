@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { db } from "@workspace/db";
 import {
   projectsTable,
@@ -18,8 +18,22 @@ import {
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
+import { getUserEmail, isAdmin } from "../middleware/security.js";
 
 const router = Router();
+
+async function checkProjectAccess(
+  id: number,
+  req: Request
+): Promise<typeof projectsTable.$inferSelect | null> {
+  const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
+  if (!p) return null;
+  const email = getUserEmail(req);
+  if (isAdmin(email)) return p;
+  if (p.ownerEmail && p.ownerEmail === email) return p;
+  if (!p.ownerEmail && isAdmin(email)) return p;
+  return null;
+}
 
 function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0, boqCompletion?: number) {
   const completion = (p as any).overallCompletion ?? 0;
@@ -36,10 +50,16 @@ function toProjectResponse(p: typeof projectsTable.$inferSelect, photoCount = 0,
   };
 }
 
-router.get("/projects", async (_req, res) => {
-  const projects = await db.select().from(projectsTable).orderBy(projectsTable.createdAt);
+router.get("/projects", async (req, res) => {
+  const userEmail = getUserEmail(req);
+  if (!userEmail) return res.status(401).json({ error: "auth_required", message: "Authentication required" });
+
+  const rows = isAdmin(userEmail)
+    ? await db.select().from(projectsTable).orderBy(projectsTable.createdAt)
+    : await db.select().from(projectsTable).where(eq(projectsTable.ownerEmail, userEmail)).orderBy(projectsTable.createdAt);
+
   const result = [];
-  for (const p of projects) {
+  for (const p of rows) {
     const [{ cnt }] = await db
       .select({ cnt: count() })
       .from(photosTable)
@@ -181,26 +201,37 @@ router.post("/projects/ai-assist", async (req, res) => {
 });
 
 router.post("/projects", async (req, res) => {
+  const userEmail = getUserEmail(req);
+  if (!userEmail) return res.status(401).json({ error: "auth_required", message: "Authentication required" });
+
   const { name, address, clientName, status } = req.body;
   const [p] = await db
     .insert(projectsTable)
-    .values({ name, address, clientName, status: status ?? "active" })
+    .values({ name, address, clientName, status: status ?? "active", ownerEmail: userEmail })
     .returning();
   res.status(201).json(toProjectResponse(p, 0));
 });
 
 router.delete("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
-  if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
+  const p = await checkProjectAccess(id, req);
+  if (!p) {
+    const userEmail = getUserEmail(req);
+    if (!userEmail) return res.status(401).json({ error: "auth_required" });
+    return res.status(404).json({ error: "not_found", message: "Project not found" });
+  }
   await db.delete(projectsTable).where(eq(projectsTable.id, id));
   res.json({ success: true, deleted: id });
 });
 
 router.get("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const [p] = await db.select().from(projectsTable).where(eq(projectsTable.id, id));
-  if (!p) return res.status(404).json({ error: "not_found", message: "Project not found" });
+  const p = await checkProjectAccess(id, req);
+  if (!p) {
+    const userEmail = getUserEmail(req);
+    if (!userEmail) return res.status(401).json({ error: "auth_required" });
+    return res.status(404).json({ error: "not_found", message: "Project not found" });
+  }
   const [{ cnt }] = await db.select({ cnt: count() }).from(photosTable).where(eq(photosTable.projectId, id));
   const boqRows = await db
     .select({ avgPct: avg(boqItemsTable.completionPct) })
@@ -212,6 +243,12 @@ router.get("/projects/:id", async (req, res) => {
 
 router.put("/projects/:id", async (req, res) => {
   const id = Number(req.params.id);
+  const existing = await checkProjectAccess(id, req);
+  if (!existing) {
+    const userEmail = getUserEmail(req);
+    if (!userEmail) return res.status(401).json({ error: "auth_required" });
+    return res.status(404).json({ error: "not_found", message: "Project not found" });
+  }
   const { name, address, clientName, status, overallCompletion } = req.body;
   const updateValues: Partial<{ name: string; address: string; clientName: string; status: string; overallCompletion: number }> = {};
   if (name !== undefined) updateValues.name = name;

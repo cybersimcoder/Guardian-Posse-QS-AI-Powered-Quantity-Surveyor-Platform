@@ -17,7 +17,22 @@ export const projectsTable = pgTable("qs_projects", {
   clientName: text("client_name"),
   status: text("status").notNull().default("active"),
   overallCompletion: integer("overall_completion").notNull().default(0),
+  ownerEmail: text("owner_email"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const auditLogsTable = pgTable("qs_audit_logs", {
+  id: serial("id").primaryKey(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  eventType: text("event_type").notNull(),
+  userEmail: text("user_email"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  method: text("method"),
+  path: text("path"),
+  statusCode: integer("status_code"),
+  latencyMs: integer("latency_ms"),
+  metadata: jsonb("metadata"),
 });
 
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true });
