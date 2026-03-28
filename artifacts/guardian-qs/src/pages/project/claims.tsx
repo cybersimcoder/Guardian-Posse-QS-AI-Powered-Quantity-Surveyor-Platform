@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { exportClaimPDF } from "@/lib/export-pdf";
 import { GenerateClaimModal } from "@/components/GenerateClaimModal";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -67,8 +68,8 @@ export default function ProgressClaims() {
     setFetchError(null);
 
     Promise.all([
-      fetch(`${BASE_URL}/api/projects/${projectId}`).then(r => r.ok ? r.json() : null),
-      fetch(`${BASE_URL}/api/projects/${projectId}/claims`).then(r => r.ok ? r.json() : []),
+      fetch(`${BASE_URL}/api/projects/${projectId}`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : null),
+      fetch(`${BASE_URL}/api/projects/${projectId}/claims`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : []),
     ])
       .then(([proj, rawClaims]) => {
         if (proj) setProject(proj);

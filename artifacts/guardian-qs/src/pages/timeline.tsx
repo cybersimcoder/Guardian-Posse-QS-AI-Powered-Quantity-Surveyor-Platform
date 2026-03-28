@@ -2,8 +2,10 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, AlertTriangle, FileText, Camera, BarChart3, ChevronRight, X, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 interface TimelineData {
   project: {
@@ -125,7 +127,7 @@ export default function ProjectTimeline() {
   const { data: projects } = useQuery<Project[]>({
     queryKey: ["projects-list"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/projects`);
+      const res = await fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() });
       if (!res.ok) throw new Error("Failed to load projects");
       return res.json();
     },
@@ -136,7 +138,7 @@ export default function ProjectTimeline() {
   const { data: timeline, isLoading } = useQuery<TimelineData>({
     queryKey: ["timeline", activeProjectId],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/projects/${activeProjectId}/timeline`);
+      const res = await fetch(`${API_BASE}/api/projects/${activeProjectId}/timeline`, { headers: apiHeaders() });
       if (!res.ok) throw new Error("Failed to load timeline");
       return res.json();
     },

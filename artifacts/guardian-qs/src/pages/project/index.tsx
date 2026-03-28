@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -40,7 +41,7 @@ export default function ProjectDetail() {
     queryKey: [`/api/projects/${id}`],
     queryFn: async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/projects/${id}`);
+        const res = await fetch(`${BASE_URL}/api/projects/${id}`, { headers: apiHeaders() });
         if (!res.ok) throw new Error();
         return await res.json();
       } catch {
@@ -68,7 +69,7 @@ export default function ProjectDetail() {
     mutationFn: async (data: { name: string; address: string; clientName: string; status: string; overallCompletion: number }) => {
       const res = await fetch(`${BASE_URL}/api/projects/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("Failed to update project");
@@ -87,7 +88,7 @@ export default function ProjectDetail() {
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/projects/${id}`, { method: "DELETE" });
+      const res = await fetch(`${BASE_URL}/api/projects/${id}`, { method: "DELETE", headers: apiHeaders() });
       if (!res.ok) throw new Error("Delete failed");
       return res.json();
     },

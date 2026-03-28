@@ -285,6 +285,26 @@ All routes under `/api/`:
 - PaywallGate: T&C acceptance required before account creation
 - Admin bypass: racollins@gmail.com, kojie@kojie.works, cpweaeo@gmail.com
 
+## Security & Auth Pattern
+
+**Ownership model**: Every project row has an `ownerEmail` column. Regular users only see their own projects; admins (the 3 listed above) see all.
+
+**API auth**: Protected routes require `X-User-Email` header. Returns 401 `{ error: "auth_required" }` when missing.
+
+**Frontend rule**: ALL `fetch()` calls to ownership-protected endpoints MUST include `{ headers: apiHeaders() }` from `@/lib/api`. The `apiHeaders()` function reads `localStorage.getItem("kojie_user_email")` and injects it as `X-User-Email`.
+
+**Protected routes** (require `X-User-Email`):
+- `GET /api/projects` — list (filtered by owner)
+- `POST /api/projects` — create (stamped with ownerEmail)
+- `GET /api/projects/:id` — single project (ownership check)
+- `PUT /api/projects/:id` — update (ownership check)
+- `DELETE /api/projects/:id` — delete (ownership check)
+- `GET /api/projects/:id/timeline` — timeline (ownership check)
+
+**Audit logging**: Every API request is logged to `qs_audit_logs` table via `security.ts` middleware. Admin endpoints: `GET /api/admin/audit` and `GET /api/admin/audit/security`.
+
+**Pages fixed for auth headers**: `dashboard.tsx`, `timeline.tsx`, `calendar.tsx`, `project/index.tsx`, `project/claims.tsx` — all import `apiHeaders` from `@/lib/api`.
+
 ## TypeScript & Composite Projects
 
 - Typecheck from root: `pnpm run typecheck`

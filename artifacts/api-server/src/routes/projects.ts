@@ -859,8 +859,12 @@ router.get("/projects/:id/timeline", async (req, res) => {
   if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project ID" });
 
   try {
-    const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
-    if (!project) return res.status(404).json({ error: "Project not found" });
+    const project = await checkProjectAccess(projectId, req);
+    if (!project) {
+      const email = getUserEmail(req);
+      if (!email) return res.status(401).json({ error: "auth_required" });
+      return res.status(404).json({ error: "Project not found" });
+    }
 
     const [claims, ncr, surveys, units, photos] = await Promise.all([
       db.select().from(progressClaimsTable)

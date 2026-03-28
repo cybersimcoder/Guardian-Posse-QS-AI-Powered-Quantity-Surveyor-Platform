@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
@@ -77,7 +78,8 @@ export default function ProjectCalendar() {
   const { data: projects } = useQuery<Project[]>({
     queryKey: ["projects-list"],
     queryFn: async () => {
-      const r = await fetch(`${BASE_URL}/api/projects`);
+      const r = await fetch(`${BASE_URL}/api/projects`, { headers: apiHeaders() });
+      if (!r.ok) return [];
       return r.json();
     },
   });
