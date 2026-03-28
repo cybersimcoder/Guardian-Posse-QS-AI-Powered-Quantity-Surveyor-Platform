@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, CheckCircle, Loader2 } from "lucide-react";
+import { Mail, CheckCircle, Loader2, ChevronDown } from "lucide-react";
 
 const API_BASE = "/api";
 
@@ -10,13 +10,43 @@ interface LeadCaptureFormProps {
   compact?: boolean;
 }
 
+const JOB_ROLES = [
+  { group: "Radiological Engineering", options: [
+    "Radiological Engineer",
+    "Senior Radiological Engineer",
+    "Principal Radiological Engineer",
+    "Radiation Protection (RP) Engineer",
+    "RP / Radiological Engineer III",
+  ]},
+  { group: "Health Physics", options: [
+    "Health Physicist (HP)",
+    "Senior Health Physicist",
+    "Chief Health Physicist / RSO",
+    "Health Physics Technician (HP Tech)",
+    "RP Supervisor / RP Manager",
+  ]},
+  { group: "Project / Management", options: [
+    "D&D Project Manager",
+    "Decommissioning Manager",
+    "Site / Facility Manager",
+    "Nuclear Project Engineer",
+  ]},
+  { group: "Other Technical", options: [
+    "Nuclear Engineer",
+    "Environmental Engineer / Scientist",
+    "NRC / DOE Regulator",
+    "Decommissioning Contractor",
+    "Other",
+  ]},
+];
+
 export default function LeadCaptureForm({
   source,
   heading = "Stay ahead of every NRC requirement",
   subheading = "Get expert updates on MARSSIM methodology, DCGL calculations, and NRC license termination — direct to your inbox.",
   compact = false,
 }: LeadCaptureFormProps) {
-  const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", company: "", role: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -113,8 +143,27 @@ export default function LeadCaptureForm({
           placeholder="Organisation / Facility"
           value={form.company}
           onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
-          className="px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors sm:col-span-2"
+          className="px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
         />
+        {/* Job title / role */}
+        <div className="relative">
+          <select
+            value={form.role}
+            onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+            className="w-full appearance-none px-4 py-3 pr-9 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:border-primary/60 transition-colors"
+          >
+            <option value="">Your role / job title</option>
+            {JOB_ROLES.map(group => (
+              <optgroup key={group.group} label={`── ${group.group}`}>
+                {group.options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <ChevronDown className="absolute right-3 top-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+        </div>
+
         <textarea
           placeholder="Tell us about your project (optional)"
           value={form.message}
