@@ -1479,13 +1479,15 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
   {
-    id: "gamma-shielding-hvl-nuclear-dd",
+    slug: "gamma-shielding-hvl-nuclear-dd",
     title: "Gamma Shielding for Nuclear D&D: The HVL Method Explained",
     date: "2026-03-19",
     readTime: "10 min read",
     category: "Radiation Protection",
     excerpt: "How to calculate required shielding thickness using half-value layers — a practical guide for D&D project managers and health physicists.",
     tags: ["shielding","radiation protection","HVL","gamma","lead","concrete"],
+    image: "/kojie-tools/blog-shielding.png",
+    imageAlt: "Lead shielding blocks and concrete gamma radiation barriers in a nuclear decommissioning facility",
     content: `
 <h2>Why Shielding Matters in Nuclear D&D</h2>
 <p>During nuclear decommissioning and decontamination (D&D), workers frequently handle materials with residual radioactive contamination — contaminated concrete rubble, activated steel components, waste containers, and isolated check sources. Managing dose to workers and the public requires either distance (inverse square law), time minimisation, or shielding. When distance and time optimisation are exhausted, shielding is the final tool in the ALARA toolkit.</p>
@@ -1527,13 +1529,15 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
   {
-    id: "alara-dose-assessment-nuclear-dd",
+    slug: "alara-dose-assessment-nuclear-dd",
     title: "ALARA in Nuclear D&D: Occupational Dose Assessment and 10 CFR 20 Limits",
     date: "2026-03-20",
     readTime: "9 min read",
     category: "Radiation Protection",
     excerpt: "How to project annual occupational dose from field measurements, trigger ALARA reviews, and keep workers within 10 CFR 20 limits throughout a nuclear D&D project.",
     tags: ["ALARA","10 CFR 20","occupational dose","dose limits","radiation worker","health physics"],
+    image: "/kojie-tools/blog-alara-estimator.png",
+    imageAlt: "Health physicist reviewing annual occupational radiation dose records and TLD dosimetry badges in a nuclear facility",
     content: `
 <h2>What is ALARA?</h2>
 <p>ALARA — As Low As Reasonably Achievable — is not just a regulatory slogan. It is a legally binding requirement under 10 CFR 20.1101(b), which states that licensees must use procedures and engineering controls to maintain radiation exposures as low as is reasonably achievable, taking into account economic and other social considerations. In nuclear D&D, ALARA is the central principle governing work planning, job hazard analysis, pre-job briefings, and post-job dose reviews.</p>
@@ -1582,13 +1586,15 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
   {
-    id: "marssim-scan-survey-grid-planning",
+    slug: "marssim-scan-survey-grid-planning",
     title: "MARSSIM Scan Survey Grid Planning: Spacing, Coverage, and Time Estimation",
     date: "2026-03-21",
     readTime: "8 min read",
     category: "Survey Planning",
     excerpt: "How to calculate scan grid spacing for MARSSIM Class 1/2/3 survey units, estimate survey time, and document scan coverage as a regulatory deliverable.",
     tags: ["MARSSIM","scan survey","grid planning","NUREG-1575","FSS","survey unit"],
+    image: "/kojie-tools/blog-scan-planner.png",
+    imageAlt: "Overhead view of nuclear decommissioning facility floor plan with systematic serpentine scan grid and radiation technician",
     content: `
 <h2>The Role of Scan Surveys in MARSSIM</h2>
 <p>MARSSIM (Multi-Agency Radiation Survey and Site Investigation Manual, NUREG-1575) defines two primary survey methods for the Final Status Survey (FSS): systematic static measurements (used for statistical clearance tests like the WRS and Sign Test) and systematic scan surveys. Scan surveys are performed using a radiation detector moved slowly and systematically across the surface of a survey unit to identify areas of elevated contamination that might be missed by discrete measurements.</p>
@@ -1629,13 +1635,15 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
   {
-    id: "hot-spot-evaluation-marssim-clearance",
+    slug: "hot-spot-evaluation-marssim-clearance",
     title: "Hot Spot Evaluation in MARSSIM: When Elevated Measurements Don't Mean Failure",
     date: "2026-03-22",
     readTime: "9 min read",
     category: "Survey & Statistics",
     excerpt: "MARSSIM §8.5 allows survey units with localised elevated measurements to clear — if the area-weighted average is below DCGL_W and no EMC exceedances are present. Here's how the calculation works.",
     tags: ["MARSSIM","hot spot","DCGL","EMC","area-weighted average","remediation"],
+    image: "/kojie-tools/blog-hotspot.png",
+    imageAlt: "Radiation technician measuring a hot spot on a decommissioning laboratory floor with a GM detector showing elevated reading",
     content: `
 <h2>The Hot Spot Problem in FSS</h2>
 <p>One of the most common sources of confusion in Final Status Survey (FSS) planning is the hot spot. Field measurements in a survey unit almost always show some variability — a few measurements will be elevated above the background mean. The question is: does a single measurement above DCGL_W mean the survey unit fails? The answer, per MARSSIM, is not automatically yes.</p>
