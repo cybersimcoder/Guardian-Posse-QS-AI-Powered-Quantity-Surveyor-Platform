@@ -268,8 +268,12 @@ All routes under `/api/`:
 - Decay-in-Storage Calculator (/decay-storage): A(t) = A₀·2^(-t/t½), 7 nuclides, time-to-class outputs, decay curve chart, milestone table, disposal cost savings estimator
 - Smear-to-Concentration Converter (/smear-converter): dpm/100cm² → Ci/m³/μCi/g/Bq/m³, smear efficiency + depth + density correction, single-nuclide waste class assessment, copy button + link to waste classifier
 - Waste Volume Estimator (/volume-estimator): room-by-room builder with surface checkboxes, decon depth + material type per surface, ancillary streams (DAW, labware, HEPA), container count (55-gal drum/super sack/B-25 box), disposal cost by class
-- Nav: "Free Tools" dropdown (8 calculators), Blog, MARSSIM Software as top-level items
-- 21 SEO blog posts; MARSSIM landing page
+- Shielding Calculator (/shielding-calculator): HVL method, 10 gamma emitters (Co-60, Cs-137, Mn-54, Fe-59, Zn-65, Na-22, I-131, Ra-226, Ba-133, Eu-152), 4 materials (Pb/concrete/Fe/water), "find thickness" + "find dose" modes, dose-vs-distance table, HVL reference table, validated Γ data from NCRP-49
+- ALARA Estimator (/alara-calculator): multi-location dose accumulation, 3 person types (10 CFR 20.1201/1301/1208), ALARA investigation (500 mrem/yr) and action (2000 mrem/yr) levels, quarterly projections, days-to-limit countdown, pie/bar charts, KUMC D&D worker scenario preset
+- Scan Grid Planner (/scan-planner): MARSSIM Class 1/2/3 coverage fractions, instrument library (GM pancake, large-area GP probe, FIDLER, NaI), SVG floor plan with scan lines + grid coordinates, survey time estimation, KUMC room presets
+- Hot Spot Evaluator (/hotspot-evaluator): DCGL_W + DCGL_EMC entry, bulk paste measurements, area-weighted averaging (MARSSIM §8.5), 4-state verdict (CLEAR/HOTSPOT_OK/REMEDIATE_HOTSPOT/FAIL_EMC/FAIL_AVG), bar chart with reference lines, remediation DF table, KUMC H-3/C-14 presets
+- Nav: "Free Tools" dropdown (12 calculators), Blog, MARSSIM Software as top-level items
+- 25 SEO blog posts; MARSSIM landing page
 
 **Guardian Posse QS platform**:
 - MARSSIM module: auto-classify Class 1/2/3, scan entry, smear/LSC entry, hot zone tracking, DCGL_EMC exceedances

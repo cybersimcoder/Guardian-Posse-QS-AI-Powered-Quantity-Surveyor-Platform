@@ -1478,4 +1478,206 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The Kojie D&D Waste Volume Estimator allows you to build a room-by-room model of your facility, specify contaminated surfaces with material type and decon depth, add ancillary waste streams, and output total volume, weight, container count (for all standard container types), and disposal cost range by waste class. A KUMC typical rooms preset loads representative room dimensions for rapid project scoping.</p>
     `.trim(),
   },
+  {
+    id: "gamma-shielding-hvl-nuclear-dd",
+    title: "Gamma Shielding for Nuclear D&D: The HVL Method Explained",
+    date: "2026-03-19",
+    readTime: "10 min read",
+    category: "Radiation Protection",
+    excerpt: "How to calculate required shielding thickness using half-value layers — a practical guide for D&D project managers and health physicists.",
+    tags: ["shielding","radiation protection","HVL","gamma","lead","concrete"],
+    content: `
+<h2>Why Shielding Matters in Nuclear D&D</h2>
+<p>During nuclear decommissioning and decontamination (D&D), workers frequently handle materials with residual radioactive contamination — contaminated concrete rubble, activated steel components, waste containers, and isolated check sources. Managing dose to workers and the public requires either distance (inverse square law), time minimisation, or shielding. When distance and time optimisation are exhausted, shielding is the final tool in the ALARA toolkit.</p>
+
+<h2>The Half-Value Layer (HVL) Concept</h2>
+<p>For gamma radiation, attenuation through a shielding material follows an exponential relationship. The half-value layer (HVL) is the thickness of a material required to reduce the dose rate by exactly 50%. Each additional HVL reduces the dose by another 50%. After n HVLs:</p>
+<ul>
+<li>1 HVL: 50% transmission (×0.5)</li>
+<li>2 HVL: 25% transmission (×0.25)</li>
+<li>3 HVL: 12.5% transmission (×0.125)</li>
+<li>10 HVL: 0.098% transmission (×0.00098)</li>
+</ul>
+<p>The HVL depends on both the photon energy and the shielding material. Lead has a much smaller HVL than concrete because of its higher atomic number (Z=82) and density (11.35 g/cm³), but concrete is often more practical for large fixed installations.</p>
+
+<h2>Calculating Unshielded Dose Rate</h2>
+<p>The unshielded dose rate at distance r from a point source of activity A is given by the specific gamma ray constant (Γ):</p>
+<p>H₀ = Γ × A / r²</p>
+<p>Where Γ is in R·m²/(Ci·hr) (equivalent to mrem·m²/(mCi·hr)), A is activity in Ci, and r is distance in metres. For example, 1 mCi of Co-60 at 1 metre gives approximately 1.32 mrem/hr — manageable, but 1 Ci at 1 m gives 1,320 mrem/hr, requiring significant shielding for routine work.</p>
+
+<h2>Required Shielding Thickness</h2>
+<p>Once you know H₀ and your target dose rate H_target, the number of HVLs required is:</p>
+<p>n = log₂(H₀ / H_target)</p>
+<p>And the required thickness is simply:</p>
+<p>x = HVL × n</p>
+<p>For Co-60 at 1 m with H₀ = 1,320 mrem/hr, targeting 2 mrem/hr: n = log₂(1320/2) = 9.2 HVLs. In lead (HVL = 1.1 cm): x = 10.1 cm Pb. In concrete (HVL = 6.2 cm): x = 57 cm concrete.</p>
+
+<h2>Material Selection for D&D Shielding</h2>
+<p>Lead is the most efficient shielding material by thickness but is expensive, heavy, and presents secondary hazards (toxicity, disposal cost). It is best used where space is severely constrained — around hot cells, waste drum staging areas, and temporary shielding pigs.</p>
+<p>Concrete is the standard material for fixed installations. Standard concrete (2.35 g/cm³) is widely available, structurally load-bearing, and cost-effective. Heavyweight concrete (barite or magnetite aggregate) can be specified where space is limited and Pb cost is prohibitive.</p>
+<p>Iron and steel are intermediate — more efficient than concrete but less efficient than lead. Often used as existing structural elements that incidentally provide shielding.</p>
+<p>Water and HDPE polyethylene are primarily used for neutron moderation and shielding. Their gamma-shielding effectiveness per centimetre is similar to water, making them less efficient than lead or iron but useful when neutron and gamma sources coexist.</p>
+
+<h2>Buildup Factors and Safety Margins</h2>
+<p>The HVL method using narrow-beam (good geometry) values assumes radiation is attenuated in a straight line from source to detector. In reality, scattered photons from surrounding materials (buildup) increase the dose beyond the narrow-beam estimate. For preliminary shielding design, add 10–30% to calculated thickness depending on geometry.</p>
+<p>For detailed shielding design in compliance with 10 CFR 20.1101 (ALARA) and 10 CFR 20.1201 (dose limits), consult a licensed Medical Physicist or Health Physics engineer using point-kernel codes (MicroShield, QAD) or Monte Carlo simulation (MCNP, SCALE).</p>
+
+<h2>Using the Kojie Shielding Calculator</h2>
+<p>The Kojie Gamma Shielding Calculator covers 10 common D&D gamma emitters (Co-60, Cs-137, Mn-54, Fe-59, Zn-65, Na-22, I-131, Ra-226, Ba-133, Eu-152) with validated Γ and HVL data from NCRP Report 49 and Shultis &amp; Faw (2000). Enter your source activity, distance, and target dose rate — the tool outputs required thickness in lead, concrete, iron, and water, alongside a dose-rate-vs-distance table for rapid inverse square law reference.</p>
+    `.trim(),
+  },
+  {
+    id: "alara-dose-assessment-nuclear-dd",
+    title: "ALARA in Nuclear D&D: Occupational Dose Assessment and 10 CFR 20 Limits",
+    date: "2026-03-20",
+    readTime: "9 min read",
+    category: "Radiation Protection",
+    excerpt: "How to project annual occupational dose from field measurements, trigger ALARA reviews, and keep workers within 10 CFR 20 limits throughout a nuclear D&D project.",
+    tags: ["ALARA","10 CFR 20","occupational dose","dose limits","radiation worker","health physics"],
+    content: `
+<h2>What is ALARA?</h2>
+<p>ALARA — As Low As Reasonably Achievable — is not just a regulatory slogan. It is a legally binding requirement under 10 CFR 20.1101(b), which states that licensees must use procedures and engineering controls to maintain radiation exposures as low as is reasonably achievable, taking into account economic and other social considerations. In nuclear D&D, ALARA is the central principle governing work planning, job hazard analysis, pre-job briefings, and post-job dose reviews.</p>
+
+<h2>10 CFR 20 Dose Limits</h2>
+<p>The NRC sets regulatory dose limits in 10 CFR Part 20. The key limits for D&D work are:</p>
+<ul>
+<li><strong>10 CFR 20.1201 — Radiation workers:</strong> 5,000 mrem/yr (5 rem/yr) Total Effective Dose Equivalent (TEDE). The quarterly limit is 1,250 mrem (3 rem/quarter for lens of eye).</li>
+<li><strong>10 CFR 20.1301 — Members of the public:</strong> 100 mrem/yr TEDE from licensed activities (or 2 mrem/hr in unrestricted areas).</li>
+<li><strong>10 CFR 20.1208 — Declared pregnant workers:</strong> 500 mrem during the entire gestational period, with no more than 50 mrem/month.</li>
+</ul>
+<p>These are regulatory limits, not design targets. Licensees are expected to maintain actual doses well below limits through ALARA programme implementation.</p>
+
+<h2>ALARA Investigation and Action Levels</h2>
+<p>Most NRC licensees establish ALARA action levels at fractions of regulatory limits, typically:</p>
+<ul>
+<li><strong>ALARA Level I (Investigation):</strong> 500 mrem/yr for radiation workers (10% of limit). Triggers a review of exposure sources and ALARA measures.</li>
+<li><strong>ALARA Level II (Action):</strong> 2,000 mrem/yr for radiation workers (40% of limit). Triggers a documented ALARA review, additional engineering controls, and management notification.</li>
+</ul>
+<p>These levels are facility-specific and must be set in the Radiation Protection Plan (RPP). For D&D projects, the levels may be project-specific given the temporary nature of high-dose work.</p>
+
+<h2>Annual Dose Projection from Field Measurements</h2>
+<p>Annual dose is projected as: Annual Dose (mrem/yr) = Dose Rate (mrem/hr) × Hours/Week × Weeks/Year</p>
+<p>This assumes constant exposure throughout the occupancy period. In practice, dose rates in D&D areas change as decontamination progresses — early phase work near hot spots may be at 2–5 mrem/hr, while post-decon survey work may be at 0.1–0.5 mrem/hr. Dose projections should be updated quarterly as conditions change.</p>
+
+<h2>Dose Tracking in D&D Projects</h2>
+<p>Dose tracking during D&D requires:</p>
+<ul>
+<li><strong>Individual dosimetry:</strong> TLD (thermoluminescent dosimeter) or OSL (optically stimulated luminescence) badges worn at chest height. Electronic personal dosimeters (EPDs) for real-time dose rate alarm and cumulative dose display in controlled areas.</li>
+<li><strong>Area dosimetry:</strong> Placed at entry points, high-dose-rate areas, and work zones to track area dose trends.</li>
+<li><strong>Job radiological work permits (RWPs):</strong> Each D&D task requires a documented RWP specifying expected dose rate, duration, protective equipment, and dose budget.</li>
+<li><strong>Dose budget management:</strong> Project dose budget = total man-hours × average dose rate × occupancy factor. Track actual vs. budget monthly.</li>
+</ul>
+
+<h2>KUMC Smith-East Lab Dose Projections</h2>
+<p>For the KUMC Smith-East Lab project (C-14 and H-3 only), dose rates during active decontamination of contaminated laboratory surfaces are expected to be low — both nuclides are pure beta/low-energy emitters with no significant gamma radiation. The dose concern is primarily from:</p>
+<ul>
+<li>Internal dose via inhalation during scarifying or grinding (use local exhaust ventilation and half-face respirator)</li>
+<li>Skin dose during direct contact with contaminated water or surfaces (use waterproof gloves and Tyvek coveralls)</li>
+<li>External gamma dose from sealed sources or unrelated isotopes incidentally present in research lab equipment</li>
+</ul>
+<p>Whole-body external dose rates in the KUMC work areas are expected to remain well below the ALARA Level I threshold, with the primary radiological hazard being internal dose from C-14 and H-3 rather than external gamma exposure.</p>
+
+<h2>Using the Kojie ALARA Estimator</h2>
+<p>The Kojie ALARA Dose Estimator lets you add multiple work locations with individual dose rates and occupancy patterns, calculates projected annual dose, and automatically compares to 10 CFR 20 limits and ALARA investigation/action levels. A quarterly dose projection and days-to-limit countdown help project managers stay ahead of dose thresholds and plan ALARA reviews proactively.</p>
+    `.trim(),
+  },
+  {
+    id: "marssim-scan-survey-grid-planning",
+    title: "MARSSIM Scan Survey Grid Planning: Spacing, Coverage, and Time Estimation",
+    date: "2026-03-21",
+    readTime: "8 min read",
+    category: "Survey Planning",
+    excerpt: "How to calculate scan grid spacing for MARSSIM Class 1/2/3 survey units, estimate survey time, and document scan coverage as a regulatory deliverable.",
+    tags: ["MARSSIM","scan survey","grid planning","NUREG-1575","FSS","survey unit"],
+    content: `
+<h2>The Role of Scan Surveys in MARSSIM</h2>
+<p>MARSSIM (Multi-Agency Radiation Survey and Site Investigation Manual, NUREG-1575) defines two primary survey methods for the Final Status Survey (FSS): systematic static measurements (used for statistical clearance tests like the WRS and Sign Test) and systematic scan surveys. Scan surveys are performed using a radiation detector moved slowly and systematically across the surface of a survey unit to identify areas of elevated contamination that might be missed by discrete measurements.</p>
+<p>Scan surveys serve a critical quality assurance function: they ensure no significant hot spots exist between the fixed measurement locations. A survey unit can pass the WRS test on its static measurements while still harbouring a localised hot spot that the measurement grid missed. The scan survey is designed to catch that scenario.</p>
+
+<h2>MARSSIM Survey Unit Classification and Scan Fractions</h2>
+<p>MARSSIM classifies survey units into three classes based on the probability of exceeding DCGL_W and the historical use of the area:</p>
+<ul>
+<li><strong>Class 1:</strong> Areas with the highest probability of residual contamination — near former hot spots, high-traffic contaminated areas, drains, sumps, below-grade areas near source terms. Required scan coverage: 100% of the survey unit area.</li>
+<li><strong>Class 2:</strong> Areas with a lower probability of residual contamination — general laboratory space not near identified hot spots, corridors in contaminated buildings. Required scan coverage: 50% of the area minimum.</li>
+<li><strong>Class 3:</strong> Areas with the lowest probability — areas historically clean or with very low contamination levels, administrative spaces in contaminated buildings. Required scan coverage: 25% of the area minimum.</li>
+</ul>
+
+<h2>Calculating Scan Grid Spacing</h2>
+<p>The grid spacing (distance between adjacent scan lines) is determined by the instrument's effective scan width and the required coverage fraction:</p>
+<p>Grid spacing = Instrument width (cm) ÷ Coverage fraction</p>
+<p>For a standard large-area gas proportional probe with a 30 cm effective width:</p>
+<ul>
+<li>Class 1 (100%): 30 cm ÷ 1.0 = 30 cm spacing</li>
+<li>Class 2 (50%): 30 cm ÷ 0.5 = 60 cm spacing</li>
+<li>Class 3 (25%): 30 cm ÷ 0.25 = 120 cm spacing</li>
+</ul>
+<p>For a Geiger-Mueller pancake probe (15 cm effective width), spacings are halved: 15 cm for Class 1, 30 cm for Class 2, 60 cm for Class 3.</p>
+
+<h2>Survey Time Estimation</h2>
+<p>Scan survey time depends on the total scan distance (number of lines × length of each line) and the scan speed. MARSSIM recommends a maximum scan speed of approximately 5 cm/s to maintain adequate instrument response time. At this speed:</p>
+<p>Total scan time = (Number of lines × Line length) ÷ Scan speed</p>
+<p>A typical laboratory room measuring 40 ft × 20 ft surveyed as a Class 2 unit with a 30 cm probe at 60 cm spacing requires approximately 11 scan lines, each 40 ft (1,220 cm) long, for a total scan distance of ~134 m. At 5 cm/s, that is approximately 44 minutes of continuous scanning — add 50–100% for setup, turnarounds, and documentation: realistic survey time is 1–1.5 hours per room.</p>
+
+<h2>Scan MDC and Instrument Selection</h2>
+<p>A critical requirement often overlooked: the scan Minimum Detectable Concentration (MDC) must be less than or equal to DCGL_W ÷ 3 to ensure adequate sensitivity. This is because scan surveys have a higher MDC than static measurements due to the brief dwell time of the probe over any given point. If the scan MDC exceeds DCGL_W ÷ 3, the instrument/speed combination is inadequate — use a more sensitive instrument, reduce scan speed, or perform additional static measurements to supplement the scan data.</p>
+
+<h2>Documenting Scan Surveys for FSS</h2>
+<p>NUREG-1575 requires that the FSS report document the scan coverage for each survey unit, including the instrument used, effective scan width, scan speed, and resulting grid spacing. A floor plan showing the scan pattern is standard practice and facilitates NRC review. The Kojie Scan Grid Planner generates an SVG floor plan with labelled scan lines and grid coordinates that can be included directly in FSS plan documentation.</p>
+
+<h2>KUMC Application: Smith-East Lab Scan Planning</h2>
+<p>For the KUMC Smith-East Lab (32,600 ft² across 4 levels), a preliminary scan survey plan might classify individual laboratory rooms as Class 2 (50% coverage) and corridor spaces nearest known C-14 work areas as Class 1 (100% coverage). Using a large-area gas proportional probe (30 cm effective width), Class 2 room spacing of 60 cm requires approximately 10–12 scan lines per average laboratory. Across all contaminated areas (estimated 8,000 ft²), total scan distance is approximately 4 km — a 2–3 day survey effort at 2 rooms per hour.</p>
+    `.trim(),
+  },
+  {
+    id: "hot-spot-evaluation-marssim-clearance",
+    title: "Hot Spot Evaluation in MARSSIM: When Elevated Measurements Don't Mean Failure",
+    date: "2026-03-22",
+    readTime: "9 min read",
+    category: "Survey & Statistics",
+    excerpt: "MARSSIM §8.5 allows survey units with localised elevated measurements to clear — if the area-weighted average is below DCGL_W and no EMC exceedances are present. Here's how the calculation works.",
+    tags: ["MARSSIM","hot spot","DCGL","EMC","area-weighted average","remediation"],
+    content: `
+<h2>The Hot Spot Problem in FSS</h2>
+<p>One of the most common sources of confusion in Final Status Survey (FSS) planning is the hot spot. Field measurements in a survey unit almost always show some variability — a few measurements will be elevated above the background mean. The question is: does a single measurement above DCGL_W mean the survey unit fails? The answer, per MARSSIM, is not automatically yes.</p>
+<p>MARSSIM §8.5 (NUREG-1575 Rev. 1) explicitly addresses elevated measurements, distinguishing between:</p>
+<ul>
+<li>Measurements above DCGL_W but below DCGL_EMC (the Elevated Measurement Comparison criterion)</li>
+<li>Measurements above DCGL_EMC (automatic remediation trigger)</li>
+</ul>
+
+<h2>The DCGL_EMC — Elevated Measurement Comparison</h2>
+<p>DCGL_EMC is a statistical boundary derived from the survey unit's own measurement data. It represents the concentration level above which a single measurement is too high to be explained by the expected statistical variability of a clean survey unit at the DCGL_W level. Any measurement exceeding DCGL_EMC is a potential hot spot requiring investigation and likely remediation — regardless of what the rest of the measurements show.</p>
+<p>DCGL_EMC is typically set at 3× DCGL_W as a conservative default for log-normally distributed data. For KUMC (C-14 DCGL_W = 5,000 dpm/100cm²): DCGL_EMC ≈ 15,000 dpm/100cm². For H-3 (DCGL_W = 15,000 dpm/100cm²): DCGL_EMC ≈ 45,000 dpm/100cm².</p>
+
+<h2>Area-Weighted Averaging for Hot Spots</h2>
+<p>If measurements are above DCGL_W but below DCGL_EMC, the survey unit may still be cleared if the area-weighted average remains at or below DCGL_W. The logic is that a small, localised area of elevated contamination can be "averaged out" by the surrounding clean area, provided the total dose commitment from the survey unit does not exceed the regulatory limit implied by DCGL_W.</p>
+<p>Area-weighted average = (C_hotspot × A_hotspot + C_background × A_background) / A_total</p>
+<p>Where C_hotspot is the average of measurements from the elevated area, A_hotspot is the area covered by those measurements, C_background is the average of remaining measurements, and A_total is the survey unit area.</p>
+
+<h2>When Hot Spots Require Remediation</h2>
+<p>Remediation is required if:</p>
+<ul>
+<li><strong>Any measurement exceeds DCGL_EMC:</strong> The elevated point must be characterised, bounded, and remediated to below DCGL_W before re-survey.</li>
+<li><strong>Area-weighted average exceeds DCGL_W:</strong> The extent of contamination is too large for the clean area to compensate. Either remediate the hot spot or expand the survey unit and resurvey.</li>
+<li><strong>The WRS or Sign Test fails:</strong> Even if individual measurements look manageable, the overall statistical test may still fail if there are too many measurements above the reference level.</li>
+</ul>
+
+<h2>Documenting Hot Spots for Clearance</h2>
+<p>When a survey unit clears despite hot spots (measurements above DCGL_W but weighted average below, no EMC exceedances), the FSS report must document:</p>
+<ul>
+<li>Location of each elevated measurement (coordinates or room map)</li>
+<li>Value of each elevated measurement and its DCGL_W fraction</li>
+<li>Area assigned to the hot spot for averaging purposes</li>
+<li>Calculated area-weighted average and comparison to DCGL_W</li>
+<li>Basis for not remediating (e.g., measurement within WRS/Sign Test statistical framework)</li>
+</ul>
+<p>This documentation protects the licensee and satisfies NRC review requirements under NUREG-1757 Vol. 1.</p>
+
+<h2>Practical Remediation Targets</h2>
+<p>When remediation is required, the goal is to bring the elevated measurements below DCGL_W. The decontamination factor (DF) needed is: DF = C_initial / DCGL_W. For a measurement at 3× DCGL_W, a DF of 3 is required — achievable with most surface decontamination methods. For measurements at 10–50× DCGL_W, surface removal (scarifying, blasting, scabbling) is typically required. The Kojie Hot Spot Evaluator calculates the required DF for each elevated measurement and compares it to typical achievable DFs for common decontamination methods.</p>
+
+<h2>Using the Kojie Hot Spot Evaluator</h2>
+<p>The Kojie Hot Spot Evaluator takes your measurement dataset (manual entry or bulk paste), DCGL_W and DCGL_EMC values, and survey unit total area. It classifies each measurement as below DCGL_W, above DCGL_W (potential hot spot), or above DCGL_EMC (mandatory remediation). For hot spot measurements, it computes the area-weighted average and renders a bar chart showing each measurement against DCGL_W and EMC reference lines. A remediation table shows the required DF and recommended decon method for each measurement above DCGL_W.</p>
+    `.trim(),
+  },
 ];

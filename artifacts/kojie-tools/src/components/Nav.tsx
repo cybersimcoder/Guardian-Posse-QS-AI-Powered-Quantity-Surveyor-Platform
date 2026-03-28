@@ -14,6 +14,10 @@ const TOOL_LINKS = [
   { label: "Decay-in-Storage",    path: "/decay-storage",        desc: "Optimise disposal timing & cost" },
   { label: "Smear Converter",     path: "/smear-converter",      desc: "dpm/100cm² → Ci/m³"              },
   { label: "Volume Estimator",    path: "/volume-estimator",     desc: "D&D waste volume & containers"   },
+  { label: "Shielding Calc",      path: "/shielding-calculator", desc: "Gamma shielding thickness (HVL)"  },
+  { label: "ALARA Estimator",     path: "/alara-calculator",     desc: "Annual dose & 10 CFR 20 limits"   },
+  { label: "Scan Grid Planner",   path: "/scan-planner",         desc: "MARSSIM scan spacing & coverage"  },
+  { label: "Hot Spot Evaluator",  path: "/hotspot-evaluator",    desc: "MARSSIM §8.5 area-weighted clear" },
 ];
 
 const TOP_LINKS = [

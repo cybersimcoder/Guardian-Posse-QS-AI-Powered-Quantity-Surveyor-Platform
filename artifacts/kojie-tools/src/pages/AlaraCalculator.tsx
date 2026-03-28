@@ -1,0 +1,402 @@
+/**
+ * Annual Dose & ALARA Estimator
+ *
+ * Projects annual effective dose from measured dose rates and occupancy patterns.
+ * Compares to 10 CFR 20 regulatory limits and NRC ALARA action levels.
+ * Supports multiple exposure locations / tasks for a cumulative dose summary.
+ */
+import { useState, useMemo } from "react";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign } from "lucide-react";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  PieChart, Pie, Legend,
+} from "recharts";
+
+// ── Regulatory thresholds (mrem/yr) ─────────────────────────────────────────
+const LIMITS = {
+  worker: {
+    annual:     5000,   // 10 CFR 20.1201 TEDE
+    alara_inv:  500,    // NRC ALARA investigation level (10% of limit)
+    alara_act:  2000,   // NRC ALARA action level (varies by facility)
+    quarterly:  1250,   // NRC quarterly limit
+    label:      "Radiation Worker",
+    reg:        "10 CFR 20.1201",
+  },
+  public: {
+    annual:     100,    // 10 CFR 20.1301 total effective dose equivalent
+    alara_inv:  10,
+    alara_act:  50,
+    quarterly:  25,
+    label:      "Member of Public",
+    reg:        "10 CFR 20.1301",
+  },
+  embryo: {
+    annual:     500,    // 10 CFR 20.1208 gestation limit
+    alara_inv:  50,
+    alara_act:  250,
+    quarterly:  125,
+    label:      "Declared Pregnant Worker",
+    reg:        "10 CFR 20.1208",
+  },
+};
+
+type PersonType = keyof typeof LIMITS;
+
+interface DoseEntry {
+  id: number;
+  name: string;
+  doseRateMremHr: string;
+  hoursPerWeek: string;
+  weeksPerYear: string;
+}
+
+function newEntry(id: number, defaults?: Partial<DoseEntry>): DoseEntry {
+  return { id, name: `Location ${id}`, doseRateMremHr: "", hoursPerWeek: "40", weeksPerYear: "50", ...defaults };
+}
+
+const ENTRY_COLORS = ["#00ffc8","#d4a843","#7c3aed","#f97316","#06b6d4","#ec4899","#84cc16","#ef4444"];
+
+function pct(v: number, limit: number) { return Math.min((v / limit) * 100, 100); }
+
+function fmtDose(v: number) {
+  if (v >= 1000) return `${(v / 1000).toFixed(2)} rem`;
+  return `${v.toFixed(1)} mrem`;
+}
+
+function fmtDoseRem(v: number) {
+  return `${(v / 1000).toFixed(3)} rem`;
+}
+
+function DoseBar({ label, value, limit, color }: { label: string; value: number; limit: number; color: string }) {
+  const p = pct(value, limit);
+  const over = value > limit;
+  return (
+    <div>
+      <div className="flex items-center justify-between text-xs mb-1">
+        <span className="text-muted-foreground">{label}</span>
+        <span className={`font-mono font-bold ${over ? "text-red-400" : p > 80 ? "text-orange-400" : "text-foreground"}`}>
+          {fmtDose(value)} / {fmtDose(limit)} ({p.toFixed(1)}%)
+        </span>
+      </div>
+      <div className="h-3 rounded-full bg-muted/30 overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-500"
+          style={{ width: `${p}%`, background: over ? "#ef4444" : p > 80 ? "#f97316" : color }} />
+      </div>
+    </div>
+  );
+}
+
+export default function AlaraCalculator() {
+  const [personType, setPersonType] = useState<PersonType>("worker");
+  const [entries, setEntries] = useState<DoseEntry[]>([newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })]);
+  const [nextId, setNextId] = useState(2);
+
+  const limits = LIMITS[personType];
+
+  const addEntry = () => {
+    setEntries(e => [...e, newEntry(nextId)]);
+    setNextId(n => n + 1);
+  };
+
+  const removeEntry = (id: number) => setEntries(e => e.filter(x => x.id !== id));
+  const updateEntry = (id: number, field: string, value: string) =>
+    setEntries(e => e.map(x => x.id === id ? { ...x, [field]: value } : x));
+
+  // Compute dose per entry
+  const computed = useMemo(() => entries.map(e => {
+    const r = parseFloat(e.doseRateMremHr) || 0;
+    const h = parseFloat(e.hoursPerWeek) || 0;
+    const w = parseFloat(e.weeksPerYear) || 0;
+    const annual = r * h * w;
+    const quarterly = r * h * Math.min(w, 13);
+    return { ...e, annual, quarterly };
+  }), [entries]);
+
+  const totalAnnual = computed.reduce((s, e) => s + e.annual, 0);
+  const totalQuarterly = computed.reduce((s, e) => s + e.quarterly, 0);
+
+  const alaraStatus =
+    totalAnnual > limits.annual     ? "EXCEED"  :
+    totalAnnual > limits.alara_act  ? "ACTION"  :
+    totalAnnual > limits.alara_inv  ? "INVEST"  : "OK";
+
+  const statusConfig = {
+    EXCEED: { label: "Limit Exceeded", color: "#ef4444", bg: "#ef444415", icon: AlertTriangle },
+    ACTION: { label: "ALARA Action Required", color: "#f97316", bg: "#f9731615", icon: AlertTriangle },
+    INVEST: { label: "ALARA Investigation", color: "#ffd43b", bg: "#ffd43b15", icon: AlertTriangle },
+    OK:     { label: "Within ALARA Limits", color: "#00ffc8", bg: "#00ffc815", icon: CheckCircle2 },
+  }[alaraStatus];
+
+  const StatusIcon = statusConfig.icon;
+
+  // Days remaining at current rate to reach limit
+  const dailyDose = totalAnnual / 365;
+  const daysToLimit = dailyDose > 0 ? (limits.annual - totalAnnual) / dailyDose : Infinity;
+  const daysToAction = dailyDose > 0 ? (limits.alara_act - totalAnnual) / dailyDose : Infinity;
+
+  // Chart data
+  const barData = computed.filter(e => e.annual > 0).map((e, i) => ({
+    name: e.name.length > 14 ? e.name.slice(0, 12) + "…" : e.name,
+    annual: parseFloat(e.annual.toFixed(1)),
+    color: ENTRY_COLORS[i % ENTRY_COLORS.length],
+  }));
+
+  const pieData = computed.filter(e => e.annual > 0).map((e, i) => ({
+    name: e.name,
+    value: parseFloat(e.annual.toFixed(1)),
+    fill: ENTRY_COLORS[i % ENTRY_COLORS.length],
+  }));
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <div className="border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-400 font-mono text-xs uppercase tracking-wider mb-6">
+            <Activity className="w-3.5 h-3.5" />
+            10 CFR 20 · ALARA Principle
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
+            Annual Dose &amp;<br />
+            <span className="text-rose-400">ALARA Estimator</span>
+          </h1>
+          <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
+            Project annual effective dose from measured dose rates and work schedules.
+            Compare to 10 CFR 20 occupational and public dose limits and trigger
+            ALARA investigation and action levels automatically.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* Person type */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display font-bold text-lg mb-4">Person Category</h2>
+          <div className="grid md:grid-cols-3 gap-3">
+            {(Object.entries(LIMITS) as [PersonType, typeof LIMITS.worker][]).map(([key, lim]) => (
+              <button key={key} onClick={() => setPersonType(key)}
+                className={`rounded-xl border p-4 text-left transition-all ${personType === key ? "border-rose-500/50 bg-rose-500/10" : "border-border bg-muted/10 hover:bg-muted/20"}`}>
+                <div className={`font-bold text-sm mb-1 ${personType === key ? "text-rose-400" : "text-foreground"}`}>{lim.label}</div>
+                <div className="text-[10px] font-mono text-muted-foreground">{lim.reg}</div>
+                <div className="text-xs text-muted-foreground mt-1">Limit: {lim.annual.toLocaleString()} mrem/yr</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Exposure entries */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="font-display font-bold text-lg">Exposure Locations / Tasks</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">Annual dose = Dose Rate × Hours/week × Weeks/year</p>
+            </div>
+            <button onClick={addEntry}
+              className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-all">
+              <Plus className="w-4 h-4" /> Add Location
+            </button>
+          </div>
+
+          {/* Header */}
+          <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
+            <div className="col-span-4">Location / Task</div>
+            <div className="col-span-2">mrem/hr</div>
+            <div className="col-span-2">hr/wk</div>
+            <div className="col-span-2">wk/yr</div>
+            <div className="col-span-1">Annual</div>
+            <div className="col-span-1" />
+          </div>
+          <div className="space-y-2">
+            {entries.map((e, i) => {
+              const comp = computed.find(c => c.id === e.id)!;
+              return (
+                <div key={e.id} className="grid grid-cols-12 gap-2 items-center p-3 rounded-xl bg-muted/20 border border-border">
+                  <div className="col-span-4 flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: ENTRY_COLORS[i % ENTRY_COLORS.length] }} />
+                    <input value={e.name} onChange={v => updateEntry(e.id, "name", v.target.value)}
+                      className="w-full px-2 py-1 rounded-lg border border-border bg-background text-xs focus:outline-none" />
+                  </div>
+                  {["doseRateMremHr","hoursPerWeek","weeksPerYear"].map(f => (
+                    <div key={f} className="col-span-2">
+                      <input type="number" min="0" step="any"
+                        value={(e as any)[f]}
+                        onChange={v => updateEntry(e.id, f, v.target.value)}
+                        className="w-full px-2 py-1.5 rounded-lg border border-border bg-background text-xs font-mono focus:outline-none" />
+                    </div>
+                  ))}
+                  <div className="col-span-1 text-xs font-mono font-bold" style={{ color: ENTRY_COLORS[i % ENTRY_COLORS.length] }}>
+                    {comp.annual > 0 ? fmtDose(comp.annual) : "—"}
+                  </div>
+                  <div className="col-span-1 flex justify-end">
+                    {entries.length > 1 && (
+                      <button onClick={() => removeEntry(e.id)}
+                        className="w-6 h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 transition-all">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* KUMC D&D scenario preset */}
+          <div className="mt-3">
+            <button onClick={() => {
+              setPersonType("worker");
+              setEntries([
+                newEntry(nextId,   { name: "Decon work zone",    doseRateMremHr: "2.5",  hoursPerWeek: "20", weeksPerYear: "40" }),
+                newEntry(nextId+1, { name: "Survey / scanning",  doseRateMremHr: "0.5",  hoursPerWeek: "15", weeksPerYear: "40" }),
+                newEntry(nextId+2, { name: "Office / breaks",    doseRateMremHr: "0.05", hoursPerWeek: "25", weeksPerYear: "50" }),
+              ]);
+              setNextId(n => n + 3);
+            }}
+              className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold hover:opacity-80 transition-all"
+              style={{ background: "#f4433615", borderColor: "#f4433640", color: "#f97316" }}>
+              ⚛ KUMC D&D worker scenario
+            </button>
+          </div>
+        </div>
+
+        {/* Results */}
+        {totalAnnual > 0 && (
+          <>
+            {/* ALARA status verdict */}
+            <div className="rounded-2xl border p-6"
+              style={{ background: statusConfig.bg, borderColor: `${statusConfig.color}40` }}>
+              <div className="flex items-center gap-3 mb-4">
+                <StatusIcon className="w-5 h-5" style={{ color: statusConfig.color }} />
+                <div>
+                  <p className="font-display font-black text-xl" style={{ color: statusConfig.color }}>
+                    {statusConfig.label}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{limits.label} · {limits.reg}</p>
+                </div>
+                <div className="ml-auto text-right">
+                  <p className="text-3xl font-display font-black" style={{ color: statusConfig.color }}>
+                    {fmtDose(totalAnnual)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">projected annual dose</p>
+                </div>
+              </div>
+
+              {/* Progress bars */}
+              <div className="space-y-3">
+                <DoseBar label={`ALARA Investigation Level (${limits.alara_inv.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.alara_inv} color="#ffd43b" />
+                <DoseBar label={`ALARA Action Level (${limits.alara_act.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.alara_act} color="#f97316" />
+                <DoseBar label={`Annual Dose Limit — ${limits.reg} (${limits.annual.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.annual} color="#ef4444" />
+              </div>
+            </div>
+
+            {/* Key metrics grid */}
+            <div className="grid md:grid-cols-4 gap-4">
+              {[
+                { label: "Annual Dose", value: fmtDose(totalAnnual), sub: `${fmtDoseRem(totalAnnual)} / ${fmtDoseRem(limits.annual)} limit` },
+                { label: "Quarterly Dose", value: fmtDose(totalQuarterly), sub: totalQuarterly > limits.quarterly ? "⚠ Quarterly limit exceeded" : `${fmtDose(limits.quarterly)} quarterly limit` },
+                { label: "% of Annual Limit", value: `${((totalAnnual / limits.annual) * 100).toFixed(1)}%`, sub: totalAnnual > limits.annual ? "Exceeds limit" : `${fmtDose(limits.annual - totalAnnual)} remaining` },
+                { label: "Days to ALARA Action", value: daysToAction <= 0 ? "Now" : daysToAction === Infinity ? "∞" : `${Math.floor(daysToAction)} d`, sub: `at current exposure rate` },
+              ].map((m, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-card p-4 text-center">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">{m.label}</p>
+                  <p className="text-2xl font-display font-black text-foreground">{m.value}</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">{m.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Charts */}
+            {computed.filter(e => e.annual > 0).length > 1 && (
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <h3 className="font-display font-bold mb-4">Dose by Location (mrem/yr)</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={barData} margin={{ top: 5, right: 10, left: 0, bottom: 20 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                      <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 10 }} angle={-20} textAnchor="end" />
+                      <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}`} />
+                      <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                        formatter={(v: number) => [`${v} mrem/yr`, "Annual Dose"]} />
+                      <Bar dataKey="annual" radius={[6, 6, 0, 0]}>
+                        {barData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <h3 className="font-display font-bold mb-4">Dose Share by Source</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <PieChart>
+                      <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`} labelLine={false} fontSize={9} />
+                      <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                        formatter={(v: number) => [`${v} mrem/yr`]} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
+            {/* ALARA reduction guidance */}
+            {alaraStatus !== "OK" && (
+              <div className="rounded-2xl border border-border bg-card p-6">
+                <h3 className="font-display font-bold mb-4">ALARA Dose Reduction Options</h3>
+                <div className="grid md:grid-cols-3 gap-4 text-xs">
+                  {[
+                    { method: "Time reduction", formula: `Target: ${fmtDose(limits.alara_inv)} → reduce work hours by ${(100 - (limits.alara_inv / totalAnnual) * 100).toFixed(0)}%`, icon: "⏱" },
+                    { method: "Distance increase", formula: `Dose ∝ 1/r² — doubling distance reduces dose by 75%`, icon: "📏" },
+                    { method: "Shielding", formula: `Use Shielding Calculator → target ≤ ${(limits.alara_inv / (computed[0]?.hoursPerWeek ? parseFloat(computed[0]?.hoursPerWeek) * parseFloat(computed[0]?.weeksPerYear || "50") : 1)).toFixed(2)} mrem/hr`, icon: "🛡" },
+                  ].map((r, i) => (
+                    <div key={i} className="rounded-xl border border-border bg-muted/10 p-4">
+                      <div className="text-2xl mb-2">{r.icon}</div>
+                      <div className="font-bold text-foreground/80 mb-1">{r.method}</div>
+                      <div className="text-muted-foreground">{r.formula}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* 10 CFR 20 Reference */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h3 className="font-display font-bold mb-4">10 CFR 20 Dose Limits Reference</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                  <th className="text-left py-2 pr-4">Person Category</th>
+                  <th className="text-right pr-4">Annual Limit</th>
+                  <th className="text-right pr-4">ALARA Invest.</th>
+                  <th className="text-right pr-4">ALARA Action</th>
+                  <th className="text-left">CFR Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(LIMITS).map(([key, lim]) => (
+                  <tr key={key} className={`border-b border-border/50 ${key === personType ? "bg-rose-500/5" : ""}`}>
+                    <td className="py-2 pr-4 font-medium">{lim.label}</td>
+                    <td className="text-right pr-4 font-mono">{lim.annual.toLocaleString()} mrem/yr</td>
+                    <td className="text-right pr-4 font-mono text-yellow-400">{lim.alara_inv.toLocaleString()} mrem/yr</td>
+                    <td className="text-right pr-4 font-mono text-orange-400">{lim.alara_act.toLocaleString()} mrem/yr</td>
+                    <td className="text-muted-foreground font-mono text-[10px]">{lim.reg}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+          <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+          <div className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">Regulatory Notice.</strong> This calculator estimates projected dose from entered parameters.
+            Actual occupational dose must be tracked through a licensed dosimetry programme (TLD/OSL/EPD).
+            Dose estimates do not replace formal dose records. Annual dose limits shown are Total Effective Dose Equivalent (TEDE).
+            Internal dose components (inhalation, ingestion) are not included and must be assessed separately.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

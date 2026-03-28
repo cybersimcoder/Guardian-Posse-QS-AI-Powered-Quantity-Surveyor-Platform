@@ -1,0 +1,364 @@
+/**
+ * Gamma Shielding Calculator
+ *
+ * Computes required shielding thickness using the HVL (half-value layer) method.
+ * H₀ = Γ × A / r² — attenuated by x = HVL × log₂(H₀/H_target)
+ * Covers lead, concrete, iron, and water/HDPE for common D&D gamma emitters.
+ */
+import { useState, useMemo } from "react";
+import { ShieldCheck, AlertTriangle, Info, ZapOff } from "lucide-react";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  LineChart, Line, ReferenceLine, Legend,
+} from "recharts";
+
+// ── Nuclide database ─────────────────────────────────────────────────────────
+// Γ_SI in mrem·m²/(Ci·hr) = Γ_US × 1000 (from standard HP references)
+// HVL in cm for narrow-beam (good geometry) conditions
+interface ShieldNuclide {
+  symbol: string;
+  name: string;
+  halfLife: string;
+  primaryMeV: string;
+  gammaSI: number;    // mrem·m²/(Ci·hr) — 1 Ci at 1 m gives this dose rate in mrem/hr
+  hvl: { lead: number; concrete: number; iron: number; water: number };
+}
+
+const NUCLIDES: ShieldNuclide[] = [
+  { symbol: "Co-60",  name: "Cobalt-60",    halfLife: "5.27 yr", primaryMeV: "1.17, 1.33", gammaSI: 1320, hvl: { lead: 1.1,  concrete: 6.2, iron: 2.1, water: 11.9 } },
+  { symbol: "Cs-137", name: "Cesium-137",   halfLife: "30.2 yr", primaryMeV: "0.662",       gammaSI: 330,  hvl: { lead: 0.65, concrete: 4.9, iron: 1.6, water: 9.8  } },
+  { symbol: "Mn-54",  name: "Manganese-54", halfLife: "0.855 yr",primaryMeV: "0.835",       gammaSI: 470,  hvl: { lead: 0.82, concrete: 5.7, iron: 1.9, water: 11.0 } },
+  { symbol: "Fe-59",  name: "Iron-59",      halfLife: "44.5 d",  primaryMeV: "1.1, 1.29",  gammaSI: 640,  hvl: { lead: 1.05, concrete: 6.0, iron: 2.0, water: 11.5 } },
+  { symbol: "Zn-65",  name: "Zinc-65",      halfLife: "244 d",   primaryMeV: "1.115",       gammaSI: 270,  hvl: { lead: 1.0,  concrete: 6.0, iron: 2.0, water: 11.5 } },
+  { symbol: "Na-22",  name: "Sodium-22",    halfLife: "2.60 yr", primaryMeV: "0.511×2, 1.27",gammaSI: 1190, hvl: { lead: 1.05, concrete: 6.3, iron: 2.1, water: 12.0 } },
+  { symbol: "I-131",  name: "Iodine-131",   halfLife: "8.02 d",  primaryMeV: "0.364",       gammaSI: 220,  hvl: { lead: 0.30, concrete: 3.0, iron: 0.9, water: 6.3  } },
+  { symbol: "Ra-226", name: "Radium-226",   halfLife: "1,600 yr",primaryMeV: "complex",      gammaSI: 830,  hvl: { lead: 1.66, concrete: 8.0, iron: 2.5, water: 15.0 } },
+  { symbol: "Ba-133", name: "Barium-133",   halfLife: "10.5 yr", primaryMeV: "0.356",       gammaSI: 280,  hvl: { lead: 0.32, concrete: 2.8, iron: 0.8, water: 6.0  } },
+  { symbol: "Eu-152", name: "Europium-152", halfLife: "13.5 yr", primaryMeV: "complex",      gammaSI: 1450, hvl: { lead: 0.95, concrete: 5.8, iron: 1.9, water: 11.0 } },
+];
+
+const MATERIALS = [
+  { key: "lead",     label: "Lead (Pb)",     color: "#94a3b8", density: "11.35 g/cm³", unit: "cm" },
+  { key: "concrete", label: "Concrete",      color: "#78716c", density: "2.35 g/cm³",  unit: "cm" },
+  { key: "iron",     label: "Iron (steel)",  color: "#6366f1", density: "7.87 g/cm³",  unit: "cm" },
+  { key: "water",    label: "Water / HDPE",  color: "#06b6d4", density: "1.00 g/cm³",  unit: "cm" },
+] as const;
+
+type MatKey = typeof MATERIALS[number]["key"];
+
+function nHvl(h0: number, ht: number): number {
+  if (h0 <= ht) return 0;
+  return Math.log2(h0 / ht);
+}
+
+function fmtDose(v: number): string {
+  if (v >= 1000) return `${(v / 1000).toFixed(2)} rem/hr`;
+  if (v >= 1)    return `${v.toFixed(1)} mrem/hr`;
+  if (v >= 0.001) return `${(v * 1000).toFixed(1)} μrem/hr`;
+  return `${(v * 1e6).toFixed(0)} nrem/hr`;
+}
+
+function fmtThick(cm: number): string {
+  if (cm === 0) return "None required";
+  if (cm >= 100) return `${(cm / 100).toFixed(2)} m`;
+  return `${cm.toFixed(1)} cm`;
+}
+
+export default function ShieldingCalculator() {
+  const [nuclideSymbol, setNuclideSymbol] = useState("Co-60");
+  const [activityCi, setActivityCi] = useState("0.001");
+  const [distM, setDistM] = useState("1.0");
+  const [targetMremHr, setTargetMremHr] = useState("2.0");
+  const [mode, setMode] = useState<"thickness" | "dose">("thickness");
+  // For "find dose" mode, per-material thickness inputs
+  const [userThick, setUserThick] = useState<Record<MatKey, string>>({
+    lead: "0", concrete: "0", iron: "0", water: "0"
+  });
+
+  const nuclide = NUCLIDES.find(n => n.symbol === nuclideSymbol)!;
+  const A = parseFloat(activityCi) || 0;
+  const r = Math.max(0.01, parseFloat(distM) || 1);
+  const target = parseFloat(targetMremHr) || 2;
+
+  // Unshielded dose rate: H₀ = Γ_SI × A / r²
+  const H0 = nuclide.gammaSI * A / (r * r);
+
+  // Required thickness per material
+  const thickness = useMemo(() => {
+    const n = nHvl(H0, target);
+    return Object.fromEntries(
+      MATERIALS.map(m => [m.key, n * nuclide.hvl[m.key as MatKey]])
+    ) as Record<MatKey, number>;
+  }, [H0, target, nuclide]);
+
+  // Attenuated dose rate for user-specified thickness (find-dose mode)
+  const attenuatedDose = useMemo(() => {
+    return Object.fromEntries(
+      MATERIALS.map(m => {
+        const x = parseFloat(userThick[m.key as MatKey]) || 0;
+        const hvl = nuclide.hvl[m.key as MatKey];
+        const dose = H0 * Math.pow(2, -x / hvl);
+        return [m.key, dose];
+      })
+    ) as Record<MatKey, number>;
+  }, [H0, nuclide, userThick]);
+
+  // Dose rate vs distance table (1/r² falloff, no shielding)
+  const distanceTable = [0.5, 1, 2, 3, 5, 10, 20, 50].map(d => ({
+    d,
+    dose: nuclide.gammaSI * A / (d * d),
+  }));
+
+  const chartData = MATERIALS.map(m => ({
+    material: m.label.split(" ")[0],
+    thickness: parseFloat(thickness[m.key as MatKey].toFixed(1)),
+    color: m.color,
+  }));
+
+  const noShieldingNeeded = H0 <= target;
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <div className="border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-blue-500/40 bg-blue-500/10 text-blue-400 font-mono text-xs uppercase tracking-wider mb-6">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            HVL Method · NCRP Report 49
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
+            Gamma Shielding<br />
+            <span className="text-blue-400">Calculator</span>
+          </h1>
+          <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
+            Calculate required shielding thickness for lead, concrete, iron, and water using the
+            half-value layer (HVL) method. Covers 10 common nuclear D&amp;D gamma emitters.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* Method */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
+            <Info className="w-3.5 h-3.5" /> HVL Point-Source Formula (narrow beam, good geometry)
+          </div>
+          <div className="rounded-xl bg-muted/40 border border-border px-6 py-4 font-mono text-sm space-y-1.5 text-center">
+            <div>H₀ = Γ × A / r² <span className="text-muted-foreground text-xs ml-4">unshielded dose rate (mrem/hr)</span></div>
+            <div>n = log₂(H₀ / H<span className="text-[10px]">target</span>) <span className="text-muted-foreground text-xs ml-4">number of HVLs required</span></div>
+            <div>x = HVL × n <span className="text-muted-foreground text-xs ml-4">required thickness (cm)</span></div>
+          </div>
+        </div>
+
+        {/* Inputs */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          {/* Mode toggle */}
+          <div className="flex gap-1 rounded-xl border border-border p-1 mb-5 w-fit">
+            {[["thickness","Find Required Thickness"],["dose","Find Attenuated Dose Rate"]] .map(([m, l]) => (
+              <button key={m} onClick={() => setMode(m as "thickness" | "dose")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${mode === m ? "bg-blue-500/20 text-blue-300" : "text-muted-foreground hover:text-foreground"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Gamma Emitter</label>
+                <select value={nuclideSymbol} onChange={e => setNuclideSymbol(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-border bg-muted/30 text-sm font-mono appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                  {NUCLIDES.map(n => (
+                    <option key={n.symbol} value={n.symbol}>
+                      {n.symbol} — {n.name} ({n.primaryMeV} MeV)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Source Activity (Ci)</label>
+                <input type="number" min="0" step="any" value={activityCi}
+                  onChange={e => setActivityCi(e.target.value)} placeholder="e.g. 0.001"
+                  className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  1 mCi = 0.001 Ci · 1 μCi = 0.000001 Ci · 1 MBq = {(1e6/3.7e10).toExponential(2)} Ci
+                </p>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Distance from Source (m)</label>
+                <input type="number" min="0.01" step="0.1" value={distM}
+                  onChange={e => setDistM(e.target.value)} placeholder="e.g. 1.0"
+                  className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+              </div>
+              {mode === "thickness" && (
+                <div>
+                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">Target Dose Rate (mrem/hr)</label>
+                  <input type="number" min="0" step="any" value={targetMremHr}
+                    onChange={e => setTargetMremHr(e.target.value)} placeholder="e.g. 2.0"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {[["0.05","0.05 — ALARA design goal"],["2.0","2.0 — Supervised area"],["5.0","5.0 — Controlled area"],["100","100 — Emergency max"]].map(([v,l]) => (
+                      <button key={v} onClick={() => setTargetMremHr(v)}
+                        className="px-2 py-0.5 rounded text-[10px] font-mono border border-border hover:border-blue-500/40 hover:text-blue-300 transition-all">
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right: summary or thickness inputs */}
+            <div className="space-y-4">
+              {A > 0 && (
+                <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Unshielded Dose Rate at {r} m</p>
+                  <p className="text-3xl font-display font-black text-blue-300">{fmtDose(H0)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Γ({nuclideSymbol}) = {nuclide.gammaSI} mrem·m²/(Ci·hr) · A = {activityCi} Ci · r = {r} m
+                  </p>
+                  {mode === "thickness" && noShieldingNeeded && (
+                    <div className="mt-2 flex items-center gap-1.5 text-emerald-400 text-xs font-medium">
+                      <ZapOff className="w-3.5 h-3.5" /> Unshielded dose already ≤ target — no shielding required
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mode === "dose" && A > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Existing Shielding Thickness</p>
+                  {MATERIALS.map(m => (
+                    <div key={m.key} className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full shrink-0" style={{ background: m.color }} />
+                      <span className="text-xs w-28 text-muted-foreground">{m.label}</span>
+                      <input type="number" min="0" step="0.5"
+                        value={userThick[m.key as MatKey]}
+                        onChange={e => setUserThick(u => ({ ...u, [m.key]: e.target.value }))}
+                        className="w-24 px-2 py-1 rounded-lg border border-border bg-background text-xs font-mono focus:outline-none"
+                        placeholder="cm" />
+                      <span className="text-xs text-muted-foreground">cm →</span>
+                      <span className="text-xs font-mono" style={{ color: m.color }}>
+                        {fmtDose(attenuatedDose[m.key as MatKey])}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Results */}
+        {A > 0 && mode === "thickness" && !noShieldingNeeded && (
+          <>
+            {/* Thickness table */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-4">Required Shielding Thickness</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {MATERIALS.map(m => (
+                  <div key={m.key} className="rounded-xl border p-4 flex items-center gap-4"
+                    style={{ borderColor: `${m.color}40`, background: `${m.color}08` }}>
+                    <div className="w-2 h-full min-h-[3rem] rounded-full" style={{ background: m.color }} />
+                    <div className="flex-1">
+                      <p className="text-xs text-muted-foreground mb-0.5">{m.label}</p>
+                      <p className="text-xs text-muted-foreground/60">ρ = {m.density}</p>
+                      <p className="text-[10px] text-muted-foreground/50 mt-0.5">HVL = {nuclide.hvl[m.key as MatKey]} cm</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-2xl font-display font-black" style={{ color: m.color }}>
+                        {fmtThick(thickness[m.key as MatKey])}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">{nHvl(H0, target).toFixed(2)} HVLs</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Bar chart */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-1">Thickness Comparison (cm)</h3>
+              <p className="text-xs text-muted-foreground mb-5">Required thickness to achieve {targetMremHr} mrem/hr at {r} m from {activityCi} Ci {nuclideSymbol}</p>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <XAxis dataKey="material" tick={{ fill: "#888", fontSize: 12 }} />
+                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v} cm`} />
+                  <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                    formatter={(v: number) => [`${v.toFixed(1)} cm`, "Thickness"]} />
+                  <Bar dataKey="thickness" radius={[6, 6, 0, 0]}>
+                    {chartData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
+
+        {/* Dose vs Distance table */}
+        {A > 0 && (
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display font-bold mb-1">Unshielded Dose Rate vs. Distance — {nuclideSymbol}, {activityCi} Ci</h3>
+            <p className="text-xs text-muted-foreground mb-5">Inverse square law (1/r²) — no shielding. Each doubling of distance reduces dose by 75%.</p>
+            <div className="grid grid-cols-4 md:grid-cols-8 gap-2 text-center">
+              {distanceTable.map(({ d, dose }) => (
+                <div key={d} className="rounded-xl border border-border bg-muted/10 p-2">
+                  <p className="text-[10px] font-mono text-muted-foreground">{d} m</p>
+                  <p className={`text-sm font-bold font-mono mt-0.5 ${dose > 5 ? "text-red-400" : dose > 2 ? "text-orange-400" : dose > 0.1 ? "text-yellow-400" : "text-emerald-400"}`}>
+                    {fmtDose(dose)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* HVL Reference table */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h3 className="font-display font-bold mb-4">Half-Value Layer Reference Table</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                  <th className="text-left py-2 pr-3">Nuclide</th>
+                  <th className="text-right pr-3">Energy (MeV)</th>
+                  <th className="text-right pr-3">Γ (mrem·m²/Ci·hr)</th>
+                  <th className="text-right pr-3">HVL Lead (cm)</th>
+                  <th className="text-right pr-3">HVL Concrete (cm)</th>
+                  <th className="text-right pr-3">HVL Iron (cm)</th>
+                  <th className="text-right">HVL Water (cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {NUCLIDES.map((n, i) => (
+                  <tr key={i} className={`border-b border-border/50 ${n.symbol === nuclideSymbol ? "bg-blue-500/5" : ""}`}>
+                    <td className="py-2 pr-3 font-mono font-bold" style={{ color: n.symbol === nuclideSymbol ? "#60a5fa" : undefined }}>{n.symbol}</td>
+                    <td className="text-right pr-3 text-muted-foreground">{n.primaryMeV}</td>
+                    <td className="text-right pr-3 font-mono">{n.gammaSI}</td>
+                    <td className="text-right pr-3 font-mono">{n.hvl.lead}</td>
+                    <td className="text-right pr-3 font-mono">{n.hvl.concrete}</td>
+                    <td className="text-right pr-3 font-mono">{n.hvl.iron}</td>
+                    <td className="text-right font-mono">{n.hvl.water}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Disclaimer */}
+        <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+          <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+          <div className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">Engineering Note.</strong> This calculator uses narrow-beam (good geometry) HVL values,
+            which do not account for scattered radiation buildup. Real-world broad-beam shielding may require 10–30% additional thickness
+            depending on geometry. For regulatory shielding design, consult a licensed Medical Physicist or Health Physics engineer.
+            Gamma constants and HVL values are from NCRP Report 49, Shultis &amp; Faw (2000), and Turner (2007).
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

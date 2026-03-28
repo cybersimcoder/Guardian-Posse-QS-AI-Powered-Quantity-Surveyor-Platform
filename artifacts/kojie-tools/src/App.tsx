@@ -5,6 +5,10 @@ import WasteClassCalculator from "@/pages/WasteClassCalculator";
 import DecayStorageCalculator from "@/pages/DecayStorageCalculator";
 import SmearConverter from "@/pages/SmearConverter";
 import VolumeEstimator from "@/pages/VolumeEstimator";
+import ShieldingCalculator from "@/pages/ShieldingCalculator";
+import AlaraCalculator from "@/pages/AlaraCalculator";
+import ScanPlanner from "@/pages/ScanPlanner";
+import HotspotEvaluator from "@/pages/HotspotEvaluator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -34,6 +38,10 @@ function Router() {
           <Route path="/decay-storage" component={DecayStorageCalculator} />
           <Route path="/smear-converter" component={SmearConverter} />
           <Route path="/volume-estimator" component={VolumeEstimator} />
+          <Route path="/shielding-calculator" component={ShieldingCalculator} />
+          <Route path="/alara-calculator" component={AlaraCalculator} />
+          <Route path="/scan-planner" component={ScanPlanner} />
+          <Route path="/hotspot-evaluator" component={HotspotEvaluator} />
           <Route component={NotFound} />
         </Switch>
       </main>
