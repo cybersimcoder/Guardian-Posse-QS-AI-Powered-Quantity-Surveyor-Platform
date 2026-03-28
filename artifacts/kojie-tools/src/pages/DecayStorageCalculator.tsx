@@ -25,13 +25,31 @@ interface DisNuclide {
 }
 
 const DIS_NUCLIDES: DisNuclide[] = [
-  { symbol: "H-3",   name: "Tritium",       halfLifeYr: 12.32,  table: 2, classA: 40,   classB: null, classC: null,  kumc: true },
-  { symbol: "Mn-54", name: "Manganese-54",  halfLifeYr: 0.855,  table: 2, classA: 7.6,  classB: null, classC: null  },
-  { symbol: "Fe-55", name: "Iron-55",       halfLifeYr: 2.73,   table: 2, classA: 960,  classB: null, classC: null  },
-  { symbol: "Co-60", name: "Cobalt-60",     halfLifeYr: 5.27,   table: 2, classA: 700,  classB: null, classC: null  },
-  { symbol: "Ni-63", name: "Nickel-63",     halfLifeYr: 100,    table: 2, classA: 3.5,  classB: 70,   classC: 700   },
-  { symbol: "Sr-90", name: "Strontium-90",  halfLifeYr: 28.8,   table: 2, classA: 0.04, classB: 150,  classC: 7000  },
-  { symbol: "Cs-137",name: "Cesium-137",    halfLifeYr: 30.2,   table: 2, classA: 1,    classB: 44,   classC: 4600  },
+  { symbol: "H-3",    name: "Tritium",         halfLifeYr: 12.32,      table: 2, classA: 40,    classB: null, classC: null,  kumc: true },
+  { symbol: "C-14",   name: "Carbon-14",       halfLifeYr: 5730,       table: 1, classA: 8,     classB: null, classC: 80,    kumc: true },
+  { symbol: "Mn-54",  name: "Manganese-54",    halfLifeYr: 0.855,      table: 2, classA: 7.6,   classB: null, classC: null  },
+  { symbol: "Fe-55",  name: "Iron-55",         halfLifeYr: 2.73,       table: 2, classA: 960,   classB: null, classC: null  },
+  { symbol: "Co-60",  name: "Cobalt-60",       halfLifeYr: 5.27,       table: 2, classA: 700,   classB: null, classC: null  },
+  { symbol: "Ni-59",  name: "Nickel-59",       halfLifeYr: 75000,      table: 1, classA: 22,    classB: null, classC: 220   },
+  { symbol: "Ni-63",  name: "Nickel-63",       halfLifeYr: 100,        table: 2, classA: 3.5,   classB: 70,   classC: 700   },
+  { symbol: "Sr-90",  name: "Strontium-90",    halfLifeYr: 28.8,       table: 2, classA: 0.04,  classB: 150,  classC: 7000  },
+  { symbol: "Nb-94",  name: "Niobium-94",      halfLifeYr: 20300,      table: 1, classA: 0.02,  classB: null, classC: 0.2   },
+  { symbol: "Tc-99",  name: "Technetium-99",   halfLifeYr: 211000,     table: 1, classA: 0.3,   classB: null, classC: 3     },
+  { symbol: "I-129",  name: "Iodine-129",      halfLifeYr: 15700000,   table: 1, classA: 0.008, classB: null, classC: 0.08  },
+  { symbol: "Cs-137", name: "Cesium-137",      halfLifeYr: 30.2,       table: 2, classA: 1,     classB: 44,   classC: 4600  },
+  { symbol: "Ra-226", name: "Radium-226",      halfLifeYr: 1600,       table: 1, classA: 0.1,   classB: null, classC: 3     },
+  { symbol: "Ra-228", name: "Radium-228",      halfLifeYr: 5.75,       table: 1, classA: 0.1,   classB: null, classC: 3     },
+  { symbol: "Eu-152", name: "Europium-152",    halfLifeYr: 13.5,       table: 2, classA: 1,     classB: null, classC: null  },
+  { symbol: "Eu-154", name: "Europium-154",    halfLifeYr: 8.59,       table: 2, classA: 0.8,   classB: null, classC: null  },
+  { symbol: "Sm-151", name: "Samarium-151",    halfLifeYr: 90,         table: 1, classA: 170,   classB: null, classC: 170   },
+  { symbol: "Pu-238", name: "Plutonium-238",   halfLifeYr: 87.7,       table: 1, classA: 0.01,  classB: null, classC: 0.01  },
+  { symbol: "Pu-239", name: "Plutonium-239",   halfLifeYr: 24110,      table: 1, classA: 0.01,  classB: null, classC: 0.01  },
+  { symbol: "Pu-241", name: "Plutonium-241",   halfLifeYr: 14.35,      table: 1, classA: 3.5,   classB: null, classC: 3.5   },
+  { symbol: "Am-241", name: "Americium-241",   halfLifeYr: 432,        table: 1, classA: 0.01,  classB: null, classC: 0.01  },
+  { symbol: "U-235",  name: "Uranium-235",     halfLifeYr: 704000000,  table: 1, classA: 0.01,  classB: null, classC: 0.01  },
+  { symbol: "U-238",  name: "Uranium-238",     halfLifeYr: 4470000000, table: 1, classA: 0.01,  classB: null, classC: 0.01  },
+  { symbol: "Th-230", name: "Thorium-230",     halfLifeYr: 75400,      table: 1, classA: 0.001, classB: null, classC: 0.001 },
+  { symbol: "Th-232", name: "Thorium-232",     halfLifeYr: 14000000000,table: 1, classA: 0.001, classB: null, classC: 0.001 },
 ];
 
 type WasteClass = "Exempt" | "Class A" | "Class B" | "Class C" | "GTCC";

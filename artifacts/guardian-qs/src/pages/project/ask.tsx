@@ -188,35 +188,58 @@ export default function AskQuestion() {
         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center mx-auto shadow-lg shadow-primary/20">
           <Bot className="w-8 h-8 text-background" />
         </div>
-        <h1 className="text-4xl font-display font-bold text-foreground">Agent Focus Group</h1>
+        <div>
+          <h1 className="text-4xl font-display font-bold text-foreground">Agent Focus Group</h1>
+          <p className="text-xs font-mono text-primary uppercase tracking-widest mt-2 flex items-center justify-center gap-2">
+            <Image className="w-3.5 h-3.5" /> Photo Vision Analysis · 4-Agent Consensus
+          </p>
+        </div>
         <p className="text-muted-foreground max-w-2xl mx-auto text-base">
-          Ask a question about your site in plain English. Four independent vision models analyse your photos and return a mathematically verified consensus answer.
+          Upload site photos, then ask a question in plain English. Four independent vision AI models analyse your images and return a mathematically verified consensus answer.
         </p>
+      </div>
+
+      {/* Workflow steps */}
+      <div className="max-w-3xl mx-auto grid grid-cols-3 gap-3 mb-2">
+        {[
+          { step: "1", icon: <Image className="w-4 h-4" />, label: "Select Photos", desc: "Choose site images to analyse" },
+          { step: "2", icon: <Bot className="w-4 h-4" />,   label: "Ask a Question", desc: "Plain English — counts, compliance, items" },
+          { step: "3", icon: <Sparkles className="w-4 h-4" />, label: "Get Consensus", desc: "4 AI models · verified result" },
+        ].map(({ step, icon, label, desc }) => (
+          <div key={step} className="bg-card border border-border rounded-xl p-3 text-center space-y-1">
+            <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto text-xs font-mono font-bold">{step}</div>
+            <div className="flex items-center justify-center gap-1.5 text-foreground font-semibold text-sm">{icon}{label}</div>
+            <p className="text-[10px] text-muted-foreground">{desc}</p>
+          </div>
+        ))}
       </div>
 
       {/* Photo selection */}
       <div className="max-w-3xl mx-auto space-y-3">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-            <Image className="w-3.5 h-3.5" /> Photo context
-            {selectedPhotos.length > 0 && (
-              <span className="ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">{selectedPhotos.length} selected</span>
-            )}
-          </p>
-          <div className="flex items-center gap-3">
-            {selectedPhotos.length > 0 && (
-              <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
-                <input type="checkbox" className="w-3 h-3 accent-primary" checked={isPanorama} onChange={e => setIsPanorama(e.target.checked)} />
-                <Radiation className="w-3 h-3" /> Panoramic mode
-              </label>
-            )}
-            <button
-              onClick={() => setShowPhotoPicker(v => !v)}
-              className="text-xs text-primary hover:underline flex items-center gap-1"
-            >
-              {showPhotoPicker ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-              {showPhotoPicker ? "Hide" : photos.length > 0 ? `Select from ${photos.length} photos` : "No photos uploaded yet"}
-            </button>
+        <div className={`rounded-xl border-2 p-4 transition-all ${selectedPhotos.length > 0 ? "border-primary/40 bg-primary/5" : "border-dashed border-border bg-card"}`}>
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Image className="w-4 h-4 text-primary" />
+              {selectedPhotos.length > 0
+                ? <><span className="text-primary">{selectedPhotos.length} photo{selectedPhotos.length !== 1 ? "s" : ""} selected</span><span className="text-muted-foreground font-normal text-xs ml-1">— ready for vision analysis</span></>
+                : <span>Step 1 — Select site photos <span className="text-secondary font-bold">(required for vision analysis)</span></span>
+              }
+            </p>
+            <div className="flex items-center gap-3">
+              {selectedPhotos.length > 0 && (
+                <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                  <input type="checkbox" className="w-3 h-3 accent-primary" checked={isPanorama} onChange={e => setIsPanorama(e.target.checked)} />
+                  <Radiation className="w-3 h-3" /> Panoramic mode
+                </label>
+              )}
+              <button
+                onClick={() => setShowPhotoPicker(v => !v)}
+                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+              >
+                {showPhotoPicker ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                {showPhotoPicker ? "Hide photos" : photos.length > 0 ? `Browse ${photos.length} project photos` : "No photos uploaded yet"}
+              </button>
+            </div>
           </div>
         </div>
 

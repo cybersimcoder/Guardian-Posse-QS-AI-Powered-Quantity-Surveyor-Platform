@@ -19,7 +19,7 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
     - **Projects Dashboard (`/`)**: Overview of all construction projects.
     - **Project Detail (`/projects/:id`)**: Project statistics and details.
     - **Photo Library (`/projects/:id/photos`)**: Manages photo uploads, panorama stitching, and AI guidance.
-    - **Ask a Question (`/projects/:id/ask`)**: Natural language AI agent analysis for photos.
+    - **Ask a Question (`/projects/:id/ask`)**: Photo vision analysis — 4-agent AI consensus on site photos. Page redesigned with explicit 3-step photo-first workflow (Select Photos → Ask Question → Get Consensus). Photo section has prominent card with dashed border and "required for vision analysis" label.
     - **MARSSIM Surveys (`/projects/:id/marssim`)**: Comprehensive radiation survey management.
     - **Project Timeline (`/projects/:id/timeline`)**: Gantt/swimlane timeline view pulling from existing data.
     - **Project Calendar (`/calendar`)**: Monthly grid calendar auto-populated from various project dates, with document intelligence integration for event extraction.
