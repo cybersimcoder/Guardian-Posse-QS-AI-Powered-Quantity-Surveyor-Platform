@@ -80,7 +80,7 @@ export default function Home() {
               Problems with AI
             </h1>
             <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Free DCGL calculators, MARSSIM statistical tools, FSS report guidance, and expert articles — built by nuclear decommissioning specialists. No login required.
+              Free DCGL calculators, MARSSIM statistical tools, FSS report guidance, and expert articles — built by nuclear decommissioning specialists.
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-8">
               <button
