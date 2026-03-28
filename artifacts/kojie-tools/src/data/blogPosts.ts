@@ -980,4 +980,177 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The goal is simple: the FSS report that leaves your facility should be the same report the NRC accepts. Not the first draft in a multi-year RAI exchange.</p>
     `.trim(),
   },
+  {
+    slug: "marssim-sample-size-nmin-calculator",
+    title: "MARSSIM Sample Size (N_min): How Many Measurements Does Your Survey Unit Need?",
+    category: "Statistics",
+    readTime: "9 min read",
+    excerpt: "One of the most common planning errors in MARSSIM Final Status Surveys is not knowing how many measurements are required per survey unit. NUREG-1575 Appendix B provides the formula — here is exactly how to use it.",
+    tags: ["MARSSIM", "Sample Size", "N_min", "NUREG-1575", "Survey Design", "Statistics"],
+    image: "/kojie-tools/blog-marssim-sample-size.png",
+    imageAlt: "MARSSIM sample size N_min formula diagram",
+    toolCta: { label: "Use the free N_min calculator:", text: "Sample Size Calculator →", path: "/sample-size-calculator" },
+    content: `
+<h2>The Question Every MARSSIM Survey Starts With</h2>
+<p>Before a single measurement is taken on a nuclear decommissioning site, the survey design must answer a fundamental question: <strong>how many measurements does each survey unit require?</strong></p>
+<p>The answer determines staffing, cost, schedule, and whether your Final Status Survey will withstand NRC statistical scrutiny. Get it wrong — too few measurements — and the WRS test may lack the statistical power to detect contamination at the DCGL_W level, which is exactly the failure mode that leads to NRC Requests for Additional Information (RAIs). Get it right, and every survey unit has defensible statistical backing.</p>
+<p>NUREG-1575, Rev. 1 (MARSSIM), Appendix B provides the exact formula. This article explains it, works through a real example using the Smith-East Lab project at KUMC, and shows how to use the free Kojie N_min calculator.</p>
+
+<h2>The NUREG-1575 Appendix B Formula</h2>
+<p>The minimum number of measurements required for the Wilcoxon Rank Sum (WRS) test is:</p>
+<blockquote>N_min = ⌈ (z_α + z_β)² × (1 + σ_r²) / (DCGL_W / σ_B)² ⌉</blockquote>
+<p>Where:</p>
+<ul>
+<li><strong>z_α</strong> — Critical value for the significance level. MARSSIM fixes α = 0.05 (one-sided), giving z_α = 1.645.</li>
+<li><strong>z_β</strong> — Critical value for the acceptable false negative rate. MARSSIM default is β = 0.10 (90% power), giving z_β = 1.282. For more conservative designs, β = 0.05 gives z_β = 1.645.</li>
+<li><strong>σ_r</strong> — The ratio of the survey unit standard deviation to the background standard deviation (σ_S / σ_B). If you have no reason to expect the survey unit to be more variable than the background, assume σ_r = 1.0.</li>
+<li><strong>DCGL_W</strong> — The weighted-average Derived Concentration Guideline Level for the isotope and survey unit class.</li>
+<li><strong>σ_B</strong> — The standard deviation of measurements from the background reference area, obtained from characterisation data.</li>
+</ul>
+<p>The ratio (DCGL_W / σ_B) is sometimes called the <strong>relative shift</strong> — it represents how large the contamination shift (DCGL_W) is relative to the natural variability in the background area. When background variability is high relative to DCGL_W, more measurements are required to reliably detect contamination at the DCGL_W level.</p>
+
+<h2>Worked Example: Smith-East Lab, KUMC — C-14 Survey Units</h2>
+<p>At the Smith-East Lab decommissioning project (University of Kansas Medical Center), the site uses C-14 as one of two radionuclides of concern, alongside H-3 (tritium).</p>
+<p><strong>Site parameters for C-14:</strong></p>
+<ul>
+<li>DCGL_W = 5,000 dpm/100cm² (NRC license-specific, per NUREG-1575 and the facility's approved decommissioning plan)</li>
+<li>Background σ_B = 350 dpm/100cm² (from characterisation smear surveys in undisturbed reference areas)</li>
+<li>σ_r = 1.0 (assumed — survey unit expected to have similar variability as background)</li>
+<li>α = 0.05 (MARSSIM standard)</li>
+<li>β = 0.10 (MARSSIM default, 90% power)</li>
+</ul>
+<p><strong>Calculation:</strong></p>
+<ul>
+<li>z_α = 1.645, z_β = 1.282</li>
+<li>(z_α + z_β)² = (1.645 + 1.282)² = (2.927)² = 8.567</li>
+<li>(1 + σ_r²) = (1 + 1.0²) = 2.0</li>
+<li>DCGL_W / σ_B = 5,000 / 350 = 14.286</li>
+<li>(DCGL_W / σ_B)² = (14.286)² = 204.08</li>
+<li>N_min = ⌈ (8.567 × 2.0) / 204.08 ⌉ = ⌈ 17.134 / 204.08 ⌉ = ⌈ 0.084 ⌉ = <strong>1</strong></li>
+</ul>
+<p>Wait — 1 measurement? That seems very low. Let's understand why.</p>
+<p>The relative shift DCGL_W/σ_B = 5,000/350 = 14.3. This is an enormous ratio. The DCGL_W is more than 14 standard deviations above the background variability. With this ratio, a single measurement is mathematically sufficient to detect contamination at the DCGL_W level with the required statistical power.</p>
+<p>However, MARSSIM imposes a practical minimum. NUREG-1575 Table A-3 specifies that the WRS test requires a minimum of <strong>n = 7 measurements</strong> in both the survey unit and background reference area for the test to be statistically valid. So even though the formula gives 1, the MARSSIM minimum is 7.</p>
+
+<h2>When N_min Is Larger: High Background Variability Scenarios</h2>
+<p>Not every site has a clean, low-variability background. Consider an older facility where the background reference area has been affected by HVAC cross-contamination, or a site with naturally elevated radioactivity in construction materials. If σ_B is 1,200 dpm/100cm² for the same DCGL_W of 5,000:</p>
+<ul>
+<li>DCGL_W / σ_B = 5,000 / 1,200 = 4.167</li>
+<li>(DCGL_W / σ_B)² = 17.36</li>
+<li>N_min = ⌈ 8.567 × 2.0 / 17.36 ⌉ = ⌈ 0.987 ⌉ = <strong>1 → 7 (MARSSIM minimum)</strong></li>
+</ul>
+<p>Now try σ_B = 3,500 dpm/100cm² (background that is already 70% of DCGL_W — a genuinely problematic reference area):</p>
+<ul>
+<li>DCGL_W / σ_B = 5,000 / 3,500 = 1.43</li>
+<li>(DCGL_W / σ_B)² = 2.04</li>
+<li>N_min = ⌈ 8.567 × 2.0 / 2.04 ⌉ = ⌈ 8.40 ⌉ = <strong>9 measurements</strong></li>
+</ul>
+<p>And if σ_B = 4,000 dpm/100cm² (background variability is 80% of DCGL_W):</p>
+<ul>
+<li>DCGL_W / σ_B = 5,000 / 4,000 = 1.25</li>
+<li>(DCGL_W / σ_B)² = 1.5625</li>
+<li>N_min = ⌈ 8.567 × 2.0 / 1.5625 ⌉ = ⌈ 10.97 ⌉ = <strong>11 measurements</strong></li>
+</ul>
+<p>The lesson is clear: <strong>background reference area selection is not a survey design afterthought</strong>. A poor reference area with high variability directly inflates the number of measurements required and drives up survey cost and schedule.</p>
+
+<h2>The Effect of β (Power) on N_min</h2>
+<p>The choice of β (false negative rate) has a significant effect on N_min. For MARSSIM default parameters (DCGL_W = 5,000, σ_B = 1,000):</p>
+<ul>
+<li>β = 0.20 (80% power): N_min = ⌈ (1.645 + 0.842)² × 2 / 25 ⌉ = ⌈ 0.496 ⌉ = 7 (minimum)</li>
+<li>β = 0.10 (90% power, MARSSIM default): N_min = ⌈ (1.645 + 1.282)² × 2 / 25 ⌉ = ⌈ 0.686 ⌉ = 7 (minimum)</li>
+<li>β = 0.05 (95% power): N_min = ⌈ (1.645 + 1.645)² × 2 / 25 ⌉ = ⌈ 0.868 ⌉ = 7 (minimum)</li>
+</ul>
+<p>When the DCGL_W/σ_B ratio is very high, all three power levels hit the MARSSIM minimum of 7. The difference becomes significant only at moderate relative shifts (DCGL_W/σ_B between 1 and 3), which is exactly the situation in facilities with elevated background levels or very low DCGLs.</p>
+
+<h2>Minimum Background Measurements</h2>
+<p>The background reference area must have at least as many measurements as the survey unit. If N_min for the survey unit is 12, the background reference area requires at least 12 measurements as well. This is frequently overlooked in survey planning — teams focus on the survey unit measurements and undercount the background reference area, invalidating the WRS test.</p>
+
+<h2>H-3 Sample Size: An Important Caveat</h2>
+<p>For tritium (H-3), sample size calculations follow the same formula. At Smith-East Lab, DCGL_W for H-3 is 15,000 dpm/100cm², and background σ_B from LSC analysis of wipes from the background reference area is approximately 800 dpm/100cm². The formula gives N_min = 7 (minimum).</p>
+<p>However, there is a critical distinction for H-3: <strong>all H-3 measurements must be from LSC analysis of smear/wipe samples</strong>. H-3 emits 18.6 keV beta particles that are fully absorbed by air and the probe window of any field instrument. No field scanner can detect H-3. The N_min calculator applies to LSC sample count planning — you are planning the number of wipe samples to analyse by LSC, not the number of field scan positions.</p>
+
+<h2>Using the Free Kojie N_min Calculator</h2>
+<p>The Kojie N_min calculator implements the NUREG-1575 Appendix B formula exactly, with isotope presets for KUMC C-14 and H-3 parameters. Enter your DCGL_W, background σ_B, and β, and the calculator returns N_min plus the corresponding Sign Test critical value k_c from Table A-4 — giving you everything you need to document your survey design in a MARSSIM-compliant survey plan.</p>
+<p>Every survey unit in the Kojie.works platform tracks measurements against the calculated N_min and validates that sufficient measurements have been collected before allowing the WRS statistical test to run. This prevents the common error of running a WRS test on an underpowered survey unit and reporting a false PASS.</p>
+    `.trim(),
+  },
+  {
+    slug: "marssim-sign-test-vs-wrs",
+    title: "MARSSIM Sign Test vs WRS: Two Tests, One Clearance — When Each Applies",
+    category: "Statistics",
+    readTime: "8 min read",
+    excerpt: "MARSSIM requires both the Wilcoxon Rank Sum test and the Sign Test for Final Status Survey clearance. Most practitioners understand the WRS test. Far fewer understand exactly what the Sign Test is checking — and what a Sign Test failure actually means.",
+    tags: ["MARSSIM", "Sign Test", "WRS Test", "NUREG-1575", "Statistics", "FSS"],
+    image: "/kojie-tools/blog-sign-test.png",
+    imageAlt: "MARSSIM Sign Test vs WRS test comparison diagram",
+    toolCta: { label: "Use the free Sign Test calculator:", text: "Sign Test Calculator →", path: "/sign-test-calculator" },
+    content: `
+<h2>Two Tests, One Clearance Decision</h2>
+<p>MARSSIM Final Status Survey clearance requires two separate statistical tests. Both must pass:</p>
+<ul>
+<li><strong>Wilcoxon Rank Sum (WRS) Test</strong> — Tests whether the average contamination level of the survey unit is statistically indistinguishable from background plus DCGL_W.</li>
+<li><strong>Sign Test</strong> — Tests whether the median of the survey unit measurements exceeds DCGL_W, i.e., whether more than half of the measurements are above DCGL_W.</li>
+</ul>
+<p>Both are required per NUREG-1575, Rev. 1, §8.3 and §8.4. A survey unit that passes the WRS test but fails the Sign Test cannot be cleared. A survey unit that passes the Sign Test but fails the WRS test cannot be cleared. Both must pass.</p>
+<p>In practice, most practitioners understand the WRS test fairly well and are less familiar with the Sign Test. This article explains exactly what the Sign Test is doing, when it will fail even if WRS passes, and how to interpret the results.</p>
+
+<h2>What the WRS Test Actually Tests</h2>
+<p>The Wilcoxon Rank Sum test is a nonparametric test that compares the distribution of survey unit measurements against background measurements. It ranks all measurements (survey + background combined) and checks whether the survey unit measurements are systematically higher than the background measurements. Specifically, it tests:</p>
+<p><em>H₀: The survey unit measurements come from the same distribution as background (or a distribution shifted by less than DCGL_W).</em></p>
+<p>The WRS test is sensitive to the <strong>overall shift</strong> in the distribution. It will detect if the average of the survey unit is elevated above background plus DCGL_W. It is less sensitive to individual extreme values — a single very high measurement surrounded by many clean measurements may not cause a WRS failure because the test considers the rank of all measurements together.</p>
+
+<h2>What the Sign Test Actually Tests</h2>
+<p>The Sign Test is much simpler. For each survey unit measurement, record a "+" if the measurement exceeds DCGL_W, and a "−" if it does not. Count the number of "+" signs (call this k_obs). Compare k_obs to the critical value k_c from NUREG-1575 Table A-4.</p>
+<p>If k_obs ≥ k_c, the Sign Test fails. If k_obs &lt; k_c, the Sign Test passes.</p>
+<p>The Sign Test is testing: <em>Is the median of the survey unit measurements above DCGL_W?</em></p>
+<p>Under the null hypothesis (the site is clean), we expect roughly 50% of measurements to be above any given value near the true mean. If the true mean of the survey unit is at or below DCGL_W, then roughly half of the measurements should be above DCGL_W and half below. If significantly more than half are above DCGL_W, the Sign Test rejects the null hypothesis — i.e., the median appears to exceed DCGL_W.</p>
+<p>The critical value k_c is derived from the binomial distribution with p = 0.5. At α = 0.05, k_c is the smallest number of exceedances such that P(X ≥ k_c | N, p=0.5) ≤ 0.05. From NUREG-1575 Table A-4:</p>
+<ul>
+<li>N = 7: k_c = 7 (all 7 must exceed DCGL_W to fail at N=7 — very conservative for small N)</li>
+<li>N = 10: k_c = 9</li>
+<li>N = 15: k_c = 12</li>
+<li>N = 20: k_c = 15</li>
+<li>N = 25: k_c = 17</li>
+<li>N = 30: k_c = 20</li>
+</ul>
+
+<h2>When the Tests Diverge: Sign Test Fails, WRS Passes</h2>
+<p>This is the scenario that surprises many practitioners. It arises when a survey unit has many measurements clustered just above DCGL_W — say, a Class 2 room where 12 out of 15 measurements are between DCGL_W and 1.5×DCGL_W. None are extreme outliers that would dominate the WRS rank sum, but the majority being above DCGL_W triggers the Sign Test.</p>
+<p>In this case, the WRS test may not reach its critical value (because the excess above DCGL_W is distributed across many measurements at modest levels), but the Sign Test fails because 12 of 15 measurements are above DCGL_W (k_c = 12, so k_obs = 12 ≥ k_c = 12 → FAIL).</p>
+<p>This is not a pathological edge case. It is a realistic contamination pattern in rooms that have had moderate, distributed surface contamination — exactly the Class 2 survey unit scenario MARSSIM was designed to detect.</p>
+
+<h2>When the Tests Diverge: WRS Fails, Sign Test Passes</h2>
+<p>The opposite scenario — WRS fails but Sign Test passes — occurs when a survey unit has one or a small number of very high measurements that dominate the WRS rank sum, while the majority of measurements are clean. A hot spot producing one measurement at 8×DCGL_W surrounded by 11 measurements at 200 dpm/100cm² (far below DCGL_W) will push the WRS test statistic well past its critical value, but only 1 of 12 measurements exceeds DCGL_W — well below k_c = 10.</p>
+<p>In this case, the Sign Test correctly passes (the median is clean) but the WRS test correctly fails (the distribution has been shifted upward by the extreme value). This is why the DCGL_EMC check exists as a third, independent protection: any individual measurement exceeding DCGL_EMC (typically 3×DCGL_W) requires immediate HP notification and triggers automatic investigation regardless of the WRS and Sign Test results.</p>
+
+<h2>The DCGL_EMC Check: A Third, Independent Requirement</h2>
+<p>MARSSIM §8.5.2 requires that every individual measurement in the survey unit be compared to DCGL_EMC. Any measurement exceeding DCGL_EMC is an automatic flag — it does not cause a Sign Test or WRS failure by itself, but it requires immediate escalation and investigation before clearance can proceed. The DCGL_EMC is intended to catch hotspots that the averaging effect of both the WRS and Sign tests might otherwise allow to pass.</p>
+<p>Default DCGL_EMC = 3 × DCGL_W (unless a site-specific dose model calculation justifies a different value). For Smith-East Lab: C-14 DCGL_EMC = 15,000 dpm/100cm²; H-3 DCGL_EMC = 45,000 dpm/100cm².</p>
+
+<h2>Step-by-Step: Running the Sign Test</h2>
+<ol>
+<li>List all measurements for the survey unit. Do not exclude outliers unless a defensible documented reason exists (instrument malfunction, sample contamination, etc.).</li>
+<li>Count k_obs = the number of measurements strictly greater than DCGL_W.</li>
+<li>Look up k_c from NUREG-1575 Table A-4 for N = total measurements at α = 0.05.</li>
+<li>If k_obs ≥ k_c: Sign Test FAILS. Document in the survey report. Remediation required.</li>
+<li>If k_obs &lt; k_c: Sign Test PASSES. Document the k_obs, k_c, and N in the survey report.</li>
+<li>Separately: confirm that no individual measurement exceeds DCGL_EMC. If any does, notify HP supervisor immediately and document the EMC exceedance.</li>
+</ol>
+
+<h2>Documenting Sign Test Results in the FSS Report</h2>
+<p>The FSS report must include the Sign Test results for every survey unit. NUREG-1575 Appendix H specifies the minimum contents. For each survey unit, document:</p>
+<ul>
+<li>N (total measurements)</li>
+<li>k_obs (number of measurements above DCGL_W)</li>
+<li>k_c (Table A-4 critical value)</li>
+<li>PASS or FAIL</li>
+<li>The comparison DCGL_W used</li>
+</ul>
+<p>Omitting the Sign Test results is one of the most common causes of NRC RAIs on FSS reports. The NRC expects to see both the WRS and Sign Test tabulated for every survey unit — not just the ones that failed.</p>
+
+<h2>Using the Free Kojie Sign Test Calculator</h2>
+<p>The Kojie Sign Test calculator runs the exact NUREG-1575 §8.4 Sign Test on your survey unit data. Enter your measurements (comma-separated), set DCGL_W and DCGL_EMC, and the calculator returns k_obs, k_c, the exact p-value, a PASS/FAIL verdict, and individual measurement highlighting — including a separate EMC exceedance alert if any measurement exceeds DCGL_EMC. The calculator uses the exact binomial distribution (not a normal approximation) for accurate critical values at all sample sizes.</p>
+<p>In the Kojie.works platform, the Sign Test runs automatically alongside the WRS test as measurements are entered. Both test results appear in the survey unit record and are exported directly into the FSS report, with all required documentation fields pre-filled from the survey data.</p>
+    `.trim(),
+  },
 ];

@@ -8,6 +8,8 @@ const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const links = [
   { label: "DCGL Calculator", path: "/dcgl-calculator" },
   { label: "WRS Calculator", path: "/wrs-calculator" },
+  { label: "N_min Calculator", path: "/sample-size-calculator" },
+  { label: "Sign Test", path: "/sign-test-calculator" },
   { label: "Blog", path: "/blog" },
   { label: "MARSSIM Software", path: "/marssim-software" },
 ];
