@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -28,6 +28,22 @@ export function Sidebar({ projectId }: SidebarProps) {
     ] : []),
     { name: "Settings",              path: "/settings",         icon: Settings },
     { name: "Legal & Compliance",    path: "/legal",            icon: Scale },
+  ];
+
+  const calculatorNav = [
+    { name: "DCGL Calculator",         path: "/kojie-tools/dcgl-calculator",        icon: Radiation },
+    { name: "WRS Test Calculator",     path: "/kojie-tools/wrs-calculator",          icon: BarChart3 },
+    { name: "Sample Size Calculator",  path: "/kojie-tools/sample-size-calculator",  icon: Hash },
+    { name: "Sign Test Calculator",    path: "/kojie-tools/sign-test-calculator",    icon: CheckSquare },
+    { name: "Waste Classification",    path: "/kojie-tools/waste-classification",    icon: Trash2 },
+    { name: "Decay-in-Storage",        path: "/kojie-tools/decay-storage",           icon: Timer },
+    { name: "Smear Converter",         path: "/kojie-tools/smear-converter",         icon: FlaskConical },
+    { name: "Volume Estimator",        path: "/kojie-tools/volume-estimator",        icon: Ruler },
+    { name: "Shielding Calculator",    path: "/kojie-tools/shielding-calculator",    icon: ShieldCheck },
+    { name: "ALARA Estimator",         path: "/kojie-tools/alara-calculator",        icon: Activity },
+    { name: "Scan Grid Planner",       path: "/kojie-tools/scan-planner",            icon: Grid3x3 },
+    { name: "Hot Spot Evaluator",      path: "/kojie-tools/hotspot-evaluator",       icon: Flame },
+    { name: "Data Normalizer",         path: "/kojie-tools/data-normalizer",         icon: Database },
   ];
 
   const projectNav = projectId ? [
@@ -104,6 +120,25 @@ export function Sidebar({ projectId }: SidebarProps) {
                 </Link>
               );
             })}
+          </nav>
+        </div>
+
+        <div>
+          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">Calculators</h2>
+          <nav className="space-y-1">
+            {calculatorNav.map((item) => (
+              <a
+                key={item.path}
+                href={item.path}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              >
+                <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
+                <span className="flex-1 truncate">{item.name}</span>
+                <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
+              </a>
+            ))}
           </nav>
         </div>
       </div>
