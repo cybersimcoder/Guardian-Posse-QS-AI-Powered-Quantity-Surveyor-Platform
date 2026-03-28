@@ -1153,4 +1153,107 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>In the Kojie.works platform, the Sign Test runs automatically alongside the WRS test as measurements are entered. Both test results appear in the survey unit record and are exported directly into the FSS report, with all required documentation fields pre-filled from the survey data.</p>
     `.trim(),
   },
+  {
+    slug: "10-cfr-61-waste-classification-nuclear-dd",
+    title: "10 CFR 61 Waste Classification: How to Classify Your Nuclear D&D Waste",
+    category: "Waste Management",
+    readTime: "10 min read",
+    excerpt: "Every kilogram of contaminated material removed during nuclear decommissioning must be classified under 10 CFR 61.55 before it can be shipped to a licensed disposal facility. This guide explains the summing-fractions rule, the Class A/B/C/GTCC distinction, and what it means for your D&D project budget.",
+    tags: ["10 CFR 61", "LLW", "Waste Classification", "D&D", "GTCC", "Class A", "Waste Management"],
+    image: "/kojie-tools/blog-waste-class.png",
+    imageAlt: "10 CFR 61 Waste Classification diagram showing Class A B C and GTCC",
+    toolCta: { label: "Use the free calculator:", text: "10 CFR 61 Waste Classification Calculator →", path: "/waste-classification" },
+    content: `
+<h2>Why Waste Classification Is the Largest D&D Cost Driver</h2>
+<p>In most nuclear laboratory decommissioning projects, the radiological survey work accounts for 10–20% of the total project cost. The remaining 80–90% is waste disposal. And the single biggest lever in waste disposal cost is classification under 10 CFR 61.</p>
+<p>Class A waste can cost $40–$120 per cubic foot to dispose. Class C waste costs $1,000–$5,000 per cubic foot. That is a 25–100× difference in disposal cost per unit volume — all based on the radionuclide concentration in the waste stream. For a 500 ft³ waste stream that is misclassified from Class A to Class C, the difference in disposal cost can exceed $2 million.</p>
+<p>Understanding 10 CFR 61 waste classification is therefore not an academic exercise. It is a core project management and financial competency for any nuclear D&D project.</p>
+
+<h2>The 10 CFR 61.55 Framework</h2>
+<p>10 CFR 61.55 defines four classes of near-surface low-level radioactive waste (LLW):</p>
+<ul>
+<li><strong>Class A</strong> — The least-restrictive class. Can be disposed at any licensed LLW facility. Requires a 100-year intruder protection period at the disposal facility. Typically the cheapest to dispose.</li>
+<li><strong>Class B</strong> — Intermediate class. Requires greater waste form stability (e.g., grouting or containerization in high-integrity containers). 300-year intruder protection period.</li>
+<li><strong>Class C</strong> — Most restrictive near-surface class. Must be disposed at a facility specifically licensed for Class C. Near-surface disposal with 500-year intruder protection. Limited disposal capacity in the US.</li>
+<li><strong>Greater-Than-Class-C (GTCC)</strong> — Exceeds Class C limits. No licensed commercial near-surface disposal currently available in the US. Must be managed by the Department of Energy. Extremely limited disposal pathways.</li>
+</ul>
+<p>For nuclear laboratory D&D projects with only C-14 and H-3 contamination (such as the KUMC Smith-East Lab project), Class A is typically achievable, since research-use concentrations are orders of magnitude below Class B and C thresholds.</p>
+
+<h2>Table 1 and Table 2 Radionuclides</h2>
+<p>10 CFR 61.55 divides radionuclides into two tables:</p>
+<ul>
+<li><strong>Table 1 — Long-lived radionuclides</strong>: C-14, Ni-59, Nb-94, Tc-99, I-129, Ra-226, and TRU alphas. These nuclides have only Class A and Class C concentration limits — there is no Class B limit. Concentrations between the Class A limit and the Class C limit are classified as Class C (there is no intermediate step). Exceeding the Class C limit → GTCC.</li>
+<li><strong>Table 2 — Short-lived radionuclides</strong>: H-3, Co-60, Ni-63, Sr-90, Cs-137, and others. These have Class A, B, and C limits. Concentrations can fall into any of the three classes depending on the nuclide and concentration.</li>
+</ul>
+<p>For C-14 (Table 1):</p>
+<ul>
+<li>Class A: ≤ 8 Ci/m³</li>
+<li>Class C: ≤ 80 Ci/m³ (between 8–80 Ci/m³ = Class C, no Class B)</li>
+<li>GTCC: &gt; 80 Ci/m³</li>
+</ul>
+<p>For H-3 (Table 2):</p>
+<ul>
+<li>Class A: ≤ 40 Ci/m³</li>
+<li>Above 40 Ci/m³: waste requires Class B or C disposal depending on other nuclides present</li>
+</ul>
+
+<h2>The Summing-Fractions Rule</h2>
+<p>When waste contains a mixture of radionuclides, 10 CFR 61.55(a)(5) requires the summing-fractions rule:</p>
+<p>For each class (A, B, C), compute:</p>
+<pre>Σ(C_i / L_class,i) ≤ 1</pre>
+<p>where C_i is the concentration of nuclide i and L_class,i is the concentration limit for that nuclide at that class level. If the sum is less than or equal to 1.0, the waste qualifies for that class. Classification proceeds from Class A (lowest sum) upward.</p>
+<p>This rule prevents the common mistake of classifying mixed-nuclide waste based on each nuclide independently. A waste stream might contain five nuclides, each individually at 60% of their Class A limit — but their combined fraction is 3.0, which exceeds the Class A limit of 1.0. The waste would be Class C or higher.</p>
+<p>For the KUMC Smith-East Lab, assuming typical research use concentrations:</p>
+<ul>
+<li>H-3: 0.85 Ci/m³ → fraction of Class A (40 Ci/m³) = 0.021</li>
+<li>C-14: 0.22 Ci/m³ → fraction of Class A (8 Ci/m³) = 0.028</li>
+<li>Sum of fractions = 0.049 ≤ 1.0 → <strong>Class A</strong></li>
+</ul>
+<p>With a combined fraction of less than 5% of the Class A limit, KUMC waste is firmly Class A — a significant cost advantage compared to projects with activation products like Sr-90 or Cs-137.</p>
+
+<h2>Waste Classification Inputs: What You Need to Measure</h2>
+<p>To classify waste, you need the concentration of each radionuclide in the waste — typically expressed in Ci/m³ (or µCi/g for solid material, which converts to Ci/m³ via material density).</p>
+<p>In practice, waste characterisation for D&D projects uses several methods:</p>
+<ul>
+<li><strong>Direct measurement</strong>: Gamma spectroscopy for photon emitters. High efficiency for Co-60, Cs-137. Requires shielded counting geometry for high-activity streams.</li>
+<li><strong>Scaling factor method</strong>: For difficult-to-measure nuclides (C-14, H-3, TRU), establish a known ratio to an easily measured nuclide (e.g., C-14/Co-60 ratio from process knowledge), then scale from gamma measurements. Requires isotopic ratios to be established from representative samples.</li>
+<li><strong>Smear/swipe counting</strong>: For surface contamination, measure dpm/100cm² and convert to volumetric concentration using an assumed contamination depth and material density.</li>
+<li><strong>Liquid scintillation counting</strong>: For H-3 and C-14 in liquid streams or dissolved sample aliquots. Required for most lab waste containing these nuclides.</li>
+</ul>
+<p>The accuracy of the classification depends entirely on the accuracy of these measurements — which is why waste characterisation is a formal QA process with documented methods, calibrated instruments, and traceability requirements.</p>
+
+<h2>Waste Streams and Segregation Strategy</h2>
+<p>One of the highest-value actions in D&D waste management is waste stream segregation. Mixed waste (contaminated + non-contaminated materials) is classified by the highest-concentration component. Separating contaminated from non-contaminated material at the source can reduce waste volume by 50–80% and save significant disposal costs.</p>
+<p>Common KUMC-type lab D&D waste streams:</p>
+<ul>
+<li><strong>Dry active waste (DAW)</strong>: PPE, bench paper, gloves, plastic pipettes. Usually Class A for C-14/H-3 labs. Highest volume, lowest cost per ft³.</li>
+<li><strong>Liquid scintillation vials (LSVs)</strong>: Typically Class A for research concentrations. May qualify for special disposal or incineration under specific LLRW exemptions.</li>
+<li><strong>Contaminated labware</strong>: Glassware, flasks, rotary evaporators. Decontamination to below survey limits before disposal as standard waste can avoid LLW disposal costs entirely.</li>
+<li><strong>Concrete and flooring</strong>: Lower specific activity, but large volume. Usually Class A for C-14/H-3 contamination — the volume driver for disposal cost estimates.</li>
+<li><strong>HEPA filters</strong>: Can concentrate activity — require specific activity measurement, not assumed to be Class A.</li>
+</ul>
+
+<h2>The Cost Impact of Classification</h2>
+<p>2024–2026 reference disposal costs by class (US market, varies significantly by facility and contract):</p>
+<ul>
+<li><strong>Class A</strong>: $40–$120/ft³ at EnergySolutions (UT), WCS (TX), US Ecology (WA)</li>
+<li><strong>Class B</strong>: $200–$800/ft³ — limited to EnergySolutions and WCS</li>
+<li><strong>Class C</strong>: $1,000–$5,000/ft³ — very limited capacity, significant lead time</li>
+<li><strong>GTCC</strong>: $10,000–$50,000+/ft³ equivalent — DOE managed, no fixed commercial pricing</li>
+</ul>
+<p>For a KUMC-scale project (500–1,500 ft³ estimated waste volume, all Class A), disposal cost ranges from $60,000–$180,000. A misclassification to Class C would increase that to $500,000–$7,500,000 — project-ending in most cases.</p>
+
+<h2>Using the Kojie Waste Classification Calculator</h2>
+<p>The Kojie 10 CFR 61 Waste Classification Calculator implements the full summing-fractions rule for 13 common D&D radionuclides including C-14, H-3, Sr-90, Cs-137, Co-60, Ni-63, Tc-99, I-129, and Nb-94. Features:</p>
+<ul>
+<li>KUMC preset (C-14 + H-3) for immediate classification of Smith-East Lab waste streams</li>
+<li>Supports both Ci/m³ and µCi/g inputs with material density conversion (concrete, soil, metal, labware)</li>
+<li>Per-nuclide fraction table showing fraction of each class limit</li>
+<li>Bar chart visualisation of fraction-of-limit per nuclide</li>
+<li>Disposal cost estimator with volume input and cost-per-ft³ ranges by class</li>
+<li>Full 10 CFR 61.55 reference table for all 13 nuclides</li>
+</ul>
+<p>The calculator is a planning and scoping tool. Final waste classification for disposal must be performed or reviewed by a licensed Radiation Protection professional in accordance with your facility's Radiation Protection Program and applicable Agreement State regulations (KDHE for Kansas).</p>
+    `.trim(),
+  },
 ];

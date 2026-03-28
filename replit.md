@@ -264,7 +264,8 @@ All routes under `/api/`:
 - DCGL Calculator: pass/fail vs. DCGL_W + residual dose projection (mrem/yr via NUREG-1757 residential DCF)
 - WRS Test Calculator: Class 1 survey unit clearance per MARSSIM NUREG-1575 Ch. 9
 - Sign Test Calculator: Class 2 & 3 survey unit clearance per MARSSIM NUREG-1575 Ch. 9 (EMC alerts auto-detected)
-- 13 SEO blog posts; MARSSIM landing page
+- Waste Classification Calculator (/waste-classification): 10 CFR 61.55 summing-fractions rule, 13-nuclide DB, KUMC C-14/H-3 presets, μCi/g unit conversion with material density, bar chart of fraction-of-limits, disposal cost estimator by class ($40–$50,000/ft³)
+- 18 SEO blog posts; MARSSIM landing page
 
 **Guardian Posse QS platform**:
 - MARSSIM module: auto-classify Class 1/2/3, scan entry, smear/LSC entry, hot zone tracking, DCGL_EMC exceedances

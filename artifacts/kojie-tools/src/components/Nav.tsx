@@ -10,6 +10,7 @@ const links = [
   { label: "WRS Calculator", path: "/wrs-calculator" },
   { label: "N_min Calculator", path: "/sample-size-calculator" },
   { label: "Sign Test", path: "/sign-test-calculator" },
+  { label: "Waste Class", path: "/waste-classification" },
   { label: "Blog", path: "/blog" },
   { label: "MARSSIM Software", path: "/marssim-software" },
 ];

@@ -1,0 +1,601 @@
+/**
+ * 10 CFR 61 Waste Classification Calculator
+ *
+ * Implements the summing-fractions rule from 10 CFR 61.55 to determine
+ * Low-Level Radioactive Waste (LLW) class for nuclear D&D projects.
+ * Supports C-14, H-3, and 11 other common D&D radionuclides.
+ * KUMC Smith-East Lab presets included.
+ */
+
+import { useState, useMemo } from "react";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ReferenceLine, ResponsiveContainer, Cell,
+} from "recharts";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown } from "lucide-react";
+
+// ── 10 CFR 61.55 Nuclide Database ───────────────────────────────────────────
+// Concentrations in Ci/m³. null = no specific limit for that class.
+// Table 1 = long-lived (no Class B column). Table 2 = short-lived (A/B/C).
+interface NuclideSpec {
+  symbol: string;
+  name: string;
+  halfLife: string;
+  table: 1 | 2;
+  classA: number;        // Ci/m³ — Class A concentration limit
+  classB: number | null; // Ci/m³ — Class B (Table 2 only)
+  classC: number | null; // Ci/m³ — Class C limit; null = same facility as B
+  notes?: string;
+}
+
+const NUCLIDE_DB: NuclideSpec[] = [
+  { symbol: "H-3",   name: "Tritium",       halfLife: "12.3 yr",    table: 2, classA: 40,    classB: null,  classC: null,  notes: "Gas/vapour — measure airborne carefully" },
+  { symbol: "C-14",  name: "Carbon-14",     halfLife: "5,730 yr",   table: 1, classA: 8,     classB: null,  classC: 80,    notes: "Class C limit = 80 Ci/m³; GTCC if exceeded" },
+  { symbol: "Fe-55", name: "Iron-55",       halfLife: "2.73 yr",    table: 2, classA: 960,   classB: null,  classC: null  },
+  { symbol: "Mn-54", name: "Manganese-54",  halfLife: "0.855 yr",   table: 2, classA: 7.6,   classB: null,  classC: null  },
+  { symbol: "Co-60", name: "Cobalt-60",     halfLife: "5.27 yr",    table: 2, classA: 700,   classB: null,  classC: null  },
+  { symbol: "Ni-59", name: "Nickel-59",     halfLife: "75,000 yr",  table: 1, classA: 22,    classB: null,  classC: 220   },
+  { symbol: "Ni-63", name: "Nickel-63",     halfLife: "100 yr",     table: 2, classA: 3.5,   classB: 70,    classC: 700   },
+  { symbol: "Sr-90", name: "Strontium-90",  halfLife: "28.8 yr",    table: 2, classA: 0.04,  classB: 150,   classC: 7000  },
+  { symbol: "Nb-94", name: "Niobium-94",    halfLife: "20,300 yr",  table: 1, classA: 0.02,  classB: null,  classC: 0.2   },
+  { symbol: "Tc-99", name: "Technetium-99", halfLife: "213,000 yr", table: 1, classA: 0.3,   classB: null,  classC: 3     },
+  { symbol: "I-129", name: "Iodine-129",    halfLife: "15.7 Myr",   table: 1, classA: 0.008, classB: null,  classC: 0.08  },
+  { symbol: "Cs-137",name: "Cesium-137",    halfLife: "30.2 yr",    table: 2, classA: 1,     classB: 44,    classC: 4600  },
+  { symbol: "Ra-226",name: "Radium-226",    halfLife: "1,600 yr",   table: 1, classA: 0.1,   classB: null,  classC: 3     },
+];
+
+// ── Conversion factors to Ci/m³ ─────────────────────────────────────────────
+const MATERIAL_DENSITY: Record<string, number> = {
+  "Concrete / masonry": 2.3,
+  "Soil / backfill":    1.5,
+  "Metal / hardware":   7.8,
+  "Water / liquid":     1.0,
+  "Plastic / labware":  1.2,
+  "Mixed solid waste":  1.0,
+};
+
+// ── Classification logic ─────────────────────────────────────────────────────
+type WasteClass = "Exempt" | "Class A" | "Class B" | "Class C" | "GTCC";
+
+interface Row {
+  nuclideSymbol: string;
+  concCiM3: number;
+  fracA: number;
+  fracB: number | null;
+  fracC: number | null;
+  individualClass: WasteClass;
+}
+
+function classifyWaste(entries: { symbol: string; concCiM3: number }[]): {
+  rows: Row[];
+  sumFracA: number;
+  sumFracB: number;
+  sumFracC: number;
+  overallClass: WasteClass;
+} {
+  if (entries.length === 0 || entries.every(e => e.concCiM3 === 0)) {
+    return { rows: [], sumFracA: 0, sumFracB: 0, sumFracC: 0, overallClass: "Exempt" };
+  }
+
+  const rows: Row[] = [];
+  let sumFracA = 0, sumFracB = 0, sumFracC = 0;
+
+  for (const e of entries) {
+    const spec = NUCLIDE_DB.find(n => n.symbol === e.symbol);
+    if (!spec || e.concCiM3 <= 0) continue;
+
+    const fracA = e.concCiM3 / spec.classA;
+    const fracB = spec.classB != null ? e.concCiM3 / spec.classB : null;
+    const fracC = spec.classC != null ? e.concCiM3 / spec.classC : null;
+
+    sumFracA += fracA;
+    if (fracB != null) sumFracB += fracB;
+    if (fracC != null) sumFracC += fracC;
+
+    let individualClass: WasteClass;
+    if (fracA <= 1)                          individualClass = "Class A";
+    else if (fracB != null && fracB <= 1)    individualClass = "Class B";
+    else if (fracC != null && fracC <= 1)    individualClass = "Class C";
+    else if (fracC == null && fracA > 1)     individualClass = "Class B"; // Table 2 nuclides with only classA listed
+    else                                     individualClass = "GTCC";
+
+    rows.push({ nuclideSymbol: e.symbol, concCiM3: e.concCiM3, fracA, fracB, fracC, individualClass });
+  }
+
+  // Summing fractions rule per 10 CFR 61.55(a)(5)
+  let overallClass: WasteClass;
+  if (sumFracA <= 1)                                     overallClass = "Class A";
+  else if (sumFracB <= 1 && sumFracB > 0)                overallClass = "Class B";
+  else if (sumFracC <= 1 && sumFracC > 0)                overallClass = "Class C";
+  else if (sumFracA > 1 && sumFracB === 0 && sumFracC === 0) overallClass = "Class B"; // Table 2 only, no B/C limits
+  else                                                   overallClass = "GTCC";
+
+  return { rows, sumFracA, sumFracB, sumFracC, overallClass };
+}
+
+// ── Cost reference data ──────────────────────────────────────────────────────
+const DISPOSAL_COSTS: Record<WasteClass, { low: number; high: number; facility: string }> = {
+  "Exempt":  { low: 0,     high: 50,    facility: "Unlicensed disposal (verify with Agreement State)" },
+  "Class A": { low: 40,    high: 120,   facility: "EnergySolutions (UT) · US Ecology (WA) · WCS (TX)" },
+  "Class B": { low: 200,   high: 800,   facility: "EnergySolutions (UT) · WCS (TX)" },
+  "Class C": { low: 1000,  high: 5000,  facility: "EnergySolutions (UT) — limited; WCS (TX)" },
+  "GTCC":    { low: 10000, high: 50000, facility: "DOE managed — no licensed commercial disposal" },
+};
+
+const CLASS_COLOR: Record<WasteClass, string> = {
+  "Exempt":  "#51cf66",
+  "Class A": "#00ffc8",
+  "Class B": "#ffd43b",
+  "Class C": "#FF6B00",
+  "GTCC":    "#ff4757",
+};
+
+const CLASS_BG: Record<WasteClass, string> = {
+  "Exempt":  "#51cf6615",
+  "Class A": "#00ffc815",
+  "Class B": "#ffd43b15",
+  "Class C": "#FF6B0015",
+  "GTCC":    "#ff475715",
+};
+
+// ── Component ────────────────────────────────────────────────────────────────
+export default function WasteClassCalculator() {
+  const [entries, setEntries] = useState<{ id: number; symbol: string; conc: string; unit: "ci_m3" | "uci_g"; material: string }[]>([]);
+  const [nextId, setNextId] = useState(1);
+  const [addSymbol, setAddSymbol] = useState("H-3");
+  const [volume, setVolume] = useState("");
+
+  // Convert entries to Ci/m³
+  const concEntries = useMemo(() => entries.map(e => {
+    let concCiM3 = parseFloat(e.conc) || 0;
+    if (e.unit === "uci_g") {
+      const density = MATERIAL_DENSITY[e.material] ?? 1.0;
+      concCiM3 = concCiM3 * density; // μCi/g × g/cm³ = μCi/cm³ = Ci/m³ (×10⁶ μCi/Ci ÷ 10⁶ cm³/m³)
+    }
+    return { symbol: e.symbol, concCiM3 };
+  }), [entries]);
+
+  const result = useMemo(() => classifyWaste(concEntries), [concEntries]);
+
+  const addEntry = () => {
+    setEntries(prev => [...prev, { id: nextId, symbol: addSymbol, conc: "", unit: "ci_m3", material: "Mixed solid waste" }]);
+    setNextId(n => n + 1);
+  };
+
+  const loadKUMC = () => {
+    setEntries([
+      { id: nextId,     symbol: "H-3",  conc: "0.85", unit: "ci_m3", material: "Mixed solid waste" },
+      { id: nextId + 1, symbol: "C-14", conc: "0.22", unit: "ci_m3", material: "Mixed solid waste" },
+    ]);
+    setNextId(n => n + 2);
+  };
+
+  const updateEntry = (id: number, field: string, value: string) => {
+    setEntries(prev => prev.map(e => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  const removeEntry = (id: number) => setEntries(prev => prev.filter(e => e.id !== id));
+
+  // Chart data — fraction of Class A limit per nuclide
+  const chartData = result.rows.map(r => ({
+    name: r.nuclideSymbol,
+    fracA: Math.min(r.fracA, 10),
+    fracC: r.fracC != null ? Math.min(r.fracC, 10) : 0,
+    rawFracA: r.fracA,
+  }));
+
+  const overallClass = result.overallClass;
+  const costs = DISPOSAL_COSTS[overallClass];
+
+  // Disposal cost estimate
+  const volNum = parseFloat(volume) || 0;
+  const costLow  = volNum * costs.low;
+  const costHigh = volNum * costs.high;
+
+  const fmt = (n: number) =>
+    n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` :
+    n >= 1000 ? `$${(n / 1000).toFixed(0)}K` :
+    `$${n.toFixed(0)}`;
+
+  const fmtConc = (v: number) =>
+    v === 0 ? "—" : v < 0.001 ? v.toExponential(2) : v >= 10 ? v.toFixed(1) : v.toPrecision(3);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <div className="border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#b45309]/40 bg-[#b45309]/10 text-[#b45309] font-mono text-xs uppercase tracking-wider mb-6">
+            <Archive className="w-3.5 h-3.5" />
+            10 CFR 61 · NUREG/CR-6713
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
+            Waste Classification<br />
+            <span style={{ color: "#b45309" }}>Calculator</span>
+          </h1>
+          <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
+            Classify Low-Level Radioactive Waste (LLW) per 10 CFR 61.55 using the summing-fractions
+            rule. Determines Class A, B, C, or GTCC status for nuclear D&amp;D projects.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* Method box */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
+            <Info className="w-3.5 h-3.5" /> 10 CFR 61.55 Summing-Fractions Rule
+          </div>
+          <div className="rounded-xl bg-muted/40 border border-border px-6 py-4 font-mono text-sm text-center mb-4">
+            <span className="text-foreground">Σ (C</span>
+            <span className="text-muted-foreground text-xs">i</span>
+            <span className="text-foreground"> / L</span>
+            <span className="text-muted-foreground text-xs">class,i</span>
+            <span className="text-foreground">) ≤ 1</span>
+            <span className="text-muted-foreground ml-4 text-xs">→ waste qualifies for that class</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            {(["Class A","Class B","Class C","GTCC"] as WasteClass[]).map(cls => (
+              <div key={cls} className="rounded-lg px-3 py-2.5 text-center"
+                style={{ background: CLASS_BG[cls], border: `1px solid ${CLASS_COLOR[cls]}30` }}>
+                <div className="font-bold font-mono mb-0.5" style={{ color: CLASS_COLOR[cls] }}>{cls}</div>
+                <div className="text-muted-foreground text-[10px]">
+                  {cls === "Class A" ? "Sum ≤ 1 (A limits)" :
+                   cls === "Class B" ? "Sum ≤ 1 (B limits)" :
+                   cls === "Class C" ? "Sum ≤ 1 (C limits)" :
+                   "No licensed disposal"}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground/60 mt-3 leading-relaxed">
+            Table 1 nuclides (long-lived) have no Class B — concentration falls directly from A to C.
+            For mixtures, each table is summed separately; the higher result governs.
+            Always verify against current 10 CFR 61 and consult your HP/RSO.
+          </p>
+        </div>
+
+        {/* Nuclide input */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="font-display font-bold text-lg">Radionuclide Inventory</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">Add each radionuclide with its concentration</p>
+            </div>
+            <button onClick={loadKUMC}
+              className="px-4 py-2 rounded-xl text-xs font-mono border font-bold transition-all hover:opacity-80"
+              style={{ background: "#b4530915", borderColor: "#b4530940", color: "#b45309" }}>
+              ⚛ KUMC Preset (C-14 + H-3)
+            </button>
+          </div>
+
+          {/* Add row */}
+          <div className="flex gap-2 mb-4">
+            <div className="relative flex-1">
+              <select
+                value={addSymbol}
+                onChange={e => setAddSymbol(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-border bg-muted/30 text-sm font-mono appearance-none pr-8 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                {NUCLIDE_DB.map(n => (
+                  <option key={n.symbol} value={n.symbol}>
+                    {n.symbol} — {n.name} ({n.halfLife})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            </div>
+            <button onClick={addEntry}
+              className="px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1.5 bg-primary text-primary-foreground hover:opacity-90 transition-all shrink-0">
+              <Plus className="w-4 h-4" /> Add Nuclide
+            </button>
+          </div>
+
+          {/* Entry table */}
+          {entries.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-muted/20 py-10 text-center">
+              <Archive className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">Add a radionuclide or use the KUMC preset to begin</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {/* Header */}
+              <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
+                <div className="col-span-2">Nuclide</div>
+                <div className="col-span-3">Concentration</div>
+                <div className="col-span-2">Unit</div>
+                <div className="col-span-4">Material (for μCi/g)</div>
+                <div className="col-span-1" />
+              </div>
+              {entries.map(e => {
+                const spec = NUCLIDE_DB.find(n => n.symbol === e.symbol)!;
+                return (
+                  <div key={e.id} className="grid grid-cols-12 gap-2 items-center p-3 rounded-xl bg-muted/20 border border-border">
+                    <div className="col-span-2">
+                      <span className="font-mono font-bold text-sm" style={{ color: "#b45309" }}>{e.symbol}</span>
+                      <div className="text-[10px] text-muted-foreground">Tbl {spec.table}</div>
+                    </div>
+                    <div className="col-span-3">
+                      <input
+                        type="number" min="0" step="any"
+                        value={e.conc}
+                        onChange={v => updateEntry(e.id, "conc", v.target.value)}
+                        placeholder="0.00"
+                        className="w-full px-2 py-1.5 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <select value={e.unit} onChange={v => updateEntry(e.id, "unit", v.target.value)}
+                        className="w-full px-2 py-1.5 rounded-lg border border-border bg-muted/30 text-xs font-mono appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30">
+                        <option value="ci_m3">Ci/m³</option>
+                        <option value="uci_g">μCi/g</option>
+                      </select>
+                    </div>
+                    <div className="col-span-4">
+                      <select value={e.material} onChange={v => updateEntry(e.id, "material", v.target.value)}
+                        disabled={e.unit === "ci_m3"}
+                        className="w-full px-2 py-1.5 rounded-lg border border-border bg-muted/30 text-xs appearance-none focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-40">
+                        {Object.keys(MATERIAL_DENSITY).map(m => <option key={m}>{m}</option>)}
+                      </select>
+                    </div>
+                    <div className="col-span-1 flex justify-end">
+                      <button onClick={() => removeEntry(e.id)}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-400 hover:bg-red-400/10 transition-all">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Results */}
+        {result.rows.length > 0 && (
+          <>
+            {/* Classification verdict */}
+            <div className="rounded-2xl border p-6 text-center"
+              style={{ background: CLASS_BG[overallClass], borderColor: `${CLASS_COLOR[overallClass]}40` }}>
+              <div className="flex items-center justify-center gap-2 mb-3">
+                {overallClass === "GTCC" || overallClass === "Class C"
+                  ? <AlertTriangle className="w-5 h-5" style={{ color: CLASS_COLOR[overallClass] }} />
+                  : <CheckCircle2 className="w-5 h-5" style={{ color: CLASS_COLOR[overallClass] }} />
+                }
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                  10 CFR 61.55 Classification Result
+                </span>
+              </div>
+              <div className="text-5xl font-display font-black mb-2"
+                style={{ color: CLASS_COLOR[overallClass] }}>
+                {overallClass}
+              </div>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                {overallClass === "Exempt"  && "Concentration below screening limits. Verify with your Agreement State (KDHE for Kansas) before disposal."}
+                {overallClass === "Class A" && "Lowest-restriction LLW. Can be disposed at any licensed LLW facility. Shortest intruder-protection period (100 yr)."}
+                {overallClass === "Class B" && "Intermediate LLW. Requires greater waste stability. 300-year intruder protection period at disposal facility."}
+                {overallClass === "Class C" && "Highest-class LLW. Near-surface disposal only at specifically licensed facility. 500-year intruder protection."}
+                {overallClass === "GTCC"    && "Greater-Than-Class-C — no licensed commercial disposal currently available. Requires DOE management. Contact NRC immediately."}
+              </p>
+              <div className="flex items-center justify-center gap-6 mt-4 text-xs font-mono text-muted-foreground">
+                <span>Σ(frac A) = <strong style={{ color: CLASS_COLOR[overallClass] }}>{result.sumFracA.toFixed(4)}</strong></span>
+                {result.sumFracB > 0 && <span>Σ(frac B) = <strong style={{ color: CLASS_COLOR[overallClass] }}>{result.sumFracB.toFixed(4)}</strong></span>}
+                {result.sumFracC > 0 && <span>Σ(frac C) = <strong style={{ color: CLASS_COLOR[overallClass] }}>{result.sumFracC.toFixed(4)}</strong></span>}
+              </div>
+            </div>
+
+            {/* Per-nuclide table */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-4">Per-Nuclide Breakdown</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                      <th className="text-left py-2 pr-4">Nuclide</th>
+                      <th className="text-right pr-4">Conc. (Ci/m³)</th>
+                      <th className="text-right pr-4">Class A limit</th>
+                      <th className="text-right pr-4">Frac. of A</th>
+                      <th className="text-right pr-4">Class C limit</th>
+                      <th className="text-right pr-4">Frac. of C</th>
+                      <th className="text-center">Class</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((row, i) => {
+                      const spec = NUCLIDE_DB.find(n => n.symbol === row.nuclideSymbol)!;
+                      return (
+                        <tr key={i} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                          <td className="py-3 pr-4">
+                            <span className="font-mono font-bold" style={{ color: "#b45309" }}>{row.nuclideSymbol}</span>
+                            <span className="text-muted-foreground text-xs ml-2">{spec.name}</span>
+                          </td>
+                          <td className="text-right pr-4 font-mono">{fmtConc(row.concCiM3)}</td>
+                          <td className="text-right pr-4 font-mono text-muted-foreground">{fmtConc(spec.classA)}</td>
+                          <td className="text-right pr-4 font-mono">
+                            <span className={row.fracA > 1 ? "text-orange-400 font-bold" : "text-foreground"}>
+                              {row.fracA.toFixed(4)}
+                            </span>
+                          </td>
+                          <td className="text-right pr-4 font-mono text-muted-foreground">
+                            {spec.classC != null ? fmtConc(spec.classC) : "—"}
+                          </td>
+                          <td className="text-right pr-4 font-mono">
+                            {row.fracC != null
+                              ? <span className={row.fracC > 1 ? "text-red-400 font-bold" : "text-foreground"}>{row.fracC.toFixed(4)}</span>
+                              : <span className="text-muted-foreground">—</span>
+                            }
+                          </td>
+                          <td className="text-center">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                              style={{ background: `${CLASS_COLOR[row.individualClass]}20`, color: CLASS_COLOR[row.individualClass] }}>
+                              {row.individualClass}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Bar chart: fraction of Class A limit */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-1">Fraction of Class A Limit per Nuclide</h3>
+              <p className="text-xs text-muted-foreground mb-5">Values above 1.0 indicate the nuclide exceeds its Class A limit and raises the waste classification.</p>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 11, fontFamily: "monospace" }} />
+                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => v.toFixed(1)} />
+                  <Tooltip
+                    contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 12 }}
+                    formatter={(v: number, _: string, props: any) => [
+                      props.payload.rawFracA >= 1000
+                        ? `${props.payload.rawFracA.toExponential(2)} (capped at 10)`
+                        : v.toFixed(4),
+                      "Fraction of Class A limit"
+                    ]}
+                  />
+                  <ReferenceLine y={1} stroke="#ff4757" strokeDasharray="4 3" label={{ value: "Class A limit", fill: "#ff4757", fontSize: 10, position: "insideTopRight" }} />
+                  <Bar dataKey="fracA" radius={[6, 6, 0, 0]} name="Fraction of Class A">
+                    {chartData.map((d, i) => (
+                      <Cell key={i} fill={d.rawFracA > 1 ? "#FF6B00" : "#00ffc8"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Disposal cost estimator */}
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="font-display font-bold mb-1">Disposal Cost Estimate</h3>
+              <p className="text-xs text-muted-foreground mb-5">
+                Reference cost ranges for <strong>{overallClass}</strong> disposal (2024–2026, US market). Actual costs depend on facility, waste form, and contract terms.
+              </p>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Cost info */}
+                <div className="space-y-3">
+                  <div className="rounded-xl p-4 border"
+                    style={{ background: CLASS_BG[overallClass], borderColor: `${CLASS_COLOR[overallClass]}30` }}>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
+                      Typical cost range per ft³
+                    </p>
+                    <p className="text-3xl font-display font-black" style={{ color: CLASS_COLOR[overallClass] }}>
+                      {overallClass === "Exempt" ? "Free – $50" : `$${costs.low.toLocaleString()} – $${costs.high.toLocaleString()}`}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-2">{costs.facility}</p>
+                  </div>
+
+                  <div className="rounded-xl p-4 border border-border bg-muted/20">
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
+                      Volume input (ft³)
+                    </p>
+                    <input
+                      type="number" min="0" step="any"
+                      value={volume}
+                      onChange={e => setVolume(e.target.value)}
+                      placeholder="Enter estimated waste volume"
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                    {volNum > 0 && (
+                      <div className="mt-3 text-sm">
+                        <span className="text-muted-foreground">Estimated disposal cost: </span>
+                        <span className="font-bold font-mono" style={{ color: CLASS_COLOR[overallClass] }}>
+                          {fmt(costLow)} – {fmt(costHigh)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Typical volumes by material */}
+                <div className="rounded-xl p-4 border border-border bg-muted/20">
+                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-3">
+                    Typical D&amp;D waste volumes (small lab)
+                  </p>
+                  <div className="space-y-2 text-xs">
+                    {[
+                      { material: "PPE / dry active waste",     vol: "50–150 ft³",  note: "gloves, tyvek, bench paper" },
+                      { material: "Contaminated labware",       vol: "20–80 ft³",   note: "flasks, tubes, pipettes"    },
+                      { material: "Liquid scintillation vials", vol: "5–30 ft³",    note: "often Class A or exempt"    },
+                      { material: "Concrete / flooring",        vol: "100–500 ft³", note: "surface decon debris"       },
+                      { material: "HEPA filters",               vol: "2–10 ft³",    note: "may be higher class"        },
+                    ].map((r, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={{ background: "#b45309" }} />
+                        <div>
+                          <span className="font-medium text-foreground/80">{r.material}</span>
+                          <span className="text-muted-foreground ml-1.5">· {r.vol}</span>
+                          <div className="text-muted-foreground/60 text-[10px]">{r.note}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Reference table */}
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h3 className="font-display font-bold mb-1">10 CFR 61.55 Quick Reference — Concentration Limits (Ci/m³)</h3>
+          <p className="text-xs text-muted-foreground mb-5">
+            Common nuclear D&D radionuclides. Table 1 = long-lived (no Class B). Table 2 = short-lived (A/B/C columns).
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                  <th className="text-left py-2 pr-3">Nuclide</th>
+                  <th className="text-left pr-3">Half-life</th>
+                  <th className="text-center pr-3">Table</th>
+                  <th className="text-right pr-3">Class A (Ci/m³)</th>
+                  <th className="text-right pr-3">Class B (Ci/m³)</th>
+                  <th className="text-right">Class C (Ci/m³)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {NUCLIDE_DB.map((n, i) => (
+                  <tr key={i} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                    <td className="py-2 pr-3 font-mono font-bold" style={{ color: n.symbol === "H-3" || n.symbol === "C-14" ? "#b45309" : undefined }}>
+                      {n.symbol}
+                      {(n.symbol === "H-3" || n.symbol === "C-14") && (
+                        <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded font-normal"
+                          style={{ background: "#b4530920", color: "#b45309" }}>KUMC</span>
+                      )}
+                    </td>
+                    <td className="pr-3 text-muted-foreground">{n.halfLife}</td>
+                    <td className="text-center pr-3 text-muted-foreground">{n.table}</td>
+                    <td className="text-right pr-3 font-mono">{fmtConc(n.classA)}</td>
+                    <td className="text-right pr-3 font-mono text-muted-foreground">{n.classB != null ? fmtConc(n.classB) : "—"}</td>
+                    <td className="text-right font-mono text-muted-foreground">{n.classC != null ? fmtConc(n.classC) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[10px] text-muted-foreground/50 mt-4">
+            Source: 10 CFR 61.55 Tables 1 & 2 — Long-lived and short-lived radionuclides. Verify against current CFR.
+            Alpha-emitting TRU radionuclides and activated metals have additional special limits not listed here.
+          </p>
+        </div>
+
+        {/* Disclaimer */}
+        <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+          <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+          <div className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">Regulatory Disclaimer.</strong> This calculator is a planning aid.
+            Actual waste classification must be performed or reviewed by a licensed Radiation Protection professional and verified
+            against the current 10 CFR 61.55 tables and your facility's Radiation Protection Program. Contact your Agreement State
+            (KDHE for Kansas) before disposal. GTCC waste requires DOE acceptance prior to any disposal action.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

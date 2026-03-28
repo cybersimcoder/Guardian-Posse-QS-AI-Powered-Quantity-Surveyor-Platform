@@ -1,6 +1,7 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
+import WasteClassCalculator from "@/pages/WasteClassCalculator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/marssim-software" component={MarsSimLanding} />
           <Route path="/sample-size-calculator" component={SampleSizeCalculator} />
           <Route path="/sign-test-calculator" component={SignTestCalculator} />
+          <Route path="/waste-classification" component={WasteClassCalculator} />
           <Route component={NotFound} />
         </Switch>
       </main>
