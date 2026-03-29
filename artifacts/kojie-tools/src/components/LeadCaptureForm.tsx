@@ -62,6 +62,9 @@ export default function LeadCaptureForm({
         body: JSON.stringify({ ...form, source }),
       });
       if (!res.ok) throw new Error("Failed");
+      if (typeof (window as any).fbq === "function") {
+        (window as any).fbq("track", "Lead");
+      }
       setStatus("success");
     } catch {
       setStatus("error");
