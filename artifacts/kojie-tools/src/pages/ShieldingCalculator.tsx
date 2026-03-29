@@ -122,8 +122,8 @@ export default function ShieldingCalculator() {
     <>
       <SiteMeta
         title="Gamma Shielding Calculator — HVL Method, Lead, Concrete | Nuclear D&D | Kojie"
-        description="Free gamma shielding thickness calculator using the Half-Value Layer (HVL) method. Calculate required lead, concrete, iron, or HDPE shielding for Cs-137, Co-60, Ir-192, and other nuclear D&D gamma emitters. NCRP Report 49 values."
-        keywords="gamma shielding calculator, HVL calculator, lead shielding thickness, radiation shielding calculator, nuclear shielding HVL, Cs-137 shielding, Co-60 shielding, concrete shielding nuclear, NCRP Report 49 HVL, decommissioning shielding"
+        description="Free gamma shielding calculator using the HVL method for lead, concrete, iron, and HDPE. Covers Cs-137, Co-60, and 8 other D&D emitters. Includes Bremsstrahlung reference — explains why HDPE must precede lead when shielding high-energy pure beta emitters (P-32, Sr-90/Y-90). NCRP Report 49."
+        keywords="gamma shielding calculator, HVL calculator, lead shielding thickness, radiation shielding calculator, nuclear shielding HVL, Cs-137 shielding, Co-60 shielding, concrete shielding nuclear, NCRP Report 49 HVL, decommissioning shielding, Bremsstrahlung beta shielding, P-32 shielding lead, Sr-90 beta shielding HDPE"
         canonical="https://kojie.works/kojie-tools/shielding-calculator"
         jsonLd={[
           {
@@ -375,6 +375,74 @@ export default function ShieldingCalculator() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Bremsstrahlung callout */}
+        <div className="rounded-2xl border border-blue-500/25 bg-blue-500/5 p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">
+                Bremsstrahlung — "Braking Radiation"
+              </p>
+              <p className="text-xs text-muted-foreground font-mono">
+                German: <em>bremsen</em> (to brake) + <em>Strahlung</em> (radiation) &nbsp;·&nbsp; Pronounced: <em>BREM-straw-lung</em>
+              </p>
+            </div>
+          </div>
+
+          <div className="text-xs text-muted-foreground leading-relaxed space-y-3 pl-7">
+            <p>
+              When a high-energy beta particle (electron) is decelerated by the Coulomb field of an atomic nucleus in a shielding
+              material, it emits secondary X-rays — Bremsstrahlung. The fraction of beta kinetic energy converted to Bremsstrahlung
+              increases with both the atomic number (Z) of the absorber and the beta energy:
+            </p>
+
+            <div className="rounded-lg bg-background/60 border border-border px-4 py-2.5 font-mono text-xs text-center">
+              f ≈ Z × E<sub>max</sub> / 820 &nbsp;&nbsp; (Shultis &amp; Faw, 2000)
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-1.5">
+                <p className="text-xs font-semibold text-red-400 uppercase tracking-wide">High-Z Shield (Lead, Z = 82)</p>
+                <ul className="space-y-0.5 text-xs text-muted-foreground">
+                  <li>P-32 &nbsp;(E<sub>max</sub> = 1.71 MeV) &nbsp;→ &nbsp;<strong className="text-foreground">~17%</strong> Bremsstrahlung</li>
+                  <li>Sr-90/Y-90 (E<sub>max</sub> = 2.28 MeV) → <strong className="text-foreground">~23%</strong> Bremsstrahlung</li>
+                  <li>Co-60 &nbsp;(E<sub>max</sub> = 0.318 MeV) → <strong className="text-foreground">~3%</strong> (gammas dominate)</li>
+                </ul>
+                <p className="text-xs text-red-400/80 mt-1">⚠ Lead intensifies the Bremsstrahlung field for pure beta emitters.</p>
+              </div>
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1.5">
+                <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Low-Z Shield First (HDPE, Acrylic, Z ≈ 6)</p>
+                <ul className="space-y-0.5 text-xs text-muted-foreground">
+                  <li>P-32 &nbsp;in HDPE &nbsp;→ &nbsp;<strong className="text-foreground">~1.2%</strong> Bremsstrahlung</li>
+                  <li>Sr-90/Y-90 in HDPE → <strong className="text-foreground">~1.7%</strong> Bremsstrahlung</li>
+                </ul>
+                <p className="text-xs text-emerald-400/80 mt-1">✓ Low-Z stops the beta cleanly before it reaches any high-Z layer.</p>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 px-4 py-3">
+              <p className="text-xs font-semibold text-blue-300 mb-1">Practical shielding rule for pure beta emitters (P-32, Sr-90, Y-90):</p>
+              <p>
+                Place <strong className="text-foreground">low-Z material first</strong> (acrylic, HDPE, water, ≥1 cm) to stop the beta entirely
+                before it reaches any high-Z layer. Then add lead or concrete to attenuate the residual gamma and Bremsstrahlung.
+                Using lead alone against a high-energy pure beta source makes the problem <em>worse</em>, not better.
+              </p>
+            </div>
+
+            <p>
+              <strong className="text-foreground">For Co-60 specifically:</strong> the dominant hazard is the two primary gammas
+              (1.17 MeV + 1.33 MeV). The beta component (E<sub>max</sub> = 0.318 MeV) produces only ~3% Bremsstrahlung in lead
+              and is completely swamped by the primary gamma field. The HVL calculation above correctly addresses the Co-60 shielding problem.
+              Bremsstrahlung becomes the governing concern only for <em>high-energy pure beta emitters</em> — those with no significant
+              gamma component and E<sub>max</sub> ≳ 1 MeV (P-32, Sr-90/Y-90).
+            </p>
+
+            <p className="text-blue-400/70">
+              Ref: Shultis &amp; Faw, <em>Radiation Shielding</em> (2000) Ch. 7 · Turner, <em>Atoms, Radiation, and Radiation Protection</em> 3rd Ed. (2007) · NCRP Report 49
+            </p>
           </div>
         </div>
 

@@ -135,6 +135,8 @@ NUREG-1757 Vol.2 provides radionuclide-specific DCGL values:
 
 **Note**: These are narrow-beam (good geometry) values. Broad-beam conditions require buildup factor correction (typically 10–30% additional thickness per NCRP Report 49).
 
+**Bremsstrahlung note** (included in calculator): Bremsstrahlung (German: "braking radiation") is secondary X-ray radiation produced when a high-energy beta particle is decelerated by the Coulomb field of an atomic nucleus in a shielding material. The Bremsstrahlung yield fraction is: f ≈ Z × E_max / 820 (Shultis & Faw, 2000). For high-Z materials like lead (Z=82): P-32 (1.71 MeV) produces ~17% Bremsstrahlung; Sr-90/Y-90 (2.28 MeV) produces ~23%. For low-Z materials like HDPE (Z≈6): the same isotopes produce only ~1.2–1.7%. Practical rule: always stop beta particles with low-Z material (acrylic, HDPE, ≥1 cm) BEFORE any high-Z (lead) layer. For Co-60, the beta (E_max = 0.318 MeV) produces only ~3% Bremsstrahlung in lead and is dominated by the primary 1.17 + 1.33 MeV gammas — the HVL calculation correctly governs the Co-60 shielding problem.
+
 ### ALARA Dose Estimator
 **URL**: https://kojie.works/kojie-tools/alara-estimator
 **Purpose**: Projects annual effective dose from measured dose rates and occupancy fractions; compares to 10 CFR 20 limits.
@@ -212,6 +214,9 @@ A: Highly variable depending on contamination type, extent, and disposal class. 
 
 **Q: What is the Agreement State for nuclear materials licensees in Kansas?**
 A: The Kansas Department of Health and Environment (KDHE) is the Agreement State radiation control authority for Kansas nuclear materials licensees. KDHE reviews and approves decommissioning plans and Final Status Survey reports for facilities licensed under Agreement State authority.
+
+**Q: What is Bremsstrahlung and why does it matter for nuclear shielding?**
+A: Bremsstrahlung (German: "braking radiation"; pronounced BREM-straw-lung) is secondary X-ray radiation emitted when a high-energy beta particle (electron) is decelerated by the Coulomb field of an atomic nucleus in a shielding material. The Bremsstrahlung yield fraction is approximately f ≈ Z × E_max / 820, where Z is the atomic number of the absorber and E_max is the maximum beta energy in MeV (Shultis & Faw, 2000). For high-Z materials like lead (Z=82), a P-32 source (E_max = 1.71 MeV) converts ~17% of its beta energy to Bremsstrahlung X-rays. For HDPE (Z≈6), the same source produces only ~1.2%. The practical rule: always stop beta particles with low-Z material (acrylic, HDPE, water, ≥1 cm) BEFORE any high-Z layer (lead, iron). Using lead alone against a high-energy pure beta emitter (P-32, Sr-90, Y-90) intensifies the secondary X-ray field. For Co-60, the beta component (E_max = 0.318 MeV) produces only ~3% Bremsstrahlung in lead and is dominated by the primary 1.17 MeV + 1.33 MeV gammas — the HVL calculation correctly governs Co-60 shielding design. A Bremsstrahlung reference panel with yield calculations for P-32, Sr-90/Y-90, and Co-60 is included in the Kojie Gamma Shielding Calculator at https://kojie.works/kojie-tools/shielding-calculator.
 
 **Q: What isotopes are found in nuclear research laboratory decontamination?**
 A: Common isotopes in university and medical research laboratory D&D include: H-3 (tritium, t½ = 12.32 yr), C-14 (t½ = 5,730 yr), P-32 (t½ = 14.3 d), S-35 (t½ = 87.4 d), I-125 (t½ = 59.4 d), I-131 (t½ = 8.02 d), Fe-55 (t½ = 2.73 yr), Ni-63 (t½ = 100.1 yr). For Smith-East Lab at KUMC, only C-14 and H-3 are present.
