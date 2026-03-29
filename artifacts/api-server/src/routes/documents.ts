@@ -8,10 +8,14 @@ const pdfParse: (buf: Buffer) => Promise<{ text: string; numpages: number }> = _
 import {
   Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
 } from "docx";
+import { db } from "@workspace/db";
+import { knowledgeBankTable } from "@workspace/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { getUserEmail } from "../middleware/security.js";
 
 const router = Router();
 
-// ── In-memory Knowledge Bank ──────────────────────────────────────────────────
+// ── In-memory Knowledge Bank (backed by DB) ───────────────────────────────────
 interface KnowledgeEntry {
   id: string;
   filename: string;
@@ -33,6 +37,30 @@ interface KnowledgeContext {
 }
 
 const knowledgeBank: KnowledgeEntry[] = [];
+
+// ── Seed in-memory bank from DB on startup ────────────────────────────────────
+db.select().from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).limit(200)
+  .then(rows => {
+    for (const row of rows) {
+      if (!knowledgeBank.some(e => e.id === row.id)) {
+        knowledgeBank.push({
+          id: row.id,
+          filename: row.filename,
+          fileType: row.fileType,
+          parsedAt: row.parsedAt.toISOString(),
+          extractedText: row.extractedText ?? "",
+          metadata: { sizeBytes: row.sizeBytes ?? 0, pages: row.pages ?? 0 },
+          context: (row.context as KnowledgeContext) ?? {
+            summary: row.summary ?? "",
+            keyFindings: (row.keyFindings as string[]) ?? [],
+            documentCategory: row.documentCategory,
+          },
+        });
+      }
+    }
+    console.log(`[KnowledgeBank] Loaded ${rows.length} persisted documents from DB`);
+  })
+  .catch(err => console.error("[KnowledgeBank] Failed to seed from DB:", err));
 
 // ── Smart context extractor ───────────────────────────────────────────────────
 function extractContext(text: string, filename: string): KnowledgeContext {
@@ -256,16 +284,35 @@ router.post("/documents/parse-universal", async (req, res) => {
     const id = crypto.randomUUID();
     const hash = crypto.createHash("sha256").update(parsed.text).digest("hex").toUpperCase().slice(0, 16);
 
+    const now = new Date();
+    const sovereign144Hash = `S144-DOC-${hash}`;
     const entry: KnowledgeEntry = {
       id,
       filename,
       fileType,
-      parsedAt: new Date().toISOString(),
+      parsedAt: now.toISOString(),
       extractedText: parsed.text.slice(0, 8000),
       metadata: { ...parsed.metadata, sizeBytes },
       context,
     };
     knowledgeBank.push(entry);
+
+    const uploadedBy = getUserEmail(req);
+    db.insert(knowledgeBankTable).values({
+      id,
+      filename,
+      fileType,
+      sizeBytes,
+      pages: (parsed.metadata as any).pages ?? null,
+      documentCategory: context.documentCategory,
+      summary: context.summary,
+      extractedText: parsed.text.slice(0, 8000),
+      keyFindings: context.keyFindings,
+      context: context as any,
+      sovereign144Hash,
+      uploadedBy,
+      parsedAt: now,
+    }).onConflictDoNothing().catch(err => console.error("[KnowledgeBank] DB insert failed:", err));
 
     res.json({
       success: true,
@@ -276,7 +323,7 @@ router.post("/documents/parse-universal", async (req, res) => {
       parsedAt: entry.parsedAt,
       extractedChars: parsed.text.length,
       context,
-      sovereign144Hash: `S144-DOC-${hash}`,
+      sovereign144Hash,
       knowledgeBankSize: knowledgeBank.length,
     });
   } catch (err: any) {
@@ -318,12 +365,40 @@ router.delete("/documents/knowledge/:id", (req, res) => {
   const idx = knowledgeBank.findIndex(e => e.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "not_found" });
   knowledgeBank.splice(idx, 1);
+  db.delete(knowledgeBankTable).where(eq(knowledgeBankTable.id, req.params.id))
+    .catch(err => console.error("[KnowledgeBank] DB delete failed:", err));
   res.json({ success: true });
 });
 
 router.delete("/documents/knowledge", (_req, res) => {
   knowledgeBank.length = 0;
+  db.delete(knowledgeBankTable)
+    .catch(err => console.error("[KnowledgeBank] DB clear failed:", err));
   res.json({ success: true, cleared: true });
+});
+
+// ── Raw Upload History (from DB, sorted newest first) ────────────────────────
+router.get("/documents/history", async (_req, res) => {
+  try {
+    const rows = await db.select({
+      id: knowledgeBankTable.id,
+      filename: knowledgeBankTable.filename,
+      fileType: knowledgeBankTable.fileType,
+      sizeBytes: knowledgeBankTable.sizeBytes,
+      pages: knowledgeBankTable.pages,
+      documentCategory: knowledgeBankTable.documentCategory,
+      summary: knowledgeBankTable.summary,
+      keyFindings: knowledgeBankTable.keyFindings,
+      context: knowledgeBankTable.context,
+      sovereign144Hash: knowledgeBankTable.sovereign144Hash,
+      uploadedBy: knowledgeBankTable.uploadedBy,
+      parsedAt: knowledgeBankTable.parsedAt,
+    }).from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).limit(500);
+    res.json({ count: rows.length, entries: rows });
+  } catch (err: any) {
+    console.error("[KnowledgeBank] History query failed:", err);
+    res.status(500).json({ error: "query_failed", message: err?.message });
+  }
 });
 
 // ── Schedule Intelligence Engine ─────────────────────────────────────────────

@@ -1,10 +1,11 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
   BarChart3, Cpu, Info, X, FileCode2, ListChecks, Clock,
   Image, BookOpen, Trash2, Sparkles, FileSpreadsheet, FileImage,
-  FolderOpen, Brain, HardHat, Radiation, Lightbulb
+  FolderOpen, Brain, HardHat, Radiation, Lightbulb, History, User,
+  FileCheck2, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -944,6 +945,254 @@ function UniversalResult({ result, filename }: { result: any; filename: string }
   );
 }
 
+// ── Raw Upload History Panel ──────────────────────────────────────────────────
+interface HistoryEntry {
+  id: string;
+  filename: string;
+  fileType: string;
+  sizeBytes: number | null;
+  pages: number | null;
+  documentCategory: string;
+  summary: string | null;
+  keyFindings: string[] | null;
+  context: any;
+  sovereign144Hash: string | null;
+  uploadedBy: string | null;
+  parsedAt: string;
+}
+
+const CATEGORY_COLORS: Record<string, string> = {
+  "Radiation Survey":     "bg-orange-500/15 text-orange-400 border-orange-500/30",
+  "Nuclear / Decommissioning": "bg-red-500/15 text-red-400 border-red-500/30",
+  "Schedule / P6":        "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  "Contract / Agreement": "bg-violet-500/15 text-violet-400 border-violet-500/30",
+  "General Technical":    "bg-muted/50 text-muted-foreground border-border",
+};
+
+function UploadHistoryPanel() {
+  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(true);
+  const [filterCat, setFilterCat] = useState<string>("all");
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${BASE_URL}/api/documents/history`);
+      if (!res.ok) throw new Error("Failed to load history");
+      const data = await res.json();
+      setEntries(data.entries ?? []);
+    } catch {
+      setEntries([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const categories = ["all", ...Array.from(new Set(entries.map(e => e.documentCategory)))];
+  const filtered = filterCat === "all" ? entries : entries.filter(e => e.documentCategory === filterCat);
+
+  const typeIcon = (ft: string) => {
+    if (ft === "pdf")   return <BookOpen className="w-4 h-4 text-red-400" />;
+    if (ft === "xlsx")  return <FileSpreadsheet className="w-4 h-4 text-green-400" />;
+    if (ft === "docx")  return <FileText className="w-4 h-4 text-blue-400" />;
+    if (ft === "xer")   return <FileCode2 className="w-4 h-4 text-cyan-400" />;
+    if (ft === "image") return <FileImage className="w-4 h-4 text-yellow-400" />;
+    return <FileCheck2 className="w-4 h-4 text-primary" />;
+  };
+
+  return (
+    <div className="rounded-2xl border border-border bg-card overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/20">
+        <div className="flex items-center gap-2">
+          <History className="w-4 h-4 text-primary" />
+          <span className="text-sm font-bold text-foreground">Raw Upload Report</span>
+          {!loading && (
+            <Badge className="text-[9px] bg-primary/20 text-primary border-primary/30 font-mono">
+              {filtered.length} / {entries.length} DOCS
+            </Badge>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={load}
+            className="text-muted-foreground hover:text-primary transition-colors p-1"
+            title="Refresh"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          </button>
+          <button onClick={() => setOpen(o => !o)} className="text-muted-foreground hover:text-foreground transition-colors">
+            {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="p-4 space-y-4">
+          {/* Category filter */}
+          {categories.length > 2 && (
+            <div className="flex flex-wrap gap-2">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setFilterCat(cat)}
+                  className={`text-[10px] font-mono px-2.5 py-1 rounded-full border transition-all ${
+                    filterCat === cat
+                      ? "bg-primary/20 text-primary border-primary/40"
+                      : "bg-background/50 text-muted-foreground border-border hover:border-primary/30"
+                  }`}
+                >
+                  {cat === "all" ? "All Categories" : cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {loading && (
+            <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
+              <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <span className="text-xs">Loading upload history…</span>
+            </div>
+          )}
+
+          {!loading && filtered.length === 0 && (
+            <div className="text-center py-8">
+              <Database className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-40" />
+              <p className="text-sm text-muted-foreground">No uploaded documents yet.</p>
+              <p className="text-xs text-muted-foreground mt-1 opacity-70">Upload a document above to begin building your persistent knowledge base.</p>
+            </div>
+          )}
+
+          {!loading && filtered.length > 0 && (
+            <div className="space-y-2">
+              {filtered.map(entry => {
+                const isOpen = expanded === entry.id;
+                const catColor = CATEGORY_COLORS[entry.documentCategory] ?? CATEGORY_COLORS["General Technical"];
+                const findings = entry.keyFindings ?? [];
+                const date = new Date(entry.parsedAt);
+                const dateStr = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+                const timeStr = date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+
+                return (
+                  <div
+                    key={entry.id}
+                    className={`rounded-xl border transition-all duration-200 overflow-hidden ${
+                      isOpen ? "border-primary/30 bg-primary/5" : "border-border bg-background/50 hover:border-border/70"
+                    }`}
+                  >
+                    {/* Row header */}
+                    <button
+                      className="w-full flex items-center gap-3 p-3 text-left"
+                      onClick={() => setExpanded(isOpen ? null : entry.id)}
+                    >
+                      <div className="shrink-0">{typeIcon(entry.fileType)}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-xs font-bold text-foreground truncate">{entry.filename}</p>
+                          <Badge className={`text-[8px] font-mono border shrink-0 ${catColor}`}>
+                            {entry.documentCategory}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-3 mt-0.5 flex-wrap">
+                          <span className="text-[10px] text-muted-foreground font-mono">
+                            {dateStr} {timeStr}
+                          </span>
+                          {entry.sizeBytes && (
+                            <span className="text-[10px] text-muted-foreground">
+                              {(entry.sizeBytes / 1024).toFixed(0)} KB
+                            </span>
+                          )}
+                          {entry.pages && entry.pages > 0 && (
+                            <span className="text-[10px] text-muted-foreground">
+                              {entry.pages} page{entry.pages !== 1 ? "s" : ""}
+                            </span>
+                          )}
+                          {entry.uploadedBy && (
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                              <User className="w-2.5 h-2.5" />
+                              {entry.uploadedBy}
+                            </span>
+                          )}
+                          {findings.length > 0 && (
+                            <span className="text-[10px] text-primary">
+                              {findings.length} finding{findings.length !== 1 ? "s" : ""} extracted
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+                    </button>
+
+                    {/* Expanded detail */}
+                    {isOpen && (
+                      <div className="px-4 pb-4 space-y-3 border-t border-border/50">
+                        {/* Summary */}
+                        {entry.summary && (
+                          <p className="text-xs text-muted-foreground leading-relaxed pt-3">{entry.summary}</p>
+                        )}
+
+                        {/* Key findings */}
+                        {findings.length > 0 && (
+                          <div className="space-y-1.5">
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                              <Lightbulb className="w-2.5 h-2.5 text-primary" /> Extracted Data Points
+                            </p>
+                            {findings.map((f, i) => (
+                              <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-background/60 border border-border/50">
+                                <CheckCircle2 className="w-3 h-3 text-primary shrink-0 mt-0.5" />
+                                <p className="text-[11px] text-foreground">{f}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Context fields */}
+                        {(entry.context?.address || entry.context?.clientName || entry.context?.suggestedName) && (
+                          <div className="grid grid-cols-3 gap-2">
+                            {entry.context?.suggestedName && (
+                              <div className="p-2 rounded-lg bg-background/60 border border-border/50">
+                                <p className="text-[8px] font-mono text-muted-foreground uppercase">Project Hint</p>
+                                <p className="text-[10px] font-bold text-foreground mt-0.5 truncate">{entry.context.suggestedName}</p>
+                              </div>
+                            )}
+                            {entry.context?.clientName && (
+                              <div className="p-2 rounded-lg bg-background/60 border border-border/50">
+                                <p className="text-[8px] font-mono text-muted-foreground uppercase">Client</p>
+                                <p className="text-[10px] font-bold text-foreground mt-0.5 truncate">{entry.context.clientName}</p>
+                              </div>
+                            )}
+                            {entry.context?.address && (
+                              <div className="p-2 rounded-lg bg-background/60 border border-border/50">
+                                <p className="text-[8px] font-mono text-muted-foreground uppercase">Site</p>
+                                <p className="text-[10px] font-bold text-foreground mt-0.5 truncate">{entry.context.address}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Hash */}
+                        {entry.sovereign144Hash && (
+                          <div className="text-[9px] font-mono text-primary/50 bg-primary/5 rounded px-2 py-1.5 border border-primary/10 break-all">
+                            {entry.sovereign144Hash}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Knowledge Bank localStorage helpers ──────────────────────────────────────
 function loadLocalKnowledge(): KnowledgeBank | null {
   try { return JSON.parse(localStorage.getItem(KNOWLEDGE_BANK_KEY) ?? "null"); } catch { return null; }
@@ -1216,6 +1465,9 @@ export default function Documents() {
           activeId={activeEntryId}
         />
       )}
+
+      {/* Raw Upload Report — always shown, reads from DB */}
+      <UploadHistoryPanel />
     </div>
   );
 }

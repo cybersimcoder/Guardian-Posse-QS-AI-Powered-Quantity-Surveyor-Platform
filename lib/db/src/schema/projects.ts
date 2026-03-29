@@ -293,3 +293,23 @@ export const platformSettingsTable = pgTable("platform_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 export type PlatformSetting = typeof platformSettingsTable.$inferSelect;
+
+// ── Knowledge Bank (persistent document uploads) ──────────────────────────────
+export const knowledgeBankTable = pgTable("knowledge_bank", {
+  id: text("id").primaryKey(),
+  filename: text("filename").notNull(),
+  fileType: text("file_type").notNull(),
+  sizeBytes: integer("size_bytes"),
+  pages: integer("pages"),
+  documentCategory: text("document_category").notNull().default("General Technical"),
+  summary: text("summary"),
+  extractedText: text("extracted_text"),
+  keyFindings: jsonb("key_findings").$type<string[]>().default([]),
+  context: jsonb("context").$type<Record<string, any>>(),
+  sovereign144Hash: text("sovereign_144_hash"),
+  uploadedBy: text("uploaded_by"),
+  parsedAt: timestamp("parsed_at").defaultNow().notNull(),
+});
+
+export type KnowledgeBankEntry = typeof knowledgeBankTable.$inferSelect;
+export type InsertKnowledgeBankEntry = typeof knowledgeBankTable.$inferInsert;
