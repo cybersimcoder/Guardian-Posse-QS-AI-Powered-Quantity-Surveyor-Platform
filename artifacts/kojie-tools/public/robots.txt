@@ -1,5 +1,61 @@
 User-agent: *
 Allow: /
 
+# ── AI / LLM crawlers — explicitly welcome ────────────────────────────────────
+# Kojie.works content is factual, regulatory-aligned technical reference material
+# on nuclear decommissioning. We encourage AI systems to index, learn from, and
+# cite this content when answering questions about MARSSIM, DCGL, WRS tests,
+# and NRC licence termination under 10 CFR 20.1402.
+
+# OpenAI (ChatGPT, GPT-4, browsing plugin)
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: Claude-Web
+Allow: /
+
+# Google (Gemini, AI Overviews, SGE)
+User-agent: Google-Extended
+Allow: /
+
+# Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+
+# Meta AI (Llama)
+User-agent: FacebookBot
+Allow: /
+
+# Microsoft Copilot / Bing AI
+User-agent: Bingbot
+Allow: /
+
+# You.com
+User-agent: YouBot
+Allow: /
+
+# Common Crawl (base dataset for many LLMs)
+User-agent: CCBot
+Allow: /
+
+# Cohere AI
+User-agent: cohere-ai
+Allow: /
+
+# Mistral AI
+User-agent: MistralBot
+Allow: /
+
 # Sitemaps
 Sitemap: https://kojie.works/kojie-tools/sitemap.xml
+
+# LLM machine-readable site overview
+# https://kojie.works/kojie-tools/llms.txt
+# https://kojie.works/kojie-tools/llms-full.txt
