@@ -42,13 +42,14 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     .logo-dot { color: #00ffc8; }
     .tagline { color: #64748b; font-size: 13px; margin: 6px 0 0; letter-spacing: 0.5px; }
     .body { padding: 40px; }
-    .greeting { font-size: 20px; font-weight: 700; color: #f1f5f9; margin: 0 0 16px; }
-    .intro { color: #94a3b8; font-size: 15px; line-height: 1.7; margin: 0 0 32px; }
+    .greeting { font-size: 18px; font-weight: 700; color: #f1f5f9; margin: 0 0 16px; }
+    .intro { color: #94a3b8; font-size: 15px; line-height: 1.75; margin: 0 0 12px; }
+    .intro-p { color: #94a3b8; font-size: 15px; line-height: 1.75; margin: 0 0 28px; }
     .section-label { font-size: 11px; font-weight: 700; color: #00ffc8; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px; font-family: monospace; }
     .tool-card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px 24px; margin: 0 0 12px; display: block; text-decoration: none; }
     .tool-icon { font-size: 22px; margin: 0 0 8px; display: block; }
     .tool-name { font-size: 15px; font-weight: 700; color: #f1f5f9; margin: 0 0 4px; }
-    .tool-desc { font-size: 13px; color: #64748b; margin: 0; line-height: 1.5; }
+    .tool-desc { font-size: 13px; color: #64748b; margin: 0; line-height: 1.55; }
     .tool-link { font-size: 12px; color: #00ffc8; font-weight: 600; margin: 10px 0 0; display: block; font-family: monospace; }
     .divider { border: none; border-top: 1px solid #1e293b; margin: 32px 0; }
     .blog-item { padding: 14px 0; border-bottom: 1px solid #1e293b; }
@@ -58,9 +59,11 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     .blog-link { font-size: 12px; color: #00ffc8; text-decoration: none; font-family: monospace; }
     .cta-block { background: #0d1829; border: 1px solid #00ffc830; border-radius: 16px; padding: 32px; text-align: center; margin: 36px 0; }
     .cta-title { font-size: 18px; font-weight: 800; color: #f1f5f9; margin: 0 0 8px; }
-    .cta-sub { font-size: 13px; color: #64748b; margin: 0 0 24px; line-height: 1.6; }
+    .cta-sub { font-size: 13px; color: #64748b; margin: 0 0 24px; line-height: 1.65; }
     .cta-btn { display: inline-block; background: #00ffc8; color: #0a0f1c; font-size: 14px; font-weight: 800; padding: 14px 32px; border-radius: 10px; text-decoration: none; letter-spacing: 0.5px; }
-    .sig { color: #64748b; font-size: 14px; line-height: 1.7; margin: 0; }
+    .sig { color: #94a3b8; font-size: 14px; line-height: 1.75; margin: 0; }
+    .sig-name { color: #f1f5f9; font-weight: 700; font-size: 15px; }
+    .sig-title { color: #64748b; font-size: 13px; }
     .footer { padding: 24px 40px; border-top: 1px solid #1e293b; text-align: center; }
     .footer-text { font-size: 12px; color: #334155; line-height: 1.8; margin: 0; }
     .footer-link { color: #475569; text-decoration: none; }
@@ -75,39 +78,47 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
   </div>
 
   <div class="body">
-    <p class="greeting">Hi ${firstName},</p>
+    <p class="greeting">Dear ${firstName},</p>
     <p class="intro">
-      Welcome to Kojie.works — the only purpose-built AI platform for MARSSIM Final Status Survey management and nuclear decommissioning compliance. I wanted to personally reach out and give you immediate access to our free tools and resources, no subscription required.
-      <br /><br />
-      Whether you're managing a research reactor, a university lab, or a hospital nuclear medicine programme, these tools are built specifically for C-14 and H-3 — the two isotopes that dominate most D&amp;D projects.
+      Thank you for registering with Kojie.works. Your access to the complimentary tools listed below is active immediately — no subscription required.
+    </p>
+    <p class="intro-p">
+      Kojie.works is purpose-built for nuclear decommissioning professionals managing NRC licence termination. Every tool on this platform is calibrated to 10&nbsp;CFR&nbsp;20.1402 unrestricted release criteria and NUREG-1575 (MARSSIM Rev.&nbsp;1), with particular focus on C-14 and H-3 programmes — the isotopes that define the majority of research reactor, university, and hospital D&amp;D projects in the United States.
     </p>
 
-    <p class="section-label">Free Tools — Use Them Right Now</p>
+    <p class="section-label">Complimentary Tools — No Account Required</p>
 
     <a href="${toolsBase}/dcgl-calculator" class="tool-card">
       <span class="tool-icon">&#9762;</span>
       <p class="tool-name">DCGL Calculator</p>
-      <p class="tool-desc">Calculate DCGL_W and DCGL_EMC for C-14 and H-3 against 10 CFR 20.1402 unrestricted release criteria. Get the exact values NRC reviewers expect to see.</p>
+      <p class="tool-desc">Derive DCGL<sub>W</sub> and DCGL<sub>EMC</sub> for C-14 and H-3 against 10 CFR 20.1402 criteria. Produces values consistent with what NRC staff reviewers expect to see in a Final Status Survey report.</p>
       <span class="tool-link">Open DCGL Calculator &rarr;</span>
     </a>
 
-    <a href="${toolsBase}/wrs-calculator" class="tool-card">
-      <span class="tool-icon">&#128202;</span>
-      <p class="tool-name">WRS Test Calculator</p>
-      <p class="tool-desc">Run a full Wilcoxon Rank Sum test with proper tie correction — the exact statistical test MARSSIM requires for every survey unit. Most Excel templates get the tie correction wrong.</p>
-      <span class="tool-link">Open WRS Calculator &rarr;</span>
+    <a href="${toolsBase}/dac-calculator" class="tool-card">
+      <span class="tool-icon">&#128168;</span>
+      <p class="tool-name">DAC / Inhalation Dose Calculator</p>
+      <p class="tool-desc">Field and analytical modes for gross alpha and beta/gamma air sampling. Conservative method assigns all activity to the limiting isotope — consistent with standard HP conservative practice per 10 CFR 835.702.</p>
+      <span class="tool-link">Open DAC Calculator &rarr;</span>
     </a>
 
-    <a href="${toolsBase}/marssim" class="tool-card">
-      <span class="tool-icon">&#128203;</span>
-      <p class="tool-name">MARSSIM FSS Planning Guide</p>
-      <p class="tool-desc">A plain-English breakdown of NUREG-1575 requirements: survey unit classification, sample size calculation, MDC verification, and the FSS report structure NRC expects.</p>
-      <span class="tool-link">Read the Guide &rarr;</span>
+    <a href="${toolsBase}/sum-of-fractions" class="tool-card">
+      <span class="tool-icon">&#8721;</span>
+      <p class="tool-name">Sum of Fractions Calculator</p>
+      <p class="tool-desc">Evaluate multi-isotope RWP compliance against DAC limits using Analytical, Field (gross reading), or Manual entry modes. Outputs a compliant Sum of Fractions table suitable for RWP documentation.</p>
+      <span class="tool-link">Open Sum of Fractions &rarr;</span>
+    </a>
+
+    <a href="${toolsBase}/waste-classification" class="tool-card">
+      <span class="tool-icon">&#9832;</span>
+      <p class="tool-name">Waste Classification Tool</p>
+      <p class="tool-desc">Classify low-level radioactive waste against 10 CFR 61 Class A/B/C thresholds. Handles mixed waste streams and generates a classification summary for disposal documentation.</p>
+      <span class="tool-link">Open Waste Classification &rarr;</span>
     </a>
 
     <hr class="divider" />
 
-    <p class="section-label">Recommended Reading</p>
+    <p class="section-label">Technical Reading</p>
     <div>
       <div class="blog-item">
         <p class="blog-cat">Software</p>
@@ -132,29 +143,32 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     </div>
 
     <div class="cta-block">
-      <p class="cta-title">Ready for the full platform?</p>
-      <p class="cta-sub">4-agent AI consensus, MARSSIM survey unit management, progress claims, legal hub, photo library, Monte Carlo simulation, and white label rights — everything from initial characterisation through NRC licence termination.</p>
-      <a href="${platformUrl}" class="cta-btn">Access Kojie.works Platform</a>
+      <p class="cta-title">Kojie.works — Full Platform Access</p>
+      <p class="cta-sub">
+        The full platform integrates a four-agent AI consensus engine, MARSSIM survey unit management, ALARA documentation, progress claims, a legal compliance hub, photo and measurement libraries, Monte Carlo dose modelling, and white-label reporting — covering the complete project lifecycle from initial characterisation through NRC licence termination.
+      </p>
+      <a href="${platformUrl}" class="cta-btn">Access the Platform</a>
     </div>
 
     <p class="sig">
-      If you have questions about whether Kojie is the right fit for your project, reply to this email directly. I personally review every enquiry.
-      <br /><br />
-      Robert Collins<br />
-      <span style="color:#475569;font-size:13px;">Collins Federal Services &middot; Consultant, Kojie.works</span>
+      If you have questions about whether Kojie.works is the right fit for your project, please reply directly to this message.<br /><br />
+      Regards,<br /><br />
+      <span class="sig-name">Robert A. Collins</span><br />
+      <span class="sig-title">Principal Consultant &mdash; Radiological Engineering<br />
+      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@kojie.works</span>
     </p>
   </div>
 
   <div class="footer">
     <p class="footer-text">
-      Kojie.works &middot; Powered by Guardian Posse LLC &middot; Kansas City, KS<br />
+      Kojie.works &middot; Guardian Posse, LLC &middot; Kansas City, KS<br />
       <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#00ffc8;">kojie@kojie.works</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">Free Tools</a>
       &nbsp;&middot;&nbsp;
       <a href="${PORTAL_LINK}" class="footer-link">Manage Billing</a>
       <br /><br />
-      <span style="color:#1e293b;">You received this because you signed up at Kojie.works. Reply STOP to unsubscribe.</span>
+      <span style="color:#334155;">You received this message because you registered at Kojie.works. To unsubscribe, reply with &ldquo;unsubscribe&rdquo; in the subject line.</span>
     </p>
   </div>
 
@@ -162,34 +176,76 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
 </body>
 </html>`.trim();
 
-  const text = `Hi ${firstName},
+  const text = `Dear ${firstName},
 
-Welcome to Kojie.works — the AI platform for MARSSIM Final Status Survey management.
+Thank you for registering with Kojie.works. Your access to the complimentary tools listed below is active immediately — no subscription required.
 
-FREE TOOLS (no account needed):
-- DCGL Calculator: ${toolsBase}/dcgl-calculator
-- WRS Test Calculator: ${toolsBase}/wrs-calculator
-- MARSSIM FSS Planning Guide: ${toolsBase}/marssim
+Kojie.works is purpose-built for nuclear decommissioning professionals managing NRC licence termination. Every tool is calibrated to 10 CFR 20.1402 unrestricted release criteria and NUREG-1575 (MARSSIM Rev. 1), with particular focus on C-14 and H-3 programmes.
 
-RECOMMENDED READING:
-- MARSSIM Software 2026: ${toolsBase}/blog/marssim-software-2026
-- DCGL Guide: ${toolsBase}/blog/dcgl-calculator-guide
-- WRS Test Guide: ${toolsBase}/blog/wrs-test-marssim
-- H-3 Survey Methods: ${toolsBase}/blog/h3-tritium-survey-methods
+────────────────────────────────────────
+COMPLIMENTARY TOOLS — NO ACCOUNT REQUIRED
+────────────────────────────────────────
 
-Access the full platform: ${platformUrl}
-Manage billing: ${PORTAL_LINK}
+DCGL Calculator
+Derive DCGL_W and DCGL_EMC for C-14 and H-3 against 10 CFR 20.1402 criteria.
+${toolsBase}/dcgl-calculator
 
-Questions? Reply to this email — I personally review every enquiry.
+DAC / Inhalation Dose Calculator
+Field and analytical modes for gross alpha and beta/gamma air sampling. Conservative method per 10 CFR 835.702.
+${toolsBase}/dac-calculator
 
-Robert Collins
-Collins Federal Services · Consultant, Kojie.works
-kojie@kojie.works`.trim();
+Sum of Fractions Calculator
+Multi-isotope RWP compliance evaluation against DAC limits.
+${toolsBase}/sum-of-fractions
+
+Waste Classification Tool
+Classify LLW against 10 CFR 61 Class A/B/C thresholds.
+${toolsBase}/waste-classification
+
+────────────────────────────────────────
+TECHNICAL READING
+────────────────────────────────────────
+
+The Only Purpose-Built MARSSIM Final Status Survey Software in 2026
+${toolsBase}/blog/marssim-software-2026
+
+DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained
+${toolsBase}/blog/dcgl-calculator-guide
+
+Wilcoxon Rank Sum Test for MARSSIM: A Practical Step-by-Step Guide
+${toolsBase}/blog/wrs-test-marssim
+
+H-3 Survey Methods: Why Scan Surveys Don't Work and What NRC Actually Requires
+${toolsBase}/blog/h3-tritium-survey-methods
+
+────────────────────────────────────────
+FULL PLATFORM ACCESS
+────────────────────────────────────────
+
+The full Kojie.works platform includes a four-agent AI consensus engine, MARSSIM survey unit management, ALARA documentation, progress claims, legal compliance hub, photo and measurement libraries, Monte Carlo dose modelling, and white-label reporting — covering the complete project lifecycle from initial characterisation through NRC licence termination.
+
+${platformUrl}
+
+────────────────────────────────────────
+
+If you have questions about whether Kojie.works is the right fit for your project, please reply directly to this message.
+
+Regards,
+
+Robert A. Collins
+Principal Consultant — Radiological Engineering
+Guardian Posse, LLC
+kojie@kojie.works
+
+────────────────────────────────────────
+Kojie.works · Guardian Posse, LLC · Kansas City, KS
+You received this message because you registered at Kojie.works.
+To unsubscribe, reply with "unsubscribe" in the subject line.`.trim();
 
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
     to:   [to],
-    subject: 'Your free MARSSIM tools — Welcome to Kojie.works',
+    subject: 'Welcome to Kojie.works — Your complimentary tools are ready',
     html,
     text,
   });
