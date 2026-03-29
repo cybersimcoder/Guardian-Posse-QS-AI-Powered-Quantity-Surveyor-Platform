@@ -61,8 +61,29 @@ export default function Home() {
     <>
       <SiteMeta
         title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software, FSS Report"
-        description="Free tools for nuclear decommissioning professionals: DCGL Calculator, MARSSIM Wilcoxon Rank Sum Test, elevated measurement comparison, FSS report template guidance, background reference area selection, and NRC additional information request prevention. Powered by Guardian Posse."
-        keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request"
+        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 25 expert blog articles. No login required. Powered by Guardian Posse, LLC."
+        keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request, sum of fractions nuclear, DAC calculator nuclear"
+        canonical="https://kojie.works/kojie-tools/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Kojie — Free Nuclear Decommissioning Tools",
+          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 25 expert articles for nuclear decommissioning professionals.",
+          "url": "https://kojie.works/kojie-tools/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Guardian Posse, LLC",
+            "url": "https://kojie.works",
+            "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
+          },
+          "hasPart": [
+            { "@type": "SoftwareApplication", "name": "DCGL Calculator", "url": "https://kojie.works/kojie-tools/dcgl-calculator" },
+            { "@type": "SoftwareApplication", "name": "MARSSIM WRS & Sign Test Calculator", "url": "https://kojie.works/kojie-tools/wrs-calculator" },
+            { "@type": "SoftwareApplication", "name": "DAC Calculator", "url": "https://kojie.works/kojie-tools/dac-calculator" },
+            { "@type": "SoftwareApplication", "name": "Sum of Fractions Calculator", "url": "https://kojie.works/kojie-tools/sum-of-fractions" },
+            { "@type": "SoftwareApplication", "name": "MARSSIM Sample Size Calculator", "url": "https://kojie.works/kojie-tools/sample-size-calculator" }
+          ]
+        }}
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-24">
 

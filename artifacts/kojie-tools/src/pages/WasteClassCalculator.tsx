@@ -13,6 +13,7 @@ import {
   ReferenceLine, ResponsiveContainer, Cell,
 } from "recharts";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Info, Archive, ChevronDown } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── 10 CFR 61.55 Nuclide Database ───────────────────────────────────────────
 // Concentrations in Ci/m³. null = no specific limit for that class.
@@ -219,7 +220,36 @@ export default function WasteClassCalculator() {
     v === 0 ? "—" : v < 0.001 ? v.toExponential(2) : v >= 10 ? v.toFixed(1) : v.toPrecision(3);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="10 CFR 61 Waste Classification Calculator — LLW Class A/B/C | Kojie"
+        description="Free 10 CFR 61 low-level radioactive waste classification calculator. Determine LLW Class A, B, or C using the summing-fractions rule for C-14, H-3, Cs-137, Co-60, and 10 other D&D radionuclides. KUMC presets included."
+        keywords="10 CFR 61 calculator, LLW waste classification, low-level radioactive waste class, sum of fractions LLW, waste classification C-14 H-3, Class A Class B Class C nuclear waste, radioactive waste disposal calculator, 10 CFR 61.55"
+        canonical="https://kojie.works/kojie-tools/waste-classification"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie 10 CFR 61 Waste Classification Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Determines LLW class (A/B/C) for nuclear D&D radionuclides using the summing-fractions method per 10 CFR 61.55. Supports C-14, H-3, Cs-137, Co-60, and 10 other nuclides.",
+            "url": "https://kojie.works/kojie-tools/waste-classification",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Waste Classification Calculator", "item": "https://kojie.works/kojie-tools/waste-classification" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -615,5 +645,6 @@ export default function WasteClassCalculator() {
 
       </div>
     </div>
+    </>
   );
 }

@@ -11,6 +11,7 @@ import {
   ReferenceLine, ResponsiveContainer, Legend,
 } from "recharts";
 import { Clock, AlertTriangle, CheckCircle2, TrendingDown, DollarSign } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── Nuclide data (practical DIS candidates — half-life < 200 yr) ─────────────
 interface DisNuclide {
@@ -156,7 +157,36 @@ export default function DecayStorageCalculator() {
   const needsDIS = currentClass !== "Exempt" && currentClass !== "Class A";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="Decay-in-Storage Calculator — 10 CFR 61.56 Radioactive Waste | Kojie"
+        description="Free Decay-in-Storage (DIS) calculator for nuclear decommissioning. Compute when radioactive waste decays to LLW Class A or near-background using A(t) = A₀·2^(-t/t½). Supports H-3, P-32, S-35, Fe-55, Ni-63, and 10 other nuclides."
+        keywords="decay in storage calculator, radioactive decay calculator, DIS nuclear waste, 10 CFR 61.56 decay storage, H-3 decay time, radioactive half-life calculator, LLW class decay, nuclear waste disposal timing"
+        canonical="https://kojie.works/kojie-tools/decay-storage"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie Decay-in-Storage Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Calculate radioactive decay over storage time per 10 CFR 61.56. Determines when nuclear waste crosses class thresholds for cost-optimised disposal timing.",
+            "url": "https://kojie.works/kojie-tools/decay-storage",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Decay-in-Storage Calculator", "item": "https://kojie.works/kojie-tools/decay-storage" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -377,5 +407,6 @@ export default function DecayStorageCalculator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -27,8 +27,40 @@ export default function MarsSimLanding() {
     <>
       <SiteMeta
         title="MARSSIM Final Status Survey Software — Kojie | Nuclear Decommissioning"
-        description="The world's first AI-powered MARSSIM Final Status Survey management software. Survey unit tracking, automated WRS testing, DCGL management, and NRC-ready FSS reporting for nuclear decommissioning facilities. Powered by 4-agent AI consensus."
+        description="The only purpose-built MARSSIM Final Status Survey management platform. Survey unit tracking, automated WRS test, DCGL management, 4-agent AI consensus, and NRC-ready FSS reporting. Free tools included — no account required."
         keywords="MARSSIM software, MARSSIM final status survey software, nuclear decommissioning software, FSS survey management, NRC license termination software, MARSSIM WRS test automation, nuclear decommissioning AI, KDHE nuclear decommissioning"
+        canonical="https://kojie.works/kojie-tools/marssim-software"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "MARSSIM Software", "item": "https://kojie.works/kojie-tools/marssim-software" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What software is used for MARSSIM Final Status Surveys?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Most facilities currently manage MARSSIM Final Status Surveys using Microsoft Excel spreadsheets — a fragmented, error-prone approach. Kojie.works is the only purpose-built MARSSIM FSS management platform, providing survey unit tracking, automated Wilcoxon Rank Sum (WRS) and Sign Test calculations, DCGL comparison, photo documentation, and NRC-ready FSS report generation. It is designed specifically for nuclear decommissioning projects requiring NRC licence termination under 10 CFR 20.1402." }
+              },
+              {
+                "@type": "Question",
+                "name": "How many survey units are required for a MARSSIM Final Status Survey?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The number of survey units depends on the facility footprint, contamination history, and classification. Each survey unit is classified as Class 1 (highest contamination potential), Class 2, or Class 3. MARSSIM (NUREG-1575 Rev.1) recommends survey units of approximately 100–1,000 m² for most indoor areas. A 32,600 sqft (3,030 m²) 4-level research laboratory like Smith-East Lab at KUMC typically requires 10–20 survey units depending on contamination extent and room geometry." }
+              },
+              {
+                "@type": "Question",
+                "name": "What does an NRC FSS report contain?",
+                "acceptedAnswer": { "@type": "Answer", "text": "An NRC Final Status Survey (FSS) report must include: facility description and decommissioning history, survey unit classification rationale, background reference area characterisation, survey design and sample sizes (with N_min justification), all measurement data with instrument MDC verification, WRS or Sign Test results for each survey unit, Elevated Measurement Comparison (EMC) results, and ALARA dose assessment. The report must demonstrate that all residual contamination is below the applicable DCGLs per 10 CFR 20.1402." }
+              }
+            ]
+          }
+        ]}
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-24">
 

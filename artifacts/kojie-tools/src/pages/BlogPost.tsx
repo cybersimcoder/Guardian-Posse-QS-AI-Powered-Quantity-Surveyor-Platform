@@ -24,6 +24,46 @@ export default function BlogPost() {
         title={`${post.title} | Kojie Nuclear Decommissioning`}
         description={post.excerpt}
         keywords={post.tags.join(", ")}
+        canonical={`https://kojie.works/kojie-tools/blog/${post.slug}`}
+        ogImage={`https://kojie.works${post.image}`}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": post.title,
+            "description": post.excerpt,
+            "image": `https://kojie.works${post.image}`,
+            "url": `https://kojie.works/kojie-tools/blog/${post.slug}`,
+            "inLanguage": "en-US",
+            "author": {
+              "@type": "Person",
+              "name": "Robert A. Collins",
+              "jobTitle": "Principal Consultant — Radiological Engineering",
+              "worksFor": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "Guardian Posse, LLC",
+              "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
+            },
+            "keywords": post.tags.join(", "),
+            "articleSection": post.category,
+            "about": {
+              "@type": "Thing",
+              "name": "Nuclear Decommissioning",
+              "description": "Radiological decommissioning and decontamination of nuclear facilities per MARSSIM and NRC regulations."
+            }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kojie.works/kojie-tools/blog" },
+              { "@type": "ListItem", "position": 3, "name": post.title, "item": `https://kojie.works/kojie-tools/blog/${post.slug}` }
+            ]
+          }
+        ]}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         {/* Back */}

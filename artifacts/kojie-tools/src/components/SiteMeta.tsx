@@ -1,4 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+const BASE = "https://kojie.works/kojie-tools";
+const DEFAULT_IMAGE = `${BASE}/opengraph.jpg`;
 
 interface SiteMetaProps {
   title: string;
@@ -6,39 +9,96 @@ interface SiteMetaProps {
   canonical?: string;
   ogImage?: string;
   keywords?: string;
+  jsonLd?: object | object[];
 }
 
-export default function SiteMeta({ title, description, canonical, keywords }: SiteMetaProps) {
+export default function SiteMeta({
+  title,
+  description,
+  canonical,
+  ogImage,
+  keywords,
+  jsonLd,
+}: SiteMetaProps) {
+  const scriptIds = useRef<string[]>([]);
+
   useEffect(() => {
     document.title = title;
-    const setMeta = (name: string, content: string, prop = false) => {
-      const attr = prop ? "property" : "name";
-      let el = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
+
+    const setMeta = (nameOrProp: string, content: string, isProp = false) => {
+      const attr = isProp ? "property" : "name";
+      let el = document.querySelector(`meta[${attr}="${nameOrProp}"]`) as HTMLMetaElement | null;
       if (!el) {
         el = document.createElement("meta");
-        el.setAttribute(attr, name);
+        el.setAttribute(attr, nameOrProp);
         document.head.appendChild(el);
       }
       el.setAttribute("content", content);
     };
+
+    const image = ogImage ?? DEFAULT_IMAGE;
+    const url = canonical ?? `${BASE}/`;
+
+    // Primary meta
     setMeta("description", description);
     if (keywords) setMeta("keywords", keywords);
+
+    // Open Graph
     setMeta("og:title", title, true);
     setMeta("og:description", description, true);
     setMeta("og:type", "website", true);
+    setMeta("og:url", url, true);
+    setMeta("og:image", image, true);
+    setMeta("og:image:alt", title, true);
     setMeta("og:site_name", "Kojie.works — Nuclear Decommissioning Tools", true);
+    setMeta("og:locale", "en_US", true);
+
+    // Twitter / X
     setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", title);
     setMeta("twitter:description", description);
-    if (canonical) {
-      let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = "canonical";
-        document.head.appendChild(link);
-      }
-      link.href = canonical;
+    setMeta("twitter:image", image);
+    setMeta("twitter:image:alt", title);
+    setMeta("twitter:site", "@KojieWorks");
+
+    // Canonical link
+    let linkEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!linkEl) {
+      linkEl = document.createElement("link");
+      linkEl.rel = "canonical";
+      document.head.appendChild(linkEl);
     }
-  }, [title, description, canonical, keywords]);
+    linkEl.href = url;
+
+    // JSON-LD injection — remove scripts injected by previous render
+    scriptIds.current.forEach(id => {
+      document.getElementById(id)?.remove();
+    });
+    scriptIds.current = [];
+
+    if (jsonLd) {
+      const schemas = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+      schemas.forEach((schema, i) => {
+        const id = `sitemeta-ld-${i}`;
+        let script = document.getElementById(id) as HTMLScriptElement | null;
+        if (!script) {
+          script = document.createElement("script");
+          script.type = "application/ld+json";
+          script.id = id;
+          document.head.appendChild(script);
+        }
+        script.text = JSON.stringify(schema);
+        scriptIds.current.push(id);
+      });
+    }
+
+    return () => {
+      scriptIds.current.forEach(id => {
+        document.getElementById(id)?.remove();
+      });
+      scriptIds.current = [];
+    };
+  }, [title, description, canonical, ogImage, keywords, JSON.stringify(jsonLd)]);
+
   return null;
 }

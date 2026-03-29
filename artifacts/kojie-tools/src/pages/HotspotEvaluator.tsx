@@ -11,6 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
   ResponsiveContainer, Cell,
 } from "recharts";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── KUMC presets ─────────────────────────────────────────────────────────────
 const KUMC_PRESETS = [
@@ -145,7 +146,36 @@ export default function HotspotEvaluator() {
   }));
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="MARSSIM Hot Spot Evaluator — DCGL_EMC, Area-Weighted Average | Kojie"
+        description="Free MARSSIM hot spot evaluator per NUREG-1575 §8.5. Compare elevated measurements to DCGL_W and DCGL_EMC. Apply area-weighted averaging to determine whether a survey unit with hot spots can be cleared or requires remediation."
+        keywords="MARSSIM hot spot evaluator, DCGL EMC calculator, elevated measurement comparison, area weighted average contamination, NUREG-1575 section 8.5, hot spot remediation decision, survey unit clearance, nuclear decommissioning hot spot"
+        canonical="https://kojie.works/kojie-tools/hotspot-evaluator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie MARSSIM Hot Spot Evaluator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Evaluates elevated measurements against DCGL_W and DCGL_EMC per MARSSIM §8.5. Applies area-weighted averaging to determine survey unit clearance or remediation requirement.",
+            "url": "https://kojie.works/kojie-tools/hotspot-evaluator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Hot Spot Evaluator", "item": "https://kojie.works/kojie-tools/hotspot-evaluator" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -411,5 +441,6 @@ export default function HotspotEvaluator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

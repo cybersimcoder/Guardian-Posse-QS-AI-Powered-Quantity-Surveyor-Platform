@@ -11,6 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend,
 } from "recharts";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── Regulatory thresholds (mrem/yr) ─────────────────────────────────────────
 const LIMITS = {
@@ -148,7 +149,36 @@ export default function AlaraCalculator() {
   }));
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="ALARA Dose Estimator — Annual Occupational Dose, 10 CFR 20 | Nuclear D&D | Kojie"
+        description="Free annual dose and ALARA estimator for nuclear decommissioning workers. Projects occupational dose from measured dose rates and occupancy patterns. Compares to 10 CFR 20 limits (5,000 mrem/yr TWA) and NRC ALARA action levels."
+        keywords="ALARA calculator nuclear, annual occupational dose estimator, 10 CFR 20 dose limit calculator, radiation worker dose calculator, nuclear decommissioning dose, ALARA principle nuclear, mrem/yr dose calculator, occupational radiation exposure"
+        canonical="https://kojie.works/kojie-tools/alara-estimator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie ALARA Dose Estimator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Projects annual effective dose from dose rates and occupancy. Compares to 10 CFR 20 limits and NRC ALARA action levels. Supports multiple exposure tasks for cumulative dose summary.",
+            "url": "https://kojie.works/kojie-tools/alara-estimator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "ALARA Dose Estimator", "item": "https://kojie.works/kojie-tools/alara-estimator" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -398,5 +428,6 @@ export default function AlaraCalculator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

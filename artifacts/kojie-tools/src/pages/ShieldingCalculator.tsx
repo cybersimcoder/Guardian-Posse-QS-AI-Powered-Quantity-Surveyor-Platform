@@ -11,6 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   LineChart, Line, ReferenceLine, Legend,
 } from "recharts";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── Nuclide database ─────────────────────────────────────────────────────────
 // Γ_SI in mrem·m²/(Ci·hr) = Γ_US × 1000 (from standard HP references)
@@ -118,7 +119,36 @@ export default function ShieldingCalculator() {
   const noShieldingNeeded = H0 <= target;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="Gamma Shielding Calculator — HVL Method, Lead, Concrete | Nuclear D&D | Kojie"
+        description="Free gamma shielding thickness calculator using the Half-Value Layer (HVL) method. Calculate required lead, concrete, iron, or HDPE shielding for Cs-137, Co-60, Ir-192, and other nuclear D&D gamma emitters. NCRP Report 49 values."
+        keywords="gamma shielding calculator, HVL calculator, lead shielding thickness, radiation shielding calculator, nuclear shielding HVL, Cs-137 shielding, Co-60 shielding, concrete shielding nuclear, NCRP Report 49 HVL, decommissioning shielding"
+        canonical="https://kojie.works/kojie-tools/shielding-calculator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie Gamma Shielding Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Calculates required shielding thickness using HVL method for lead, concrete, iron, and water/HDPE. Covers Cs-137, Co-60, Ir-192, and other nuclear D&D gamma emitters per NCRP Report 49.",
+            "url": "https://kojie.works/kojie-tools/shielding-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Shielding Calculator", "item": "https://kojie.works/kojie-tools/shielding-calculator" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -360,5 +390,6 @@ export default function ShieldingCalculator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

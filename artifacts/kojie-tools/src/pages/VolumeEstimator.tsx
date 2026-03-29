@@ -8,6 +8,7 @@
 import { useState, useMemo } from "react";
 import { Plus, Trash2, Layers, AlertTriangle, Package } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const SURFACE_DEPTHS: Record<string, number> = { // inches (decon depth)
@@ -195,7 +196,36 @@ export default function VolumeEstimator() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="D&D Waste Volume Estimator — Nuclear Decommissioning LLW Planning | Kojie"
+        description="Free nuclear decommissioning waste volume estimator. Calculate LLW container counts, weights, and disposal cost ranges from room dimensions and contaminated surface areas. Supports concrete, steel, piping, and ancillary waste streams."
+        keywords="nuclear decommissioning waste volume, LLW volume estimator, D&D waste calculator, nuclear waste container estimate, decommissioning cost estimate, radioactive waste disposal cost, 55-gallon drum nuclear waste, nuclear D&D planning tool"
+        canonical="https://kojie.works/kojie-tools/volume-estimator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie D&D Waste Volume Estimator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Estimates LLW volumes from nuclear decommissioning projects based on room dimensions, contaminated surfaces, and ancillary waste streams. Outputs container counts, weights, and disposal cost ranges.",
+            "url": "https://kojie.works/kojie-tools/volume-estimator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Waste Volume Estimator", "item": "https://kojie.works/kojie-tools/volume-estimator" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -492,5 +522,6 @@ export default function VolumeEstimator() {
         </div>
       </div>
     </div>
+    </>
   );
 }

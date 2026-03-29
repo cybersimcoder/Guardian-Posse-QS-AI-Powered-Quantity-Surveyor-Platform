@@ -9,6 +9,7 @@
 import { useState, useMemo } from "react";
 import { Zap, AlertTriangle, Info, ArrowRight, Copy, CheckCheck } from "lucide-react";
 import { useLocation } from "wouter";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── 10 CFR 61.55 class limits for result annotation ──────────────────────────
 const CLASS_LIMITS: Record<string, { classA: number; classB: number | null; classC: number | null }> = {
@@ -141,7 +142,36 @@ export default function SmearConverter() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="Smear-to-Concentration Converter — Surface Activity to Ci/m³ | Nuclear D&D | Kojie"
+        description="Free smear (swipe) result converter for nuclear decommissioning. Converts surface activity in dpm/100cm² to volumetric concentration in Ci/m³ for 10 CFR 61 waste classification. Accounts for smear efficiency, contamination depth, and material density."
+        keywords="smear converter nuclear, swipe test dpm to Ci/m3, surface activity concentration calculator, nuclear smear efficiency, dpm 100cm2 to Ci m3, 10 CFR 61 waste classification input, radiological smear calculation"
+        canonical="https://kojie.works/kojie-tools/smear-converter"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie Smear-to-Concentration Converter",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Converts smear/swipe results (dpm/100cm²) to volumetric activity (Ci/m³) for 10 CFR 61 waste classification. Adjusts for smear efficiency, decontamination depth, and material density.",
+            "url": "https://kojie.works/kojie-tools/smear-converter",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Smear Converter", "item": "https://kojie.works/kojie-tools/smear-converter" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -387,5 +417,6 @@ export default function SmearConverter() {
         </div>
       </div>
     </div>
+    </>
   );
 }

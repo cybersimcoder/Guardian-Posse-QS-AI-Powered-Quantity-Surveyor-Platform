@@ -138,8 +138,47 @@ export default function WrsCalculator() {
     <>
       <SiteMeta
         title="MARSSIM WRS Test & Sign Test Calculator | Nuclear Decommissioning FSS | Kojie"
-        description="Free MARSSIM statistical test calculators for nuclear decommissioning: Wilcoxon Rank Sum (WRS) test for Class 1 survey units and Sign Test for Class 2 & 3 areas. Instant pass/fail per NRC NUREG-1575 and MARSSIM Rev. 1 methodology."
+        description="Free MARSSIM statistical test calculators: Wilcoxon Rank Sum (WRS) test for Class 1 survey units and Sign Test for Class 2 & 3 areas. Instant pass/fail per NUREG-1575 Rev.1 with proper tie correction. No account required."
         keywords="Wilcoxon rank sum test calculator, MARSSIM WRS test, MARSSIM sign test calculator, nuclear decommissioning statistics, Class 1 survey unit clearance, Class 2 Class 3 sign test, NRC NUREG-1575, final status survey calculator, radiation survey statistics, DCGL sign test"
+        canonical="https://kojie.works/kojie-tools/wrs-calculator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie MARSSIM WRS & Sign Test Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Free Wilcoxon Rank Sum (WRS) and Sign Test calculator for MARSSIM Final Status Survey clearance. Class 1 (WRS) and Class 2/3 (Sign Test) per NUREG-1575 Rev.1, with tie correction.",
+            "url": "https://kojie.works/kojie-tools/wrs-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "WRS & Sign Test Calculator", "item": "https://kojie.works/kojie-tools/wrs-calculator" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "When do I use the Wilcoxon Rank Sum (WRS) test vs the Sign Test in MARSSIM?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The Wilcoxon Rank Sum (WRS) test is used for Class 1 survey units — areas with the highest probability of residual contamination above the DCGL_W (e.g., rooms where radioactive materials were routinely used or spilled). The Sign Test is used for Class 2 and Class 3 survey units, which have lower contamination probability. Both tests compare survey measurements to a background reference area at α = β = 0.05 significance levels per NUREG-1575 Rev.1." }
+              },
+              {
+                "@type": "Question",
+                "name": "What is tie correction in the Wilcoxon Rank Sum test?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Tie correction adjusts the WRS test statistic when two or more measurements from the combined survey unit and reference area dataset share the same value. Without tie correction, tied ranks are averaged but the variance of the test statistic must also be adjusted. The corrected variance formula is: σ²(T) = [n·m·(N+1)/12] × [1 - Σtⱼ(tⱼ²-1)/(N(N²-1))], where tⱼ is the number of ties in the jth group and N = n + m. Omitting tie correction is a common error in manual WRS calculations." }
+              }
+            ]
+          }
+        ]}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
 

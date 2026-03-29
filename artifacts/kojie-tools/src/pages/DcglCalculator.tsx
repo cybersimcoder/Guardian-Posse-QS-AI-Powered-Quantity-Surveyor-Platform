@@ -58,8 +58,52 @@ export default function DcglCalculator() {
     <>
       <SiteMeta
         title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie"
-        description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14, H-3, Cs-137, and more. Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria. MARSSIM-aligned."
-        keywords="DCGL calculator, derived concentration guideline level, C-14 DCGL, H-3 tritium DCGL, nuclear decommissioning calculator, NRC 10 CFR 20.1402, MARSSIM DCGL, unrestricted release criteria"
+        description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14 (5,000 dpm/100cm²) and H-3 (15,000 dpm/100cm²). Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria per MARSSIM NUREG-1575."
+        keywords="DCGL calculator, derived concentration guideline level, C-14 DCGL, H-3 tritium DCGL, nuclear decommissioning calculator, NRC 10 CFR 20.1402, MARSSIM DCGL, unrestricted release criteria, NUREG-1757 DCGL"
+        canonical="https://kojie.works/kojie-tools/dcgl-calculator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie DCGL Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Free DCGL_W calculator for C-14 (5,000 dpm/100cm²), H-3 (15,000 dpm/100cm²), and other isotopes. MARSSIM-aligned, 10 CFR 20.1402 compliant. Includes elevated measurement comparison (DCGL_EMC).",
+            "url": "https://kojie.works/kojie-tools/dcgl-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "DCGL Calculator", "item": "https://kojie.works/kojie-tools/dcgl-calculator" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is the DCGL_W for Carbon-14 (C-14)?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The DCGL_W for Carbon-14 is 5,000 dpm/100cm² (disintegrations per minute per 100 square centimetres) per NUREG-1757 Vol.2 and MARSSIM NUREG-1575 Rev.1. This value corresponds to the NRC 25 mrem/year unrestricted release criterion under 10 CFR 20.1402. C-14 can be detected directly using a Ludlum 44-9 pancake GM probe (156 keV maximum beta energy)." }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the DCGL_W for Tritium (H-3)?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The DCGL_W for Tritium (H-3) is 15,000 dpm/100cm² per NUREG-1757 Vol.2. H-3 has a maximum beta energy of only 18.6 keV, making it undetectable by direct scanning instruments. All H-3 measurements must be performed using smear samples analysed by Liquid Scintillation Counting (LSC) per NUREG-1757 Section 3.4." }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the difference between DCGL_W and DCGL_EMC?",
+                "acceptedAnswer": { "@type": "Answer", "text": "DCGL_W (Weighted) is used for the Wilcoxon Rank Sum statistical test — it applies to the average contamination level across an entire survey unit. DCGL_EMC (Elevated Measurement Comparison) applies to individual measurements. Any single reading that exceeds DCGL_EMC causes an automatic survey unit failure, regardless of the WRS test result. DCGL_EMC is typically 3–10 times higher than DCGL_W depending on the survey unit class and isotope." }
+              }
+            ]
+          }
+        ]}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
 

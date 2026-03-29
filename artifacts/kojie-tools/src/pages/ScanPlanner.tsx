@@ -7,6 +7,7 @@
  */
 import { useState, useMemo } from "react";
 import { Grid3x3, AlertTriangle, Clock, Ruler, Info } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 // ── MARSSIM scan coverage requirements ───────────────────────────────────────
 const MARSSIM_CLASSES = [
@@ -105,7 +106,36 @@ export default function ScanPlanner() {
   }, [nLines, spacing_ft, W_ft, L_ft]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <SiteMeta
+        title="MARSSIM Scan Survey Grid Planner — Scan Spacing, Distance, Time | Kojie"
+        description="Free MARSSIM scan survey grid planner for nuclear decommissioning. Calculate scan grid spacing, total scan distance, and estimated survey time for Class 1/2/3 survey units per NUREG-1575 Rev.1. Includes SVG floor plan visualisation."
+        keywords="MARSSIM scan planner, radiation scan grid spacing, FSS scan survey calculator, NUREG-1575 scan spacing, Class 1 scan coverage, nuclear decommissioning scan time, MARSSIM scan pattern, 100 percent scan coverage Class 1"
+        canonical="https://kojie.works/kojie-tools/scan-planner"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie MARSSIM Scan Survey Grid Planner",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Calculates MARSSIM scan grid spacing, total scan distance, and estimated survey time per NUREG-1575 Rev.1. Generates SVG floor plan with scan lines and grid coordinates.",
+            "url": "https://kojie.works/kojie-tools/scan-planner",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Scan Survey Grid Planner", "item": "https://kojie.works/kojie-tools/scan-planner" }
+            ]
+          }
+        ]}
+      />
+      <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -369,5 +399,6 @@ export default function ScanPlanner() {
         </div>
       </div>
     </div>
+    </>
   );
 }

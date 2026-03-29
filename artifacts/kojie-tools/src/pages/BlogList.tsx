@@ -10,8 +10,36 @@ export default function BlogList() {
     <>
       <SiteMeta
         title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie"
-        description="Expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, and AI-powered quantity surveying. Kojie nuclear decommissioning blog."
-        keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology"
+        description="25 expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, C-14 and H-3 survey techniques, and AI-powered quantity surveying."
+        keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology, H-3 LSC survey, C-14 MARSSIM"
+        canonical="https://kojie.works/kojie-tools/blog"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kojie.works/kojie-tools/blog" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            "name": "Kojie Nuclear Decommissioning Blog",
+            "description": "Expert technical articles on nuclear decommissioning: MARSSIM, DCGL, NRC license termination, and radiological quantity surveying.",
+            "url": "https://kojie.works/kojie-tools/blog",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Guardian Posse, LLC",
+              "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Robert A. Collins",
+              "jobTitle": "Principal Consultant — Radiological Engineering"
+            }
+          }
+        ]}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
         <div className="space-y-2">
