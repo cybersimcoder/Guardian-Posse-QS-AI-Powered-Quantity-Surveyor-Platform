@@ -1,7 +1,10 @@
 import { Router } from "express";
 import crypto from "crypto";
+import { createRequire } from "module";
 import mammoth from "mammoth";
 import * as XLSX from "xlsx";
+const _require = createRequire(import.meta.url);
+const pdfParse: (buf: Buffer) => Promise<{ text: string; numpages: number }> = _require("pdf-parse");
 import {
   Document, Paragraph, TextRun, HeadingLevel, AlignmentType, Packer,
 } from "docx";
@@ -225,14 +228,21 @@ router.post("/documents/parse-universal", async (req, res) => {
       parsed = parseImage(filename, sizeBytes);
       fileType = "image";
     } else if (["pdf"].includes(ext) || lowerMime.includes("pdf")) {
-      // Basic PDF text extraction (look for readable text in the binary)
-      const rawText = buffer.toString("latin1");
-      const textMatches = rawText.match(/\(([^)]{2,200})\)/g) ?? [];
-      const readable = textMatches.map(m => m.slice(1, -1)).join(" ").replace(/\\n/g, "\n").replace(/\\/g, "").trim();
-      parsed = {
-        text: readable.length > 100 ? readable : `PDF document: ${filename}. Binary content — queued for OCR processing. File size: ${(sizeBytes / 1024).toFixed(0)} KB.`,
-        metadata: { sizeBytes, extractedChars: readable.length },
-      };
+      try {
+        const pdfData = await pdfParse(buffer);
+        const text = pdfData.text?.trim() ?? "";
+        parsed = {
+          text: text.length > 50
+            ? text
+            : `PDF document: ${filename}. No extractable text layer — may be a scanned image. File size: ${(sizeBytes / 1024).toFixed(0)} KB.`,
+          metadata: { sizeBytes, pages: pdfData.numpages, extractedChars: text.length },
+        };
+      } catch (_pdfErr) {
+        parsed = {
+          text: `PDF document: ${filename}. Could not extract text. File size: ${(sizeBytes / 1024).toFixed(0)} KB.`,
+          metadata: { sizeBytes, extractedChars: 0 },
+        };
+      }
       fileType = "pdf";
     } else if (["txt", "md", "csv"].includes(ext) || lowerMime.startsWith("text/")) {
       parsed = parseText(buffer.toString("utf8"));
