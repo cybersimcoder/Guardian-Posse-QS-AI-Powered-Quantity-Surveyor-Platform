@@ -1,18 +1,22 @@
 import { jsPDF } from "jspdf";
 
-// ── Shared brand colours ─────────────────────────────────────────────────────
-const TEAL = [0, 255, 200] as [number, number, number];
-const CYAN = [0, 228, 255] as [number, number, number];
-const GOLD = [212, 168, 67] as [number, number, number];
-const ORANGE = [255, 107, 0] as [number, number, number];
-const DARK = [10, 15, 28] as [number, number, number];
-const MID = [20, 30, 55] as [number, number, number];
-const CARD = [15, 22, 42] as [number, number, number];
-const LIGHT = [160, 175, 200] as [number, number, number];
-const WHITE = [255, 255, 255] as [number, number, number];
-const RED = [255, 80, 80] as [number, number, number];
+// ── Print-ready colour palette ────────────────────────────────────────────────
+// All colours calibrated for white/light backgrounds — suitable for print & digital
+const TEAL_P  = [0, 155, 125]   as [number, number, number]; // primary accent
+const GOLD_P  = [160, 125, 30]  as [number, number, number]; // secondary accent
+const ORANGE_P= [200, 80, 0]    as [number, number, number]; // alert / warning
+const RED_P   = [185, 35, 35]   as [number, number, number]; // critical
+const CYAN_P  = [0, 140, 175]   as [number, number, number]; // informational
+const NAVY    = [22, 35, 58]    as [number, number, number]; // primary body text
+const SLATE   = [90, 105, 128]  as [number, number, number]; // secondary / labels
+const RULE    = [210, 218, 232] as [number, number, number]; // borders / rules
+const ROW_ALT = [247, 249, 253] as [number, number, number]; // table alternating row
+const HDR_ROW = [232, 237, 246] as [number, number, number]; // table header row
+const CARD_BG = [243, 246, 251] as [number, number, number]; // stat card background
+const WHITE   = [255, 255, 255] as [number, number, number];
+const VIOLET_P= [120, 75, 210]  as [number, number, number]; // ComplianceChief
 
-// ── Eagle logo — pre-fetched as base64 at module load so PDF generation stays synchronous ──
+// ── Eagle logo — pre-fetched as base64 ───────────────────────────────────────
 let _eagleLogoDataUrl = "";
 (async () => {
   try {
@@ -25,147 +29,156 @@ let _eagleLogoDataUrl = "";
       reader.onload = () => { _eagleLogoDataUrl = reader.result as string; resolve(); };
       reader.readAsDataURL(blob);
     });
-  } catch { /* fall back to text "K" */ }
+  } catch { /* fall back to monogram */ }
 })();
 
-// ── Page header — KOJIE · Powered by Guardian Posse ───────────────────────
-function docHeader(doc: jsPDF, title: string, subtitle: string, badgeText: string, badgeColor: [number, number, number]) {
+// ── Page header — professional, print-ready ───────────────────────────────────
+function docHeader(
+  doc: jsPDF,
+  title: string,
+  subtitle: string,
+  badgeText: string,
+  accentColor: [number, number, number]
+) {
   const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
 
-  // Dark background fill
-  doc.setFillColor(...DARK);
-  doc.rect(0, 0, pageW, doc.internal.pageSize.getHeight(), "F");
+  // White page
+  doc.setFillColor(...WHITE);
+  doc.rect(0, 0, pageW, pageH, "F");
 
-  // Header bar
-  doc.setFillColor(...MID);
-  doc.rect(0, 0, pageW, 48, "F");
+  // Accent rule at very top
+  doc.setFillColor(...accentColor);
+  doc.rect(0, 0, pageW, 2.5, "F");
 
-  // Accent gradient strip at top
-  doc.setFillColor(...TEAL);
-  doc.rect(0, 0, pageW, 2, "F");
+  // Header panel — very light gray
+  doc.setFillColor(248, 250, 254);
+  doc.rect(0, 2.5, pageW, 44, "F");
 
-  // Teal separator line at bottom of header
-  doc.setDrawColor(...TEAL);
-  doc.setLineWidth(0.6);
-  doc.line(0, 48, pageW, 48);
+  // Left accent column
+  doc.setFillColor(...accentColor);
+  doc.rect(0, 2.5, 4, 44, "F");
 
-  // ── Eagle logo ───────────────────────────────────────────────────────────
-  const logoX = 12, logoY = 8, logoSize = 28;
+  // ── Logo ─────────────────────────────────────────────────────────────────
+  const logoX = 12, logoY = 8, logoSize = 24;
   if (_eagleLogoDataUrl) {
-    // Dark rounded background behind logo
-    doc.setFillColor(8, 12, 24);
-    doc.roundedRect(logoX - 1, logoY - 1, logoSize + 2, logoSize + 2, 4, 4, "F");
-    doc.setDrawColor(...TEAL);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(logoX - 1, logoY - 1, logoSize + 2, logoSize + 2, 4, 4, "S");
+    // Teal circle behind logo for colour-accurate rendering
+    doc.setFillColor(...accentColor);
+    doc.roundedRect(logoX - 1, logoY - 1, logoSize + 2, logoSize + 2, 3, 3, "F");
     doc.addImage(_eagleLogoDataUrl, "PNG", logoX, logoY, logoSize, logoSize);
   } else {
-    // Fallback: teal "K" box
-    doc.setFillColor(...TEAL);
-    doc.roundedRect(logoX, logoY, logoSize, logoSize, 4, 4, "F");
-    doc.setTextColor(...DARK);
-    doc.setFontSize(14);
+    doc.setFillColor(...accentColor);
+    doc.roundedRect(logoX, logoY, logoSize, logoSize, 3, 3, "F");
+    doc.setTextColor(...WHITE);
+    doc.setFontSize(13);
     doc.setFont("helvetica", "bold");
     doc.text("K", logoX + logoSize / 2, logoY + logoSize / 2 + 2, { align: "center" });
   }
 
-  // ── Brand text ───────────────────────────────────────────────────────────
-  const textX = logoX + logoSize + 5;
-
-  // "KOJIE" main brand
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(18);
+  // ── Brand text ────────────────────────────────────────────────────────────
+  const textX = logoX + logoSize + 6;
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE", textX, 22);
+  doc.text("KOJIE.WORKS", textX, 20);
 
-  // "POWERED BY GUARDIAN POSSE" sub-brand
-  doc.setTextColor(...GOLD);
+  doc.setTextColor(...GOLD_P);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "bold");
-  doc.text("POWERED BY GUARDIAN POSSE", textX, 29);
+  doc.text("POWERED BY GUARDIAN POSSE", textX, 27);
 
-  // Tagline
-  doc.setTextColor(...LIGHT);
+  doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("AI-Powered Quantity Surveyor  ·  4-Agent Consensus  ·  Sovereign 144 Verified", textX, 36);
+  doc.text("AI-Powered Quantity Surveyor  ·  4-Agent Consensus  ·  Sovereign 144 Verified", textX, 34);
 
-  // Thin gold rule below tagline
-  doc.setDrawColor(...GOLD);
-  doc.setLineWidth(0.2);
-  doc.line(textX, 39, textX + 110, 39);
-
-  // ── Report type badge (top-right) ────────────────────────────────────────
-  doc.setFillColor(...badgeColor);
-  doc.roundedRect(pageW - 52, 12, 40, 12, 3, 3, "F");
-  doc.setTextColor(...DARK);
-  doc.setFontSize(7.5);
+  // ── Report type badge (top-right) ─────────────────────────────────────────
+  doc.setFillColor(...accentColor);
+  doc.roundedRect(pageW - 44, 12, 32, 12, 2, 2, "F");
+  doc.setTextColor(...WHITE);
+  doc.setFontSize(7);
   doc.setFont("helvetica", "bold");
-  doc.text(badgeText, pageW - 32, 20, { align: "center" });
+  doc.text(badgeText, pageW - 28, 20, { align: "center" });
 
-  // ── Report title block ───────────────────────────────────────────────────
-  let y = 62;
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(20);
+  // Divider rule below header panel
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.4);
+  doc.line(0, 46.5, pageW, 46.5);
+
+  // ── Report title block ────────────────────────────────────────────────────
+  let y = 58;
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
   doc.text(title, 14, y);
-  y += 7;
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(8);
+  y += 6;
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(7.5);
   doc.setFont("helvetica", "normal");
   doc.text(subtitle, 14, y);
   y += 3;
-  doc.setDrawColor(...TEAL);
-  doc.setLineWidth(0.25);
+  doc.setDrawColor(...accentColor);
+  doc.setLineWidth(0.4);
   doc.line(14, y, pageW - 14, y);
 
-  return y + 10;
+  return y + 8;
 }
 
-// ── Page footer — Kojie branding ──────────────────────────────────────────
+// ── Page footer ───────────────────────────────────────────────────────────────
 function docFooter(doc: jsPDF, hash: string) {
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const footerY = pageH - 22;
 
-  // Hash bar
-  doc.setFillColor(0, 40, 35);
-  doc.roundedRect(14, footerY - 14, pageW - 28, 16, 3, 3, "F");
-  doc.setDrawColor(...TEAL);
-  doc.setLineWidth(0.25);
-  doc.roundedRect(14, footerY - 14, pageW - 28, 16, 3, 3, "S");
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(6.5);
-  doc.setFont("helvetica", "bold");
-  doc.text("SOVEREIGN 144 HASH", 18, footerY - 7);
-  doc.setTextColor(...WHITE);
-  doc.setFont("courier", "normal");
-  doc.text(hash, 62, footerY - 7);
-
-  // Footer rule
-  doc.setDrawColor(...MID);
+  // Top footer rule
+  doc.setDrawColor(...RULE);
   doc.setLineWidth(0.3);
-  doc.line(14, footerY + 3, pageW - 14, footerY + 3);
+  doc.line(14, footerY - 4, pageW - 14, footerY - 4);
 
-  // Footer text — Kojie branding
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(6.5);
-  doc.setFont("helvetica", "normal");
-  const ts = new Date().toLocaleString("en-AU", { dateStyle: "long", timeStyle: "short" });
-  doc.text(`Kojie · kojie.works · Powered by Guardian Posse  |  ${ts}`, 14, footerY + 9);
-  doc.setTextColor(...GOLD);
+  // Hash line
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, footerY - 2, pageW - 28, 10, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, footerY - 2, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...TEAL_P);
+  doc.setFontSize(6);
   doc.setFont("helvetica", "bold");
-  doc.text("KOJIE", pageW - 14, footerY + 9, { align: "right" });
+  doc.text("SOVEREIGN 144", 18, footerY + 4);
+  doc.setTextColor(...SLATE);
+  doc.setFont("courier", "normal");
+  doc.text(hash, 50, footerY + 4);
+
+  // Branding + timestamp
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(6);
+  doc.setFont("helvetica", "normal");
+  const ts = new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
+  doc.text(`Kojie.works  ·  Guardian Posse, LLC  ·  kojie@kojie.works  |  Generated: ${ts}`, 14, footerY + 11);
+  doc.setTextColor(...NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.text("CONFIDENTIAL", pageW - 14, footerY + 11, { align: "right" });
 }
 
-function statBox(doc: jsPDF, x: number, y: number, w: number, label: string, value: string, color: [number, number, number] = TEAL) {
-  doc.setFillColor(...CARD);
-  doc.roundedRect(x, y, w, 22, 3, 3, "F");
-  doc.setDrawColor(...color);
+// ── Stat box — light card ─────────────────────────────────────────────────────
+function statBox(
+  doc: jsPDF,
+  x: number, y: number, w: number,
+  label: string, value: string,
+  color: [number, number, number] = TEAL_P
+) {
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(x, y, w, 22, 2, 2, "F");
+  doc.setDrawColor(...RULE);
   doc.setLineWidth(0.25);
-  doc.roundedRect(x, y, w, 22, 3, 3, "S");
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(6.5);
+  doc.roundedRect(x, y, w, 22, 2, 2, "S");
+  // Left accent strip
+  doc.setFillColor(...color);
+  doc.roundedRect(x, y, 2, 22, 2, 0, "F");
+  doc.rect(x + 1, y, 1, 22, "F");
+
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(6);
   doc.setFont("helvetica", "normal");
   doc.text(label.toUpperCase(), x + w / 2, y + 7, { align: "center" });
   doc.setTextColor(...color);
@@ -174,15 +187,46 @@ function statBox(doc: jsPDF, x: number, y: number, w: number, label: string, val
   doc.text(value, x + w / 2, y + 17, { align: "center" });
 }
 
-function sectionHeading(doc: jsPDF, text: string, y: number) {
+// ── Section heading ───────────────────────────────────────────────────────────
+function sectionHeading(doc: jsPDF, text: string, y: number, color: [number, number, number] = TEAL_P) {
   const pageW = doc.internal.pageSize.getWidth();
-  doc.setFillColor(25, 38, 70);
+  doc.setFillColor(...HDR_ROW);
   doc.rect(14, y, pageW - 28, 8, "F");
-  doc.setTextColor(...CYAN);
+  // Left accent
+  doc.setFillColor(...color);
+  doc.rect(14, y, 3, 8, "F");
+  doc.setTextColor(...NAVY);
   doc.setFontSize(7);
   doc.setFont("helvetica", "bold");
-  doc.text(text, 18, y + 5.5);
-  return y + 12;
+  doc.text(text, 21, y + 5.5);
+  return y + 11;
+}
+
+// ── Table header row ──────────────────────────────────────────────────────────
+function tableHeader(doc: jsPDF, y: number, cols: string[], colX: number[], color: [number, number, number] = TEAL_P) {
+  const pageW = doc.internal.pageSize.getWidth();
+  doc.setFillColor(...HDR_ROW);
+  doc.rect(14, y, pageW - 28, 8, "F");
+  doc.setFillColor(...color);
+  doc.rect(14, y, 3, 8, "F");
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(6);
+  doc.setFont("helvetica", "bold");
+  cols.forEach((h, i) => doc.text(h, colX[i] + 2, y + 5.5));
+  return y + 8;
+}
+
+// ── Table data row ────────────────────────────────────────────────────────────
+function tableRow(doc: jsPDF, y: number, rowIndex: number) {
+  const pageW = doc.internal.pageSize.getWidth();
+  if (rowIndex % 2 !== 0) {
+    doc.setFillColor(...ROW_ALT);
+    doc.rect(14, y, pageW - 28, 7, "F");
+  }
+  // Row bottom rule
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.1);
+  doc.line(14, y + 7, 14 + pageW - 28, y + 7);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -191,134 +235,132 @@ function sectionHeading(doc: jsPDF, text: string, y: number) {
 export function exportWeeklyPDF(data: any) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
-  const since = new Date(data.periodStart).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
-  const until = new Date(data.periodEnd).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+  const since = new Date(data.periodStart).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+  const until = new Date(data.periodEnd).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
   let y = docHeader(
     doc,
-    "WEEKLY PROGRESS REPORT",
-    `Smith-East Lab · KUMC · Collins Federal Services  |  Period: ${since} — ${until}`,
+    "Weekly Progress Report",
+    `Smith-East Lab (SEL)  ·  KUMC  ·  Collins Federal Services  ·  Reporting Period: ${since} — ${until}`,
     "7-DAY",
-    TEAL
+    TEAL_P
   );
 
   // Facility info strip
-  doc.setFillColor(15, 25, 45);
-  doc.roundedRect(14, y - 4, pageW - 28, 10, 2, 2, "F");
-  doc.setTextColor(...LIGHT);
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Facility: Smith-East Lab (SEL)  |  3901 Rainbow Blvd, Kansas City, KS 66160  |  32,600 sqft · 4 Levels · 1 Building  |  Isotopes: C-14 & H-3", 18, y + 2);
-  y += 12;
+  doc.text("3901 Rainbow Blvd, Kansas City, KS 66160  ·  32,600 sqft  ·  4 Levels  ·  1 Building  ·  Isotopes: C-14 & H-3", 18, y + 3);
+  y += 14;
 
-  // MARSSIM survey stats
+  // Stat boxes
   const m = data.marssim ?? {};
   const bw4 = (pageW - 28 - 9) / 4;
-  statBox(doc, 14, y, bw4, "Survey Units Scanned", `${m.surveyUnitsScanned ?? 0}/${m.totalSurveyUnits ?? 10}`, TEAL);
-  statBox(doc, 14 + bw4 + 3, y, bw4, "Scan Coverage", `${m.scanCoverage ?? 0}%`, CYAN);
-  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "LSC Samples Collected", String(m.lscSamplesCollected ?? 0), GOLD);
-  statBox(doc, 14 + (bw4 + 3) * 3, y, bw4, "DCGL Exceedances", String(m.dcglExceedances ?? 0), (m.dcglExceedances ?? 0) > 0 ? ORANGE : TEAL);
+  statBox(doc, 14, y, bw4, "Survey Units Scanned", `${m.surveyUnitsScanned ?? 0} / ${m.totalSurveyUnits ?? 10}`, TEAL_P);
+  statBox(doc, 14 + bw4 + 3, y, bw4, "Scan Coverage", `${m.scanCoverage ?? 0}%`, CYAN_P);
+  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "LSC Samples Collected", String(m.lscSamplesCollected ?? 0), GOLD_P);
+  statBox(doc, 14 + (bw4 + 3) * 3, y, bw4, "DCGL Exceedances", String(m.dcglExceedances ?? 0), (m.dcglExceedances ?? 0) > 0 ? ORANGE_P : TEAL_P);
   y += 30;
 
-  // DCGL reference quick table
-  y = sectionHeading(doc, "ISOTOPE DCGL REFERENCE  (THIS WEEK)", y);
+  // DCGL reference table
+  y = sectionHeading(doc, "ISOTOPE DCGL REFERENCE", y);
   const isotopes = m.isotopes ?? [
     { name: "C-14", dcglW: 5000, unit: "dpm/100cm²", method: "Gas proportional / LSC", scannable: true },
-    { name: "H-3", dcglW: 15000, unit: "dpm/100cm²", method: "LSC ONLY — not scannable", scannable: false },
+    { name: "H-3", dcglW: 15000, unit: "dpm/100cm²", method: "LSC only — not detectable by scan instruments", scannable: false },
   ];
-  const isoColX = [14, 45, 85, 130, 168];
-  doc.setFillColor(30, 45, 75);
-  doc.rect(14, y, pageW - 28, 7, "F");
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(6);
-  doc.setFont("helvetica", "bold");
-  ["Isotope", "DCGL_W", "Unit", "Method", "Scannable"].forEach((h, i) => doc.text(h, isoColX[i] + 1, y + 5));
-  y += 7;
+  const isoColX = [14, 44, 84, 128, 168];
+  y = tableHeader(doc, y, ["Isotope", "DCGL_W", "Unit", "Detection Method", "Direct Scan"], isoColX);
   isotopes.forEach((iso: any, ri: number) => {
-    doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 30, ri % 2 === 0 ? 40 : 55);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...WHITE);
-    doc.setFontSize(6.5);
-    doc.setFont("helvetica", "normal");
-    doc.text(iso.name, isoColX[0] + 1, y + 5);
-    doc.setTextColor(...TEAL);
-    doc.text(iso.dcglW.toLocaleString(), isoColX[1] + 1, y + 5);
-    doc.setTextColor(...WHITE);
-    doc.text(iso.unit, isoColX[2] + 1, y + 5);
-    doc.text(iso.method, isoColX[3] + 1, y + 5);
-    doc.setTextColor(iso.scannable ? TEAL[0] : ORANGE[0], iso.scannable ? TEAL[1] : ORANGE[1], iso.scannable ? TEAL[2] : ORANGE[2]);
-    doc.text(iso.scannable ? "YES" : "NO — LSC ONLY", isoColX[4] + 1, y + 5);
-    y += 7;
-  });
-  y += 6;
-
-  // Areas cleared vs pending
-  y = sectionHeading(doc, "CLEARANCE STATUS THIS WEEK", y);
-  const halfW = (pageW - 28 - 4) / 2;
-  doc.setFillColor(0, 40, 30);
-  doc.roundedRect(14, y, halfW, 18, 3, 3, "F");
-  doc.setDrawColor(...TEAL);
-  doc.setLineWidth(0.3);
-  doc.roundedRect(14, y, halfW, 18, 3, 3, "S");
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(6.5);
-  doc.setFont("helvetica", "normal");
-  doc.text("Areas Cleared This Week", 14 + halfW / 2, y + 6, { align: "center" });
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.text(String(m.areasCleared ?? 0), 14 + halfW / 2, y + 14, { align: "center" });
-
-  doc.setFillColor(40, 20, 5);
-  doc.roundedRect(14 + halfW + 4, y, halfW, 18, 3, 3, "F");
-  doc.setDrawColor(...ORANGE);
-  doc.roundedRect(14 + halfW + 4, y, halfW, 18, 3, 3, "S");
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(6.5);
-  doc.setFont("helvetica", "normal");
-  doc.text("Areas Pending Survey", 14 + halfW + 4 + halfW / 2, y + 6, { align: "center" });
-  doc.setTextColor(...ORANGE);
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.text(String(m.areasPending ?? 0), 14 + halfW + 4 + halfW / 2, y + 14, { align: "center" });
-  y += 26;
-
-  // Photo summary
-  const bw = (pageW - 28 - 9) / 4;
-  statBox(doc, 14, y, bw, "Photos Uploaded", String(data.photos?.uploaded ?? 0), GOLD);
-  statBox(doc, 14 + bw + 3, y, bw, "AI Analysed", String(data.photos?.analysed ?? 0), CYAN);
-  statBox(doc, 14 + (bw + 3) * 2, y, bw, "Measurements Total", String(data.measurements?.total ?? 0), TEAL);
-  statBox(doc, 14 + (bw + 3) * 3, y, bw, "BOQ Completion", `${data.boq?.avgCompletion ?? 0}%`, GOLD);
-  y += 30;
-
-  // Measurements by category (if any)
-  if (Object.keys(data.measurements?.byCategory ?? {}).length > 0) {
-    y = sectionHeading(doc, "MEASUREMENTS BY CATEGORY (THIS WEEK)", y);
-    const headers = ["Category", "Count", "Avg Confidence"];
-    const colX = [14, 104, 150];
-    doc.setFillColor(30, 45, 75);
-    doc.rect(14, y, pageW - 28, 8, "F");
-    doc.setTextColor(...TEAL);
+    tableRow(doc, y, ri);
+    doc.setTextColor(...NAVY);
     doc.setFontSize(6.5);
     doc.setFont("helvetica", "bold");
-    headers.forEach((h, i) => doc.text(h, colX[i] + 2, y + 5.5));
-    y += 8;
+    doc.text(iso.name, isoColX[0] + 2, y + 5);
+    doc.setTextColor(...TEAL_P);
+    doc.setFont("helvetica", "bold");
+    doc.text(iso.dcglW.toLocaleString(), isoColX[1] + 2, y + 5);
+    doc.setTextColor(...SLATE);
+    doc.setFont("helvetica", "normal");
+    doc.text(iso.unit, isoColX[2] + 2, y + 5);
+    doc.text(iso.method, isoColX[3] + 2, y + 5);
+    doc.setTextColor(iso.scannable ? TEAL_P[0] : ORANGE_P[0], iso.scannable ? TEAL_P[1] : ORANGE_P[1], iso.scannable ? TEAL_P[2] : ORANGE_P[2]);
+    doc.setFont("helvetica", "bold");
+    doc.text(iso.scannable ? "Yes" : "No — LSC only", isoColX[4] + 2, y + 5);
+    y += 7;
+  });
+  y += 8;
+
+  // Clearance status — two info panels
+  y = sectionHeading(doc, "CLEARANCE STATUS THIS WEEK", y);
+  const halfW = (pageW - 28 - 4) / 2;
+
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y, halfW, 18, 2, 2, "F");
+  doc.setDrawColor(...TEAL_P);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(14, y, halfW, 18, 2, 2, "S");
+  doc.setFillColor(...TEAL_P);
+  doc.rect(14, y, 2, 18, "F");
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(6.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Areas Cleared This Week", 14 + halfW / 2, y + 6.5, { align: "center" });
+  doc.setTextColor(...TEAL_P);
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.text(String(m.areasCleared ?? 0), 14 + halfW / 2, y + 14.5, { align: "center" });
+
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14 + halfW + 4, y, halfW, 18, 2, 2, "F");
+  doc.setDrawColor(...ORANGE_P);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(14 + halfW + 4, y, halfW, 18, 2, 2, "S");
+  doc.setFillColor(...ORANGE_P);
+  doc.rect(14 + halfW + 4, y, 2, 18, "F");
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(6.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Areas Pending Survey", 14 + halfW + 4 + halfW / 2, y + 6.5, { align: "center" });
+  doc.setTextColor(...ORANGE_P);
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.text(String(m.areasPending ?? 0), 14 + halfW + 4 + halfW / 2, y + 14.5, { align: "center" });
+  y += 26;
+
+  // Additional stats
+  const bw = (pageW - 28 - 9) / 4;
+  statBox(doc, 14, y, bw, "Photos Uploaded", String(data.photos?.uploaded ?? 0), GOLD_P);
+  statBox(doc, 14 + bw + 3, y, bw, "AI-Analysed Photos", String(data.photos?.analysed ?? 0), CYAN_P);
+  statBox(doc, 14 + (bw + 3) * 2, y, bw, "Measurements Recorded", String(data.measurements?.total ?? 0), TEAL_P);
+  statBox(doc, 14 + (bw + 3) * 3, y, bw, "BOQ Completion", `${data.boq?.avgCompletion ?? 0}%`, GOLD_P);
+  y += 30;
+
+  // Measurements by category
+  if (Object.keys(data.measurements?.byCategory ?? {}).length > 0) {
+    y = sectionHeading(doc, "MEASUREMENTS BY CATEGORY — THIS WEEK", y);
+    const colX = [14, 100, 148];
+    y = tableHeader(doc, y, ["Category", "Count", "Avg. AI Confidence"], colX);
     let rowIdx = 0;
     for (const [cat, vals] of Object.entries(data.measurements.byCategory) as any) {
-      if (rowIdx % 2 === 0) { doc.setFillColor(15, 22, 40); doc.rect(14, y, pageW - 28, 8, "F"); }
-      doc.setTextColor(...WHITE);
-      doc.setFontSize(7.5);
+      tableRow(doc, y, rowIdx);
+      doc.setTextColor(...NAVY);
+      doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
-      doc.text(cat, colX[0] + 2, y + 5.5);
-      doc.text(String(vals.count), colX[1] + 2, y + 5.5);
-      doc.setTextColor(vals.avgConfidence >= 80 ? TEAL[0] : vals.avgConfidence >= 60 ? GOLD[0] : RED[0],
-        vals.avgConfidence >= 80 ? TEAL[1] : vals.avgConfidence >= 60 ? GOLD[1] : RED[1],
-        vals.avgConfidence >= 80 ? TEAL[2] : vals.avgConfidence >= 60 ? GOLD[2] : RED[2]);
-      doc.text(`${Math.round(vals.avgConfidence)}%`, colX[2] + 2, y + 5.5);
-      y += 8; rowIdx++;
+      doc.text(cat, colX[0] + 2, y + 5);
+      doc.text(String(vals.count), colX[1] + 2, y + 5);
+      const confColor = vals.avgConfidence >= 80 ? TEAL_P : vals.avgConfidence >= 60 ? GOLD_P : RED_P;
+      doc.setTextColor(...confColor);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${Math.round(vals.avgConfidence)}%`, colX[2] + 2, y + 5);
+      y += 7; rowIdx++;
       if (y > 235) break;
     }
-    y += 4;
+    y += 6;
   }
 
   docFooter(doc, data.sovereignHash);
@@ -331,184 +373,178 @@ export function exportWeeklyPDF(data: any) {
 export function exportMonthlyPDF(data: any) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
-  const since = new Date(data.periodStart).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
-  const until = new Date(data.periodEnd).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+  const since = new Date(data.periodStart).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+  const until = new Date(data.periodEnd).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
   let y = docHeader(
     doc,
-    "MONTHLY QS REPORT",
-    `Smith-East Lab · KUMC · Collins Federal Services  |  Period: ${since} — ${until}`,
+    "Monthly Quantity Surveyor Report",
+    `Smith-East Lab (SEL)  ·  KUMC  ·  Collins Federal Services  ·  Reporting Period: ${since} — ${until}`,
     "30-DAY",
-    GOLD
+    GOLD_P
   );
 
-  // Facility strip
-  doc.setFillColor(20, 25, 15);
-  doc.roundedRect(14, y - 4, pageW - 28, 10, 2, 2, "F");
-  doc.setTextColor(...LIGHT);
+  // Regulatory/contract strip
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   const regs = (data.regulatory ?? ["NUREG-1575", "NUREG-1757 Vol.2", "KDHE K.A.R. 28-35", "10 CFR Part 20"]).join("  ·  ");
-  doc.text(`Regulatory: ${regs}  |  Contract Value: $${(data.contractValue ?? 326000).toLocaleString()}  |  Remaining: $${(data.contractRemaining ?? 326000).toLocaleString()}`, 18, y + 2);
-  y += 12;
+  doc.text(`Regulatory: ${regs}  ·  Contract Value: $${(data.contractValue ?? 326000).toLocaleString()}  ·  Remaining: $${(data.contractRemaining ?? 326000).toLocaleString()}`, 18, y + 3);
+  y += 14;
 
+  // Summary stat boxes
   const s = data.summary;
   const bw = (pageW - 28 - 12) / 5;
-
-  statBox(doc, 14, y, bw, "Projects", String(s.projects), TEAL);
-  statBox(doc, 14 + (bw + 3) * 1, y, bw, "Measurements", String(s.totalMeasurements), CYAN);
-  statBox(doc, 14 + (bw + 3) * 2, y, bw, "Photos", String(s.totalPhotos), GOLD);
-  statBox(doc, 14 + (bw + 3) * 3, y, bw, "Claims", String(s.progressClaims), TEAL);
-  statBox(doc, 14 + (bw + 3) * 4, y, bw, "Claim Value", `$${(s.totalClaimValue / 1000).toFixed(0)}k`, GOLD);
+  statBox(doc, 14, y, bw, "Projects", String(s.projects), TEAL_P);
+  statBox(doc, 14 + (bw + 3) * 1, y, bw, "Measurements", String(s.totalMeasurements), CYAN_P);
+  statBox(doc, 14 + (bw + 3) * 2, y, bw, "Photos", String(s.totalPhotos), GOLD_P);
+  statBox(doc, 14 + (bw + 3) * 3, y, bw, "Claims", String(s.progressClaims), TEAL_P);
+  statBox(doc, 14 + (bw + 3) * 4, y, bw, "Claim Value", `$${(s.totalClaimValue / 1000).toFixed(0)}k`, GOLD_P);
   y += 30;
 
   // Per-project breakdown
   y = sectionHeading(doc, "PER-PROJECT BREAKDOWN", y);
-
   const cols = ["Project", "Client", "Measurements", "Completion", "Claims", "Claim Value"];
   const cx = [14, 52, 102, 126, 152, 168];
-
-  doc.setFillColor(30, 45, 75);
-  doc.rect(14, y, pageW - 28, 8, "F");
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(6.5);
-  doc.setFont("helvetica", "bold");
-  cols.forEach((c, i) => doc.text(c, cx[i] + 1, y + 5.5));
-  y += 8;
+  y = tableHeader(doc, y, cols, cx, TEAL_P);
 
   (data.perProject ?? []).forEach((p: any, idx: number) => {
-    if (idx % 2 === 0) {
-      doc.setFillColor(15, 22, 40);
-      doc.rect(14, y, pageW - 28, 8, "F");
-    }
-    doc.setTextColor(...WHITE);
+    tableRow(doc, y, idx);
+    doc.setTextColor(...NAVY);
     doc.setFontSize(7);
     doc.setFont("helvetica", "normal");
     const name = p.name.length > 22 ? p.name.substring(0, 22) + "…" : p.name;
     const client = (p.clientName ?? "—").length > 18 ? (p.clientName ?? "—").substring(0, 18) + "…" : (p.clientName ?? "—");
-    doc.text(name, cx[0] + 1, y + 5.5);
-    doc.text(client, cx[1] + 1, y + 5.5);
-    doc.text(String(p.measurements), cx[2] + 1, y + 5.5);
-    doc.setTextColor(...TEAL);
-    doc.text(`${p.avgCompletion}%`, cx[3] + 1, y + 5.5);
-    doc.setTextColor(...WHITE);
-    doc.text(String(p.claims), cx[4] + 1, y + 5.5);
-    doc.setTextColor(...GOLD);
-    doc.text(`$${(p.totalClaimValue).toLocaleString("en-AU", { maximumFractionDigits: 0 })}`, cx[5] + 1, y + 5.5);
-    y += 8;
+    doc.text(name, cx[0] + 2, y + 5);
+    doc.text(client, cx[1] + 2, y + 5);
+    doc.text(String(p.measurements), cx[2] + 2, y + 5);
+    doc.setTextColor(...TEAL_P);
+    doc.setFont("helvetica", "bold");
+    doc.text(`${p.avgCompletion}%`, cx[3] + 2, y + 5);
+    doc.setTextColor(...NAVY);
+    doc.setFont("helvetica", "normal");
+    doc.text(String(p.claims), cx[4] + 2, y + 5);
+    doc.setTextColor(...GOLD_P);
+    doc.setFont("helvetica", "bold");
+    doc.text(`$${(p.totalClaimValue).toLocaleString("en-US", { maximumFractionDigits: 0 })}`, cx[5] + 2, y + 5);
+    y += 7;
     if (y > 235) return;
   });
 
   if (!data.perProject?.length) {
-    doc.setFillColor(...CARD);
-    doc.roundedRect(14, y, pageW - 28, 14, 3, 3, "F");
-    doc.setTextColor(...LIGHT);
+    doc.setFillColor(...CARD_BG);
+    doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "F");
+    doc.setTextColor(...SLATE);
     doc.setFontSize(8);
-    doc.text("No project data for this period.", 14 + (pageW - 28) / 2, y + 9, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.text("No project data recorded for this reporting period.", 14 + (pageW - 28) / 2, y + 9, { align: "center" });
     y += 20;
   } else {
-    y += 4;
+    y += 6;
   }
 
-  // Payment tranche summary
+  // Payment tranche ledger
   if (data.paymentTranches?.length && y < 185) {
-    y = sectionHeading(doc, "PAYMENT TRANCHE LEDGER", y);
-    const trCx2 = [14, 24, 100, 145, 163, 178];
-    doc.setFillColor(30, 45, 25);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...GOLD);
-    doc.setFontSize(5.5);
-    doc.setFont("helvetica", "bold");
-    ["#", "Milestone", "Value", "% of Contract", "Tranche %", "Status"].forEach((h, i) => doc.text(h, trCx2[i] + 1, y + 5));
-    y += 7;
+    y = sectionHeading(doc, "PAYMENT TRANCHE LEDGER", y, GOLD_P);
+    const trCx = [14, 24, 100, 145, 163, 178];
+    y = tableHeader(doc, y, ["#", "Milestone", "Value", "% of Contract", "Tranche %", "Status"], trCx, GOLD_P);
     data.paymentTranches.forEach((tr: any, ri: number) => {
       if (y > 225) return;
-      doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 28, ri % 2 === 0 ? 10 : 15);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...LIGHT);
+      tableRow(doc, y, ri);
+      doc.setTextColor(...NAVY);
       doc.setFontSize(5.5);
       doc.setFont("helvetica", "normal");
-      doc.text(String(tr.tranche ?? ri + 1), trCx2[0] + 1, y + 5);
-      doc.text((tr.milestone ?? "—").substring(0, 42), trCx2[1] + 1, y + 5);
-      doc.setTextColor(...GOLD);
-      doc.text(`$${(tr.value ?? 0).toLocaleString()}`, trCx2[2] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text(`${tr.pct ?? 0}%`, trCx2[3] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text(`${tr.pct ?? 0}%`, trCx2[4] + 1, y + 5);
-      doc.setTextColor(...CYAN);
-      doc.text("Pending", trCx2[5] + 1, y + 5);
+      doc.text(String(tr.tranche ?? ri + 1), trCx[0] + 2, y + 5);
+      doc.text((tr.milestone ?? "—").substring(0, 42), trCx[1] + 2, y + 5);
+      doc.setTextColor(...GOLD_P);
+      doc.setFont("helvetica", "bold");
+      doc.text(`$${(tr.value ?? 0).toLocaleString()}`, trCx[2] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.setFont("helvetica", "normal");
+      doc.text(`${tr.pct ?? 0}%`, trCx[3] + 2, y + 5);
+      doc.text(`${tr.pct ?? 0}%`, trCx[4] + 2, y + 5);
+      doc.setTextColor(...CYAN_P);
+      doc.setFont("helvetica", "bold");
+      doc.text("Pending", trCx[5] + 2, y + 5);
       y += 7;
     });
     y += 6;
   }
 
-  // MARSSIM phase summary
+  // MARSSIM phase schedule
   if (data.marssim?.phases?.length && y < 190) {
     y = sectionHeading(doc, "MARSSIM PHASE SCHEDULE", y);
     const phCx = [14, 22, 90, 130];
-    doc.setFillColor(30, 45, 75);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...TEAL);
-    doc.setFontSize(6);
-    doc.setFont("helvetica", "bold");
-    ["Ph", "Description", "Weeks", "Status"].forEach((h, i) => doc.text(h, phCx[i] + 1, y + 5));
-    y += 7;
+    y = tableHeader(doc, y, ["Ph.", "Phase Description", "Week(s)", "Status"], phCx);
     data.marssim.phases.forEach((ph: any, ri: number) => {
       if (y > 228) return;
-      doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 30, ri % 2 === 0 ? 40 : 55);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...LIGHT);
+      tableRow(doc, y, ri);
+      doc.setTextColor(...TEAL_P);
       doc.setFontSize(5.5);
       doc.setFont("helvetica", "bold");
-      doc.text(String(ph.id ?? ri + 1), phCx[0] + 1, y + 5);
+      doc.text(String(ph.id ?? ri + 1), phCx[0] + 2, y + 5);
+      doc.setTextColor(...NAVY);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(...WHITE);
-      doc.text((ph.name ?? "").substring(0, 48), phCx[1] + 1, y + 5);
-      doc.setTextColor(...GOLD);
-      doc.text(`Wk ${ph.weeks ?? "—"}`, phCx[2] + 1, y + 5);
-      doc.setTextColor(...CYAN);
-      doc.text("Scheduled", phCx[3] + 1, y + 5);
+      doc.text((ph.name ?? "").substring(0, 48), phCx[1] + 2, y + 5);
+      doc.setTextColor(...GOLD_P);
+      doc.text(`Wk ${ph.weeks ?? "—"}`, phCx[2] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.text("Scheduled", phCx[3] + 2, y + 5);
       y += 7;
     });
-    y += 5;
+    y += 6;
   }
 
-  // Verification rate
+  // Verification summary — progress bars
   y = sectionHeading(doc, "VERIFICATION SUMMARY", y < 220 ? y : 220);
   const verRate = s.totalMeasurements > 0 ? Math.round((s.verifiedMeasurements / s.totalMeasurements) * 100) : 0;
   const anaRate = s.totalPhotos > 0 ? Math.round((s.analysedPhotos / s.totalPhotos) * 100) : 0;
+  const halfW2 = (pageW - 28 - 4) / 2;
 
-  doc.setFillColor(...CARD);
-  doc.roundedRect(14, y, (pageW - 28 - 4) / 2, 22, 3, 3, "F");
-  doc.setTextColor(...LIGHT);
-  doc.setFontSize(7);
-  doc.text("Measurement Verification Rate", 14 + (pageW - 28 - 4) / 4, y + 7, { align: "center" });
-  const bw2 = (pageW - 28 - 4) / 2 - 10;
-  doc.setFillColor(...MID);
-  doc.roundedRect(19, y + 12, bw2, 5, 2, 2, "F");
-  doc.setFillColor(...TEAL);
-  doc.roundedRect(19, y + 12, (verRate / 100) * bw2, 5, 2, 2, "F");
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(8);
-  doc.setFont("helvetica", "bold");
-  doc.text(`${verRate}%`, 19 + bw2 + 4, y + 16.5);
-
-  const x2 = 14 + (pageW - 28 - 4) / 2 + 4;
-  doc.setFillColor(...CARD);
-  doc.roundedRect(x2, y, (pageW - 28 - 4) / 2, 22, 3, 3, "F");
-  doc.setTextColor(...LIGHT);
+  // Measurement verification
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y, halfW2, 22, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y, halfW2, 22, 2, 2, "S");
+  doc.setTextColor(...SLATE);
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
-  doc.text("Photo Analysis Rate", x2 + (pageW - 28 - 4) / 4, y + 7, { align: "center" });
-  doc.setFillColor(...MID);
-  doc.roundedRect(x2 + 5, y + 12, bw2, 5, 2, 2, "F");
-  doc.setFillColor(...GOLD);
-  doc.roundedRect(x2 + 5, y + 12, (anaRate / 100) * bw2, 5, 2, 2, "F");
-  doc.setTextColor(...GOLD);
+  doc.text("Measurement Verification Rate", 14 + halfW2 / 2, y + 7, { align: "center" });
+  const barW = halfW2 - 12;
+  doc.setFillColor(...RULE);
+  doc.roundedRect(20, y + 12, barW, 5, 2, 2, "F");
+  doc.setFillColor(...TEAL_P);
+  doc.roundedRect(20, y + 12, (verRate / 100) * barW, 5, 2, 2, "F");
+  doc.setTextColor(...TEAL_P);
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
-  doc.text(`${anaRate}%`, x2 + 5 + bw2 + 4, y + 16.5);
+  doc.text(`${verRate}%`, 20 + barW + 5, y + 16);
+
+  // Photo analysis rate
+  const x2 = 14 + halfW2 + 4;
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(x2, y, halfW2, 22, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(x2, y, halfW2, 22, 2, 2, "S");
+  doc.setTextColor(...SLATE);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text("Photo AI Analysis Rate", x2 + halfW2 / 2, y + 7, { align: "center" });
+  doc.setFillColor(...RULE);
+  doc.roundedRect(x2 + 6, y + 12, barW, 5, 2, 2, "F");
+  doc.setFillColor(...GOLD_P);
+  doc.roundedRect(x2 + 6, y + 12, (anaRate / 100) * barW, 5, 2, 2, "F");
+  doc.setTextColor(...GOLD_P);
+  doc.setFontSize(8);
+  doc.setFont("helvetica", "bold");
+  doc.text(`${anaRate}%`, x2 + 6 + barW + 5, y + 16);
 
   docFooter(doc, data.sovereignHash);
   doc.save(`Monthly_QS_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
@@ -516,7 +552,7 @@ export function exportMonthlyPDF(data: any) {
 
 export function exportMonthlyCSV(data: any) {
   const rows = [
-    ["Project", "Client", "Measurements", "Verified", "Flagged", "BOQ Items", "Avg Completion %", "Claims", "Claim Value AUD"],
+    ["Project", "Client", "Measurements", "Verified", "Flagged", "BOQ Items", "Avg Completion %", "Claims", "Claim Value (USD)"],
     ...(data.perProject ?? []).map((p: any) => [
       p.name, p.clientName ?? "", p.measurements, p.verified, p.flagged,
       p.boqItems, p.avgCompletion, p.claims, p.totalClaimValue,
@@ -527,7 +563,7 @@ export function exportMonthlyCSV(data: any) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DEFICIENCY REPORT
+// DCGL DEFICIENCY & EXCEEDANCE REPORT
 // ─────────────────────────────────────────────────────────────────────────────
 export function exportDeficiencyPDF(data: any) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -535,159 +571,167 @@ export function exportDeficiencyPDF(data: any) {
 
   let y = docHeader(
     doc,
-    "DCGL DEFICIENCY & EXCEEDANCE REPORT",
-    `Smith-East Lab · KUMC · MARSSIM Survey  |  Isotopes: C-14 & H-3  |  KDHE K.A.R. 28-35`,
+    "DCGL Deficiency & Exceedance Report",
+    `Smith-East Lab (SEL)  ·  KUMC  ·  Isotopes: C-14 & H-3  ·  KDHE K.A.R. 28-35  ·  NUREG-1575`,
     "ALERT",
-    ORANGE
+    ORANGE_P
   );
 
-  // Facility strip
-  doc.setFillColor(40, 15, 5);
-  doc.roundedRect(14, y - 4, pageW - 28, 10, 2, 2, "F");
-  doc.setTextColor(...LIGHT);
+  // Regulatory strip
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "F");
+  doc.setDrawColor(...ORANGE_P);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Regulatory: NUREG-1575 (MARSSIM) · NUREG-1757 Vol.2 · KDHE K.A.R. 28-35 · 10 CFR Part 20  |  KDHE 24-hour notification rule applies to confirmed DCGL exceedances", 18, y + 2);
-  y += 12;
+  doc.text("NUREG-1575 (MARSSIM)  ·  NUREG-1757 Vol.2  ·  KDHE K.A.R. 28-35  ·  10 CFR Part 20  |  KDHE 24-hour notification rule applies to confirmed DCGL exceedances", 18, y + 3);
+  y += 14;
 
   // Severity stat boxes
   const bw = (pageW - 28 - 6) / 3;
-  statBox(doc, 14, y, bw, "CRITICAL  (<50% conf)", String(data.severityBreakdown?.critical ?? 0), RED);
-  statBox(doc, 14 + bw + 3, y, bw, "HIGH  (50–70% conf)", String(data.severityBreakdown?.high ?? 0), ORANGE);
-  statBox(doc, 14 + (bw + 3) * 2, y, bw, "MODERATE  (≥70% conf)", String(data.severityBreakdown?.moderate ?? 0), GOLD);
+  statBox(doc, 14, y, bw, "Critical  (<50% confidence)", String(data.severityBreakdown?.critical ?? 0), RED_P);
+  statBox(doc, 14 + bw + 3, y, bw, "High  (50–70% confidence)", String(data.severityBreakdown?.high ?? 0), ORANGE_P);
+  statBox(doc, 14 + (bw + 3) * 2, y, bw, "Moderate  (≥70% confidence)", String(data.severityBreakdown?.moderate ?? 0), GOLD_P);
   y += 30;
 
   // DCGL threshold reference
-  y = sectionHeading(doc, "DCGL THRESHOLD REFERENCE", y);
+  y = sectionHeading(doc, "DCGL THRESHOLD REFERENCE", y, ORANGE_P);
   const thresholds = data.dcglThresholds ?? [
     { name: "C-14", dcglW: 5000, unit: "dpm/100cm²", method: "Gas proportional / LSC", scannable: true },
-    { name: "H-3", dcglW: 15000, unit: "dpm/100cm²", method: "LSC ONLY — not scannable", scannable: false },
+    { name: "H-3", dcglW: 15000, unit: "dpm/100cm²", method: "LSC only — not detectable by scan", scannable: false },
   ];
-  const thColX = [14, 45, 85, 128, 170];
-  doc.setFillColor(50, 20, 10);
-  doc.rect(14, y, pageW - 28, 7, "F");
-  doc.setTextColor(...ORANGE);
-  doc.setFontSize(6);
-  doc.setFont("helvetica", "bold");
-  ["Isotope", "DCGL_W", "Unit", "Detection Method", "Scan"].forEach((h, i) => doc.text(h, thColX[i] + 1, y + 5));
-  y += 7;
+  const thColX = [14, 44, 84, 128, 170];
+  y = tableHeader(doc, y, ["Isotope", "DCGL_W", "Unit", "Detection Method", "Direct Scan"], thColX, ORANGE_P);
   thresholds.forEach((iso: any, ri: number) => {
-    doc.setFillColor(ri % 2 === 0 ? 28 : 22, ri % 2 === 0 ? 12 : 10, ri % 2 === 0 ? 5 : 3);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...WHITE);
+    tableRow(doc, y, ri);
+    doc.setTextColor(...NAVY);
     doc.setFontSize(6.5);
+    doc.setFont("helvetica", "bold");
+    doc.text(iso.name, thColX[0] + 2, y + 5);
+    doc.setTextColor(...ORANGE_P);
+    doc.text((iso.dcglW ?? "—").toLocaleString(), thColX[1] + 2, y + 5);
+    doc.setTextColor(...SLATE);
     doc.setFont("helvetica", "normal");
-    doc.text(iso.name, thColX[0] + 1, y + 5);
-    doc.setTextColor(...ORANGE);
-    doc.text(iso.dcglW?.toLocaleString() ?? "—", thColX[1] + 1, y + 5);
-    doc.setTextColor(...WHITE);
-    doc.text(iso.unit ?? "dpm/100cm²", thColX[2] + 1, y + 5);
-    doc.text(iso.method ?? "—", thColX[3] + 1, y + 5);
-    doc.setTextColor(iso.scannable ? TEAL[0] : RED[0], iso.scannable ? TEAL[1] : RED[1], iso.scannable ? TEAL[2] : RED[2]);
-    doc.text(iso.scannable ? "YES" : "NO", thColX[4] + 1, y + 5);
+    doc.text(iso.unit ?? "dpm/100cm²", thColX[2] + 2, y + 5);
+    doc.text(iso.method ?? "—", thColX[3] + 2, y + 5);
+    doc.setTextColor(iso.scannable ? TEAL_P[0] : RED_P[0], iso.scannable ? TEAL_P[1] : RED_P[1], iso.scannable ? TEAL_P[2] : RED_P[2]);
+    doc.setFont("helvetica", "bold");
+    doc.text(iso.scannable ? "Yes" : "No", thColX[4] + 2, y + 5);
     y += 7;
   });
-  y += 5;
+  y += 6;
 
-  // Alert banner
+  // Status banner
   if ((data.totalFlagged ?? 0) > 0) {
-    doc.setFillColor(60, 20, 5);
-    doc.roundedRect(14, y, pageW - 28, 14, 3, 3, "F");
-    doc.setDrawColor(...ORANGE);
+    doc.setFillColor(255, 245, 238);
+    doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "F");
+    doc.setDrawColor(...ORANGE_P);
     doc.setLineWidth(0.4);
-    doc.roundedRect(14, y, pageW - 28, 14, 3, 3, "S");
-    doc.setTextColor(...ORANGE);
-    doc.setFontSize(8);
+    doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "S");
+    doc.setFillColor(...ORANGE_P);
+    doc.rect(14, y, 3, 14, "F");
+    doc.setTextColor(...ORANGE_P);
+    doc.setFontSize(7.5);
     doc.setFont("helvetica", "bold");
-    doc.text(`WARNING: ${data.totalFlagged} DCGL exceedance(s) across ${data.affectedProjects} project(s). KDHE notification may be required within 24 hours.`, 20, y + 9);
+    doc.text(
+      `Notice: ${data.totalFlagged} DCGL exceedance(s) detected across ${data.affectedProjects} project(s). Assess KDHE notification obligation within 24 hours.`,
+      21, y + 9
+    );
     y += 20;
   } else {
-    doc.setFillColor(0, 40, 30);
-    doc.roundedRect(14, y, pageW - 28, 14, 3, 3, "F");
-    doc.setTextColor(...TEAL);
-    doc.setFontSize(8);
+    doc.setFillColor(238, 251, 246);
+    doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "F");
+    doc.setDrawColor(...TEAL_P);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "S");
+    doc.setFillColor(...TEAL_P);
+    doc.rect(14, y, 3, 14, "F");
+    doc.setTextColor(...TEAL_P);
+    doc.setFontSize(7.5);
     doc.setFont("helvetica", "bold");
-    doc.text("✓ No DCGL exceedances detected. All survey measurements within regulatory thresholds.", 20, y + 9);
+    doc.text("All survey measurements within regulatory DCGL thresholds. No KDHE notification required at this time.", 21, y + 9);
     y += 20;
   }
 
-  // DCGL exceedance table
-  y = sectionHeading(doc, "DCGL EXCEEDANCE LOG", y);
+  // Exceedance log table
+  y = sectionHeading(doc, "DCGL EXCEEDANCE LOG", y, ORANGE_P);
 
   if (!data.dcglFlags?.length) {
-    doc.setFillColor(...CARD);
-    doc.roundedRect(14, y, pageW - 28, 16, 3, 3, "F");
-    doc.setTextColor(...TEAL);
+    doc.setFillColor(...CARD_BG);
+    doc.roundedRect(14, y, pageW - 28, 16, 2, 2, "F");
+    doc.setTextColor(...SLATE);
     doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
-    doc.text("✓ No exceedances in current dataset. Survey proceeding within DCGL thresholds.", 14 + (pageW - 28) / 2, y + 10, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.text("No exceedances in current dataset. Survey proceeding within DCGL thresholds.", 14 + (pageW - 28) / 2, y + 10, { align: "center" });
     y += 24;
   } else {
-    const cols = ["Survey Unit", "Class", "Isotope", "Measured", "DCGL_W", "Factor", "Location", "Action"];
+    const cols = ["Survey Unit", "Class", "Isotope", "Measured", "DCGL_W", "Factor", "Location", "Required Action"];
     const cx = [14, 36, 55, 70, 88, 105, 122, 158];
-    doc.setFillColor(50, 20, 10);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...ORANGE);
-    doc.setFontSize(5.5);
-    doc.setFont("helvetica", "bold");
-    cols.forEach((c, i) => doc.text(c, cx[i] + 1, y + 5));
-    y += 7;
+    y = tableHeader(doc, y, cols, cx, ORANGE_P);
 
     for (const item of (data.dcglFlags ?? []).slice(0, 18)) {
-      doc.setFillColor(28, 12, 5);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...WHITE);
+      tableRow(doc, y, 1);
+      doc.setTextColor(...NAVY);
       doc.setFontSize(5.5);
       doc.setFont("helvetica", "normal");
-      doc.text((item.surveyUnit ?? "—").substring(0, 12), cx[0] + 1, y + 5);
-      doc.text((item.surveyClass ?? "—").substring(0, 8), cx[1] + 1, y + 5);
-      doc.setTextColor(item.isotope === "H-3" ? GOLD[0] : CYAN[0], item.isotope === "H-3" ? GOLD[1] : CYAN[1], item.isotope === "H-3" ? GOLD[2] : CYAN[2]);
-      doc.text(item.isotope ?? "—", cx[2] + 1, y + 5);
-      doc.setTextColor(...WHITE);
-      doc.text(String(item.measuredDpm ?? item.measuredValue ?? "—"), cx[3] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text(String(item.dcglW ?? "—"), cx[4] + 1, y + 5);
-      doc.setTextColor(...RED);
-      doc.text(`${item.exceedanceFactor}x`, cx[5] + 1, y + 5);
-      doc.setTextColor(...WHITE);
-      doc.text((item.location ?? "—").substring(0, 18), cx[6] + 1, y + 5);
-      doc.setTextColor(...ORANGE);
-      doc.text((item.actionRequired ?? "—").substring(0, 22), cx[7] + 1, y + 5);
+      doc.text((item.surveyUnit ?? "—").substring(0, 12), cx[0] + 2, y + 5);
+      doc.text((item.surveyClass ?? "—").substring(0, 8), cx[1] + 2, y + 5);
+      doc.setTextColor(item.isotope === "H-3" ? GOLD_P[0] : CYAN_P[0], item.isotope === "H-3" ? GOLD_P[1] : CYAN_P[1], item.isotope === "H-3" ? GOLD_P[2] : CYAN_P[2]);
+      doc.setFont("helvetica", "bold");
+      doc.text(item.isotope ?? "—", cx[2] + 2, y + 5);
+      doc.setTextColor(...NAVY);
+      doc.setFont("helvetica", "normal");
+      doc.text(String(item.measuredDpm ?? item.measuredValue ?? "—"), cx[3] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.text(String(item.dcglW ?? "—"), cx[4] + 2, y + 5);
+      doc.setTextColor(...RED_P);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${item.exceedanceFactor}×`, cx[5] + 2, y + 5);
+      doc.setTextColor(...NAVY);
+      doc.setFont("helvetica", "normal");
+      doc.text((item.location ?? "—").substring(0, 18), cx[6] + 2, y + 5);
+      doc.setTextColor(...ORANGE_P);
+      doc.text((item.actionRequired ?? "—").substring(0, 22), cx[7] + 2, y + 5);
       y += 7;
       if (y > 228) break;
     }
     if ((data.dcglFlags ?? []).length > 18) {
-      doc.setTextColor(...LIGHT);
+      doc.setTextColor(...SLATE);
       doc.setFontSize(6.5);
-      doc.text(`… and ${(data.dcglFlags ?? []).length - 18} more. Export raw data for full dataset.`, 14, y + 5);
+      doc.setFont("helvetica", "italic");
+      doc.text(`… and ${(data.dcglFlags ?? []).length - 18} additional record(s). Export raw data for complete dataset.`, 14, y + 5);
       y += 10;
     }
     y += 4;
   }
 
-  // Agent findings
+  // 4-Agent compliance assessment
   if (data.agentFindings?.length) {
-    y = sectionHeading(doc, "4-AGENT COMPLIANCE ASSESSMENT", y);
+    y = sectionHeading(doc, "4-AGENT COMPLIANCE ASSESSMENT", y, TEAL_P);
     const agentColors: Record<string, [number, number, number]> = {
-      SecuritySentinel: ORANGE, AiOracle: CYAN, DataWizard: TEAL, ComplianceChief: [160, 100, 255],
+      SecuritySentinel: ORANGE_P, AiOracle: CYAN_P, DataWizard: TEAL_P, ComplianceChief: VIOLET_P,
     };
     for (const af of data.agentFindings) {
-      if (y > 230) break;
-      doc.setFillColor(...CARD);
-      doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "F");
-      const col = agentColors[af.agent] ?? TEAL;
-      doc.setDrawColor(...col);
-      doc.setLineWidth(0.25);
-      doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "S");
+      if (y > 228) break;
+      const col = agentColors[af.agent] ?? TEAL_P;
+      doc.setFillColor(...CARD_BG);
+      doc.roundedRect(14, y, pageW - 28, 15, 2, 2, "F");
+      doc.setDrawColor(...RULE);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(14, y, pageW - 28, 15, 2, 2, "S");
+      doc.setFillColor(...col);
+      doc.rect(14, y, 3, 15, "F");
       doc.setTextColor(...col);
       doc.setFontSize(6.5);
       doc.setFont("helvetica", "bold");
-      doc.text(af.agent, 18, y + 5.5);
-      doc.setTextColor(...LIGHT);
+      doc.text(af.agent, 20, y + 5.5);
+      doc.setTextColor(...NAVY);
       doc.setFont("helvetica", "normal");
-      const wrapped = doc.splitTextToSize(af.finding, pageW - 48);
-      doc.text(wrapped[0] ?? "", 18, y + 11);
-      y += 17;
+      const wrapped = doc.splitTextToSize(af.finding, pageW - 46);
+      doc.text(wrapped[0] ?? "", 20, y + 11.5);
+      y += 18;
     }
   }
 
@@ -696,7 +740,7 @@ export function exportDeficiencyPDF(data: any) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// RAW DATA EXPORT (CSV + JSON)
+// RAW DATA EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
 export function exportRawCSV(data: any) {
   const rows = [
@@ -726,205 +770,197 @@ export function exportMarsSimStatusPDF(data: any) {
 
   let y = docHeader(
     doc,
-    "MARSSIM SURVEY STATUS REPORT",
-    `${data.facility ?? "Smith-East Lab"}  ·  ${data.client ?? "KUMC"}  ·  ${data.consultant ?? "Collins Federal Services"}`,
-    "NUCLEAR",
-    ORANGE
+    "MARSSIM Final Status Survey — Status Report",
+    `${data.facility ?? "Smith-East Lab (SEL)"}  ·  ${data.client ?? "KUMC"}  ·  ${data.consultant ?? "Collins Federal Services"}`,
+    "FSS",
+    ORANGE_P
   );
 
   // Facility info strip
-  doc.setFillColor(15, 25, 45);
-  doc.roundedRect(14, y - 4, pageW - 28, 10, 2, 2, "F");
-  doc.setTextColor(...LIGHT);
+  const bs = data.buildingStats ?? { totalSqft: 32600, levels: 4, buildings: 1 };
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y - 3, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  const bs = data.buildingStats ?? { totalSqft: 32600, levels: 4, buildings: 1 };
-  doc.text(`${data.address ?? "3901 Rainbow Blvd, Kansas City, KS 66160"}  |  ${bs.totalSqft?.toLocaleString()} sqft · ${bs.levels} Levels · ${bs.buildings} Building  |  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`, 18, y + 2);
-  y += 12;
+  doc.text(
+    `${data.address ?? "3901 Rainbow Blvd, Kansas City, KS 66160"}  ·  ${bs.totalSqft?.toLocaleString()} sqft  ·  ${bs.levels} Levels  ·  ${bs.buildings} Building  ·  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`,
+    18, y + 3
+  );
+  y += 14;
 
   // Survey unit summary stat boxes
   const su = data.surveyUnitSummary ?? {};
   const bw4 = (pageW - 28 - 9) / 4;
-  statBox(doc, 14, y, bw4, "Units Cleared", String(su.cleared ?? 0), TEAL);
-  statBox(doc, 14 + bw4 + 3, y, bw4, "In Progress", String(su.inProgress ?? 0), CYAN);
-  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "Exceedances", String(su.exceedances ?? 0), (su.exceedances ?? 0) > 0 ? RED : TEAL);
-  statBox(doc, 14 + (bw4 + 3) * 3, y, bw4, "Overall Completion", `${su.overallCompletion ?? 0}%`, GOLD);
+  statBox(doc, 14, y, bw4, "Units Cleared", String(su.cleared ?? 0), TEAL_P);
+  statBox(doc, 14 + bw4 + 3, y, bw4, "In Progress", String(su.inProgress ?? 0), CYAN_P);
+  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "Exceedances", String(su.exceedances ?? 0), (su.exceedances ?? 0) > 0 ? RED_P : TEAL_P);
+  statBox(doc, 14 + (bw4 + 3) * 3, y, bw4, "Overall Completion", `${su.overallCompletion ?? 0}%`, GOLD_P);
   y += 30;
 
-  // Survey units table
+  // Survey unit status table
   y = sectionHeading(doc, "SURVEY UNIT STATUS — BY CLASS", y);
-  const suCols = ["Survey Unit", "Class", "Status", "Location", "Measurements", "Verified", "Completion %"];
+  const suCols = ["Survey Unit", "Class", "Status", "Location", "Measurements", "Verified", "Completion"];
   const suCx = [14, 38, 60, 82, 132, 152, 167];
-  doc.setFillColor(30, 45, 75);
-  doc.rect(14, y, pageW - 28, 7, "F");
-  doc.setTextColor(...TEAL);
-  doc.setFontSize(5.5);
-  doc.setFont("helvetica", "bold");
-  suCols.forEach((c, i) => doc.text(c, suCx[i] + 1, y + 5));
-  y += 7;
+  y = tableHeader(doc, y, suCols, suCx);
 
   const statusColor = (s: string): [number, number, number] => {
-    if (s === "Cleared") return TEAL;
-    if (s === "Exceedance") return RED;
-    if (s === "In Progress") return GOLD;
-    return LIGHT;
+    if (s === "Cleared") return TEAL_P;
+    if (s === "Exceedance") return RED_P;
+    if (s === "In Progress") return GOLD_P;
+    return SLATE;
   };
 
   (data.surveyUnits ?? []).slice(0, 20).forEach((u: any, ri: number) => {
-    doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 30, ri % 2 === 0 ? 40 : 55);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...WHITE);
+    tableRow(doc, y, ri);
+    doc.setTextColor(...NAVY);
     doc.setFontSize(5.5);
     doc.setFont("helvetica", "normal");
-    doc.text((u.unit ?? "—").substring(0, 14), suCx[0] + 1, y + 5);
-    doc.text((u.class ?? "—").substring(0, 10), suCx[1] + 1, y + 5);
+    doc.text((u.unit ?? "—").substring(0, 14), suCx[0] + 2, y + 5);
+    doc.text((u.class ?? "—").substring(0, 10), suCx[1] + 2, y + 5);
     const sc = statusColor(u.status ?? "Pending");
     doc.setTextColor(...sc);
-    doc.text((u.status ?? "Pending").substring(0, 12), suCx[2] + 1, y + 5);
-    doc.setTextColor(...WHITE);
-    doc.text((u.location ?? "—").substring(0, 26), suCx[3] + 1, y + 5);
-    doc.text(String(u.measurementsTaken ?? 0), suCx[4] + 1, y + 5);
-    doc.setTextColor(...TEAL);
-    doc.text(String(u.verified ?? 0), suCx[5] + 1, y + 5);
-    doc.setTextColor(...GOLD);
-    doc.text(`${u.completionPct ?? 0}%`, suCx[6] + 1, y + 5);
+    doc.setFont("helvetica", "bold");
+    doc.text((u.status ?? "Pending").substring(0, 12), suCx[2] + 2, y + 5);
+    doc.setTextColor(...NAVY);
+    doc.setFont("helvetica", "normal");
+    doc.text((u.location ?? "—").substring(0, 26), suCx[3] + 2, y + 5);
+    doc.text(String(u.measurementsTaken ?? 0), suCx[4] + 2, y + 5);
+    doc.setTextColor(...TEAL_P);
+    doc.setFont("helvetica", "bold");
+    doc.text(String(u.verified ?? 0), suCx[5] + 2, y + 5);
+    doc.setTextColor(...GOLD_P);
+    doc.text(`${u.completionPct ?? 0}%`, suCx[6] + 2, y + 5);
     y += 7;
     if (y > 215) return;
   });
   y += 6;
 
-  // MARSSIM phase progress
+  // MARSSIM 7-phase schedule
   if (y < 190) {
     y = sectionHeading(doc, "MARSSIM 7-PHASE DECOMMISSIONING SCHEDULE", y);
     const phases = data.phases ?? [];
     const phaseCx = [14, 100, 145, 160];
-    doc.setFillColor(30, 45, 75);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...TEAL);
-    doc.setFontSize(6);
-    doc.setFont("helvetica", "bold");
-    ["Phase", "Description", "Weeks", "Status"].forEach((h, i) => doc.text(h, phaseCx[i] + 1, y + 5));
-    y += 7;
+    y = tableHeader(doc, y, ["Phase", "Description", "Week(s)", "Status"], phaseCx);
     phases.slice(0, 7).forEach((ph: any, ri: number) => {
       if (y > 228) return;
-      doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 30, ri % 2 === 0 ? 40 : 55);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...LIGHT);
+      tableRow(doc, y, ri);
+      doc.setTextColor(...TEAL_P);
       doc.setFontSize(5.5);
       doc.setFont("helvetica", "bold");
-      doc.text(`Phase ${ph.id ?? ri + 1}`, phaseCx[0] + 1, y + 5);
+      doc.text(`Phase ${ph.id ?? ri + 1}`, phaseCx[0] + 2, y + 5);
+      doc.setTextColor(...NAVY);
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(...WHITE);
-      doc.text((ph.name ?? "").substring(0, 48), phaseCx[1] + 1, y + 5);
-      doc.setTextColor(...GOLD);
-      doc.text(`Wk ${ph.weeks ?? "—"}`, phaseCx[2] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text("Scheduled", phaseCx[3] + 1, y + 5);
+      doc.text((ph.name ?? "").substring(0, 48), phaseCx[1] + 2, y + 5);
+      doc.setTextColor(...GOLD_P);
+      doc.text(`Wk ${ph.weeks ?? "—"}`, phaseCx[2] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.text("Scheduled", phaseCx[3] + 2, y + 5);
       y += 7;
     });
-    y += 5;
+    y += 6;
   }
 
-  // Payment tranches
+  // Payment tranche status
   if (y < 200) {
-    y = sectionHeading(doc, "PAYMENT TRANCHE STATUS", y);
+    y = sectionHeading(doc, "PAYMENT TRANCHE STATUS", y, GOLD_P);
     const tranches = data.paymentTranches ?? [];
     const trCx = [14, 24, 90, 140, 165];
-    doc.setFillColor(30, 45, 75);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...GOLD);
-    doc.setFontSize(6);
-    doc.setFont("helvetica", "bold");
-    ["#", "Milestone", "Value", "%", "Status"].forEach((h, i) => doc.text(h, trCx[i] + 1, y + 5));
-    y += 7;
+    y = tableHeader(doc, y, ["#", "Milestone", "Value", "%", "Status"], trCx, GOLD_P);
     tranches.forEach((tr: any, ri: number) => {
       if (y > 228) return;
-      doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 28, ri % 2 === 0 ? 35 : 42);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...LIGHT);
+      tableRow(doc, y, ri);
+      doc.setTextColor(...NAVY);
       doc.setFontSize(5.5);
       doc.setFont("helvetica", "normal");
-      doc.text(String(tr.tranche ?? ri + 1), trCx[0] + 1, y + 5);
-      doc.text((tr.milestone ?? "—").substring(0, 38), trCx[1] + 1, y + 5);
-      doc.setTextColor(...GOLD);
-      doc.text(`$${(tr.value ?? 0).toLocaleString()}`, trCx[2] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text(`${tr.pct ?? 0}%`, trCx[3] + 1, y + 5);
-      doc.setTextColor(...CYAN);
-      doc.text("Pending", trCx[4] + 1, y + 5);
+      doc.text(String(tr.tranche ?? ri + 1), trCx[0] + 2, y + 5);
+      doc.text((tr.milestone ?? "—").substring(0, 38), trCx[1] + 2, y + 5);
+      doc.setTextColor(...GOLD_P);
+      doc.setFont("helvetica", "bold");
+      doc.text(`$${(tr.value ?? 0).toLocaleString()}`, trCx[2] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.setFont("helvetica", "normal");
+      doc.text(`${tr.pct ?? 0}%`, trCx[3] + 2, y + 5);
+      doc.setTextColor(...CYAN_P);
+      doc.setFont("helvetica", "bold");
+      doc.text("Pending", trCx[4] + 2, y + 5);
       y += 7;
     });
-    y += 5;
+    y += 6;
   }
 
   // Isotope parameters
   if (y < 205) {
     y = sectionHeading(doc, "ISOTOPE PARAMETERS", y);
     const isotopes = data.isotopes ?? [];
-    const iColX = [14, 35, 68, 110, 155, 175];
-    doc.setFillColor(30, 45, 75);
-    doc.rect(14, y, pageW - 28, 7, "F");
-    doc.setTextColor(...TEAL);
-    doc.setFontSize(6);
-    doc.setFont("helvetica", "bold");
-    ["Isotope", "DCGL_W", "Unit", "Method", "Scannable", "Notes"].forEach((h, i) => doc.text(h, iColX[i] + 1, y + 5));
-    y += 7;
+    const iColX = [14, 34, 68, 110, 155, 175];
+    y = tableHeader(doc, y, ["Isotope", "DCGL_W", "Unit", "Detection Method", "Scannable", "Notes"], iColX);
     isotopes.forEach((iso: any, ri: number) => {
-      doc.setFillColor(ri % 2 === 0 ? 15 : 20, ri % 2 === 0 ? 22 : 30, ri % 2 === 0 ? 40 : 55);
-      doc.rect(14, y, pageW - 28, 7, "F");
-      doc.setTextColor(...WHITE);
+      tableRow(doc, y, ri);
+      doc.setTextColor(...NAVY);
       doc.setFontSize(5.5);
+      doc.setFont("helvetica", "bold");
+      doc.text(iso.name ?? "—", iColX[0] + 2, y + 5);
+      doc.setTextColor(...TEAL_P);
+      doc.text((iso.dcglW ?? 0).toLocaleString(), iColX[1] + 2, y + 5);
+      doc.setTextColor(...SLATE);
       doc.setFont("helvetica", "normal");
-      doc.text(iso.name ?? "—", iColX[0] + 1, y + 5);
-      doc.setTextColor(...TEAL);
-      doc.text((iso.dcglW ?? 0).toLocaleString(), iColX[1] + 1, y + 5);
-      doc.setTextColor(...WHITE);
-      doc.text(iso.unit ?? "dpm/100cm²", iColX[2] + 1, y + 5);
-      doc.text((iso.method ?? "").substring(0, 22), iColX[3] + 1, y + 5);
-      doc.setTextColor(iso.scannable ? TEAL[0] : ORANGE[0], iso.scannable ? TEAL[1] : ORANGE[1], iso.scannable ? TEAL[2] : ORANGE[2]);
-      doc.text(iso.scannable ? "YES" : "LSC ONLY", iColX[4] + 1, y + 5);
-      doc.setTextColor(...LIGHT);
-      doc.text(iso.scannable ? "Direct scan applicable" : "Smear sample required", iColX[5] + 1, y + 5);
+      doc.text(iso.unit ?? "dpm/100cm²", iColX[2] + 2, y + 5);
+      doc.text((iso.method ?? "").substring(0, 22), iColX[3] + 2, y + 5);
+      doc.setTextColor(iso.scannable ? TEAL_P[0] : ORANGE_P[0], iso.scannable ? TEAL_P[1] : ORANGE_P[1], iso.scannable ? TEAL_P[2] : ORANGE_P[2]);
+      doc.setFont("helvetica", "bold");
+      doc.text(iso.scannable ? "Yes" : "LSC only", iColX[4] + 2, y + 5);
+      doc.setTextColor(...SLATE);
+      doc.setFont("helvetica", "normal");
+      doc.text(iso.scannable ? "Direct scan applicable" : "Smear sample required", iColX[5] + 2, y + 5);
       y += 7;
     });
-    y += 5;
+    y += 6;
   }
 
-  // 4-agent assessment
+  // 4-Agent consensus assessment
   if (y < 210 && data.agentAssessment?.length) {
     y = sectionHeading(doc, "4-AGENT CONSENSUS ASSESSMENT", y);
     const agentColors: Record<string, [number, number, number]> = {
-      SecuritySentinel: ORANGE, AiOracle: CYAN, DataWizard: TEAL, ComplianceChief: [160, 100, 255],
+      SecuritySentinel: ORANGE_P, AiOracle: CYAN_P, DataWizard: TEAL_P, ComplianceChief: VIOLET_P,
     };
     for (const aa of data.agentAssessment) {
       if (y > 225) break;
-      doc.setFillColor(...CARD);
-      doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "F");
-      const col = agentColors[aa.agent] ?? TEAL;
-      doc.setDrawColor(...col);
-      doc.setLineWidth(0.25);
-      doc.roundedRect(14, y, pageW - 28, 14, 2, 2, "S");
+      const col = agentColors[aa.agent] ?? TEAL_P;
+      doc.setFillColor(...CARD_BG);
+      doc.roundedRect(14, y, pageW - 28, 15, 2, 2, "F");
+      doc.setDrawColor(...RULE);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(14, y, pageW - 28, 15, 2, 2, "S");
+      doc.setFillColor(...col);
+      doc.rect(14, y, 3, 15, "F");
       doc.setTextColor(...col);
       doc.setFontSize(6.5);
       doc.setFont("helvetica", "bold");
-      doc.text(`${aa.agent}  [${aa.confidence ?? 90}% conf]`, 18, y + 5.5);
-      doc.setTextColor(...LIGHT);
+      doc.text(`${aa.agent}  [Confidence: ${aa.confidence ?? 90}%]`, 20, y + 5.5);
+      doc.setTextColor(...NAVY);
       doc.setFont("helvetica", "normal");
-      const wrapped = doc.splitTextToSize(aa.finding ?? "", pageW - 50);
-      doc.text(wrapped[0] ?? "", 18, y + 11);
-      y += 17;
+      const wrapped = doc.splitTextToSize(aa.finding ?? "", pageW - 46);
+      doc.text(wrapped[0] ?? "", 20, y + 11.5);
+      y += 18;
     }
   }
 
-  // Regulatory references
-  y = sectionHeading(doc, "REGULATORY FRAMEWORK", y < 225 ? y : 225);
+  // Regulatory framework
+  y = sectionHeading(doc, "APPLICABLE REGULATORY FRAMEWORK", y < 222 ? y : 222, SLATE);
   const regs = data.regulatory ?? ["NUREG-1575 (MARSSIM)", "NUREG-1757 Vol.2", "KDHE K.A.R. 28-35", "10 CFR Part 20"];
-  doc.setFillColor(...CARD);
+  doc.setFillColor(...CARD_BG);
   doc.roundedRect(14, y, pageW - 28, 10, 2, 2, "F");
-  doc.setTextColor(...LIGHT);
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y, pageW - 28, 10, 2, 2, "S");
+  doc.setTextColor(...NAVY);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text(regs.join("  ·  "), 18, y + 6.5);
+  doc.text(regs.join("   ·   "), 18, y + 6.5);
   y += 14;
 
   docFooter(doc, data.sovereignHash);
