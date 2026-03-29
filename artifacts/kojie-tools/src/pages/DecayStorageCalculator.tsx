@@ -192,10 +192,10 @@ export default function DecayStorageCalculator() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-mono text-xs uppercase tracking-wider mb-6">
             <TrendingDown className="w-3.5 h-3.5" />
-            Decay-in-Storage · 10 CFR 61.56
+            Radioactive Storage · 10 CFR 61.56
           </div>
           <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
-            Decay-in-Storage<br />
+            Radioactive Storage<br />
             <span className="text-emerald-400">Calculator</span>
           </h1>
           <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">

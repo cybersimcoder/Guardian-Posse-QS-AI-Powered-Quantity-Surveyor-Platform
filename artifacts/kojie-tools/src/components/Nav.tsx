@@ -11,7 +11,7 @@ const TOOL_LINKS = [
   { label: "N_min Calculator",    path: "/sample-size-calculator",desc: "MARSSIM sample size"              },
   { label: "Sign Test",           path: "/sign-test-calculator", desc: "Exact binomial clearance test"    },
   { label: "Waste Classification",path: "/waste-classification", desc: "10 CFR 61.55 summing fractions"  },
-  { label: "Decay-in-Storage",    path: "/decay-storage",        desc: "Optimise disposal timing & cost" },
+  { label: "Radioactive Storage",  path: "/decay-storage",        desc: "Optimise disposal timing & cost" },
   { label: "Smear Converter",     path: "/smear-converter",      desc: "dpm/100cm² → Ci/m³"              },
   { label: "Volume Estimator",    path: "/volume-estimator",     desc: "D&D waste volume & containers"   },
   { label: "Shielding Calc",      path: "/shielding-calculator", desc: "Gamma shielding thickness (HVL)"  },
