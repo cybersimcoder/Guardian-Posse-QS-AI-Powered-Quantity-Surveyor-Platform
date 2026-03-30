@@ -714,7 +714,57 @@ router.post("/documents/parse-xer", (req, res) => {
       }
     }
 
-    res.json({ success: true, parsedAt: new Date().toISOString(), ...analysis });
+    // ── Persist XER to Knowledge Bank DB (Fix 1: XER was never saved to DB) ──
+    const filename = (req.query.filename as string | undefined) || `schedule-${Date.now()}.xer`;
+    const id = crypto.randomUUID();
+    const now = new Date();
+    const xerHash = analysis.consensus?.sovereign144Hash ?? `S144-XER-${crypto.randomUUID().toUpperCase().slice(0, 16)}`;
+    const xerFindings = [
+      `Activities: ${analysis.summary?.totalActivities ?? 0}`,
+      `Milestones: ${analysis.summary?.milestones ?? 0}`,
+      `Critical path: ${analysis.summary?.criticalActivities ?? 0} activities`,
+      `Schedule health: ${analysis.summary?.healthScore ?? 0}/100`,
+      analysis.summary?.inProgress > 0 ? `In Progress: ${analysis.summary.inProgress}` : null,
+      analysis.summary?.completed > 0 ? `Completed: ${analysis.summary.completed}` : null,
+      analysis.project?.planStart ? `Baseline: ${analysis.project.planStart} → ${analysis.project.planEnd ?? "TBD"}` : null,
+    ].filter(Boolean) as string[];
+    const xerSummary = `Schedule / P6 document parsed from "${filename}". Project: ${analysis.project?.name ?? "Unknown"}. ${analysis.summary?.totalActivities ?? 0} activities, ${analysis.summary?.criticalActivities ?? 0} critical path.`;
+    const xerContext = {
+      summary: xerSummary,
+      keyFindings: xerFindings,
+      documentCategory: "Schedule / P6",
+      projectType: "construction",
+      suggestedName: analysis.project?.name ?? undefined,
+    };
+
+    const uploadedBy = getUserEmail(req);
+    db.insert(knowledgeBankTable).values({
+      id,
+      filename,
+      fileType: "xer",
+      sizeBytes: content.length,
+      pages: null,
+      documentCategory: "Schedule / P6",
+      summary: xerSummary,
+      extractedText: content.slice(0, 8000),
+      keyFindings: xerFindings,
+      context: xerContext as any,
+      sovereign144Hash: xerHash,
+      uploadedBy,
+      parsedAt: now,
+    }).onConflictDoNothing().catch(err => console.error("[KnowledgeBank] XER DB insert failed:", err));
+
+    knowledgeBank.push({
+      id,
+      filename,
+      fileType: "xer",
+      parsedAt: now.toISOString(),
+      extractedText: content.slice(0, 8000),
+      metadata: { sizeBytes: content.length },
+      context: xerContext,
+    });
+
+    res.json({ success: true, id, parsedAt: now.toISOString(), sovereign144Hash: xerHash, ...analysis });
   } catch (err: any) {
     res.status(500).json({ error: "parse_failed", message: err?.message ?? "XER parsing failed" });
   }

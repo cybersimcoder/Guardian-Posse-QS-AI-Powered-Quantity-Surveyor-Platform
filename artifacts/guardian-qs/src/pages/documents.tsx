@@ -173,6 +173,10 @@ interface KnowledgeEntry {
   documentCategory: string;
   keyFindings: string[];
   summary: string;
+  address?: string;
+  clientName?: string;
+  projectType?: string;
+  suggestedName?: string;
   fullResult?: any;
   isXer?: boolean;
 }
@@ -969,7 +973,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   "General Technical":    "bg-muted/50 text-muted-foreground border-border",
 };
 
-function UploadHistoryPanel() {
+function UploadHistoryPanel({ onLoadToBank }: { onLoadToBank?: (entry: HistoryEntry) => void }) {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(true);
@@ -1174,6 +1178,17 @@ function UploadHistoryPanel() {
                           </div>
                         )}
 
+                        {/* Load into Knowledge Bank */}
+                        {onLoadToBank && (
+                          <button
+                            onClick={() => onLoadToBank(entry)}
+                            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-primary/30 bg-primary/5 text-primary text-[10px] font-mono font-bold hover:bg-primary/10 transition-colors"
+                          >
+                            <Brain className="w-3 h-3" />
+                            Load into Knowledge Bank
+                          </button>
+                        )}
+
                         {/* Hash */}
                         {entry.sovereign144Hash && (
                           <div className="text-[9px] font-mono text-primary/50 bg-primary/5 rounded px-2 py-1.5 border border-primary/10 break-all">
@@ -1238,6 +1253,50 @@ export default function Documents() {
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  // Fix 2: Sync DB → Knowledge Bank on mount so history entries appear even after
+  // clearing localStorage or opening on a new device.
+  useEffect(() => {
+    fetch(`${BASE_URL}/api/documents/history`)
+      .then(r => r.ok ? r.json() : null)
+      .then((data: { entries: HistoryEntry[] } | null) => {
+        if (!data?.entries?.length) return;
+        setKnowledgeBank(prev => {
+          const existingIds = new Set(prev?.entries.map(e => e.id) ?? []);
+          const newEntries: KnowledgeEntry[] = data.entries
+            .filter(h => !existingIds.has(h.id))
+            .map(h => ({
+              id: h.id,
+              filename: h.filename,
+              fileType: h.fileType,
+              parsedAt: h.parsedAt,
+              documentCategory: h.documentCategory,
+              keyFindings: h.keyFindings ?? [],
+              summary: h.summary ?? "",
+              address: h.context?.address ?? undefined,
+              clientName: h.context?.clientName ?? undefined,
+              projectType: h.context?.projectType ?? undefined,
+              suggestedName: h.context?.suggestedName ?? undefined,
+              isXer: h.fileType === "xer",
+            }));
+          if (newEntries.length === 0) return prev;
+          const allEntries = [...(prev?.entries ?? []), ...newEntries];
+          const consolidated = {
+            summary: `${allEntries.length} document(s) loaded. ${allEntries.map(e => e.summary).join(" ")}`,
+            keyFindings: allEntries.flatMap(e => e.keyFindings),
+            address: allEntries.find(e => e.address)?.address ?? undefined,
+            clientName: allEntries.find(e => e.clientName)?.clientName ?? undefined,
+            projectType: allEntries.find(e => e.projectType)?.projectType ??
+              (allEntries.some(e => /nuclear|radiation|survey|marssim/i.test(e.documentCategory)) ? "nuclear" : undefined),
+            suggestedName: allEntries.find(e => e.suggestedName)?.suggestedName ?? undefined,
+          };
+          const newBank: KnowledgeBank = { entries: allEntries, consolidated };
+          saveLocalKnowledge(newBank);
+          return newBank;
+        });
+      })
+      .catch(() => {});
+  }, []);
+
   const processFiles = useCallback(async (files: File[]) => {
     setLoading(true);
     setError(null);
@@ -1252,24 +1311,25 @@ export default function Documents() {
 
         if (isXer) {
           const content = await file.text();
-          const res = await fetch(`${BASE_URL}/api/documents/parse-xer`, {
+          const res = await fetch(`${BASE_URL}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: content,
           });
           if (!res.ok) throw new Error("XER parse failed");
           const data = await res.json();
-          const entryId = crypto.randomUUID();
+          const entryId = data.id ?? crypto.randomUUID();
           newResults.push({ filename: file.name, data, isXer: true, entryId });
 
           bankEntries = [...bankEntries, {
             id: entryId,
             filename: file.name,
             fileType: "xer",
-            parsedAt: new Date().toISOString(),
+            parsedAt: data.parsedAt ?? new Date().toISOString(),
             documentCategory: "Schedule / P6",
             keyFindings: [`Activities: ${data.summary?.totalActivities ?? 0}`, `Milestones: ${data.summary?.milestones ?? 0}`, `Health score: ${data.summary?.healthScore ?? 0}/100`],
             summary: `Primavera P6 schedule: ${data.project?.name ?? file.name}. ${data.summary?.totalActivities ?? 0} activities, ${data.summary?.criticalActivities ?? 0} critical.`,
+            suggestedName: data.project?.name ?? undefined,
             fullResult: trimResultForStorage(data, true),
             isXer: true,
           }];
@@ -1299,6 +1359,10 @@ export default function Documents() {
             documentCategory: data.context?.documentCategory ?? "Document",
             keyFindings: data.context?.keyFindings ?? [],
             summary: data.context?.summary ?? "",
+            address: data.context?.address ?? undefined,
+            clientName: data.context?.clientName ?? undefined,
+            projectType: data.context?.projectType ?? undefined,
+            suggestedName: data.context?.suggestedName ?? undefined,
             fullResult: trimResultForStorage(data, false),
             isXer: false,
           }];
@@ -1315,10 +1379,11 @@ export default function Documents() {
       const consolidated = {
         summary: `${allEntries.length} document(s) loaded. ${allEntries.map(e => e.summary).join(" ")}`,
         keyFindings: allEntries.flatMap(e => e.keyFindings),
-        address: allEntries.find(e => e.summary.match(/3901|Rainbow|Kansas City|Lawrence/i))?.summary.match(/([\d\w\s,]+(?:Blvd|Ave|Kansas City|KS|Lawrence)[^.]*)/i)?.[1],
-        clientName: allEntries.find(e => e.documentCategory.includes("Contract") || e.documentCategory.includes("Survey"))?.summary.match(/KUMC|University of Kansas|Collins/i)?.[0] === "KUMC" ? "University of Kansas Medical Center (KUMC)" : undefined,
-        projectType: allEntries.some(e => /nuclear|radiation|survey|marssim/i.test(e.documentCategory)) ? "nuclear" : undefined,
-        suggestedName: allEntries.find(e => /nuclear|marssim|decommission|smith.?east/i.test(e.summary))?.summary.match(/Smith.?East\s*Lab[a-z]*/i)?.[0] ?? undefined,
+        address: allEntries.find(e => e.address)?.address ?? undefined,
+        clientName: allEntries.find(e => e.clientName)?.clientName ?? undefined,
+        projectType: allEntries.find(e => e.projectType)?.projectType ??
+          (allEntries.some(e => /nuclear|radiation|survey|marssim/i.test(e.documentCategory)) ? "nuclear" : undefined),
+        suggestedName: allEntries.find(e => e.suggestedName)?.suggestedName ?? undefined,
       };
 
       const newBank: KnowledgeBank = { entries: allEntries, consolidated };
@@ -1467,7 +1532,38 @@ export default function Documents() {
       )}
 
       {/* Raw Upload Report — always shown, reads from DB */}
-      <UploadHistoryPanel />
+      <UploadHistoryPanel onLoadToBank={(entry) => {
+        setKnowledgeBank(prev => {
+          if (prev?.entries.some(e => e.id === entry.id)) return prev;
+          const newEntry: KnowledgeEntry = {
+            id: entry.id,
+            filename: entry.filename,
+            fileType: entry.fileType,
+            parsedAt: entry.parsedAt,
+            documentCategory: entry.documentCategory,
+            keyFindings: entry.keyFindings ?? [],
+            summary: entry.summary ?? "",
+            address: entry.context?.address ?? undefined,
+            clientName: entry.context?.clientName ?? undefined,
+            projectType: entry.context?.projectType ?? undefined,
+            suggestedName: entry.context?.suggestedName ?? undefined,
+            isXer: entry.fileType === "xer",
+          };
+          const allEntries = [...(prev?.entries ?? []), newEntry];
+          const consolidated = {
+            summary: `${allEntries.length} document(s) loaded.`,
+            keyFindings: allEntries.flatMap(e => e.keyFindings),
+            address: allEntries.find(e => e.address)?.address ?? undefined,
+            clientName: allEntries.find(e => e.clientName)?.clientName ?? undefined,
+            projectType: allEntries.find(e => e.projectType)?.projectType ??
+              (allEntries.some(e => /nuclear|radiation|survey|marssim/i.test(e.documentCategory)) ? "nuclear" : undefined),
+            suggestedName: allEntries.find(e => e.suggestedName)?.suggestedName ?? undefined,
+          };
+          const newBank: KnowledgeBank = { entries: allEntries, consolidated };
+          saveLocalKnowledge(newBank);
+          return newBank;
+        });
+      }} />
     </div>
   );
 }
