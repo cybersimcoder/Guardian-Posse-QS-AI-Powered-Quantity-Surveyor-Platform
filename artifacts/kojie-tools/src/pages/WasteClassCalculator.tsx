@@ -10,6 +10,8 @@
 import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeSmear } from "@/lib/calcDataBridge";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Cell,
@@ -165,6 +167,7 @@ export default function WasteClassCalculator() {
   const [nextId, setNextId] = useState(1);
   const [addSymbol, setAddSymbol] = useState("H-3");
   const [volume, setVolume] = useState("");
+  const [smearBridge, setSmearBridge] = useState(() => bridgeSmear.load());
 
   useEffect(() => {
     if (entries.length > 0) trackCalcUse("waste-class");
@@ -323,6 +326,23 @@ export default function WasteClassCalculator() {
               ⚛ KUMC Preset (C-14 + H-3)
             </button>
           </div>
+
+          {/* Cross-calc banner — load concentration from Smear Converter */}
+          {smearBridge && (
+            <CrossCalcBanner
+              tool="Smear Converter"
+              detail={`${smearBridge.nuclide} · ${smearBridge.ciM3.toExponential(3)} Ci/m³ (${smearBridge.material})`}
+              storageKey="kojie_xc_waste_smear"
+              onLoad={() => {
+                setEntries(prev => [
+                  ...prev,
+                  { id: nextId, symbol: smearBridge.nuclide, conc: smearBridge.ciM3.toExponential(6), unit: "ci_m3", material: smearBridge.material },
+                ]);
+                setNextId(n => n + 1);
+                setSmearBridge(null);
+              }}
+            />
+          )}
 
           {/* Add row */}
           <div className="flex gap-2 mb-4">

@@ -5,6 +5,7 @@ import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDcgl } from "@/lib/calcDataBridge";
 
 const ISOTOPES = [
   { id: "C-14",   label: "Carbon-14 (C-14)",        dcglW: 5000,  unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",      notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2. Detectable with Ludlum 44-9 pancake GM probe (beta, 156 keV max)." },
@@ -60,6 +61,10 @@ export default function DcglCalculator() {
   useEffect(() => {
     if (hasResult) trackCalcUse("dcgl", { isotope: isotopeId, pass, ratio: ratio ?? undefined });
   }, [hasResult]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (hasResult) bridgeDcgl.save({ isotope: isotopeId, dcglW, unit: "dpm/100cm²" });
+  }, [hasResult, isotopeId, dcglW]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

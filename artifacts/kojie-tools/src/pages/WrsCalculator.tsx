@@ -5,6 +5,8 @@ import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDcgl } from "@/lib/calcDataBridge";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -115,6 +117,7 @@ export default function WrsCalculator() {
   const [signMeasRaw,  setSignMeasRaw]  = useState("1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
   const [signDcglRaw,  setSignDcglRaw]  = useState("5000");
   const [showSignDetails, setShowSignDetails] = useState(false);
+  const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
   // WRS calculation
   const bg     = parseValues(bgRaw);
@@ -412,6 +415,15 @@ export default function WrsCalculator() {
               <span className="font-bold text-blue-400">MARSSIM Sign Test (NUREG-1575, Chapter 9): </span>
               Used for Class 2 and Class 3 survey units where no background reference area measurements are available. Tests whether the median of the survey unit measurements is statistically below the DCGL_W. Minimum 4 measurements required. Enter actual measurement values (not net or background-subtracted).
             </div>
+
+            {dcglBridge && (
+              <CrossCalcBanner
+                tool="DCGL Calculator"
+                detail={`${dcglBridge.isotope} · DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit}`}
+                storageKey="kojie_xc_wrs_sign_dcgl"
+                onLoad={() => { setSignDcglRaw(String(dcglBridge.dcglW)); setDcglBridge(null); }}
+              />
+            )}
 
             <div className="grid md:grid-cols-2 gap-6">
               {/* Inputs */}

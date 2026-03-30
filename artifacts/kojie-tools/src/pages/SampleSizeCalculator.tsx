@@ -4,6 +4,8 @@ import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDcgl, bridgeSampleSize } from "@/lib/calcDataBridge";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 
 // Standard normal quantile (inverse CDF) — rational approximation
 function normInvCDF(p: number): number {
@@ -92,9 +94,13 @@ export default function SampleSizeCalculator() {
   const [alpha]               = useState(0.05);
   const [result, setResult]   = useState<Result | null>(null);
   const [error, setError]     = useState("");
+  const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
   useEffect(() => {
-    if (result) trackCalcUse("sample-size", { result: `nmin=${result.nmin}` });
+    if (result) {
+      trackCalcUse("sample-size", { result: `nmin=${result.nmin}` });
+      bridgeSampleSize.save({ nmin: result.nmin, isotope: "measured", dcglW: parseFloat(dcglW) || 5000 });
+    }
   }, [!!result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function calculate() {
@@ -166,6 +172,16 @@ export default function SampleSizeCalculator() {
             ))}
           </div>
         </div>
+
+        {/* Cross-calc banner — load DCGL_W from DCGL Calculator */}
+        {dcglBridge && (
+          <CrossCalcBanner
+            tool="DCGL Calculator"
+            detail={`${dcglBridge.isotope} · DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit}`}
+            storageKey="kojie_xc_ss_dcgl"
+            onLoad={() => { setDcglW(String(dcglBridge.dcglW)); setDcglBridge(null); }}
+          />
+        )}
 
         {/* Inputs */}
         <div className="bg-card border border-border rounded-2xl p-6 space-y-5">

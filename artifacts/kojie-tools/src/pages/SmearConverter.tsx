@@ -10,6 +10,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Zap, AlertTriangle, Info, ArrowRight, Copy, CheckCheck } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeSmear } from "@/lib/calcDataBridge";
 import { useLocation } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -119,6 +120,10 @@ export default function SmearConverter() {
   // μCi/g = (Ci/m³) / density_g_cm3 (derivation: Ci/m³ ÷ (density g/cm³) = Ci/m³ ÷ (density × 1e6 g/m³) = ... 
   // actually: μCi/g = Ci/m³ × 1e6 μCi/Ci / (density g/cm³ × 1e6 cm³/m³) = Ci/m³ / density)
   const uciG = ciM3 / density;
+
+  useEffect(() => {
+    if (raw > 0 && ciM3 > 0) bridgeSmear.save({ nuclide, ciM3, uciG, material });
+  }, [raw, nuclide, ciM3, uciG, material]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bq/m³
   const bqM3 = ciM3 * 3.7e10;

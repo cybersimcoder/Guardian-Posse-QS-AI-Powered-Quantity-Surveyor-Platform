@@ -5,6 +5,8 @@ import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDcgl } from "@/lib/calcDataBridge";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 
 // Standard normal quantile
 function normInvCDF(p: number): number {
@@ -84,6 +86,7 @@ export default function SignTestCalculator() {
   const [dcglEmc, setDcglEmc] = useState("15000");
   const [result, setResult]   = useState<SignResult | null>(null);
   const [error, setError]     = useState("");
+  const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
   useEffect(() => {
     if (result) trackCalcUse("sign-test", { pass: result.pass });
@@ -169,6 +172,16 @@ export default function SignTestCalculator() {
             ))}
           </div>
         </div>
+
+        {/* Cross-calc banner — load DCGL_W from DCGL Calculator */}
+        {dcglBridge && (
+          <CrossCalcBanner
+            tool="DCGL Calculator"
+            detail={`${dcglBridge.isotope} · DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit}`}
+            storageKey="kojie_xc_sign_dcgl"
+            onLoad={() => { setDcglW(String(dcglBridge.dcglW)); setDcglBridge(null); }}
+          />
+        )}
 
         {/* Inputs */}
         <div className="bg-card border border-border rounded-2xl p-6 space-y-5">

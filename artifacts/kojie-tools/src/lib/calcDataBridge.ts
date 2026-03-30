@@ -1,0 +1,64 @@
+const TTL_MS = 24 * 60 * 60 * 1000;
+
+function isExpired(ts: number): boolean {
+  return Date.now() - ts > TTL_MS;
+}
+
+function save<T extends object>(key: string, data: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...data, _ts: Date.now() }));
+  } catch {}
+}
+
+function load<T>(key: string): (T & { _ts: number }) | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as T & { _ts: number };
+    if (isExpired(data._ts)) { localStorage.removeItem(key); return null; }
+    return data;
+  } catch { return null; }
+}
+
+export interface DcglBridgeData {
+  isotope: string;
+  dcglW: number;
+  unit: string;
+}
+
+export interface SmearBridgeData {
+  nuclide: string;
+  ciM3: number;
+  uciG: number;
+  material: string;
+}
+
+export interface SampleSizeBridgeData {
+  nmin: number;
+  isotope: string;
+  dcglW: number;
+}
+
+const K = {
+  dcgl: "kojie_bridge_dcgl",
+  smear: "kojie_bridge_smear",
+  sampleSize: "kojie_bridge_sample_size",
+} as const;
+
+export const bridgeDcgl = {
+  save: (data: DcglBridgeData) => save(K.dcgl, data),
+  load: () => load<DcglBridgeData>(K.dcgl),
+  clear: () => { try { localStorage.removeItem(K.dcgl); } catch {} },
+};
+
+export const bridgeSmear = {
+  save: (data: SmearBridgeData) => save(K.smear, data),
+  load: () => load<SmearBridgeData>(K.smear),
+  clear: () => { try { localStorage.removeItem(K.smear); } catch {} },
+};
+
+export const bridgeSampleSize = {
+  save: (data: SampleSizeBridgeData) => save(K.sampleSize, data),
+  load: () => load<SampleSizeBridgeData>(K.sampleSize),
+  clear: () => { try { localStorage.removeItem(K.sampleSize); } catch {} },
+};
