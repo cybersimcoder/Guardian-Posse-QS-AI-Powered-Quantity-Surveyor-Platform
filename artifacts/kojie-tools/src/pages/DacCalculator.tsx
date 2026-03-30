@@ -17,7 +17,9 @@
  *
  * 10 CFR 835.209(c) | DOE-STD-1098-2008 | 29 CFR 1910.134
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   Wind, Plus, Trash2, AlertTriangle, CheckCircle2,
   ChevronDown, FileText, Printer, Info, ShieldCheck,
@@ -170,6 +172,8 @@ export default function DacCalculator() {
   const [workerNextId, setWorkerNextId] = useState(2);
   const [facility, setFacility]         = useState("");
   const [location, setLocation]         = useState("");
+
+  useEffect(() => { trackCalcUse("dac-calculator"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [surveyDate, setSurveyDate]     = useState(new Date().toISOString().slice(0, 10));
   const [samplerName, setSamplerName]   = useState("");
   const [sampleDuration, setSampleDuration] = useState("");
@@ -1106,6 +1110,7 @@ export default function DacCalculator() {
           </p>
         </div>
 
+        <CalcLeadCapture hasResult={true} source="dac-calculator" />
       </div>
     </div>
   );

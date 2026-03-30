@@ -22,6 +22,7 @@ import relayRouter from "./relay";
 import visionQuestionRouter from "./vision-question";
 import dataNormalizeRouter from "./data-normalize";
 import auditRouter from "./audit";
+import calcEventsRouter from "./calc-events";
 
 const router: IRouter = Router();
 
@@ -48,5 +49,6 @@ router.use(relayRouter);
 router.use(visionQuestionRouter);
 router.use(dataNormalizeRouter);
 router.use(auditRouter);
+router.use(calcEventsRouter);
 
 export default router;

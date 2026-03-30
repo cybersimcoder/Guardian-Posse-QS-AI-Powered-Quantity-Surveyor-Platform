@@ -7,7 +7,9 @@
  * KUMC Smith-East Lab presets included.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Cell,
@@ -163,6 +165,10 @@ export default function WasteClassCalculator() {
   const [nextId, setNextId] = useState(1);
   const [addSymbol, setAddSymbol] = useState("H-3");
   const [volume, setVolume] = useState("");
+
+  useEffect(() => {
+    if (entries.length > 0) trackCalcUse("waste-class");
+  }, [entries.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Convert entries to Ci/m³
   const concEntries = useMemo(() => entries.map(e => {
@@ -643,6 +649,7 @@ export default function WasteClassCalculator() {
           </div>
         </div>
 
+        <CalcLeadCapture hasResult={entries.length > 0} source="waste-class" />
       </div>
     </div>
     </>

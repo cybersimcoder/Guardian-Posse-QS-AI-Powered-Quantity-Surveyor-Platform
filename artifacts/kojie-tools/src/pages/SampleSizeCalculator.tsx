@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Calculator, CheckCircle2, AlertTriangle, Info, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 
 // Standard normal quantile (inverse CDF) — rational approximation
 function normInvCDF(p: number): number {
@@ -90,6 +92,10 @@ export default function SampleSizeCalculator() {
   const [alpha]               = useState(0.05);
   const [result, setResult]   = useState<Result | null>(null);
   const [error, setError]     = useState("");
+
+  useEffect(() => {
+    if (result) trackCalcUse("sample-size", { result: `nmin=${result.nmin}` });
+  }, [!!result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function calculate() {
     setError("");
@@ -311,6 +317,8 @@ export default function SampleSizeCalculator() {
           <p>NUREG-1575 Table A-4: Critical values k_c for the Sign Test at α = 0.05.</p>
           <p>Prepared for use with the Kojie nuclear decommissioning platform (kojie.works). Not a substitute for site-specific radiological engineering review.</p>
         </div>
+
+        <CalcLeadCapture hasResult={result !== null} source="sample-size" />
       </div>
     </>
   );

@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FlaskConical, CheckCircle2, XCircle, AlertTriangle, Info, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import FailCTA from "@/components/FailCTA";
+import { trackCalcUse } from "@/lib/calcTrack";
 
 // Standard normal quantile
 function normInvCDF(p: number): number {
@@ -81,6 +84,10 @@ export default function SignTestCalculator() {
   const [dcglEmc, setDcglEmc] = useState("15000");
   const [result, setResult]   = useState<SignResult | null>(null);
   const [error, setError]     = useState("");
+
+  useEffect(() => {
+    if (result) trackCalcUse("sign-test", { pass: result.pass });
+  }, [!!result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function calculate() {
     setError("");
@@ -323,6 +330,9 @@ export default function SignTestCalculator() {
           <p>NUREG-1757 Vol. 2, "Consolidated NMSS Decommissioning Guidance: Characterization, Survey, and Determination of Radiological Criteria" — §3.4 Measurement Methods.</p>
           <p>Prepared for use with the Kojie nuclear decommissioning platform (kojie.works). Not a substitute for site-specific radiological engineering review.</p>
         </div>
+
+        <FailCTA show={result !== null && !result.pass} context="This Sign Test result indicates the survey unit exceeds DCGL_W. A full re-survey and remediation plan is required before NRC licence termination." />
+        <CalcLeadCapture hasResult={result !== null} source="sign-test" />
       </div>
     </>
   );

@@ -5,7 +5,9 @@
  * projects based on room dimensions, contaminated surfaces, and ancillary
  * waste streams. Outputs container counts, weights, and disposal cost ranges.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Plus, Trash2, Layers, AlertTriangle, Package } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import SiteMeta from "@/components/SiteMeta";
@@ -135,6 +137,8 @@ export default function VolumeEstimator() {
   ]);
   const [nextAncId, setNextAncId] = useState(4);
   const [wasteClass, setWasteClass] = useState("Class A");
+
+  useEffect(() => { trackCalcUse("volume-estimator"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Room helpers ────────────────────────────────────────────────────────
   const addRoom = () => {
@@ -520,6 +524,8 @@ export default function VolumeEstimator() {
             Engage a licensed Radiation Protection professional for project scoping and formal waste volume estimates.
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={true} source="volume-estimator" />
       </div>
     </div>
     </>

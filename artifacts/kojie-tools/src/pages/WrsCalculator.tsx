@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BarChart2, CheckCircle2, AlertTriangle, Info, ChevronDown, FlaskConical } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import FailCTA from "@/components/FailCTA";
+import { trackCalcUse } from "@/lib/calcTrack";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -124,6 +127,14 @@ export default function WrsCalculator() {
   const signMeas  = parseValues(signMeasRaw);
   const signDcglW = Number(signDcglRaw) || 0;
   const signResult = signMeas.length >= 4 && signDcglW > 0 ? signTest(signMeas, signDcglW) : null;
+
+  useEffect(() => {
+    if (wrsResult) trackCalcUse("wrs", { pass: wrsResult.pass });
+  }, [!!wrsResult]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (signResult) trackCalcUse("sign-test-wrs-page", { pass: signResult.pass });
+  }, [!!signResult]); // eslint-disable-line react-hooks/exhaustive-deps
   const signStats  = stats(signMeas);
   const signDcglEmc = signDcglW * 3;
   const emcViolations = signMeas.filter(m => m > signDcglEmc);
@@ -580,6 +591,12 @@ export default function WrsCalculator() {
             </div>
           </div>
         )}
+
+        <FailCTA
+          show={(activeTest === "wrs" && wrsResult !== null && !wrsResult.pass) || (activeTest === "sign" && signResult !== null && !signResult.pass)}
+          context="This survey unit fails MARSSIM statistical clearance. A remediation plan and re-survey are required before NRC licence termination."
+        />
+        <CalcLeadCapture hasResult={wrsResult !== null || signResult !== null} source="wrs" />
       </div>
     </>
   );

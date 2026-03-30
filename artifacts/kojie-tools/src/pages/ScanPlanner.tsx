@@ -5,8 +5,10 @@
  * per NUREG-1575 (MARSSIM) requirements for Class 1/2/3 survey units.
  * Generates an SVG floor plan showing scan lines and grid coordinates.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Grid3x3, AlertTriangle, Clock, Ruler, Info } from "lucide-react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 
 // ── MARSSIM scan coverage requirements ───────────────────────────────────────
@@ -52,6 +54,8 @@ export default function ScanPlanner() {
   const [customWidth, setCustomWidth] = useState("30");
   const [speedCmS, setSpeedCmS] = useState("5");
   const [showCoords, setShowCoords] = useState(true);
+
+  useEffect(() => { trackCalcUse("scan-planner"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clsConfig = MARSSIM_CLASSES.find(c => c.cls === mClass)!;
 
@@ -397,6 +401,8 @@ export default function ScanPlanner() {
             typically 2–3× the calculated scan time. Scan grid must be documented in the Final Status Survey Plan per NUREG-1575 §9.
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={true} source="scan-planner" />
       </div>
     </div>
     </>

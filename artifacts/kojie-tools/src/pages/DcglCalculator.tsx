@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import FailCTA from "@/components/FailCTA";
+import { trackCalcUse } from "@/lib/calcTrack";
 
 const ISOTOPES = [
   { id: "C-14",   label: "Carbon-14 (C-14)",        dcglW: 5000,  unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",      notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2. Detectable with Ludlum 44-9 pancake GM probe (beta, 156 keV max)." },
@@ -53,6 +56,10 @@ export default function DcglCalculator() {
   const hasResult = measured !== "" && !isNaN(measuredVal) && dcglW > 0 && !methodInvalid;
   const pass = hasResult && measuredVal <= scaledDcgl;
   const ratio = hasResult ? (measuredVal / scaledDcgl * 100).toFixed(1) : null;
+
+  useEffect(() => {
+    if (hasResult) trackCalcUse("dcgl", { isotope: isotopeId, pass, ratio: ratio ?? undefined });
+  }, [hasResult]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -393,6 +400,9 @@ export default function DcglCalculator() {
             </div>
           )}
         </div>
+
+        <FailCTA show={hasResult && !pass} isotope={isotopeId} />
+        <CalcLeadCapture hasResult={hasResult} source="dcgl" />
       </div>
     </>
   );

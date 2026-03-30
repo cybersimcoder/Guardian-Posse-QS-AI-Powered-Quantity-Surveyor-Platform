@@ -5,8 +5,10 @@
  * H₀ = Γ × A / r² — attenuated by x = HVL × log₂(H₀/H_target)
  * Covers lead, concrete, iron, and water/HDPE for common D&D gamma emitters.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ShieldCheck, AlertTriangle, Info, ZapOff } from "lucide-react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   LineChart, Line, ReferenceLine, Legend,
@@ -75,6 +77,8 @@ export default function ShieldingCalculator() {
   const [userThick, setUserThick] = useState<Record<MatKey, string>>({
     lead: "0", concrete: "0", iron: "0", water: "0"
   });
+
+  useEffect(() => { trackCalcUse("shielding"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nuclide = NUCLIDES.find(n => n.symbol === nuclideSymbol)!;
   const A = parseFloat(activityCi) || 0;
@@ -456,6 +460,8 @@ export default function ShieldingCalculator() {
             Gamma constants and HVL values are from NCRP Report 49, Shultis &amp; Faw (2000), and Turner (2007).
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={true} source="shielding" />
       </div>
     </div>
     </>

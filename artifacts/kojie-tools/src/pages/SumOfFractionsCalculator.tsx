@@ -10,7 +10,10 @@
  *  3. Mixed Airborne (DAC) — SOF_DAC = Σ(C_i / DAC_i) ≤ 1.0
  *     Reference: 10 CFR 835.209(c)
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import FailCTA from "@/components/FailCTA";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, FileText, Printer, Info, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -160,6 +163,8 @@ export default function SumOfFractionsCalculator() {
   const [surveyor, setSurveyor] = useState("");
   const [surveyUnit, setSurveyUnit] = useState("");
   const [showInfo, setShowInfo] = useState(false);
+
+  useEffect(() => { trackCalcUse("sum-of-fractions"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addRow = () => setRows(prev => [...prev, newRow()]);
   const removeRow = (id: number) => setRows(prev => prev.filter(r => r.id !== id));
@@ -718,6 +723,11 @@ export default function SumOfFractionsCalculator() {
           </p>
         </div>
 
+        <FailCTA
+          show={mode === "marssim" && sofMars > 1.0}
+          context="The Sum of Fractions exceeds 1.0 — this survey unit fails MARSSIM clearance. Each contributing isotope must be remediated until Σ(C_i/DCGL_W_i) ≤ 1.0."
+        />
+        <CalcLeadCapture hasResult={rows.some(r => r.measured !== "")} source="sum-of-fractions" />
       </div>
     </div>
   );

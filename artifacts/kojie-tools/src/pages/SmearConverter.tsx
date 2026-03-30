@@ -6,8 +6,10 @@
  * Classification Calculator. Accounts for smear efficiency, contamination
  * depth, and material density.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Zap, AlertTriangle, Info, ArrowRight, Copy, CheckCheck } from "lucide-react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { useLocation } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -78,6 +80,10 @@ export default function SmearConverter() {
   const [depth,     setDepth]     = useState("0.5");    // contamination depth (cm)
   const [material,  setMaterial]  = useState("Concrete / masonry");
   const [copied,    setCopied]    = useState(false);
+
+  useEffect(() => {
+    if (rawInput) trackCalcUse("smear-converter");
+  }, [!!rawInput]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const density = MATERIAL_DENSITY[material] ?? 1.0;
   const detEffN  = Math.max(0.001, Math.min(1, parseFloat(detEff)  || 0.25));
@@ -415,6 +421,8 @@ export default function SmearConverter() {
             full summing-fractions analysis per 10 CFR 61.55. Consult your HP/RSO before waste classification.
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={rawInput !== ""} source="smear-converter" />
       </div>
     </div>
     </>

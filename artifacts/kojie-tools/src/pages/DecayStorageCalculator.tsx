@@ -5,7 +5,9 @@
  * Determines when a waste stream crosses class thresholds (10 CFR 61.55),
  * enabling cost-optimised disposal timing decisions.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Legend,
@@ -112,6 +114,8 @@ export default function DecayStorageCalculator() {
   const [nuclideSymbol, setNuclideSymbol] = useState("H-3");
   const [conc0, setConc0] = useState("0.85");
   const [volume, setVolume] = useState("");
+
+  useEffect(() => { trackCalcUse("decay-storage"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const nuclide = DIS_NUCLIDES.find(n => n.symbol === nuclideSymbol)!;
   const c0 = parseFloat(conc0) || 0;
@@ -405,6 +409,8 @@ export default function DecayStorageCalculator() {
             Multi-nuclide waste streams require full summing-fractions analysis — consult your HP/RSO and Agreement State (KDHE for Kansas).
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={true} source="decay-storage" />
       </div>
     </div>
     </>

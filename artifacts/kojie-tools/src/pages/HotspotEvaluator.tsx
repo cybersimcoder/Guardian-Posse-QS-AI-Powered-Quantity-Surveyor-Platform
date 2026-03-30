@@ -5,8 +5,10 @@
  * Applies area-weighted averaging to determine whether a survey unit
  * with hot spots can still be cleared or requires remediation.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { AlertTriangle, CheckCircle2, XCircle, Target, Flame } from "lucide-react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
   ResponsiveContainer, Cell,
@@ -59,6 +61,8 @@ export default function HotspotEvaluator() {
   const [nextId, setNextId] = useState(4);
   const [bulkInput, setBulkInput] = useState("");
   const [showBulk, setShowBulk] = useState(false);
+
+  useEffect(() => { trackCalcUse("hotspot-evaluator"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const applyPreset = (idx: number) => {
     setPresetIdx(idx);
@@ -439,6 +443,8 @@ export default function HotspotEvaluator() {
             MARSSIM FSS plan before making clearance decisions.
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={measurements.length > 0} source="hotspot-evaluator" />
       </div>
     </div>
     </>

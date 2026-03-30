@@ -5,8 +5,10 @@
  * Compares to 10 CFR 20 regulatory limits and NRC ALARA action levels.
  * Supports multiple exposure locations / tasks for a cumulative dose summary.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign } from "lucide-react";
+import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { trackCalcUse } from "@/lib/calcTrack";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend,
@@ -91,6 +93,8 @@ export default function AlaraCalculator() {
   const [personType, setPersonType] = useState<PersonType>("worker");
   const [entries, setEntries] = useState<DoseEntry[]>([newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })]);
   const [nextId, setNextId] = useState(2);
+
+  useEffect(() => { trackCalcUse("alara"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const limits = LIMITS[personType];
 
@@ -426,6 +430,8 @@ export default function AlaraCalculator() {
             Internal dose components (inhalation, ingestion) are not included and must be assessed separately.
           </div>
         </div>
+
+        <CalcLeadCapture hasResult={true} source="alara" />
       </div>
     </div>
     </>
