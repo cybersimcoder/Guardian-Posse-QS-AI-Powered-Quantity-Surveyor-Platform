@@ -43,7 +43,7 @@ const tools = [
     color: "from-cyan-500/20 to-transparent",
     border: "hover:border-cyan-500/50",
     iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "29 Articles",
+    badge: "34 Articles",
   },
 ];
 
@@ -61,14 +61,14 @@ export default function Home() {
     <>
       <SiteMeta
         title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software, FSS Report"
-        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 29 expert blog articles. No login required. Powered by Guardian Posse, LLC."
+        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 34 expert blog articles. No login required. Powered by Guardian Posse, LLC."
         keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request, sum of fractions nuclear, DAC calculator nuclear"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Nuclear Decommissioning Tools",
-          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 29 expert articles for nuclear decommissioning professionals.",
+          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 34 expert articles for nuclear decommissioning professionals.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
