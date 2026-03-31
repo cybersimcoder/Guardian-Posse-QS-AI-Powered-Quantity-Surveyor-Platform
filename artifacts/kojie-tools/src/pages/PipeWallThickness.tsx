@@ -24,10 +24,10 @@ const MATERIALS: Record<string, { label: string; S: number; Y: number; note: str
   a106b:   { label: "A106 Gr. B — Carbon Steel Seamless",       S: 17500, Y: 0.4, note: "Most common process piping carbon steel" },
   a53b:    { label: "A53 Gr. B — Welded & Seamless",            S: 15000, Y: 0.4, note: "General service, lower allowable than A106" },
   a335p11: { label: "A335 P11 — 1¼Cr-½Mo Alloy",               S: 17500, Y: 0.4, note: "High-temperature alloy, 900°F service" },
-  a312tp316: { label: "A312 TP316 — 316L Stainless Seamless",   S: 16700, Y: 0.0, note: "Corrosion-resistant austenitic SS" },
-  a312tp304: { label: "A312 TP304 — 304 Stainless Seamless",    S: 16900, Y: 0.0, note: "Standard austenitic SS" },
+  a312tp316: { label: "A312 TP316 — 316L Stainless Seamless",   S: 16700, Y: 0.4, note: "Corrosion-resistant austenitic SS. Y=0.4 per ASME B31.3 current edition." },
+  a312tp304: { label: "A312 TP304 — 304 Stainless Seamless",    S: 16900, Y: 0.4, note: "Standard austenitic SS. Y=0.4 per ASME B31.3 current edition." },
   a333_6:  { label: "A333 Gr. 6 — Low Temp Carbon Steel",       S: 17500, Y: 0.4, note: "Rated to −50°F, used in LNG and cold service" },
-  a358:    { label: "A358 TP316 — Stainless EFW",               S: 15700, Y: 0.0, note: "Electric fusion welded SS" },
+  a358:    { label: "A358 TP316 — Stainless EFW",               S: 15700, Y: 0.4, note: "Electric fusion welded SS. Y=0.4 per ASME B31.3 current edition." },
   custom:  { label: "Custom / Other",                            S: 0,     Y: 0.4, note: "Enter allowable stress manually below" },
 };
 
@@ -103,24 +103,31 @@ export default function PipeWallThickness() {
     // t_ordered = t_min / (1 - mill_tolerance) — thickness to order accounting for mill undertolerance
     const t_ordered = t_min / (1 - mt);
 
-    // Max allowable working pressure (MAWP) for reference
-    // MAWP = (2 × S × E × t_calc) / (D - 2 × Y × t_calc)
-    const mawp = (2 * S_used * E * t_calc) / (OD - 2 * Y * t_calc);
-
-    // Burst pressure (simple hoop stress, no safety factor)
-    const P_burst_approx = 2 * S_used * t_calc / OD;
-
-    // Schedule recommendation (lookup against ASME B36.10 partial table)
+    // Schedule recommendation + MAWP from actual ordered schedule wall
+    // IMPORTANT: MAWP computed from t_calc would just return P (circular).
+    // Correct MAWP = rated pressure of the selected schedule after mill tolerance and corrosion allowance.
     const odStr = OD.toFixed(3);
     const walls = SCH_WALLS[odStr] ?? null;
     let recSch = "—";
+    let t_sch: number | null = null;
+    let mawp: number | null = null;
     if (walls) {
       const schLabels = ["Sch 40", "Sch 80", "Sch 160", "XXH"];
       const idx = walls.findIndex(w => w >= t_ordered);
-      recSch = idx >= 0 ? schLabels[idx] : "Heavier than XXH — verify";
+      if (idx >= 0) {
+        recSch = schLabels[idx];
+        t_sch = walls[idx];
+        // Usable wall = schedule wall after mill tolerance and corrosion
+        const t_net = t_sch * (1 - mt) - CA;
+        if (t_net > 0) {
+          mawp = (2 * S_used * E * t_net) / (OD - 2 * Y * t_net);
+        }
+      } else {
+        recSch = "Heavier than XXH — verify";
+      }
     }
 
-    return { t_calc, t_min, t_ordered, mawp, P_burst_approx, Y, recSch, OD, CA, P, S_used, E };
+    return { t_calc, t_min, t_ordered, mawp, t_sch, Y, recSch, OD, CA, P, S_used, E };
   }, [pressure, temp, ca, millTol, OD, S_used, mat.Y, weld.E]);
 
   return (
@@ -231,10 +238,10 @@ export default function PipeWallThickness() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { label: "t_calc", value: `${fmt4(r.t_calc)}"`, sub: "P×OD ÷ 2(SE+PY)" },
-                  { label: "MAWP",   value: `${Math.round(r.mawp)} psi`, sub: "At selected wall" },
+                  { label: "t_calc", value: `${fmt4(r.t_calc)}"`, sub: "Pressure design thickness (no CA)" },
+                  { label: "MAWP", value: r.mawp != null ? `${Math.round(r.mawp)} psi` : "—", sub: r.mawp != null ? `${r.recSch} rated pressure (actual wall, post-CA & mill tol.)` : "Select NPS with schedule data for MAWP" },
                   { label: "S allowable", value: `${r.S_used.toLocaleString()} psi`, sub: `E = ${r.E}` },
-                  { label: "Y coefficient", value: `${r.Y}`, sub: r.Y > 0.4 ? "High-temp derating" : "Standard" },
+                  { label: "Y coefficient", value: `${r.Y}`, sub: r.Y > 0.4 ? "High-temp derating (>900°F)" : "Standard (≤900°F, all ductile metals)" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
@@ -266,8 +273,9 @@ export default function PipeWallThickness() {
             {showRef && (
               <div className="px-6 pb-6 pt-4 border-t border-border text-sm text-muted-foreground space-y-2">
                 <p><span className="text-foreground font-mono">t_m = (P×D) / (2×(S×E + P×Y)) + CA</span></p>
-                <p>Y = 0.4 (ferritic steel ≤900°F), 0.0 (austenitic SS), 0.5 (all above 900°F). Mill tolerance: ASME B36.10 specifies ±12.5% for seamless, ±0.01" for welded. Corrosion allowance: 0 for SS, 0.0625" for light service CS, 0.125"+ for sour or erosive service.</p>
-                <p>Code: ASME B31.3 Para 304.1.2. For high-pressure, high-temperature, or sour (H₂S) service, consult a licensed Piping Engineer for full code review including external loads, branch reinforcement, and NDE requirements.</p>
+                <p><span className="text-foreground font-semibold">Y coefficient (ASME B31.3 Table 304.1.1):</span> Y = 0.4 for ALL ductile metals at ≤900°F — this includes both ferritic and austenitic steels per current B31.3 editions (2010 and later). Y = 0.5 for all metals above 900°F. Y = 0.0 applies only to cast iron and brittle materials. Older references citing Y=0.0 for austenitic SS below 900°F are outdated.</p>
+                <p><span className="text-foreground font-semibold">MAWP:</span> The tool computes MAWP from the actual selected schedule wall thickness after mill tolerance and corrosion allowance — this is the useful value. Computing MAWP from t_calc directly always returns the design pressure P (mathematically circular) and is not shown.</p>
+                <p>Mill tolerance: ASME B36.10 specifies ±12.5% for seamless, ±0.01" for welded. Corrosion allowance: 0" for SS, 0.0625" for light service CS, 0.125"+ for sour or erosive service. Code: ASME B31.3 Para 304.1.2.</p>
               </div>
             )}
           </div>

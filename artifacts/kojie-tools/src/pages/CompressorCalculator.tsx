@@ -82,7 +82,11 @@ export default function CompressorCalculator() {
     // Intercooler required between stages
     const needCooler = stages > 1;
 
-    return { ratio, stages, ratioPerStage, H_ad_total, bhp_adiabatic, bhp_shaft, kW_shaft, T2_F, needCooler, mdot };
+    // ACFM at suction conditions (actual ft³/min — needed for impeller sizing)
+    // ACFM = SCFM × (P_std/P1) × (T1/T_std) × Z
+    const acfm = Q_scfm * (14.73 / p1) * (t1 / 520) * Z;
+
+    return { ratio, stages, ratioPerStage, H_ad_total, bhp_adiabatic, bhp_shaft, kW_shaft, T2_F, needCooler, mdot, acfm };
   }, [flowIn, P1, P2, T1, effComp, mechEff, gamma, Z, gas]);
 
   return (
@@ -145,6 +149,12 @@ export default function CompressorCalculator() {
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary transition-colors" />
               </div>
               <div className="space-y-1">
+                <label className="text-sm font-medium">Mechanical Efficiency (%)</label>
+                <p className="text-xs text-muted-foreground">Bearing/seal losses: direct-coupled 97–99%; gear-driven 97%; belt-driven 90–95%</p>
+                <input value={mechEff} onChange={e => setMechEff(e.target.value)} placeholder="95"
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary transition-colors" />
+              </div>
+              <div className="space-y-1">
                 <label className="text-sm font-medium">Override k (γ) [optional]</label>
                 <p className="text-xs text-muted-foreground">Gas preset: {gas.gamma.toFixed(2)}</p>
                 <input value={customGamma} onChange={e => setCustomGamma(e.target.value)} placeholder={`${gas.gamma}`}
@@ -169,12 +179,13 @@ export default function CompressorCalculator() {
               )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {[
-                  { label: "Shaft Power", value: `${fmt0(r.bhp_shaft)} HP`, sub: `${fmt1(r.kW_shaft)} kW`, big: true },
-                  { label: "Adiabatic BHP", value: `${fmt0(r.bhp_adiabatic)} HP`, sub: "Before mechanical losses", big: false },
+                  { label: "Shaft Power", value: `${fmt0(r.bhp_shaft)} HP`, sub: `${fmt1(r.kW_shaft)} kW (incl. mech. losses)`, big: true },
+                  { label: "Adiabatic BHP", value: `${fmt0(r.bhp_adiabatic)} HP`, sub: "Compression duty before mech. losses", big: false },
                   { label: "Compression Ratio", value: `${fmt2(r.ratio)}:1`, sub: `${r.stages} stage${r.stages > 1 ? "s" : ""} @ ${fmt2(r.ratioPerStage)}:1 each`, big: false },
-                  { label: "Discharge Temp", value: `${fmt1(r.T2_F)}°F`, sub: "Per stage (adiabatic)", big: false },
+                  { label: "Discharge Temp", value: `${fmt1(r.T2_F)}°F`, sub: "Per stage (adiabatic, before intercooling)", big: false },
                   { label: "Adiabatic Head", value: `${fmt0(r.H_ad_total)} ft·lbf/lbm`, sub: "Total all stages", big: false },
-                  { label: "Mass Flow", value: `${fmt1(r.mdot)} lb/min`, sub: "At standard conditions", big: false },
+                  { label: "ACFM (at suction)", value: `${fmt0(r.acfm)} ACFM`, sub: "Actual ft³/min — use for impeller sizing", big: false },
+                  { label: "Mass Flow", value: `${fmt1(r.mdot)} lb/min`, sub: "At standard conditions (SCFM basis)", big: false },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border bg-card p-4 ${m.big ? "border-primary/30 bg-primary/5" : "border-border"}`}>
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>

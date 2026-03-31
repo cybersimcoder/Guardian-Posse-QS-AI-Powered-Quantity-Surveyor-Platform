@@ -47,34 +47,38 @@ const MATERIALS: Record<string, { label: string; e: number }> = {
 
 export default function PipelinePressureDrop() {
   const params = useCalcParams();
-  const [fluidKey, setFluidKey]   = useState(params.fluid ?? "water_20");
-  const [matKey,   setMatKey]     = useState(params.material ?? "steel_new");
-  const [diameter, setDiameter]   = useState(params.diameter ?? "");
-  const [length,   setLength]     = useState(params.length ?? "");
-  const [flowRate, setFlowRate]   = useState(params.flow_rate ?? "");
-  const [units,    setUnits]      = useState<"si" | "us">("us");
-  const [showRef,  setShowRef]    = useState(false);
+  const [fluidKey,    setFluidKey]    = useState(params.fluid ?? "water_20");
+  const [matKey,      setMatKey]      = useState(params.material ?? "steel_new");
+  const [diameter,    setDiameter]    = useState(params.diameter ?? "");
+  const [length,      setLength]      = useState(params.length ?? "");
+  const [flowRate,    setFlowRate]    = useState(params.flow_rate ?? "");
+  const [fittingPct,  setFittingPct]  = useState(params.fitting_pct ?? "0");
+  const [linePress,   setLinePress]   = useState(params.line_press ?? "");
+  const [units,       setUnits]       = useState<"si" | "us">("us");
+  const [showRef,     setShowRef]     = useState(false);
 
   const fluid = FLUIDS[fluidKey];
   const mat   = MATERIALS[matKey];
 
   const r = useMemo(() => {
-    const d_raw   = parseFloat(diameter) || 0;
-    const L_raw   = parseFloat(length)   || 0;
-    const Q_raw   = parseFloat(flowRate) || 0;
+    const d_raw   = parseFloat(diameter)   || 0;
+    const L_raw   = parseFloat(length)     || 0;
+    const Q_raw   = parseFloat(flowRate)   || 0;
+    const fitPct  = parseFloat(fittingPct) || 0;
     if (d_raw <= 0 || L_raw <= 0 || Q_raw <= 0) return null;
 
     // Convert inputs to SI (m, m, m³/s)
-    const D_m = units === "us" ? d_raw * 0.0254 : d_raw / 1000;           // inches→m or mm→m
-    const L_m = units === "us" ? L_raw * 0.3048 : L_raw;                  // ft→m or m
-    const Q_m3s = units === "us" ? Q_raw * 6.309e-5 : Q_raw / 3600;      // GPM→m³/s or m³/h→m³/s
+    const D_m   = units === "us" ? d_raw * 0.0254 : d_raw / 1000;        // inches→m or mm→m
+    const L_m   = units === "us" ? L_raw * 0.3048 : L_raw;               // ft→m or m
+    const L_eff = L_m * (1 + fitPct / 100);                               // effective length including fittings
+    const Q_m3s = units === "us" ? Q_raw * 6.309e-5 : Q_raw / 3600;     // GPM→m³/s or m³/h→m³/s
 
     const A      = Math.PI / 4 * D_m * D_m;
-    const v      = Q_m3s / A;                   // m/s
+    const v      = Q_m3s / A;                    // m/s
     const Re     = fluid.rho * v * D_m / fluid.mu;
-    const relR   = mat.e / 1000 / D_m;          // dimensionless
+    const relR   = mat.e / 1000 / D_m;           // dimensionless
     const f      = Re > 0 ? churchillFriction(Re, relR) : 0;
-    const dP_Pa  = f * (L_m / D_m) * (fluid.rho * v * v / 2);   // Pa
+    const dP_Pa  = f * (L_eff / D_m) * (fluid.rho * v * v / 2);   // Pa — on effective length
     const dP_psi = dP_Pa * 1.4504e-4;
     const dP_kPa = dP_Pa / 1000;
     const dP_bar = dP_Pa / 1e5;
@@ -86,8 +90,19 @@ export default function PipelinePressureDrop() {
     const vMax = fluid.category === "Gas" ? 30 : 3.0;   // m/s
     const vWarn = v > vMax;
 
-    return { v, v_fps, Re, f, dP_Pa, dP_psi, dP_kPa, dP_bar, regime, relR, vWarn, vMax };
-  }, [diameter, length, flowRate, units, fluidKey, matKey, fluid, mat]);
+    // Gas compressibility check — Darcy-Weisbach uses incompressible assumption.
+    // Valid only when ΔP/P_inlet < ~10% for gas. Warn when exceeded.
+    let compressWarn = false;
+    if (fluid.category === "Gas" && linePress !== "") {
+      const P_gauge_psi = parseFloat(linePress) || 0;
+      const P_abs_Pa = (P_gauge_psi + 14.696) * 6894.76;  // psia → Pa
+      if (P_abs_Pa > 0 && dP_Pa / P_abs_Pa > 0.10) {
+        compressWarn = true;
+      }
+    }
+
+    return { v, v_fps, Re, f, dP_Pa, dP_psi, dP_kPa, dP_bar, regime, relR, vWarn, vMax, L_eff, L_m, fitPct, compressWarn };
+  }, [diameter, length, flowRate, fittingPct, linePress, units, fluidKey, matKey, fluid, mat]);
 
   return (
     <>
@@ -146,8 +161,10 @@ export default function PipelinePressureDrop() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 { label: `Internal Diameter (${units === "us" ? "inches" : "mm"})`, val: diameter, set: setDiameter, hint: "Pipe internal diameter" },
-                { label: `Pipe Length (${units === "us" ? "feet" : "meters"})`,    val: length,   set: setLength,   hint: "Total straight length (exclude fittings)" },
+                { label: `Pipe Length (${units === "us" ? "feet" : "meters"})`,    val: length,   set: setLength,   hint: "Straight pipe length (fittings handled separately below)" },
                 { label: `Flow Rate (${units === "us" ? "GPM" : "m³/h"})`,         val: flowRate, set: setFlowRate, hint: "Volumetric flow rate" },
+                { label: "Fitting Losses (% of pipe length equivalent)", val: fittingPct, set: setFittingPct, hint: "Adds equivalent length for valves/fittings. 0 = straight pipe only. Typical: 10–30% for process piping, 20–50% for complex headers." },
+                { label: "Line Pressure (psig) [optional — gas compressibility check]", val: linePress, set: setLinePress, hint: "Gas only. If entered, warns when ΔP/P exceeds 10% (limit of incompressible assumption)." },
               ].map(({ label, val, set, hint }) => (
                 <div key={label} className="space-y-1">
                   <label className="text-sm font-medium">{label}</label>
@@ -161,10 +178,22 @@ export default function PipelinePressureDrop() {
 
           {r && (
             <div className="space-y-4">
+              {r.compressWarn && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex gap-2">
+                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <span><strong className="text-red-200">Gas compressibility warning:</strong> Calculated ΔP exceeds 10% of inlet pressure. The Darcy-Weisbach equation uses incompressible flow assumption, which is only valid when ΔP/P_inlet &lt; 10%. For this operating condition, use a step-calculation method (Panhandle, Weymouth, or AGA equations) that accounts for changing gas density along the pipeline.</span>
+                </div>
+              )}
               {r.vWarn && (
                 <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-400 flex items-center gap-2">
                   <Info className="w-4 h-4 shrink-0" />
                   Velocity {fmt1(r.v)} m/s exceeds typical maximum of {r.vMax} m/s for this fluid type. Consider a larger diameter.
+                </div>
+              )}
+              {r.fitPct > 0 && (
+                <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-xs text-blue-400 flex items-center gap-2">
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  Effective length = {units === "us" ? fmt2(r.L_eff / 0.3048) : fmt2(r.L_eff)} {units === "us" ? "ft" : "m"} (straight pipe + {r.fitPct}% fitting allowance). Pressure drop calculated on full effective length.
                 </div>
               )}
 

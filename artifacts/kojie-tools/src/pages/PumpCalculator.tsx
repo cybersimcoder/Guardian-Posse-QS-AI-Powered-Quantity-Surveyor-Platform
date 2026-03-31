@@ -14,48 +14,51 @@ const MOTOR_SIZES = [0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50
 
 export default function PumpCalculator() {
   const params = useCalcParams();
-  const [flow, setFlow]       = useState(params.flow ?? "");       // GPM
-  const [head, setHead]       = useState(params.head ?? "");       // feet TDH
+  const [flow, setFlow]       = useState(params.flow ?? "");        // GPM
+  const [head, setHead]       = useState(params.head ?? "");        // feet TDH
   const [sg, setSg]           = useState(params.sg ?? "1.0");
   const [effPump, setEffPump] = useState(params.eff_pump ?? "75");  // %
   const [effMot, setEffMot]   = useState(params.eff_mot ?? "92");   // %
+  const [rpm, setRpm]         = useState(params.rpm ?? "1750");     // RPM — 1750=4-pole 60Hz, 3600=2-pole, 1450=4-pole 50Hz
+  const [sf, setSf]           = useState(params.sf ?? "1.15");      // Motor service factor (1.15 general, 1.25 API 610)
   const [units, setUnits]     = useState<"us" | "si">("us");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {
-    const Q   = parseFloat(flow) || 0;   // GPM or m³/h
-    const H   = parseFloat(head) || 0;   // ft or m
-    const SG  = parseFloat(sg)   || 1.0;
+    const Q   = parseFloat(flow)   || 0;     // GPM or m³/h
+    const H   = parseFloat(head)   || 0;     // ft or m
+    const SG  = parseFloat(sg)     || 1.0;
     const eP  = (parseFloat(effPump) || 75) / 100;
-    const eM  = (parseFloat(effMot) || 92) / 100;
+    const eM  = (parseFloat(effMot)  || 92) / 100;
+    const N   = parseFloat(rpm)    || 1750;  // RPM
+    const SF  = parseFloat(sf)     || 1.15;  // service factor
     if (Q <= 0 || H <= 0) return null;
 
     let bhp: number, kW: number, kWe: number;
     if (units === "us") {
-      // BHP = (GPM × TDH × SG) / (3960 × eff_pump)
+      // BHP = (GPM × TDH × SG) / (3960 × η_pump)
       bhp = (Q * H * SG) / (3960 * eP);
       kW  = bhp * 0.7457;
     } else {
-      // kW = (m³/h × m × SG × 9.81) / (3600 × eff_pump)
+      // kW_hydraulic = (m³/h × m × SG × 9.81) / (3600 × η_pump)
       kW  = (Q * H * SG * 9.81) / (3600 * eP);
       bhp = kW / 0.7457;
     }
-    kWe = kW / eM;         // electrical kW consumed
-    const motorHP = bhp / eM;   // motor HP required (shaft + motor loss)
+    kWe = kW / eM;             // motor electrical input kW
+    const motorHP    = bhp / eM;         // motor HP required before service factor
+    const motorHP_sf = motorHP * SF;     // with service factor applied
 
-    // Recommend standard motor frame
-    const rec = MOTOR_SIZES.find(m => m >= motorHP) ?? MOTOR_SIZES[MOTOR_SIZES.length - 1];
+    // Recommended motor frame — sized to motorHP × service factor
+    const rec = MOTOR_SIZES.find(m => m >= motorHP_sf) ?? MOTOR_SIZES[MOTOR_SIZES.length - 1];
 
-    // Specific speed (US) — for pump type recommendation
-    // Ns = (N × √Q) / H^(3/4) where N=1750 (60Hz 4-pole)
+    // Specific speed (US): Ns = (N × √Q_gpm) / H_ft^(3/4)
     const Q_gpm = units === "us" ? Q : Q * 4.4029;
     const H_ft  = units === "us" ? H : H * 3.2808;
-    const Ns = H_ft > 0 ? (1750 * Math.sqrt(Q_gpm)) / Math.pow(H_ft, 0.75) : 0;
-    const pumpType = Ns < 500 ? "Positive Displacement" : Ns < 2000 ? "Centrifugal — Radial Flow" : Ns < 6000 ? "Centrifugal — Mixed Flow" : "Axial / Propeller";
+    const Ns = H_ft > 0 ? (N * Math.sqrt(Q_gpm)) / Math.pow(H_ft, 0.75) : 0;
+    const pumpType = Ns < 500 ? "Positive Displacement recommended" : Ns < 2000 ? "Centrifugal — Radial Flow" : Ns < 6000 ? "Centrifugal — Mixed Flow" : "Axial / Propeller";
 
-    // NPSH rough estimate (not computable without head-capacity curve — advisory only)
-    return { bhp, kW, kWe, motorHP, rec, Ns, pumpType, SG, eP, eM };
-  }, [flow, head, sg, effPump, effMot, units]);
+    return { bhp, kW, kWe, motorHP, motorHP_sf, rec, Ns, pumpType, SG, eP, eM, N, SF };
+  }, [flow, head, sg, effPump, effMot, rpm, sf, units]);
 
   return (
     <>
@@ -95,6 +98,8 @@ export default function PumpCalculator() {
                 { label: "Specific Gravity (SG)", val: sg, set: setSg, hint: "Water = 1.0, crude oil ≈ 0.85–0.90, brine > 1.0" },
                 { label: "Pump Efficiency (%)", val: effPump, set: setEffPump, hint: "Hydraulic + volumetric efficiency. Typical centrifugal: 65–85%" },
                 { label: "Motor Efficiency (%)", val: effMot, set: setEffMot, hint: "Typical NEMA Premium: 90–95% for ≥10HP motors" },
+                { label: "Pump Speed (RPM)", val: rpm, set: setRpm, hint: "60Hz: 1750=4-pole, 3600=2-pole. 50Hz: 1450=4-pole. VFD: enter design speed." },
+                { label: "Motor Service Factor (SF)", val: sf, set: setSf, hint: "General service: 1.15. API 610 centrifugal pumps: 1.25. Applied to motor frame selection." },
               ].map(({ label, val, set, hint }) => (
                 <div key={label} className="space-y-1">
                   <label className="text-sm font-medium">{label}</label>
@@ -111,12 +116,13 @@ export default function PumpCalculator() {
               {/* Results grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {[
-                  { label: "Brake Horsepower (BHP)",  value: `${fmt2(r.bhp)} HP`,   sub: "Shaft power required from motor", big: true },
-                  { label: "Hydraulic Power",          value: `${fmt2(r.kW)} kW`,    sub: "Power delivered to fluid",          big: true },
-                  { label: "Electrical Power",         value: `${fmt2(r.kWe)} kW`,   sub: "Motor input power at shaft",        big: true },
-                  { label: "Motor HP Required",        value: `${fmt2(r.motorHP)} HP`, sub: "BHP ÷ motor efficiency" },
-                  { label: "Recommended Motor Frame",  value: `${r.rec} HP`,          sub: "Next standard NEMA frame size" },
-                  { label: "Specific Speed (Ns)",      value: fmt1(r.Ns),             sub: r.pumpType },
+                  { label: "Brake Horsepower (BHP)",    value: `${fmt2(r.bhp)} HP`,       sub: "Shaft power required from motor", big: true },
+                  { label: "Hydraulic Power",            value: `${fmt2(r.kW)} kW`,        sub: "Power delivered to fluid",       big: true },
+                  { label: "Electrical Input",           value: `${fmt2(r.kWe)} kW`,       sub: "Motor electrical draw (AC)",     big: true },
+                  { label: "Motor HP (calculated)",      value: `${fmt2(r.motorHP)} HP`,   sub: "BHP ÷ motor η (before SF)" },
+                  { label: `Motor HP w/ ${r.SF}× SF`,   value: `${fmt2(r.motorHP_sf)} HP`, sub: "Used for frame selection" },
+                  { label: "Recommended Frame",          value: `${r.rec} HP`,              sub: `Next NEMA size ≥ ${fmt2(r.motorHP_sf)} HP` },
+                  { label: "Specific Speed (Ns)",        value: fmt1(r.Ns),                 sub: `${r.pumpType} (at ${r.N} RPM)` },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border border-border bg-card p-4 ${(m as any).big ? "border-primary/30 bg-primary/5" : ""}`}>
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>

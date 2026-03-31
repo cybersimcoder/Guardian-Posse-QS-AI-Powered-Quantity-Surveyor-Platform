@@ -24,17 +24,19 @@ const RS: Record<RAG, { border: string; bg: string; text: string; badge: string 
 
 export default function FloatBurnRateCalculator() {
   const params = useCalcParams();
-  const [origFloat, setOrigFloat]     = useState(params.orig_float ?? "");
+  const [origFloat, setOrigFloat]       = useState(params.orig_float ?? "");
   const [currentFloat, setCurrentFloat] = useState(params.current_float ?? "");
-  const [pctComplete, setPctComplete] = useState(params.pct_complete ?? "");
-  const [remainDur, setRemainDur]     = useState(params.remain_dur ?? "");
-  const [showRef, setShowRef]         = useState(false);
+  const [pctComplete, setPctComplete]   = useState(params.pct_complete ?? "");
+  const [remainDur, setRemainDur]       = useState(params.remain_dur ?? "");
+  const [critThresh, setCritThresh]     = useState(params.crit_thresh ?? "10");
+  const [showRef, setShowRef]           = useState(false);
 
   const p = {
     orig:    parseFloat(origFloat)    || 0,
     current: parseFloat(currentFloat),
     pct:     parseFloat(pctComplete)  || 0,
     remain:  parseFloat(remainDur)    || 0,
+    thresh:  parseFloat(critThresh)   ?? 10,
   };
   const ready = p.orig > 0 && !isNaN(p.current) && p.pct > 0 && p.pct <= 100;
 
@@ -51,11 +53,18 @@ export default function FloatBurnRateCalculator() {
     // Days until zero float
     const daysToZero = burnPerDay != null && burnPerDay > 0 ? p.current / burnPerDay : null;
 
+    // Days until near-critical threshold
+    const thresh = isNaN(p.thresh) ? 10 : p.thresh;
+    const alreadyNearcrit = p.current <= thresh;
+    const daysToThresh = burnPerDay != null && burnPerDay > 0 && !alreadyNearcrit
+      ? (p.current - thresh) / burnPerDay
+      : null;
+
     // Health
     const rag = floatRag(projAtComp, p.orig);
 
-    return { consumed, burnPerPct, projAtComp, burnPerDay, daysToZero, rag, remainPct };
-  }, [ready, p.orig, p.current, p.pct, p.remain]);
+    return { consumed, burnPerPct, projAtComp, burnPerDay, daysToZero, daysToThresh, alreadyNearcrit, thresh, rag, remainPct };
+  }, [ready, p.orig, p.current, p.pct, p.remain, p.thresh]);
 
   const rag = r?.rag ?? "green";
 
@@ -87,6 +96,7 @@ export default function FloatBurnRateCalculator() {
                 { label: "Current Total Float (days)",  val: currentFloat, set: setCurrentFloat, hint: "Float today on the critical/near-critical path (can be negative)" },
                 { label: "Current % Complete",          val: pctComplete, set: setPctComplete, hint: "Physical or schedule % complete today (1–100)" },
                 { label: "Remaining Duration (days) [optional]", val: remainDur, set: setRemainDur, hint: "Working days remaining in the schedule. Used to compute daily burn rate." },
+                { label: "Near-Critical Threshold (days float)", val: critThresh, set: setCritThresh, hint: "Float level considered near-critical. Default: 10 days. Activities below this are treated as effectively critical for monitoring." },
               ].map(({ label, val, set, hint }) => (
                 <div key={label} className="space-y-1">
                   <label className="text-sm font-medium">{label}</label>
@@ -122,6 +132,14 @@ export default function FloatBurnRateCalculator() {
                 </p>
               </div>
 
+              {/* Near-critical warning */}
+              {r.alreadyNearcrit && (
+                <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-300 flex gap-2">
+                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-orange-400" />
+                  <span><strong>Near-critical:</strong> Current float ({fmt1(p.current)} days) is at or below the {fmt1(r.thresh)}-day threshold. This path should be treated as effectively critical and monitored daily.</span>
+                </div>
+              )}
+
               {/* Metric cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
@@ -129,11 +147,16 @@ export default function FloatBurnRateCalculator() {
                   { label: "Burn Rate",        value: `${fmt2(r.burnPerPct)} d/%`, sub: "Float days per % complete" },
                   { label: "Remaining %",      value: `${fmt1(r.remainPct)}%`, sub: "Work still to complete" },
                   r.daysToZero != null && r.daysToZero > 0
-                    ? { label: "Days to Zero Float", value: `${fmt1(r.daysToZero)} days`, sub: "At current burn rate" }
+                    ? { label: "Days to Zero Float", value: `${fmt1(r.daysToZero)} days`, sub: "At current burn rate (0 float)" }
                     : r.burnPerDay != null
                     ? { label: "Daily Burn Rate", value: `${fmt2(r.burnPerDay)} d/day`, sub: "Schedule float per work day" }
                     : { label: "Daily Burn Rate", value: "—", sub: "Enter remaining duration" },
-                ].map(m => (
+                  r.daysToThresh != null && r.daysToThresh > 0
+                    ? { label: `Days to ≤${fmt1(r.thresh)}-day Float`, value: `${fmt1(r.daysToThresh)} days`, sub: "Days until near-critical threshold" }
+                    : r.alreadyNearcrit
+                    ? { label: `Near-Critical Status`, value: "NOW", sub: `Already at/below ${fmt1(r.thresh)}-day threshold` }
+                    : null,
+                ].filter(Boolean).map((m: any) => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-lg font-bold font-mono text-foreground mt-1">{m.value}</p>

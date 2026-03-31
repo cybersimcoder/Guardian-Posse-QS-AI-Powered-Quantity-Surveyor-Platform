@@ -16,11 +16,12 @@ export default function ScheduleCompressionCalculator() {
   const [mode, setMode] = useState<"crash" | "fasttrack">("crash");
 
   // Crashing inputs
-  const [origDur, setOrigDur]         = useState(params.orig_dur ?? "");
-  const [targetDur, setTargetDur]     = useState(params.target_dur ?? "");
-  const [crashPerDay, setCrashPerDay] = useState(params.crash_per_day ?? "");
-  const [crashLimit, setCrashLimit]   = useState(params.crash_limit ?? "");
-  const [origCost, setOrigCost]       = useState(params.orig_cost ?? "");
+  const [origDur, setOrigDur]           = useState(params.orig_dur ?? "");
+  const [targetDur, setTargetDur]       = useState(params.target_dur ?? "");
+  const [crashPerDay, setCrashPerDay]   = useState(params.crash_per_day ?? "");
+  const [crashLimit, setCrashLimit]     = useState(params.crash_limit ?? "");
+  const [origCost, setOrigCost]         = useState(params.orig_cost ?? "");
+  const [indirectRate, setIndirectRate] = useState(params.indirect_rate ?? "");
 
   // Fast-tracking inputs
   const [ftActivities, setFtActivities] = useState(params.ft_activities ?? "");
@@ -30,11 +31,12 @@ export default function ScheduleCompressionCalculator() {
   const [showRef, setShowRef] = useState(false);
 
   const pC = {
-    orig:    parseFloat(origDur)    || 0,
-    target:  parseFloat(targetDur)  || 0,
-    cpdDay:  parseFloat(crashPerDay) || 0,
-    limit:   parseFloat(crashLimit) || 0,
-    oCost:   parseFloat(origCost.replace(/,/g,"")) || 0,
+    orig:     parseFloat(origDur)    || 0,
+    target:   parseFloat(targetDur)  || 0,
+    cpdDay:   parseFloat(crashPerDay) || 0,
+    limit:    parseFloat(crashLimit) || 0,
+    oCost:    parseFloat(origCost.replace(/,/g,"")) || 0,
+    indirect: parseFloat(indirectRate.replace(/,/g,"")) || 0,
   };
   const pFT = {
     activities: parseFloat(ftActivities) || 0,
@@ -45,14 +47,17 @@ export default function ScheduleCompressionCalculator() {
   const rCrash = useMemo(() => {
     if (mode !== "crash" || pC.orig <= 0 || pC.target <= 0) return null;
     const needed  = pC.orig - pC.target;
-    if (needed <= 0) return { needed: 0, achievable: true, daysCrashed: 0, crashCost: 0, totalCost: pC.oCost, limitHit: false };
-    const maxCrash   = pC.limit > 0 ? Math.min(needed, pC.limit) : needed;
-    const achievable = maxCrash >= needed;
+    if (needed <= 0) return { needed: 0, achievable: true, daysCrashed: 0, crashCost: 0, indirectSavings: 0, netCostImpact: 0, totalCost: pC.oCost, limitHit: false, hasIndirect: false };
+    const maxCrash    = pC.limit > 0 ? Math.min(needed, pC.limit) : needed;
+    const achievable  = maxCrash >= needed;
     const daysCrashed = achievable ? needed : maxCrash;
-    const crashCost  = daysCrashed * pC.cpdDay;
-    const totalCost  = pC.oCost + crashCost;
-    return { needed, achievable, daysCrashed, crashCost, totalCost, limitHit: !achievable };
-  }, [mode, pC.orig, pC.target, pC.cpdDay, pC.limit, pC.oCost]);
+    const crashCost   = daysCrashed * pC.cpdDay;
+    const indirectSavings = pC.indirect > 0 ? daysCrashed * pC.indirect : 0;
+    const netCostImpact   = crashCost - indirectSavings;   // negative = crashing saves money overall
+    const totalCost   = pC.oCost + netCostImpact;
+    const hasIndirect = pC.indirect > 0;
+    return { needed, achievable, daysCrashed, crashCost, indirectSavings, netCostImpact, totalCost, limitHit: !achievable, hasIndirect };
+  }, [mode, pC.orig, pC.target, pC.cpdDay, pC.limit, pC.oCost, pC.indirect]);
 
   const rFT = useMemo(() => {
     if (mode !== "fasttrack" || pFT.activities <= 0 || pFT.overlap <= 0) return null;
@@ -100,7 +105,8 @@ export default function ScheduleCompressionCalculator() {
                 {[
                   { label: "Original Duration (days)", val: origDur, set: setOrigDur, hint: "Current project or activity duration" },
                   { label: "Target Duration (days)", val: targetDur, set: setTargetDur, hint: "Required completion in days" },
-                  { label: "Crash Cost per Day ($)", val: crashPerDay, set: setCrashPerDay, hint: "Additional daily cost to compress (overtime, equipment, crew)" },
+                  { label: "Direct Crash Cost per Day ($)", val: crashPerDay, set: setCrashPerDay, hint: "Additional daily DIRECT cost to compress (overtime, equipment, extra crew)" },
+                  { label: "Daily Indirect Cost Rate ($/day) [optional]", val: indirectRate, set: setIndirectRate, hint: "Site overhead saved per day compressed: site mgmt, equipment rental, insurance, temp facilities. On major decom/construction sites this often exceeds direct crash cost." },
                   { label: "Maximum Crashable Days", val: crashLimit, set: setCrashLimit, hint: "Technical limit (optional). Leave blank if unlimited." },
                   { label: "Original Project Cost ($)", val: origCost, set: setOrigCost, hint: "Total cost before crashing (for total cost calculation)" },
                 ].map(({ label, val, set, hint }) => (
@@ -155,15 +161,25 @@ export default function ScheduleCompressionCalculator() {
                   </div>
                 )}
               </div>
+              {rCrash.hasIndirect && rCrash.netCostImpact <= 0 && (
+                <div className="rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300 flex gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-green-400" />
+                  <span>Indirect savings ({fmtM(rCrash.indirectSavings)}) exceed the direct crash cost ({fmtM(rCrash.crashCost)}). Crashing this schedule is <strong>cost-neutral or beneficial overall</strong> — site overhead savings offset the premium labor and equipment cost.</span>
+                </div>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { label: "Additional Crash Cost",  value: fmtM(rCrash.crashCost),  sub: `${fmt1(rCrash.daysCrashed)} days × ${fmtM(pC.cpdDay)}/day` },
-                  ...(pC.oCost > 0 ? [{ label: "New Total Cost", value: fmtM(rCrash.totalCost), sub: `+${fmt1(rCrash.crashCost/pC.oCost*100)}% over original` }] : []),
-                  { label: "Cost per Day Saved", value: fmtM(pC.cpdDay), sub: "Per calendar day compressed" },
+                  { label: "Direct Crash Cost",  value: fmtM(rCrash.crashCost),  sub: `${fmt1(rCrash.daysCrashed)} days × ${fmtM(pC.cpdDay)}/day`, color: "text-foreground" },
+                  ...(rCrash.hasIndirect ? [
+                    { label: "Indirect Savings",   value: fmtM(rCrash.indirectSavings), sub: `${fmt1(rCrash.daysCrashed)} days × ${fmtM(pC.indirect)}/day site overhead`, color: "text-green-400" },
+                    { label: "Net Cost Impact",    value: fmtM(rCrash.netCostImpact),  sub: rCrash.netCostImpact <= 0 ? "Net savings!" : "Net additional cost", color: rCrash.netCostImpact <= 0 ? "text-green-400" : "text-red-400" },
+                  ] : []),
+                  ...(pC.oCost > 0 ? [{ label: "New Total Cost", value: fmtM(rCrash.totalCost), sub: rCrash.hasIndirect ? "With net crashing impact" : `+${fmt1(rCrash.crashCost/pC.oCost*100)}% over original`, color: "text-foreground" }] : []),
+                  { label: "Direct Cost / Day Saved", value: fmtM(pC.cpdDay), sub: "Per calendar day compressed (direct only)", color: "text-foreground" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
-                    <p className="text-xl font-bold font-mono text-foreground mt-1">{m.value}</p>
+                    <p className={`text-xl font-bold font-mono mt-1 ${(m as any).color ?? "text-foreground"}`}>{m.value}</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
