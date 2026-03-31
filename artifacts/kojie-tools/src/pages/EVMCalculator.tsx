@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -34,10 +36,11 @@ interface MetricCard {
 }
 
 export default function EVMCalculator() {
-  const [bac, setBac] = useState("");
-  const [pv,  setPv]  = useState("");
-  const [ev,  setEv]  = useState("");
-  const [ac,  setAc]  = useState("");
+  const params = useCalcParams();
+  const [bac, setBac] = useState(params.bac ?? "");
+  const [pv,  setPv]  = useState(params.pv  ?? "");
+  const [ev,  setEv]  = useState(params.ev  ?? "");
+  const [ac,  setAc]  = useState(params.ac  ?? "");
   const [showRef, setShowRef] = useState(false);
 
   const bacN = parseFloat(bac.replace(/,/g, "")) || 0;
@@ -216,6 +219,21 @@ export default function EVMCalculator() {
             </div>
           </div>
         )}
+
+        {ready && (() => {
+          const spi = pvN > 0 ? evN / pvN : 0;
+          const cpi = acN > 0 ? evN / acN : 0;
+          const eac = cpi > 0 ? bacN / cpi : bacN;
+          return (
+            <SaveToProject
+              tool="evm-calculator"
+              toolLabel="EVM Calculator"
+              inputs={{ bac: bacN, pv: pvN, ev: evN, ac: acN }}
+              outputs={{ spi: +spi.toFixed(3), cpi: +cpi.toFixed(3), eac: +eac.toFixed(0), sv: +(evN - pvN).toFixed(0), cv: +(evN - acN).toFixed(0) }}
+              resultSummary={`SPI ${spi.toFixed(2)} · CPI ${cpi.toFixed(2)} · EAC $${eac.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+            />
+          );
+        })()}
 
         {/* Reference table */}
         <div className="bg-card border border-border rounded-2xl overflow-hidden">

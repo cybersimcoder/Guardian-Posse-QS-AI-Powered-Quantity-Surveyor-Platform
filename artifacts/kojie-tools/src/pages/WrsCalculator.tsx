@@ -7,6 +7,8 @@ import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -106,16 +108,17 @@ function stats(vals: number[]) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function WrsCalculator() {
+  const params = useCalcParams();
   const [activeTest, setActiveTest] = useState<"wrs" | "sign">("wrs");
 
   // WRS state
-  const [bgRaw,      setBgRaw]      = useState("118 124 131 138 122 135 127 142 119 133");
-  const [svRaw,      setSvRaw]      = useState("129 141 136 152 127 144 138 148 131 140");
+  const [bgRaw,      setBgRaw]      = useState(params.bg  ?? "118 124 131 138 122 135 127 142 119 133");
+  const [svRaw,      setSvRaw]      = useState(params.sv  ?? "129 141 136 152 127 144 138 148 131 140");
   const [showWrsDetails, setShowWrsDetails] = useState(false);
 
   // Sign Test state
-  const [signMeasRaw,  setSignMeasRaw]  = useState("1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
-  const [signDcglRaw,  setSignDcglRaw]  = useState("5000");
+  const [signMeasRaw,  setSignMeasRaw]  = useState(params.measurements ?? "1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
+  const [signDcglRaw,  setSignDcglRaw]  = useState(params.dcglw ?? "5000");
   const [showSignDetails, setShowSignDetails] = useState(false);
   const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
@@ -368,6 +371,16 @@ export default function WrsCalculator() {
                   )}
                 </div>
 
+                {wrsResult && (
+                  <SaveToProject
+                    tool="wrs-calculator"
+                    toolLabel="WRS Test Calculator"
+                    inputs={{ bgData: bgRaw.trim(), svData: svRaw.trim() }}
+                    outputs={{ pass: wrsResult.pass, Ws: wrsResult.W_s, Wcrit: wrsResult.W_critical, pValue: wrsResult.pValue, n: wrsResult.n, m: wrsResult.m }}
+                    resultSummary={`WRS ${wrsResult.pass ? "PASS" : "FAIL"} — p=${wrsResult.pValue.toFixed(4)}`}
+                  />
+                )}
+
                 <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
                   <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
                   <a href={PLATFORM_URL} className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors">
@@ -561,6 +574,16 @@ export default function WrsCalculator() {
                     </div>
                   )}
                 </div>
+
+                {signResult && (
+                  <SaveToProject
+                    tool="sign-test-calculator"
+                    toolLabel="Sign Test Calculator"
+                    inputs={{ measurements: signMeasRaw.trim(), dcglW: signDcglRaw }}
+                    outputs={{ pass: signResult.pass, sMinus: signResult.sMinus, sPlus: signResult.sPlus, pValue: signResult.pValue, n: signResult.n }}
+                    resultSummary={`Sign Test ${signResult.pass ? "PASS" : "FAIL"} — p=${signResult.pValue.toFixed(4)}`}
+                  />
+                )}
 
                 <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
                   <p className="text-xs text-muted-foreground">Automatically select and run the correct test for each survey unit class</p>

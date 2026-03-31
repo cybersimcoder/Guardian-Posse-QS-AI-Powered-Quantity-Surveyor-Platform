@@ -23,6 +23,7 @@ import visionQuestionRouter from "./vision-question";
 import dataNormalizeRouter from "./data-normalize";
 import auditRouter from "./audit";
 import calcEventsRouter from "./calc-events";
+import calcSessionsRouter from "./calc-sessions";
 
 const router: IRouter = Router();
 
@@ -50,5 +51,6 @@ router.use(visionQuestionRouter);
 router.use(dataNormalizeRouter);
 router.use(auditRouter);
 router.use(calcEventsRouter);
+router.use(calcSessionsRouter);
 
 export default router;

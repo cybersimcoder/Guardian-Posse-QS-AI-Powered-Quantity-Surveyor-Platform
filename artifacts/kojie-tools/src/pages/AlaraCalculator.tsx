@@ -9,6 +9,8 @@ import { useState, useMemo, useEffect } from "react";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   PieChart, Pie, Legend,
@@ -338,6 +340,15 @@ export default function AlaraCalculator() {
                 </div>
               ))}
             </div>
+
+            {/* Save to Project */}
+            <SaveToProject
+              tool="alara-calculator"
+              toolLabel="ALARA Dose Estimator"
+              inputs={{ personType, entries: entries.map(e => ({ location: e.name, doseRate_mremHr: e.doseRate, hoursPerWeek: e.hoursPerWeek, weeksPerYear: e.weeksPerYear })) }}
+              outputs={{ totalAnnual_mrem: +totalAnnual.toFixed(1), totalQuarterly_mrem: +totalQuarterly.toFixed(1), pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(1), limitType: limits.reg }}
+              resultSummary={`${totalAnnual.toFixed(0)} mrem/yr — ${((totalAnnual / limits.annual) * 100).toFixed(1)}% of ${limits.reg} limit`}
+            />
 
             {/* Charts */}
             {computed.filter(e => e.annual > 0).length > 1 && (

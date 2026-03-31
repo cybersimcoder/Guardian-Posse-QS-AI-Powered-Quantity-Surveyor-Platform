@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { Zap, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -215,6 +217,14 @@ export default function FaultCurrentCalculator() {
               <p>Formula ({results.phase === "3ph" ? "3-phase" : "single-phase"}): Isc = {results.phase === "3ph" ? `(${results.kvaN} kVA × 1000) / (√3 × ${results.V} V × ${results.pctZN}%)` : `(${results.kvaN} kVA × 1000) / (${results.V} V × ${results.pctZN}%)`} = {results.Isc_kA.toFixed(2)} kA</p>
               <p>Assumes unlimited utility (infinite bus) at transformer primary. Consult utility for available primary fault current for precise calculation.</p>
             </div>
+
+            <SaveToProject
+              tool="fault-current-calculator"
+              toolLabel="Fault Current Calculator"
+              inputs={{ voltage_V: results.V, kva: results.kvaN, pctZ: results.pctZN, phase: results.phase, cableAWG, cableLen }}
+              outputs={{ Isc_kA: +results.Isc_kA.toFixed(3), Isc_panel_kA: results.Isc_panel_kA !== null ? +results.Isc_panel_kA.toFixed(3) : null }}
+              resultSummary={`${results.Isc_kA.toFixed(2)} kA at secondary${results.Isc_panel_kA !== null ? ` · ${results.Isc_panel_kA.toFixed(2)} kA at panel` : ""}`}
+            />
           </div>
         )}
 

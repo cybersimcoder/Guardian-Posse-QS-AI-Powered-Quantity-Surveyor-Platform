@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { TrendingUp, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -40,9 +42,10 @@ function fmt$(v: number) {
 function fmtPct(v: number) { return (v * 100).toFixed(1) + "%"; }
 
 export default function SCurveGenerator() {
-  const [bac,       setBac]      = useState("");
-  const [periods,   setPeriods]  = useState(12);
-  const [dist,      setDist]     = useState<DistType>("scurve");
+  const params = useCalcParams();
+  const [bac,       setBac]      = useState(params.bac ?? "");
+  const [periods,   setPeriods]  = useState(params.periods ? Number(params.periods) : 12);
+  const [dist,      setDist]     = useState<DistType>((params.dist as DistType) ?? "scurve");
   const [actuals,   setActuals]  = useState<ActualPoint[]>([{ period: "1", cumulative: "" }]);
   const [showRef,   setShowRef]  = useState(false);
   const [showTable, setShowTable]= useState(false);
@@ -210,6 +213,17 @@ export default function SCurveGenerator() {
             </div>
             <p className="text-xs text-muted-foreground/50 text-center">Period (months)</p>
           </div>
+        )}
+
+        {/* Save to Project */}
+        {bacN > 0 && planned.length > 0 && (
+          <SaveToProject
+            tool="s-curve-generator"
+            toolLabel="S-Curve Generator"
+            inputs={{ bac: bacN, periods, distribution: dist, actuals: actuals.filter(a => a.cumulative) }}
+            outputs={{ planned: planned.map((v, i) => ({ period: i + 1, planned: v })), forecastVariance: latestActual ? +(latestActual.v - planned[latestActual.p - 1]).toFixed(0) : null }}
+            resultSummary={`BAC $${bacN.toLocaleString()} · ${periods} periods · ${dist} curve`}
+          />
         )}
 
         {/* Actuals Entry */}

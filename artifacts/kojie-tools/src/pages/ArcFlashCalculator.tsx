@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { Zap, AlertTriangle, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -209,6 +211,14 @@ export default function ArcFlashCalculator() {
               Calculated using IEEE 1584 Lee method: E = 2.142×10⁶ × V² × I × t / D² — conservative field estimate.
               For full arc flash study, use IEEE 1584-2018 with software analysis. This tool is for planning and awareness only; do not substitute for a formal arc flash hazard analysis.
             </p>
+
+            <SaveToProject
+              tool="arc-flash-calculator"
+              toolLabel="Arc Flash Calculator"
+              inputs={{ voltage_kV: vLL, fault_kA: ibfN, distance_mm: D_mm, clearTime_s: t_sec }}
+              outputs={{ incidentEnergy_cal: results.E, ppeCat: results.ppe.cat, afb_m: +(results.afb_mm / 1000).toFixed(2) }}
+              resultSummary={`${results.ppe.label} — ${results.E.toFixed(2)} cal/cm²`}
+            />
           </div>
         )}
 

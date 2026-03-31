@@ -5,7 +5,8 @@ import {
   MapPin, Calendar, HardHat, Camera, Radiation, BarChart2,
   MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
   Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle,
-  ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays
+  ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays,
+  Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock, ChevronDown as ChevDown
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiHeaders } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -26,6 +27,190 @@ const STATUS_COLORS: Record<string, string> = {
   on_hold: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
   completed: "bg-primary/10 text-primary border-primary/20",
 };
+
+const KOJIE_BASE = BASE_URL.replace("/guardian-qs", "/kojie-tools");
+const API_BASE = () => getApiBase();
+
+const CALC_TOOLS = [
+  { slug: "dcgl-calculator",       label: "DCGL Calculator",        icon: <Radiation className="w-5 h-5" />,    color: "from-green-950/40 to-card", border: "hover:border-green-500/40", iconBg: "bg-green-500/10 text-green-400", desc: "NUREG-1757 residual activity clearance" },
+  { slug: "wrs-calculator",        label: "WRS / Sign Test",        icon: <FlaskConical className="w-5 h-5" />, color: "from-cyan-950/40 to-card",   border: "hover:border-cyan-500/40",  iconBg: "bg-cyan-500/10 text-cyan-400",  desc: "MARSSIM statistical tests" },
+  { slug: "evm-calculator",        label: "EVM Calculator",         icon: <TrendingUp className="w-5 h-5" />,   color: "from-blue-950/40 to-card",   border: "hover:border-blue-500/40",  iconBg: "bg-blue-500/10 text-blue-400",  desc: "Earned value — SPI, CPI, EAC" },
+  { slug: "s-curve-generator",     label: "S-Curve Generator",      icon: <BarChart2 className="w-5 h-5" />,    color: "from-violet-950/40 to-card", border: "hover:border-violet-500/40",iconBg: "bg-violet-500/10 text-violet-400", desc: "Cost/schedule curve planning" },
+  { slug: "alara-calculator",      label: "ALARA Dose Estimator",   icon: <Activity className="w-5 h-5" />,     color: "from-yellow-950/40 to-card", border: "hover:border-yellow-500/40",iconBg: "bg-yellow-500/10 text-yellow-400", desc: "Annual dose projection — 10 CFR 20" },
+  { slug: "arc-flash-calculator",  label: "Arc Flash Calculator",   icon: <Zap className="w-5 h-5" />,          color: "from-orange-950/40 to-card", border: "hover:border-orange-500/40",iconBg: "bg-orange-500/10 text-orange-400", desc: "NFPA 70E PPE category, incident energy" },
+  { slug: "fault-current-calculator", label: "Fault Current",      icon: <Zap className="w-5 h-5" />,          color: "from-red-950/40 to-card",    border: "hover:border-red-500/40",   iconBg: "bg-red-500/10 text-red-400",    desc: "NEC 110.9 short-circuit kA" },
+];
+
+function KojieToolsPanel({ projectId, projectName }: { projectId: string; projectName: string }) {
+  const [open, setOpen] = useState(true);
+  const params = `projectId=${encodeURIComponent(projectId)}&projectName=${encodeURIComponent(projectName)}`;
+  return (
+    <div className="bg-card border border-border rounded-2xl overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-primary/10">
+            <Calculator className="w-4 h-4 text-primary" />
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-bold text-foreground">Kojie Tools — Engineering Calculators</p>
+            <p className="text-xs text-muted-foreground">Launch a calculator pre-linked to this project</p>
+          </div>
+        </div>
+        <ChevDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="border-t border-border px-6 pb-6 pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            {CALC_TOOLS.map(tool => (
+              <a
+                key={tool.slug}
+                href={`${KOJIE_BASE}/${tool.slug}?${params}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br ${tool.color} border border-border ${tool.border} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg`}
+              >
+                <div className={`p-2 rounded-lg flex-shrink-0 ${tool.iconBg}`}>{tool.icon}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-foreground leading-tight">{tool.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{tool.desc}</p>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 mt-0.5 group-hover:text-muted-foreground transition-colors" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface CalcSession {
+  id: number;
+  tool: string;
+  toolLabel: string;
+  sessionLabel: string;
+  userEmail: string;
+  resultSummary?: string;
+  createdAt: string;
+  inputs: Record<string, any>;
+  outputs: Record<string, any>;
+}
+
+function SavedCalculations({ projectId }: { projectId: string }) {
+  const [open, setOpen] = useState(true);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: sessions = [], isLoading } = useQuery<CalcSession[]>({
+    queryKey: [`/api/calc-sessions/${projectId}`],
+    queryFn: async () => {
+      try {
+        const res = await fetch(`${API_BASE()}/api/calc-sessions?projectId=${projectId}`, { headers: apiHeaders() });
+        if (!res.ok) return [];
+        return res.json();
+      } catch { return []; }
+    },
+    enabled: !!projectId,
+    refetchInterval: 30000,
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`${API_BASE()}/api/calc-sessions/${id}`, { method: "DELETE", headers: apiHeaders() });
+      if (!res.ok) throw new Error();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/calc-sessions/${projectId}`] });
+      toast({ title: "Calculation removed" });
+    },
+    onError: () => toast({ title: "Delete failed", variant: "destructive" }),
+  });
+
+  return (
+    <div className="bg-card border border-border rounded-2xl overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-secondary/10">
+            <Save className="w-4 h-4 text-secondary" />
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-bold text-foreground">Saved Calculations</p>
+            <p className="text-xs text-muted-foreground">{sessions.length > 0 ? `${sessions.length} saved${sessions.length === 1 ? "" : "s"}` : "None yet — run a calculator and save results here"}</p>
+          </div>
+        </div>
+        <ChevDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="border-t border-border">
+          {isLoading ? (
+            <div className="px-6 py-8 text-center text-xs text-muted-foreground">Loading...</div>
+          ) : sessions.length === 0 ? (
+            <div className="px-6 py-8 text-center space-y-2">
+              <BookOpen className="w-8 h-8 text-muted-foreground/30 mx-auto" />
+              <p className="text-sm text-muted-foreground">No calculations saved yet.</p>
+              <p className="text-xs text-muted-foreground/60">Launch a calculator above and use "Save to Project" to link results here.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {sessions.map(s => (
+                <div key={s.id} className="px-6 py-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">{s.toolLabel}</span>
+                        {s.sessionLabel && <span className="text-sm font-medium text-foreground">{s.sessionLabel}</span>}
+                      </div>
+                      <div className="flex items-center gap-2 mt-2">
+                        <Clock className="w-3 h-3 text-muted-foreground/40" />
+                        <span className="text-[10px] text-muted-foreground/50">{new Date(s.createdAt).toLocaleString()}</span>
+                        {s.userEmail && <span className="text-[10px] text-muted-foreground/40">· {s.userEmail}</span>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button
+                        onClick={() => setExpandedId(expandedId === s.id ? null : s.id)}
+                        className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border/60 hover:border-border transition-colors"
+                      >
+                        {expandedId === s.id ? "Hide" : "Details"}
+                      </button>
+                      <button
+                        onClick={() => deleteMut.mutate(s.id)}
+                        disabled={deleteMut.isPending}
+                        className="p-1.5 text-muted-foreground/40 hover:text-red-400 hover:bg-red-950/20 rounded transition-colors"
+                        title="Remove"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  {expandedId === s.id && (
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <div className="bg-background/60 rounded-lg p-3">
+                        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Inputs</p>
+                        <pre className="text-[10px] text-foreground/70 overflow-auto max-h-32 font-mono whitespace-pre-wrap">{JSON.stringify(s.inputs, null, 2)}</pre>
+                      </div>
+                      <div className="bg-background/60 rounded-lg p-3">
+                        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Outputs</p>
+                        <pre className="text-[10px] text-foreground/70 overflow-auto max-h-32 font-mono whitespace-pre-wrap">{JSON.stringify(s.outputs, null, 2)}</pre>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function useRiskSummary(projectId: string | undefined) {
   if (!projectId) return { total: 0, high: 0, medium: 0, worstScore: 0 };
@@ -416,6 +601,12 @@ export default function ProjectDetail() {
           </div>
         ))}
       </div>
+
+      {/* ── Kojie Tools — Calculator Launch Panel ────────────────────── */}
+      <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
+
+      {/* ── Saved Calculations ────────────────────────────────────────── */}
+      <SavedCalculations projectId={id!} />
 
       {/* ── Edit Modal ───────────────────────────────────────────────── */}
       <Dialog open={showEdit} onOpenChange={v => { if (!v) setShowEdit(false); }}>

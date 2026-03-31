@@ -313,3 +313,23 @@ export const knowledgeBankTable = pgTable("knowledge_bank", {
 
 export type KnowledgeBankEntry = typeof knowledgeBankTable.$inferSelect;
 export type InsertKnowledgeBankEntry = typeof knowledgeBankTable.$inferInsert;
+
+// ── Saved Calculator Sessions ─────────────────────────────────────────────────
+// Persists calculator inputs + outputs linked to a project.
+// Created from Kojie Tools "Save to Project" button; displayed in Guardian QS project detail.
+export const calcSessionsTable = pgTable("calc_sessions", {
+  id:            serial("id").primaryKey(),
+  projectId:     integer("project_id").references(() => projectsTable.id, { onDelete: "cascade" }),
+  userEmail:     text("user_email"),
+  tool:          text("tool").notNull(),          // e.g. "dcgl-calculator"
+  toolLabel:     text("tool_label"),              // Human label, e.g. "DCGL Calculator"
+  sessionLabel:  text("session_label"),           // User-provided label
+  inputs:        jsonb("inputs").$type<Record<string, any>>().notNull().default({}),
+  outputs:       jsonb("outputs").$type<Record<string, any>>().notNull().default({}),
+  sovereignHash: text("sovereign_hash"),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCalcSessionSchema = createInsertSchema(calcSessionsTable).omit({ id: true, createdAt: true });
+export type CalcSession = typeof calcSessionsTable.$inferSelect;
+export type InsertCalcSession = typeof calcSessionsTable.$inferInsert;

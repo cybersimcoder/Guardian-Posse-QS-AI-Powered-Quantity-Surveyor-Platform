@@ -6,6 +6,8 @@ import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl } from "@/lib/calcDataBridge";
+import { useCalcParams } from "@/lib/useCalcParams";
+import SaveToProject from "@/components/SaveToProject";
 
 const ISOTOPES = [
   { id: "C-14",   label: "Carbon-14 (C-14)",        dcglW: 5000,  unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",      notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2. Detectable with Ludlum 44-9 pancake GM probe (beta, 156 keV max)." },
@@ -37,11 +39,12 @@ const METHODS = [
 ];
 
 export default function DcglCalculator() {
-  const [isotopeId, setIsotopeId] = useState("C-14");
-  const [method, setMethod] = useState("direct-scan");
-  const [measured, setMeasured] = useState("2840");
-  const [customDcgl, setCustomDcgl] = useState("");
-  const [areaInput, setAreaInput] = useState("100");
+  const params = useCalcParams();
+  const [isotopeId, setIsotopeId] = useState(params.isotope ?? "C-14");
+  const [method, setMethod] = useState(params.method ?? "direct-scan");
+  const [measured, setMeasured] = useState(params.measured ?? "2840");
+  const [customDcgl, setCustomDcgl] = useState(params.dcglw ?? "");
+  const [areaInput, setAreaInput] = useState(params.area ?? "100");
   const [showDetails, setShowDetails] = useState(false);
 
   const isotope = ISOTOPES.find(i => i.id === isotopeId)!;
@@ -305,6 +308,17 @@ export default function DcglCalculator() {
                 </div>
               )}
             </div>
+
+            {/* Save to Project */}
+            {hasResult && (
+              <SaveToProject
+                tool="dcgl-calculator"
+                toolLabel="DCGL Calculator"
+                inputs={{ isotope: isotopeId, dcglW, measured, method, area: areaInput }}
+                outputs={{ pass, ratio, scaledDcgl, measuredVal }}
+                resultSummary={`${isotopeId} ${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL_W`}
+              />
+            )}
 
             {/* Dose Projection */}
             {hasResult && (
