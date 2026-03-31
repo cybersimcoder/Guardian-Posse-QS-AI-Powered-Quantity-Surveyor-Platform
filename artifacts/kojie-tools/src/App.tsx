@@ -18,6 +18,9 @@ import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
 import GeneratorSizingCalculator from "@/pages/GeneratorSizingCalculator";
 import RackCapacityPlanner from "@/pages/RackCapacityPlanner";
 import DataCenterTCO from "@/pages/DataCenterTCO";
+import WireSizingCalculator from "@/pages/WireSizingCalculator";
+import VoltageDropCalculator from "@/pages/VoltageDropCalculator";
+import LaborRateCalculator from "@/pages/LaborRateCalculator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -64,6 +67,9 @@ function Router() {
           <Route path="/generator-sizing-calculator" component={GeneratorSizingCalculator} />
           <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
           <Route path="/data-center-tco" component={DataCenterTCO} />
+          <Route path="/wire-sizing-calculator" component={WireSizingCalculator} />
+          <Route path="/voltage-drop-calculator" component={VoltageDropCalculator} />
+          <Route path="/labor-rate-calculator" component={LaborRateCalculator} />
           <Route component={NotFound} />
         </Switch>
       </main>

@@ -29,6 +29,9 @@ const TOOL_LINKS = [
   { label: "Generator Sizing",    path: "/generator-sizing-calculator", desc: "kVA + surge + fuel runtime"    },
   { label: "Rack Capacity Planner", path: "/rack-capacity-planner",   desc: "U space + power + weight limits" },
   { label: "DC TCO Calculator",   path: "/data-center-tco",          desc: "5-yr cost per kW of IT load"     },
+  { label: "Wire Sizing (NEC)",   path: "/wire-sizing-calculator",   desc: "AWG + derating from NEC 310"     },
+  { label: "Voltage Drop",        path: "/voltage-drop-calculator",  desc: "V drop + NEC 3%/5% check"        },
+  { label: "Labor Rate Burden",   path: "/labor-rate-calculator",    desc: "Base wage → burdened → billing"  },
 ];
 
 const TOP_LINKS = [
