@@ -33,12 +33,12 @@ const VOLTAGES = [
 ];
 
 const WORK_DISTANCES: Record<string, number> = {
-  "MCC bucket (460mm / 18\")": 460,
-  "Switchboard (610mm / 24\")": 610,
-  "Panelboard (455mm / 18\")": 455,
-  "Open switchgear (910mm / 36\")": 910,
-  "Cable box (455mm / 18\")": 455,
-  "Custom": 0,
+  'MCC bucket (460mm / 18")': 460,
+  'Switchboard (610mm / 24")': 610,
+  'Panelboard (455mm / 18")': 455,
+  'Open switchgear (910mm / 36")': 910,
+  'Cable box (455mm / 18")': 455,
+  'Custom': 0,
 };
 
 const CLEARING_TIMES: Record<string, number> = {
@@ -54,7 +54,7 @@ export default function ArcFlashCalculator() {
   const [voltKey, setVoltKey]   = useState("0.480");
   const [customV, setCustomV]   = useState("");
   const [ibf,     setIbf]       = useState("");
-  const [distKey, setDistKey]   = useState("MCC bucket (460mm / 18\")");
+  const [distKey, setDistKey]   = useState('MCC bucket (460mm / 18")');
   const [customD, setCustomD]   = useState("");
   const [timeKey, setTimeKey]   = useState('Main breaker — 0.083s (5 cy)');
   const [customT, setCustomT]   = useState("");

@@ -295,9 +295,9 @@ export default function DPFlowCalculator() {
                   <th className="text-left py-2 pr-3">NPS</th><th className="text-left py-2 pr-3">Schedule</th><th className="text-left py-2 pr-3">ID (in)</th><th className="text-left py-2">ID (mm)</th>
                 </tr></thead>
                 <tbody className="divide-y divide-border/50 text-muted-foreground">
-                  {[["1\"","Sch 40","1.049","26.64"],["2\"","Sch 40","2.067","52.50"],["3\"","Sch 40","3.068","77.93"],
-                    ["4\"","Sch 40","4.026","102.3"],["6\"","Sch 40","6.065","154.1"],["8\"","Sch 40","7.981","202.7"],
-                    ["10\"","Sch 40","10.020","254.5"],["12\"","Sch 40","11.938","303.2"]].map(r => (
+                  {[['1"','Sch 40','1.049','26.64'],['2"','Sch 40','2.067','52.50'],['3"','Sch 40','3.068','77.93'],
+                    ['4"','Sch 40','4.026','102.3'],['6"','Sch 40','6.065','154.1'],['8"','Sch 40','7.981','202.7'],
+                    ['10"','Sch 40','10.020','254.5'],['12"','Sch 40','11.938','303.2']].map(r => (
                     <tr key={r[0]}><td className="py-1.5 pr-3 font-bold text-foreground">{r[0]}</td><td className="py-1.5 pr-3">{r[1]}</td><td className="py-1.5 pr-3">{r[2]}</td><td className="py-1.5">{r[3]}</td></tr>
                   ))}
                 </tbody>
