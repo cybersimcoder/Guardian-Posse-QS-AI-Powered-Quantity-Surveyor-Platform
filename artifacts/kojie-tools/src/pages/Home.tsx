@@ -6,7 +6,7 @@ import {
   Server, Thermometer, BatteryCharging, TrendingUp, Cable, Layers,
   Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
-  TrendingDown, ShieldAlert,
+  TrendingDown, ShieldAlert, Waves, Clock, BarChart3,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -57,10 +57,25 @@ const DATACENTER_TOOLS = [
   { slug: "generator-sizing-calculator",   label: "Generator Sizing Calc",         desc: "Standby kVA/kW with starting surge, power factor, fuel consumption and tank runtime", icon: <Zap className="w-5 h-5" /> },
   { slug: "rack-capacity-planner",         label: "Rack Capacity Planner",         desc: "U space utilization, power draw vs NEC 80% circuit limit, rack weight budget", icon: <Server className="w-5 h-5" /> },
   { slug: "data-center-tco",              label: "Data Center TCO Calc",          desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
-  { slug: "evm-calculator",                label: "EVM Calculator",                desc: "SPI, CPI, EAC, ETC, TCPI — full earned value metrics with RAG status", icon: <TrendingUp className="w-5 h-5" /> },
-  { slug: "s-curve-generator",             label: "S-Curve Generator",             desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
-  { slug: "labor-rate-calculator",         label: "Labor Rate / Burden Calc",      desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
-  { slug: "timeline-estimator",            label: "Timeline Estimator",            desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
+];
+
+const PROJECT_CONTROLS_TOOLS = [
+  { slug: "evm-calculator",              label: "EVM Calculator",               desc: "SPI, CPI, EAC, ETC, TCPI — full earned value metrics with RAG status", icon: <TrendingUp className="w-5 h-5" />, hot: true },
+  { slug: "tcpi-calculator",             label: "TCPI Calculator",              desc: "To-Complete Performance Index — achievability analysis for BAC and revised EAC targets", icon: <TrendingUp className="w-5 h-5" />, hot: true },
+  { slug: "eac-calculator",              label: "EAC Method Selector",          desc: "All four EAC forecasting methods compared: CPI, remaining at budget, CPI×SPI composite", icon: <BarChart3 className="w-5 h-5" />, hot: true },
+  { slug: "float-burn-rate",             label: "Float Burn Rate Calc",         desc: "Schedule float consumption rate, projected float at completion, days to zero float", icon: <Clock className="w-5 h-5" /> },
+  { slug: "schedule-compression",        label: "Schedule Compression",         desc: "Crashing cost vs fast-tracking rework trade-off — days saved, additional cost, net gain", icon: <Zap className="w-5 h-5" /> },
+  { slug: "s-curve-generator",           label: "S-Curve Generator",            desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
+  { slug: "labor-rate-calculator",       label: "Labor Rate / Burden Calc",     desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
+  { slug: "timeline-estimator",          label: "Timeline Estimator",           desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
+];
+
+const OGP_TOOLS = [
+  { slug: "pipeline-pressure-drop",      label: "Pipeline Pressure Drop",       desc: "Darcy-Weisbach ΔP for liquids, gases, crude oil, natural gas, steam — Churchill friction factor", icon: <Waves className="w-5 h-5" />, hot: true },
+  { slug: "pump-calculator",             label: "Pump BHP / Motor HP Calc",     desc: "Centrifugal pump brake horsepower, motor HP, shaft kW, specific speed and pump type recommendation", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "compressor-calculator",       label: "Compressor Power Calc",        desc: "Adiabatic compression BHP, shaft kW, stage count, discharge temperature for natural gas, CO₂, air", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "pipe-wall-thickness",         label: "ASME B31.3 Wall Thickness",    desc: "Minimum pipe wall thickness per ASME B31.3 with CA, mill tolerance, weld factor, and MAWP", icon: <Layers className="w-5 h-5" />, hot: true },
+  { slug: "dp-flow-calculator",          label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, orifice sizing, ISO 5167 — liquids and gases", icon: <Droplets className="w-5 h-5" /> },
 ];
 
 const CATEGORY_META = [
@@ -92,16 +107,42 @@ const CATEGORY_META = [
   },
   {
     key: "datacenter",
-    label: "Data Center & Project Controls",
+    label: "Data Center Infrastructure",
     color: "text-secondary",
     bg: "bg-secondary/10",
     border: "border-secondary/20 hover:border-secondary/50",
     glow: "from-secondary/10 to-transparent",
     badge: "bg-secondary/10 text-secondary border-secondary/20",
     icon: <Server className="w-6 h-6" />,
-    headline: "PUE · UPS Runtime · EVM · TCO",
-    desc: "10 tools for data center infrastructure and project controls — power efficiency, cooling load, UPS sizing, EVM earned value metrics, and 5-year TCO.",
+    headline: "PUE · UPS Runtime · Cooling · TCO",
+    desc: "6 tools for mission-critical data center infrastructure — power efficiency, cooling load, UPS battery runtime, generator sizing, rack capacity, and 5-year TCO modeling.",
     tools: DATACENTER_TOOLS,
+  },
+  {
+    key: "project-controls",
+    label: "EVM & Project Controls",
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/20 hover:border-blue-500/50",
+    glow: "from-blue-500/10 to-transparent",
+    badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    icon: <TrendingUp className="w-6 h-6" />,
+    headline: "EVM · TCPI · EAC · Float · S-Curve",
+    desc: "8 tools for project controls professionals — full EVM suite (SPI, CPI, EAC, TCPI), schedule float burn rate, crashing vs fast-tracking analysis, S-curve generation, and labor burden rates.",
+    tools: PROJECT_CONTROLS_TOOLS,
+  },
+  {
+    key: "ogp",
+    label: "Oil, Gas & Process",
+    color: "text-amber-400",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/20 hover:border-amber-500/50",
+    glow: "from-amber-500/10 to-transparent",
+    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    icon: <Waves className="w-6 h-6" />,
+    headline: "Pressure Drop · Pump BHP · Compressor · ASME B31.3",
+    desc: "5 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, and DP flow.",
+    tools: OGP_TOOLS,
   },
 ];
 
@@ -198,9 +239,9 @@ const PROBLEMS = [
 ];
 
 const STATS = [
-  { value: "41", label: "Free engineering calculators" },
+  { value: "49", label: "Free engineering calculators" },
   { value: "57", label: "Expert technical articles" },
-  { value: "3", label: "Engineering domains covered" },
+  { value: "5", label: "Engineering domains covered" },
   { value: "0", label: "Login required — ever" },
 ];
 
@@ -215,15 +256,15 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — 41 Free Engineering Calculators | Nuclear, Electrical, Data Center"
-        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing, conduit fill), and data center (PUE, cooling load, UPS runtime, EVM). No login required."
+        title="Kojie — 49 Free Engineering Calculators | Nuclear, Electrical, Data Center, O&G, Project Controls"
+        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC, float burn rate), and O&G process (pressure drop, pump BHP, compressor power, ASME B31.3). No login required."
         keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, conduit fill NEC calculator, voltage drop calculator, radioactive decay calculator, smear converter dpm uCi, 4-20mA loop power budget"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Engineering Calculators",
-          "description": "41 free calculators for nuclear decommissioning, electrical engineering, and data center infrastructure.",
+          "description": "49 free calculators for nuclear decommissioning, electrical engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -252,14 +293,14 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              41 Free Calculators · No Login · No Paywall
+              49 Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center infrastructure · Project controls.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center · Project controls · Oil &amp; Gas.
               Free, peer-reviewed tools built by nuclear and electrical engineers — no account needed.
             </p>
 

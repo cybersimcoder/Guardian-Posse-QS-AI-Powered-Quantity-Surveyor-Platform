@@ -36,6 +36,14 @@ import DPFlowCalculator from "@/pages/DPFlowCalculator";
 import FaultCurrentCalculator from "@/pages/FaultCurrentCalculator";
 import SpecificActivityCalculator from "@/pages/SpecificActivityCalculator";
 import SCurveGenerator from "@/pages/SCurveGenerator";
+import TCPICalculator from "@/pages/TCPICalculator";
+import EACCalculator from "@/pages/EACCalculator";
+import FloatBurnRateCalculator from "@/pages/FloatBurnRateCalculator";
+import ScheduleCompressionCalculator from "@/pages/ScheduleCompressionCalculator";
+import PipelinePressureDrop from "@/pages/PipelinePressureDrop";
+import PumpCalculator from "@/pages/PumpCalculator";
+import CompressorCalculator from "@/pages/CompressorCalculator";
+import PipeWallThickness from "@/pages/PipeWallThickness";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -100,6 +108,14 @@ function Router() {
           <Route path="/fault-current-calculator" component={FaultCurrentCalculator} />
           <Route path="/specific-activity-calculator" component={SpecificActivityCalculator} />
           <Route path="/s-curve-generator" component={SCurveGenerator} />
+          <Route path="/tcpi-calculator" component={TCPICalculator} />
+          <Route path="/eac-calculator" component={EACCalculator} />
+          <Route path="/float-burn-rate" component={FloatBurnRateCalculator} />
+          <Route path="/schedule-compression" component={ScheduleCompressionCalculator} />
+          <Route path="/pipeline-pressure-drop" component={PipelinePressureDrop} />
+          <Route path="/pump-calculator" component={PumpCalculator} />
+          <Route path="/compressor-calculator" component={CompressorCalculator} />
+          <Route path="/pipe-wall-thickness" component={PipeWallThickness} />
           <Route component={NotFound} />
         </Switch>
       </main>

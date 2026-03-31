@@ -53,16 +53,18 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 
 ## Kojie.works Free Tools (kojie-tools artifact)
 
-**41 free tools** total at `/kojie-tools`, no login required. Recent additions (batch 3):
+**49 free tools** total at `/kojie-tools`, no login required. 5 engineering domains. Recent additions (batch 4 — NLS Solutions targeted):
 
 | Tool | Path | Notes |
 |---|---|---|
-| Thermocouple Calculator | `/thermocouple-calculator` | NIST ITS-90, Types K/J/E/T/N/S/R/B, bidirectional mV↔°C/°F/K |
-| Arc Flash Calculator | `/arc-flash-calculator` | NFPA 70E / IEEE 1584 Lee method, PPE 0–4, cal/cm², AFB |
-| DP Flow Calculator | `/dp-flow-calculator` | ISO 5167 orifice, 4–20mA square root extraction |
-| Fault Current Calculator | `/fault-current-calculator` | 3φ/1φ, transformer kVA+%Z, cable M factor, NEC 110.9 |
-| Specific Activity Calculator | `/specific-activity-calculator` | 20 isotopes, Ci/g + Bq/g + TBq/g |
-| S-Curve Generator | `/s-curve-generator` | 4 distributions, planned vs actual overlay, SPI/CPI/EAC |
+| TCPI Calculator | `/tcpi-calculator` | To-Complete Performance Index — BAC and EAC methods, RAG status |
+| EAC Method Selector | `/eac-calculator` | All 4 EAC methods (CPI, remaining-at-budget, CPI×SPI composite) |
+| Float Burn Rate Calc | `/float-burn-rate` | Schedule float consumption, projected float at completion |
+| Schedule Compression | `/schedule-compression` | Crashing vs fast-tracking cost/risk trade-off |
+| Pipeline Pressure Drop | `/pipeline-pressure-drop` | Darcy-Weisbach + Churchill friction factor, US/SI, 9 fluids |
+| Pump BHP / Motor HP | `/pump-calculator` | Centrifugal pump BHP, shaft kW, specific speed, NEMA frame |
+| Compressor Power | `/compressor-calculator` | Adiabatic BHP, stage count, discharge temp for natural gas/CO₂/air |
+| ASME B31.3 Pipe Wall | `/pipe-wall-thickness` | B31.3 t_min, CA, mill tolerance, weld joint factor, MAWP |
 
 **Blog articles**: 57 total (badge updated in Home.tsx). SEO blog articles cover thermocouple mV→temperature, arc flash NFPA 70E, DP flow transmitters, fault current NEC 110.9, specific activity D&D, and S-curve project reporting.
 
