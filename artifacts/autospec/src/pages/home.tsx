@@ -1,6 +1,17 @@
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+const KOJIE_TOOLS_LINK = "/kojie-tools";
+
+const ALSO_ON_KOJIE = [
+  { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay — full MARSSIM suite",             href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
+  { label: "Electrical & I&C",           desc: "Arc flash (NFPA 70E), fault current (NEC 110.9), wire sizing, conduit fill",     href: `${KOJIE_TOOLS_LINK}/arc-flash-calculator` },
+  { label: "Civil & Structural",         desc: "Beam deflection, concrete mix (ACI 211), soil bearing, retaining wall, AISC steel", href: `${KOJIE_TOOLS_LINK}/beam-calculator` },
+  { label: "Data Center Infrastructure", desc: "PUE, cooling load, UPS runtime, generator sizing, rack capacity, TCO",           href: `${KOJIE_TOOLS_LINK}/pue-calculator` },
+  { label: "EVM & Project Controls",     desc: "SPI, CPI, EAC, TCPI, float burn rate, S-curve, labor burden rate",              href: `${KOJIE_TOOLS_LINK}/evm-calculator` },
+  { label: "Oil, Gas & Process",         desc: "Darcy-Weisbach ΔP, pump BHP, compressor power, ASME B31.3 pipe wall",           href: `${KOJIE_TOOLS_LINK}/pipeline-pressure-drop` },
+];
+
 export default function Home() {
   const categories = [
     {
@@ -137,6 +148,38 @@ export default function Home() {
           </section>
         ))}
       </div>
+
+      {/* ── Also on Kojie Tools ─────────────────────────────────────────────── */}
+      <section className="border-t border-border pt-10">
+        <div className="flex items-center gap-4 mb-2">
+          <h2 className="text-xl font-mono font-bold tracking-tight text-foreground uppercase">Also on Kojie Tools</h2>
+          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">68 FREE CALCULATORS</span>
+        </div>
+        <p className="text-muted-foreground font-mono text-sm mb-6 border-l-2 border-primary/40 pl-4">
+          AutoSpec is part of the Kojie.works engineering platform. The same no-login, no-paywall policy covers all six domains below.
+        </p>
+        <hr className="border-border mb-6" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {ALSO_ON_KOJIE.map(item => (
+            <a key={item.label} href={item.href} className="block group">
+              <Card className="h-full transition-all duration-200 border-border bg-card group-hover:border-primary group-hover:bg-card/80 cursor-pointer flex flex-col justify-between">
+                <CardHeader>
+                  <CardTitle className="font-mono text-base text-primary">{item.label}</CardTitle>
+                  <CardDescription className="text-muted-foreground mt-2 leading-relaxed text-sm font-mono">
+                    {item.desc}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-xs font-mono text-muted-foreground flex items-center">
+                    <span>OPEN_KOJIE_TOOLS &gt;</span>
+                    <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0 duration-200">_</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

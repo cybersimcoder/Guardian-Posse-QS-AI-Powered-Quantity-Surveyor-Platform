@@ -373,7 +373,7 @@ export default function Home() {
           <div className="text-center space-y-3">
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">Tools by Domain</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Built for the problems that come up daily on nuclear facilities, electrical project sites, and data center builds.
+              Built for the problems that come up daily on nuclear facilities, electrical project sites, data center builds, and civil & structural engineering projects.
             </p>
           </div>
 
