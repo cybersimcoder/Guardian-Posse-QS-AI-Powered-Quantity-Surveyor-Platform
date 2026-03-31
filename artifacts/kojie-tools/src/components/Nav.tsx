@@ -94,7 +94,7 @@ export default function Nav() {
 
               {toolsOpen && (
                 <div className="absolute left-0 top-full mt-1.5 w-72 rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
-                  <div className="px-3 pt-3 pb-1">
+                  <div className="px-3 pt-3 pb-1 max-h-[70vh] overflow-y-auto">
                     <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 mb-2">
                       {TOOL_LINKS.length} Free Tools
                     </p>
