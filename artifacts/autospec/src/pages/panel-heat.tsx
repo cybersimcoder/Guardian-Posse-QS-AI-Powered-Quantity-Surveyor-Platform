@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ const K_NEMA12 = 5.5;
 const K_NEMA4X = 4.5;
 
 export default function PanelHeat() {
+  useEffect(() => { trackCalcUse("panel-heat"); }, []);
   const [drives, setDrives] = useState<DriveRow[]>([
     { id: 1, hp: 25,  qty: 2, eff: 97 },
     { id: 2, hp: 10,  qty: 3, eff: 97 },

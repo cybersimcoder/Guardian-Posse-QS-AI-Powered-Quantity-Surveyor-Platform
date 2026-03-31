@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ function ratedTorque(hp: number, rpm: number): number {
 }
 
 export default function AccelTime() {
+  useEffect(() => { trackCalcUse("accel-time"); }, []);
   const [hp, setHp] = useState(25);
   const [rpm, setRpm] = useState(1800);
   const [loadWK2, setLoadWK2] = useState(20);

@@ -17,6 +17,7 @@ import MotionProfile from "@/pages/motion-profile";
 import HarmonicThd from "@/pages/harmonic-thd";
 import AccelTime from "@/pages/accel-time";
 import PanelHeat from "@/pages/panel-heat";
+import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ function Router() {
         <Route path="/harmonic-thd" component={HarmonicThd} />
         <Route path="/accel-time" component={AccelTime} />
         <Route path="/panel-heat" component={PanelHeat} />
+        <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

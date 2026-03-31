@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -40,6 +41,7 @@ function dominantHarmonics(pulse: number): string {
 type StatusLevel = "compliant" | "marginal" | "non-compliant";
 
 export default function HarmonicThd() {
+  useEffect(() => { trackCalcUse("harmonic-thd"); }, []);
   const [pulse, setPulse] = useState(6);
   const [reactor, setReactor] = useState("none");
   const [loadPct, setLoadPct] = useState(100);

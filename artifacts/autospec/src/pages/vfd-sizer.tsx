@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { AlertTriangle, ChevronDown } from "lucide-react";
 
 export default function VfdSizer() {
+  useEffect(() => { trackCalcUse("vfd-sizer"); }, []);
   const [hp, setHp] = useState(10);
   const [loadType, setLoadType] = useState("CT");
   const [duty, setDuty] = useState("Standard");

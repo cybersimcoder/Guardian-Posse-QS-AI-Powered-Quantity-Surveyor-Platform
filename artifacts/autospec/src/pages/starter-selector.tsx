@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export default function SoftStarterSelector() {
+  useEffect(() => { trackCalcUse("starter-selector"); }, []);
   const [hp, setHp] = useState<number>(50);
   const [appType, setAppType] = useState<string>("Centrifugal Pump/Fan");
   const [startsPerHour, setStartsPerHour] = useState<number>(4);

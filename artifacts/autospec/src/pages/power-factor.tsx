@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export default function PowerFactor() {
+  useEffect(() => { trackCalcUse("power-factor"); }, []);
   const [kw, setKw] = useState<number>(500);
   const [currentPf, setCurrentPf] = useState<number>(0.75);
   const [targetPf, setTargetPf] = useState<number>(0.95);

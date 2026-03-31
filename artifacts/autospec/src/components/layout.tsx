@@ -144,6 +144,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="opacity-30">·</span>
             <a href="/guardian-qs/" className="hover:text-foreground transition-colors">GUARDIAN QS ↗</a>
             <span className="opacity-30">·</span>
+            <Link href="/legal" className="hover:text-foreground transition-colors">LEGAL / STANDARDS</Link>
+            <span className="opacity-30">·</span>
             <span>CPWE.BIZ (GUARDIAN POSSE), LLC</span>
           </div>
         </div>
