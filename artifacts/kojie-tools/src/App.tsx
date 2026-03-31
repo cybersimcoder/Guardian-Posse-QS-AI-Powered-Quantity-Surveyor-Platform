@@ -29,6 +29,7 @@ import RTDCalculator from "@/pages/RTDCalculator";
 import LoopScalingCalculator from "@/pages/LoopScalingCalculator";
 import RadioactiveDecayCalculator from "@/pages/RadioactiveDecayCalculator";
 import RadiationUnitConverter from "@/pages/RadiationUnitConverter";
+import EVMCalculator from "@/pages/EVMCalculator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -86,6 +87,7 @@ function Router() {
           <Route path="/loop-scaling-calculator" component={LoopScalingCalculator} />
           <Route path="/radioactive-decay-calculator" component={RadioactiveDecayCalculator} />
           <Route path="/radiation-unit-converter" component={RadiationUnitConverter} />
+          <Route path="/evm-calculator" component={EVMCalculator} />
           <Route component={NotFound} />
         </Switch>
       </main>

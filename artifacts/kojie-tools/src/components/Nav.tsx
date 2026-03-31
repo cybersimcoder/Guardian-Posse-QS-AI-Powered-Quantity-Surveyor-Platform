@@ -40,6 +40,7 @@ const TOOL_LINKS = [
   { label: "Loop Scaling",        path: "/loop-scaling-calculator",  desc: "mA ↔ engineering units conversion"  },
   { label: "Decay Calculator",    path: "/radioactive-decay-calculator", desc: "A(t) = A₀·e^(−λt) · 24 isotopes" },
   { label: "Radiation Units",     path: "/radiation-unit-converter", desc: "mrem ↔ µSv ↔ R · Bq ↔ dpm ↔ pCi" },
+  { label: "EVM Calculator",      path: "/evm-calculator",           desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
 ];
 
 const TOP_LINKS = [

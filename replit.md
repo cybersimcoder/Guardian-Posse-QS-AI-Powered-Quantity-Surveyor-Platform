@@ -22,6 +22,8 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
     - **Ask a Question (`/projects/:id/ask`)**: Photo vision analysis — 4-agent AI consensus on site photos. Page redesigned with explicit 3-step photo-first workflow (Select Photos → Ask Question → Get Consensus). Photo section has prominent card with dashed border and "required for vision analysis" label.
     - **MARSSIM Surveys (`/projects/:id/marssim`)**: Comprehensive radiation survey management.
     - **Project Timeline (`/projects/:id/timeline`)**: Gantt/swimlane timeline view pulling from existing data.
+    - **Risk Register (`/projects/:id/risk`)**: Full project risk register with 5×5 probability×impact heat map, RAG status (High≥15/Medium5–14/Low1–4), CRUD risks, mitigation tracking, trend indicators. Data stored in localStorage per project. Pre-seeded with 6 nuclear D&D demo risks on first load.
+    - **Executive KPI Panel**: Added to project overview page — Schedule Index (SPI proxy), Risk Level (from risk register), Completion %, and Project Status with RAG color coding for upper management reporting.
     - **Project Calendar (`/calendar`)**: Monthly grid calendar auto-populated from various project dates, with document intelligence integration for event extraction.
     - **Knowledge Graph (`/knowledge-graph`)**: D3 force-directed interactive network visualizing project data domains and their connections with live API data badges and detailed panels.
 

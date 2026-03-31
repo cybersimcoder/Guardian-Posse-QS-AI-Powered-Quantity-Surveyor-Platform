@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer, BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer, BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu, ShieldAlert, TrendingUp } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -65,6 +65,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Loop Scaling",            path: "/kojie-tools/loop-scaling-calculator",  icon: Activity },
     { name: "Decay Calculator",        path: "/kojie-tools/radioactive-decay-calculator", icon: Radiation },
     { name: "Radiation Units",         path: "/kojie-tools/radiation-unit-converter", icon: Zap },
+    { name: "EVM Calculator",          path: "/kojie-tools/evm-calculator",           icon: TrendingUp },
   ];
 
   const projectNav = projectId ? [
@@ -76,6 +77,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "MARSSIM Surveys", path: `/projects/${projectId}/marssim`, icon: Shield, highlight: "orange" },
     { name: "ALARA Dose Tracking", path: `/projects/${projectId}/alara`, icon: Zap, highlight: "orange" },
     { name: "Project Timeline", path: `/projects/${projectId}/timeline`, icon: CalendarDays, highlight: "teal" },
+    { name: "Risk Register",   path: `/projects/${projectId}/risk`,     icon: ShieldAlert, highlight: "orange" },
   ] : [];
 
   return (

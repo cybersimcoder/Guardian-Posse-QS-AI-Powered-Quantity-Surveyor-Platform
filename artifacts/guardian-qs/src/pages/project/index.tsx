@@ -4,7 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   MapPin, Calendar, HardHat, Camera, Radiation, BarChart2,
   MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
-  Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle
+  Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle,
+  ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,22 @@ const STATUS_COLORS: Record<string, string> = {
   completed: "bg-primary/10 text-primary border-primary/20",
 };
 
+function useRiskSummary(projectId: string | undefined) {
+  if (!projectId) return { total: 0, high: 0, medium: 0, worstScore: 0 };
+  try {
+    const stored = localStorage.getItem(`risk_register_${projectId}`);
+    if (!stored) return { total: 0, high: 0, medium: 0, worstScore: 0 };
+    const risks: { probability: number; impact: number }[] = JSON.parse(stored);
+    const scores = risks.map(r => r.probability * r.impact);
+    return {
+      total: risks.length,
+      high: scores.filter(s => s >= 15).length,
+      medium: scores.filter(s => s >= 5 && s < 15).length,
+      worstScore: scores.length > 0 ? Math.max(...scores) : 0,
+    };
+  } catch { return { total: 0, high: 0, medium: 0, worstScore: 0 }; }
+}
+
 export default function ProjectDetail() {
   const [match, params] = useRoute("/projects/:id");
   const [, setLocation] = useLocation();
@@ -36,6 +53,7 @@ export default function ProjectDetail() {
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active", overallCompletion: 0 });
+  const riskSummary = useRiskSummary(id);
 
   const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
@@ -181,6 +199,26 @@ export default function ProjectDetail() {
       iconBg: "bg-orange-500/10 text-orange-400",
       stat: "C-14 · H-3",
     }] : []),
+    {
+      title: "Risk Register",
+      desc: "Probability × impact matrix, RAG status, mitigation tracking, and trend indicators for upper management.",
+      path: `/projects/${id}/risk`,
+      icon: <ShieldAlert className="w-6 h-6" />,
+      color: riskSummary.high > 0 ? "from-red-500/20 to-transparent" : riskSummary.medium > 0 ? "from-yellow-500/20 to-transparent" : "from-green-500/20 to-transparent",
+      border: riskSummary.high > 0 ? "hover:border-red-500/50" : riskSummary.medium > 0 ? "hover:border-yellow-500/50" : "hover:border-green-500/50",
+      iconBg: riskSummary.high > 0 ? "bg-red-500/10 text-red-400" : riskSummary.medium > 0 ? "bg-yellow-500/10 text-yellow-400" : "bg-green-500/10 text-green-400",
+      stat: riskSummary.total > 0 ? `${riskSummary.high} HIGH · ${riskSummary.medium} MED` : "0 risks",
+    },
+    {
+      title: "Project Timeline",
+      desc: "Gantt swimlane view — progress claims, MARSSIM surveys, NCR events, and photo sessions on a time axis.",
+      path: `/projects/${id}/timeline`,
+      icon: <CalendarDays className="w-6 h-6" />,
+      color: "from-teal-500/20 to-transparent",
+      border: "hover:border-teal-500/50",
+      iconBg: "bg-teal-500/10 text-teal-400",
+      stat: null,
+    },
   ];
 
   return (
@@ -275,6 +313,79 @@ export default function ProjectDetail() {
           ))}
         </div>
       )}
+
+      {/* ── Executive KPI Panel ──────────────────────────────────────── */}
+      {(() => {
+        const completion = project.overallCompletion ?? 0;
+        const created = project.lastUpdateDate ? new Date(project.lastUpdateDate) : new Date(project.createdAt ?? Date.now());
+        const now = new Date();
+        const elapsed = Math.max(0, now.getTime() - created.getTime());
+        const totalDays = 365;
+        const elapsedPct = Math.min(100, (elapsed / (totalDays * 86400000)) * 100);
+        const spiProxy = elapsedPct > 0 ? (completion / elapsedPct) : 1;
+        const scheduleHealth = spiProxy >= 1.05 ? "good" : spiProxy >= 0.90 ? "warn" : "bad";
+        const riskHealth = riskSummary.high > 0 ? "bad" : riskSummary.medium > 0 ? "warn" : "good";
+        const kpis = [
+          {
+            label: "Schedule Index",
+            value: spiProxy.toFixed(2),
+            sub: scheduleHealth === "good" ? "Ahead of plan" : scheduleHealth === "warn" ? "On track" : "Behind plan",
+            health: scheduleHealth,
+            icon: scheduleHealth === "good" ? TrendingUp : scheduleHealth === "warn" ? Minus : TrendingDown,
+          },
+          {
+            label: "Risk Level",
+            value: riskSummary.worstScore > 0 ? (riskSummary.worstScore >= 15 ? "HIGH" : riskSummary.worstScore >= 5 ? "MEDIUM" : "LOW") : "—",
+            sub: riskSummary.total > 0 ? `${riskSummary.high} high · ${riskSummary.medium} medium · ${riskSummary.total} total` : "No risks logged",
+            health: riskHealth,
+            icon: ShieldAlert,
+          },
+          {
+            label: "Completion",
+            value: `${completion}%`,
+            sub: "Overall work complete",
+            health: completion >= 80 ? "good" : completion >= 40 ? "warn" : "bad" as "good"|"warn"|"bad",
+            icon: completion >= 80 ? CheckCircle2 : Activity,
+          },
+          {
+            label: "Project Status",
+            value: (project.status ?? "active").replace("_"," ").toUpperCase(),
+            sub: "Current phase",
+            health: project.status === "active" ? "good" : project.status === "on_hold" ? "bad" : "warn" as "good"|"warn"|"bad",
+            icon: Building2,
+          },
+        ];
+        const healthCls: Record<string, { border: string; bg: string; text: string; dot: string }> = {
+          good: { border: "border-green-500/20", bg: "bg-green-500/5", text: "text-green-400", dot: "bg-green-400" },
+          warn: { border: "border-yellow-500/20", bg: "bg-yellow-500/5", text: "text-yellow-400", dot: "bg-yellow-400" },
+          bad:  { border: "border-red-500/20",   bg: "bg-red-500/5",   text: "text-red-400",   dot: "bg-red-400"   },
+        };
+        return (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Executive KPIs</span>
+              <div className="flex-1 h-px bg-border/40" />
+              <span className="text-[10px] font-mono text-muted-foreground">For upper management</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {kpis.map(kpi => {
+                const c = healthCls[kpi.health];
+                const KIcon = kpi.icon;
+                return (
+                  <div key={kpi.label} className={`p-4 rounded-xl border ${c.border} ${c.bg} flex flex-col gap-2`}>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{kpi.label}</span>
+                      <KIcon className={`w-3.5 h-3.5 ${c.text}`} />
+                    </div>
+                    <p className={`text-xl font-mono font-black ${c.text}`}>{kpi.value}</p>
+                    <p className="text-[10px] text-muted-foreground leading-tight">{kpi.sub}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── Navigation Cards ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
