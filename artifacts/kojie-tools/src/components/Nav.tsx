@@ -23,6 +23,9 @@ const TOOL_LINKS = [
   { label: "Data Normalizer",     path: "/data-normalizer",      desc: "Any lab CSV → dpm/100cm² + DCGL" },
   { label: "Decon Method Selector", path: "/decon-method-selector", desc: "Required DF → recommended method" },
   { label: "Timeline Estimator",  path: "/timeline-estimator",   desc: "Phase-by-phase D&D schedule"      },
+  { label: "PUE Calculator",      path: "/pue-calculator",        desc: "Data center power usage effectiveness" },
+  { label: "Cooling Load Calc",   path: "/dc-cooling-calculator", desc: "BTU/hr + tons + CRAC sizing"      },
+  { label: "UPS Runtime Calc",    path: "/ups-runtime-calculator",desc: "Battery Ah + kW → runtime (min)"  },
 ];
 
 const TOP_LINKS = [

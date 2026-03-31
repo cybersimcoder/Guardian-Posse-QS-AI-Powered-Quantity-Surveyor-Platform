@@ -12,6 +12,9 @@ import HotspotEvaluator from "@/pages/HotspotEvaluator";
 import NuclearDataNormalizer from "@/pages/NuclearDataNormalizer";
 import DeconMethodSelector from "@/pages/DeconMethodSelector";
 import TimelineEstimator from "@/pages/TimelineEstimator";
+import PUECalculator from "@/pages/PUECalculator";
+import DCCoolingCalculator from "@/pages/DCCoolingCalculator";
+import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -52,6 +55,9 @@ function Router() {
           <Route path="/data-normalizer" component={NuclearDataNormalizer} />
           <Route path="/decon-method-selector" component={DeconMethodSelector} />
           <Route path="/timeline-estimator" component={TimelineEstimator} />
+          <Route path="/pue-calculator" component={PUECalculator} />
+          <Route path="/dc-cooling-calculator" component={DCCoolingCalculator} />
+          <Route path="/ups-runtime-calculator" component={UPSRuntimeCalculator} />
           <Route component={NotFound} />
         </Switch>
       </main>
