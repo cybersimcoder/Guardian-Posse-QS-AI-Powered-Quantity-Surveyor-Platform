@@ -36,6 +36,10 @@ const TOOL_LINKS = [
   { label: "MDA Calculator",      path: "/mda-calculator",           desc: "Min. Detectable Activity (Currie)" },
   { label: "4–20mA Loop Budget",  path: "/loop-power-budget",        desc: "Compliance V + max cable distance" },
   { label: "Conduit Fill (NEC)",  path: "/conduit-fill-calculator",  desc: "Chapter 9 Table 4/5 — EMT/RMC/PVC" },
+  { label: "RTD Calculator",      path: "/rtd-calculator",           desc: "PT100/PT1000 Callendar-Van Dusen"   },
+  { label: "Loop Scaling",        path: "/loop-scaling-calculator",  desc: "mA ↔ engineering units conversion"  },
+  { label: "Decay Calculator",    path: "/radioactive-decay-calculator", desc: "A(t) = A₀·e^(−λt) · 24 isotopes" },
+  { label: "Radiation Units",     path: "/radiation-unit-converter", desc: "mrem ↔ µSv ↔ R · Bq ↔ dpm ↔ pCi" },
 ];
 
 const TOP_LINKS = [

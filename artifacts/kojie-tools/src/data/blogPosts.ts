@@ -3034,4 +3034,91 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>Documentation requirements: NUREG-1575 requires that the MDA calculation and scan MDC demonstration be included in the survey plan (prior to survey initiation) and the final status survey report. The MDA must be calculated for the specific instrument/geometry/source combination used in the survey — a generic manufacturer's MDA specification is not sufficient unless the geometry and background conditions match the actual survey conditions.</p>
     `.trim(),
   },
+  {
+    slug: "rtd-thermocouple-nuclear-instrumentation",
+    title: "RTD vs Thermocouple: Temperature Sensing for Nuclear Facility and Industrial Process Instrumentation",
+    category: "Instrumentation",
+    readTime: "7 min read",
+    excerpt: "Choosing between an RTD and a thermocouple for a nuclear facility temperature measurement is not just a sensor selection decision — it determines calibration frequency, accuracy requirements, cable runs, and failure mode behavior for the life of the installation.",
+    tags: ["RTD", "Thermocouple", "PT100", "Temperature Sensor", "Nuclear Instrumentation", "IEC 60751"],
+    image: "/kojie-tools/blog-marssim-software.png",
+    imageAlt: "PT100 RTD probe and Type K thermocouple assembly on calibration bench with precision reference thermometer",
+    toolCta: { label: "Convert PT100/PT1000 resistance to temperature:", text: "RTD Temperature Calculator →", path: "/rtd-calculator" },
+    content: `
+<h2>The Fundamental Difference</h2>
+<p>RTDs (Resistance Temperature Detectors) and thermocouples are both electrical temperature sensors, but they operate on entirely different physical principles and have very different performance characteristics. Understanding these differences determines which sensor is appropriate for a given nuclear facility measurement point — and getting it wrong creates calibration headaches, accuracy problems, and maintenance costs for the life of the installation.</p>
+<p>RTDs work on the principle that the electrical resistance of a metal changes predictably with temperature. Platinum RTDs — designated PT100 (100Ω at 0°C) or PT1000 (1000Ω at 0°C) — are the dominant type in industrial and nuclear facility applications. The resistance-temperature relationship is defined by the IEC 60751 standard using the Callendar-Van Dusen equation, with highly stable and reproducible coefficients. The predictability of the platinum resistance-temperature relationship is so precise that it forms the basis of the International Temperature Scale (ITS-90) for defining the kelvin over a significant range.</p>
+<p>Thermocouples work on the Seebeck effect — when two dissimilar metals are joined at both ends and the two junctions are at different temperatures, a small voltage (in the millivolt range) is generated that is proportional to the temperature difference. This voltage is measured at the cold junction (the reference end) and converted to temperature using NIST polynomial tables for the specific thermocouple type (Type K, J, T, E, N, R, S, B).</p>
+
+<h2>RTD Characteristics and Calibration</h2>
+<p>The primary advantages of platinum RTDs in nuclear and industrial instrumentation:</p>
+<p><strong>Accuracy:</strong> Platinum RTDs achieve accuracy levels that thermocouples cannot match. IEC 60751 Class AA (highest) is ±0.1°C at 0°C, increasing to ±0.27°C at 200°C. Class A is ±0.15°C at 0°C. Even Class B (the most common industrial grade) achieves ±0.3°C at 0°C, ±0.8°C at 200°C. For comparison, Type K thermocouples have tolerances of ±1.1°C or ±0.4% (whichever is greater) — more than three times worse than Class B at low temperatures.</p>
+<p><strong>Stability and repeatability:</strong> Platinum is chemically inert and extremely stable. A high-quality platinum RTD element will hold its calibration to within fractions of a degree for years in most industrial environments. Thermocouples are subject to drift from homogeneity changes in the thermocouple wires from thermal cycling, oxidation, and contamination — drift of 1–5°C per year is not uncommon in demanding industrial applications.</p>
+<p><strong>Linearity:</strong> The PT100 response is nearly linear over common industrial temperature ranges. The Callendar-Van Dusen equation is a second-order polynomial that transmitter firmware handles automatically. Thermocouple voltage output is significantly more nonlinear, requiring higher-order polynomial corrections.</p>
+<p><strong>Limitations:</strong> RTDs are slower-responding than thermocouples (larger thermal mass), limited to approximately 850°C maximum temperature (well above any water-cooled nuclear facility process requirement), and sensitive to lead resistance — long cable runs add resistance that appears as a measurement offset unless 3-wire or 4-wire wiring is used. 3-wire RTD wiring (the most common industrial practice) partially compensates for lead resistance; 4-wire (Kelvin) wiring eliminates lead resistance error entirely for laboratory-grade measurements.</p>
+
+<h2>Thermocouple Characteristics</h2>
+<p>Thermocouples have compelling advantages that make them the right choice in certain nuclear facility applications:</p>
+<p><strong>Temperature range:</strong> Type B thermocouples cover up to 1820°C, Type S and R to 1600°C. This makes thermocouples the only practical choice for high-temperature process monitoring — furnace temperatures during decontamination operations, waste vitrification, or any process involving temperatures above 850°C.</p>
+<p><strong>Speed of response:</strong> A thermocouple with a small-diameter exposed junction can respond in milliseconds. An RTD in a typical protective thermowell responds in 5–30 seconds. For fast transient events or safety system trip points that need to respond to rapid temperature changes, thermocouple response time may be decisive.</p>
+<p><strong>Self-powered:</strong> Thermocouples generate their own voltage — they require no excitation current from the measurement circuit. This eliminates the self-heating error that affects RTDs (the resistance measurement requires passing a small current through the element, which heats it slightly). For RTDs with very low thermal conductance to the process, self-heating can be a significant source of error.</p>
+<p><strong>Extension wire requirement:</strong> A critical and frequently misunderstood characteristic of thermocouples is that the extension wire from the thermocouple to the transmitter must be made of the same alloy as the thermocouple itself (or matched compensating alloy) — not ordinary copper wire. Using copper wire to extend a thermocouple creates a secondary thermocouple junction at the connection point, generating a parasitic EMF that adds to or subtracts from the measured signal. Thermocouple extension wire is more expensive than copper and must be correctly identified and installed with correct polarity.</p>
+
+<h2>The 3-Wire vs 4-Wire RTD Wiring Question</h2>
+<p>For nuclear facility instrumentation where accuracy matters, the RTD wiring configuration is an important design decision. All three configurations (2-wire, 3-wire, 4-wire) use the same PT100 or PT1000 element — the difference is in how the connection between the element and the transmitter compensates for cable resistance.</p>
+<p><strong>2-wire RTD:</strong> Two conductors connect the RTD element to the transmitter. The measurement includes lead resistance in series with the element resistance. For a PT100 with 0.385Ω/°C sensitivity and 10Ω of cable resistance (approximately 26 feet of 22 AWG), the temperature error is 10/0.385 = 26°C. Two-wire RTD is unacceptable for any measurement requiring meaningful accuracy unless the cable run is very short (under 5 feet) and the cable is accounted for in calibration.</p>
+<p><strong>3-wire RTD:</strong> Three conductors are run from the RTD element to the transmitter. The transmitter measures the resistance of one lead separately and subtracts it, assuming the other lead has equal resistance. This compensates well when the two legs of the loop have equal resistance — which requires identical cable lengths and the same gauge throughout. The 3-wire configuration is the standard for industrial RTD installations and achieves compensation to within a few tenths of a degree for most practical cable lengths.</p>
+<p><strong>4-wire RTD:</strong> Four conductors are run from the element — two carry the measurement current, two measure the voltage drop across the element only. This is the Kelvin sensing technique that completely eliminates lead resistance error, regardless of cable length or resistance inequality. 4-wire RTD is used in laboratory and calibration applications where maximum accuracy is required. It requires a 4-wire RTD input card in the DCS/PLC, which most modern systems support.</p>
+
+<h2>Selection Guidance for Nuclear Facility Applications</h2>
+<p>Recommended sensor type by application:</p>
+<ul>
+<li>Cooling water temperature measurement (reactor or secondary loop): PT100 or PT1000, 3-wire or 4-wire, 316 stainless steel sheath, nuclear-qualified transmitter. High accuracy and long-term stability are required.</li>
+<li>HVAC duct temperature in radiologically controlled areas: PT100, 3-wire, standard industrial transmitter. Accuracy requirements are moderate; RTD preferred for calibration stability.</li>
+<li>Process gas or liquid temperature where temperature exceeds 500°C: Type K (general), Type N (higher stability), or Type S (most accurate above 300°C). Thermocouple required at these temperatures.</li>
+<li>Cask or drum surface temperature monitoring during waste storage: Type J or Type K thermocouple, spring-loaded surface sensor. Response speed and low cost outweigh accuracy concerns.</li>
+<li>Calorimetry for radioactive waste heat generation measurement: 4-wire PT100 or PT1000. Maximum accuracy required; self-heating and lead resistance compensation are critical.</li>
+</ul>
+    `.trim(),
+  },
+  {
+    slug: "radioactive-decay-half-life-calculations",
+    title: "Radioactive Decay and Half-Life Calculations: Source Term, Storage Time, and Ingrowth for D&D Professionals",
+    category: "Radiation Protection",
+    readTime: "7 min read",
+    excerpt: "The radioactive decay equation is the most fundamental calculation in nuclear decommissioning — it determines source terms, calculates how long contaminated equipment must be stored before reaching free release levels, and predicts ingrowth of progeny isotopes in stored material.",
+    tags: ["Radioactive Decay", "Half-Life", "Source Term", "Nuclear Decommissioning", "Decay Calculation", "Isotope Ingrowth"],
+    image: "/kojie-tools/blog-marssim-software.png",
+    imageAlt: "Graph showing exponential decay curves for multiple isotopes over time on a semi-log plot",
+    toolCta: { label: "Calculate remaining activity for any isotope:", text: "Radioactive Decay Calculator →", path: "/radioactive-decay-calculator" },
+    content: `
+<h2>The Decay Law and Its Practical Consequences</h2>
+<p>Radioactive decay is a spontaneous nuclear transformation governed by a simple but profoundly important mathematical law: the rate of decay at any moment is proportional to the number of radioactive atoms present at that moment. This leads to exponential decay — the activity decreases by a constant fraction in each equal time interval. That constant time interval in which exactly half the original atoms decay is the half-life, unique to each isotope.</p>
+<p>The decay equation: A(t) = A₀ × e^(−λt), where A₀ is initial activity, λ is the decay constant (λ = ln(2) / t½ = 0.6931 / t½), and t is elapsed time. The decay factor e^(−λt) equals (0.5)^(t/t½) — the same result expressed in terms of half-lives elapsed. After n half-lives, exactly (0.5)^n of the original activity remains.</p>
+<p>The practical consequence of exponential decay is that isotopes never fully disappear — the activity asymptotically approaches zero but never reaches it. After 10 half-lives, 0.097% remains. After 20 half-lives, 0.0001% remains. For regulatory and free-release purposes, NRC guidance generally treats 10 half-lives as the practical limit for short-lived isotopes (under which the residual activity is below the threshold of concern). For long-lived isotopes (Cs-137 at 30.17 years, Am-241 at 432 years, Pu-239 at 24,110 years), decay is not a practical remediation strategy — decontamination, immobilization, or disposal are the only options.</p>
+
+<h2>Source Term Calculation for D&D Planning</h2>
+<p>In nuclear decommissioning and decontamination (D&D) work, source term calculation is the foundation of the entire project plan. The source term defines the initial inventory of radioactive material in the facility — the total activity of each isotope present at the beginning of the project. From the source term, D&D planners derive:</p>
+<ul>
+<li>Worker dose rate estimates for each work package (shielding requirements, access time limits)</li>
+<li>Waste classification for each waste stream (Class A, B, C, or GTCC under 10 CFR 61 for LLW; HLW classification for mixed streams)</li>
+<li>Release criteria compliance dates — when will stored equipment decay to below free-release limits?</li>
+<li>Transportation index calculations for waste shipments</li>
+<li>Long-term monitoring requirements for sealed contamination</li>
+</ul>
+<p>A well-documented source term begins with the operational history of the facility: reactor design and power history, irradiation records for activated components, isotope inventory from process operations (liquid radioactive waste, decontamination solution, air effluent releases). Where operational records are unavailable or incomplete — which is common in older facilities — the source term must be estimated from field measurements with appropriate uncertainty analysis.</p>
+
+<h2>Decay-in-Storage Calculations</h2>
+<p>Decay-in-storage (DIS) is a formal waste management strategy recognized by NRC in which short-lived isotopes are stored at the generator facility until they decay to levels that allow unrestricted disposal. DIS is widely used for generator waste (medical, research, and some industrial sources) and is increasingly applied in D&D work for activated components that contain primarily short-lived activation products.</p>
+<p>The DIS calculation: determine initial activity of each isotope in the waste, identify the relevant release criterion (e.g., 0.05 µCi/g for certain isotopes under NRC Agreement State regulations, or specific release rates for airborne emitters), calculate elapsed time required for decay to that criterion using t = t½ × log₂(A₀/A_limit) = (t½ / 0.6931) × ln(A₀/A_limit).</p>
+<p>Critical DIS considerations: (1) Confirm that all isotopes in the waste stream have been identified and decay-in-storage is being applied to the appropriate isotopes. Missing a long-lived contaminant (Cs-137 or Co-60 in nominally short-lived waste) invalidates the DIS approach entirely. (2) Ensure the storage container maintains integrity for the full DIS period — a 10 half-life DIS period for I-131 (8 days) requires 80 days of secure storage; for Co-58 (70.86 days), about 2 years. (3) Verify the release criterion is correct for the disposal pathway. Survey the package after DIS and before release to confirm the measurement result is below the criterion.</p>
+
+<h2>Progeny Ingrowth: The Complication</h2>
+<p>Simple exponential decay assumes the isotope decays directly to a stable end product. Many practically important isotopes decay through chains of radioactive progeny, which are themselves radioactive and themselves decay — a cascade that reaches stable lead in the uranium and thorium decay chains. In D&D work, progeny ingrowth creates situations where the total activity in stored material increases with time even as the parent isotope decays, because progeny build up faster than they decay until the system reaches secular equilibrium.</p>
+<p>The most commonly encountered ingrowth scenarios in nuclear D&D:</p>
+<p><strong>Sr-90 / Y-90 equilibrium:</strong> Sr-90 (28.8-year half-life) decays to Y-90 (64-hour half-life). Fresh Sr-90 isolated from its Y-90 progeny shows no Y-90 gamma activity initially. After several Y-90 half-lives (a few days), Y-90 builds up to secular equilibrium — the Y-90 activity equals the Sr-90 activity. At this point, the total activity of the mixture is twice the Sr-90 activity alone. Survey instruments calibrated for Sr-90 beta counting that do not account for Y-90 ingrowth will underestimate total activity by approximately 50%.</p>
+<p><strong>Ra-226 / Rn-222 ingrowth:</strong> In legacy nuclear research facilities where Ra-226 was used (luminescent paint, sealed sources, medical applications), Ra-226 (1600-year half-life) continuously produces Rn-222 (3.82-day half-life) by alpha decay. In a sealed space, Rn-222 and its short-lived progeny (Po-218, Pb-214, Bi-214, Po-214) build up to equilibrium within approximately 3 weeks. This creates significant gamma exposure from Bi-214 and Po-214 that would not be predicted from the Ra-226 activity alone. Facilities doing D&D on Ra-226 contamination must account for radon gas release as a worker dose pathway separate from the direct Ra-226 gamma dose.</p>
+<p><strong>KUMC-type facilities (C-14 and H-3):</strong> For research facilities primarily contaminated with C-14 and H-3 (beta emitters with no gamma progeny), the source term and survey approach is significantly different from gamma-dominated facilities. Both C-14 (5,730-year half-life) and H-3 (12.32-year half-life) are very long-lived compared to most D&D project timescales — decay is not a meaningful component of the source term reduction strategy. Decontamination and free-release surveys by liquid scintillation counting (for H-3 and C-14 beta activity) or proportional counting are the primary tools.</p>
+    `.trim(),
+  },
 ];

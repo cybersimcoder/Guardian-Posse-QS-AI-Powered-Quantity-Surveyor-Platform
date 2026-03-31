@@ -25,6 +25,10 @@ import RadiationShieldingCalculator from "@/pages/RadiationShieldingCalculator";
 import MDACalculator from "@/pages/MDACalculator";
 import LoopPowerBudget from "@/pages/LoopPowerBudget";
 import ConduitFillCalculator from "@/pages/ConduitFillCalculator";
+import RTDCalculator from "@/pages/RTDCalculator";
+import LoopScalingCalculator from "@/pages/LoopScalingCalculator";
+import RadioactiveDecayCalculator from "@/pages/RadioactiveDecayCalculator";
+import RadiationUnitConverter from "@/pages/RadiationUnitConverter";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -78,6 +82,10 @@ function Router() {
           <Route path="/mda-calculator" component={MDACalculator} />
           <Route path="/loop-power-budget" component={LoopPowerBudget} />
           <Route path="/conduit-fill-calculator" component={ConduitFillCalculator} />
+          <Route path="/rtd-calculator" component={RTDCalculator} />
+          <Route path="/loop-scaling-calculator" component={LoopScalingCalculator} />
+          <Route path="/radioactive-decay-calculator" component={RadioactiveDecayCalculator} />
+          <Route path="/radiation-unit-converter" component={RadiationUnitConverter} />
           <Route component={NotFound} />
         </Switch>
       </main>

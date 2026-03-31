@@ -61,6 +61,10 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "MDA Calculator",          path: "/kojie-tools/mda-calculator",           icon: Activity },
     { name: "4-20mA Loop Budget",      path: "/kojie-tools/loop-power-budget",        icon: Cpu },
     { name: "Conduit Fill (NEC)",      path: "/kojie-tools/conduit-fill-calculator",  icon: Layers },
+    { name: "RTD Calculator",          path: "/kojie-tools/rtd-calculator",           icon: Thermometer },
+    { name: "Loop Scaling",            path: "/kojie-tools/loop-scaling-calculator",  icon: Activity },
+    { name: "Decay Calculator",        path: "/kojie-tools/radioactive-decay-calculator", icon: Radiation },
+    { name: "Radiation Units",         path: "/kojie-tools/radiation-unit-converter", icon: Zap },
   ];
 
   const projectNav = projectId ? [
