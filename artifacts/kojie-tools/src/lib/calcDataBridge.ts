@@ -62,3 +62,16 @@ export const bridgeSampleSize = {
   load: () => load<SampleSizeBridgeData>(K.sampleSize),
   clear: () => { try { localStorage.removeItem(K.sampleSize); } catch {} },
 };
+
+export interface EvmBridgeData {
+  bac: number;
+  periods?: number;
+}
+
+const K_EVM = "kojie_bridge_evm";
+
+export const bridgeEvm = {
+  save: (data: EvmBridgeData) => save(K_EVM, data),
+  load: () => load<EvmBridgeData>(K_EVM),
+  clear: () => { try { localStorage.removeItem(K_EVM); } catch {} },
+};

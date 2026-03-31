@@ -3,6 +3,8 @@ import { TrendingUp, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
+import { bridgeEvm } from "@/lib/calcDataBridge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -49,6 +51,8 @@ export default function SCurveGenerator() {
   const [actuals,   setActuals]  = useState<ActualPoint[]>([{ period: "1", cumulative: "" }]);
   const [showRef,   setShowRef]  = useState(false);
   const [showTable, setShowTable]= useState(false);
+
+  const evmBridge = bridgeEvm.load();
 
   const bacN = parseFloat(bac.replace(/,/g,"")) || 0;
 
@@ -113,6 +117,16 @@ export default function SCurveGenerator() {
             The standard project control reporting visual for nuclear D&D, data center builds, and ORNL infrastructure programs.
           </p>
         </div>
+
+        {/* EVM → S-Curve bridge */}
+        {evmBridge && !bacN && (
+          <CrossCalcBanner
+            tool="EVM Calculator"
+            detail={`BAC $${evmBridge.bac.toLocaleString()} available — click Load to pre-fill`}
+            storageKey="kojie_bridge_evm_scurve_dismissed"
+            onLoad={() => setBac(String(evmBridge.bac))}
+          />
+        )}
 
         {/* Inputs */}
         <div className="bg-card border border-border rounded-xl p-5 space-y-5">

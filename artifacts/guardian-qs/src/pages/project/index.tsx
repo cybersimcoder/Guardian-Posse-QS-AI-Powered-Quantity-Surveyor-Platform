@@ -134,7 +134,7 @@ function SavedCalculations({ projectId, projectName }: { projectId: string; proj
 
   const deleteMut = useMutation({
     mutationFn: async (id: number) => {
-      const res = await fetch(`${API_BASE()}/api/calc-sessions/${id}`, { method: "DELETE", headers: apiHeaders() });
+      const res = await fetch(`${API_BASE()}/api/calc-sessions/${id}?projectId=${projectId}`, { method: "DELETE", headers: apiHeaders() });
       if (!res.ok) throw new Error();
     },
     onSuccess: () => {
@@ -426,6 +426,16 @@ export default function ProjectDetail() {
       color: "from-teal-500/20 to-transparent",
       border: "hover:border-teal-500/50",
       iconBg: "bg-teal-500/10 text-teal-400",
+      stat: null,
+    },
+    {
+      title: "Calculation Report",
+      desc: "Print-ready summary of all saved calculator sessions — DCGL, EVM, ALARA, Arc Flash, and more.",
+      path: `/projects/${id}/report`,
+      icon: <FileText className="w-6 h-6" />,
+      color: "from-primary/10 to-transparent",
+      border: "hover:border-primary/50",
+      iconBg: "bg-primary/10 text-primary",
       stat: null,
     },
   ];

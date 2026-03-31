@@ -375,7 +375,7 @@ export default function WrsCalculator() {
                   <SaveToProject
                     tool="wrs-calculator"
                     toolLabel="WRS Test Calculator"
-                    inputs={{ bgData: bgRaw.trim(), svData: svRaw.trim() }}
+                    inputs={{ bg: bgRaw.trim(), sv: svRaw.trim() }}
                     outputs={{ pass: wrsResult.pass, Ws: wrsResult.W_s, Wcrit: wrsResult.W_critical, pValue: wrsResult.pValue, n: wrsResult.n, m: wrsResult.m }}
                     resultSummary={`WRS ${wrsResult.pass ? "PASS" : "FAIL"} — p=${wrsResult.pValue.toFixed(4)}`}
                   />

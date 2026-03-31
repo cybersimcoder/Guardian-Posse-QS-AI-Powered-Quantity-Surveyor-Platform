@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import { bridgeEvm } from "@/lib/calcDataBridge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -87,6 +88,10 @@ export default function EVMCalculator() {
 
   const ohMeta = HC[overallHealth];
   const OhIcon = ohMeta.icon;
+
+  useEffect(() => {
+    if (ready && bacN > 0) bridgeEvm.save({ bac: bacN });
+  }, [ready, bacN]);
 
   const REF_ROWS = [
     { term: "BAC", full: "Budget at Completion", def: "The total authorized budget for the project." },
