@@ -159,3 +159,89 @@ export const alaraDoseRecordsTable = pgTable("alara_dose_records", {
 export const insertAlaraDoseRecordSchema = createInsertSchema(alaraDoseRecordsTable).omit({ id: true, createdAt: true });
 export type InsertAlaraDoseRecord = z.infer<typeof insertAlaraDoseRecordSchema>;
 export type AlaraDoseRecord = typeof alaraDoseRecordsTable.$inferSelect;
+
+// ─── Field-Level Scan / Smear / Hot Zone Records ─────────────────────────────
+// These are the portable survey data entry records captured during field work.
+// They live at the project level and do NOT require a survey unit FK chain.
+
+export const fieldScansTable = pgTable("marssim_field_scans", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  scanDate:     text("scan_date").notNull().default(""),
+  building:     text("building").notNull().default(""),
+  floor:        text("floor").notNull().default(""),
+  room:         text("room").notNull().default(""),
+  grid:         text("grid").notNull().default(""),
+  surveyUnit:   text("survey_unit").notNull().default(""),
+  surface:      text("surface").notNull().default(""),
+  instrument:   text("instrument").notNull().default(""),
+  serial:       text("serial").notNull().default(""),
+  surveyor:     text("surveyor").notNull().default(""),
+  calDate:      text("cal_date").notNull().default(""),
+  bgCpm:        doublePrecision("bg_cpm").notNull().default(0),
+  readingCpm:   doublePrecision("reading_cpm").notNull().default(0),
+  areaCovered:  doublePrecision("area_covered").notNull().default(3),
+  scanType:     text("scan_type").notNull().default("direct_scan"),
+  elevated:     boolean("elevated").notNull().default(false),
+  surveyClass:  text("survey_class").notNull().default("3"),
+  unitType:     text("unit_type").notNull().default("general"),
+  notes:        text("notes").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertFieldScanSchema = createInsertSchema(fieldScansTable).omit({ id: true, createdAt: true });
+export type InsertFieldScan = z.infer<typeof insertFieldScanSchema>;
+export type FieldScan = typeof fieldScansTable.$inferSelect;
+
+export const fieldSmearsTable = pgTable("marssim_field_smears", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  smearDate:    text("smear_date").notNull().default(""),
+  building:     text("building").notNull().default(""),
+  floor:        text("floor").notNull().default(""),
+  room:         text("room").notNull().default(""),
+  grid:         text("grid").notNull().default(""),
+  surveyUnit:   text("survey_unit").notNull().default(""),
+  surface:      text("surface").notNull().default(""),
+  surveyor:     text("surveyor").notNull().default(""),
+  calDate:      text("cal_date").notNull().default(""),
+  bgDpm:        doublePrecision("bg_dpm").notNull().default(0),
+  alphaDpm:     doublePrecision("alpha_dpm").notNull().default(0),
+  betaDpm:      doublePrecision("beta_dpm").notNull().default(0),
+  c14Dpm:       doublePrecision("c14_dpm").notNull().default(0),
+  h3Dpm:        doublePrecision("h3_dpm").notNull().default(0),
+  elevated:     boolean("elevated").notNull().default(false),
+  surveyClass:  text("survey_class").notNull().default("3"),
+  unitType:     text("unit_type").notNull().default("general"),
+  lscBatch:     text("lsc_batch").notNull().default(""),
+  notes:        text("notes").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertFieldSmearSchema = createInsertSchema(fieldSmearsTable).omit({ id: true, createdAt: true });
+export type InsertFieldSmear = z.infer<typeof insertFieldSmearSchema>;
+export type FieldSmear = typeof fieldSmearsTable.$inferSelect;
+
+export const hotZonesTable = pgTable("marssim_hot_zones", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  room:         text("room").notNull().default(""),
+  building:     text("building").notNull().default(""),
+  floor:        text("floor").notNull().default(""),
+  grid:         text("grid").notNull().default(""),
+  surveyUnit:   text("survey_unit").notNull().default(""),
+  scanCpm:      doublePrecision("scan_cpm").notNull().default(0),
+  bgCpm:        doublePrecision("bg_cpm").notNull().default(0),
+  netCpm:       doublePrecision("net_cpm").notNull().default(0),
+  smearC14:     doublePrecision("smear_c14").notNull().default(0),
+  smearH3:      doublePrecision("smear_h3").notNull().default(0),
+  dcglStatus:   text("dcgl_status").notNull().default("BELOW DCGL_W"),
+  adjacent:     text("adjacent").notNull().default("[]"),
+  action:       text("action").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+  updatedAt:    timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertHotZoneSchema = createInsertSchema(hotZonesTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertHotZone = z.infer<typeof insertHotZoneSchema>;
+export type HotZone = typeof hotZonesTable.$inferSelect;

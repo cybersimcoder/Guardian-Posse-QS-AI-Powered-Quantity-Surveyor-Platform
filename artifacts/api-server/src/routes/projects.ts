@@ -15,6 +15,9 @@ import {
   marssimSurveysTable,
   surveyUnitsTable,
   ncrEventsTable,
+  fieldScansTable,
+  fieldSmearsTable,
+  hotZonesTable,
 } from "@workspace/db";
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
@@ -1032,6 +1035,183 @@ router.delete("/projects/:projectId/risks/:riskId", async (req, res) => {
   await db
     .delete(riskRegisterTable)
     .where(and(eq(riskRegisterTable.id, riskId), eq(riskRegisterTable.projectId, projectId)));
+  res.status(204).end();
+});
+
+// ─── MARSSIM Field Scans ──────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/marssim/scans", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const rows = await db.select().from(fieldScansTable).where(eq(fieldScansTable.projectId, projectId));
+  res.json(rows.map(r => ({
+    id: r.id, date: r.scanDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    instrument: r.instrument, serial: r.serial, surveyor: r.surveyor,
+    calDate: r.calDate, bgCpm: r.bgCpm, readingCpm: r.readingCpm,
+    areaCovered: r.areaCovered, scanType: r.scanType, elevated: r.elevated,
+    surveyClass: r.surveyClass, unitType: r.unitType, notes: r.notes,
+  })));
+});
+
+router.post("/projects/:projectId/marssim/scans", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { date, building, floor, room, grid, surveyUnit, surface, instrument, serial,
+    surveyor, calDate, bgCpm, readingCpm, areaCovered, scanType, elevated,
+    surveyClass, unitType, notes } = req.body;
+  const [r] = await db.insert(fieldScansTable).values({
+    projectId, scanDate: date ?? "", building: building ?? "", floor: floor ?? "",
+    room: room ?? "", grid: grid ?? "", surveyUnit: surveyUnit ?? "",
+    surface: surface ?? "", instrument: instrument ?? "", serial: serial ?? "",
+    surveyor: surveyor ?? "", calDate: calDate ?? "",
+    bgCpm: bgCpm ?? 0, readingCpm: readingCpm ?? 0, areaCovered: areaCovered ?? 3,
+    scanType: scanType ?? "direct_scan", elevated: elevated ?? false,
+    surveyClass: surveyClass ?? "3", unitType: unitType ?? "general", notes: notes ?? "",
+  }).returning();
+  res.status(201).json({ id: r.id, date: r.scanDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    instrument: r.instrument, serial: r.serial, surveyor: r.surveyor, calDate: r.calDate,
+    bgCpm: r.bgCpm, readingCpm: r.readingCpm, areaCovered: r.areaCovered,
+    scanType: r.scanType, elevated: r.elevated, surveyClass: r.surveyClass,
+    unitType: r.unitType, notes: r.notes });
+});
+
+router.patch("/projects/:projectId/marssim/scans/:scanId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const scanId = Number(req.params.scanId);
+  const { date, building, floor, room, grid, surveyUnit, surface, instrument, serial,
+    surveyor, calDate, bgCpm, readingCpm, areaCovered, scanType, elevated,
+    surveyClass, unitType, notes } = req.body;
+  const [r] = await db.update(fieldScansTable).set({
+    scanDate: date, building, floor, room, grid, surveyUnit, surface, instrument, serial,
+    surveyor, calDate, bgCpm, readingCpm, areaCovered, scanType, elevated,
+    surveyClass, unitType, notes,
+  }).where(and(eq(fieldScansTable.id, scanId), eq(fieldScansTable.projectId, projectId))).returning();
+  if (!r) return res.status(404).json({ error: "not_found" });
+  res.json({ id: r.id, date: r.scanDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    instrument: r.instrument, serial: r.serial, surveyor: r.surveyor, calDate: r.calDate,
+    bgCpm: r.bgCpm, readingCpm: r.readingCpm, areaCovered: r.areaCovered,
+    scanType: r.scanType, elevated: r.elevated, surveyClass: r.surveyClass,
+    unitType: r.unitType, notes: r.notes });
+});
+
+router.delete("/projects/:projectId/marssim/scans/:scanId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const scanId = Number(req.params.scanId);
+  await db.delete(fieldScansTable).where(and(eq(fieldScansTable.id, scanId), eq(fieldScansTable.projectId, projectId)));
+  res.status(204).end();
+});
+
+// ─── MARSSIM Field Smears ─────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/marssim/smears", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const rows = await db.select().from(fieldSmearsTable).where(eq(fieldSmearsTable.projectId, projectId));
+  res.json(rows.map(r => ({
+    id: r.id, date: r.smearDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    surveyor: r.surveyor, calDate: r.calDate, bgDpm: r.bgDpm, alphaDpm: r.alphaDpm,
+    betaDpm: r.betaDpm, c14Dpm: r.c14Dpm, h3Dpm: r.h3Dpm, elevated: r.elevated,
+    surveyClass: r.surveyClass, unitType: r.unitType, lscBatch: r.lscBatch, notes: r.notes,
+  })));
+});
+
+router.post("/projects/:projectId/marssim/smears", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { date, building, floor, room, grid, surveyUnit, surface, surveyor, calDate,
+    bgDpm, alphaDpm, betaDpm, c14Dpm, h3Dpm, elevated, surveyClass, unitType, lscBatch, notes } = req.body;
+  const [r] = await db.insert(fieldSmearsTable).values({
+    projectId, smearDate: date ?? "", building: building ?? "", floor: floor ?? "",
+    room: room ?? "", grid: grid ?? "", surveyUnit: surveyUnit ?? "",
+    surface: surface ?? "", surveyor: surveyor ?? "", calDate: calDate ?? "",
+    bgDpm: bgDpm ?? 0, alphaDpm: alphaDpm ?? 0, betaDpm: betaDpm ?? 0,
+    c14Dpm: c14Dpm ?? 0, h3Dpm: h3Dpm ?? 0, elevated: elevated ?? false,
+    surveyClass: surveyClass ?? "3", unitType: unitType ?? "general",
+    lscBatch: lscBatch ?? "", notes: notes ?? "",
+  }).returning();
+  res.status(201).json({ id: r.id, date: r.smearDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    surveyor: r.surveyor, calDate: r.calDate, bgDpm: r.bgDpm, alphaDpm: r.alphaDpm,
+    betaDpm: r.betaDpm, c14Dpm: r.c14Dpm, h3Dpm: r.h3Dpm, elevated: r.elevated,
+    surveyClass: r.surveyClass, unitType: r.unitType, lscBatch: r.lscBatch, notes: r.notes });
+});
+
+router.patch("/projects/:projectId/marssim/smears/:smearId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const smearId = Number(req.params.smearId);
+  const { date, building, floor, room, grid, surveyUnit, surface, surveyor, calDate,
+    bgDpm, alphaDpm, betaDpm, c14Dpm, h3Dpm, elevated, surveyClass, unitType, lscBatch, notes } = req.body;
+  const [r] = await db.update(fieldSmearsTable).set({
+    smearDate: date, building, floor, room, grid, surveyUnit, surface, surveyor, calDate,
+    bgDpm, alphaDpm, betaDpm, c14Dpm, h3Dpm, elevated, surveyClass, unitType, lscBatch, notes,
+  }).where(and(eq(fieldSmearsTable.id, smearId), eq(fieldSmearsTable.projectId, projectId))).returning();
+  if (!r) return res.status(404).json({ error: "not_found" });
+  res.json({ id: r.id, date: r.smearDate, building: r.building, floor: r.floor,
+    room: r.room, grid: r.grid, surveyUnit: r.surveyUnit, surface: r.surface,
+    surveyor: r.surveyor, calDate: r.calDate, bgDpm: r.bgDpm, alphaDpm: r.alphaDpm,
+    betaDpm: r.betaDpm, c14Dpm: r.c14Dpm, h3Dpm: r.h3Dpm, elevated: r.elevated,
+    surveyClass: r.surveyClass, unitType: r.unitType, lscBatch: r.lscBatch, notes: r.notes });
+});
+
+router.delete("/projects/:projectId/marssim/smears/:smearId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const smearId = Number(req.params.smearId);
+  await db.delete(fieldSmearsTable).where(and(eq(fieldSmearsTable.id, smearId), eq(fieldSmearsTable.projectId, projectId)));
+  res.status(204).end();
+});
+
+// ─── MARSSIM Hot Zones ────────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/marssim/hot-zones", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const rows = await db.select().from(hotZonesTable).where(eq(hotZonesTable.projectId, projectId));
+  res.json(rows.map(r => ({
+    id: r.id, room: r.room, building: r.building, floor: r.floor, grid: r.grid,
+    surveyUnit: r.surveyUnit, scanCpm: r.scanCpm, bgCpm: r.bgCpm, netCpm: r.netCpm,
+    smearC14: r.smearC14, smearH3: r.smearH3, dcglStatus: r.dcglStatus,
+    adjacent: JSON.parse(r.adjacent || "[]"), action: r.action,
+  })));
+});
+
+router.post("/projects/:projectId/marssim/hot-zones", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { room, building, floor, grid, surveyUnit, scanCpm, bgCpm, netCpm,
+    smearC14, smearH3, dcglStatus, adjacent, action } = req.body;
+  const [r] = await db.insert(hotZonesTable).values({
+    projectId, room: room ?? "", building: building ?? "", floor: floor ?? "",
+    grid: grid ?? "", surveyUnit: surveyUnit ?? "",
+    scanCpm: scanCpm ?? 0, bgCpm: bgCpm ?? 0, netCpm: netCpm ?? 0,
+    smearC14: smearC14 ?? 0, smearH3: smearH3 ?? 0,
+    dcglStatus: dcglStatus ?? "BELOW DCGL_W",
+    adjacent: JSON.stringify(adjacent ?? []), action: action ?? "",
+  }).returning();
+  res.status(201).json({ id: r.id, room: r.room, building: r.building, floor: r.floor,
+    grid: r.grid, surveyUnit: r.surveyUnit, scanCpm: r.scanCpm, bgCpm: r.bgCpm,
+    netCpm: r.netCpm, smearC14: r.smearC14, smearH3: r.smearH3, dcglStatus: r.dcglStatus,
+    adjacent: JSON.parse(r.adjacent || "[]"), action: r.action });
+});
+
+router.patch("/projects/:projectId/marssim/hot-zones/:zoneId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const zoneId = Number(req.params.zoneId);
+  const { room, building, floor, grid, surveyUnit, scanCpm, bgCpm, netCpm,
+    smearC14, smearH3, dcglStatus, adjacent, action } = req.body;
+  const [r] = await db.update(hotZonesTable).set({
+    room, building, floor, grid, surveyUnit, scanCpm, bgCpm, netCpm,
+    smearC14, smearH3, dcglStatus, adjacent: JSON.stringify(adjacent ?? []), action,
+    updatedAt: new Date(),
+  }).where(and(eq(hotZonesTable.id, zoneId), eq(hotZonesTable.projectId, projectId))).returning();
+  if (!r) return res.status(404).json({ error: "not_found" });
+  res.json({ id: r.id, room: r.room, building: r.building, floor: r.floor,
+    grid: r.grid, surveyUnit: r.surveyUnit, scanCpm: r.scanCpm, bgCpm: r.bgCpm,
+    netCpm: r.netCpm, smearC14: r.smearC14, smearH3: r.smearH3, dcglStatus: r.dcglStatus,
+    adjacent: JSON.parse(r.adjacent || "[]"), action: r.action });
+});
+
+router.delete("/projects/:projectId/marssim/hot-zones/:zoneId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const zoneId = Number(req.params.zoneId);
+  await db.delete(hotZonesTable).where(and(eq(hotZonesTable.id, zoneId), eq(hotZonesTable.projectId, projectId)));
   res.status(204).end();
 });
 

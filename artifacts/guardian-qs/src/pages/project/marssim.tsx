@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import {
   Radiation, Activity, CheckCircle, AlertTriangle, BookOpen,
@@ -7,7 +8,7 @@ import {
   Eye, Database, FileText, MapPin, Hash, User, Calendar, Gauge,
   Thermometer, Microscope, TrendingUp, DollarSign, FileCheck,
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
-  ClipboardList, CircleDot, Pencil, ShieldAlert,
+  ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const BUILDINGS = ["Smith-East Lab"];
@@ -47,27 +49,29 @@ const ISOTOPES = ["C-14", "H-3"];
 const GRID_ROWS = "ABCDEFGHIJKLMN".split("");
 const GRID_COLS = ["a", "b", "c", "d", "e", "f"];
 
-// ── Demo data ─────────────────────────────────────────────────────────────────
-const DEMO_SCANS = [
-  { id: 1, date: "2026-03-10", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "SEL-2013-Aa1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 42, readingCpm: 1840, areaCovered: 3, scanType: "time_frisk", elevated: true, notes: "Hot spot centre of grid. 1-min static." },
-  { id: 2, date: "2026-03-10", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "SEL-2013-Aa2", surface: "Wall-N", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 40, readingCpm: 3120, areaCovered: 3, scanType: "time_frisk", elevated: true, notes: "" },
-  { id: 3, date: "2026-03-10", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "Ab1", surveyUnit: "SEL-2013-Ab1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "J. Mitchell", calDate: "2026-01-15", bgCpm: 41, readingCpm: 890, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
-  { id: 4, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "R. Torres", calDate: "2026-01-15", bgCpm: 38, readingCpm: 620, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
-  { id: 5, date: "2026-03-11", building: "B2", floor: "2", room: "Rm 2007", grid: "Ca1", surveyUnit: "B2-2007-Ca1", surface: "Ceiling", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "SN-4421", surveyor: "R. Torres", calDate: "2026-01-15", bgCpm: 37, readingCpm: 480, areaCovered: 3, scanType: "direct_scan", elevated: false, notes: "" },
-];
+// ── Types ─────────────────────────────────────────────────────────────────────
+type ScanEntry = {
+  id: number; date: string; building: string; floor: string; room: string;
+  grid: string; surveyUnit: string; surface: string; instrument: string;
+  serial: string; surveyor: string; calDate: string; bgCpm: number;
+  readingCpm: number; areaCovered: number; scanType: string; elevated: boolean;
+  surveyClass?: string; unitType?: string; notes: string;
+};
 
-const DEMO_SMEARS = [
-  { id: 1, date: "2026-03-10", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "Aa1", surveyUnit: "SEL-2013-Aa1", surface: "Floor", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 12, alphaDpm: 0, betaDpm: 6200, c14Dpm: 6200, h3Dpm: 18500, elevated: true, lscBatch: "LSC-2026-001", notes: "C-14 elevated. H-3 exceeds DCGL_W. Biased wipe — floor drain vicinity." },
-  { id: 2, date: "2026-03-10", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "Aa2", surveyUnit: "SEL-2013-Aa2", surface: "Wall-N", surveyor: "J. Mitchell", calDate: "2026-01-15", bgDpm: 10, alphaDpm: 0, betaDpm: 8900, c14Dpm: 8900, h3Dpm: 22000, elevated: true, lscBatch: "LSC-2026-001", notes: "Both isotopes exceed DCGL_W. HP notification issued." },
-  { id: 3, date: "2026-03-11", building: "B3", floor: "3", room: "Rm 3017", grid: "Ga1", surveyUnit: "B3-3017-Ga1", surface: "Floor", surveyor: "R. Torres", calDate: "2026-01-15", bgDpm: 8, alphaDpm: 0, betaDpm: 1800, c14Dpm: 1800, h3Dpm: 4200, elevated: false, lscBatch: "LSC-2026-002", notes: "Below DCGL_W. Continue survey." },
-];
+type SmearEntry = {
+  id: number; date: string; building: string; floor: string; room: string;
+  grid: string; surveyUnit: string; surface: string; surveyor: string;
+  calDate: string; bgDpm: number; alphaDpm: number; betaDpm: number;
+  c14Dpm: number; h3Dpm: number; elevated: boolean; surveyClass?: string;
+  unitType?: string; lscBatch: string; notes: string;
+};
 
-const DEMO_HOT_ZONE = [
-  { id: 1, room: "2013 Cell", building: "Smith-East Lab", floor: "2", grid: "Aa1", surveyUnit: "SEL-2013-Aa1", scanCpm: 1840, bgCpm: 42, netCpm: 1798, smearC14: 6200, smearH3: 18500, dcglStatus: "EXCEEDS DCGL_W", adjacent: ["Rm 2014 (Cl.2)", "Corridor 2E (Cl.2)", "Service Shaft 2-A (Cl.2)"], action: "Remediation required — notify HP" },
-  { id: 2, room: "2013 Cell", building: "Smith-East Lab", floor: "2", grid: "Aa2", surveyUnit: "SEL-2013-Aa2", scanCpm: 3120, bgCpm: 40, netCpm: 3080, smearC14: 8900, smearH3: 22000, dcglStatus: "EXCEEDS DCGL_EMC", adjacent: ["Rm 2014 (Cl.2)", "Corridor 2E (Cl.2)"], action: "Immediate HP notification — EMC exceeded" },
-  { id: 3, room: "Rm 3017", building: "B3", floor: "3", grid: "Ga1", surveyUnit: "B3-3017-Ga1", scanCpm: 620, bgCpm: 38, netCpm: 582, smearC14: 1800, smearH3: 4200, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 3018 (Cl.2)", "Rm 3016 (Cl.2)", "Corridor 3B (Cl.2)"], action: "Continue survey" },
-  { id: 4, room: "Rm 2007", building: "B2", floor: "2", grid: "Ca1", surveyUnit: "B2-2007-Ca1", scanCpm: 480, bgCpm: 37, netCpm: 443, smearC14: 1200, smearH3: 3800, dcglStatus: "BELOW DCGL_W", adjacent: ["Rm 2008 (Cl.2)", "Rm 2006 (Cl.2)", "Corridor 2A (Cl.2)"], action: "Continue survey" },
-];
+type HotZoneEntry = {
+  id: number; room: string; building: string; floor: string; grid: string;
+  surveyUnit: string; scanCpm: number; bgCpm: number; netCpm: number;
+  smearC14: number; smearH3: number; dcglStatus: string;
+  adjacent: string[]; action: string;
+};
 
 const HISTORICAL_REPORTS = [
   { id: 1, date: "2025-11-15", title: "Scoping Survey — Building Core / Hot Cell", author: "J. Mitchell, CHP", type: "Scoping", pages: 34, status: "Approved" },
@@ -76,15 +80,11 @@ const HISTORICAL_REPORTS = [
   { id: 4, date: "2026-03-01", title: "Background Reference Area Baseline — All Buildings", author: "Survey Team", type: "Reference", pages: 12, status: "Approved" },
 ];
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-type ScanEntry = typeof DEMO_SCANS[0] & { surveyClass?: string; unitType?: string };
-type SmearEntry = typeof DEMO_SMEARS[0] & { surveyClass?: string; unitType?: string };
-
 // ── Classification Helper ──────────────────────────────────────────────────────
 function autoClassify(room: string, _floor: string) {
   const r = room.toLowerCase();
   const isHotRoom = r.includes("2007") || r.includes("3017") || r.includes("2013");
-  // Adjacent rooms: any room sharing a wall with a hot room (listed in DEMO_HOT_ZONE adjacent arrays)
+  // Adjacent rooms: any room sharing a wall with a hot room (listed in hot zone data)
   const isAdjacentToHot = r.includes("2014") || r.includes("2008") || r.includes("2006")
     || r.includes("3018") || r.includes("3016") || r.includes("adj");
   const isCorridor = r.includes("cor") || r.includes("corridor") || r.includes("hall")
@@ -302,6 +302,100 @@ const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange
 export default function MarssimSurvey() {
   const [, params] = useRoute("/projects/:id/marssim");
   const projectId = params?.id ? parseInt(params.id) : 1;
+  const qc = useQueryClient();
+
+  const { data: scans = [] } = useQuery<ScanEntry[]>({
+    queryKey: ["marssim-scans", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans`);
+      return r.ok ? r.json() : [];
+    },
+  });
+
+  const { data: smears = [] } = useQuery<SmearEntry[]>({
+    queryKey: ["marssim-smears", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears`);
+      return r.ok ? r.json() : [];
+    },
+  });
+
+  const { data: hotZones = [] } = useQuery<HotZoneEntry[]>({
+    queryKey: ["marssim-hot-zones", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/hot-zones`);
+      return r.ok ? r.json() : [];
+    },
+  });
+
+  const createScanMutation = useMutation({
+    mutationFn: async (payload: Omit<ScanEntry, "id">) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-scans", projectId] }),
+  });
+
+  const updateScanMutation = useMutation({
+    mutationFn: async ({ id, ...payload }: ScanEntry) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-scans", projectId] }),
+  });
+
+  const deleteScanMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans/${id}`, { method: "DELETE" });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-scans", projectId] }),
+  });
+
+  const createSmearMutation = useMutation({
+    mutationFn: async (payload: Omit<SmearEntry, "id">) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-smears", projectId] }),
+  });
+
+  const updateSmearMutation = useMutation({
+    mutationFn: async ({ id, ...payload }: SmearEntry) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-smears", projectId] }),
+  });
+
+  const deleteSmearMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears/${id}`, { method: "DELETE" });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-smears", projectId] }),
+  });
+
+  const updateHotZoneMutation = useMutation({
+    mutationFn: async ({ id, ...payload }: HotZoneEntry) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/hot-zones/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-hot-zones", projectId] }),
+  });
 
   const [activeTab, setActiveTab] = useState("overview");
   const [showAiAssist, setShowAiAssist] = useState(false);
@@ -313,22 +407,16 @@ export default function MarssimSurvey() {
   const [historyDownloaded, setHistoryDownloaded] = useState(false);
 
   // Sheet 1 state
-  const [scans, setScans] = useState<ScanEntry[]>(DEMO_SCANS);
   const [showScanModal, setShowScanModal] = useState(false);
   const [scanForm, setScanForm] = useState(emptyScan());
-  const [scanSaving, setScanSaving] = useState(false);
   const [editingScanId, setEditingScanId] = useState<number | null>(null);
 
   // Sheet 2 state
-  const [smears, setSmears] = useState<SmearEntry[]>(DEMO_SMEARS);
   const [showSmearModal, setShowSmearModal] = useState(false);
   const [smearForm, setSmearForm] = useState(emptySmear());
-  const [smearSaving, setSmearSaving] = useState(false);
   const [editingSmearId, setEditingSmearId] = useState<number | null>(null);
 
   // Sheet 3 (Hot Zone) state
-  type HotZoneEntry = typeof DEMO_HOT_ZONE[0];
-  const [hotZones, setHotZones] = useState<HotZoneEntry[]>(DEMO_HOT_ZONE);
   const [editingHotZone, setEditingHotZone] = useState<HotZoneEntry | null>(null);
 
   // Drill-down intelligence panel state
@@ -377,34 +465,29 @@ export default function MarssimSurvey() {
     }
   };
 
-  const saveScan = () => {
-    setScanSaving(true);
-    setTimeout(() => {
-      const bg = parseInt(scanForm.bgCpm) || 0;
-      const reading = parseInt(scanForm.readingCpm) || 0;
-      const net = reading - bg;
-      const elevated = net > 500;
-      const entry: ScanEntry = {
-        id: editingScanId ?? Date.now(),
-        date: scanForm.date, building: scanForm.building, floor: scanForm.floor,
-        room: scanForm.room, grid: `${scanForm.gridRow}${scanForm.gridCol}${scanForm.gridPos}`,
-        surveyUnit: scanSurveyUnit, surface: scanForm.surface,
-        instrument: scanForm.instrument, serial: scanForm.serial,
-        surveyor: scanForm.surveyor, calDate: scanForm.calDate,
-        bgCpm: bg, readingCpm: reading, areaCovered: parseFloat(scanForm.areaCovered) || 3,
-        scanType: scanForm.scanType, elevated, notes: scanForm.notes,
-        surveyClass: scanForm.surveyClass, unitType: scanForm.unitType,
-      };
-      if (editingScanId !== null) {
-        setScans(prev => prev.map(s => s.id === editingScanId ? entry : s));
-      } else {
-        setScans(prev => [entry, ...prev]);
-      }
-      setScanSaving(false);
-      setShowScanModal(false);
-      setScanForm(emptyScan());
-      setEditingScanId(null);
-    }, 600);
+  const saveScan = async () => {
+    const bg = parseInt(scanForm.bgCpm) || 0;
+    const reading = parseInt(scanForm.readingCpm) || 0;
+    const net = reading - bg;
+    const elevated = net > 500;
+    const payload = {
+      date: scanForm.date, building: scanForm.building, floor: scanForm.floor,
+      room: scanForm.room, grid: `${scanForm.gridRow}${scanForm.gridCol}${scanForm.gridPos}`,
+      surveyUnit: scanSurveyUnit, surface: scanForm.surface,
+      instrument: scanForm.instrument, serial: scanForm.serial,
+      surveyor: scanForm.surveyor, calDate: scanForm.calDate,
+      bgCpm: bg, readingCpm: reading, areaCovered: parseFloat(scanForm.areaCovered) || 3,
+      scanType: scanForm.scanType, elevated, notes: scanForm.notes,
+      surveyClass: scanForm.surveyClass, unitType: scanForm.unitType,
+    };
+    if (editingScanId !== null) {
+      await updateScanMutation.mutateAsync({ id: editingScanId, ...payload });
+    } else {
+      await createScanMutation.mutateAsync(payload);
+    }
+    setShowScanModal(false);
+    setScanForm(emptyScan());
+    setEditingScanId(null);
   };
 
   const openEditScan = (s: ScanEntry) => {
@@ -424,35 +507,30 @@ export default function MarssimSurvey() {
     setShowScanModal(true);
   };
 
-  const saveSmear = () => {
-    setSmearSaving(true);
-    setTimeout(() => {
-      const c14 = parseInt(smearForm.c14Dpm) || 0;
-      const h3 = parseInt(smearForm.h3Dpm) || 0;
-      const elevated = c14 > 5000 || h3 > 15000;
-      const entry: SmearEntry = {
-        id: editingSmearId ?? Date.now(),
-        date: smearForm.date, building: smearForm.building, floor: smearForm.floor,
-        room: smearForm.room, grid: `${smearForm.gridRow}${smearForm.gridCol}${smearForm.gridPos}`,
-        surveyUnit: smearSurveyUnit, surface: smearForm.surface,
-        surveyor: smearForm.surveyor, calDate: smearForm.calDate,
-        bgDpm: parseInt(smearForm.bgDpm) || 0,
-        alphaDpm: parseInt(smearForm.alphaDpm) || 0,
-        betaDpm: parseInt(smearForm.betaDpm) || 0,
-        c14Dpm: c14, h3Dpm: h3, elevated,
-        lscBatch: smearForm.lscBatch, notes: smearForm.notes,
-        surveyClass: smearForm.surveyClass, unitType: smearForm.unitType,
-      };
-      if (editingSmearId !== null) {
-        setSmears(prev => prev.map(s => s.id === editingSmearId ? entry : s));
-      } else {
-        setSmears(prev => [entry, ...prev]);
-      }
-      setSmearSaving(false);
-      setShowSmearModal(false);
-      setSmearForm(emptySmear());
-      setEditingSmearId(null);
-    }, 600);
+  const saveSmear = async () => {
+    const c14 = parseInt(smearForm.c14Dpm) || 0;
+    const h3 = parseInt(smearForm.h3Dpm) || 0;
+    const elevated = c14 > 5000 || h3 > 15000;
+    const payload = {
+      date: smearForm.date, building: smearForm.building, floor: smearForm.floor,
+      room: smearForm.room, grid: `${smearForm.gridRow}${smearForm.gridCol}${smearForm.gridPos}`,
+      surveyUnit: smearSurveyUnit, surface: smearForm.surface,
+      surveyor: smearForm.surveyor, calDate: smearForm.calDate,
+      bgDpm: parseInt(smearForm.bgDpm) || 0,
+      alphaDpm: parseInt(smearForm.alphaDpm) || 0,
+      betaDpm: parseInt(smearForm.betaDpm) || 0,
+      c14Dpm: c14, h3Dpm: h3, elevated,
+      lscBatch: smearForm.lscBatch, notes: smearForm.notes,
+      surveyClass: smearForm.surveyClass, unitType: smearForm.unitType,
+    };
+    if (editingSmearId !== null) {
+      await updateSmearMutation.mutateAsync({ id: editingSmearId, ...payload });
+    } else {
+      await createSmearMutation.mutateAsync(payload);
+    }
+    setShowSmearModal(false);
+    setSmearForm(emptySmear());
+    setEditingSmearId(null);
   };
 
   const openEditSmear = (s: SmearEntry) => {
@@ -979,9 +1057,14 @@ export default function MarssimSurvey() {
                         )}
                       </td>
                       <td className="px-3 py-2">
-                        <button onClick={(e) => { e.stopPropagation(); openEditScan(s); }} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-primary transition-colors" title="Edit entry">
-                          <FileText className="w-3 h-3" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button onClick={(e) => { e.stopPropagation(); openEditScan(s); }} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-primary transition-colors" title="Edit entry">
+                            <FileText className="w-3 h-3" />
+                          </button>
+                          <button onClick={(e) => { e.stopPropagation(); if (confirm("Delete this scan entry?")) deleteScanMutation.mutate(s.id); }} className="p-1 rounded hover:bg-red-500/20 text-muted-foreground hover:text-red-400 transition-colors" title="Delete entry">
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1054,9 +1137,14 @@ export default function MarssimSurvey() {
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      <button onClick={(e) => { e.stopPropagation(); openEditSmear(s); }} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-cyan-400 transition-colors" title="Edit smear entry">
-                        <FileText className="w-3 h-3" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button onClick={(e) => { e.stopPropagation(); openEditSmear(s); }} className="p-1 rounded hover:bg-muted/30 text-muted-foreground hover:text-cyan-400 transition-colors" title="Edit smear entry">
+                          <FileText className="w-3 h-3" />
+                        </button>
+                        <button onClick={(e) => { e.stopPropagation(); if (confirm("Delete this smear entry?")) deleteSmearMutation.mutate(s.id); }} className="p-1 rounded hover:bg-red-500/20 text-muted-foreground hover:text-red-400 transition-colors" title="Delete smear entry">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                   );
@@ -1549,8 +1637,8 @@ export default function MarssimSurvey() {
 
               <div className="flex gap-3 pt-1">
                 <Button variant="outline" onClick={() => { setShowScanModal(false); setEditingScanId(null); setScanForm(emptyScan()); }} className="flex-1 border-border text-xs">Cancel</Button>
-                <Button onClick={saveScan} disabled={scanSaving} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs">
-                  {scanSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : editingScanId !== null ? "Update Entry" : "Save Entry"}
+                <Button onClick={saveScan} disabled={createScanMutation.isPending || updateScanMutation.isPending} className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs">
+                  {(createScanMutation.isPending || updateScanMutation.isPending) ? <><Loader2 className="w-3 h-3 animate-spin mr-2" />Saving…</> : editingScanId !== null ? "Update Entry" : "Save Entry"}
                 </Button>
               </div>
             </div>
@@ -1657,8 +1745,8 @@ export default function MarssimSurvey() {
 
               <div className="flex gap-3 pt-1">
                 <Button variant="outline" onClick={() => { setShowSmearModal(false); setEditingSmearId(null); setSmearForm(emptySmear()); }} className="flex-1 border-border text-xs">Cancel</Button>
-                <Button onClick={saveSmear} disabled={smearSaving} className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs">
-                  {smearSaving ? <><div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin mr-2" />Saving…</> : editingSmearId !== null ? "Update Smear" : "Save Smear Entry"}
+                <Button onClick={saveSmear} disabled={createSmearMutation.isPending || updateSmearMutation.isPending} className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs">
+                  {(createSmearMutation.isPending || updateSmearMutation.isPending) ? <><Loader2 className="w-3 h-3 animate-spin mr-2" />Saving…</> : editingSmearId !== null ? "Update Smear" : "Save Smear Entry"}
                 </Button>
               </div>
             </div>
@@ -1725,12 +1813,12 @@ export default function MarssimSurvey() {
 
               <div className="flex gap-3 pt-1">
                 <Button variant="outline" onClick={() => setEditingHotZone(null)} className="flex-1 border-border text-xs">Cancel</Button>
-                <Button onClick={() => {
+                <Button onClick={async () => {
                   if (!editingHotZone) return;
-                  setHotZones(prev => prev.map(h => h.id === editingHotZone.id ? editingHotZone : h));
+                  await updateHotZoneMutation.mutateAsync(editingHotZone);
                   setEditingHotZone(null);
-                }} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
-                  Update Hot Zone Entry
+                }} disabled={updateHotZoneMutation.isPending} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+                  {updateHotZoneMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Update Hot Zone Entry"}
                 </Button>
               </div>
             </div>
