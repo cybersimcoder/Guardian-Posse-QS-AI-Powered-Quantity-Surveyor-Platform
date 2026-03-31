@@ -1,73 +1,120 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, ChevronDown, Calculator } from "lucide-react";
+import { Menu, X, Zap, ChevronDown } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 
-const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-
-const TOOL_LINKS = [
-  { label: "DCGL Calculator",     path: "/dcgl-calculator",      desc: "Pass/fail vs DCGL_W"              },
-  { label: "WRS Calculator",      path: "/wrs-calculator",       desc: "Class 1 survey unit clearance"    },
-  { label: "N_min Calculator",    path: "/sample-size-calculator",desc: "MARSSIM sample size"              },
-  { label: "Sign Test",           path: "/sign-test-calculator", desc: "Exact binomial clearance test"    },
-  { label: "Waste Classification",path: "/waste-classification", desc: "10 CFR 61.55 summing fractions"  },
-  { label: "Radioactive Storage",  path: "/decay-storage",        desc: "Optimise disposal timing & cost" },
-  { label: "Smear Converter",     path: "/smear-converter",      desc: "dpm/100cm² → Ci/m³"              },
-  { label: "Volume Estimator",    path: "/volume-estimator",     desc: "D&D waste volume & containers"   },
-  { label: "Shielding Calc",      path: "/shielding-calculator", desc: "Gamma shielding thickness (HVL)"  },
-  { label: "ALARA Estimator",     path: "/alara-calculator",     desc: "Annual dose & 10 CFR 20 limits"   },
-  { label: "Scan Grid Planner",   path: "/scan-planner",         desc: "MARSSIM scan spacing & coverage"  },
-  { label: "Hot Spot Evaluator",  path: "/hotspot-evaluator",    desc: "MARSSIM §8.5 area-weighted clear" },
-  { label: "Sum of Fractions",    path: "/sum-of-fractions",     desc: "Multi-isotope MARSSIM clearance"  },
-  { label: "DAC Calculator",      path: "/dac-calculator",       desc: "Derived Air Concentration limits"  },
-  { label: "Data Normalizer",     path: "/data-normalizer",      desc: "Any lab CSV → dpm/100cm² + DCGL" },
-  { label: "Decon Method Selector", path: "/decon-method-selector", desc: "Required DF → recommended method" },
-  { label: "Timeline Estimator",  path: "/timeline-estimator",   desc: "Phase-by-phase D&D schedule"      },
-  { label: "PUE Calculator",      path: "/pue-calculator",        desc: "Data center power usage effectiveness" },
-  { label: "Cooling Load Calc",   path: "/dc-cooling-calculator", desc: "BTU/hr + tons + CRAC sizing"      },
-  { label: "UPS Runtime Calc",    path: "/ups-runtime-calculator",desc: "Battery Ah + kW → runtime (min)"  },
-  { label: "Generator Sizing",    path: "/generator-sizing-calculator", desc: "kVA + surge + fuel runtime"    },
-  { label: "Rack Capacity Planner", path: "/rack-capacity-planner",   desc: "U space + power + weight limits" },
-  { label: "DC TCO Calculator",   path: "/data-center-tco",          desc: "5-yr cost per kW of IT load"     },
-  { label: "Wire Sizing (NEC)",   path: "/wire-sizing-calculator",   desc: "AWG + derating from NEC 310"     },
-  { label: "Voltage Drop",        path: "/voltage-drop-calculator",  desc: "V drop + NEC 3%/5% check"        },
-  { label: "Labor Rate Burden",   path: "/labor-rate-calculator",    desc: "Base wage → burdened → billing"  },
-  { label: "Radiation Shielding", path: "/radiation-shielding-calculator", desc: "HVL/TVL — Pb, concrete, steel, water" },
-  { label: "MDA Calculator",      path: "/mda-calculator",           desc: "Min. Detectable Activity (Currie)" },
-  { label: "4–20mA Loop Budget",  path: "/loop-power-budget",        desc: "Compliance V + max cable distance" },
-  { label: "Conduit Fill (NEC)",  path: "/conduit-fill-calculator",  desc: "Chapter 9 Table 4/5 — EMT/RMC/PVC" },
-  { label: "RTD Calculator",      path: "/rtd-calculator",           desc: "PT100/PT1000 Callendar-Van Dusen"   },
-  { label: "Loop Scaling",        path: "/loop-scaling-calculator",  desc: "mA ↔ engineering units conversion"  },
-  { label: "Decay Calculator",    path: "/radioactive-decay-calculator", desc: "A(t) = A₀·e^(−λt) · 24 isotopes" },
-  { label: "Radiation Units",     path: "/radiation-unit-converter", desc: "mrem ↔ µSv ↔ R · Bq ↔ dpm ↔ pCi" },
-  { label: "EVM Calculator",           path: "/evm-calculator",            desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
-  { label: "Thermocouple Calculator",  path: "/thermocouple-calculator",   desc: "Type K · J · E · T · N · S · R · B — mV ↔ °C/°F/K" },
-  { label: "Arc Flash Calculator",     path: "/arc-flash-calculator",      desc: "NFPA 70E · PPE Category · Incident Energy cal/cm²" },
-  { label: "DP Flow Calculator",       path: "/dp-flow-calculator",        desc: "ΔP → Flow · 4-20mA → Flow · ISO 5167 Orifice" },
-  { label: "Fault Current Calc",       path: "/fault-current-calculator",  desc: "Available kA · Transformer %Z · NEC 110.9" },
-  { label: "Specific Activity",        path: "/specific-activity-calculator", desc: "Ci/g · Bq/g · TBq/kg — Any Radionuclide" },
-  { label: "S-Curve Generator",        path: "/s-curve-generator",         desc: "Planned vs Actual · Cumulative Progress · SPI/CPI" },
+const CATEGORIES = [
+  {
+    key: "nuclear",
+    label: "NUCLEAR",
+    fullLabel: "Nuclear Decommissioning",
+    twoCol: true,
+    tools: [
+      { label: "DCGL Calculator",          path: "/dcgl-calculator",               desc: "Pass/fail vs DCGL_W · 10 CFR 20.1402" },
+      { label: "WRS / Sign Test",           path: "/wrs-calculator",                desc: "MARSSIM Wilcoxon Rank Sum clearance" },
+      { label: "Sample Size Calc",          path: "/sample-size-calculator",        desc: "N_min from survey unit area + DCGL" },
+      { label: "MDA / MDC Calculator",      path: "/mda-calculator",                desc: "Min. Detectable Activity — Currie method" },
+      { label: "ALARA Dose Estimator",      path: "/alara-calculator",              desc: "Annual dose vs 10 CFR 20 limits" },
+      { label: "DAC Calculator",            path: "/dac-calculator",                desc: "Airborne conc. limits — 10 CFR 20 App. B" },
+      { label: "Sum of Fractions",          path: "/sum-of-fractions",              desc: "Multi-isotope MARSSIM clearance" },
+      { label: "Waste Classification",      path: "/waste-classification",          desc: "LLW Class A/B/C · 10 CFR 61.55" },
+      { label: "Radioactive Decay",         path: "/radioactive-decay-calculator",  desc: "A(t) = A₀e^(−λt) · 40+ nuclides" },
+      { label: "Radiation Unit Converter",  path: "/radiation-unit-converter",      desc: "mrem ↔ µSv ↔ R ↔ Bq ↔ dpm ↔ pCi" },
+      { label: "Specific Activity",         path: "/specific-activity-calculator",  desc: "Ci/g · Bq/g for any radionuclide" },
+      { label: "Shielding Calculator",      path: "/shielding-calculator",          desc: "HVL/TVL — Pb, concrete, steel, water" },
+      { label: "Radiation Shielding",       path: "/radiation-shielding-calculator",desc: "Buildup factor · point source, slab" },
+      { label: "Hot Spot Evaluator",        path: "/hotspot-evaluator",             desc: "MARSSIM §8.5 EMC area-weighted Z-score" },
+      { label: "Scan Grid Planner",         path: "/scan-planner",                  desc: "MARSSIM scan spacing + coverage fraction" },
+      { label: "Radioactive Storage",       path: "/decay-storage",                 desc: "Decay-in-storage — NRC exempt release" },
+      { label: "Smear Converter",           path: "/smear-converter",               desc: "dpm/100cm² → Ci/m³ · removal fraction" },
+      { label: "Data Normalizer",           path: "/data-normalizer",               desc: "Lab CSV → net dpm/100cm² + DCGL check" },
+      { label: "Decon Method Selector",     path: "/decon-method-selector",         desc: "Required DF → recommended technique" },
+    ],
+  },
+  {
+    key: "electrical",
+    label: "ELECTRICAL",
+    fullLabel: "Electrical & Instrumentation",
+    twoCol: false,
+    tools: [
+      { label: "Arc Flash Calculator",      path: "/arc-flash-calculator",          desc: "NFPA 70E incident energy · PPE category" },
+      { label: "Fault Current Calc",        path: "/fault-current-calculator",      desc: "Available kA · NEC 110.9 compliance" },
+      { label: "Wire Sizing (NEC 310)",     path: "/wire-sizing-calculator",        desc: "AWG from NEC 310.15(B)(16) with derating" },
+      { label: "Voltage Drop Calc",         path: "/voltage-drop-calculator",       desc: "Branch + feeder VD · NEC 3%/5% check" },
+      { label: "Conduit Fill (NEC Ch. 9)",  path: "/conduit-fill-calculator",       desc: "EMT/RMC/PVC · 40% rule + THHN tables" },
+      { label: "4-20 mA Loop Budget",       path: "/loop-power-budget",             desc: "Compliance V + max cable distance by AWG" },
+      { label: "RTD Calculator",            path: "/rtd-calculator",                desc: "PT100/PT1000 · Callendar–Van Dusen" },
+      { label: "Thermocouple Calculator",   path: "/thermocouple-calculator",       desc: "mV ↔ °C · J, K, T, E, N, R, S, B types" },
+      { label: "Loop Scaling Calculator",   path: "/loop-scaling-calculator",       desc: "4-20mA ↔ engineering units · LRV/URV" },
+      { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → flow · orifice sizing · ISO 5167" },
+      { label: "Volume Estimator",          path: "/volume-estimator",              desc: "BOQ volume from drawing dimensions" },
+    ],
+  },
+  {
+    key: "datacenter",
+    label: "DATA CENTER",
+    fullLabel: "Data Center Infrastructure",
+    twoCol: false,
+    tools: [
+      { label: "PUE Calculator",            path: "/pue-calculator",                desc: "Power usage effectiveness + energy waste $" },
+      { label: "Cooling Load Calc",         path: "/dc-cooling-calculator",         desc: "BTU/hr + tons · CRAC/CRAH sizing" },
+      { label: "UPS Runtime Calc",          path: "/ups-runtime-calculator",        desc: "Battery Ah + kW → runtime in minutes" },
+      { label: "Generator Sizing",          path: "/generator-sizing-calculator",   desc: "kVA + surge factor + fuel tank runtime" },
+      { label: "Rack Capacity Planner",     path: "/rack-capacity-planner",         desc: "U space · power vs NEC 80% circuit limit" },
+      { label: "Data Center TCO",           path: "/data-center-tco",              desc: "5-yr total cost per kW: energy, staff, capex" },
+    ],
+  },
+  {
+    key: "project-controls",
+    label: "PROJECT CONTROLS",
+    fullLabel: "EVM & Project Controls",
+    twoCol: false,
+    tools: [
+      { label: "EVM Calculator",            path: "/evm-calculator",                desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
+      { label: "TCPI Calculator",           path: "/tcpi-calculator",               desc: "To-Complete Performance Index" },
+      { label: "EAC Method Selector",       path: "/eac-calculator",                desc: "4 EAC forecasting methods compared" },
+      { label: "Float Burn Rate",           path: "/float-burn-rate",               desc: "Float consumption rate + days to zero float" },
+      { label: "Schedule Compression",      path: "/schedule-compression",          desc: "Crashing vs fast-tracking trade-off" },
+      { label: "S-Curve Generator",         path: "/s-curve-generator",             desc: "Planned vs actual · EVM-ready baseline" },
+      { label: "Labor Rate / Burden",       path: "/labor-rate-calculator",         desc: "Fully burdened wage rate with overhead" },
+      { label: "Timeline Estimator",        path: "/timeline-estimator",            desc: "Phase duration from scope + crew size" },
+    ],
+  },
+  {
+    key: "ogp",
+    label: "OIL & GAS",
+    fullLabel: "Oil, Gas & Process",
+    twoCol: false,
+    tools: [
+      { label: "Pipeline Pressure Drop",    path: "/pipeline-pressure-drop",        desc: "Darcy-Weisbach ΔP · Churchill friction factor" },
+      { label: "Pump BHP / Motor HP",       path: "/pump-calculator",               desc: "Centrifugal BHP, motor HP, specific speed" },
+      { label: "Compressor Power",          path: "/compressor-calculator",         desc: "Adiabatic BHP, discharge temp, stage count" },
+      { label: "ASME B31.3 Wall Thickness", path: "/pipe-wall-thickness",           desc: "Min wall · CA · mill tolerance · MAWP" },
+      { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → volumetric flow · ISO 5167 orifice" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [
-  { label: "Blog",             path: "/blog"             },
+  { label: "Blog",             path: "/blog" },
   { label: "MARSSIM Software", path: "/marssim-software" },
 ];
 
 export default function Nav() {
   const [loc, setLoc] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [toolsOpen,  setToolsOpen]  = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
-  const isToolActive = TOOL_LINKS.some(l => loc === l.path);
-  const isActive = (path: string) => loc === path || loc.startsWith(path + "/");
+  const isToolActive = (path: string) => loc === path || loc.startsWith(path + "/");
+  const activeCategoryKey = CATEGORIES.find(c => c.tools.some(t => isToolActive(t.path)))?.key ?? null;
+  const isTopActive = (path: string) => loc === path || loc.startsWith(path + "/");
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setToolsOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setActiveCategory(null);
       }
     };
     document.addEventListener("mousedown", handler);
@@ -77,16 +124,20 @@ export default function Nav() {
   const navigate = (path: string) => {
     setLoc(path);
     setMobileOpen(false);
-    setToolsOpen(false);
+    setActiveCategory(null);
+  };
+
+  const toggleCategory = (key: string) => {
+    setActiveCategory(prev => prev === key ? null : key);
   };
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
+    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md" ref={navRef}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 gap-2">
 
           {/* Logo */}
-          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 group shrink-0">
+          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Zap className="w-4 h-4 text-primary" />
             </div>
@@ -98,63 +149,76 @@ export default function Nav() {
             </div>
           </button>
 
-          {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-1">
+          {/* Desktop — category nav */}
+          <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
+            {CATEGORIES.map(cat => {
+              const isOpen = activeCategory === cat.key;
+              const isCatActive = activeCategoryKey === cat.key;
+              return (
+                <div key={cat.key} className="relative">
+                  <button
+                    onClick={() => toggleCategory(cat.key)}
+                    className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-medium rounded-lg transition-all duration-150 ${
+                      isOpen || isCatActive
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-card"
+                    }`}
+                  >
+                    {cat.label}
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                  </button>
 
-            {/* Free Tools dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setToolsOpen(o => !o)}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                  isToolActive || toolsOpen
-                    ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-card"
-                }`}
-              >
-                <Calculator className="w-3.5 h-3.5" />
-                Free Tools
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsOpen ? "rotate-180" : ""}`} />
-              </button>
-
-              {toolsOpen && (
-                <div className="absolute left-0 top-full mt-1.5 w-72 rounded-2xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
-                  <div className="px-3 pt-3 pb-1 max-h-[70vh] overflow-y-auto">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 mb-2">
-                      {TOOL_LINKS.length} Free Tools
-                    </p>
-                    {TOOL_LINKS.map(l => (
-                      <button
-                        key={l.path}
-                        onClick={() => navigate(l.path)}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl transition-all mb-0.5 group/item ${
-                          isActive(l.path)
-                            ? "bg-primary/15 text-primary"
-                            : "text-foreground hover:bg-muted/60"
-                        }`}
-                      >
-                        <div className="text-sm font-medium leading-tight">{l.label}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">{l.desc}</div>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="border-t border-border px-3 py-2.5">
-                    <a href={PLATFORM_URL}
-                      className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-all text-xs font-bold">
-                      Full Kojie.works Platform
-                      <span className="text-[10px] opacity-70">→ guardian-qs</span>
-                    </a>
-                  </div>
+                  {isOpen && (
+                    <div
+                      className={`absolute top-full mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50 ${
+                        cat.twoCol ? "w-[640px] left-0" : "w-80 left-0"
+                      }`}
+                    >
+                      <div className="px-3 pt-3 pb-1">
+                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
+                          {cat.fullLabel} · {cat.tools.length} tools
+                        </p>
+                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
+                          {cat.tools.map(tool => (
+                            <button
+                              key={tool.path}
+                              onClick={() => navigate(tool.path)}
+                              className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
+                                isToolActive(tool.path)
+                                  ? "bg-primary/15 text-primary"
+                                  : "text-foreground hover:bg-muted/60"
+                              }`}
+                            >
+                              <div className="text-xs font-medium leading-tight">{tool.label}</div>
+                              <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="border-t border-border px-3 py-2">
+                        <a
+                          href={PLATFORM_URL}
+                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-all text-[10px] font-mono font-bold uppercase tracking-wider"
+                        >
+                          Full Kojie.works Platform
+                          <span className="opacity-70">→</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })}
+          </div>
 
-            {/* Blog & MARSSIM */}
+          {/* Desktop — right side links */}
+          <div className="hidden lg:flex items-center gap-1 shrink-0">
             {TOP_LINKS.map(l => (
               <button
                 key={l.path}
                 onClick={() => navigate(l.path)}
                 className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                  isActive(l.path)
+                  isTopActive(l.path)
                     ? "text-primary bg-primary/10"
                     : "text-muted-foreground hover:text-foreground hover:bg-card"
                 }`}
@@ -162,10 +226,9 @@ export default function Nav() {
                 {l.label}
               </button>
             ))}
-
             <a
               href={PLATFORM_URL}
-              className="ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
+              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
             >
               Try Kojie →
             </a>
@@ -174,7 +237,7 @@ export default function Nav() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(o => !o)}
-            className="md:hidden p-2 text-muted-foreground hover:text-foreground"
+            className="lg:hidden p-2 text-muted-foreground hover:text-foreground"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -182,18 +245,36 @@ export default function Nav() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden py-3 border-t border-border space-y-0.5">
-            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-3 pt-1 pb-2">Free Tools</p>
-            {TOOL_LINKS.map(l => (
-              <button
-                key={l.path}
-                onClick={() => navigate(l.path)}
-                className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
-                  isActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
-                }`}
-              >
-                {l.label}
-              </button>
+          <div className="lg:hidden py-3 border-t border-border space-y-1">
+            {CATEGORIES.map(cat => (
+              <div key={cat.key}>
+                <button
+                  onClick={() => setExpandedMobile(prev => prev === cat.key ? null : cat.key)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
+                    activeCategoryKey === cat.key
+                      ? "text-primary bg-primary/10"
+                      : "text-muted-foreground hover:text-foreground hover:bg-card"
+                  }`}
+                >
+                  {cat.label}
+                  <ChevronDown className={`w-3 h-3 transition-transform ${expandedMobile === cat.key ? "rotate-180" : ""}`} />
+                </button>
+                {expandedMobile === cat.key && (
+                  <div className="pl-3 mt-0.5 space-y-0.5">
+                    {cat.tools.map(tool => (
+                      <button
+                        key={tool.path}
+                        onClick={() => navigate(tool.path)}
+                        className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
+                          isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {tool.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
             <div className="border-t border-border pt-2 mt-2 space-y-0.5">
               {TOP_LINKS.map(l => (
@@ -201,7 +282,7 @@ export default function Nav() {
                   key={l.path}
                   onClick={() => navigate(l.path)}
                   className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
-                    isActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
+                    isTopActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
                   }`}
                 >
                   {l.label}
