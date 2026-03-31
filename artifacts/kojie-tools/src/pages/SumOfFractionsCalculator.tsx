@@ -240,9 +240,48 @@ export default function SumOfFractionsCalculator() {
   return (
     <div className="min-h-screen bg-background text-foreground px-4 sm:px-6 py-10">
       <SiteMeta
-        title="Sum of Fractions Calculator — MARSSIM · Waste Class · DAC | Kojie AI"
+        title="Sum of Fractions Calculator — MARSSIM · Waste Class · DAC | Kojie"
         description="Multi-nuclide Sum of Fractions (SOF) calculator for MARSSIM final status surveys, 10 CFR 61.55 waste classification, and mixed airborne DAC per 10 CFR 835.209."
+        keywords="sum of fractions nuclear, SOF calculator MARSSIM, multi-nuclide nuclear clearance, sum of fractions DCGL, nuclear decommissioning SOF test, 10 CFR 61 sum of fractions"
         canonical={`${PLATFORM_URL}/sum-of-fractions`}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie Sum of Fractions Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Multi-nuclide Sum of Fractions (SOF = Σ C_i/L_i) calculator for MARSSIM FSS clearance, 10 CFR 61.55 waste classification, and mixed airborne DAC calculation per 10 CFR 835.209.",
+            "url": "https://kojie.works/kojie-tools/sum-of-fractions",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Sum of Fractions", "item": "https://kojie.works/kojie-tools/sum-of-fractions" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is the Sum of Fractions rule in MARSSIM?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The Sum of Fractions (SOF) rule applies when multiple radionuclides are present in a survey unit. SOF = Σ(C_i / DCGL_W_i), where C_i is the measured concentration of each isotope and DCGL_W_i is its DCGL_W. The survey unit passes clearance only if SOF ≤ 1.0. For a research lab with C-14 and H-3, SOF = (C_C14 / 5,000) + (C_H3 / 15,000). This ensures the combined dose from all isotopes does not exceed the 25 mrem/year limit under 10 CFR 20.1402." }
+              },
+              {
+                "@type": "Question",
+                "name": "When does Sum of Fractions apply versus individual isotope DCGLs?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Sum of Fractions applies whenever two or more radionuclides with independent dose contributions are present in the same survey unit. If only one isotope is present, individual DCGL comparison is sufficient. When both C-14 and H-3 are present — a common scenario in university and medical research facilities — the SOF test must be applied since both isotopes contribute to the 25 mrem/year dose criterion." }
+              }
+            ]
+          }
+        ]}
       />
 
       <div className="max-w-5xl mx-auto space-y-8">

@@ -384,6 +384,44 @@ export default function NuclearDataNormalizer() {
         title="Nuclear Survey Data Normalizer — Any Format to dpm/100cm² | Kojie"
         description="Free AI-powered nuclear survey data normalizer. Convert any lab CSV (LSC, gamma spec, GM tube) to MARSSIM-ready dpm/100cm². Handles dpm, pCi, Bq, CPM with automatic unit conversion and DCGL comparison."
         keywords="nuclear data normalizer, nuclear unit conversion, dpm 100cm2, LSC data, MARSSIM data format, smear survey data, nuclear lab CSV, radiation survey normalization"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie Nuclear Survey Data Normalizer",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering / Data Management",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "AI-powered nuclear survey data normalizer that converts any lab CSV format (LSC, gamma spectrometer, GM tube) to MARSSIM-ready dpm/100cm². Handles dpm, pCi, Bq, CPM with automatic unit conversion and DCGL_W comparison.",
+            "url": "https://kojie.works/kojie-tools/data-normalizer",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Data Normalizer", "item": "https://kojie.works/kojie-tools/data-normalizer" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What units does the nuclear data normalizer accept?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The normalizer accepts any common nuclear measurement unit: dpm, dpm/100cm², pCi, pCi/g, Bq, Bq/m², CPM, and CPS. It also processes raw LSC data (counts per minute with background subtraction) and performs conversion to dpm/100cm² using the instrument efficiency value provided." }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the AI handle non-standard CSV column formats from different laboratory instruments?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The normalizer uses pattern recognition to identify column headers, units, and data formats from any CSV layout regardless of the originating instrument (LSC counter, gamma spectrometer, or GM tube). It applies instrument-specific unit conversion factors and produces standardized MARSSIM-ready output in dpm/100cm² with automatic DCGL_W comparison flags." }
+              }
+            ]
+          }
+        ]}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">

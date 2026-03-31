@@ -116,9 +116,48 @@ export default function SignTestCalculator() {
   return (
     <>
       <SiteMeta
-        title="MARSSIM Sign Test Calculator — NUREG-1575 §8.4 | Free Tool"
+        title="MARSSIM Sign Test Calculator — NUREG-1575 §8.4 | Kojie"
         description="Free MARSSIM Sign Test calculator per NUREG-1575 §8.4 and Table A-4. Enter survey unit measurements and DCGL_W to get observed exceedances, critical value k_c, p-value, and PASS/FAIL for NRC license termination surveys."
         keywords="MARSSIM sign test calculator, MARSSIM sign test, NUREG-1575 sign test, nuclear decommissioning sign test, FSS sign test, k_c Table A-4, DCGL sign test"
+        canonical="https://kojie.works/kojie-tools/sign-test-calculator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie MARSSIM Sign Test Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering / Statistics",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Free MARSSIM Sign Test calculator implementing NUREG-1575 §8.4 and Table A-4. Calculates observed exceedances, critical value k_c, and PASS/FAIL determination for nuclear decommissioning FSS surveys.",
+            "url": "https://kojie.works/kojie-tools/sign-test-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "Sign Test Calculator", "item": "https://kojie.works/kojie-tools/sign-test-calculator" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is the MARSSIM Sign Test?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The Sign Test is a non-parametric statistical test required by MARSSIM NUREG-1575 §8.4 alongside the Wilcoxon Rank Sum test for all Class 1 and Class 2 survey units. It tests whether the median of survey unit measurements exceeds DCGL_W by counting exceedances (k_obs) and comparing to critical value k_c from NUREG-1575 Table A-4. Both tests must pass for NRC license termination clearance." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can a survey unit pass the WRS test but fail the Sign Test?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes — this is a common and critical distinction. The WRS test evaluates measurement distribution relative to background; the Sign Test directly tests whether the median exceeds DCGL_W. A survey unit with many measurements just below DCGL_W and several just above may pass the WRS test while failing the Sign Test. Both must pass for NRC clearance." }
+              }
+            ]
+          }
+        ]}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-10">
 

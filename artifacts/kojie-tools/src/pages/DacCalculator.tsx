@@ -324,9 +324,48 @@ export default function DacCalculator() {
   return (
     <div className="min-h-screen bg-background text-foreground px-4 sm:px-6 py-10">
       <SiteMeta
-        title="DAC Calculator — Mixed Airborne | Kojie AI"
+        title="DAC Calculator — Mixed Airborne Concentrations | Kojie"
         description="Multi-nuclide DAC calculator for field air sampling. Enter one gross alpha and one gross beta/gamma reading, select isotopes present. Conservative or equal-split calculation per 10 CFR 835.209(c)."
+        keywords="DAC calculator nuclear, derived air concentration, mixed airborne nuclear, 10 CFR 835 DAC, air sampling nuclear decommissioning, DAC fraction nuclear, gross alpha DAC"
         canonical={`${PLATFORM_URL}/dac-calculator`}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie DAC Calculator",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering / Radiation Protection",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Multi-nuclide Derived Air Concentration (DAC) calculator for nuclear decommissioning air sampling. Handles gross alpha and gross beta readings with conservative or equal-split isotope attribution per 10 CFR 835.209(c).",
+            "url": "https://kojie.works/kojie-tools/dac-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "DAC Calculator", "item": "https://kojie.works/kojie-tools/dac-calculator" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is a Derived Air Concentration (DAC) in nuclear decommissioning?",
+                "acceptedAnswer": { "@type": "Answer", "text": "A DAC is the airborne radioactivity concentration that, if inhaled for a working year (2,000 hours), would produce an intake of one Annual Limit on Intake (ALI). DAC values are isotope-specific and set by 10 CFR 20 Appendix B for NRC licensees and 10 CFR 835 Appendix A for DOE facilities. The DAC fraction (measured concentration / DAC limit) determines how close workers are to the annual intake limit — values above 1.0 require immediate area evacuation and investigation." }
+              },
+              {
+                "@type": "Question",
+                "name": "How is the Sum of DAC Fractions calculated for mixed airborne contamination?",
+                "acceptedAnswer": { "@type": "Answer", "text": "When multiple isotopes are present simultaneously, the Sum of DAC Fractions (Σ C_i/DAC_i) must remain below 1.0 for compliant working conditions. For gross alpha and gross beta readings without isotope-specific attribution, conservative practice assigns 100% of each reading to the most restrictive isotope in the expected mix, then calculates the combined DAC fraction. This calculator performs both conservative and equal-split attribution calculations per 10 CFR 835.209(c)." }
+              }
+            ]
+          }
+        ]}
       />
 
       <div className="max-w-5xl mx-auto space-y-8">

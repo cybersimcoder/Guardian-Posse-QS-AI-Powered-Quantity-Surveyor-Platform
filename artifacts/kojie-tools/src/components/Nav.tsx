@@ -21,6 +21,8 @@ const TOOL_LINKS = [
   { label: "Sum of Fractions",    path: "/sum-of-fractions",     desc: "Multi-isotope MARSSIM clearance"  },
   { label: "DAC Calculator",      path: "/dac-calculator",       desc: "Derived Air Concentration limits"  },
   { label: "Data Normalizer",     path: "/data-normalizer",      desc: "Any lab CSV → dpm/100cm² + DCGL" },
+  { label: "Decon Method Selector", path: "/decon-method-selector", desc: "Required DF → recommended method" },
+  { label: "Timeline Estimator",  path: "/timeline-estimator",   desc: "Phase-by-phase D&D schedule"      },
 ];
 
 const TOP_LINKS = [

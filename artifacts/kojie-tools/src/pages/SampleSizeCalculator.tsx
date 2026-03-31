@@ -121,9 +121,48 @@ export default function SampleSizeCalculator() {
   return (
     <>
       <SiteMeta
-        title="MARSSIM Sample Size Calculator — N_min | NUREG-1575 Appendix B"
+        title="MARSSIM Sample Size Calculator — N_min NUREG-1575 Appendix B | Kojie"
         description="Free MARSSIM minimum sample size calculator (N_min). Compute the minimum number of measurements required per survey unit using the NUREG-1575 Appendix B Wilcoxon Rank Sum formula. Inputs: DCGL_W, background σ, α, β."
         keywords="MARSSIM sample size calculator, MARSSIM N_min, NUREG-1575 Appendix B, minimum number of measurements survey unit, WRS test sample size, nuclear decommissioning survey design"
+        canonical="https://kojie.works/kojie-tools/sample-size-calculator"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Kojie MARSSIM Sample Size Calculator (N_min)",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Nuclear Engineering / Statistics",
+            "operatingSystem": "Web",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Free MARSSIM minimum sample size calculator (N_min) per NUREG-1575 Appendix B. Computes the minimum measurements required per survey unit for the Wilcoxon Rank Sum test given DCGL_W, background standard deviation, α, and β.",
+            "url": "https://kojie.works/kojie-tools/sample-size-calculator",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Kojie Tools", "item": "https://kojie.works/kojie-tools/" },
+              { "@type": "ListItem", "position": 2, "name": "N_min Calculator", "item": "https://kojie.works/kojie-tools/sample-size-calculator" }
+            ]
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is N_min in MARSSIM?",
+                "acceptedAnswer": { "@type": "Answer", "text": "N_min is the minimum number of measurements required per survey unit to achieve the specified statistical power for the Wilcoxon Rank Sum test. Calculated per NUREG-1575 Appendix B using DCGL_W, background standard deviation σ_B, Type I error α (typically 0.05), and Type II error β (typically 0.20). Survey units with fewer than N_min measurements lack sufficient statistical power to detect contamination at DCGL_W with the required confidence." }
+              },
+              {
+                "@type": "Question",
+                "name": "How does background standard deviation affect N_min?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Higher background variability (larger σ_B) increases N_min substantially. The shift parameter Δ = DCGL_W / σ_B drives the calculation — a smaller Δ requires more measurements to detect contamination at the required power. For H-3 LSC surveys, background variability is relatively low (σ_B ≈ 200–500 dpm/100cm²), producing smaller N_min. For C-14 with variable natural background, σ_B may be 800–1,500 dpm/100cm², requiring substantially more measurements." }
+              }
+            ]
+          }
+        ]}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-10">
 
