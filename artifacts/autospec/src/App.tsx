@@ -14,6 +14,9 @@ import SoftStarterSelector from "@/pages/starter-selector";
 import PowerFactor from "@/pages/power-factor";
 import RobotJoint from "@/pages/robot-joint";
 import MotionProfile from "@/pages/motion-profile";
+import HarmonicThd from "@/pages/harmonic-thd";
+import AccelTime from "@/pages/accel-time";
+import PanelHeat from "@/pages/panel-heat";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +33,9 @@ function Router() {
         <Route path="/power-factor" component={PowerFactor} />
         <Route path="/robot-joint" component={RobotJoint} />
         <Route path="/motion-profile" component={MotionProfile} />
+        <Route path="/harmonic-thd" component={HarmonicThd} />
+        <Route path="/accel-time" component={AccelTime} />
+        <Route path="/panel-heat" component={PanelHeat} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

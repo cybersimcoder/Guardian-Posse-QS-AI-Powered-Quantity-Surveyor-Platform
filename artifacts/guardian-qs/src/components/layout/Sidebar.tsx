@@ -95,6 +95,9 @@ const CALC_CATEGORIES = [
       { name: "Power Factor Correction",   path: "/autospec/power-factor",                        icon: TrendingUp },
       { name: "Robot Joint Torque",        path: "/autospec/robot-joint",                         icon: Activity },
       { name: "Motion Profile",            path: "/autospec/motion-profile",                      icon: LineChart },
+      { name: "Accel / Decel Time",        path: "/autospec/accel-time",                          icon: TrendingUp },
+      { name: "Harmonic THD / IEEE 519",   path: "/autospec/harmonic-thd",                        icon: Zap },
+      { name: "Panel Heat Dissipation",    path: "/autospec/panel-heat",                          icon: Thermometer },
     ],
   },
 ];
@@ -184,7 +187,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                       isActive && isOrange
                         ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
                         : isActive
-                        ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(96,165,250,0.08)]"
+                        ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                         : isOrange
                         ? "text-orange-400/60 hover:bg-orange-500/5 hover:text-orange-400"
                         : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
@@ -220,7 +223,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                     isActive
-                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(96,165,250,0.08)]"
+                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                       : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                   )}
                 >

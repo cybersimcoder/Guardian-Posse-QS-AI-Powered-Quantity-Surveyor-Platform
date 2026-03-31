@@ -68,6 +68,29 @@ export default function Home() {
           name: "Power Factor Correction",
           description: "Size the capacitor bank. Eliminate the utility penalty.",
           route: "/power-factor"
+        },
+        {
+          id: "harmonic-thd",
+          name: "Harmonic Distortion — IEEE 519",
+          description: "VFD drive harmonics · TDD compliance check · reactor and multi-pulse mitigation",
+          route: "/harmonic-thd"
+        },
+        {
+          id: "panel-heat",
+          name: "Panel / Enclosure Heat Dissipation",
+          description: "Drive heat load · NEMA 12 enclosure sizing · AC unit BTU/hr spec",
+          route: "/panel-heat"
+        }
+      ]
+    },
+    {
+      title: "MOTION DYNAMICS",
+      tools: [
+        {
+          id: "accel-time",
+          name: "Acceleration / Deceleration Time",
+          description: "NEMA WK² ramp formula · VFD Hz/s setting · kinetic energy stored",
+          route: "/accel-time"
         }
       ]
     }

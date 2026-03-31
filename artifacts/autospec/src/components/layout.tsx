@@ -6,7 +6,8 @@ const categories = [
     title: "MOTION & DRIVES",
     tools: [
       { name: "VFD / Drive Sizer", route: "/vfd-sizer" },
-      { name: "Soft-Starter vs. VFD", route: "/starter-selector" }
+      { name: "Soft-Starter vs. VFD", route: "/starter-selector" },
+      { name: "Accel / Decel Time", route: "/accel-time" }
     ]
   },
   {
@@ -27,7 +28,9 @@ const categories = [
   {
     title: "ELECTRICAL & POWER",
     tools: [
-      { name: "Power Factor", route: "/power-factor" }
+      { name: "Power Factor", route: "/power-factor" },
+      { name: "Harmonic THD / IEEE 519", route: "/harmonic-thd" },
+      { name: "Panel Heat Dissipation", route: "/panel-heat" }
     ]
   }
 ];
