@@ -43,7 +43,7 @@ const tools = [
     color: "from-cyan-500/20 to-transparent",
     border: "hover:border-cyan-500/50",
     iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "26 Articles",
+    badge: "27 Articles",
   },
 ];
 
@@ -61,14 +61,14 @@ export default function Home() {
     <>
       <SiteMeta
         title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software, FSS Report"
-        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 26 expert blog articles. No login required. Powered by Guardian Posse, LLC."
+        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 27 expert blog articles. No login required. Powered by Guardian Posse, LLC."
         keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request, sum of fractions nuclear, DAC calculator nuclear"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Nuclear Decommissioning Tools",
-          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 26 expert articles for nuclear decommissioning professionals.",
+          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 27 expert articles for nuclear decommissioning professionals.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -354,6 +354,7 @@ export default function Home() {
                 solution: "When a reading exceeds 3×DCGL_W, NUREG-1575 requires an EMC test before survey unit acceptance. Every RPS professional faces this moment. No public calculator existed for the Z-score, critical value comparison, or remediation trigger determination — until Kojie.",
                 color: "border-l-primary",
                 tag: "EMC Test",
+                blogPath: "/blog/elevated-measurement-comparison-marssim-emc",
               },
               {
                 num: "02",
@@ -362,6 +363,7 @@ export default function Home() {
                 solution: "The NUREG-1575 Appendix H format is dense and unforgiving. Facilities compile survey data but fail NRC review because the report structure is wrong, required certifications are missing, or ALARA demonstrations are buried. Kojie generates FSS report sections directly from survey unit data.",
                 color: "border-l-secondary",
                 tag: "FSS Report",
+                blogPath: "/blog/nrc-fss-report-rai-prevention",
               },
               {
                 num: "03",
@@ -370,6 +372,7 @@ export default function Home() {
                 solution: "Research laboratory decommissioning costs range from $12/sqft (lightly impacted, single isotope) to $95+/sqft (Class 1 hot cells, mixed contamination, structural decon required). No public database of these benchmarks existed. Kojie's QS engine uses real BOQ data to generate site-specific cost estimates.",
                 color: "border-l-orange-500",
                 tag: "Cost Estimate",
+                blogPath: null,
               },
               {
                 num: "04",
@@ -378,6 +381,7 @@ export default function Home() {
                 solution: "Choosing an invalid reference area invalidates every WRS test in your FSS. NUREG-1575 Chapter 4 requires geographic proximity, same media type, no facility influence — but gives no decision checklist. Facilities routinely get NRC RAIs on this single point. Kojie validates reference area selections against all four NUREG criteria.",
                 color: "border-l-cyan-400",
                 tag: "Reference Area",
+                blogPath: "/blog/marssim-background-reference-area-selection",
               },
               {
                 num: "05",
@@ -386,6 +390,7 @@ export default function Home() {
                 solution: "An NRC Request for Additional Information on an FSS report halts license termination by 6–18 months and costs $50,000–$200,000 in staff time and consultant fees. The 11 most common RAI triggers are all checkable before submission. Kojie's compliance review runs every check automatically before the report leaves the facility.",
                 color: "border-l-red-400",
                 tag: "NRC RAI Prevention",
+                blogPath: "/blog/nrc-fss-report-rai-prevention",
               },
             ].map(item => (
               <div key={item.num} className={`flex gap-5 p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
@@ -397,6 +402,14 @@ export default function Home() {
                   </div>
                   <p className="text-[11px] font-mono text-muted-foreground/70 italic">{item.search}</p>
                   <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
+                  {item.blogPath && (
+                    <button
+                      onClick={() => setLoc(item.blogPath!)}
+                      className="text-xs font-medium text-primary hover:underline underline-offset-2 mt-0.5 text-left"
+                    >
+                      Read our guide →
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

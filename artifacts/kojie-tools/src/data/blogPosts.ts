@@ -1757,6 +1757,101 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
   {
+    slug: "marssim-background-reference-area-selection",
+    title: "MARSSIM Background Reference Area Selection: The Four Criteria NRC Reviewers Check First",
+    date: "2026-03-31",
+    readTime: "11 min read",
+    category: "Technical Guide",
+    image: "/kojie-tools/blog-survey-unit-classification.png",
+    imageAlt: "Floor plan of a nuclear research laboratory showing candidate background reference areas outside the facility's radiological boundary",
+    tags: ["background reference area", "MARSSIM", "NUREG-1575", "WRS test", "NRC RAI", "final status survey", "nuclear decommissioning"],
+    excerpt: "A single wrong decision on background reference area selection can invalidate every WRS test in your Final Status Survey. NUREG-1575 Chapter 4 sets four mandatory criteria — but gives no decision checklist. This is exactly what NRC reviewers look for, why reference area RAIs are so common, and how to select and document your reference area so the question is never asked.",
+    toolCta: { label: "Enter your reference area data alongside survey unit measurements:", text: "WRS & Sign Test Calculator →", path: "/wrs-calculator" },
+    content: `
+<h2>The Question NRC Reviewers Ask Before They Read Anything Else</h2>
+<p>When an NRC license termination reviewer opens a Final Status Survey report, the first substantive section they evaluate — before the statistical tables, before the measurement data, before the ALARA assessment — is the background reference area. They want to know: is this reference area valid? And if it is not, none of the WRS or Sign Test results built from it are defensible.</p>
+<p>This is not an exaggeration. NUREG-1575 Section 4.5 is direct: the background reference area must satisfy specific proximity, media, and exposure history criteria. A reference area that fails any one of the four criteria produces biased background measurements, which shifts the WRS test critical value, which invalidates the statistical conclusion for every survey unit that used that reference area. The entire FSS may need to be repeated.</p>
+<p>Despite the stakes, no plain-language guide to reference area selection exists in the public domain. NUREG-1575 states the criteria but provides no decision checklist. The NRC has issued RAIs on reference area selection for facilities with experienced RPS teams and sophisticated survey designs. The gap is not in the data — it is in the documentation. This article closes that gap.</p>
+
+<h2>What a Background Reference Area Is — and What It Is Not</h2>
+<p>The background reference area provides the comparison distribution for the Wilcoxon Rank Sum test. In the WRS test, survey unit measurements are compared against reference area measurements to determine whether residual contamination in the survey unit is statistically indistinguishable from background. The reference area is not a baseline — it is an active statistical input to every Class 1 and Class 2 survey unit clearance determination.</p>
+<p>A reference area is distinct from a background characterisation area used during scoping surveys. Background characterisation establishes typical ambient radiation levels for dose modeling. The FSS reference area has a more demanding role: it must be representative of the background conditions in the survey unit at the time of the final survey, measured with the same instruments, same methods, and same statistical design as the survey unit. Any departure from this equivalence introduces systematic bias into the WRS statistic.</p>
+<p>One reference area can serve multiple survey units, provided all four criteria (see below) are satisfied for each survey unit that uses it. For facilities with multiple building materials, contamination histories, or geographic zones, more than one reference area may be required — and this is specifically evaluated in NRC review.</p>
+
+<h2>The Four NUREG-1575 Criteria, Applied</h2>
+<p>NUREG-1575 Section 4.5.2 establishes four mandatory criteria for background reference area selection. Each criterion has a specific rationale and a specific failure mode that triggers an NRC RAI.</p>
+
+<h3>Criterion 1: Geographic and Radiological Proximity</h3>
+<p>The reference area must be <em>in the vicinity of the survey unit</em>. NUREG-1575 does not define "vicinity" numerically, but the intent is clear: the reference area must share the same ambient radiation environment as the survey unit. Local geology, soil type, cosmic ray flux (which varies with elevation), and regional fallout patterns all affect background radiation levels. A reference area 50 miles from the facility will have a different ambient gamma environment than the facility itself — particularly for facilities at elevation changes or different geological formations.</p>
+<p>The practical standard: the reference area should be close enough that no measurable difference in ambient radiation would be expected from geographic factors alone. For a multi-story laboratory building, reference areas on the same floor as the survey units are preferred over reference areas on a different floor (where concrete shielding mass and building geometry affect gamma background). For outdoor survey units, the reference area should be within the same land parcel or immediately adjacent, with the same overburden characteristics.</p>
+<p><strong>Common RAI trigger:</strong> Reference area is selected at a location that is convenient (e.g., an uncontaminated area across campus or in an adjacent building) rather than proximate. Reviewers will question whether ambient radiation levels are equivalent — and without direct comparison data showing equivalence, the selection is unjustified.</p>
+
+<h3>Criterion 2: Same Structural Material and Surface Type</h3>
+<p>The reference area must be on the <em>same type of material</em> as the survey unit. Background radiation levels vary significantly between surface types. Concrete and masonry contain naturally occurring radioactive material (NORM) — primarily Ra-226 and its decay chain, Th-232, and K-40 — at concentrations that produce measurable surface dose rates and smear activity. Ceramic tile contains elevated thorium. Painted drywall and vinyl flooring have very different NORM signatures than poured concrete. Steel surfaces, HVAC ducting, and plumbing fixtures each have characteristic backgrounds.</p>
+<p>If a survey unit consists of concrete floor and wall surfaces, the reference area must also be concrete floor and wall surfaces — not tile, painted block, or structural steel. A WRS test that compares concrete survey unit measurements against tile reference area measurements introduces a systematic offset. Concrete typically has higher background than tile, so WRS tests will be conservative (biased toward pass) — but the NRC reviewer will identify the material mismatch and request justification for the equivalence assumption.</p>
+<p><strong>Common RAI trigger:</strong> Reference area is selected in an administrative area of the building with carpet and drywall surfaces, but the survey units include the radiological areas with concrete floors and block walls. The reviewer notes the different surface types and asks for documentation of equivalent background concentrations by material class.</p>
+
+<h3>Criterion 3: No Facility Influence</h3>
+<p>The reference area must be <em>free from the influence of the facility's licensed activities</em>. This means the area must not have received any radiation dose, contamination, or activation from the facility's operations — and this must be demonstrated, not assumed.</p>
+<p>For research laboratories, "facility influence" is a broader concept than surface contamination. It includes: potential H-3 vapor migration into adjacent rooms (H-3 volatilizes from solutions and diffuses through standard materials); C-14 CO₂ migration in ventilated spaces; neutron activation of structural materials near accelerators or research reactors; and dose rate elevation from high-activity source storage that may have activated building materials over decades of operation.</p>
+<p>Demonstrating the absence of facility influence requires measurement — not just spatial separation. The reference area must have scintillation survey and smear results that confirm background levels consistent with unimpacted areas. For H-3, LSC analysis of reference area smears is required to confirm no vapor migration. Stating "the reference area was not used for licensed activities" is not sufficient; the NRC will ask for the data.</p>
+<p><strong>Common RAI trigger:</strong> Reference area is immediately adjacent to a former hot lab or storage room. Even with no documented spill or release in the adjacent area, the reviewer asks for smear data confirming H-3 or C-14 levels are consistent with background — and the FSS report doesn't include that confirmatory data.</p>
+
+<h3>Criterion 4: Undisturbed Since Facility Operations Began</h3>
+<p>The reference area must have been <em>undisturbed throughout the period of licensed facility operation</em> — or, if disturbed, the disturbance must have preceded facility operations and background levels must have re-equilibrated. This criterion addresses the stability of the comparison population over time.</p>
+<p>Background radiation levels shift when building materials are renovated, flooring is replaced, or soil is disturbed. A concrete floor poured in 1995 in a facility operating since 1965 has a different background history than the original 1965 concrete floors being surveyed. Similarly, a reference area that was painted in 2010 (with paint that has different NORM content than the original surface) has a partially changed background signature.</p>
+<p>For indoor reference areas, "undisturbed" means the surface material is the original construction material, in the same condition as the survey units being compared. For outdoor reference areas, it means no grading, backfill, or landscaping that would change the soil composition or depth profile.</p>
+<p><strong>Common RAI trigger:</strong> The selected reference area was renovated (new flooring, resurfaced walls) during the facility's operational period. The reviewer notes that the background population has been partially reset and asks for justification that the current reference area background is representative of the survey unit background.</p>
+
+<h2>The Documentation That Prevents a Reference Area RAI</h2>
+<p>Reference area selection must be documented in the FSS plan, not just the FSS report. NRC approval of the FSS plan (or Agreement State equivalent) provides the regulatory basis for the reference area selection before survey data is collected. If the reference area is challenged post-survey, the entire survey may need to be repeated with a revised reference area — which means new measurements for every survey unit that used the original reference area.</p>
+<p>The FSS plan documentation for reference area selection must include:</p>
+<ul>
+<li><strong>Location description:</strong> Room number, floor, coordinates, or map reference. For outdoor reference areas, GPS coordinates and a sketch showing proximity to survey units.</li>
+<li><strong>Material equivalence justification:</strong> Explicit identification of the surface material(s) in the reference area and comparison to survey unit materials. If different, explain why background concentrations are equivalent.</li>
+<li><strong>Proximity demonstration:</strong> Distance to nearest survey unit, elevation, and explanation of why the ambient radiation environment is equivalent.</li>
+<li><strong>Facility influence exclusion:</strong> Characterisation survey data (direct scan and smears) from the reference area, with results at background levels. For H-3 and C-14 facilities, include LSC analysis results from reference area smears.</li>
+<li><strong>Disturbance history:</strong> Statement confirming no renovation, modification, or treatment of the reference area surface since the start of licensed operations. If any disturbance occurred, document the date, nature, and basis for background equivalence.</li>
+<li><strong>Measurement design:</strong> Minimum sample size for the reference area (NUREG-1575 Appendix B method, same α and β as survey units). Reference area N_min must be calculated, not assumed.</li>
+</ul>
+
+<h2>Reference Area N_min: The Calculation Most Surveys Skip</h2>
+<p>The WRS test requires that the reference area measurement population be adequately sized. NUREG-1575 requires a minimum sample size for the reference area using the same Appendix B formula applied to survey units. In practice, many FSS plans specify a reference area sample size based on the minimum in NUREG-1575 Table A-3 (typically 16 measurements for Class 1 survey units) without calculating the site-specific N_min for the reference area itself.</p>
+<p>The reference area N_min depends on the background variability at the reference area. If background measurements in the reference area are highly variable — as is common for mixed concrete and tile surfaces, or outdoor reference areas with varying soil cover — the required N_min may exceed the table minimum. An undersized reference area increases the WRS critical value, which makes it harder for survey units to achieve clearance. This produces false failures, not false passes — but it is still a systematic error that needs to be caught before the survey, not after.</p>
+<p>The Kojie N_min Calculator accepts reference area background data and computes the required sample size separately from the survey unit calculation. Both values should appear in the FSS plan, with the reference area N_min explicitly justified.</p>
+
+<h2>KUMC Smith-East Lab: Reference Area Selection for a Mixed C-14 and H-3 Facility</h2>
+<p>The KUMC Smith-East Lab (32,600 sqft, 4 floors, C-14 and H-3 only) presents a characteristic challenge for reference area selection: the facility has 40+ years of C-14 and H-3 usage, and contamination history is concentrated on Levels 2 and 3 (the hot lab areas). Levels 1 and 4 have lower contamination potential and could be candidates for reference areas — but the NUREG-1575 criteria must all be satisfied.</p>
+<p>For the Level 2 and 3 Class 1 survey units (concrete floors, block walls), the reference area must be:</p>
+<ul>
+<li>On the same floor or an adjacent floor with the same construction materials (not a different wing of the building with different concrete mix or paint)</li>
+<li>Confirmed free of H-3 vapor migration — particularly challenging because H-3 as tritiated water vapor diffuses into concrete and can create elevated smear activity even in areas with no direct H-3 use</li>
+<li>Confirmed free of C-14 activity at levels above typical NORM background for concrete</li>
+<li>In the same HVAC zone, or with confirmed equivalent ventilation history (H-3 vapor can accumulate in enclosed spaces differently than open corridors)</li>
+</ul>
+<p>The selected reference area is a Level 1 corridor section with equivalent concrete construction, confirmed free of H-3 vapor by LSC smear analysis (results below LSC MDA for H-3), and not adjacent to any former H-3 storage or usage room. The reference area N_min for these survey units is 16 measurements — consistent with Table A-3 for the expected background variability.</p>
+<p>This selection is documented in the FSS plan with smear data, construction records confirming original concrete pour date, and a floor plan showing proximity to the Class 1 survey units. The NRC reviewer has everything they need without issuing an RAI.</p>
+
+<h2>Using the Kojie WRS Calculator with Reference Area Data</h2>
+<p>The Kojie WRS Calculator takes reference area measurements and survey unit measurements as separate inputs. The reference area dataset feeds the WRS rank-sum calculation directly — no external spreadsheet required. The calculator validates that the reference area sample size meets the N_min requirement and flags under-sized reference areas before you run the test.</p>
+<p>For KUMC Smith-East Lab, the Level 1 corridor reference area smear results (C-14 LSC) are entered as the background population. Survey unit measurements from each Class 1 area on Levels 2 and 3 are entered as the survey unit population. The WRS statistic, critical value, and pass/fail determination are generated automatically — with the reference area N_min shown alongside the survey unit N_min for FSS report documentation.</p>
+<p>The calculator also flags any individual measurement in the survey unit that exceeds DCGL_EMC (3×DCGL_W) before the WRS result is shown — so EMC violations are surfaced before the statistical outcome, not after. This prevents the scenario where a survey unit "passes" the WRS test but contains an unresolved EMC violation that will stop the FSS report at NRC review.</p>
+
+<h2>The Pre-Survey Reference Area Validation Checklist</h2>
+<p>Before the FSS survey begins — ideally at the FSS plan stage — verify these seven items for your reference area:</p>
+<ol>
+<li><strong>Same surface material as survey units:</strong> Explicit identification documented, not assumed.</li>
+<li><strong>Within the same radiation environment:</strong> No elevation change, no structural shielding difference, no geographic separation that would affect ambient gamma.</li>
+<li><strong>Characterisation smears completed:</strong> LSC results for H-3 and C-14 in the reference area are below background or MDA, documented in the FSS plan.</li>
+<li><strong>No renovation since licensed operations began:</strong> Confirmed by facility records or direct statement in the FSS plan.</li>
+<li><strong>Reference area N_min calculated:</strong> Using Appendix B method with the reference area background variability, not assumed from Table A-3.</li>
+<li><strong>Reference area measurements collected concurrently with FSS survey:</strong> Not from a prior characterisation survey. Background can shift between characterisation and FSS phases, particularly for C-14 where surface decontamination of adjacent areas can change near-field background.</li>
+<li><strong>Documented in FSS plan before NRC notification:</strong> NRC notification under 10 CFR 50.82(a)(5)(ii) or 10 CFR 70.38 must precede the survey. Reference area selection documented after notification is a procedural gap.</li>
+</ol>
+<p>An FSS plan that addresses all seven of these points will not receive an NRC RAI on reference area selection. The reviewer has the information they need to assess the selection, and the regulatory basis for the WRS comparisons is established before survey data collection begins.</p>
+    `.trim(),
+  },
+  {
     slug: "elevated-measurement-comparison-marssim-emc",
     title: "Elevated Measurement Comparison (EMC) in MARSSIM: What to Do When a Reading Exceeds 3×DCGL_W",
     date: "2026-03-31",
