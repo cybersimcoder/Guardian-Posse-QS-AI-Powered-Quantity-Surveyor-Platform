@@ -44,6 +44,14 @@ import PipelinePressureDrop from "@/pages/PipelinePressureDrop";
 import PumpCalculator from "@/pages/PumpCalculator";
 import CompressorCalculator from "@/pages/CompressorCalculator";
 import PipeWallThickness from "@/pages/PipeWallThickness";
+import ConcreteStrengthCalculator from "@/pages/ConcreteStrengthCalculator";
+import BeamCalculator from "@/pages/BeamCalculator";
+import SoilBearingCapacity from "@/pages/SoilBearingCapacity";
+import EarthworkVolume from "@/pages/EarthworkVolume";
+import RetainingWall from "@/pages/RetainingWall";
+import ManningsEquation from "@/pages/ManningsEquation";
+import HazenWilliams from "@/pages/HazenWilliams";
+import SteelSectionProperties from "@/pages/SteelSectionProperties";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -116,6 +124,14 @@ function Router() {
           <Route path="/pump-calculator" component={PumpCalculator} />
           <Route path="/compressor-calculator" component={CompressorCalculator} />
           <Route path="/pipe-wall-thickness" component={PipeWallThickness} />
+          <Route path="/concrete-mix-design" component={ConcreteStrengthCalculator} />
+          <Route path="/beam-calculator" component={BeamCalculator} />
+          <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />
+          <Route path="/earthwork-volume" component={EarthworkVolume} />
+          <Route path="/retaining-wall" component={RetainingWall} />
+          <Route path="/mannings-equation" component={ManningsEquation} />
+          <Route path="/hazen-williams" component={HazenWilliams} />
+          <Route path="/steel-section-properties" component={SteelSectionProperties} />
           <Route component={NotFound} />
         </Switch>
       </main>

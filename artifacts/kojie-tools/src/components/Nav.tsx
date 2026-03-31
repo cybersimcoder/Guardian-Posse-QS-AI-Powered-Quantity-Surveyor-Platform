@@ -93,6 +93,22 @@ const CATEGORIES = [
       { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → volumetric flow · ISO 5167 orifice" },
     ],
   },
+  {
+    key: "civil",
+    label: "CIVIL",
+    fullLabel: "Civil & Structural Engineering",
+    twoCol: true,
+    tools: [
+      { label: "Concrete Mix Design",       path: "/concrete-mix-design",           desc: "ACI 211.1 · w/c → f'c + mix proportions/yd³" },
+      { label: "Beam Load & Deflection",    path: "/beam-calculator",               desc: "Simple · cantilever · fixed-fixed · UDL + point" },
+      { label: "Soil Bearing Capacity",     path: "/soil-bearing-capacity",         desc: "Terzaghi qu · strip, square, circular footings" },
+      { label: "Earthwork Cut & Fill",      path: "/earthwork-volume",              desc: "Average-end-area · swell + shrinkage factors" },
+      { label: "Retaining Wall Stability",  path: "/retaining-wall",                desc: "Rankine Ka · OT, sliding, bearing + kern check" },
+      { label: "Manning's Flow Equation",   path: "/mannings-equation",             desc: "Open channel + pipe flow · Q, V, slope" },
+      { label: "Hazen-Williams Pipe Size",  path: "/hazen-williams",                desc: "hf, Q, or D · GPM ↔ L/s · water supply" },
+      { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [
