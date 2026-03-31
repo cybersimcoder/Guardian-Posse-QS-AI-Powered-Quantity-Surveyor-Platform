@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Layers, Info, ChevronDown, ChevronUp, CheckCircle2, XCircle } from "lucide-react";
+import { Layers, Info, ChevronDown, ChevronUp, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -233,6 +233,13 @@ export default function RetainingWall() {
                 <p>Seismic: apply Mononobe-Okabe method for high seismic zones. Drainage: weep holes every 5–10 ft plus granular backfill to eliminate hydrostatic pressure. Standards: ACI 318-19, ASCE 7-22, NCMA TEK 15-4B.</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. Retaining wall stability is a life-safety concern. All designs must be reviewed, stamped, and sealed by a licensed Structural or Civil PE in the applicable jurisdiction prior to construction. Site-specific soil testing is required.
+            </div>
           </div>
 
         </div>

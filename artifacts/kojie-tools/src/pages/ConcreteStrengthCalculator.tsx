@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Layers, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Layers, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -191,6 +191,13 @@ export default function ConcreteStrengthCalculator() {
                 <p>Standards: ACI 211.1-91 (mix proportioning), ACI 318-19 (durability requirements), ACI 301-16 (structural concrete specifications).</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. Concrete mix designs for structural applications must be developed, tested, and approved by a licensed Professional Engineer (PE) in compliance with ACI 318-19 and local building code requirements.
+            </div>
           </div>
 
         </div>

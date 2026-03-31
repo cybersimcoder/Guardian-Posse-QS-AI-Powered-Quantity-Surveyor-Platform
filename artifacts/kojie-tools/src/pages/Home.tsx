@@ -6,7 +6,7 @@ import {
   Server, Thermometer, BatteryCharging, TrendingUp, Cable, Layers,
   Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
-  TrendingDown, ShieldAlert, Waves, Clock, BarChart3,
+  TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -78,6 +78,17 @@ const OGP_TOOLS = [
   { slug: "dp-flow-calculator",          label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, orifice sizing, ISO 5167 — liquids and gases", icon: <Droplets className="w-5 h-5" /> },
 ];
 
+const CIVIL_TOOLS = [
+  { slug: "concrete-mix-design",         label: "Concrete Mix Design",          desc: "ACI 211.1 mix proportions/yd³ + Abrams' law 28-day f'c from w/c ratio", icon: <Building2 className="w-5 h-5" />, hot: true },
+  { slug: "beam-calculator",             label: "Beam Load & Deflection",       desc: "Reactions, M_max, V_max, δ for simple, cantilever, and fixed-fixed beams — UDL + point load", icon: <Building2 className="w-5 h-5" />, hot: true },
+  { slug: "retaining-wall",              label: "Retaining Wall Stability",     desc: "Rankine Ka — overturning, sliding, bearing FS and kern check for cantilever walls", icon: <Building2 className="w-5 h-5" />, hot: true },
+  { slug: "soil-bearing-capacity",       label: "Soil Bearing Capacity",        desc: "Terzaghi ultimate/allowable bearing capacity — strip, square, circular footings", icon: <Layers className="w-5 h-5" /> },
+  { slug: "earthwork-volume",            label: "Earthwork Cut & Fill",         desc: "Average-end-area method — bank, loose, compacted volumes with swell/shrinkage factors", icon: <Layers className="w-5 h-5" /> },
+  { slug: "mannings-equation",           label: "Manning's Flow Equation",      desc: "Q, V, slope for trapezoidal, rectangular, triangular channels and circular pipes", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "hazen-williams",              label: "Hazen-Williams Pipe Sizing",   desc: "hf, Q, or D for water distribution — AWWA, NFPA 24, velocity and pressure drop", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "steel-section-properties",   label: "Steel Section Properties",     desc: "Ix, Sx, rx — 19 AISC W-shapes + custom HSS and solid sections (AISC 360-22)", icon: <Activity className="w-5 h-5" /> },
+];
+
 const CATEGORY_META = [
   {
     key: "nuclear",
@@ -143,6 +154,19 @@ const CATEGORY_META = [
     headline: "Pressure Drop · Pump BHP · Compressor · ASME B31.3",
     desc: "5 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, and DP flow.",
     tools: OGP_TOOLS,
+  },
+  {
+    key: "civil",
+    label: "Civil & Structural Engineering",
+    color: "text-emerald-400",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/20 hover:border-emerald-500/50",
+    glow: "from-emerald-500/10 to-transparent",
+    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    icon: <Building2 className="w-6 h-6" />,
+    headline: "Concrete · Beam · Soil · Retaining Wall · Hydraulics · AISC Steel",
+    desc: "8 free tools for civil and structural engineers — ACI concrete mix design, beam deflection (AISC 360), Terzaghi soil bearing, retaining wall stability (Rankine), earthwork volumes, Manning's open-channel flow, Hazen-Williams pipe sizing, and AISC steel section properties.",
+    tools: CIVIL_TOOLS,
   },
 ];
 
@@ -239,7 +263,7 @@ const PROBLEMS = [
 ];
 
 const STATS = [
-  { value: "60", label: "Free engineering calculators" },
+  { value: "68", label: "Free engineering calculators" },
   { value: "57", label: "Expert technical articles" },
   { value: "6", label: "Engineering domains covered" },
   { value: "0", label: "Login required — ever" },
@@ -256,15 +280,15 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — 60 Free Engineering Calculators | Nuclear, Electrical, Data Center, O&G, Project Controls, Industrial Automation"
-        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC, float burn rate), and O&G process (pressure drop, pump BHP, compressor power, ASME B31.3). No login required."
-        keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, conduit fill NEC calculator, voltage drop calculator, radioactive decay calculator, smear converter dpm uCi, 4-20mA loop power budget"
+        title="Kojie — 68 Free Engineering Calculators | Nuclear, Electrical, Civil, Data Center, O&G, Project Controls"
+        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), civil & structural engineering (concrete mix design, beam deflection, soil bearing capacity, retaining wall stability, Manning's flow, AISC steel sections), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC), and O&G process engineering. No login required."
+        keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, concrete mix design calculator ACI 211, beam deflection calculator AISC, soil bearing capacity calculator Terzaghi, retaining wall stability calculator Rankine, Manning's equation calculator open channel, Hazen-Williams pipe sizing, steel section properties AISC W-shape, earthwork cut fill calculator"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Engineering Calculators",
-          "description": "60 free calculators for nuclear decommissioning, electrical engineering, data center infrastructure, project controls (EVM/TCPI), oil & gas process engineering, and industrial automation (VFD sizing, servo, harmonics, enclosure thermal).",
+          "description": "68 free calculators for nuclear decommissioning, electrical engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -293,15 +317,15 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              60 Free Calculators · No Login · No Paywall
+              68 Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center · Project controls · Oil &amp; Gas · Industrial Automation.
-              Free, peer-reviewed tools built by nuclear and electrical engineers — no account needed.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas.
+              Free, peer-reviewed tools built by licensed engineers — no account needed.
             </p>
 
             {/* CTA row — wraps to 2×2 on small phones */}

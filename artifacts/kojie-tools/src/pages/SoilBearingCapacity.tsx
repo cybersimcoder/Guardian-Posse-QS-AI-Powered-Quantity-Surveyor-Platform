@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Layers, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Layers, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -179,6 +179,13 @@ export default function SoilBearingCapacity() {
                 <p>Always verify with site-specific geotechnical investigation per ASCE 7-22 Ch. 18. Presumptive values may be used for light residential per IBC Table 1806.2. Standards: FHWA NHI-10-024, AASHTO LRFD Bridge Design.</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. They are not a substitute for a site-specific geotechnical investigation or review by a licensed Geotechnical or Structural PE. All foundation designs must be verified by a licensed PE in the applicable jurisdiction before construction.
+            </div>
           </div>
 
         </div>

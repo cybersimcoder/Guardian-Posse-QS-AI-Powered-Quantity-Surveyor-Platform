@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Activity, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Activity, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -254,6 +254,13 @@ export default function BeamCalculator() {
                 <p>IBC deflection limits: L/360 (live load, floor), L/240 (D+L, floor), L/120 (roof, non-structural). Standards: AISC 360-22, ACI 318-19, ASCE 7-22.</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. They are not a substitute for review and stamping by a licensed Professional Engineer (PE). All structural designs used in construction must be reviewed and sealed by a PE licensed in the applicable jurisdiction per state licensing laws and IBC requirements.
+            </div>
           </div>
 
         </div>

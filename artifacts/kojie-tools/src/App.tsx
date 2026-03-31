@@ -1,4 +1,5 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { useEffect } from "react";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
@@ -153,10 +154,21 @@ function Router() {
   );
 }
 
+function PixelTracker() {
+  const [loc] = useLocation();
+  useEffect(() => {
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "PageView");
+    }
+  }, [loc]);
+  return null;
+}
+
 function App() {
   return (
     <>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+        <PixelTracker />
         <Router />
       </WouterRouter>
       <Toaster />

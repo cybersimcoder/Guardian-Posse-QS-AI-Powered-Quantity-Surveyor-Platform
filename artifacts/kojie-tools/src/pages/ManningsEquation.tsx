@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Droplets, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Droplets, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -281,6 +281,13 @@ export default function ManningsEquation() {
                 <p>Standards: ASCE 7, HEC-22 (urban stormwater), HEC-15 (roadside channels), FHWA HDS-4 (open channel hydraulics).</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. Hydraulic and drainage designs for construction must be reviewed and stamped by a licensed Civil or Environmental PE in the applicable jurisdiction and in compliance with local stormwater regulations.
+            </div>
           </div>
 
         </div>

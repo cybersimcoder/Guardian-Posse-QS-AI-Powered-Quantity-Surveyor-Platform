@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Layers, Info, ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { Layers, Info, ChevronDown, ChevronUp, Plus, Trash2, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import SaveToProject from "@/components/SaveToProject";
 
@@ -218,6 +218,13 @@ export default function EarthworkVolume() {
                 <p>Mass haul diagrams use free-haul and overhaul distances to optimise balance points and truck cycle economics. Standards: AASHTO, MIL-HDBK-1011/1.</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary quantity estimating and educational reference only. Earthwork calculations for bidding and construction must be based on certified survey data and reviewed by a licensed Civil PE in the applicable jurisdiction.
+            </div>
           </div>
 
         </div>

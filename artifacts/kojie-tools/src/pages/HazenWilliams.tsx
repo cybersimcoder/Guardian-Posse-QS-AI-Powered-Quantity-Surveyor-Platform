@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Droplets, Info, ChevronDown, ChevronUp } from "lucide-react";
+import { Droplets, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
@@ -248,6 +248,13 @@ export default function HazenWilliams() {
                 <p>AWWA velocity guidelines: 2–5 fps (0.6–1.5 m/s) for gravity mains, up to 8 fps (2.4 m/s) for force mains. Check minimum velocity (scour) ≥ 2 fps for pipes carrying solids. Standards: AWWA M11, M17, NFPA 24 (fire service mains).</p>
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5 flex gap-3">
+            <AlertTriangle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">Engineering Disclaimer.</strong> Results are for preliminary planning and educational reference only. Water distribution and fire protection designs must be reviewed and stamped by a licensed Civil or Fire Protection PE in the applicable jurisdiction per AWWA, NFPA, and local code requirements.
+            </div>
           </div>
 
         </div>
