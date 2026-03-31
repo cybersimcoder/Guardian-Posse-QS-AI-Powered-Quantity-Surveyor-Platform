@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer, BatteryCharging } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -46,6 +46,11 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Scan Grid Planner",       path: "/kojie-tools/scan-planner",            icon: Grid3x3 },
     { name: "Hot Spot Evaluator",      path: "/kojie-tools/hotspot-evaluator",       icon: Flame },
     { name: "Data Normalizer",         path: "/kojie-tools/data-normalizer",         icon: Database },
+    { name: "Decon Method Selector",   path: "/kojie-tools/decon-method-selector",   icon: Droplets },
+    { name: "Timeline Estimator",      path: "/kojie-tools/timeline-estimator",      icon: CalendarClock },
+    { name: "PUE Calculator",          path: "/kojie-tools/pue-calculator",          icon: Gauge },
+    { name: "Cooling Load Calc",       path: "/kojie-tools/dc-cooling-calculator",   icon: Thermometer },
+    { name: "UPS Runtime Calc",        path: "/kojie-tools/ups-runtime-calculator",  icon: BatteryCharging },
   ];
 
   const projectNav = projectId ? [
