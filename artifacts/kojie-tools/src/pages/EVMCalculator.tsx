@@ -89,6 +89,16 @@ export default function EVMCalculator() {
   const ohMeta = HC[overallHealth];
   const OhIcon = ohMeta.icon;
 
+  const evmResult = useMemo(() => {
+    if (!ready) return null;
+    const spi = pvN > 0 ? evN / pvN : 0;
+    const cpi = acN > 0 ? evN / acN : 0;
+    const eac = cpi > 0 ? bacN / cpi : bacN;
+    const sv  = evN - pvN;
+    const cv  = evN - acN;
+    return { spi, cpi, eac, sv, cv };
+  }, [ready, bacN, pvN, evN, acN]);
+
   useEffect(() => {
     if (ready && bacN > 0) bridgeEvm.save({ bac: bacN });
   }, [ready, bacN]);
@@ -225,20 +235,15 @@ export default function EVMCalculator() {
           </div>
         )}
 
-        {ready && (() => {
-          const spi = pvN > 0 ? evN / pvN : 0;
-          const cpi = acN > 0 ? evN / acN : 0;
-          const eac = cpi > 0 ? bacN / cpi : bacN;
-          return (
-            <SaveToProject
-              tool="evm-calculator"
-              toolLabel="EVM Calculator"
-              inputs={{ bac: bacN, pv: pvN, ev: evN, ac: acN }}
-              outputs={{ spi: +spi.toFixed(3), cpi: +cpi.toFixed(3), eac: +eac.toFixed(0), sv: +(evN - pvN).toFixed(0), cv: +(evN - acN).toFixed(0) }}
-              resultSummary={`SPI ${spi.toFixed(2)} · CPI ${cpi.toFixed(2)} · EAC $${eac.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
-            />
-          );
-        })()}
+        {evmResult && (
+          <SaveToProject
+            tool="evm-calculator"
+            toolLabel="EVM Calculator"
+            inputs={{ bac: bacN, pv: pvN, ev: evN, ac: acN }}
+            outputs={{ spi: +evmResult.spi.toFixed(3), cpi: +evmResult.cpi.toFixed(3), eac: +evmResult.eac.toFixed(0), sv: +evmResult.sv.toFixed(0), cv: +evmResult.cv.toFixed(0) }}
+            resultSummary={`SPI ${evmResult.spi.toFixed(2)} · CPI ${evmResult.cpi.toFixed(2)} · EAC $${evmResult.eac.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+          />
+        )}
 
         {/* Reference table */}
         <div className="bg-card border border-border rounded-2xl overflow-hidden">

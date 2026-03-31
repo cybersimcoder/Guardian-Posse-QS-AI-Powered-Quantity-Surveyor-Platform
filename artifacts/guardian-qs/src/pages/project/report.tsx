@@ -169,6 +169,22 @@ export default function ProjectReport() {
         .btn-print:hover { opacity: 0.85; }
 
         .report-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.65rem; color: var(--muted-foreground); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+        .summary-table-wrap { margin-bottom: 2.5rem; }
+        .summary-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+        .summary-table th { text-align: left; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-foreground); padding: 0.4rem 0.75rem; border-bottom: 2px solid var(--border); background: var(--card); }
+        .summary-table td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .summary-table tr:last-child td { border-bottom: none; }
+        .summary-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+        .s-pass { color: #00ffc8; font-weight: 700; }
+        .s-fail { color: #f87171; font-weight: 700; }
+        .s-na   { color: var(--muted-foreground); }
+
+        .cert-block { margin-top: 3rem; border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.25rem; background: var(--card); page-break-inside: avoid; }
+        .cert-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 1rem; }
+        .cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .cert-field { border-top: 1px solid var(--border); padding-top: 0.4rem; font-size: 0.7rem; color: var(--muted-foreground); }
+        .cert-field-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
       `}</style>
 
       <div className="report-page">
@@ -209,6 +225,48 @@ export default function ProjectReport() {
           </div>
         )}
 
+        {/* ── Summary Table ─────────────────────────────────────────────────── */}
+        {!isLoading && sessions.length > 0 && (
+          <div className="summary-table-wrap report-section">
+            <div className="section-title">
+              Calculation Summary
+              <span className="section-cite">{sessions.length} session{sessions.length !== 1 ? "s" : ""} saved</span>
+            </div>
+            <table className="summary-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tool</th>
+                  <th>Session Label</th>
+                  <th>Date</th>
+                  <th>Analyst</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sessions.map((s, i) => {
+                  const pass = s.outputs.pass as boolean | undefined;
+                  const meta = SECTION_MAP[s.tool];
+                  return (
+                    <tr key={s.id}>
+                      <td style={{ color: "var(--muted-foreground)" }}>{i + 1}</td>
+                      <td>{s.toolLabel ?? meta?.label ?? s.tool}</td>
+                      <td style={{ color: "var(--muted-foreground)" }}>{s.sessionLabel ?? "—"}</td>
+                      <td style={{ fontFamily: "monospace", fontSize: "0.65rem" }}>{new Date(s.createdAt).toLocaleDateString()}</td>
+                      <td style={{ color: "var(--muted-foreground)" }}>{s.userEmail ?? "—"}</td>
+                      <td>
+                        {pass === true  && <span className="s-pass">PASS</span>}
+                        {pass === false && <span className="s-fail">FAIL</span>}
+                        {pass === undefined && <span className="s-na">N/A</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
         {!isLoading && sessions.length > 0 && SECTION_GROUPS.map(group => {
           const groupSessions = grouped[group.key] ?? [];
           if (groupSessions.length === 0) return null;
@@ -235,6 +293,43 @@ export default function ProjectReport() {
             </div>
           );
         })()}
+
+        {/* ── Certification Block ────────────────────────────────────────────── */}
+        {sessions.length > 0 && (
+          <div className="cert-block report-section">
+            <div className="cert-title">Report Certification &amp; Review Sign-Off</div>
+            <p style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", marginBottom: "1.25rem", lineHeight: 1.6 }}>
+              I certify that the calculations presented in this report were performed in accordance with the referenced regulatory guidance,
+              that all inputs are representative of actual field conditions, and that the results have been independently reviewed for correctness.
+            </p>
+            <div className="cert-grid">
+              <div>
+                <div className="cert-field-label">Prepared by (print)</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+              <div>
+                <div className="cert-field-label">Signature</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+              <div>
+                <div className="cert-field-label">Title / Qualification</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+              <div>
+                <div className="cert-field-label">Date</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+              <div>
+                <div className="cert-field-label">Reviewed by (print)</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+              <div>
+                <div className="cert-field-label">Reviewer Signature</div>
+                <div className="cert-field">&nbsp;</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="report-footer">
           <span>Kojie.works powered by Guardian Posse · cpwe.biz (Guardian Posse), LLC</span>

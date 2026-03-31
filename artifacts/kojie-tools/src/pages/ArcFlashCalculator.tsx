@@ -3,6 +3,8 @@ import { Zap, AlertTriangle, Shield, ChevronDown, ChevronUp } from "lucide-react
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
+import { bridgeFaultCurrent } from "@/lib/calcDataBridge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -69,6 +71,8 @@ export default function ArcFlashCalculator() {
   const [customT, setCustomT]   = useState("");
   const [showRef, setShowRef]   = useState(false);
 
+  const faultBridge = bridgeFaultCurrent.load();
+
   const vLL = parseFloat(voltKey) || parseFloat(customV) || 0;
   const ibfN = parseFloat(ibf) || 0;
   const D_mm = distKey === "Custom" ? (parseFloat(customD) || 0) : WORK_DISTANCES[distKey];
@@ -113,6 +117,22 @@ export default function ArcFlashCalculator() {
             Uses the IEEE 1584 Lee method — the standard field calculation for NFPA 70E compliance at nuclear facilities, data centers, and industrial plants including ANO.
           </p>
         </div>
+
+        {/* Fault Current → Arc Flash bridge */}
+        {faultBridge && !ibfN && (
+          <CrossCalcBanner
+            tool="Fault Current Calculator"
+            detail={`Isc = ${faultBridge.Isc_kA.toFixed(2)} kA at ${faultBridge.voltage_V} V — click Load to pre-fill`}
+            storageKey="kojie_bridge_fault_arcflash_dismissed"
+            onLoad={() => {
+              setIbf(String(faultBridge.Isc_kA.toFixed(3)));
+              const kV = faultBridge.voltage_V / 1000;
+              const matched = VOLTAGES.find(v => Math.abs(v.v - kV) < 0.001);
+              if (matched) setVoltKey(String(matched.v));
+              else setCustomV(String(kV));
+            }}
+          />
+        )}
 
         {/* Inputs */}
         <div className="bg-card border border-border rounded-xl p-5 space-y-5">

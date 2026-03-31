@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Zap, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import { bridgeFaultCurrent } from "@/lib/calcDataBridge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -77,6 +78,17 @@ export default function FaultCurrentCalculator() {
     }
     return { Isc_kA, Isc_panel_kA, V, kvaN, pctZN, phase };
   }, [phase, V, kvaN, pctZN, cableAWG, cableLen]);
+
+  useEffect(() => {
+    if (results) {
+      bridgeFaultCurrent.save({
+        Isc_kA: results.Isc_kA,
+        voltage_V: results.V,
+        phase: results.phase,
+        Isc_panel_kA: results.Isc_panel_kA,
+      });
+    }
+  }, [results]);
 
   return (
     <>

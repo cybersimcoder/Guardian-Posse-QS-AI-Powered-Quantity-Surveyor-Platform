@@ -75,3 +75,18 @@ export const bridgeEvm = {
   load: () => load<EvmBridgeData>(K_EVM),
   clear: () => { try { localStorage.removeItem(K_EVM); } catch {} },
 };
+
+export interface FaultCurrentBridgeData {
+  Isc_kA: number;
+  voltage_V: number;
+  phase: "3ph" | "1ph";
+  Isc_panel_kA?: number | null;
+}
+
+const K_FAULT = "kojie_bridge_fault_current";
+
+export const bridgeFaultCurrent = {
+  save: (data: FaultCurrentBridgeData) => save(K_FAULT, data),
+  load: () => load<FaultCurrentBridgeData>(K_FAULT),
+  clear: () => { try { localStorage.removeItem(K_FAULT); } catch {} },
+};
