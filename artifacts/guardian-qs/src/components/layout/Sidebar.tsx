@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer, BatteryCharging } from "lucide-react";
+import { LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings, ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail, BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2, Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database, ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer, BatteryCharging, Server, DollarSign } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 
 interface SidebarProps {
@@ -51,6 +51,9 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "PUE Calculator",          path: "/kojie-tools/pue-calculator",          icon: Gauge },
     { name: "Cooling Load Calc",       path: "/kojie-tools/dc-cooling-calculator",   icon: Thermometer },
     { name: "UPS Runtime Calc",        path: "/kojie-tools/ups-runtime-calculator",  icon: BatteryCharging },
+    { name: "Generator Sizing",        path: "/kojie-tools/generator-sizing-calculator", icon: Zap },
+    { name: "Rack Capacity Planner",   path: "/kojie-tools/rack-capacity-planner",   icon: Server },
+    { name: "DC TCO Calculator",       path: "/kojie-tools/data-center-tco",         icon: DollarSign },
   ];
 
   const projectNav = projectId ? [

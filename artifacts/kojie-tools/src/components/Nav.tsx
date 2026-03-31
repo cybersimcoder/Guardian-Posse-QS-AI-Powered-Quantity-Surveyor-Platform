@@ -26,6 +26,9 @@ const TOOL_LINKS = [
   { label: "PUE Calculator",      path: "/pue-calculator",        desc: "Data center power usage effectiveness" },
   { label: "Cooling Load Calc",   path: "/dc-cooling-calculator", desc: "BTU/hr + tons + CRAC sizing"      },
   { label: "UPS Runtime Calc",    path: "/ups-runtime-calculator",desc: "Battery Ah + kW → runtime (min)"  },
+  { label: "Generator Sizing",    path: "/generator-sizing-calculator", desc: "kVA + surge + fuel runtime"    },
+  { label: "Rack Capacity Planner", path: "/rack-capacity-planner",   desc: "U space + power + weight limits" },
+  { label: "DC TCO Calculator",   path: "/data-center-tco",          desc: "5-yr cost per kW of IT load"     },
 ];
 
 const TOP_LINKS = [

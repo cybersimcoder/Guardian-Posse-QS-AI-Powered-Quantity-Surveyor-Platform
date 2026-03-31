@@ -15,6 +15,9 @@ import TimelineEstimator from "@/pages/TimelineEstimator";
 import PUECalculator from "@/pages/PUECalculator";
 import DCCoolingCalculator from "@/pages/DCCoolingCalculator";
 import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
+import GeneratorSizingCalculator from "@/pages/GeneratorSizingCalculator";
+import RackCapacityPlanner from "@/pages/RackCapacityPlanner";
+import DataCenterTCO from "@/pages/DataCenterTCO";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -58,6 +61,9 @@ function Router() {
           <Route path="/pue-calculator" component={PUECalculator} />
           <Route path="/dc-cooling-calculator" component={DCCoolingCalculator} />
           <Route path="/ups-runtime-calculator" component={UPSRuntimeCalculator} />
+          <Route path="/generator-sizing-calculator" component={GeneratorSizingCalculator} />
+          <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
+          <Route path="/data-center-tco" component={DataCenterTCO} />
           <Route component={NotFound} />
         </Switch>
       </main>
