@@ -390,6 +390,64 @@ export default function Home() {
                 </div>
               </div>
             ))}
+
+            {/* AutoSpec — sits with the calculator domains since it IS calculators */}
+            <div className="rounded-2xl border border-blue-500/20 bg-card bg-gradient-to-br from-blue-500/10 to-transparent overflow-hidden transition-all duration-300">
+              <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-blue-500/10 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 w-fit">
+                  <Cpu className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-base sm:text-lg font-bold text-blue-400">AutoSpec — Industrial Automation</h3>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">VFD · SERVO · HARMONICS · ENCLOSURE · MOTION</p>
+                </div>
+                <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">
+                  Brand-agnostic automation suite — 11 physics-first calculators for drive selection, servo sizing, harmonic compliance, and thermal design.
+                </p>
+                <a
+                  href="/autospec/"
+                  className="shrink-0 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-bold hover:bg-blue-500/20 transition-colors whitespace-nowrap"
+                >
+                  Launch AutoSpec ↗
+                </a>
+              </div>
+              <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 sm:hidden leading-relaxed">
+                Brand-agnostic automation suite — 11 physics-first calculators for drive selection, servo sizing, harmonic compliance, and thermal design.
+              </p>
+              <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {[
+                  { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
+                  { href: "/autospec/motor-load",        label: "Motor & Load Calculator",        desc: "Torque, current, efficiency, power factor from nameplate data",    icon: <Activity className="w-4 h-4" /> },
+                  { href: "/autospec/inertia",           label: "Inertia / Servo Match",          desc: "Load-to-motor inertia ratio — NEMA & IEC servo sizing",            icon: <Cpu className="w-4 h-4" /> },
+                  { href: "/autospec/braking-resistor",  label: "Braking Resistor Sizer",         desc: "Minimum Ω and continuous watt rating from DC bus & duty cycle",    icon: <Flame className="w-4 h-4" /> },
+                  { href: "/autospec/starter-selector",  label: "Soft-Starter vs VFD Selector",   desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
+                  { href: "/autospec/power-factor",      label: "Power Factor Correction",        desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
+                  { href: "/autospec/harmonic-thd",      label: "Harmonic THD / IEEE 519-2022",   desc: "TDD compliance check, line reactor & multipulse mitigation guide", icon: <Zap className="w-4 h-4" />,        hot: true },
+                  { href: "/autospec/accel-time",        label: "Acceleration / Decel Time",      desc: "NEMA MG-1 WK² ramp formula, VFD Hz/s setting, speed profile SVG", icon: <Activity className="w-4 h-4" />,   hot: true },
+                  { href: "/autospec/panel-heat",        label: "Panel / Enclosure Heat",         desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",    icon: <Thermometer className="w-4 h-4" />, hot: true },
+                  { href: "/autospec/robot-joint",       label: "Robot Joint Torque",             desc: "Gravity + inertial torque demand per axis — ISO 9283 method",     icon: <Cpu className="w-4 h-4" /> },
+                  { href: "/autospec/motion-profile",    label: "Trapezoidal Motion Profile",     desc: "Move time, peak velocity, acceleration distance, torque RMS",     icon: <TrendingUp className="w-4 h-4" /> },
+                ].map(tool => (
+                  <a
+                    key={tool.href}
+                    href={tool.href}
+                    className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-white/5 transition-colors group"
+                  >
+                    <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight">{tool.label}</span>
+                        {tool.hot && (
+                          <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 bg-blue-500/10 text-blue-400 border-blue-500/20">new</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -621,65 +679,6 @@ export default function Home() {
                 </div>
               </button>
             ))}
-          </div>
-        </section>
-
-        {/* ── AutoSpec Cross-Sell ───────────────────────────────────────────── */}
-        <section className="space-y-0">
-          <div className="rounded-2xl border border-blue-500/20 bg-card bg-gradient-to-br from-blue-500/10 to-transparent overflow-hidden">
-            {/* Header */}
-            <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-blue-500/10 flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 w-fit">
-                <Cpu className="w-6 h-6" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-base sm:text-lg font-bold text-blue-400">AutoSpec — Industrial Automation Calculators</h3>
-                <p className="text-xs text-muted-foreground font-mono mt-0.5">VFD · SERVO · HARMONICS · ENCLOSURE · MOTION</p>
-              </div>
-              <a
-                href="/autospec/"
-                className="shrink-0 px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-bold hover:bg-blue-500/20 transition-colors whitespace-nowrap"
-              >
-                Launch AutoSpec ↗
-              </a>
-            </div>
-            <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 leading-relaxed">
-              Brand-agnostic automation engineering suite — physics-first formulas for drive selection, servo sizing, harmonic compliance, and thermal design. No account required.
-            </p>
-
-            {/* Tool tiles */}
-            <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {[
-                { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",                desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" />,         hot: true },
-                { href: "/autospec/motor-load",       label: "Motor & Load Calculator",          desc: "Torque, current, efficiency, power factor from nameplate data",    icon: <Activity className="w-4 h-4" /> },
-                { href: "/autospec/inertia",          label: "Inertia / Servo Match",            desc: "Load-to-motor inertia ratio — NEMA & IEC servo sizing",            icon: <Cpu className="w-4 h-4" /> },
-                { href: "/autospec/braking-resistor", label: "Braking Resistor Sizer",           desc: "Minimum Ω and continuous watt rating from DC bus & duty cycle",    icon: <Flame className="w-4 h-4" /> },
-                { href: "/autospec/starter-selector", label: "Soft-Starter vs VFD Selector",     desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
-                { href: "/autospec/power-factor",     label: "Power Factor Correction",          desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
-                { href: "/autospec/harmonic-thd",     label: "Harmonic THD / IEEE 519-2022",     desc: "TDD compliance check, line reactor & multipulse mitigation guide", icon: <Zap className="w-4 h-4" />,         hot: true },
-                { href: "/autospec/accel-time",       label: "Acceleration / Decel Time",        desc: "NEMA MG-1 WK² ramp formula, VFD Hz/s setting, speed profile SVG", icon: <Activity className="w-4 h-4" />,    hot: true },
-                { href: "/autospec/panel-heat",       label: "Panel / Enclosure Heat Dissipation", desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",  icon: <Thermometer className="w-4 h-4" />, hot: true },
-                { href: "/autospec/robot-joint",      label: "Robot Joint Torque",               desc: "Gravity + inertial torque demand per axis — ISO 9283 method",     icon: <Cpu className="w-4 h-4" /> },
-                { href: "/autospec/motion-profile",   label: "Trapezoidal Motion Profile",       desc: "Move time, peak velocity, acceleration distance, torque RMS",     icon: <TrendingUp className="w-4 h-4" /> },
-              ].map(tool => (
-                <a
-                  key={tool.href}
-                  href={tool.href}
-                  className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-white/5 transition-colors group"
-                >
-                  <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight">{tool.label}</span>
-                      {tool.hot && (
-                        <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 bg-blue-500/10 text-blue-400 border-blue-500/20">new</span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
           </div>
         </section>
 
