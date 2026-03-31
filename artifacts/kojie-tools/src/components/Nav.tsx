@@ -195,7 +195,16 @@ export default function Nav() {
                           ))}
                         </div>
                       </div>
-                      <div className="border-t border-border px-3 py-2">
+                      <div className="border-t border-border px-3 py-2 space-y-1.5">
+                        {cat.key === "electrical" && (
+                          <a
+                            href="/autospec/"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-card text-muted-foreground hover:text-primary hover:bg-primary/8 transition-all text-[10px] font-mono font-bold uppercase tracking-wider border border-border hover:border-primary/30"
+                          >
+                            <span>Motor Sizing · VFD · Servo — AutoSpec</span>
+                            <span className="opacity-70">↗</span>
+                          </a>
+                        )}
                         <a
                           href={PLATFORM_URL}
                           className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-all text-[10px] font-mono font-bold uppercase tracking-wider"
@@ -226,6 +235,13 @@ export default function Nav() {
                 {l.label}
               </button>
             ))}
+            <a
+              href="/autospec/"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/25 text-primary/80 hover:text-primary hover:bg-primary/10 hover:border-primary/50 transition-all"
+              title="AutoSpec — Automation Engineering Calculators"
+            >
+              AUTOSPEC ↗
+            </a>
             <a
               href={PLATFORM_URL}
               className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
@@ -290,8 +306,14 @@ export default function Nav() {
               ))}
             </div>
             <a
+              href="/autospec/"
+              className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-primary/30 text-primary text-sm font-mono font-bold hover:bg-primary/10 transition-colors"
+            >
+              AUTOSPEC — Automation Tools ↗
+            </a>
+            <a
               href={PLATFORM_URL}
-              className="block w-full text-center mt-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"
+              className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"
             >
               Try Kojie →
             </a>

@@ -83,6 +83,20 @@ const CALC_CATEGORIES = [
       { name: "Labor Rate / Burden",       path: "/kojie-tools/labor-rate-calculator",            icon: DollarSign },
     ],
   },
+  {
+    key: "automation",
+    label: "Automation & Drives",
+    tools: [
+      { name: "VFD / Drive Sizer",         path: "/autospec/vfd-sizer",                           icon: Zap },
+      { name: "Motor & Load Calc",         path: "/autospec/motor-load",                          icon: Activity },
+      { name: "Inertia / Servo Match",     path: "/autospec/inertia",                             icon: Cpu },
+      { name: "Braking Resistor",          path: "/autospec/braking-resistor",                    icon: Flame },
+      { name: "Soft-Starter vs VFD",       path: "/autospec/starter-selector",                    icon: Layers },
+      { name: "Power Factor Correction",   path: "/autospec/power-factor",                        icon: TrendingUp },
+      { name: "Robot Joint Torque",        path: "/autospec/robot-joint",                         icon: Activity },
+      { name: "Motion Profile",            path: "/autospec/motion-profile",                      icon: LineChart },
+    ],
+  },
 ];
 
 export function Sidebar({ projectId }: SidebarProps) {

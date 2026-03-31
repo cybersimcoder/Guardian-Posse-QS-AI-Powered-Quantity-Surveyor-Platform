@@ -49,9 +49,17 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col w-full bg-background text-foreground font-sans">
       <header className="border-b border-border bg-card/50 sticky top-0 z-50 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors z-50">
-            <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// engineering suite</span>
-          </Link>
+          <div className="flex items-center gap-4 z-50">
+            <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
+              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// engineering suite</span>
+            </Link>
+            <a
+              href="/kojie-tools/"
+              className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all"
+            >
+              <span>↑ KOJIE.WORKS</span>
+            </a>
+          </div>
           
           <div className="hidden md:flex gap-6 items-center">
             {categories.map((cat) => {
@@ -126,9 +134,15 @@ export function Layout({ children }: { children: ReactNode }) {
       </main>
       
       <footer className="border-t border-border py-6 mt-12 bg-card/30">
-        <div className="container mx-auto px-4 text-xs font-mono text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-2">
-          <p>AUTOSPEC v2.0.0 // NO BLACK BOXES</p>
-          <p>RUNS LOCALLY</p>
+        <div className="container mx-auto px-4 text-xs font-mono text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-3">
+          <p>AUTOSPEC v2.0.0 // NO BLACK BOXES · PHYSICS-FIRST CALCULATIONS</p>
+          <div className="flex items-center gap-3">
+            <a href="/kojie-tools/" className="hover:text-foreground transition-colors">KOJIE.WORKS ↗</a>
+            <span className="opacity-30">·</span>
+            <a href="/guardian-qs/" className="hover:text-foreground transition-colors">GUARDIAN QS ↗</a>
+            <span className="opacity-30">·</span>
+            <span>CPWE.BIZ (GUARDIAN POSSE), LLC</span>
+          </div>
         </div>
       </footer>
     </div>
