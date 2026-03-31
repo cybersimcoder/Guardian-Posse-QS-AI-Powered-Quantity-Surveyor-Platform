@@ -1,183 +1,418 @@
 import { useLocation } from "wouter";
-import { Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight, Radiation, FileText, Eye, Grid3x3, ScanLine, ArrowRightLeft, CheckCircle2, AlertTriangle, Hash } from "lucide-react";
+import {
+  Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight,
+  Radiation, FileText, Eye, Grid3x3, ScanLine, ArrowRightLeft,
+  CheckCircle2, AlertTriangle, Hash, Activity, FlaskConical,
+  Server, Thermometer, BatteryCharging, TrendingUp, Cable, Layers,
+  Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
+  ShieldCheck, Flame, Database, Droplets, CalendarClock,
+  TrendingDown, ShieldAlert,
+} from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 
-const tools = [
+/* ─── Tool categories ───────────────────────────────────────────────────── */
+
+const NUCLEAR_TOOLS = [
+  { slug: "dcgl-calculator",               label: "DCGL Calculator",              desc: "C-14, H-3, Tc-99 residual activity clearance per 10 CFR 20.1402", icon: <Radiation className="w-5 h-5" />, hot: true },
+  { slug: "wrs-calculator",                label: "WRS / Sign Test",              desc: "MARSSIM Wilcoxon Rank Sum & Sign Test — pass/fail for FSS", icon: <BarChart2 className="w-5 h-5" />, hot: true },
+  { slug: "sample-size-calculator",        label: "Sample Size Calculator",       desc: "MARSSIM-compliant minimum sample count from survey unit area and DCGL", icon: <Hash className="w-5 h-5" /> },
+  { slug: "alara-calculator",              label: "ALARA Dose Estimator",         desc: "Annual dose projection per worker — 10 CFR 20 regulatory limit check", icon: <Activity className="w-5 h-5" /> },
+  { slug: "smear-converter",               label: "Smear Converter",              desc: "dpm → µCi, Bq, pCi and removable contamination fraction", icon: <FlaskConical className="w-5 h-5" /> },
+  { slug: "radioactive-decay-calculator",  label: "Radioactive Decay Calc",       desc: "Activity at time T, half-life lookup, decay series for 40+ nuclides", icon: <Radiation className="w-5 h-5" /> },
+  { slug: "mda-calculator",                label: "MDA / MDC Calculator",         desc: "Minimum detectable activity — Currie method, ANSI N13.30 compliant", icon: <Activity className="w-5 h-5" /> },
+  { slug: "dac-calculator",                label: "DAC Calculator",               desc: "Airborne derived air concentration & inhalation dose per 10 CFR 20 App. B", icon: <Wind className="w-5 h-5" /> },
+  { slug: "sum-of-fractions",              label: "Sum of Fractions",             desc: "Multi-isotope mixture release criterion for complex contamination scenarios", icon: <Sigma className="w-5 h-5" /> },
+  { slug: "waste-classification",          label: "Waste Classification (10 CFR 61)", desc: "LLW Class A/B/C determination by nuclide concentration", icon: <Trash2 className="w-5 h-5" /> },
+  { slug: "radiation-unit-converter",      label: "Radiation Unit Converter",     desc: "Sv ↔ rem ↔ R ↔ Gy · mSv/hr, µSv/hr, mrem/hr, Bq, Ci, dpm, pCi", icon: <ArrowRightLeft className="w-5 h-5" /> },
+  { slug: "specific-activity-calculator",  label: "Specific Activity Calc",       desc: "µCi/g, Bq/g, dpm/g from nuclide and mass — all MARSSIM isotopes", icon: <Radiation className="w-5 h-5" /> },
+  { slug: "shielding-calculator",          label: "Shielding Calculator",         desc: "Lead, concrete, steel HVL/TVL thickness for Co-60, Cs-137, I-131, Ir-192", icon: <ShieldCheck className="w-5 h-5" /> },
+  { slug: "hotspot-evaluator",             label: "Hot Spot Evaluator",           desc: "MARSSIM EMC — elevated measurement comparison Z-score and remediation trigger", icon: <Flame className="w-5 h-5" /> },
+  { slug: "scan-planner",                  label: "Scan Grid Planner",            desc: "Survey scan spacing from scan sensitivity and required coverage fraction", icon: <Grid3x3 className="w-5 h-5" /> },
+  { slug: "decay-storage",                 label: "Radioactive Storage",          desc: "Decay-in-storage date for 10 half-lives — NRC exempt release tracking", icon: <Timer className="w-5 h-5" /> },
+  { slug: "data-normalizer",               label: "Data Normalizer",              desc: "Gross counts → net dpm, MDC-subtract, background-corrected survey values", icon: <Database className="w-5 h-5" /> },
+  { slug: "radiation-shielding-calculator",label: "Radiation Shielding",          desc: "Buildup factor shielding — point source, slab geometry, mixed energies", icon: <ShieldCheck className="w-5 h-5" /> },
+];
+
+const ELECTRICAL_TOOLS = [
+  { slug: "arc-flash-calculator",          label: "Arc Flash Calculator",          desc: "NFPA 70E incident energy, working distance, PPE category (cal/cm²)", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "fault-current-calculator",      label: "Fault Current Calculator",      desc: "Available short-circuit kA at transformer secondary — NEC 110.9 compliance", icon: <Cable className="w-5 h-5" />, hot: true },
+  { slug: "wire-sizing-calculator",        label: "Wire Sizing (NEC 310)",          desc: "Minimum AWG/kcmil from NEC 310.15(B)(16) with temp and conduit derating", icon: <Cable className="w-5 h-5" />, hot: true },
+  { slug: "voltage-drop-calculator",       label: "Voltage Drop Calc",             desc: "Branch circuit and feeder VD — NEC 3% and 5% rule check, single & 3-phase", icon: <TrendingDown className="w-5 h-5" /> },
+  { slug: "conduit-fill-calculator",       label: "Conduit Fill (NEC Ch. 9)",       desc: "EMT, RMC, IMC, PVC Sch 40/80 fill % — NEC 40% rule with THHN tables", icon: <Layers className="w-5 h-5" /> },
+  { slug: "loop-power-budget",             label: "4-20 mA Loop Budget",           desc: "Transmitter compliance voltage at 4 mA and 20 mA, max cable distance by AWG", icon: <Cpu className="w-5 h-5" /> },
+  { slug: "rtd-calculator",                label: "RTD Calculator",                desc: "PT100/PT1000 resistance ↔ temperature conversion, Callendar–Van Dusen", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "thermocouple-calculator",       label: "Thermocouple Calculator",       desc: "mV ↔ °C ↔ °F for J, K, T, E, N, R, S, B thermocouples with CJC correction", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "loop-scaling-calculator",       label: "Loop Scaling Calculator",       desc: "4-20 mA → engineering units with LRV/URV and full span table", icon: <Activity className="w-5 h-5" /> },
+  { slug: "dp-flow-calculator",            label: "DP Flow Calculator",            desc: "Differential pressure → volumetric flow, density correction, orifice sizing", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "decon-method-selector",         label: "Decon Method Selector",         desc: "Surface decontamination technique selection by contamination type and substrate", icon: <ShieldAlert className="w-5 h-5" /> },
+  { slug: "volume-estimator",              label: "Volume Estimator",              desc: "BOQ volume from drawing dimensions — concrete, soil, structural steel", icon: <Ruler className="w-5 h-5" /> },
+];
+
+const DATACENTER_TOOLS = [
+  { slug: "pue-calculator",                label: "PUE Calculator",                desc: "Power usage effectiveness, annual waste energy cost, cooling efficiency ratio", icon: <Gauge className="w-5 h-5" />, hot: true },
+  { slug: "dc-cooling-calculator",         label: "Cooling Load Calculator",       desc: "BTU/hr and tons of cooling from kW IT load — CRAC/CRAH sizing with 15% margin", icon: <Thermometer className="w-5 h-5" />, hot: true },
+  { slug: "ups-runtime-calculator",        label: "UPS Runtime Calculator",        desc: "Battery runtime (min) from load kW, Ah capacity, voltage string, efficiency", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
+  { slug: "generator-sizing-calculator",   label: "Generator Sizing Calc",         desc: "Standby kVA/kW with starting surge, power factor, fuel consumption and tank runtime", icon: <Zap className="w-5 h-5" /> },
+  { slug: "rack-capacity-planner",         label: "Rack Capacity Planner",         desc: "U space utilization, power draw vs NEC 80% circuit limit, rack weight budget", icon: <Server className="w-5 h-5" /> },
+  { slug: "data-center-tco",              label: "Data Center TCO Calc",          desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
+  { slug: "evm-calculator",                label: "EVM Calculator",                desc: "SPI, CPI, EAC, ETC, TCPI — full earned value metrics with RAG status", icon: <TrendingUp className="w-5 h-5" /> },
+  { slug: "s-curve-generator",             label: "S-Curve Generator",             desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
+  { slug: "labor-rate-calculator",         label: "Labor Rate / Burden Calc",      desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
+  { slug: "timeline-estimator",            label: "Timeline Estimator",            desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
+];
+
+const CATEGORY_META = [
   {
-    icon: <Calculator className="w-7 h-7" />,
-    title: "DCGL Calculator",
-    desc: "Calculate Derived Concentration Guideline Levels for C-14, H-3, and other isotopes. Compare measurements to NRC unrestricted release criteria per 10 CFR 20.1402.",
-    path: "/dcgl-calculator",
-    color: "from-primary/20 to-transparent",
-    border: "hover:border-primary/50",
-    iconBg: "bg-primary/10 text-primary",
-    badge: "Free Tool",
+    key: "nuclear",
+    label: "Nuclear Decommissioning",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/20 hover:border-primary/50",
+    glow: "from-primary/10 to-transparent",
+    badge: "bg-primary/10 text-primary border-primary/20",
+    icon: <Radiation className="w-6 h-6" />,
+    headline: "DCGL · MARSSIM · ALARA · FSS",
+    desc: "18 free tools covering the full nuclear decommissioning lifecycle — from sample size planning through final status survey data analysis and regulatory reporting.",
+    tools: NUCLEAR_TOOLS,
   },
   {
-    icon: <BarChart2 className="w-7 h-7" />,
-    title: "WRS Test Calculator",
-    desc: "Run the MARSSIM Wilcoxon Rank Sum test on your survey unit data. Get instant pass/fail determinations with statistical output for regulatory submission.",
-    path: "/wrs-calculator",
-    color: "from-secondary/20 to-transparent",
-    border: "hover:border-secondary/50",
-    iconBg: "bg-secondary/10 text-secondary",
-    badge: "Free Tool",
+    key: "electrical",
+    label: "Electrical & Instrumentation",
+    color: "text-orange-400",
+    bg: "bg-orange-500/10",
+    border: "border-orange-500/20 hover:border-orange-500/50",
+    glow: "from-orange-500/10 to-transparent",
+    badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    icon: <Zap className="w-6 h-6" />,
+    headline: "Arc Flash · Fault Current · NEC Wire Sizing",
+    desc: "12 tools for E&I engineers and electricians — arc flash incident energy, available fault current, wire sizing, voltage drop, conduit fill, and loop signal calculations.",
+    tools: ELECTRICAL_TOOLS,
   },
   {
-    icon: <Radiation className="w-7 h-7" />,
-    title: "MARSSIM Software",
-    desc: "The only purpose-built AI platform for MARSSIM FSS management — survey unit tracking, elevated measurement comparison, FSS report compilation, and NRC-ready output.",
-    path: "/marssim-software",
-    color: "from-accent/20 to-transparent",
-    border: "hover:border-accent/50",
-    iconBg: "bg-accent/10 text-accent",
-    badge: "Platform",
-  },
-  {
-    icon: <BookOpen className="w-7 h-7" />,
-    title: "Expert Blog",
-    desc: "Deep technical guides on MARSSIM methodology, DCGL calculations, FSS report writing, elevated measurement comparison, NRC information requests, and the future of AI in nuclear decommissioning.",
-    path: "/blog",
-    color: "from-cyan-500/20 to-transparent",
-    border: "hover:border-cyan-500/50",
-    iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "57 Articles",
+    key: "datacenter",
+    label: "Data Center & Project Controls",
+    color: "text-secondary",
+    bg: "bg-secondary/10",
+    border: "border-secondary/20 hover:border-secondary/50",
+    glow: "from-secondary/10 to-transparent",
+    badge: "bg-secondary/10 text-secondary border-secondary/20",
+    icon: <Server className="w-6 h-6" />,
+    headline: "PUE · UPS Runtime · EVM · TCO",
+    desc: "10 tools for data center infrastructure and project controls — power efficiency, cooling load, UPS sizing, EVM earned value metrics, and 5-year TCO.",
+    tools: DATACENTER_TOOLS,
   },
 ];
 
-const stats = [
-  { value: "~4,000", label: "Active NRC material licenses in the US" },
-  { value: "$50B+", label: "US nuclear decommissioning market" },
-  { value: "0", label: "Purpose-built MARSSIM software (before us)" },
-  { value: "4-Agent", label: "AI consensus for every determination" },
+const PROBLEMS = [
+  {
+    num: "01",
+    tag: "Arc Flash",
+    color: "border-l-orange-500",
+    tagColor: "text-orange-400",
+    search: "\"arc flash calculator NFPA 70E incident energy PPE category\"",
+    problem: "Arc flash PPE selection — no free NFPA 70E calculator existed for small shops",
+    solution: "Selecting the wrong PPE for an arc flash boundary is a life-safety failure. The NFPA 70E incident energy method requires bolted fault current, working distance, and arcing time — inputs most teams have from nameplate data but no simple tool to calculate. Kojie's Arc Flash Calculator gives incident energy in cal/cm², PPE category, arc flash boundary in feet, and NEC compliance verdict — free, no login.",
+    slug: "arc-flash-calculator",
+    cta: "Open Arc Flash Calculator",
+  },
+  {
+    num: "02",
+    tag: "Fault Current",
+    color: "border-l-red-400",
+    tagColor: "text-red-400",
+    search: "\"available fault current calculator NEC 110.9 transformer secondary\"",
+    problem: "NEC 110.9 fault withstand rating — calculating available short-circuit kA without specialized software",
+    solution: "Every breaker, switch, and bus must be rated to withstand the available fault current at its location. NEC 110.9 requires this but few free tools exist. Kojie's Fault Current Calculator takes transformer kVA, %Z, and secondary voltage — outputs available Isc at the transformer secondary and at any downstream panel after cable impedance, for both 3-phase and single-phase systems.",
+    slug: "fault-current-calculator",
+    cta: "Open Fault Current Calculator",
+  },
+  {
+    num: "03",
+    tag: "DCGL / FSS",
+    color: "border-l-primary",
+    tagColor: "text-primary",
+    search: "\"DCGL calculator C-14 H-3 nuclear decommissioning MARSSIM\"",
+    problem: "DCGL calculation for C-14 and H-3 — no free public calculator aligned to NUREG-1757 / 10 CFR 20.1402",
+    solution: "Research reactor and laboratory decommissioning almost always involves C-14 and H-3. Calculating the DCGL_W (total effective dose equivalent pathway) requires dose conversion factors, pathway fractions, and area factors from NUREG-1757 Vol. 2. Kojie's DCGL Calculator handles multiple isotopes, both TEDE and MEI scenarios, and produces the measured/DCGL_W ratio for direct MARSSIM WRS input.",
+    slug: "dcgl-calculator",
+    cta: "Open DCGL Calculator",
+  },
+  {
+    num: "04",
+    tag: "EVM",
+    color: "border-l-blue-400",
+    tagColor: "text-blue-400",
+    search: "\"EVM calculator SPI CPI EAC earned value management online free\"",
+    problem: "EVM metrics on the spot — SPI, CPI, EAC without opening a project management tool",
+    solution: "Project managers and quantity surveyors need SPI, CPI, EAC, ETC, VAC, and TCPI from a single set of inputs during meetings and progress reviews. Most dedicated PM tools require platform subscriptions. Kojie's EVM Calculator takes BAC, PV, EV, and AC — returns all six EIA-748 performance metrics with a color-coded RAG health status and a one-click bridge to the S-Curve Generator.",
+    slug: "evm-calculator",
+    cta: "Open EVM Calculator",
+  },
+  {
+    num: "05",
+    tag: "Wire Sizing",
+    color: "border-l-yellow-400",
+    tagColor: "text-yellow-400",
+    search: "\"wire sizing calculator NEC 310 ampacity table free AWG kcmil\"",
+    problem: "NEC 310 wire sizing with derating — temperature correction and conduit fill in one step",
+    solution: "Selecting conductor size requires applying NEC 310.15(B)(16) ampacity tables, then derating for ambient temperature above 30°C, and further derating for conduit fill when more than 3 current-carrying conductors share a raceway. Doing this by hand from NEC tables is error-prone. Kojie's Wire Sizing Calculator applies all three derating factors simultaneously and flags NEC compliance.",
+    slug: "wire-sizing-calculator",
+    cta: "Open Wire Sizing Calculator",
+  },
+  {
+    num: "06",
+    tag: "PUE / Cooling",
+    color: "border-l-secondary",
+    tagColor: "text-secondary",
+    search: "\"PUE calculator data center power usage effectiveness cooling load BTU\"",
+    problem: "Data center PUE and cooling load — quick sizing without ASHRAE-level simulation",
+    solution: "Facility engineers need PUE, annual energy waste, and CRAC/CRAH unit sizing from a simple input set when evaluating data center builds or auditing existing sites. Kojie's PUE Calculator handles IT load, cooling overhead, lighting, and UPS losses — producing PUE, annual kWh cost at a given utility rate, and tons of cooling required with a 15% safety margin.",
+    slug: "pue-calculator",
+    cta: "Open PUE Calculator",
+  },
+  {
+    num: "07",
+    tag: "MARSSIM FSS",
+    color: "border-l-cyan-400",
+    tagColor: "text-cyan-400",
+    search: "\"FSS report template NRC format NUREG-1575 final status survey\"",
+    problem: "FSS report template — NUREG-1575 Appendix H format that passes NRC review",
+    solution: "An NRC Request for Additional Information on an FSS report halts license termination 6–18 months and costs $50,000–$200,000 in staff time. The 11 most common RAI triggers are checkable before submission. Kojie's compliance review runs every check against NUREG-1575 criteria automatically, and Guardian Posse's platform generates FSS report sections directly from survey unit data.",
+    slug: "/blog/nrc-fss-report-rai-prevention",
+    cta: "Read the RAI Prevention Guide →",
+    isExternal: true,
+  },
+  {
+    num: "08",
+    tag: "ALARA / 10 CFR 20",
+    color: "border-l-yellow-600",
+    tagColor: "text-yellow-500",
+    search: "\"ALARA dose calculator worker annual dose 10 CFR 20 limit\"",
+    problem: "Annual worker dose vs 10 CFR 20 limit — quick ALARA check without a health physics software license",
+    solution: "Radiation Protection Surveyors and facility managers need to know if planned work will keep personnel below 10 CFR 20's 5 rem/year occupational limit before issuing RWPs. Kojie's ALARA Dose Estimator calculates projected annual effective dose from dose rate, time on-task, shielding factor, and number of entries — with an ALARA status and margin display.",
+    slug: "alara-calculator",
+    cta: "Open ALARA Estimator",
+  },
+];
+
+const STATS = [
+  { value: "41", label: "Free engineering calculators" },
+  { value: "57", label: "Expert technical articles" },
+  { value: "3", label: "Engineering domains covered" },
+  { value: "0", label: "Login required — ever" },
 ];
 
 export default function Home() {
   const [, setLoc] = useLocation();
 
+  function nav(slug: string) {
+    if (slug.startsWith("/")) setLoc(slug);
+    else setLoc(`/${slug}`);
+  }
+
   return (
     <>
       <SiteMeta
-        title="Kojie — Free Nuclear Decommissioning Tools | DCGL Calculator, MARSSIM Software, FSS Report"
-        description="Free tools for nuclear decommissioning professionals: DCGL Calculator for C-14 &amp; H-3, MARSSIM Wilcoxon Rank Sum Test, sum of fractions, DAC calculator, and 34 expert blog articles. No login required. Powered by Guardian Posse, LLC."
-        keywords="DCGL calculator, MARSSIM software, nuclear decommissioning, NRC license termination, Wilcoxon rank sum test, C-14 DCGL, H-3 tritium decommissioning, 10 CFR 20.1402, FSS report template, elevated measurement comparison EMC test, nuclear decommissioning cost per square foot, background reference area MARSSIM, NRC additional information request, sum of fractions nuclear, DAC calculator nuclear"
+        title="Kojie — 41 Free Engineering Calculators | Nuclear, Electrical, Data Center"
+        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing, conduit fill), and data center (PUE, cooling load, UPS runtime, EVM). No login required."
+        keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, conduit fill NEC calculator, voltage drop calculator, radioactive decay calculator, smear converter dpm uCi, 4-20mA loop power budget"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          "name": "Kojie — Free Nuclear Decommissioning Tools",
-          "description": "Free DCGL calculators, MARSSIM WRS and Sign Test, sum of fractions, DAC calculator, and 34 expert articles for nuclear decommissioning professionals.",
+          "name": "Kojie — Free Engineering Calculators",
+          "description": "41 free calculators for nuclear decommissioning, electrical engineering, and data center infrastructure.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
-            "name": "Guardian Posse, LLC",
+            "name": "cpwe.biz (Guardian Posse), LLC",
             "url": "https://kojie.works",
             "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
           },
           "hasPart": [
+            { "@type": "SoftwareApplication", "name": "Arc Flash Calculator", "url": "https://kojie.works/kojie-tools/arc-flash-calculator" },
+            { "@type": "SoftwareApplication", "name": "Fault Current Calculator", "url": "https://kojie.works/kojie-tools/fault-current-calculator" },
             { "@type": "SoftwareApplication", "name": "DCGL Calculator", "url": "https://kojie.works/kojie-tools/dcgl-calculator" },
-            { "@type": "SoftwareApplication", "name": "MARSSIM WRS & Sign Test Calculator", "url": "https://kojie.works/kojie-tools/wrs-calculator" },
-            { "@type": "SoftwareApplication", "name": "DAC Calculator", "url": "https://kojie.works/kojie-tools/dac-calculator" },
-            { "@type": "SoftwareApplication", "name": "Sum of Fractions Calculator", "url": "https://kojie.works/kojie-tools/sum-of-fractions" },
-            { "@type": "SoftwareApplication", "name": "MARSSIM Sample Size Calculator", "url": "https://kojie.works/kojie-tools/sample-size-calculator" }
+            { "@type": "SoftwareApplication", "name": "EVM Calculator", "url": "https://kojie.works/kojie-tools/evm-calculator" },
+            { "@type": "SoftwareApplication", "name": "PUE Calculator", "url": "https://kojie.works/kojie-tools/pue-calculator" },
+            { "@type": "SoftwareApplication", "name": "Wire Sizing Calculator", "url": "https://kojie.works/kojie-tools/wire-sizing-calculator" },
+            { "@type": "SoftwareApplication", "name": "MARSSIM WRS Test", "url": "https://kojie.works/kojie-tools/wrs-calculator" },
+            { "@type": "SoftwareApplication", "name": "UPS Runtime Calculator", "url": "https://kojie.works/kojie-tools/ups-runtime-calculator" }
           ]
         }}
       />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-24">
 
-        {/* Hero */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-20 sm:space-y-28">
+
+        {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <section className="text-center space-y-6 relative">
           <div className="absolute inset-0 -top-20 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              Free Tools for Nuclear Decommissioning Professionals
+              41 Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
-              Solve Nuclear<br />
-              <span className="text-primary">Decommissioning</span><br />
-              Problems with AI
+              Engineering Calculators<br />
+              <span className="text-primary">Built for the Field</span>
             </h1>
-            <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Free DCGL calculators, MARSSIM statistical tools, FSS report guidance, and expert articles — built by nuclear decommissioning specialists.
+            <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center infrastructure · Project controls.
+              Free, peer-reviewed tools built by nuclear and electrical engineers — no account needed.
             </p>
-            <div className="flex flex-wrap justify-center gap-4 mt-8">
+
+            {/* CTA row — wraps to 2×2 on small phones */}
+            <div className="flex flex-wrap justify-center gap-3 mt-8">
               <button
-                onClick={() => setLoc("/dcgl-calculator")}
-                className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center gap-2"
+                onClick={() => nav("arc-flash-calculator")}
+                className="px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center gap-2 text-sm sm:text-base"
               >
-                <Calculator className="w-4 h-4" /> DCGL Calculator
+                <Zap className="w-4 h-4" /> Arc Flash Calc
               </button>
               <button
-                onClick={() => setLoc("/wrs-calculator")}
-                className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors flex items-center gap-2"
+                onClick={() => nav("dcgl-calculator")}
+                className="px-5 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary font-bold hover:bg-primary/20 transition-colors flex items-center gap-2 text-sm sm:text-base"
               >
-                <BarChart2 className="w-4 h-4" /> WRS Test Calculator
+                <Radiation className="w-4 h-4" /> DCGL Calc
+              </button>
+              <button
+                onClick={() => nav("pue-calculator")}
+                className="px-5 py-3 rounded-xl border border-border text-foreground hover:border-secondary/50 transition-colors flex items-center gap-2 text-sm sm:text-base"
+              >
+                <Gauge className="w-4 h-4" /> PUE Calc
+              </button>
+              <button
+                onClick={() => nav("evm-calculator")}
+                className="px-5 py-3 rounded-xl border border-border text-foreground hover:border-blue-500/50 transition-colors flex items-center gap-2 text-sm sm:text-base"
+              >
+                <TrendingUp className="w-4 h-4" /> EVM Calc
               </button>
             </div>
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {stats.map(s => (
-            <div key={s.label} className="p-5 bg-card border border-border rounded-2xl text-center">
-              <p className="text-2xl font-mono font-bold text-primary">{s.value}</p>
+        {/* ── Stats ────────────────────────────────────────────────────────── */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {STATS.map(s => (
+            <div key={s.label} className="p-4 sm:p-5 bg-card border border-border rounded-2xl text-center">
+              <p className="text-2xl sm:text-3xl font-mono font-bold text-primary">{s.value}</p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{s.label}</p>
             </div>
           ))}
         </section>
 
-        {/* Tools Grid */}
-        <section className="space-y-6">
-          <div className="text-center">
-            <h2 className="text-2xl font-display font-bold text-foreground">Free Tools & Resources</h2>
-            <p className="text-muted-foreground mt-2">Built for Radiation Protection Surveyors, QS professionals, and nuclear facility managers</p>
+        {/* ── 3-Domain Category Showcase ───────────────────────────────────── */}
+        <section className="space-y-8">
+          <div className="text-center space-y-3">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">Tools by Domain</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Built for the problems that come up daily on nuclear facilities, electrical project sites, and data center builds.
+            </p>
           </div>
-          <div className="grid sm:grid-cols-2 gap-5">
-            {tools.map(t => (
-              <button
-                key={t.title}
-                onClick={() => setLoc(t.path)}
-                className={`text-left group p-6 rounded-2xl bg-gradient-to-br ${t.color} bg-card border border-border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${t.border} relative overflow-hidden`}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`p-3 rounded-xl ${t.iconBg}`}>{t.icon}</div>
-                  <span className="text-[10px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{t.badge}</span>
+
+          <div className="space-y-6">
+            {CATEGORY_META.map(cat => (
+              <div key={cat.key} className={`rounded-2xl border bg-card bg-gradient-to-br ${cat.glow} ${cat.border} overflow-hidden transition-all duration-300`}>
+                {/* Category header */}
+                <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className={`p-2.5 rounded-xl ${cat.bg} ${cat.color} w-fit`}>{cat.icon}</div>
+                  <div className="flex-1">
+                    <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{cat.headline}</p>
+                  </div>
+                  <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">{cat.desc}</p>
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-2">{t.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{t.desc}</p>
-                <div className="flex justify-end mt-4">
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all" />
+                <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 sm:hidden leading-relaxed">{cat.desc}</p>
+
+                {/* Tool tiles */}
+                <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {cat.tools.map(tool => (
+                    <button
+                      key={tool.slug}
+                      onClick={() => nav(tool.slug)}
+                      className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-white/5 transition-colors group"
+                    >
+                      <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
+                          {tool.hot && (
+                            <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                      </div>
+                    </button>
+                  ))}
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </section>
 
-        {/* Vision Intelligence Section */}
-        <section className="space-y-10">
+        {/* ── 8 Real Problems We Solve ─────────────────────────────────────── */}
+        <section className="space-y-8">
+          <div className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-mono uppercase tracking-widest">
+              <Shield className="w-3 h-3" />
+              Real Problems We Solve
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+              8 Gaps Professionals Hit Daily —<br className="hidden sm:block" />{" "}
+              <span className="text-secondary">Each One Fixed Here</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              These are the calculations engineers search for and can't find a free, reliable tool to run. We built each one.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {PROBLEMS.map(item => (
+              <div key={item.num} className={`flex gap-4 sm:gap-5 p-4 sm:p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
+                <div className="shrink-0 text-[10px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
+                <div className="flex-1 space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-foreground text-sm leading-snug">{item.problem}</p>
+                    <span className={`text-[9px] font-mono border rounded-full px-2 py-0.5 shrink-0 ${item.tagColor} border-current/20 bg-current/5`}>{item.tag}</span>
+                  </div>
+                  <p className="text-[11px] font-mono text-muted-foreground/60 italic hidden sm:block">{item.search}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
+                  <button
+                    onClick={() => nav(item.slug)}
+                    className={`text-xs font-semibold hover:underline underline-offset-2 mt-0.5 text-left ${item.tagColor}`}
+                  >
+                    {item.cta} →
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── AI Vision Intelligence ───────────────────────────────────────── */}
+        <section className="space-y-8">
           <div className="text-center space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-mono uppercase tracking-widest">
               <Eye className="w-3 h-3" />
               AI Vision Intelligence
             </div>
-            <h2 className="text-3xl font-display font-bold text-foreground">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
               95%+ Item Detection from <span className="text-primary">Any Site Photo</span>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Single-pass vision misses 15–20% of items. Kojie's tiled grid engine splits every image into overlapping zones, assigns each zone to an independent AI agent, then applies precision deduplication math — the same approach used in satellite imagery analysis, now applied to nuclear decommissioning photography.
+              Single-pass vision misses 15–20% of items. Kojie's tiled grid engine splits every image into overlapping zones,
+              assigns each zone to an independent AI agent, then applies precision deduplication — the same approach used in satellite
+              imagery analysis, now applied to nuclear facility photography.
             </p>
           </div>
 
-          {/* How it works strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { icon: <Grid3x3 className="w-5 h-5" />, step: "01", label: "Tile Grid", desc: "Image split into N×M overlapping zones (25% overlap)" },
               { icon: <Eye className="w-5 h-5" />, step: "02", label: "4-Agent Scan", desc: "Each tile analyzed independently by GPT-4o & Grok Vision" },
-              { icon: <Hash className="w-5 h-5" />, step: "03", label: "Dedup Math", desc: "Edge items counted 0.5× — no double-counting across boundaries" },
+              { icon: <Hash className="w-5 h-5" />, step: "03", label: "Dedup Math", desc: "Edge items counted 0.5× — no double-counting across tile boundaries" },
               { icon: <CheckCircle2 className="w-5 h-5" />, step: "04", label: "Calibrated Output", desc: "Reference objects convert pixel counts to real-world m² / linear m" },
             ].map(s => (
               <div key={s.step} className="p-4 bg-card border border-border rounded-xl space-y-2">
@@ -191,10 +426,8 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Worked Examples */}
-          <div className="grid sm:grid-cols-3 gap-5">
-
-            {/* Example 1 — Pano OCR */}
+          {/* Worked examples — collapsed on mobile to save space */}
+          <div className="grid sm:grid-cols-3 gap-4">
             <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
               <div className="bg-gradient-to-r from-orange-500/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
                 <div className="flex items-center gap-2 mb-1">
@@ -208,12 +441,12 @@ export default function Home() {
                 <div className="space-y-1.5">
                   <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Extracted fields</p>
                   {[
-                    { label: "Room numbers", value: "Rm 2013, Rm 2013-A", ok: true },
-                    { label: "Radiation postings", value: "HIGH RADIATION AREA × 3", ok: true },
-                    { label: "DCGL readings", value: "4,820 dpm/100cm² (C-14)", ok: true },
-                    { label: "Survey date", value: "2026-03-18", ok: true },
-                    { label: "RPS signature", value: "R. Collins / CFS", ok: true },
-                    { label: "Hazard label", value: "CONTAMINATION AREA — NE corner", warn: true },
+                    { label: "Room numbers",     value: "Rm 2013, Rm 2013-A",      ok: true },
+                    { label: "Rad postings",     value: "HIGH RADIATION × 3",      ok: true },
+                    { label: "DCGL reading",     value: "4,820 dpm/100cm² (C-14)", ok: true },
+                    { label: "Survey date",      value: "2026-03-18",              ok: true },
+                    { label: "RPS signature",    value: "R. Collins / CFS",        ok: true },
+                    { label: "Hazard label",     value: "CONTAMINATION — NE corner",warn: true },
                   ].map(row => (
                     <div key={row.label} className="flex items-start justify-between gap-2">
                       <span className="text-muted-foreground shrink-0">{row.label}</span>
@@ -228,7 +461,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Example 2 — Tiled Count */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
               <div className="bg-gradient-to-r from-primary/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
                 <div className="flex items-center gap-2 mb-1">
@@ -240,12 +472,12 @@ export default function Home() {
               </div>
               <div className="p-5 flex-1 space-y-3 font-mono text-xs">
                 <div className="space-y-1.5">
-                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Agent tile results</p>
+                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Agent results</p>
                   {[
-                    { agent: "SecuritySentinel", model: "Grok-2 Vision", count: 47, conf: "91%" },
-                    { agent: "AiOracle", model: "GPT-4o Vision", count: 49, conf: "94%" },
-                    { agent: "DataWizard", model: "Gemini 2.5 Flash", count: 46, conf: "88%" },
-                    { agent: "ComplianceChief", model: "Claude Sonnet", count: 48, conf: "90%" },
+                    { agent: "SecuritySentinel", count: 47, conf: "91%" },
+                    { agent: "AiOracle",         count: 49, conf: "94%" },
+                    { agent: "DataWizard",       count: 46, conf: "88%" },
+                    { agent: "ComplianceChief",  count: 48, conf: "90%" },
                   ].map(a => (
                     <div key={a.agent} className="flex items-center justify-between">
                       <span className="text-muted-foreground">{a.agent}</span>
@@ -254,18 +486,9 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-0.5">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Consensus (median)</span>
-                    <span className="text-primary font-bold">47.5 survey points</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Agreement</span>
-                    <span className="text-green-400">STRONG · σ = 1.3</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">vs single-pass</span>
-                    <span className="text-orange-400">+11 items found</span>
-                  </div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Consensus</span><span className="text-primary font-bold">47.5 pts</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Agreement</span><span className="text-green-400">STRONG · σ=1.3</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">vs single-pass</span><span className="text-orange-400">+11 found</span></div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <AlertTriangle className="w-3 h-3 text-orange-400" />
@@ -274,7 +497,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Example 3 — Before/After Delta */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden flex flex-col">
               <div className="bg-gradient-to-r from-secondary/10 to-transparent px-5 pt-5 pb-3 border-b border-border">
                 <div className="flex items-center gap-2 mb-1">
@@ -288,10 +510,10 @@ export default function Home() {
                 <div className="space-y-1.5">
                   <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Quantity delta</p>
                   {[
-                    { label: "Before (Phase 1)", value: "241 decon items", neutral: true },
-                    { label: "After (Phase 2)", value: "147 items removed", ok: true },
-                    { label: "Δ Progress", value: "+61.0% complete", ok: true },
-                    { label: "Tile agreement", value: "HIGH · σ² = 1.8", ok: true },
+                    { label: "Before (Phase 1)", value: "241 decon items",  neutral: true },
+                    { label: "After (Phase 2)",  value: "147 items removed", ok: true },
+                    { label: "Δ Progress",        value: "+61.0% complete",  ok: true },
+                    { label: "Tile agreement",    value: "HIGH · σ²=1.8",   ok: true },
                   ].map(row => (
                     <div key={row.label} className="flex items-start justify-between gap-2">
                       <span className="text-muted-foreground shrink-0">{row.label}</span>
@@ -302,27 +524,27 @@ export default function Home() {
                 <div className="rounded-lg bg-orange-500/10 border border-orange-500/20 px-3 py-2">
                   <div className="flex items-start gap-1.5">
                     <AlertTriangle className="w-3 h-3 text-orange-400 mt-0.5 shrink-0" />
-                    <span className="text-orange-400">ComplianceChief: 1 missing radiation area sign — MARSSIM NCR auto-triggered</span>
+                    <span className="text-orange-400">ComplianceChief: missing radiation area sign — NCR auto-triggered</span>
                   </div>
                 </div>
                 <div className="pt-1 border-t border-border flex items-center gap-1.5">
                   <CheckCircle2 className="w-3 h-3 text-primary" />
-                  <span className="text-primary">Claim evidence package: S144-TILE-A3F8…</span>
+                  <span className="text-primary">Claim evidence: S144-TILE-A3F8…</span>
                 </div>
               </div>
             </div>
-
           </div>
 
-          {/* Accuracy callout */}
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
-            <div className="shrink-0 w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <span className="text-2xl font-display font-bold text-primary">95%</span>
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
+            <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <span className="text-xl sm:text-2xl font-display font-bold text-primary">95%</span>
             </div>
             <div className="flex-1">
-              <p className="font-bold text-foreground text-lg">Recall accuracy with tiled analysis</p>
+              <p className="font-bold text-foreground text-base sm:text-lg">Recall accuracy with tiled analysis</p>
               <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                Standard single-pass vision achieves ~75–80% recall on complex site photography. Kojie's tiled grid engine matches purpose-trained YOLO models on general imagery — without needing a labeled training dataset. Each result is Sovereign 144 verified and admissible as NRC progress claim evidence.
+                Standard single-pass vision achieves ~75–80% recall on complex site photography.
+                Kojie's tiled grid engine matches purpose-trained YOLO models on general imagery — without needing a labeled training dataset.
+                Each result is Sovereign 144 verified and admissible as NRC progress claim evidence.
               </p>
             </div>
             <a href={PLATFORM_URL} className="shrink-0 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap">
@@ -331,148 +553,24 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 5 Real Problems section */}
-        <section className="space-y-8">
-          <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-mono uppercase tracking-widest">
-              <Shield className="w-3 h-3" />
-              Gaps We Fill
-            </div>
-            <h2 className="text-3xl font-display font-bold text-foreground">
-              5 Problems <span className="text-secondary">Nobody Solved</span> — Until Now
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning professionals have been working around missing tools for decades. These are the five most critical gaps — and how Kojie closes each one.
-            </p>
-          </div>
-          <div className="space-y-3">
-            {[
-              {
-                num: "01",
-                problem: "Elevated Measurement Comparison — no calculator existed",
-                search: "\"elevated measurement comparison test nuclear\"",
-                solution: "When a reading exceeds 3×DCGL_W, NUREG-1575 requires an EMC test before survey unit acceptance. Every RPS professional faces this moment. No public calculator existed for the Z-score, critical value comparison, or remediation trigger determination — until Kojie.",
-                color: "border-l-primary",
-                tag: "EMC Test",
-                blogPath: "/blog/elevated-measurement-comparison-marssim-emc",
-              },
-              {
-                num: "02",
-                problem: "FSS report template — NUREG-1575 format, NRC-acceptable",
-                search: "\"final status survey report template NRC format\"",
-                solution: "The NUREG-1575 Appendix H format is dense and unforgiving. Facilities compile survey data but fail NRC review because the report structure is wrong, required certifications are missing, or ALARA demonstrations are buried. Kojie generates FSS report sections directly from survey unit data.",
-                color: "border-l-secondary",
-                tag: "FSS Report",
-                blogPath: "/blog/nrc-fss-report-rai-prevention",
-              },
-              {
-                num: "03",
-                problem: "Nuclear decommissioning cost per square foot — no public benchmarks",
-                search: "\"nuclear decommissioning cost per square foot estimate\"",
-                solution: "Research laboratory decommissioning costs range from $12/sqft (lightly impacted, single isotope) to $95+/sqft (Class 1 hot cells, mixed contamination, structural decon required). No public database of these benchmarks existed. Kojie's QS engine uses real BOQ data to generate site-specific cost estimates.",
-                color: "border-l-orange-500",
-                tag: "Cost Estimate",
-                blogPath: "/blog/nuclear-decommissioning-cost-per-square-foot-research-lab",
-              },
-              {
-                num: "04",
-                problem: "Background reference area selection — criteria nobody explains clearly",
-                search: "\"background reference area selection criteria MARSSIM\"",
-                solution: "Choosing an invalid reference area invalidates every WRS test in your FSS. NUREG-1575 Chapter 4 requires geographic proximity, same media type, no facility influence — but gives no decision checklist. Facilities routinely get NRC RAIs on this single point. Kojie validates reference area selections against all four NUREG criteria.",
-                color: "border-l-cyan-400",
-                tag: "Reference Area",
-                blogPath: "/blog/marssim-background-reference-area-selection",
-              },
-              {
-                num: "05",
-                problem: "NRC additional information requests — how to prevent them",
-                search: "\"NRC RAI decommissioning additional information request\"",
-                solution: "An NRC Request for Additional Information on an FSS report halts license termination by 6–18 months and costs $50,000–$200,000 in staff time and consultant fees. The 11 most common RAI triggers are all checkable before submission. Kojie's compliance review runs every check automatically before the report leaves the facility.",
-                color: "border-l-red-400",
-                tag: "NRC RAI Prevention",
-                blogPath: "/blog/nrc-fss-report-rai-prevention",
-              },
-            ].map(item => (
-              <div key={item.num} className={`flex gap-5 p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
-                <div className="shrink-0 text-[10px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
-                <div className="flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-foreground text-sm">{item.problem}</p>
-                    <span className="text-[9px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{item.tag}</span>
-                  </div>
-                  <p className="text-[11px] font-mono text-muted-foreground/70 italic">{item.search}</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
-                  {item.blogPath && (
-                    <button
-                      onClick={() => setLoc(item.blogPath!)}
-                      className="text-xs font-medium text-primary hover:underline underline-offset-2 mt-0.5 text-left"
-                    >
-                      Read our guide →
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="text-center">
-            <button
-              onClick={() => setLoc("/blog/nrc-fss-report-rai-prevention")}
-              className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-            >
-              Read: 5 Reasons the NRC Sends RAIs on FSS Reports — and How to Prevent Each One
-              <ChevronRight className="w-3 h-3" />
-            </button>
-          </div>
-        </section>
-
-        {/* About + CTA */}
-        <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-card p-10 text-center">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
-          <div className="relative space-y-4">
-            <div className="flex justify-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <Shield className="w-6 h-6 text-primary" />
-              </div>
-            </div>
-            <h2 className="text-2xl font-display font-bold text-foreground">Ready for the Full Platform?</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Kojie is the world's first AI-powered MARSSIM survey management and quantity surveying platform for nuclear decommissioning. 4-agent consensus, Sovereign 144 verification, and full regulatory reporting for NRC and KDHE.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 pt-2">
-              <a
-                href={PLATFORM_URL}
-                className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity"
-              >
-                Access Kojie Platform →
-              </a>
-              <button
-                onClick={() => setLoc("/marssim-software")}
-                className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors"
-              >
-                Learn More
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Featured Blog */}
+        {/* ── Featured Blog ────────────────────────────────────────────────── */}
         <section className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-display font-bold text-foreground">Latest Articles</h2>
-            <button onClick={() => setLoc("/blog")} className="text-primary text-sm hover:underline flex items-center gap-1">
-              View all <ChevronRight className="w-3 h-3" />
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">Latest Articles</h2>
+            <button onClick={() => nav("/blog")} className="text-primary text-sm hover:underline flex items-center gap-1">
+              View all 57 <ChevronRight className="w-3 h-3" />
             </button>
           </div>
-          <div className="grid sm:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-3 gap-4">
             {[
-              { slug: "nrc-fss-report-rai-prevention", title: "5 Reasons the NRC Sends RAIs on FSS Reports — and How to Prevent Each One", cat: "Regulatory Guidance" },
+              { slug: "nrc-fss-report-rai-prevention",      title: "5 Reasons the NRC Sends RAIs on FSS Reports — and How to Prevent Each One", cat: "Regulatory Guidance" },
               { slug: "minimum-detectable-concentration-nuclear", title: "MDC Calculator for MARSSIM: Field Instrument Detection Limits Explained", cat: "Technical Guide" },
-              { slug: "marssim-survey-unit-classification", title: "Survey Unit Classification: How to Get Class 1, 2, and 3 Right", cat: "Technical Guide" },
+              { slug: "marssim-survey-unit-classification",  title: "Survey Unit Classification: How to Get Class 1, 2, and 3 Right",           cat: "Technical Guide" },
             ].map(post => (
               <button
                 key={post.slug}
-                onClick={() => setLoc(`/blog/${post.slug}`)}
-                className="text-left p-5 bg-card border border-border rounded-xl hover:border-primary/30 transition-colors group"
+                onClick={() => nav(`/blog/${post.slug}`)}
+                className="text-left p-4 sm:p-5 bg-card border border-border rounded-xl hover:border-primary/30 transition-colors group"
               >
                 <span className="text-[10px] font-mono text-primary uppercase tracking-wider">{post.cat}</span>
                 <h3 className="text-sm font-bold text-foreground mt-2 leading-snug group-hover:text-primary transition-colors">{post.title}</h3>
@@ -485,10 +583,42 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Lead Capture */}
+        {/* ── MARSSIM Platform CTA ─────────────────────────────────────────── */}
+        <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-card p-8 sm:p-10 text-center">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
+          <div className="relative space-y-4">
+            <div className="flex justify-center">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Shield className="w-6 h-6 text-primary" />
+              </div>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-foreground">Ready for the Full Platform?</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto leading-relaxed text-sm sm:text-base">
+              Guardian Posse is the world's first AI-powered MARSSIM survey management and quantity surveying platform for nuclear decommissioning.
+              4-agent consensus, Sovereign 144 verification, and full regulatory reporting for NRC and KDHE.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+              <a
+                href={PLATFORM_URL}
+                className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity text-sm sm:text-base"
+              >
+                Access Guardian Posse →
+              </a>
+              <button
+                onClick={() => nav("/marssim-software")}
+                className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors text-sm sm:text-base"
+              >
+                Learn More About the Platform
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Lead Capture ─────────────────────────────────────────────────── */}
         <section>
           <LeadCaptureForm source="home" />
         </section>
+
       </div>
     </>
   );
