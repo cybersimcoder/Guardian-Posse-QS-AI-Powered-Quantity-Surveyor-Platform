@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -236,21 +236,6 @@ function SavedCalculations({ projectId, projectName }: { projectId: string; proj
   );
 }
 
-function useRiskSummary(projectId: string | undefined) {
-  if (!projectId) return { total: 0, high: 0, medium: 0, worstScore: 0 };
-  try {
-    const stored = localStorage.getItem(`risk_register_${projectId}`);
-    if (!stored) return { total: 0, high: 0, medium: 0, worstScore: 0 };
-    const risks: { probability: number; impact: number }[] = JSON.parse(stored);
-    const scores = risks.map(r => r.probability * r.impact);
-    return {
-      total: risks.length,
-      high: scores.filter(s => s >= 15).length,
-      medium: scores.filter(s => s >= 5 && s < 15).length,
-      worstScore: scores.length > 0 ? Math.max(...scores) : 0,
-    };
-  } catch { return { total: 0, high: 0, medium: 0, worstScore: 0 }; }
-}
 
 export default function ProjectDetail() {
   const [match, params] = useRoute("/projects/:id");
@@ -262,7 +247,23 @@ export default function ProjectDetail() {
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", address: "", clientName: "", status: "active", overallCompletion: 0 });
-  const riskSummary = useRiskSummary(id);
+
+  const { data: riskData = [] } = useQuery<{ probability: number; impact: number }[]>({
+    queryKey: ["risks", id],
+    queryFn: () =>
+      fetch(`${getApiBase()}/api/projects/${id}/risks`, { headers: apiHeaders() })
+        .then(r => r.ok ? r.json() : []),
+    enabled: !!id,
+  });
+  const riskSummary = useMemo(() => {
+    const scores = riskData.map(r => r.probability * r.impact);
+    return {
+      total: riskData.length,
+      high: scores.filter(s => s >= 15).length,
+      medium: scores.filter(s => s >= 5 && s < 15).length,
+      worstScore: scores.length > 0 ? Math.max(...scores) : 0,
+    };
+  }, [riskData]);
 
   const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
