@@ -239,9 +239,9 @@ const PROBLEMS = [
 ];
 
 const STATS = [
-  { value: "49", label: "Free engineering calculators" },
+  { value: "60", label: "Free engineering calculators" },
   { value: "57", label: "Expert technical articles" },
-  { value: "5", label: "Engineering domains covered" },
+  { value: "6", label: "Engineering domains covered" },
   { value: "0", label: "Login required — ever" },
 ];
 
@@ -256,7 +256,7 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — 49 Free Engineering Calculators | Nuclear, Electrical, Data Center, O&G, Project Controls"
+        title="Kojie — 60 Free Engineering Calculators | Nuclear, Electrical, Data Center, O&G, Project Controls, Industrial Automation"
         description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC, float burn rate), and O&G process (pressure drop, pump BHP, compressor power, ASME B31.3). No login required."
         keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, conduit fill NEC calculator, voltage drop calculator, radioactive decay calculator, smear converter dpm uCi, 4-20mA loop power budget"
         canonical="https://kojie.works/kojie-tools/"
@@ -264,7 +264,7 @@ export default function Home() {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Engineering Calculators",
-          "description": "49 free calculators for nuclear decommissioning, electrical engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
+          "description": "60 free calculators for nuclear decommissioning, electrical engineering, data center infrastructure, project controls (EVM/TCPI), oil & gas process engineering, and industrial automation (VFD sizing, servo, harmonics, enclosure thermal).",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -293,14 +293,14 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              49 Free Calculators · No Login · No Paywall
+              60 Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center · Project controls · Oil &amp; Gas.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Data center · Project controls · Oil &amp; Gas · Industrial Automation.
               Free, peer-reviewed tools built by nuclear and electrical engineers — no account needed.
             </p>
 
