@@ -1,3 +1,17 @@
+# Guardian Posse / Kojie.works / AutoSpec — Multi-Product Platform
+
+## AutoSpec (artifacts/autospec) — NEW
+
+AutoSpec is a brand-agnostic automation engineering calculator suite targeting industrial automation distributors and engineers. Pure frontend (no backend), all math runs in the browser. Dark theme with blue accent, monospaced numerics.
+
+**Calculators:**
+- **VFD / Drive Sizer** (`/vfd-sizer`): Sizes VFDs based on HP, load type (CT/VT), overload duty, altitude, ambient temp. Shows Motor FLA, derating factors, Required Drive Current, Required kVA.
+- **Motor & Load Calculator** (`/motor-load`): Three tabs — Conveyor (force/HP/torque), Centrifugal Fan/Pump (affinity laws: Q₂/H₂/P₂), Ball Screw/Linear (torque/speed/HP/reflected inertia).
+- **Moment of Inertia / Servo Sizing** (`/inertia`): Computes inertia for 5 geometries (solid cylinder, hollow cylinder, disk, rectangular mass, linear mass). Servo section calculates reflected inertia and inertia ratio with RAG status (≤3:1 green, 3-5:1 yellow, 5-10:1 orange, >10:1 red).
+- **Braking Resistor Sizer** (`/braking-resistor`): Sizes dynamic braking resistors from KE, braking power, duty cycle. Shows peak and continuous wattage, DC bus voltage, estimated minimum resistance.
+
+**Product positioning:** Brand-agnostic, shows formulas and physics. Targets distributors selling Siemens/AB/ABB/Schneider who need to spec equipment correctly.
+
 # Guardian Posse QS — AI-Powered Quantity Surveyor Platform
 
 ## Overview

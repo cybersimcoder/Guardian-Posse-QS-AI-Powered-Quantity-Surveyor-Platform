@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/autospec/"
+title = "AutoSpec — Automation Engineering Calculators"
+version = "1.0.0"
+id = "artifacts/autospec"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/autospec/" ]
+localPort = 20894
+
+[services.development]
+run = "pnpm --filter @workspace/autospec run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/autospec", "run", "build" ]
+publicDir = "artifacts/autospec/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20894"
+BASE_PATH = "/autospec/"
