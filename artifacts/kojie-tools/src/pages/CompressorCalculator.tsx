@@ -174,7 +174,19 @@ export default function CompressorCalculator() {
               {r.stages > 1 && (
                 <div className="rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-400 flex items-center gap-2">
                   <Info className="w-4 h-4 shrink-0" />
-                  Compression ratio {fmt1(r.ratio)}:1 requires {r.stages} stages ({fmt2(r.ratioPerStage)}:1 per stage). Intercoolers recommended between stages.
+                  Compression ratio {fmt1(r.ratio)}:1 requires {r.stages} stages ({fmt2(r.ratioPerStage)}:1 per stage). Intercoolers recommended between stages to return gas to suction temperature.
+                </div>
+              )}
+              {r.ratio > 16 && (
+                <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-300 flex gap-2">
+                  <Wind className="w-4 h-4 shrink-0 mt-0.5 text-orange-400" />
+                  <span><strong>Compression ratio {fmt1(r.ratio)}:1 exceeds 16:1.</strong> The 3-stage automatic staging shown here is a simplification. A ratio this high typically requires a detailed staging study — optimal inter-stage pressures, intercooler sizing, and pulsation analysis (reciprocating) are all required before equipment selection. Consult a compressor OEM.</span>
+                </div>
+              )}
+              {r.T2_F > 300 && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex gap-2">
+                  <Wind className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <span><strong>Discharge temperature {fmt1(r.T2_F)}°F exceeds 300°F.</strong> API 617/618 limits discharge temperature to protect valve integrity, lubrication, and seals. Most hydrocarbon compressors require intercooling when discharge exceeds 300°F per stage. Verify with the OEM and adjust staging or inter-stage cooling accordingly.</span>
                 </div>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">

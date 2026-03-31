@@ -207,16 +207,19 @@ export default function PipelinePressureDrop() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { label: "Velocity",        value: `${fmt2(r.v)} m/s (${fmt1(r.v_fps)} ft/s)` },
-                  { label: "Reynolds Number", value: r.Re.toExponential(3) },
-                  { label: "Flow Regime",     value: r.regime },
-                  { label: "Friction Factor f", value: fmt3(r.f) },
+                  { label: "Velocity",              value: `${fmt2(r.v)} m/s`,      sub: `${fmt1(r.v_fps)} ft/s` },
+                  { label: "Reynolds Number",       value: r.Re.toExponential(3),  sub: r.regime },
+                  { label: "Darcy Friction Factor", value: fmt3(r.f),              sub: "Churchill (1977) correlation" },
+                  { label: "Relative Roughness",    value: r.relR.toExponential(3), sub: `ε/D = ${mat.e}mm roughness ÷ bore` },
+                  { label: "Pressure Drop",         value: `${fmt3(r.dP_bar)} bar`, sub: `${fmt2(r.dP_psi)} psi / ${fmt2(r.dP_kPa)} kPa` },
+                  { label: "Flow Regime",           value: r.regime,               sub: r.Re < 2300 ? "f = 64/Re" : r.Re < 4000 ? "Use caution" : "Colebrook-White valid" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-sm font-bold font-mono text-foreground mt-1">{m.value}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>
@@ -238,7 +241,7 @@ export default function PipelinePressureDrop() {
             {showRef && (
               <div className="px-6 pb-6 pt-4 border-t border-border text-sm text-muted-foreground space-y-2">
                 <p><span className="text-foreground font-mono">ΔP = f × (L/D) × (ρv²/2)</span> — Darcy-Weisbach equation</p>
-                <p>Friction factor uses Churchill (1977) correlation valid for all Reynolds numbers (laminar, transitional, turbulent). Add 10–30% for fittings and valves (not included here). For compressible gas flows &gt;30% pressure drop, use step-calculation method.</p>
+                <p>Friction factor uses Churchill (1977) correlation valid for all Reynolds numbers (laminar, transitional, turbulent). Use the Fitting Losses field above to add equivalent length for valves and fittings (10–30% typical for process piping, 20–50% for complex headers). For compressible gas flows &gt;10% pressure drop, use step-calculation method (Panhandle, Weymouth, or AGA equations).</p>
                 <p>Standards: ASME B31.3 (Process Piping), API RP 14E (O&G Production), Crane Technical Paper 410.</p>
               </div>
             )}

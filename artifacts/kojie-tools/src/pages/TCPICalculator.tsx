@@ -210,6 +210,23 @@ export default function TCPICalculator() {
                 ))}
               </div>
 
+              {/* Cross-calculator link: open EAC with same inputs */}
+              {ready && r && (() => {
+                const qs = new URLSearchParams({ bac, ev, ac });
+                if (pv) qs.set("pv", pv);
+                if (eac) qs.set("eac", eac);
+                return (
+                  <a
+                    href={`${BASE_URL}/eac-calculator?${qs.toString()}`}
+                    className="flex items-center gap-2 w-full rounded-xl border border-primary/20 bg-primary/5 px-5 py-3.5 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
+                  >
+                    <TrendingUp className="w-4 h-4 shrink-0" />
+                    <span>Compare all 4 EAC forecasting methods with these values →</span>
+                    <span className="ml-auto text-xs font-normal text-muted-foreground">BAC, EV, AC{pv ? ", PV" : ""}{eac ? ", EAC" : ""} pre-filled</span>
+                  </a>
+                );
+              })()}
+
               {ready && r && (
                 <SaveToProject
                   tool="tcpi-calculator"

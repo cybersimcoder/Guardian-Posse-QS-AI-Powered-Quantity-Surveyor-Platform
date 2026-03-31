@@ -113,6 +113,13 @@ export default function PumpCalculator() {
 
           {r && (
             <div className="space-y-4">
+              {/* PD pump warning */}
+              {r.Ns < 500 && (
+                <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-300 flex gap-2">
+                  <Activity className="w-4 h-4 shrink-0 mt-0.5 text-orange-400" />
+                  <span><strong>Specific Speed {fmt1(r.Ns)} — Centrifugal pump is not recommended for this duty.</strong> Ns below 500 indicates a high-head, low-flow condition where centrifugal pumps are inefficient and prone to instability. A <strong>positive displacement pump</strong> (reciprocating, gear, screw) is the correct machine type for this operating point. BHP calculation is still shown for reference, but verify machine selection before proceeding.</span>
+                </div>
+              )}
               {/* Results grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {[

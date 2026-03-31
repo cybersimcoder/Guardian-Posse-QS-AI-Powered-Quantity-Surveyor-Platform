@@ -187,8 +187,8 @@ export default function ScheduleCompressionCalculator() {
               <SaveToProject
                 tool="schedule-compression"
                 toolLabel="Schedule Compression Estimator"
-                inputs={{ mode: "crash", ...pC }}
-                outputs={{ daysCrashed: rCrash.daysCrashed, crashCost: rCrash.crashCost, totalCost: rCrash.totalCost, achievable: rCrash.achievable }}
+                inputs={{ mode: "crash", origDur: pC.orig, targetDur: pC.target, crashPerDay: pC.cpdDay, indirectRate: pC.indirect, crashLimit: pC.limit, origCost: pC.oCost }}
+                outputs={{ daysCrashed: rCrash.daysCrashed, crashCost: rCrash.crashCost, indirectSavings: rCrash.indirectSavings, netCostImpact: rCrash.netCostImpact, totalCost: rCrash.totalCost, achievable: rCrash.achievable }}
               />
             </div>
           )}
@@ -224,6 +224,12 @@ export default function ScheduleCompressionCalculator() {
                   </div>
                 ))}
               </div>
+              <SaveToProject
+                tool="schedule-compression"
+                toolLabel="Schedule Compression Estimator"
+                inputs={{ mode: "fast-track", activities: pFT.activities, overlapPct: pFT.overlap * 100, reworkPct: pFT.rework * 100 }}
+                outputs={{ grossCompression: rFT.savedDays, reworkAllowance: rFT.reworkRisk, netScheduleGain: rFT.netSaved, riskLevel: rFT.riskLevel }}
+              />
             </div>
           )}
 

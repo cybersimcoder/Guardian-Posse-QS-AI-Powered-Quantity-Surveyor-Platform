@@ -230,6 +230,23 @@ export default function EACCalculator() {
             </div>
           )}
 
+          {ready && r && (() => {
+            const qs = new URLSearchParams({ bac, ev, ac });
+            if (pv) qs.set("pv", pv);
+            const bestEac = r.results.find(m => m.eac != null && m.isLowest);
+            if (bestEac?.eac) qs.set("eac", String(Math.round(bestEac.eac)));
+            return (
+              <a
+                href={`${BASE_URL}/tcpi-calculator?${qs.toString()}`}
+                className="flex items-center gap-2 w-full rounded-xl border border-primary/20 bg-primary/5 px-5 py-3.5 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
+              >
+                <BarChart3 className="w-4 h-4 shrink-0" />
+                <span>Check TCPI — what efficiency is needed to finish within budget? →</span>
+                <span className="ml-auto text-xs font-normal text-muted-foreground">BAC, EV, AC{pv ? ", PV" : ""} pre-filled</span>
+              </a>
+            );
+          })()}
+
           {ready && r && (
             <SaveToProject
               tool="eac-calculator"

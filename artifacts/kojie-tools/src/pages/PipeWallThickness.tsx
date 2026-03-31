@@ -90,8 +90,8 @@ export default function PipeWallThickness() {
     if (P <= 0 || OD <= 0 || S_used <= 0) return null;
 
     // Temperature derating — Y factor changes for high temp (B31.3 para 304.1.1)
-    // For ferritic steel above 900°F, Y = 0.5 — simplify: apply above 850°F
-    const Y = T > 850 ? 0.5 : mat.Y;
+    // Y = 0.5 for all metals above 900°F per B31.3 Table 304.1.1
+    const Y = T > 900 ? 0.5 : mat.Y;
     const E = weld.E;
 
     // t_calc = (P × D) / (2 × (S × E + P × Y))
