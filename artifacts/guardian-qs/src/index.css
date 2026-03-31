@@ -54,8 +54,8 @@
   --popover-foreground: 210 40% 98%;
   --popover-border: 217 32% 17%;
 
-  --primary: 167 100% 50%;       /* #00ffc8 (Teal) */
-  --primary-foreground: 223 48% 7%;
+  --primary: 217 91% 60%;        /* #60a5fa (Blue) */
+  --primary-foreground: 0 0% 100%;
   
   --secondary: 42 63% 55%;       /* #d4a843 (Gold) */
   --secondary-foreground: 223 48% 7%;
@@ -71,9 +71,9 @@
 
   --border: 217 32% 17%;
   --input: 217 32% 17%;
-  --ring: 167 100% 50%;
+  --ring: 217 91% 60%;
 
-  --chart-1: 167 100% 50%; /* Teal */
+  --chart-1: 217 91% 60%; /* Blue */
   --chart-2: 186 100% 50%; /* Cyan */
   --chart-3: 42 63% 55%;   /* Gold */
   --chart-4: 25 100% 50%;  /* Orange */
@@ -103,7 +103,7 @@
 }
 
 .teal-glow {
-  box-shadow: 0 0 20px rgba(0, 255, 200, 0.15);
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.15);
 }
 
 .orange-glow {
