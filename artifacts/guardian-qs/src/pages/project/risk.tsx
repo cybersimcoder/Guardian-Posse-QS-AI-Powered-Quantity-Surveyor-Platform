@@ -1,9 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, Plus, X, TrendingUp, TrendingDown, Minus,
   ShieldAlert, CheckCircle2, Clock, ChevronDown, ChevronUp,
-  BarChart3, Edit2, Trash2, Filter, ArrowUpDown,
+  BarChart3, Edit2, Trash2, Filter, ArrowUpDown, Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,58 +74,8 @@ function cellColor(p: number, i: number) {
   return "bg-green-500/15 border-green-500/30 hover:bg-green-500/30";
 }
 
-function uid() { return Math.random().toString(36).slice(2, 10); }
-
-const DEMO_RISKS: Risk[] = [
-  {
-    id: uid(), title: "Characterization Uncertainty — C-14 Distribution",
-    category: "technical", description: "Historical records incomplete; field sampling may reveal higher-than-expected C-14 concentrations in concrete matrix, expanding scope.",
-    probability: 3, impact: 4, owner: "Rad Eng Lead", reviewDate: "2026-06-30",
-    status: "open", trend: "stable",
-    mitigation: "Increase concrete core sample density in Level B1–B2. Contract ORNL lab for rapid C-14 analysis. Add contingency BOQ line for concrete scabbling.",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: uid(), title: "NRC License Amendment Delay",
-    category: "regulatory", description: "License amendment for expanded decommissioning boundary may slip beyond Q2 milestone, delaying Level 3 access.",
-    probability: 3, impact: 5, owner: "Licensing Lead", reviewDate: "2026-04-15",
-    status: "mitigating", trend: "stable",
-    mitigation: "Pre-submission consultation with NRC Region III. Prepare alternate sequencing that works within existing license limits through Q2. Engage legal on expedited review.",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: uid(), title: "Worker Dose Accumulation — RCA Access Limits",
-    category: "safety", description: "Accelerated work sequencing may push workers toward 400 mrem quarterly ALARA target, forcing crew rotation and schedule compression.",
-    probability: 4, impact: 3, owner: "RSO / HP Lead", reviewDate: "2026-05-01",
-    status: "mitigating", trend: "improving",
-    mitigation: "ALARA pre-job briefings for all RCA entries. Dose-tracking dashboard active. Rotate crews at 80% of quarterly limit. Engineering controls: additional shielding blankets on B1 hot-cell wall.",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: uid(), title: "Concrete Rubble Waste Volume Growth",
-    category: "cost", description: "Rubblization of B1 floor slab generating 15–20% more Class A LLW volume than estimate, increasing disposal cost and schedule.",
-    probability: 4, impact: 4, owner: "Project Controller", reviewDate: "2026-05-15",
-    status: "open", trend: "worsening",
-    mitigation: "Re-baseline waste volume estimate. Negotiate container pricing with disposal vendor. Evaluate in-situ grouting as alternative. Flag in EVM cost variance report.",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: uid(), title: "H-3 Groundwater Migration — Monitoring Well Trigger",
-    category: "environmental", description: "H-3 detected at monitoring well MW-7 approaching action level. If exceeded, DOE requires expanded investigation, halting remediation in Zone C.",
-    probability: 2, impact: 5, owner: "Environmental Mgr", reviewDate: "2026-07-01",
-    status: "open", trend: "stable",
-    mitigation: "Weekly sampling frequency increased at MW-7. Pre-position pump-and-treat design package. Prepare contingency scope for Zone C sequencing reversal.",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: uid(), title: "Critical Path Float Erosion — Waste Handling Bay",
-    category: "schedule", description: "Waste handling bay activities have consumed 80% of available float. Any further NCR delays will push to critical path.",
-    probability: 4, impact: 3, owner: "Scheduler", reviewDate: "2026-04-30",
-    status: "mitigating", trend: "worsening",
-    mitigation: "Accelerate waste container outloading. Second shift crew authorization submitted. Resequence decon activities to protect float on critical path activities.",
-    createdAt: new Date().toISOString(),
-  },
-];
+const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 const EMPTY_FORM: Omit<Risk, "id" | "createdAt"> = {
   title: "", category: "schedule", description: "",
@@ -135,15 +86,52 @@ const EMPTY_FORM: Omit<Risk, "id" | "createdAt"> = {
 export default function RiskRegister() {
   const [, params] = useRoute("/projects/:id/risk");
   const projectId = params?.id ?? "1";
-  const storageKey = `risk_register_${projectId}`;
   const { toast } = useToast();
+  const qc = useQueryClient();
 
-  const [risks, setRisks] = useState<Risk[]>(() => {
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) return JSON.parse(stored);
-    } catch { /* ignore */ }
-    return DEMO_RISKS;
+  const { data: risks = [], isLoading } = useQuery<Risk[]>({
+    queryKey: ["risks", projectId],
+    queryFn: () =>
+      fetch(`${API_BASE}/api/projects/${projectId}/risks`).then(r => r.json()),
+    enabled: !!projectId,
+  });
+
+  const createRisk = useMutation({
+    mutationFn: (body: object) =>
+      fetch(`${API_BASE}/api/projects/${projectId}/risks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }).then(r => r.json()),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["risks", projectId] });
+      toast({ title: "Risk added to register" });
+      setShowModal(false);
+    },
+  });
+
+  const updateRisk = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: object }) =>
+      fetch(`${API_BASE}/api/projects/${projectId}/risks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }).then(r => r.json()),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["risks", projectId] });
+      toast({ title: "Risk updated" });
+      setShowModal(false);
+    },
+  });
+
+  const deleteRisk = useMutation({
+    mutationFn: (id: string) =>
+      fetch(`${API_BASE}/api/projects/${projectId}/risks/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["risks", projectId] });
+      setShowDeleteId(null);
+      toast({ title: "Risk removed" });
+    },
   });
 
   const [showModal, setShowModal] = useState(false);
@@ -156,10 +144,6 @@ export default function RiskRegister() {
   const [sortAsc, setSortAsc] = useState(false);
   const [showDeleteId, setShowDeleteId] = useState<string | null>(null);
 
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(risks));
-  }, [risks, storageKey]);
-
   const openAdd = () => { setForm(EMPTY_FORM); setEditingId(null); setShowModal(true); };
   const openEdit = (r: Risk) => {
     setForm({ title: r.title, category: r.category, description: r.description,
@@ -171,19 +155,14 @@ export default function RiskRegister() {
   const save = () => {
     if (!form.title.trim()) return;
     if (editingId) {
-      setRisks(prev => prev.map(r => r.id === editingId ? { ...r, ...form } : r));
-      toast({ title: "Risk updated" });
+      updateRisk.mutate({ id: editingId, body: form });
     } else {
-      setRisks(prev => [...prev, { ...form, id: uid(), createdAt: new Date().toISOString() }]);
-      toast({ title: "Risk added to register" });
+      createRisk.mutate(form);
     }
-    setShowModal(false);
   };
 
   const remove = (id: string) => {
-    setRisks(prev => prev.filter(r => r.id !== id));
-    setShowDeleteId(null);
-    toast({ title: "Risk removed" });
+    deleteRisk.mutate(id);
   };
 
   const filtered = useMemo(() => {
@@ -222,6 +201,15 @@ export default function RiskRegister() {
     if (sortBy === col) setSortAsc(a => !a);
     else { setSortBy(col); setSortAsc(false); }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-2 py-16 text-muted-foreground">
+        <Loader2 className="w-5 h-5 animate-spin" />
+        <span className="text-sm font-mono">Loading risk register…</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -382,8 +370,17 @@ export default function RiskRegister() {
             {filtered.length === 0 && (
               <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
                 <ShieldAlert className="w-10 h-10 mb-3 opacity-30" />
-                <p className="text-sm">No risks match current filters.</p>
-                <button onClick={() => { setHeatFilter(null); setStatusFilter("all"); setCatFilter("all"); }} className="text-xs text-primary mt-2">Clear filters</button>
+                {risks.length === 0 ? (
+                  <>
+                    <p className="text-sm">No risks logged yet.</p>
+                    <button onClick={openAdd} className="text-xs text-primary mt-2">Add the first risk</button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm">No risks match current filters.</p>
+                    <button onClick={() => { setHeatFilter(null); setStatusFilter("all"); setCatFilter("all"); }} className="text-xs text-primary mt-2">Clear filters</button>
+                  </>
+                )}
               </div>
             )}
             {filtered.map(r => {
@@ -578,7 +575,12 @@ export default function RiskRegister() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowModal(false)} className="border-border text-xs">Cancel</Button>
-            <Button onClick={save} disabled={!form.title.trim()} className="bg-primary text-primary-foreground text-xs">
+            <Button
+              onClick={save}
+              disabled={!form.title.trim() || createRisk.isPending || updateRisk.isPending}
+              className="bg-primary text-primary-foreground text-xs"
+            >
+              {(createRisk.isPending || updateRisk.isPending) && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
               {editingId ? "Save Changes" : "Add Risk"}
             </Button>
           </DialogFooter>

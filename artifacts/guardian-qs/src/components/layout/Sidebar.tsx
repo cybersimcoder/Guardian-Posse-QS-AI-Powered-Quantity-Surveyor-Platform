@@ -159,9 +159,9 @@ export function Sidebar({ projectId }: SidebarProps) {
           <h1 className="font-display font-black text-foreground leading-none tracking-wider text-lg">
             KOJIE<span className="text-primary">.</span>WORKS
           </h1>
-          <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-mono leading-tight mt-0.5">
-            powered by Guardian Posse
-          </p>
+          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-[9px] text-muted-foreground uppercase tracking-widest font-mono leading-tight mt-0.5 hover:text-primary transition-colors">
+            powered by Guardian Posse ↗
+          </a>
         </div>
       </div>
 

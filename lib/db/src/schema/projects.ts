@@ -362,3 +362,22 @@ export const dbSavedQueriesTable = pgTable("db_saved_queries", {
 
 export type DbConnection = typeof dbConnectionsTable.$inferSelect;
 export type DbSavedQuery = typeof dbSavedQueriesTable.$inferSelect;
+
+export const riskRegisterTable = pgTable("qs_risk_register", {
+  id:          serial("id").primaryKey(),
+  projectId:   integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  title:       text("title").notNull(),
+  category:    text("category").notNull().default("schedule"),
+  description: text("description").notNull().default(""),
+  probability: integer("probability").notNull().default(3),
+  impact:      integer("impact").notNull().default(3),
+  owner:       text("owner").notNull().default(""),
+  reviewDate:  text("review_date").notNull().default(""),
+  status:      text("status").notNull().default("open"),
+  trend:       text("trend").notNull().default("stable"),
+  mitigation:  text("mitigation").notNull().default(""),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type RiskItem = typeof riskRegisterTable.$inferSelect;

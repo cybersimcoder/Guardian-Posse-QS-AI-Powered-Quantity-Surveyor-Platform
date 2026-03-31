@@ -123,12 +123,14 @@ function Router() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <div>
             <span className="text-primary font-bold font-display tracking-wider">KOJIE</span><span className="font-bold font-display tracking-wider">.WORKS</span>
-            <span className="gold-text font-bold ml-2 text-xs tracking-widest">· POWERED BY GUARDIAN POSSE</span>
+            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="gold-text font-bold ml-2 text-xs tracking-widest hover:underline">· POWERED BY GUARDIAN POSSE ↗</a>
           </div>
           <p className="text-xs">Free tools for nuclear decommissioning professionals · MARSSIM · NRC 10 CFR 20.1402 · KDHE K.A.R. 28-35</p>
-          <a href={PLATFORM_URL} className="text-primary hover:underline text-xs">
-            Access Kojie Platform →
-          </a>
+          <div className="flex items-center gap-3 text-xs">
+            <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
+            <span className="opacity-30">·</span>
+            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">GPCybersecurity.com ↗</a>
+          </div>
         </div>
       </footer>
     </div>

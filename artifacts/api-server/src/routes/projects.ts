@@ -9,6 +9,7 @@ import {
   boqItemsTable,
   progressClaimsTable,
   analysisJobsTable,
+  riskRegisterTable,
 } from "@workspace/db";
 import {
   marssimSurveysTable,
@@ -946,6 +947,92 @@ router.get("/projects/:id/timeline", async (req, res) => {
     console.error("[Timeline]", err);
     return res.status(500).json({ error: "Failed to load timeline data" });
   }
+});
+
+// ─── BOQ Item Update / Delete ─────────────────────────────────────────────
+router.patch("/projects/:projectId/boq/:itemId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const itemId = Number(req.params.itemId);
+  const { measuredQuantity, approvedQuantity, completionPct, variance } = req.body;
+  const update: Record<string, unknown> = {};
+  if (measuredQuantity !== undefined) update.measuredQuantity = measuredQuantity;
+  if (approvedQuantity !== undefined) update.approvedQuantity = approvedQuantity;
+  if (completionPct !== undefined) update.completionPct = completionPct;
+  if (variance !== undefined) update.variance = variance;
+  const [item] = await db
+    .update(boqItemsTable)
+    .set(update)
+    .where(and(eq(boqItemsTable.id, itemId), eq(boqItemsTable.projectId, projectId)))
+    .returning();
+  if (!item) return res.status(404).json({ error: "not_found" });
+  res.json(item);
+});
+
+router.delete("/projects/:projectId/boq/:itemId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const itemId = Number(req.params.itemId);
+  await db
+    .delete(boqItemsTable)
+    .where(and(eq(boqItemsTable.id, itemId), eq(boqItemsTable.projectId, projectId)));
+  res.status(204).end();
+});
+
+// ─── Risk Register CRUD ────────────────────────────────────────────────────
+router.get("/projects/:projectId/risks", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const risks = await db
+    .select()
+    .from(riskRegisterTable)
+    .where(eq(riskRegisterTable.projectId, projectId))
+    .orderBy(riskRegisterTable.createdAt);
+  res.json(risks.map(r => ({
+    ...r,
+    id: String(r.id),
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  })));
+});
+
+router.post("/projects/:projectId/risks", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation } = req.body;
+  const [risk] = await db
+    .insert(riskRegisterTable)
+    .values({ projectId, title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation })
+    .returning();
+  res.status(201).json({
+    ...risk,
+    id: String(risk.id),
+    createdAt: risk.createdAt.toISOString(),
+    updatedAt: risk.updatedAt.toISOString(),
+  });
+});
+
+router.patch("/projects/:projectId/risks/:riskId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const riskId = Number(req.params.riskId);
+  const { title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation } = req.body;
+  const [risk] = await db
+    .update(riskRegisterTable)
+    .set({ title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation, updatedAt: new Date() })
+    .where(and(eq(riskRegisterTable.id, riskId), eq(riskRegisterTable.projectId, projectId)))
+    .returning();
+  if (!risk) return res.status(404).json({ error: "not_found" });
+  res.json({
+    ...risk,
+    id: String(risk.id),
+    createdAt: risk.createdAt.toISOString(),
+    updatedAt: risk.updatedAt.toISOString(),
+  });
+});
+
+router.delete("/projects/:projectId/risks/:riskId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const riskId = Number(req.params.riskId);
+  await db
+    .delete(riskRegisterTable)
+    .where(and(eq(riskRegisterTable.id, riskId), eq(riskRegisterTable.projectId, projectId)));
+  res.status(204).end();
 });
 
 export default router;
