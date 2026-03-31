@@ -333,3 +333,32 @@ export const calcSessionsTable = pgTable("calc_sessions", {
 export const insertCalcSessionSchema = createInsertSchema(calcSessionsTable).omit({ id: true, createdAt: true });
 export type CalcSession = typeof calcSessionsTable.$inferSelect;
 export type InsertCalcSession = typeof calcSessionsTable.$inferInsert;
+
+// ── Database Intelligence ────────────────────────────────────────────────────
+export const dbConnectionsTable = pgTable("db_connections", {
+  id:                 serial("id").primaryKey(),
+  name:               text("name").notNull(),
+  dbType:             text("db_type").notNull(),           // 'mssql' | 'postgres' | 'mysql'
+  host:               text("host").notNull(),
+  port:               integer("port").notNull(),
+  databaseName:       text("database_name").notNull(),
+  username:           text("username").notNull(),
+  passwordEncrypted:  text("password_encrypted").notNull(),
+  options:            jsonb("options").$type<Record<string, any>>().default({}),
+  ownerEmail:         text("owner_email").notNull(),
+  notes:              text("notes"),
+  createdAt:          timestamp("created_at").defaultNow().notNull(),
+});
+
+export const dbSavedQueriesTable = pgTable("db_saved_queries", {
+  id:            serial("id").primaryKey(),
+  connectionId:  integer("connection_id").notNull().references(() => dbConnectionsTable.id, { onDelete: "cascade" }),
+  name:          text("name").notNull(),
+  sql:           text("sql").notNull(),
+  description:   text("description"),
+  createdBy:     text("created_by").notNull(),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+});
+
+export type DbConnection = typeof dbConnectionsTable.$inferSelect;
+export type DbSavedQuery = typeof dbSavedQueriesTable.$inferSelect;

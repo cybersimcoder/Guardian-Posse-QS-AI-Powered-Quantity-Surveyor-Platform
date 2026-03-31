@@ -26,6 +26,7 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
     - **Executive KPI Panel**: Added to project overview page — Schedule Index (SPI proxy), Risk Level (from risk register), Completion %, and Project Status with RAG color coding for upper management reporting.
     - **Project Calendar (`/calendar`)**: Monthly grid calendar auto-populated from various project dates, with document intelligence integration for event extraction.
     - **Knowledge Graph (`/knowledge-graph`)**: D3 force-directed interactive network visualizing project data domains and their connections with live API data badges and detailed panels.
+    - **Database Intelligence (`/database-intelligence`)**: Secure remote SQL connector supporting SQL Server (MSSQL), PostgreSQL, and MySQL. Two-panel UI: connection manager + schema browser (left) and SQL editor + results table (right). Read-only enforcement on server-side, AES-256-GCM credential encryption, 500-row result cap, CSV export, saved queries. Backend: `db_connections` and `db_saved_queries` tables; encryption via `dbCrypto.ts`; multi-DB executor in `dbConnector.ts`; API route `db-intelligence.ts`.
 
 ### Technical Implementations & Feature Specifications
 

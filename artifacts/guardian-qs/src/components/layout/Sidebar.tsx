@@ -20,6 +20,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Document Intelligence", path: "/documents",        icon: FileCode2 },
     { name: "Site Intelligence Brief",path: "/site-intelligence",icon: Brain,   highlight: "teal" },
     { name: "Knowledge Graph",       path: "/knowledge-graph",  icon: Network, highlight: "teal" },
+    { name: "Database Intelligence", path: "/database-intelligence", icon: Database, highlight: "teal" },
     { name: "Blog",                  path: "/blogs",            icon: BookOpen },
     { name: "Community Hub",         path: "/community",        icon: Users },
     ...(isAdminUser ? [

@@ -24,6 +24,7 @@ import dataNormalizeRouter from "./data-normalize";
 import auditRouter from "./audit";
 import calcEventsRouter from "./calc-events";
 import calcSessionsRouter from "./calc-sessions";
+import dbIntelligenceRouter from "./db-intelligence";
 
 const router: IRouter = Router();
 
@@ -52,5 +53,6 @@ router.use(dataNormalizeRouter);
 router.use(auditRouter);
 router.use(calcEventsRouter);
 router.use(calcSessionsRouter);
+router.use(dbIntelligenceRouter);
 
 export default router;

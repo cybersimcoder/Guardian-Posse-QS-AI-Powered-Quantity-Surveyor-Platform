@@ -27,6 +27,7 @@ import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
 import AdminPanel from "@/pages/admin";
+import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
 import NotFound from "@/pages/not-found";
@@ -78,6 +79,7 @@ function Router() {
         <Route path="/community" component={Community} />
         <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
         <Route path="/knowledge-graph" component={KnowledgeGraph} />
+        <Route path="/database-intelligence" component={DatabaseIntelligence} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />
