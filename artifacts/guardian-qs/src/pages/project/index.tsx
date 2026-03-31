@@ -28,7 +28,7 @@ const STATUS_COLORS: Record<string, string> = {
   completed: "bg-primary/10 text-primary border-primary/20",
 };
 
-const KOJIE_BASE = BASE_URL.replace("/guardian-qs", "/kojie-tools");
+const KOJIE_BASE = "/kojie-tools";
 const API_BASE = () => getApiBase();
 
 const CALC_TOOLS = [
