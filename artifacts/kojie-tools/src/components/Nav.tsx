@@ -18,6 +18,8 @@ const TOOL_LINKS = [
   { label: "ALARA Estimator",     path: "/alara-calculator",     desc: "Annual dose & 10 CFR 20 limits"   },
   { label: "Scan Grid Planner",   path: "/scan-planner",         desc: "MARSSIM scan spacing & coverage"  },
   { label: "Hot Spot Evaluator",  path: "/hotspot-evaluator",    desc: "MARSSIM §8.5 area-weighted clear" },
+  { label: "Sum of Fractions",    path: "/sum-of-fractions",     desc: "Multi-isotope MARSSIM clearance"  },
+  { label: "DAC Calculator",      path: "/dac-calculator",       desc: "Derived Air Concentration limits"  },
   { label: "Data Normalizer",     path: "/data-normalizer",      desc: "Any lab CSV → dpm/100cm² + DCGL" },
 ];
 

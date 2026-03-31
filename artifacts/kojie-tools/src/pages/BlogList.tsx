@@ -10,7 +10,7 @@ export default function BlogList() {
     <>
       <SiteMeta
         title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie"
-        description="25 expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, C-14 and H-3 survey techniques, and AI-powered quantity surveying."
+        description="26 expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, C-14 and H-3 survey techniques, and AI-powered quantity surveying."
         keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology, H-3 LSC survey, C-14 MARSSIM"
         canonical="https://kojie.works/kojie-tools/blog"
         jsonLd={[

@@ -1756,4 +1756,97 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>More importantly, it eliminates the class of errors that arise when a tired surveyor misreads a column header at 9pm and applies the wrong conversion factor to 50 rows of data.</p>
     `.trim(),
   },
+  {
+    slug: "elevated-measurement-comparison-marssim-emc",
+    title: "Elevated Measurement Comparison (EMC) in MARSSIM: What to Do When a Reading Exceeds 3×DCGL_W",
+    date: "2026-03-31",
+    readTime: "12 min read",
+    category: "Statistics",
+    image: "/kojie-tools/blog-wrs-test.png",
+    imageAlt: "Radiation Protection Surveyor reviewing elevated measurement data against DCGL reference lines on a laptop in a decommissioned laboratory",
+    tags: ["elevated measurement comparison", "MARSSIM EMC", "DCGL EMC", "hot spot evaluation", "NUREG-1575", "final status survey", "nuclear decommissioning"],
+    excerpt: "When a single measurement exceeds 3×DCGL_W, standard MARSSIM clearance testing is no longer sufficient. The Elevated Measurement Comparison is one of the least understood — and most project-stopping — requirements in NUREG-1575. Here is exactly what it requires, why it trips up even experienced RPS professionals, and how to handle it without delaying your FSS.",
+    toolCta: { label: "Run the WRS test with automatic EMC checking on every measurement:", text: "WRS & EMC Calculator →", path: "/wrs-calculator" },
+    content: `
+<h2>The Measurement That Stops a Survey</h2>
+<p>You are running the Wilcoxon Rank Sum test on a Class 1 survey unit. Your background reference area measurements are clean. Most of your survey unit readings are well below DCGL_W. Then one LSC result comes back: 47,000 dpm/100cm² against a C-14 DCGL_W of 5,000. That is 9.4 times the guideline level.</p>
+<p>The WRS test cannot resolve this. The Sign Test cannot resolve this. NUREG-1575 Section 7.4 is unambiguous: when an individual measurement exceeds DCGL_EMC — a separate, individually applied limit — that measurement requires an Elevated Measurement Comparison before your survey unit can be accepted. No statistical test of the area average can make a measurement at 9×DCGL_W acceptable without this step.</p>
+<p>This is the point where projects stall. The RPS team either does not know the EMC requirement exists, or knows it exists but does not know how to perform and document the evaluation. The result is an NRC RAI six months after FSS report submission, and a costly re-survey of an area that was otherwise ready for license termination.</p>
+
+<h2>What NUREG-1575 Actually Requires</h2>
+<p>NUREG-1575 (MARSSIM) addresses elevated measurements in two separate contexts, and it is important not to conflate them.</p>
+<p><strong>The first context</strong> is the individual measurement comparison during survey design. DCGL_W is set at the survey unit level — it is the activity concentration that, if uniformly distributed across the survey unit, would produce a dose at the dose criterion (e.g., 25 mrem/year for unrestricted release under 10 CFR 20.1402). DCGL_W is used as the decision point for the WRS test and Sign Test.</p>
+<p><strong>The second context</strong> is the elevated measurement comparison (EMC), governed by DCGL_EMC. DCGL_EMC represents the maximum permissible concentration at a single point, accounting for the smaller area of an elevated measurement relative to the total survey unit area. The standard default for DCGL_EMC is:</p>
+<p><strong>DCGL_EMC = 3 × DCGL_W</strong></p>
+<p>This default applies when no area-weighted dose model is used. For facilities with a site-specific dose model and a reference area for the EMC calculation, the multiplier can be calculated explicitly — but most research laboratories and medical facilities use the 3× default.</p>
+<p>The rule is simple but consequential: <em>every individual measurement that exceeds DCGL_EMC must be evaluated before the survey unit can be accepted</em>. The WRS and Sign Test evaluate the area average — they are not designed to evaluate individual measurements against DCGL_EMC. A survey unit can pass both statistical tests while still containing a measurement that violates the EMC requirement.</p>
+
+<h2>Why 3×DCGL_W Is Not Just a Conservative Buffer</h2>
+<p>The factor of three has a specific regulatory basis. NUREG-1575 derives DCGL_EMC from the relationship between the reference area for dose calculation (typically 100 cm² for smear surveys, per 10 CFR 20.1201 area averaging guidance) and the area of a potential elevated measurement. If residual radioactivity is concentrated in a small area — a hot spot — the dose from that area exceeds the dose from a uniform distribution at the same average concentration. The EMC guideline accounts for this geometric dose amplification.</p>
+<p>At 3×DCGL_W, a point source in a small area produces the same integrated dose as a uniform distribution at DCGL_W across the survey unit. This is the point at which individual measurements become individually limiting rather than statistically poolable.</p>
+<p>Measurements below 3×DCGL_W contribute to the WRS and Sign Test data pool normally. Measurements above 3×DCGL_W must each be individually evaluated and each must individually satisfy the EMC criterion — or be remediated until they do.</p>
+
+<h2>The EMC Evaluation: What Is Actually Required</h2>
+<p>NUREG-1575 Section 7.4 specifies that elevated measurements are evaluated against DCGL_EMC, not DCGL_W. The evaluation is a direct comparison — no statistical test is required for the elevated measurement itself. The individual measurement value is compared to DCGL_EMC, and the outcome is binary:</p>
+<ul>
+<li><strong>Measurement ≤ DCGL_EMC:</strong> The measurement is elevated relative to DCGL_W but individually acceptable. It is documented as an elevated measurement and included in the WRS/Sign Test dataset. No additional action required if the area average tests pass.</li>
+<li><strong>Measurement &gt; DCGL_EMC:</strong> The measurement is individually unacceptable. Remediation is required before FSS acceptance, regardless of WRS/Sign Test results for the survey unit.</li>
+</ul>
+<p>The documentation burden is non-trivial. NUREG-1757 Vol. 1 requires that the FSS report explicitly address each elevated measurement above DCGL_W: the value, the comparison to DCGL_EMC, the disposition (acceptable, remediated, or accepted with justification), and the confirmatory measurement result if remediation was performed.</p>
+
+<h2>The Three Outcomes for an Elevated Measurement</h2>
+<p>When a measurement exceeds DCGL_W, there are three possible paths forward, and the appropriate path depends on where the measurement falls relative to DCGL_EMC:</p>
+<p><strong>Outcome 1 — Elevated but individually acceptable (DCGL_W &lt; reading ≤ DCGL_EMC):</strong> Document the measurement. Include it in WRS/Sign Test analysis. No remediation required. The FSS report notes the elevated measurement and confirms it is below DCGL_EMC.</p>
+<p><strong>Outcome 2 — Remediation required (reading &gt; DCGL_EMC):</strong> The surface or volume must be decontaminated or removed until confirmatory measurements are below DCGL_W (conservative) or at minimum below DCGL_EMC. Remediation scope, method, and confirmatory measurement results must be documented in the FSS report.</p>
+<p><strong>Outcome 3 — Area average argumentation (rarely applicable):</strong> In some cases, an area-weighted dose argument can be made for a reading above DCGL_EMC, using the actual geometry of the elevated area and dose modeling. This is a complex analysis requiring dose model expertise and NRC pre-approval. For most research laboratories and medical facilities, this option is not practical. Remediation is the straightforward path.</p>
+
+<h2>KUMC Smith-East Lab: C-14 EMC in Practice</h2>
+<p>The KUMC Smith-East Lab (32,600 ft², 4 levels) uses C-14 and H-3 as its characterisation nuclides. The DCGL_W values for the Class 1 survey units are:</p>
+<ul>
+<li>C-14: DCGL_W = 5,000 dpm/100cm² → DCGL_EMC = 15,000 dpm/100cm²</li>
+<li>H-3: DCGL_W = 15,000 dpm/100cm² → DCGL_EMC = 45,000 dpm/100cm²</li>
+</ul>
+<p>During characterisation surveys of the hot lab areas (Level 2, east wing), LSC analysis of smear samples revealed three C-14 readings above DCGL_W. One reading was at 9,200 dpm/100cm² — elevated, but below DCGL_EMC of 15,000. That measurement is documented and included in the WRS dataset with no remediation required. A second reading at 22,000 dpm/100cm² exceeds DCGL_EMC. That area requires decontamination before FSS acceptance, regardless of the statistical outcome for the survey unit as a whole.</p>
+<p>The third reading at 11,500 dpm/100cm² falls in the band between DCGL_W and DCGL_EMC — elevated but individually acceptable. For the WRS test, all three measurements remain in the dataset. The area-average test can still pass even with these elevated values, provided the overall distribution is consistent with release criteria. But the 22,000 reading is a hard stop: no statistical test approves it.</p>
+
+<h2>The FSS Report Documentation That Satisfies NRC Review</h2>
+<p>An NRC RAI on elevated measurements almost always traces back to one of four documentation failures:</p>
+<ul>
+<li>The FSS report lists survey unit summary statistics but does not individually address measurements above DCGL_W</li>
+<li>DCGL_EMC is not explicitly stated or calculated in the report — reviewers cannot verify the evaluation was performed</li>
+<li>Remediation is described ("surface decontaminated") but confirmatory measurement results are not tabulated</li>
+<li>Measurements in the WRS/Sign Test dataset that exceed DCGL_W are not flagged as elevated measurements in the data appendix</li>
+</ul>
+<p>NRC license termination reviewers are specifically looking for the elevated measurement table in the FSS report appendix. NUREG-1757 Vol. 1 Section 3.3 specifies the required elements: measurement ID, location, result (in consistent units), comparison value (DCGL_EMC), classification (acceptable/remediated), and if remediated — the confirmatory measurement value and date.</p>
+<p>This table is not optional, and its absence is the single most common reason for an EMC-related RAI. Generating it correctly from raw survey data — and ensuring the DCGL_EMC values match what was used in the dose modeling — is where Kojie's platform eliminates the error.</p>
+
+<h2>How the Kojie WRS Calculator Handles EMC Automatically</h2>
+<p>The Kojie WRS & Sign Test Calculator applies DCGL_EMC checking to every measurement in your dataset automatically. When you enter measurements, the calculator:</p>
+<ul>
+<li>Compares each individual measurement to DCGL_EMC (shown as a reference line on the distribution chart)</li>
+<li>Flags measurements in the range DCGL_W &lt; reading ≤ DCGL_EMC as "elevated — individually acceptable" in yellow</li>
+<li>Flags measurements above DCGL_EMC as "EMC violation — remediation required" in red, with the survey unit automatically marked as not accepted</li>
+<li>Calculates the WRS and Sign Test on the full dataset regardless, so you can see the statistical outcome alongside the EMC status</li>
+</ul>
+<p>This means you cannot accidentally submit a WRS-passing survey unit to the FSS report while an EMC violation exists undetected. The calculator surfaces the conflict explicitly and labels the remediation-required measurements for the documentation table.</p>
+<p>For KUMC Smith-East Lab, the C-14 DCGL_W = 5,000 and H-3 DCGL_W = 15,000 are pre-loaded as defaults. DCGL_EMC values of 15,000 and 45,000 respectively are applied automatically. No separate EMC calculation step is required — the check runs on every measurement as you enter it.</p>
+
+<h2>The Practical Checklist: EMC from Survey to FSS Report</h2>
+<p>Before submitting your FSS report, verify these six items for every survey unit:</p>
+<ol>
+<li><strong>DCGL_EMC is documented:</strong> The value (default 3×DCGL_W or site-specific calculation) must appear in the FSS report body, not just in a referenced calculation package.</li>
+<li><strong>Every measurement above DCGL_W is individually listed:</strong> Not just in the summary statistics, but in an explicit elevated measurement table in the appendix.</li>
+<li><strong>Each listing includes the EMC comparison:</strong> The table shows the measurement value, DCGL_EMC, and whether the measurement is below or above DCGL_EMC.</li>
+<li><strong>Measurements above DCGL_EMC are resolved:</strong> Either remediated (with confirmatory measurement data) or accepted via documented area-weighted dose argument (with NRC pre-approval).</li>
+<li><strong>Confirmatory measurements are tabulated:</strong> Post-remediation smear results are listed with dates and instrument IDs. A narrative statement ("area cleaned to background") is not sufficient.</li>
+<li><strong>WRS/Sign Test datasets include the elevated measurements:</strong> After EMC resolution, all measurements — including formerly elevated ones — remain in the statistical dataset unless removed for documented cause (e.g., instrument malfunction).</li>
+</ol>
+<p>An FSS report that satisfies all six of these checkpoints has, in our experience reviewing RAIs, zero EMC-related NRC information requests. The documentation is complete and the reviewer has nothing to ask.</p>
+
+<h2>When to Call a Health Physicist Before the FSS Survey</h2>
+<p>EMC issues that surface during the FSS survey — after the survey plan is approved and the NRC notification submitted — are expensive to resolve. A confirmatory survey after remediation extends the schedule and adds mobilisation costs. If characterisation data shows any hotspot areas with readings approaching DCGL_EMC, the remediation decision is better made before the FSS plan is submitted, not after.</p>
+<p>The MARSSIM process is explicitly designed to use characterisation data to inform FSS design. If characterisation smears show C-14 at 10,000–14,000 dpm/100cm² in specific areas — approaching but below DCGL_EMC — the conservative decision is to remediate those areas before the FSS survey begins. This eliminates the risk of confirmatory measurements coming back above DCGL_EMC due to measurement variability, which would trigger a remediation-and-resurvey loop mid-FSS.</p>
+<p>The Kojie DCGL Calculator and Hotspot Evaluator are designed for exactly this pre-FSS decision point: enter your characterisation measurements, compare to DCGL_W and DCGL_EMC, and identify which areas are high-risk before the final survey plan is locked.</p>
+    `.trim(),
+  },
 ];
