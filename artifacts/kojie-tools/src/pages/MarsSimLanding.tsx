@@ -194,6 +194,32 @@ export default function MarsSimLanding() {
           </div>
         </section>
 
+        {/* Recommended Reading */}
+        <section className="space-y-6">
+          <div className="text-center">
+            <h2 className="text-2xl font-display font-bold text-foreground">Before Your Next Survey</h2>
+            <p className="text-muted-foreground mt-2">The technical guides every RPS professional should read first</p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-5">
+            {[
+              { title: "Elevated Measurement Comparison (EMC)", desc: "What NUREG-1575 requires when a reading exceeds 3×DCGL_W — and the six-item documentation checklist that prevents an RAI.", path: "/blog/elevated-measurement-comparison-marssim-emc", tag: "Statistics" },
+              { title: "Background Reference Area Selection", desc: "The four criteria NRC reviewers check first, why reference area RAIs are so common, and the pre-survey validation checklist.", path: "/blog/marssim-background-reference-area-selection", tag: "Technical Guide" },
+              { title: "FSS Report: Section-by-Section Structure", desc: "Every section the NRC requires, what reviewers look for in each one, and the two structural errors that cause most report RAIs.", path: "/blog/fss-report-structure-nureg-1575-nrc-format", tag: "Regulatory Guidance" },
+            ].map(a => (
+              <button
+                key={a.path}
+                onClick={() => setLoc(a.path)}
+                className="text-left p-5 bg-card border border-border rounded-2xl hover:border-primary/30 transition-colors space-y-2 group"
+              >
+                <span className="text-[9px] font-mono text-primary uppercase tracking-widest">{a.tag}</span>
+                <h3 className="font-bold text-foreground text-sm leading-snug group-hover:text-primary transition-colors">{a.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{a.desc}</p>
+                <span className="text-xs font-medium text-primary">Read guide →</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
         {/* Final CTA */}
         <section className="text-center space-y-5 py-8">
           <h2 className="text-3xl font-display font-bold text-foreground">Ready to Modernize Your MARSSIM Surveys?</h2>
