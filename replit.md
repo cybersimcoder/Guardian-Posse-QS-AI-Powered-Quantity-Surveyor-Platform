@@ -50,6 +50,21 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 - **Google Cloud Storage (GCS)**: Used for robust and scalable object storage of images.
 - **Containerization**: The system is designed to be runnable within a Replit environment, implying containerization best practices.
 
+## Kojie.works Free Tools (kojie-tools artifact)
+
+**41 free tools** total at `/kojie-tools`, no login required. Recent additions (batch 3):
+
+| Tool | Path | Notes |
+|---|---|---|
+| Thermocouple Calculator | `/thermocouple-calculator` | NIST ITS-90, Types K/J/E/T/N/S/R/B, bidirectional mV↔°C/°F/K |
+| Arc Flash Calculator | `/arc-flash-calculator` | NFPA 70E / IEEE 1584 Lee method, PPE 0–4, cal/cm², AFB |
+| DP Flow Calculator | `/dp-flow-calculator` | ISO 5167 orifice, 4–20mA square root extraction |
+| Fault Current Calculator | `/fault-current-calculator` | 3φ/1φ, transformer kVA+%Z, cable M factor, NEC 110.9 |
+| Specific Activity Calculator | `/specific-activity-calculator` | 20 isotopes, Ci/g + Bq/g + TBq/g |
+| S-Curve Generator | `/s-curve-generator` | 4 distributions, planned vs actual overlay, SPI/CPI/EAC |
+
+**Blog articles**: 57 total (badge updated in Home.tsx). SEO blog articles cover thermocouple mV→temperature, arc flash NFPA 70E, DP flow transmitters, fault current NEC 110.9, specific activity D&D, and S-curve project reporting.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed for photo and asset storage via `@google-cloud/storage`.

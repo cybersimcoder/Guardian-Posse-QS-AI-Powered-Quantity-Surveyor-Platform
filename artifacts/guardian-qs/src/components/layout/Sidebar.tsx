@@ -65,7 +65,13 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Loop Scaling",            path: "/kojie-tools/loop-scaling-calculator",  icon: Activity },
     { name: "Decay Calculator",        path: "/kojie-tools/radioactive-decay-calculator", icon: Radiation },
     { name: "Radiation Units",         path: "/kojie-tools/radiation-unit-converter", icon: Zap },
-    { name: "EVM Calculator",          path: "/kojie-tools/evm-calculator",           icon: TrendingUp },
+    { name: "EVM Calculator",          path: "/kojie-tools/evm-calculator",            icon: TrendingUp },
+    { name: "Thermocouple Calc",       path: "/kojie-tools/thermocouple-calculator",   icon: Thermometer },
+    { name: "Arc Flash (NFPA 70E)",   path: "/kojie-tools/arc-flash-calculator",      icon: Zap },
+    { name: "DP Flow Calculator",      path: "/kojie-tools/dp-flow-calculator",        icon: Droplets },
+    { name: "Fault Current Calc",      path: "/kojie-tools/fault-current-calculator",  icon: Cable },
+    { name: "Specific Activity",       path: "/kojie-tools/specific-activity-calculator", icon: Radiation },
+    { name: "S-Curve Generator",       path: "/kojie-tools/s-curve-generator",         icon: Activity },
   ];
 
   const projectNav = projectId ? [

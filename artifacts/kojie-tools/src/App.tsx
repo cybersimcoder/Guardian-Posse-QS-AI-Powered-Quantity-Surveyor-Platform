@@ -30,6 +30,12 @@ import LoopScalingCalculator from "@/pages/LoopScalingCalculator";
 import RadioactiveDecayCalculator from "@/pages/RadioactiveDecayCalculator";
 import RadiationUnitConverter from "@/pages/RadiationUnitConverter";
 import EVMCalculator from "@/pages/EVMCalculator";
+import ThermocoupleCalculator from "@/pages/ThermocoupleCalculator";
+import ArcFlashCalculator from "@/pages/ArcFlashCalculator";
+import DPFlowCalculator from "@/pages/DPFlowCalculator";
+import FaultCurrentCalculator from "@/pages/FaultCurrentCalculator";
+import SpecificActivityCalculator from "@/pages/SpecificActivityCalculator";
+import SCurveGenerator from "@/pages/SCurveGenerator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -88,6 +94,12 @@ function Router() {
           <Route path="/radioactive-decay-calculator" component={RadioactiveDecayCalculator} />
           <Route path="/radiation-unit-converter" component={RadiationUnitConverter} />
           <Route path="/evm-calculator" component={EVMCalculator} />
+          <Route path="/thermocouple-calculator" component={ThermocoupleCalculator} />
+          <Route path="/arc-flash-calculator" component={ArcFlashCalculator} />
+          <Route path="/dp-flow-calculator" component={DPFlowCalculator} />
+          <Route path="/fault-current-calculator" component={FaultCurrentCalculator} />
+          <Route path="/specific-activity-calculator" component={SpecificActivityCalculator} />
+          <Route path="/s-curve-generator" component={SCurveGenerator} />
           <Route component={NotFound} />
         </Switch>
       </main>

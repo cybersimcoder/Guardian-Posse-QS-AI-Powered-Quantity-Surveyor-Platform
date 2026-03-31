@@ -40,7 +40,13 @@ const TOOL_LINKS = [
   { label: "Loop Scaling",        path: "/loop-scaling-calculator",  desc: "mA ↔ engineering units conversion"  },
   { label: "Decay Calculator",    path: "/radioactive-decay-calculator", desc: "A(t) = A₀·e^(−λt) · 24 isotopes" },
   { label: "Radiation Units",     path: "/radiation-unit-converter", desc: "mrem ↔ µSv ↔ R · Bq ↔ dpm ↔ pCi" },
-  { label: "EVM Calculator",      path: "/evm-calculator",           desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
+  { label: "EVM Calculator",           path: "/evm-calculator",            desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
+  { label: "Thermocouple Calculator",  path: "/thermocouple-calculator",   desc: "Type K · J · E · T · N · S · R · B — mV ↔ °C/°F/K" },
+  { label: "Arc Flash Calculator",     path: "/arc-flash-calculator",      desc: "NFPA 70E · PPE Category · Incident Energy cal/cm²" },
+  { label: "DP Flow Calculator",       path: "/dp-flow-calculator",        desc: "ΔP → Flow · 4-20mA → Flow · ISO 5167 Orifice" },
+  { label: "Fault Current Calc",       path: "/fault-current-calculator",  desc: "Available kA · Transformer %Z · NEC 110.9" },
+  { label: "Specific Activity",        path: "/specific-activity-calculator", desc: "Ci/g · Bq/g · TBq/kg — Any Radionuclide" },
+  { label: "S-Curve Generator",        path: "/s-curve-generator",         desc: "Planned vs Actual · Cumulative Progress · SPI/CPI" },
 ];
 
 const TOP_LINKS = [

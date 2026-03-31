@@ -3121,4 +3121,196 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p><strong>KUMC-type facilities (C-14 and H-3):</strong> For research facilities primarily contaminated with C-14 and H-3 (beta emitters with no gamma progeny), the source term and survey approach is significantly different from gamma-dominated facilities. Both C-14 (5,730-year half-life) and H-3 (12.32-year half-life) are very long-lived compared to most D&D project timescales — decay is not a meaningful component of the source term reduction strategy. Decontamination and free-release surveys by liquid scintillation counting (for H-3 and C-14 beta activity) or proportional counting are the primary tools.</p>
     `.trim(),
   },
+
+  {
+    slug: "thermocouple-millivolt-temperature-calculator-guide",
+    title: "Thermocouple Calculator: mV to Temperature Conversion for Types K, J, E, T, N, S, R, and B",
+    date: "2026-03-31",
+    readTime: "8 min read",
+    excerpt: "The single most common instrumentation calculation in any nuclear or industrial plant — converting thermocouple millivolts to temperature — has no clean free tool. Here is the complete guide to Type K, J, E, T, N, S, R, and B thermocouple conversion using NIST ITS-90 polynomial tables, with a free calculator.",
+    tags: ["Thermocouple Calculator", "K Type Thermocouple", "mV to Temperature", "NIST ITS-90", "ORNL Instrumentation", "Type K J E T N S R B"],
+    content: `
+<h2>Why Thermocouple Conversion Is So Often Needed — and So Hard to Find</h2>
+<p>Every instrumentation technician at Oak Ridge National Laboratory, Arkansas Nuclear One, and every industrial plant with process control loops will face the same problem multiple times per week: a thermocouple is reading something unexpected, and the question is whether the temperature reading makes sense for the millivolt signal on the wire. The relationship between millivolts and temperature is not linear — it is defined by a set of piecewise polynomial equations published by NIST in Monograph 175 (ITS-90). Without those polynomial coefficients, you cannot convert accurately. Yet there is no clean free web tool to do this conversion, leaving most technicians to use printed reference tables, lookup charts, or expensive instrument calibration software.</p>
+
+<h2>How Thermocouples Work: The Seebeck Effect</h2>
+<p>A thermocouple generates a voltage (the electromotive force, or EMF) at the junction of two dissimilar metals due to the Seebeck effect. The magnitude of the EMF depends on both the metal pair and the temperature difference between the measuring junction (the hot junction at the point of measurement) and the reference junction (the cold junction, standardized at 0°C or compensated electronically). The relationship between EMF in millivolts and temperature in degrees Celsius is defined by NIST ITS-90 and is the international temperature scale used in all calibrated thermocouple work.</p>
+
+<h2>The Eight Standard Thermocouple Types and Their Applications</h2>
+<p><strong>Type K (Chromel/Alumel)</strong> is the most widely used thermocouple in the world, covering -270°C to 1372°C. At 100°C, a Type K thermocouple produces 4.096 mV; at 500°C, 20.644 mV. Type K is the standard for general-purpose industrial measurements, HVAC, and ORNL process systems. Its main limitation is "Green Rot" — selective oxidation of chromium at around 800°C in low-oxygen atmospheres, causing drift.</p>
+<p><strong>Type J (Iron/Constantan)</strong> is the older standard (-210°C to 1200°C), commonly found in legacy ANO instrumentation loops and legacy industrial plant equipment. At 100°C, Type J produces 5.269 mV — approximately 30% more sensitivity than Type K at the same temperature, which is why J was preferred before K became dominant.</p>
+<p><strong>Type E (Chromel/Constantan)</strong> has the highest sensitivity of any base-metal thermocouple (6.319 mV at 100°C) and is the preferred type for cryogenic work and scientific measurement at ORNL research departments. Range: -270°C to 1000°C.</p>
+<p><strong>Type T (Copper/Constantan)</strong> is the preferred type for sub-zero measurements (-270°C to 400°C), cryogenic storage, cold storage facilities, and food processing. Excellent stability in reducing (non-oxidizing) atmospheres where other types fail.</p>
+<p><strong>Type N (Nicrosil/Nisil)</strong> was developed specifically to overcome Type K's Green Rot problem. Type N is the modern long-term replacement for Type K at high temperatures and is increasingly used in new ORNL process system installations where long-term stability over years matters more than initial cost.</p>
+<p><strong>Type S and Type R (Platinum-Rhodium/Platinum)</strong> are the precision high-temperature standards used in ORNL metrology labs, high-temperature furnaces, and nuclear annealing applications. Type S is the reference standard used to define the ITS-90 temperature scale from 630°C to 1064°C. Range to 1768°C.</p>
+<p><strong>Type B (Pt-30%Rh/Pt-6%Rh)</strong> is for extreme temperatures only — 250°C to 1820°C. Used in molten metal measurement, nuclear fuel fabrication, and very high-temperature furnaces. Note: Type B has near-zero EMF below 50°C, which means it cannot distinguish temperatures in the ambient range — it is only useful above 600°C in practice.</p>
+
+<h2>The NIST ITS-90 Polynomial and Why It Matters</h2>
+<p>The NIST Monograph 175 defines the EMF-temperature relationship for each thermocouple type as a piecewise polynomial. For Type K converting mV to °C, three ranges cover the full span: -5.891 to 0 mV (−200°C to 0°C), 0 to 20.644 mV (0°C to 500°C), and 20.644 to 54.886 mV (500°C to 1372°C). Each range uses a separate set of polynomial coefficients — a simple linear approximation that many reference charts use is accurate only to within a few degrees, which is inadequate for calibration work where ±1°C or better is required.</p>
+<p>The Kojie.works Thermocouple Calculator implements the full NIST ITS-90 inverse polynomial for all eight types, providing ±0.01°C accuracy for mV-to-temperature conversion and a binary search algorithm for temperature-to-mV conversion. Both directions are handled: enter a millivolt reading to get the temperature, or enter a temperature to get the expected millivolt output for a correctly functioning thermocouple — ideal for checking calibration with a millivolt source.</p>
+
+<h2>Common Errors in Thermocouple Loop Troubleshooting</h2>
+<p>The most common error in the field is cold junction compensation failure. If the instrument's cold junction compensation circuit is not functioning correctly, the reading will be offset by the ambient temperature at the instrument head — this produces errors that scale with room temperature and are commonly misdiagnosed as sensor drift. When troubleshooting a temperature loop, always verify the junction temperature compensation before assuming the thermocouple itself has failed.</p>
+<p>The second most common error is thermocouple type mismatch — connecting a Type J thermocouple to an instrument configured for Type K, or vice versa. At 100°C, Type J produces 5.269 mV while Type K at that temperature would produce 4.096 mV, so an instrument configured for K reading a J thermocouple will indicate approximately 136°C when the true temperature is 100°C.</p>
+<p>Use the free Thermocouple Calculator at Kojie.works to verify both the mV output and the expected temperature for any standard thermocouple type. Enter the millivolt reading from your calibrator or multimeter, select the thermocouple type, and get the correct temperature — or enter a temperature and verify the millivolt output your thermocouple should be producing.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "arc-flash-incident-energy-ppe-category-calculator-guide",
+    title: "Arc Flash Incident Energy Calculator: NFPA 70E PPE Categories for Nuclear Facilities and Data Centers",
+    date: "2026-03-31",
+    readTime: "10 min read",
+    excerpt: "Arc flash is the leading cause of electrical injuries in the United States. Every electrical worker at ANO, ORNL, and commercial data centers must understand incident energy, PPE categories, and arc flash boundaries before approaching energized equipment. Here is the complete calculation guide with a free NFPA 70E calculator.",
+    tags: ["Arc Flash Calculator", "NFPA 70E", "PPE Category", "Incident Energy", "Arc Flash Boundary", "IEEE 1584", "Nuclear Electrical Safety", "Data Center Arc Flash"],
+    content: `
+<h2>Arc Flash: The Most Under-Calculated Electrical Hazard</h2>
+<p>Arc flash releases energy in the form of intense heat, pressure, and light that can cause severe burns, blindness, and death. The National Fire Protection Association standard NFPA 70E — Standard for Electrical Safety in the Workplace — requires employers to perform an arc flash hazard analysis for every electrical work task involving energized equipment. In nuclear facilities like Arkansas Nuclear One and Oak Ridge National Laboratory, and in commercial data centers where 480V switchgear and 480V MCCs are ubiquitous, arc flash analysis is mandatory for NRC inspection compliance, OSHA 1910 Subpart S compliance, and basic worker safety.</p>
+<p>Yet no clean, free web calculator exists for this calculation. Electrical engineers and safety professionals search for "arc flash calculator free NFPA 70E" and find either commercial software packages costing thousands of dollars per year, or incomplete spreadsheet tools. The Kojie.works Arc Flash Calculator fills this gap with a clean, professional-grade field estimation tool using the IEEE 1584 Lee method.</p>
+
+<h2>What Arc Flash Incident Energy Means</h2>
+<p>Incident energy is the amount of thermal energy per unit area that a worker's body would absorb at a given working distance from an arcing fault. It is measured in calories per square centimeter (cal/cm²). The threshold for the onset of a second-degree burn is 1.2 cal/cm² — this is the PPE Category 0 boundary. Arc flash events at typical industrial voltages and fault currents can easily produce 10, 20, or even 50+ cal/cm² at normal working distances, which without appropriate PPE would cause severe or fatal burns.</p>
+
+<h2>The IEEE 1584 Lee Method</h2>
+<p>The Lee method, incorporated in IEEE 1584, calculates incident energy using the formula: E = 2.142 × 10⁶ × V² × I × t / D², where V is the system line-to-line voltage in kV, I is the available three-phase bolted fault current in kA, t is the arcing time in seconds (determined by the upstream overcurrent protective device clearing time), and D is the working distance in millimeters.</p>
+<p>This method gives a conservative estimate suitable for planning and PPE selection in the field. A full arc flash study per IEEE 1584-2018 — which accounts for electrode orientation, enclosure geometry, arc gap, and detailed system impedance — is required for permanent arc flash label calculation and provides more precise results. The Lee method is appropriate for preliminary assessment, determining whether work can proceed energized, and verifying that labeled equipment values are in the right range.</p>
+
+<h2>NFPA 70E PPE Categories</h2>
+<p>NFPA 70E Table 130.7(C)(15)(c) defines five PPE categories based on incident energy:</p>
+<ul>
+<li><strong>Category 0 (below 1.2 cal/cm²):</strong> Minimum arc-rated clothing, face shield. Available for some low-voltage, high-impedance circuits.</li>
+<li><strong>Category 1 (1.2 to 4 cal/cm²):</strong> 4 cal/cm² arc-rated shirt and pants, arc-rated face shield, hard hat, safety glasses. Common for 120V panel work on systems with very fast-clearing upstream protection.</li>
+<li><strong>Category 2 (4 to 8 cal/cm²):</strong> 8 cal/cm² arc-rated ensemble, hearing protection, leather gloves. Typical for 480V panelboards with standard breakers.</li>
+<li><strong>Category 3 (8 to 25 cal/cm²):</strong> 25 cal/cm² arc-rated jacket, pants, and balaclava hood. Required for 480V MCCs and switchboards with longer clearing times.</li>
+<li><strong>Category 4 (25 to 40 cal/cm²):</strong> 40 cal/cm² arc flash suit, heavy leather gloves, arc-rated head and face protection. Required for medium-voltage equipment and some high-fault 480V systems.</li>
+<li><strong>Above 40 cal/cm²:</strong> No PPE rating is sufficient. The work must be de-energized, or the protection system must be modified to reduce the available incident energy to the 40 cal/cm² limit.</li>
+</ul>
+
+<h2>Working Distance Standards</h2>
+<p>NFPA 70E specifies standard working distances for different equipment types. For motor control center (MCC) buckets: 18 inches (455mm). For switchboards and panelboards: 24 inches (610mm). For open switchgear: 36 inches (910mm). Working distance is the key variable in determining incident energy — doubling the working distance reduces incident energy by a factor of four (since E ∝ 1/D²).</p>
+
+<h2>Arc Flash at ANO and ORNL</h2>
+<p>Arkansas Nuclear One operates multiple 480V MCCs throughout the plant for reactor cooling pumps, emergency diesel generators, and auxiliary systems. ANO's electrical workers conduct energized work under the plant's Electrical Safe Work Practices procedure, which requires arc flash analysis for every energized task. Nuclear plants are subject to NRC 10 CFR 50 requirements, DOE O 440.1B, and OSHA 1910.333 for energized electrical work — all of which reference or incorporate NFPA 70E requirements.</p>
+<p>ORNL's research facilities present a particularly complex arc flash environment because laboratory electrical systems are often non-standard, older, and have mixed overcurrent protection that may not be well-documented. Before any energized electrical work at ORNL building systems, arc flash assessment is required under ORNL's Electrical Safety Procedure.</p>
+<p>Use the free Arc Flash Calculator at Kojie.works to estimate incident energy for any system voltage from 208V to 13.8kV, with common equipment configurations and clearing times pre-loaded for quick field assessments.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "differential-pressure-flow-transmitter-calculation-guide",
+    title: "Differential Pressure Flow Calculator: DP Transmitter 4–20mA to Flow Rate and ISO 5167 Orifice Plate",
+    date: "2026-03-31",
+    readTime: "9 min read",
+    excerpt: "Every nuclear plant and process facility uses differential pressure to measure flow. Converting a 4–20mA DP transmitter signal to actual flow rate — or sizing an orifice plate for a known flow — requires understanding the square root extraction principle. No clean free calculator exists. Here is the complete guide.",
+    tags: ["DP Flow Calculator", "Differential Pressure Flow", "4-20mA to Flow", "Orifice Plate Calculator", "ISO 5167", "ORNL Process Instrumentation", "Flow Transmitter"],
+    content: `
+<h2>Differential Pressure Flow Measurement: The Nuclear Plant Standard</h2>
+<p>Differential pressure (DP) flow measurement is the most widely used flow measurement technology in nuclear power plants and process facilities. At Arkansas Nuclear One, reactor coolant flow, feedwater flow, and steam flow are all measured using DP transmitters connected to flow elements — orifice plates, venturi tubes, or flow nozzles — installed in process piping. At Oak Ridge National Laboratory, DP measurement monitors cooling water flow to experimental systems, process gas flows in isotope production facilities, and utility steam throughout the campus.</p>
+<p>The fundamental principle: when a fluid passes through a restriction (such as an orifice plate), the pressure drops in proportion to the square of the flow velocity. By measuring the differential pressure across the restriction with a DP transmitter, the flow rate can be calculated. Every instrumentation technician who has ever troubleshot a flow loop at ORNL or ANO has needed to convert a DP transmitter milliamp output to an actual flow rate — and there is no clean free tool to do this calculation.</p>
+
+<h2>The Square Root Extraction Principle — Why It Matters</h2>
+<p>The critical non-linearity in DP flow measurement is the square root relationship: Flow rate is proportional to the square root of differential pressure. This means the 4–20mA output of a DP transmitter is linear in ΔP, but the flow is proportional to √ΔP.</p>
+<p>In practice: at 50% of the transmitter's maximum differential pressure (12mA output), the actual flow rate is not 50% of maximum — it is √0.5 = 70.7% of maximum flow. At 25% of maximum ΔP (8mA output), flow is √0.25 = 50% of maximum. This square root characteristic is the source of significant confusion in flow loop troubleshooting when technicians apply linear reasoning to a nonlinear measurement.</p>
+<p>The calculation: if your DP transmitter is reading X mA, the actual flow is Q_max × √((X - 4) / 16). At 4mA, flow is zero. At 20mA, flow is Q_max × √(1) = 100% of maximum flow. At 12mA (midscale), flow is Q_max × √(0.5) = 70.7% of maximum.</p>
+
+<h2>Square Root Extraction in DCS/Control Systems</h2>
+<p>Most modern Distributed Control Systems (DCS) and Programmable Logic Controllers (PLC) perform square root extraction automatically in the input module configuration or in the control algorithm. However, in legacy systems at older ORNL buildings and some ANO auxiliary systems, the DP transmitter output may be configured as a linear ΔP signal that requires manual square root extraction in the engineering display. The Kojie.works DP Flow Calculator handles both modes: 4–20mA to flow rate (with configurable Q_max), and full ISO 5167 orifice plate calculation from pipe diameter, orifice bore, and differential pressure.</p>
+
+<h2>ISO 5167 Orifice Plate Sizing</h2>
+<p>ISO 5167 (equivalent to ASME MFC-3M) is the international standard governing the calculation of flow through differential pressure flow elements. For a sharp-edged orifice plate (the most common configuration at ANO and ORNL), the flow equation is: Q = Cd × E × (π/4) × d² × √(2ΔP/ρ), where Cd is the discharge coefficient (approximately 0.6101 for sharp-edge orifice plates with standard flange taps), E is the velocity of approach factor (1/√(1 − β⁴), where β = d/D is the ratio of orifice bore to pipe inside diameter), d is the orifice bore diameter in meters, ΔP is the differential pressure in Pascals, and ρ is the fluid density in kg/m³.</p>
+<p>The valid range for ISO 5167 orifice plates: β ratio between 0.1 and 0.75, Reynolds number above 5,000. Below Re 5,000, the discharge coefficient becomes Reynolds-number-dependent and less predictable, which is why orifice plates are not recommended for very viscous fluids or very low velocities.</p>
+
+<h2>Common Fluids in Nuclear Plant Flow Measurement</h2>
+<p>At Arkansas Nuclear One, the primary fluids measured by DP flow transmitters are: reactor coolant water (at approximately 293°C and 155 bar at operating conditions — density approximately 740 kg/m³), feedwater (approximately 215°C entering the steam generator), main steam (two-phase considerations apply), and service water (ambient temperature, approximately 998 kg/m³).</p>
+<p>At ORNL, the fluids are more varied: chilled water for laboratory cooling (7–12°C, density approximately 1000 kg/m³), hot water heating circuits, process gases in isotope production (argon, nitrogen, helium), steam on the ORNL steam distribution system, and liquid radioactive waste transfers in research reactor support facilities. The DP Flow Calculator at Kojie.works includes pre-configured fluid properties for water at 20°C, 60°C, and 100°C, standard air, natural gas, and saturated steam at 100°C and 150°C.</p>
+
+<h2>Practical Troubleshooting Tips</h2>
+<p>When a DP flow transmitter reads unexpectedly high or low: first verify the transmitter output in mA at the field terminal strip (bypass the DCS display, which may have display engineering unit conversion errors). Convert the mA reading to flow rate using the square root formula above. Compare to expected flow from heat balance or pump characteristic curves. If the DP reading is consistent with an independent flow estimate but the DCS display is wrong, the problem is in the display engineering unit scaling — not the transmitter. If the DP reading itself is wrong, check for plugged impulse lines (a common issue in slurry service or wastewater applications), partially closed isolating valves, or transmitter calibration drift from the last calibration cycle.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "available-fault-current-short-circuit-nec-110-9-guide",
+    title: "Available Fault Current Calculator: NEC 110.9 Short Circuit kA for Data Centers and Nuclear Facilities",
+    date: "2026-03-31",
+    readTime: "8 min read",
+    excerpt: "Every electrical panel installation requires knowing the available fault current at the service point. NEC 110.9 mandates that all overcurrent devices have an interrupting capacity greater than the available fault current. Here is how to calculate available fault current (kA) from transformer kVA and %Z — with a free calculator.",
+    tags: ["Available Fault Current Calculator", "Short Circuit Current", "NEC 110.9", "Transformer %Z", "Fault Current kA", "Data Center Electrical", "Arc Flash Study"],
+    content: `
+<h2>NEC 110.9: The Requirement That Trips Up Every Data Center Build</h2>
+<p>National Electrical Code Section 110.9 requires that every overcurrent protective device — circuit breakers, fuses, and molded-case switches — have an interrupting capacity (IC) rating at least equal to the available fault current at its installation point. A breaker with a 10,000 ampere interrupting capacity (10 kAIC) installed at a panel where the available fault current is 22 kA is a code violation and a safety hazard. If a bolted fault occurs at that panel, the breaker will fail catastrophically — potentially causing an explosion, fire, or severe arc flash — rather than safely interrupting the fault current.</p>
+<p>This is one of the most commonly missed code requirements in data center builds, commercial buildings, and industrial installations because the available fault current is not written on any label in the building — it must be calculated from the serving transformer's nameplate data. Most standard commercial circuit breakers are rated at 10 kAIC or 22 kAIC. For larger distribution equipment, 65 kAIC ratings are common. Understanding what fault current is actually available at each panel is the foundation of both NEC compliance and arc flash analysis.</p>
+
+<h2>How to Calculate Available Fault Current at the Transformer Secondary</h2>
+<p>The available three-phase fault current at the transformer secondary terminals is: Isc = (kVA × 1000) / (√3 × V_LL × %Z/100), where kVA is the transformer rating, V_LL is the secondary line-to-line voltage in volts, and %Z is the transformer's impedance percentage from its nameplate.</p>
+<p>Example: A 480V, 1000 kVA transformer with %Z = 5.75%: Isc = (1000 × 1000) / (√3 × 480 × 0.0575) = 1,000,000 / 47.88 = 20,885 A = approximately 20.9 kA. This means any breaker at the 480V switchboard served by this transformer must have at least 22 kAIC rating — a 10 kAIC breaker would be a code violation.</p>
+<p>For a single-phase transformer, the formula simplifies to: Isc = (kVA × 1000) / (V_secondary × %Z/100).</p>
+
+<h2>Typical Transformer %Z Values</h2>
+<p>The %Z value is always on the transformer nameplate and in the transformer specification sheet. Typical values: for small distribution transformers (≤225 kVA), %Z is typically 2.0–3.0%, which produces relatively low fault currents; for medium transformers (300–750 kVA), %Z is typically 4.0–5.75%; for large transformers (1000–2500 kVA), %Z ranges from 4.0–6.0%; for very large power transformers (≥2500 kVA), %Z may be 5.5–8.0%. Higher %Z = lower fault current available. Utilities sometimes specify transformers with high %Z specifically to reduce fault current and allow the use of lower-rated switchgear.</p>
+
+<h2>Cable Impedance: Fault Current Reduction at Downstream Panels</h2>
+<p>The available fault current decreases with distance from the transformer due to the impedance of the conductors between the transformer and the downstream panel. For a run of conductors with resistance R (in ohms) between the transformer and a downstream panel, the available fault current at the panel is: Isc_panel = Isc_transformer × M, where M = 1 / (1 + Z_cable × Isc / (1000 × V_LL × √3)). This reduction can be significant for long cable runs or small conductor sizes. A 150-foot run of 2/0 copper conductors from a 480V transformer secondary to a remote distribution panel might reduce the available fault current from 22 kA to 18 kA — still above the 10 kAIC threshold, but meaningfully lower than at the transformer terminals.</p>
+
+<h2>Data Center Application</h2>
+<p>In commercial data center builds — a key specialty of Guardian Posse under Robert Collins' infrastructure engineering practice — the available fault current calculation is mandatory for every level of the power distribution hierarchy: main switchgear (typically 480V), PDU (Power Distribution Unit) transformers (step-down to 208V or 120V), UPS output panels, and individual rack-level circuit breakers. The fault current cascades down through each transformer step, with the available current at each level determined by the upstream transformer's rating and the intervening cable impedance.</p>
+<p>For data center electrical engineers, the most common scenario is a 480V service with 1500–2500 kVA utility transformer, stepping down through 480V to 208V PDU transformers to rack-level strip-style PDUs. The 480V side of a 2500 kVA transformer at 5.75%Z can produce over 35 kA available fault current — requiring 65 kAIC-rated 480V switchgear. The 208V secondary of a 225 kVA PDU transformer at 5.75%Z produces approximately 11 kA, which is within the 22 kAIC rating of standard 208V distribution equipment.</p>
+<p>Use the free Fault Current Calculator at Kojie.works to compute available fault current at any point in your power distribution system with transformer kVA, %Z, system voltage, and optional cable size and length inputs.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "specific-activity-radionuclide-calculator-guide",
+    title: "Specific Activity Calculator: Ci/g and Bq/g for Any Radionuclide — Nuclear D&D Source Terms",
+    date: "2026-03-31",
+    readTime: "7 min read",
+    excerpt: "Specific activity — the radioactivity per unit mass of a radionuclide — is one of the most fundamental quantities in nuclear engineering, decommissioning source term analysis, and radiation protection. From Co-60 activation in reactor steelwork to Cs-137 in waste streams and Am-241 in smoke detectors, here is the complete guide to calculating specific activity.",
+    tags: ["Specific Activity Calculator", "Specific Activity Ci/g", "Radionuclide Source Term", "Co-60 Specific Activity", "Cs-137 Specific Activity", "Nuclear D&D", "ANO Source Term", "ORNL Isotopes"],
+    content: `
+<h2>What Is Specific Activity?</h2>
+<p>Specific activity is the radioactivity of a radionuclide per unit mass — how many disintegrations per second (becquerels) or disintegrations per minute (dpm) are produced by each gram of a pure isotope. It is a fixed physical constant for each isotope, derived directly from the fundamental relationship between decay rate and atomic mass: SA = λ × N_A / M_r, where λ = ln(2) / t½ is the decay constant in inverse seconds, N_A = 6.02214076 × 10²³ is Avogadro's number (atoms per mole), and M_r is the atomic mass in grams per mole.</p>
+<p>The practical consequence of this relationship is that short-lived isotopes have very high specific activities (they decay rapidly per gram), while long-lived isotopes have very low specific activities. Polonium-210 (half-life 138 days) has a specific activity of 4,490 Ci/g — nearly incomprehensibly radioactive. Uranium-238 (half-life 4.47 billion years) has a specific activity of 3.36 × 10⁻⁷ Ci/g — essentially non-hazardous in terms of radioactivity per gram, though still chemically toxic as a heavy metal.</p>
+
+<h2>Key Isotopes in Nuclear Decommissioning Source Terms</h2>
+<p><strong>Cobalt-60</strong> is the dominant activation product in nuclear power plant steel components. Reactor vessel internals, piping, and structural steel exposed to the reactor neutron field become activated — stable Co-59 in the steel captures a neutron to form radioactive Co-60. With a half-life of 5.27 years and a specific activity of 1,131 Ci/g, Co-60 is one of the most significant dose contributors in power reactor D&D work. At Arkansas Nuclear One, activated reactor coolant system piping removed during D&D will contain Co-60 as the primary isotope determining waste classification and handling dose rates.</p>
+<p><strong>Cesium-137</strong> (half-life 30.17 years, specific activity 87.1 Ci/g) is the most commonly encountered fission product in nuclear decommissioning. It deposits on reactor coolant system surfaces during fuel element failures, accumulates in reactor coolant chemistry, and concentrates in evaporator bottoms and filter cartridges. Cs-137 is the isotope that most commonly triggers waste classification upgrades from Class A to Class B or C low-level radioactive waste.</p>
+<p><strong>Tritium (H-3)</strong> is uniquely important at ORNL and at research reactors. With a half-life of 12.32 years and specific activity of 9,620 Ci/g, tritium binds to facility surfaces and equipment as tritiated water (HTO), making decontamination difficult and final status surveys for H-3 among the most challenging in MARSSIM survey practice. The KUMC facility (32,600 sq ft, 4 levels) operated with C-14 and H-3 as the primary isotopes — both are pure beta emitters requiring liquid scintillation counting for surface activity verification.</p>
+<p><strong>Carbon-14</strong> (half-life 5,730 years, specific activity 4.46 Ci/g) has a long half-life that makes it persistently present in organic materials — graphite moderator in gas-cooled reactors, activated carbon in off-gas systems, and organic materials irradiated in research reactors. C-14 free release surveys require proportional counting or liquid scintillation, not standard GM survey instrumentation.</p>
+<p><strong>Americium-241</strong> (half-life 432.2 years, specific activity 3.43 Ci/g) is the decay product of Pu-241 (half-life 14.3 years). In any facility that handled plutonium — ANO fuel storage areas, ORNL isotope separation facilities — Am-241 builds in over decades from Pu-241 decay and is detectable by its 59.5 keV gamma emission. Am-241 is also the radiation source in approximately 400 million residential smoke detectors in the US, each containing approximately 1 microcurie (0.29 nanograms) of Am-241.</p>
+
+<h2>Using Specific Activity for Source Term Development</h2>
+<p>In nuclear D&D project planning, specific activity combined with mass estimates allows calculation of total activity inventory — the source term. For example, if characterization data indicates that 500 kg of reactor internals steel contains 0.5 ppm Co-60 by mass activation analysis, the total Co-60 mass is 0.25 g, and the total activity is 0.25 g × 1,131 Ci/g = 283 Ci of Co-60. From this total activity, the project team can calculate transportation index, waste classification, shielding requirements for waste containers, and worker dose during disassembly.</p>
+<p>The free Specific Activity Calculator at Kojie.works includes 20 isotopes pre-loaded with accurate half-life and atomic mass data, plus a custom isotope entry for any radionuclide. Outputs are provided in Ci/g, Bq/g, GBq/g, TBq/g, Ci/kg, and Bq/kg. An optional mass input calculates total activity in the quantity of material specified, giving Ci, mCi, MBq, and TBq directly for source term documentation.</p>
+    `.trim(),
+  },
+
+  {
+    slug: "project-s-curve-earned-value-management-reporting-guide",
+    title: "S-Curve Generator: Planned vs Actual Project Progress Reporting for Nuclear D&D and Data Center Builds",
+    date: "2026-03-31",
+    readTime: "8 min read",
+    excerpt: "The S-curve is the universal language of project cost control — the planned cumulative spend curve against which actual expenditure is tracked to determine whether a project is on budget and on schedule. No free tool generates this curve properly for project controllers. Here is the complete guide plus a free S-curve generator.",
+    tags: ["S-Curve Generator", "Project S-Curve", "Earned Value Management", "Project Progress Curve", "Planned Value", "Nuclear Decommissioning Project Control", "Data Center Project Management"],
+    content: `
+<h2>What Is a Project S-Curve?</h2>
+<p>An S-curve is a graph of cumulative project expenditure (or progress) plotted against time, from project start to project completion. The name derives from the characteristic shape: expenditure is slow at the start of a project (mobilisation, procurement, planning), ramps up steeply through the main execution phase, and flattens again toward the end (commissioning, close-out, defects rectification, regulatory review). This pattern produces a curve with the shape of a stretched letter S.</p>
+<p>The S-curve is the central visual tool of project cost control because it makes the comparison between planned expenditure and actual expenditure immediately visible. On a single chart, the project controller can show management whether the project is spending ahead of the plan (potential scope addition or cost inefficiency), behind the plan (potential schedule delay or slow mobilisation), or on track. The area between the planned S-curve and the actual expenditure curve — the "banana" region — is the most informative single visual in construction project management.</p>
+
+<h2>Why the S-Shape Is Natural in Project Work</h2>
+<p>The S-shape emerges organically from the lifecycle of any project. In the early phases, spend is limited: site mobilisation, procurement of long-lead equipment (which often requires deposits but not full payment until delivery), preliminary design, regulatory submittals, and workforce build-up all consume calendar time but relatively little budget. The majority of project budget is consumed in the middle phases when the full workforce is deployed, bulk materials are being delivered and installed, and multiple work packages are executing in parallel. Late-phase spending decelerates as each work package closes out, the workforce demobilizes, and the project transitions to inspection, testing, and regulatory approval — activities that are intense in time and management attention but relatively light in dollar expenditure.</p>
+<p>For nuclear decommissioning projects at facilities like ANO or ORNL, the S-shape is particularly pronounced. The early phase includes building characterisation surveys, licence amendment submittals to the NRC, waste disposal facility arrangements, and decommissioning plan development — all time-consuming regulatory activities with relatively low direct cost. The middle phase is radiological demolition: removing activated reactor components, decontaminating surfaces, characterising and packaging waste, and shipping to disposal. This is the high-cost phase. The final phase is the Final Status Survey, MARSSIM survey unit clearance measurements, licence termination documentation, and NRC review — again, time-intensive but relatively low direct cost.</p>
+
+<h2>Generating the Planned S-Curve</h2>
+<p>The planned S-curve is developed by distributing the project's total budget (Budget at Completion, or BAC) across time periods according to the expected expenditure pattern. The Kojie.works S-Curve Generator offers four distribution shapes: S-curve (logistic function — the most realistic for most projects), linear (constant spend rate — appropriate only for continuous-production projects), front-loaded (square root function — appropriate for procurement-heavy projects where materials are purchased early), and back-loaded (quadratic function — appropriate for testing and commissioning-heavy projects).</p>
+<p>Once the planned curve is generated, the project controller enters actual cumulative expenditure data period by period. The chart plots both curves simultaneously, and the tool computes real-time EVM metrics: Schedule Performance Index (SPI) and Cost Performance Index (CPI) from the latest data point, and Estimate at Completion (EAC) based on current efficiency.</p>
+
+<h2>Reading the S-Curve in Practice</h2>
+<p>If the actual cumulative expenditure curve tracks below the planned curve, the project is under-spending. This can mean two very different things: the project is ahead of the work plan (doing more work for less money — favorable) or the project is behind the work plan (less work has been done than was planned for this period — unfavorable). The S-curve alone cannot distinguish these two scenarios — that requires comparing cumulative expenditure against earned value (the budgeted cost of work actually performed). This is why the S-Curve Generator integrates with the EVM metrics to compute SPI and CPI when actual data is entered.</p>
+<p>In data center project management — a core capability of Guardian Posse under Robert Collins' infrastructure engineering work — the S-curve is used for monthly progress reporting to the owner, for Claim Assessment meetings, and for justifying schedule extension claims when utility delays or owner-caused delays push actual expenditure below the planned curve through no fault of the contractor.</p>
+<p>In nuclear D&D project management, the S-curve appears in the Decommissioning Cost Estimate updates submitted to the NRC, in DOE Office of Environmental Management (EM) project reporting, and in monthly project status reports to the facility owner. The period-by-period planned value table generated by the S-Curve Generator can be directly exported to support cost-loaded schedule baselines in Primavera P6 or Microsoft Project.</p>
+
+<h2>Connecting S-Curve to EVM</h2>
+<p>The planned S-curve defines the Planned Value (PV) for each time period. When actual cost (AC) data is entered and the amount of work actually completed (expressed as a percentage of total scope) is estimated, Earned Value (EV) can be calculated as BAC × (% complete). With PV, EV, and AC defined, the full suite of EVM metrics follows: SV = EV − PV (positive = ahead of schedule), CV = EV − AC (positive = under budget), SPI = EV/PV (>1 = ahead of schedule), CPI = EV/AC (>1 = under budget), EAC = BAC/CPI (forecast final cost). Use the EVM Calculator at Kojie.works for full nine-metric EVM analysis.</p>
+    `.trim(),
+  },
 ];

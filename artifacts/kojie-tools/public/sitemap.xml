@@ -441,6 +441,66 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://kojie.works/kojie-tools/thermocouple-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/arc-flash-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/dp-flow-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/fault-current-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/specific-activity-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/s-curve-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/thermocouple-millivolt-temperature-calculator-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/arc-flash-incident-energy-ppe-category-calculator-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/differential-pressure-flow-transmitter-calculation-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/available-fault-current-short-circuit-nec-110-9-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/specific-activity-radionuclide-calculator-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/kojie-tools/blog/project-s-curve-earned-value-management-reporting-guide</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://kojie.works/kojie-tools/blog/rtd-thermocouple-nuclear-instrumentation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
