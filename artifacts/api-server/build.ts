@@ -28,7 +28,6 @@ const allowlist = [
   "openai",
   "passport",
   "passport-local",
-  "pg",
   "stripe",
   "uuid",
   "ws",
@@ -36,6 +35,10 @@ const allowlist = [
   "zod",
   "zod-validation-error",
 ];
+
+// Packages that must always be treated as external (resolved at runtime)
+// pg is workspace-level and used via dynamic import in dbConnector.ts
+const alwaysExternal = ["pg"];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
@@ -74,7 +77,7 @@ async function buildAll() {
       "process.env.NODE_ENV": '"production"',
     },
     minify: true,
-    external: externals,
+    external: [...externals, ...alwaysExternal],
     logLevel: "info",
   });
 }
