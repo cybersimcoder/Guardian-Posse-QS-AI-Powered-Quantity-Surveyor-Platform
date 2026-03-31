@@ -183,7 +183,12 @@ export default function CompressorCalculator() {
                   </div>
                 ))}
               </div>
-              <SaveToProject tool="compressor-calculator" data={{ tool: "Compressor Power Calculator", inputs: { flowIn, P1, P2, T1, effComp, mechEff, gas: gas.label }, outputs: { bhp_shaft: r.bhp_shaft, kW_shaft: r.kW_shaft, stages: r.stages, T2_F: r.T2_F } }} label="Save Compressor Calculation" />
+              <SaveToProject
+                tool="compressor-calculator"
+                toolLabel="Compressor Power Calculator"
+                inputs={{ flowIn, P1, P2, T1, effComp, mechEff, gas: gas.label }}
+                outputs={{ bhp_shaft: r.bhp_shaft, kW_shaft: r.kW_shaft, stages: r.stages, T2_F: r.T2_F }}
+              />
             </div>
           )}
 

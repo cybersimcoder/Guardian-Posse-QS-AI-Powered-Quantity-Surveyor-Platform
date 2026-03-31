@@ -125,7 +125,12 @@ export default function PumpCalculator() {
                   </div>
                 ))}
               </div>
-              <SaveToProject tool="pump-calculator" data={{ tool: "Pump BHP Calculator", inputs: { flow, head, sg, effPump, effMot, units }, outputs: { bhp: r.bhp, kW: r.kW, kWe: r.kWe, motorHP: r.motorHP, recommendedFrame: r.rec, specificSpeed: r.Ns, pumpType: r.pumpType } }} label="Save Pump Calculation" />
+              <SaveToProject
+                tool="pump-calculator"
+                toolLabel="Pump BHP Calculator"
+                inputs={{ flow, head, sg, effPump, effMot, units }}
+                outputs={{ bhp: r.bhp, kW: r.kW, kWe: r.kWe, motorHP: r.motorHP, recommendedFrame: r.rec, specificSpeed: r.Ns, pumpType: r.pumpType }}
+              />
             </div>
           )}
 

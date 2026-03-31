@@ -197,8 +197,9 @@ export default function EACCalculator() {
           {r && (
             <SaveToProject
               tool="eac-calculator"
-              data={{ tool: "EAC Method Selector", inputs: p, outputs: r.results.map(m => ({ method: m.name, eac: m.eac, vac: m.vac })) }}
-              label="Save EAC Analysis"
+              toolLabel="EAC Method Selector"
+              inputs={{ bac: p.bac, pv: p.pv, ev: p.ev, ac: p.ac }}
+              outputs={{ methods: r.results.map(m => ({ method: m.name, eac: m.eac, vac: m.vac })), cpi: r.cpi, spi: r.spi }}
             />
           )}
 

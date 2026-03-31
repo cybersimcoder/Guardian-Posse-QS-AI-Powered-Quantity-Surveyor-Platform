@@ -177,7 +177,12 @@ export default function TCPICalculator() {
               </div>
 
               {saveData && (
-                <SaveToProject tool="tcpi-calculator" data={saveData} label="Save TCPI Analysis" />
+                <SaveToProject
+                  tool="tcpi-calculator"
+                  toolLabel="TCPI Calculator"
+                  inputs={{ bac: p.bac, ev: p.ev, ac: p.ac, eac: p.eac || undefined }}
+                  outputs={{ tcpi_bac: r!.tcpiBac, tcpi_eac: r!.tcpiEac, cpi: r!.cpi }}
+                />
               )}
             </div>
           )}

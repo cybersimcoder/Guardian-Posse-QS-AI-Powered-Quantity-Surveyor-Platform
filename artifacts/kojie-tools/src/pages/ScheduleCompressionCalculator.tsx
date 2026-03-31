@@ -45,7 +45,7 @@ export default function ScheduleCompressionCalculator() {
   const rCrash = useMemo(() => {
     if (mode !== "crash" || pC.orig <= 0 || pC.target <= 0) return null;
     const needed  = pC.orig - pC.target;
-    if (needed <= 0) return { needed: 0, achievable: true, daystoCrash: 0, crashCost: 0, totalCost: pC.oCost, limitHit: false };
+    if (needed <= 0) return { needed: 0, achievable: true, daysCrashed: 0, crashCost: 0, totalCost: pC.oCost, limitHit: false };
     const maxCrash   = pC.limit > 0 ? Math.min(needed, pC.limit) : needed;
     const achievable = maxCrash >= needed;
     const daysCrashed = achievable ? needed : maxCrash;
@@ -168,7 +168,12 @@ export default function ScheduleCompressionCalculator() {
                   </div>
                 ))}
               </div>
-              <SaveToProject tool="schedule-compression" data={{ tool: "Schedule Compression", mode: "crash", inputs: pC, outputs: rCrash }} label="Save Compression Analysis" />
+              <SaveToProject
+                tool="schedule-compression"
+                toolLabel="Schedule Compression Estimator"
+                inputs={{ mode: "crash", ...pC }}
+                outputs={{ daysCrashed: rCrash.daysCrashed, crashCost: rCrash.crashCost, totalCost: rCrash.totalCost, achievable: rCrash.achievable }}
+              />
             </div>
           )}
 

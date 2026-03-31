@@ -192,7 +192,12 @@ export default function PipelinePressureDrop() {
                 ))}
               </div>
 
-              <SaveToProject tool="pipeline-pressure-drop" data={{ tool: "Pipeline Pressure Drop", inputs: { diameter, length, flowRate, fluid: fluid.label, material: mat.label, units }, outputs: { dP_psi: r.dP_psi, dP_kPa: r.dP_kPa, velocity_ms: r.v, Re: r.Re, regime: r.regime } }} label="Save Pressure Drop" />
+              <SaveToProject
+                tool="pipeline-pressure-drop"
+                toolLabel="Pipeline Pressure Drop Calculator"
+                inputs={{ diameter, length, flowRate, fluid: fluid.label, material: mat.label, units }}
+                outputs={{ dP_psi: r.dP_psi, dP_kPa: r.dP_kPa, velocity_ms: r.v, Re: r.Re, regime: r.regime }}
+              />
             </div>
           )}
 

@@ -249,7 +249,12 @@ export default function PipeWallThickness() {
                 This tool is for preliminary engineering use only. Final thickness selection must be verified by a licensed engineer per applicable code and jurisdictional requirements.
               </div>
 
-              <SaveToProject tool="pipe-wall-thickness" data={{ tool: "ASME B31.3 Pipe Wall Thickness", inputs: { material: mat.label, weld: weld.label, OD: r.OD, pressure: r.P, ca: r.CA }, outputs: { t_calc: r.t_calc, t_min: r.t_min, t_ordered: r.t_ordered, mawp: r.mawp, recSch: r.recSch } }} label="Save Wall Thickness Calc" />
+              <SaveToProject
+                tool="pipe-wall-thickness"
+                toolLabel="ASME B31.3 Pipe Wall Thickness"
+                inputs={{ material: mat.label, weld: weld.label, OD: r.OD, pressure: r.P, ca: r.CA }}
+                outputs={{ t_calc: r.t_calc, t_min: r.t_min, t_ordered: r.t_ordered, mawp: r.mawp, recSch: r.recSch }}
+              />
             </div>
           )}
 

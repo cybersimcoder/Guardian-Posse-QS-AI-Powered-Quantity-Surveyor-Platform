@@ -142,7 +142,12 @@ export default function FloatBurnRateCalculator() {
                 ))}
               </div>
 
-              <SaveToProject tool="float-burn-rate" data={{ tool: "Float Burn Rate Calculator", inputs: { origFloat: p.orig, currentFloat: p.current, pctComplete: p.pct, remainDur: p.remain }, outputs: { projectedFloat: r.projAtComp, burnPerPct: r.burnPerPct, consumed: r.consumed } }} label="Save Float Analysis" />
+              <SaveToProject
+                tool="float-burn-rate"
+                toolLabel="Float Burn Rate Calculator"
+                inputs={{ origFloat: p.orig, currentFloat: p.current, pctComplete: p.pct, remainDur: p.remain }}
+                outputs={{ projectedFloat: r.projAtComp, burnPerPct: r.burnPerPct, consumed: r.consumed }}
+              />
             </div>
           )}
 
