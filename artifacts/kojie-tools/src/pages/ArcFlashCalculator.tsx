@@ -53,9 +53,16 @@ const CLEARING_TIMES: Record<string, number> = {
 };
 
 export default function ArcFlashCalculator() {
-  const [voltKey, setVoltKey]   = useState("0.480");
-  const [customV, setCustomV]   = useState("");
-  const [ibf,     setIbf]       = useState("");
+  const params = useCalcParams();
+  const [voltKey, setVoltKey]   = useState(() => {
+    const v = params.voltage;
+    return v && VOLTAGES.some(x => String(x.v) === v) ? v : "0.480";
+  });
+  const [customV, setCustomV]   = useState(() => {
+    const v = params.voltage;
+    return v && !VOLTAGES.some(x => String(x.v) === v) ? v : "";
+  });
+  const [ibf,     setIbf]       = useState(params.ibf ?? "");
   const [distKey, setDistKey]   = useState('MCC bucket (460mm / 18")');
   const [customD, setCustomD]   = useState("");
   const [timeKey, setTimeKey]   = useState('Main breaker — 0.083s (5 cy)');

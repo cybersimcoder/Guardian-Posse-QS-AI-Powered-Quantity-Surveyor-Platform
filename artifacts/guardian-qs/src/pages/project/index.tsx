@@ -99,7 +99,21 @@ interface CalcSession {
   outputs: Record<string, any>;
 }
 
-function SavedCalculations({ projectId }: { projectId: string }) {
+function buildReopenUrl(s: CalcSession, projectId: string, projectName: string): string {
+  const base = `${KOJIE_BASE}/${s.tool}`;
+  const qs = new URLSearchParams({
+    projectId,
+    projectName,
+    ...Object.fromEntries(
+      Object.entries(s.inputs)
+        .filter(([, v]) => v !== null && v !== undefined && typeof v !== "object")
+        .map(([k, v]) => [k.toLowerCase(), String(v)])
+    ),
+  });
+  return `${base}?${qs.toString()}`;
+}
+
+function SavedCalculations({ projectId, projectName }: { projectId: string; projectName: string }) {
   const [open, setOpen] = useState(true);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const { toast } = useToast();
@@ -174,6 +188,16 @@ function SavedCalculations({ projectId }: { projectId: string }) {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <a
+                        href={buildReopenUrl(s, projectId, projectName)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-xs text-primary/70 hover:text-primary px-2 py-1 rounded border border-primary/20 hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                        title="Re-open in Kojie Tools"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Re-open
+                      </a>
                       <button
                         onClick={() => setExpandedId(expandedId === s.id ? null : s.id)}
                         className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border/60 hover:border-border transition-colors"
@@ -606,7 +630,7 @@ export default function ProjectDetail() {
       <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
 
       {/* ── Saved Calculations ────────────────────────────────────────── */}
-      <SavedCalculations projectId={id!} />
+      <SavedCalculations projectId={id!} projectName={project?.name ?? ""} />
 
       {/* ── Edit Modal ───────────────────────────────────────────────── */}
       <Dialog open={showEdit} onOpenChange={v => { if (!v) setShowEdit(false); }}>

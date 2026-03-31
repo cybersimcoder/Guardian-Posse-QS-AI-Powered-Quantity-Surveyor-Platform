@@ -49,12 +49,13 @@ function ragColor(kA: number): string {
 }
 
 export default function FaultCurrentCalculator() {
-  const [phase,    setPhase]   = useState<"3ph" | "1ph">("3ph");
-  const [voltage,  setVoltage] = useState("480");
-  const [kva,      setKva]     = useState("");
-  const [pctZ,     setPctZ]    = useState("5.75");
-  const [cableAWG, setCableAWG] = useState("2/0");
-  const [cableLen, setCableLen] = useState("");
+  const params = useCalcParams();
+  const [phase,    setPhase]   = useState<"3ph" | "1ph">(params.phase === "1ph" ? "1ph" : "3ph");
+  const [voltage,  setVoltage] = useState(params.voltage ?? "480");
+  const [kva,      setKva]     = useState(params.kva ?? "");
+  const [pctZ,     setPctZ]    = useState(params.pctz ?? "5.75");
+  const [cableAWG, setCableAWG] = useState(params.cableawg ?? "2/0");
+  const [cableLen, setCableLen] = useState(params.cablelen ?? "");
   const [showRef,  setShowRef] = useState(false);
 
   const V = parseFloat(voltage);

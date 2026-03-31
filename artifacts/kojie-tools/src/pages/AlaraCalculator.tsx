@@ -92,7 +92,10 @@ function DoseBar({ label, value, limit, color }: { label: string; value: number;
 }
 
 export default function AlaraCalculator() {
-  const [personType, setPersonType] = useState<PersonType>("worker");
+  const params = useCalcParams();
+  const [personType, setPersonType] = useState<PersonType>(
+    params.person && params.person in LIMITS ? (params.person as PersonType) : "worker"
+  );
   const [entries, setEntries] = useState<DoseEntry[]>([newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })]);
   const [nextId, setNextId] = useState(2);
 

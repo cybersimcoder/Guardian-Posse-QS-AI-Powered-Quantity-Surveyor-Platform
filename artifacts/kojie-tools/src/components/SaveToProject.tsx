@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save, CheckCircle2, Loader2, X } from "lucide-react";
+import { Save, CheckCircle2, Loader2, X, FolderOpen } from "lucide-react";
 import { saveCalcSession, CalcSessionPayload } from "@/lib/calcSessions";
 import { useCalcParams } from "@/lib/useCalcParams";
 
@@ -15,9 +15,13 @@ interface SaveToProjectProps {
 type State = "idle" | "open" | "saving" | "saved" | "error";
 
 export default function SaveToProject({ tool, toolLabel, inputs, outputs, resultSummary }: SaveToProjectProps) {
-  const params     = useCalcParams();
+  const params      = useCalcParams();
+  const linkedProjId   = params.projectId ?? "";
+  const linkedProjName = params.projectName ?? "";
+  const isLinked = !!linkedProjId;
+
   const [state,    setState]    = useState<State>("idle");
-  const [projId,   setProjId]   = useState(params.projectId ?? "");
+  const [projId,   setProjId]   = useState(linkedProjId);
   const [email,    setEmail]    = useState(() => {
     try { return localStorage.getItem("kojie_user_email") ?? ""; } catch { return ""; }
   });
@@ -82,17 +86,31 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
         </div>
 
         <div className="space-y-3">
-          <div>
-            <label className="block text-xs text-muted-foreground mb-1">Project ID <span className="text-red-400">*</span></label>
-            <input
-              type="number"
-              value={projId}
-              onChange={e => setProjId(e.target.value)}
-              placeholder="e.g. 1"
-              className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50"
-            />
-            <p className="text-xs text-muted-foreground mt-1">Found in your Guardian QS project URL.</p>
-          </div>
+          {isLinked ? (
+            <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary/8 border border-primary/25">
+              <FolderOpen className="w-4 h-4 text-primary flex-shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-foreground leading-tight">
+                  {linkedProjName || `Project #${linkedProjId}`}
+                </p>
+                {linkedProjName && (
+                  <p className="text-[10px] text-muted-foreground font-mono">Project #{linkedProjId}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label className="block text-xs text-muted-foreground mb-1">Project ID <span className="text-red-400">*</span></label>
+              <input
+                type="number"
+                value={projId}
+                onChange={e => setProjId(e.target.value)}
+                placeholder="e.g. 1"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50"
+              />
+              <p className="text-xs text-muted-foreground mt-1">Found in your Guardian QS project URL.</p>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs text-muted-foreground mb-1">Label</label>
@@ -135,7 +153,9 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
       className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 bg-primary/5 text-primary text-sm font-mono hover:bg-primary/10 transition-colors"
     >
       <Save className="w-4 h-4" />
-      Save to Project
+      {isLinked
+        ? `Save to ${linkedProjName || `Project #${linkedProjId}`}`
+        : "Save to Project"}
     </button>
   );
 }
