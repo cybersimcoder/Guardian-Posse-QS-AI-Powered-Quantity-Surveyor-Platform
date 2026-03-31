@@ -32,6 +32,10 @@ const TOOL_LINKS = [
   { label: "Wire Sizing (NEC)",   path: "/wire-sizing-calculator",   desc: "AWG + derating from NEC 310"     },
   { label: "Voltage Drop",        path: "/voltage-drop-calculator",  desc: "V drop + NEC 3%/5% check"        },
   { label: "Labor Rate Burden",   path: "/labor-rate-calculator",    desc: "Base wage → burdened → billing"  },
+  { label: "Radiation Shielding", path: "/radiation-shielding-calculator", desc: "HVL/TVL — Pb, concrete, steel, water" },
+  { label: "MDA Calculator",      path: "/mda-calculator",           desc: "Min. Detectable Activity (Currie)" },
+  { label: "4–20mA Loop Budget",  path: "/loop-power-budget",        desc: "Compliance V + max cable distance" },
+  { label: "Conduit Fill (NEC)",  path: "/conduit-fill-calculator",  desc: "Chapter 9 Table 4/5 — EMT/RMC/PVC" },
 ];
 
 const TOP_LINKS = [

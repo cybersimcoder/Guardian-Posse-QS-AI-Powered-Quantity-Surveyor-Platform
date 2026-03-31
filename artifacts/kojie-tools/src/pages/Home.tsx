@@ -43,7 +43,7 @@ const tools = [
     color: "from-cyan-500/20 to-transparent",
     border: "hover:border-cyan-500/50",
     iconBg: "bg-cyan-500/10 text-cyan-400",
-    badge: "45 Articles",
+    badge: "48 Articles",
   },
 ];
 

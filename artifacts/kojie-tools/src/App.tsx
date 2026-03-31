@@ -21,6 +21,10 @@ import DataCenterTCO from "@/pages/DataCenterTCO";
 import WireSizingCalculator from "@/pages/WireSizingCalculator";
 import VoltageDropCalculator from "@/pages/VoltageDropCalculator";
 import LaborRateCalculator from "@/pages/LaborRateCalculator";
+import RadiationShieldingCalculator from "@/pages/RadiationShieldingCalculator";
+import MDACalculator from "@/pages/MDACalculator";
+import LoopPowerBudget from "@/pages/LoopPowerBudget";
+import ConduitFillCalculator from "@/pages/ConduitFillCalculator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -70,6 +74,10 @@ function Router() {
           <Route path="/wire-sizing-calculator" component={WireSizingCalculator} />
           <Route path="/voltage-drop-calculator" component={VoltageDropCalculator} />
           <Route path="/labor-rate-calculator" component={LaborRateCalculator} />
+          <Route path="/radiation-shielding-calculator" component={RadiationShieldingCalculator} />
+          <Route path="/mda-calculator" component={MDACalculator} />
+          <Route path="/loop-power-budget" component={LoopPowerBudget} />
+          <Route path="/conduit-fill-calculator" component={ConduitFillCalculator} />
           <Route component={NotFound} />
         </Switch>
       </main>
