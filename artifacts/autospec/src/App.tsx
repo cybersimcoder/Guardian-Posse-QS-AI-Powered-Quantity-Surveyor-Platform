@@ -10,6 +10,10 @@ import VfdSizer from "@/pages/vfd-sizer";
 import MotorLoad from "@/pages/motor-load";
 import Inertia from "@/pages/inertia";
 import BrakingResistor from "@/pages/braking-resistor";
+import SoftStarterSelector from "@/pages/starter-selector";
+import PowerFactor from "@/pages/power-factor";
+import RobotJoint from "@/pages/robot-joint";
+import MotionProfile from "@/pages/motion-profile";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +26,10 @@ function Router() {
         <Route path="/motor-load" component={MotorLoad} />
         <Route path="/inertia" component={Inertia} />
         <Route path="/braking-resistor" component={BrakingResistor} />
+        <Route path="/starter-selector" component={SoftStarterSelector} />
+        <Route path="/power-factor" component={PowerFactor} />
+        <Route path="/robot-joint" component={RobotJoint} />
+        <Route path="/motion-profile" component={MotionProfile} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
