@@ -12,6 +12,7 @@ import {
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
+import { BLOG_POSTS } from "@/data/blogPosts";
 
 /* ─── Tool categories ───────────────────────────────────────────────────── */
 
@@ -311,11 +312,15 @@ const PROBLEMS = [
   },
 ];
 
+/* ─── Live counts (auto-update as tools/posts are added) ────────────────── */
+const TOOL_COUNT = new Set(CATEGORY_META.flatMap(c => c.tools.map(t => t.slug))).size;
+const BLOG_COUNT = BLOG_POSTS.length;
+
 const STATS = [
-  { value: "84", label: "Free engineering calculators" },
-  { value: "57", label: "Expert technical articles" },
-  { value: "8", label: "Engineering domains covered" },
-  { value: "0", label: "Login required — ever" },
+  { value: String(TOOL_COUNT), label: "Free engineering calculators" },
+  { value: String(BLOG_COUNT), label: "Expert technical articles" },
+  { value: "8",                label: "Engineering domains covered" },
+  { value: "0",                label: "Login required — ever" },
 ];
 
 export default function Home() {
@@ -329,15 +334,15 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — 84 Free Engineering Calculators | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls"
-        description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), civil & structural engineering (concrete mix design, beam deflection, soil bearing capacity, retaining wall stability, Manning's flow, AISC steel sections), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC), and O&G process engineering. No login required."
+        title={`Kojie — ${TOOL_COUNT} Free Engineering Calculators | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls`}
+        description={`${TOOL_COUNT} free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), civil & structural engineering (concrete mix design, beam deflection, soil bearing capacity, retaining wall stability, Manning's flow, AISC steel sections), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC), and O&G process engineering. No login required.`}
         keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, concrete mix design calculator ACI 211, beam deflection calculator AISC, soil bearing capacity calculator Terzaghi, retaining wall stability calculator Rankine, Manning's equation calculator open channel, Hazen-Williams pipe sizing, steel section properties AISC W-shape, earthwork cut fill calculator"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Engineering Calculators",
-          "description": "84 free calculators for nuclear decommissioning, electrical engineering, mechanical engineering, computer & electronics engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
+          "description": `${TOOL_COUNT} free calculators for nuclear decommissioning, electrical engineering, mechanical engineering, computer & electronics engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.`,
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -366,7 +371,7 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              84 Free Calculators · No Login · No Paywall
+              {TOOL_COUNT} Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
