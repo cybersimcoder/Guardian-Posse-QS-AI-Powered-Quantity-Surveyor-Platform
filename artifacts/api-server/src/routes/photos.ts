@@ -1,12 +1,31 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { photosTable, stitchJobsTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 
 const router = Router();
+
+// ── GET /api/projects/:id/photos — list all photos for a project ──────────────
+router.get("/projects/:id/photos", async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+    if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project ID" });
+
+    const photos = await db
+      .select()
+      .from(photosTable)
+      .where(eq(photosTable.projectId, projectId))
+      .orderBy(desc(photosTable.uploadedAt));
+
+    return res.json({ photos, count: photos.length });
+  } catch (err) {
+    console.error("Error fetching project photos:", err);
+    return res.status(500).json({ error: "Failed to fetch photos" });
+  }
+});
 
 // Register an uploaded photo in the DB after GCS upload
 router.post("/photos/upload-metadata", async (req, res) => {

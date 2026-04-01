@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRoute } from "wouter";
 import { Upload, Image as ImageIcon, CheckCircle, Search, Filter, Layers, Zap, X, Bot, AlertTriangle, Eye, Maximize2, GitMerge, GitCompare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { AiAssistModal } from "@/components/AiAssistModal";
 import { PhotoCompareModal, type ComparePhoto } from "@/components/PhotoCompareModal";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
+import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -53,10 +54,27 @@ export default function ProjectPhotos() {
   const [stitchJobId, setStitchJobId] = useState<string | null>(null);
   const [stitchStatus, setStitchStatus] = useState<string>("idle");
   const [activeView, setActiveView] = useState<"grid" | "panorama">("grid");
+  const [libraryPhotos, setLibraryPhotos] = useState<UploadedPhoto[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const isPanorama = uploadType === "panorama_360" || uploadType === "panorama_segment";
+
+  // Load real photos from DB on mount
+  useEffect(() => {
+    setLibraryLoading(true);
+    fetch(`${BASE_URL}/api/projects/${projectId}/photos`, {
+      headers: apiHeaders(),
+    })
+      .then(r => r.json())
+      .then((data: any) => {
+        const list: UploadedPhoto[] = Array.isArray(data) ? data : (data.photos ?? []);
+        setLibraryPhotos(list);
+      })
+      .catch(() => {})
+      .finally(() => setLibraryLoading(false));
+  }, [projectId]);
 
   const handleFileSelect = (files: FileList | null) => {
     if (!files) return;
@@ -81,7 +99,7 @@ export default function ProjectPhotos() {
       // Step 1: Request presigned URL
       const metaRes = await fetch(`${BASE_URL}/api/storage/uploads/request-url`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({
           name: uploadFile.file.name,
           size: uploadFile.file.size,
@@ -108,7 +126,7 @@ export default function ProjectPhotos() {
       // Step 3: Register in DB
       const regRes = await fetch(`${BASE_URL}/api/photos/upload-metadata`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({
           projectId,
           objectPath,
@@ -142,6 +160,11 @@ export default function ProjectPhotos() {
       title: "Upload Complete",
       description: `${pending.length} photo${pending.length > 1 ? "s" : ""} uploaded and registered.`,
     });
+    // Reload library from DB to include newly uploaded photos
+    fetch(`${BASE_URL}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
+      .then(r => r.json())
+      .then((data: any) => setLibraryPhotos(Array.isArray(data) ? data : (data.photos ?? [])))
+      .catch(() => {});
   };
 
   const handleStitchRequest = async () => {
@@ -187,17 +210,16 @@ export default function ProjectPhotos() {
     }, 2000);
   };
 
-  // Mock photos for display (would come from API in full implementation)
-  const mockLibraryPhotos = [
-    { id: 1, url: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80", building: "Building 1", wing: "Wing A", status: "analyzed", isPano: false },
-    { id: 2, url: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80", building: "Building 1", wing: "Wing A", status: "analyzed", isPano: true },
-    { id: 3, url: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?w=800&q=80", building: "Building 1", wing: "Wing B", status: "pending", isPano: false },
-    { id: 4, url: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80", building: "Building 2", wing: "Wing A", status: "analyzed", isPano: false },
-    { id: 5, url: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80", building: "Building 2", wing: "Wing B", status: "analyzed", isPano: true },
-    { id: 6, url: "https://images.unsplash.com/photo-1503387762269-e5eb1b9cd989?w=800&q=80", building: "Building 3", wing: "Core", status: "pending", isPano: false },
-  ];
-
-  const allPhotos = [...mockLibraryPhotos];
+  // Map DB photos to display format
+  const allPhotos = libraryPhotos.map(p => ({
+    id: p.id,
+    url: p.fileUrl,
+    building: p.building ?? "Site",
+    wing: p.wing ?? "",
+    status: p.analysisStatus,
+    isPano: p.isPanorama,
+    filename: p.originalFilename,
+  }));
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -225,7 +247,7 @@ export default function ProjectPhotos() {
       {/* Stats bar */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total Photos", value: allPhotos.length + uploadedPhotos.length, icon: ImageIcon, color: "text-primary" },
+          { label: "Total Photos", value: allPhotos.length, icon: ImageIcon, color: "text-primary" },
           { label: "Panoramas", value: allPhotos.filter(p => p.isPano).length, icon: Layers, color: "text-purple-400" },
           { label: "Analyzed", value: allPhotos.filter(p => p.status === "analyzed").length, icon: CheckCircle, color: "text-green-400" },
         ].map(stat => (
@@ -268,83 +290,86 @@ export default function ProjectPhotos() {
       </div>
 
       {/* Photo grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {allPhotos.map(photo => (
-          <div
-            key={photo.id}
-            onClick={() => {
-              setSelectedPhotos(prev => {
-                const next = new Set(prev);
-                if (next.has(photo.id)) {
-                  next.delete(photo.id);
-                } else if (next.size < 2) {
-                  next.add(photo.id);
-                } else {
-                  toast({ title: "2 photos already selected", description: "Deselect one first to pick a different photo.", variant: "destructive" });
-                }
-                return next;
-              });
-            }}
-            className={`group relative rounded-xl overflow-hidden bg-card border aspect-square cursor-pointer transition-all duration-200 ${
-              selectedPhotos.has(photo.id)
-                ? "border-primary ring-2 ring-primary/30"
-                : "border-border hover:border-primary/50"
-            }`}
-          >
-            <img
-              src={photo.url}
-              alt="Construction progress"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
-              <p className="font-bold text-xs text-white">{photo.building}</p>
-              <p className="text-xs text-muted-foreground">{photo.wing}</p>
-              <div className="flex gap-1 mt-1">
-                <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
-                  <Eye className="w-3 h-3 mr-1" /> View
-                </Button>
-                <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
-                  <Zap className="w-3 h-3 mr-1" /> Analyze
-                </Button>
+      {libraryLoading ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm">Loading photo library…</p>
+        </div>
+      ) : allPhotos.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
+            <ImageIcon className="w-8 h-8 text-muted-foreground/40" />
+          </div>
+          <p className="text-sm font-medium text-foreground">No photos yet</p>
+          <p className="text-xs text-muted-foreground max-w-xs">Upload your first batch of site photos. Supports standard images, 360° panoramas, and panorama segments for auto-stitching.</p>
+          <Button onClick={() => setShowUploadModal(true)} className="mt-2 bg-primary text-primary-foreground font-bold">
+            <Upload className="w-4 h-4 mr-2" /> Upload First Photos
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {allPhotos.map(photo => (
+            <div
+              key={photo.id}
+              onClick={() => {
+                setSelectedPhotos(prev => {
+                  const next = new Set(prev);
+                  if (next.has(photo.id)) {
+                    next.delete(photo.id);
+                  } else if (next.size < 2) {
+                    next.add(photo.id);
+                  } else {
+                    toast({ title: "2 photos already selected", description: "Deselect one first to pick a different photo.", variant: "destructive" });
+                  }
+                  return next;
+                });
+              }}
+              className={`group relative rounded-xl overflow-hidden bg-card border aspect-square cursor-pointer transition-all duration-200 ${
+                selectedPhotos.has(photo.id)
+                  ? "border-primary ring-2 ring-primary/30"
+                  : "border-border hover:border-primary/50"
+              }`}
+            >
+              <img
+                src={photo.url}
+                alt={photo.filename ?? "Site photo"}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100"
+                onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+                <p className="font-bold text-xs text-white">{photo.building}</p>
+                <p className="text-xs text-muted-foreground">{photo.wing}</p>
+                <div className="flex gap-1 mt-1">
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
+                    <Eye className="w-3 h-3 mr-1" /> View
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-white hover:bg-white/10">
+                    <Zap className="w-3 h-3 mr-1" /> Analyze
+                  </Button>
+                </div>
               </div>
-            </div>
-            <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
-              {photo.isPano && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
-              {photo.status === "analyzed" ? (
-                <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]"><CheckCircle className="w-2.5 h-2.5 mr-1" /> OK</Badge>
-              ) : (
-                <Badge variant="secondary" className="bg-background/80 backdrop-blur text-[10px]">Pending</Badge>
+              <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                {photo.isPano && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
+                {photo.status === "analyzed" ? (
+                  <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]"><CheckCircle className="w-2.5 h-2.5 mr-1" /> OK</Badge>
+                ) : (
+                  <Badge variant="secondary" className="bg-background/80 backdrop-blur text-[10px]">Pending</Badge>
+                )}
+              </div>
+              {selectedPhotos.has(photo.id) && (
+                <div className="absolute top-2 left-2 flex items-center gap-1">
+                  <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/30">
+                    <CheckCircle className="w-3 h-3 text-primary-foreground" />
+                  </div>
+                  <span className="text-[9px] font-mono bg-black/70 text-primary px-1.5 py-0.5 rounded-full">
+                    {Array.from(selectedPhotos).indexOf(photo.id) === 0 ? "A" : "B"}
+                  </span>
+                </div>
               )}
             </div>
-            {selectedPhotos.has(photo.id) && (
-              <div className="absolute top-2 left-2 flex items-center gap-1">
-                <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/30">
-                  <CheckCircle className="w-3 h-3 text-primary-foreground" />
-                </div>
-                <span className="text-[9px] font-mono bg-black/70 text-primary px-1.5 py-0.5 rounded-full">
-                  {Array.from(selectedPhotos).indexOf(photo.id) === 0 ? "A" : "B"}
-                </span>
-              </div>
-            )}
-          </div>
-        ))}
-
-        {/* Uploaded photos from storage */}
-        {uploadedPhotos.map((photo, i) => (
-          <div key={`uploaded-${i}`} className="group relative rounded-xl overflow-hidden bg-card border border-primary/30 aspect-square ring-1 ring-primary/20">
-            <div className="w-full h-full bg-primary/5 flex items-center justify-center">
-              <div className="text-center">
-                <ImageIcon className="w-8 h-8 text-primary/40 mx-auto mb-2" />
-                <p className="text-xs font-mono text-primary/60 truncate px-2">{photo.originalFilename}</p>
-              </div>
-            </div>
-            <div className="absolute top-2 right-2 flex gap-1">
-              {photo.isPanorama && <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30 text-[10px]">360°</Badge>}
-              <Badge className="bg-primary/20 text-primary border-primary/30 text-[10px]">New</Badge>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Upload Modal */}
       <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>

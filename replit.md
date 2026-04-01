@@ -65,9 +65,18 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 - **Google Cloud Storage (GCS)**: Used for robust and scalable object storage of images.
 - **Containerization**: The system is designed to be runnable within a Replit environment, implying containerization best practices.
 
+## Production Readiness — Completed Fixes (April 2026)
+
+- **GET /api/projects/:id/photos**: New route queries `photosTable` filtered by `projectId`, ordered by `uploadedAt desc`. Photos page now loads real DB photos on mount via `useEffect`.
+- **`x-user-email` headers**: All fetch calls in `documents.tsx` now use `apiHeaders()` from `@/lib/api.ts`.
+- **Knowledge bank user-scoping**: `KnowledgeEntry` has `uploadedBy` field. GET `/documents/knowledge`, GET `/documents/history`, and DELETE `/documents/knowledge` are all scoped: non-admin users only see/delete their own documents; admins see all.
+- **In-memory bank sync**: `uploadedBy` is set on the in-memory entry before push, keeping it consistent with the DB row.
+- **`useCalcParams` dual-mode hook** (`kojie-tools/src/lib/useCalcParams.ts`): Now supports both `useCalcParams()` (returns full URL params record, used by older calculators) and `useCalcParams(key, defaultValue)` (returns `[value, setter]` state tuple initialised from URL param, used by newer mechanical/computer engineering calculators). This fixed runtime crashes in `RaidCalculator`, `ShaftKeyCalculator`, and several other new tools.
+- **Storage ACL (deferred)**: Private object ACL cannot be secured without cookie auth (img tags can't send custom headers). Deferred until cookie-based auth is added.
+
 ## Kojie.works Free Tools (kojie-tools artifact)
 
-**49 free tools** total at `/kojie-tools`, no login required. 5 engineering domains. Recent additions (batch 4 — NLS Solutions targeted):
+**84 free tools** total at `/kojie-tools`, no login required. 8 engineering domains (nuclear, electrical, mechanical, computer, civil, data center, O&G, project controls). Recent additions (batch 4 — NLS Solutions targeted):
 
 | Tool | Path | Notes |
 |---|---|---|

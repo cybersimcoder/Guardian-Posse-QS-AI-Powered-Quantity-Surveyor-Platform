@@ -10,8 +10,8 @@ import {
 } from "docx";
 import { db } from "@workspace/db";
 import { knowledgeBankTable } from "@workspace/db/schema";
-import { eq, desc } from "drizzle-orm";
-import { getUserEmail } from "../middleware/security.js";
+import { eq, desc, and, isNull } from "drizzle-orm";
+import { getUserEmail, isAdmin } from "../middleware/security.js";
 
 const router = Router();
 
@@ -24,6 +24,7 @@ interface KnowledgeEntry {
   extractedText: string;
   metadata: Record<string, string | number>;
   context: KnowledgeContext;
+  uploadedBy?: string | null;
 }
 
 interface KnowledgeContext {
@@ -55,6 +56,7 @@ db.select().from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).
             keyFindings: (row.keyFindings as string[]) ?? [],
             documentCategory: row.documentCategory,
           },
+          uploadedBy: row.uploadedBy ?? null,
         });
       }
     }
@@ -286,6 +288,7 @@ router.post("/documents/parse-universal", async (req, res) => {
 
     const now = new Date();
     const sovereign144Hash = `S144-DOC-${hash}`;
+    const uploadedBy = getUserEmail(req);
     const entry: KnowledgeEntry = {
       id,
       filename,
@@ -294,10 +297,10 @@ router.post("/documents/parse-universal", async (req, res) => {
       extractedText: parsed.text.slice(0, 8000),
       metadata: { ...parsed.metadata, sizeBytes },
       context,
+      uploadedBy,
     };
     knowledgeBank.push(entry);
 
-    const uploadedBy = getUserEmail(req);
     db.insert(knowledgeBankTable).values({
       id,
       filename,
@@ -333,22 +336,29 @@ router.post("/documents/parse-universal", async (req, res) => {
 });
 
 // ── Knowledge Bank endpoints ──────────────────────────────────────────────────
-router.get("/documents/knowledge", (_req, res) => {
+router.get("/documents/knowledge", (req, res) => {
+  const userEmail = getUserEmail(req);
+  const adminUser = isAdmin(userEmail);
+  // Scope to the requesting user; admins see all entries
+  const scoped = userEmail && !adminUser
+    ? knowledgeBank.filter(e => e.uploadedBy === userEmail)
+    : knowledgeBank;
+
   const consolidated: KnowledgeContext = {
-    summary: knowledgeBank.length === 0
+    summary: scoped.length === 0
       ? "No documents in knowledge bank yet."
-      : `${knowledgeBank.length} document(s) loaded: ${knowledgeBank.map(e => e.filename).join(", ")}. ${knowledgeBank.map(e => e.context.summary).join(" ")}`,
-    keyFindings: knowledgeBank.flatMap(e => e.context.keyFindings),
-    documentCategory: knowledgeBank.map(e => e.context.documentCategory).join(", "),
-    address: knowledgeBank.find(e => e.context.address)?.context.address,
-    clientName: knowledgeBank.find(e => e.context.clientName)?.context.clientName,
-    projectType: knowledgeBank.find(e => e.context.projectType)?.context.projectType,
-    suggestedName: knowledgeBank.find(e => e.context.suggestedName)?.context.suggestedName,
+      : `${scoped.length} document(s) loaded: ${scoped.map(e => e.filename).join(", ")}. ${scoped.map(e => e.context.summary).join(" ")}`,
+    keyFindings: scoped.flatMap(e => e.context.keyFindings),
+    documentCategory: scoped.map(e => e.context.documentCategory).join(", "),
+    address: scoped.find(e => e.context.address)?.context.address,
+    clientName: scoped.find(e => e.context.clientName)?.context.clientName,
+    projectType: scoped.find(e => e.context.projectType)?.context.projectType,
+    suggestedName: scoped.find(e => e.context.suggestedName)?.context.suggestedName,
   };
 
   res.json({
-    count: knowledgeBank.length,
-    entries: knowledgeBank.map(e => ({
+    count: scoped.length,
+    entries: scoped.map(e => ({
       id: e.id,
       filename: e.filename,
       fileType: e.fileType,
@@ -370,17 +380,31 @@ router.delete("/documents/knowledge/:id", (req, res) => {
   res.json({ success: true });
 });
 
-router.delete("/documents/knowledge", (_req, res) => {
-  knowledgeBank.length = 0;
-  db.delete(knowledgeBankTable)
-    .catch(err => console.error("[KnowledgeBank] DB clear failed:", err));
+router.delete("/documents/knowledge", (req, res) => {
+  const userEmail = getUserEmail(req);
+  const adminUser = isAdmin(userEmail);
+  if (userEmail && !adminUser) {
+    // Remove only this user's entries from in-memory bank
+    for (let i = knowledgeBank.length - 1; i >= 0; i--) {
+      if (knowledgeBank[i].uploadedBy === userEmail) knowledgeBank.splice(i, 1);
+    }
+    db.delete(knowledgeBankTable)
+      .where(eq(knowledgeBankTable.uploadedBy, userEmail))
+      .catch(err => console.error("[KnowledgeBank] DB clear (user) failed:", err));
+  } else {
+    knowledgeBank.length = 0;
+    db.delete(knowledgeBankTable)
+      .catch(err => console.error("[KnowledgeBank] DB clear (all) failed:", err));
+  }
   res.json({ success: true, cleared: true });
 });
 
 // ── Raw Upload History (from DB, sorted newest first) ────────────────────────
-router.get("/documents/history", async (_req, res) => {
+router.get("/documents/history", async (req, res) => {
   try {
-    const rows = await db.select({
+    const userEmail = getUserEmail(req);
+    const adminUser = isAdmin(userEmail);
+    const query = db.select({
       id: knowledgeBankTable.id,
       filename: knowledgeBankTable.filename,
       fileType: knowledgeBankTable.fileType,
@@ -393,7 +417,10 @@ router.get("/documents/history", async (_req, res) => {
       sovereign144Hash: knowledgeBankTable.sovereign144Hash,
       uploadedBy: knowledgeBankTable.uploadedBy,
       parsedAt: knowledgeBankTable.parsedAt,
-    }).from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).limit(500);
+    }).from(knowledgeBankTable);
+    const rows = userEmail && !adminUser
+      ? await query.where(eq(knowledgeBankTable.uploadedBy, userEmail)).orderBy(desc(knowledgeBankTable.parsedAt)).limit(500)
+      : await query.orderBy(desc(knowledgeBankTable.parsedAt)).limit(500);
     res.json({ count: rows.length, entries: rows });
   } catch (err: any) {
     console.error("[KnowledgeBank] History query failed:", err);

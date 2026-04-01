@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
+import { apiHeaders } from "@/lib/api";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
@@ -983,7 +984,7 @@ function UploadHistoryPanel({ onLoadToBank }: { onLoadToBank?: (entry: HistoryEn
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/documents/history`);
+      const res = await fetch(`${BASE_URL}/api/documents/history`, { headers: apiHeaders() });
       if (!res.ok) throw new Error("Failed to load history");
       const data = await res.json();
       setEntries(data.entries ?? []);
@@ -1313,7 +1314,7 @@ export default function Documents() {
           const content = await file.text();
           const res = await fetch(`${BASE_URL}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`, {
             method: "POST",
-            headers: { "Content-Type": "text/plain" },
+            headers: apiHeaders({ "Content-Type": "text/plain" }),
             body: content,
           });
           if (!res.ok) throw new Error("XER parse failed");
@@ -1344,7 +1345,7 @@ export default function Documents() {
           const base64 = btoa(binary);
           const res = await fetch(`${BASE_URL}/api/documents/parse-universal`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: apiHeaders(),
             body: JSON.stringify({ filename: file.name, mimeType: file.type, content: base64 }),
           });
           if (!res.ok) throw new Error(`Parse failed for ${file.name}`);
