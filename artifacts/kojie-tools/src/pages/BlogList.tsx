@@ -9,9 +9,9 @@ export default function BlogList() {
   return (
     <>
       <SiteMeta
-        title="Nuclear Decommissioning Blog — MARSSIM, DCGL, NRC Guidance | Kojie"
-        description="34 expert technical articles on nuclear decommissioning: MARSSIM final status surveys, DCGL calculations, NRC license termination, Wilcoxon rank sum test methodology, C-14 and H-3 survey techniques, and AI-powered quantity surveying."
-        keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, radiation survey methodology, H-3 LSC survey, C-14 MARSSIM"
+        title="Engineering Knowledge Base — Nuclear, Electrical, Mechanical, Civil, O&G | Kojie"
+        description="Expert technical articles covering nuclear decommissioning (MARSSIM, DCGL, NRC license termination), electrical engineering, mechanical engineering, civil and structural engineering, data center infrastructure, and oil and gas process engineering. Free, peer-reviewed guidance from licensed engineers."
+        keywords="nuclear decommissioning blog, MARSSIM guide, DCGL calculation, NRC license termination, nuclear decommissioning quantity surveyor, arc flash NFPA 70E, wire sizing NEC 310, concrete mix design ACI 211, beam deflection calculator, pipeline pressure drop, EVM project controls, engineering calculators free"
         canonical="https://kojie.works/kojie-tools/blog"
         jsonLd={[
           {
@@ -25,18 +25,18 @@ export default function BlogList() {
           {
             "@context": "https://schema.org",
             "@type": "Blog",
-            "name": "Kojie Nuclear Decommissioning Blog",
-            "description": "Expert technical articles on nuclear decommissioning: MARSSIM, DCGL, NRC license termination, and radiological quantity surveying.",
+            "name": "Kojie Engineering Knowledge Base",
+            "description": "Expert technical articles on nuclear decommissioning (MARSSIM, DCGL, NRC), electrical engineering (arc flash, NEC), mechanical engineering, civil and structural engineering, data center infrastructure, and O&G process engineering.",
             "url": "https://kojie.works/kojie-tools/blog",
             "publisher": {
               "@type": "Organization",
-              "name": "Guardian Posse, LLC",
+              "name": "cpwe.biz (Guardian Posse), LLC",
               "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
             },
             "author": {
               "@type": "Person",
               "name": "Robert A. Collins",
-              "jobTitle": "Principal Consultant — Radiological Engineering"
+              "jobTitle": "Principal Consultant — Engineering & Radiological Services"
             }
           }
         ]}
@@ -47,8 +47,8 @@ export default function BlogList() {
             <BookOpen className="w-3.5 h-3.5" />
             Expert Knowledge Base
           </div>
-          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Nuclear Decommissioning Blog</h1>
-          <p className="text-muted-foreground">Deep technical guides for Radiation Protection Surveyors, nuclear facility managers, and decommissioning professionals.</p>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Engineering Knowledge Base</h1>
+          <p className="text-muted-foreground">Deep technical guides for engineers across nuclear decommissioning, electrical, mechanical, civil, data center, project controls, and oil &amp; gas disciplines.</p>
         </div>
 
         <div className="space-y-5">
@@ -97,7 +97,7 @@ export default function BlogList() {
 
         <div className="p-6 bg-card border border-border rounded-2xl text-center space-y-3">
           <h3 className="font-bold text-foreground">Get Notified of New Articles</h3>
-          <p className="text-sm text-muted-foreground">We publish expert guides on nuclear decommissioning, MARSSIM methodology, and regulatory compliance.</p>
+          <p className="text-sm text-muted-foreground">We publish expert technical guides on nuclear decommissioning, MARSSIM methodology, electrical engineering, civil and structural analysis, and engineering best practices.</p>
           <a
             href={PLATFORM_URL}
             className="inline-block px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"

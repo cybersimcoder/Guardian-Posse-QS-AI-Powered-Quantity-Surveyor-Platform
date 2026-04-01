@@ -373,7 +373,7 @@ export default function Home() {
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas.
               Free, peer-reviewed tools built by licensed engineers — no account needed.
             </p>
 

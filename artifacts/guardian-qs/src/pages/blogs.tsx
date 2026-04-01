@@ -1,26 +1,35 @@
 import { BookOpen, ExternalLink, Clock, Tag } from "lucide-react";
 
 const POSTS = [
-  { slug: "marssim-software-2026", title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026", category: "Software", readTime: "8 min read" },
-  { slug: "dcgl-calculator-guide", title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained", category: "Technical Guide", readTime: "10 min read" },
-  { slug: "nuclear-decommissioning-quantity-surveyor", title: "Why Nuclear Decommissioning Projects Fail: The Missing Quantity Surveyor", category: "Industry Analysis", readTime: "7 min read" },
-  { slug: "marssim-wilcoxon-rank-sum-test", title: "MARSSIM Wilcoxon Rank Sum Test: Step-by-Step Guide + Free Calculator", category: "Technical Guide", readTime: "12 min read" },
-  { slug: "nrc-license-termination-checklist", title: "NRC License Termination: The 14-Step Checklist (10 CFR 20.1402)", category: "Regulatory", readTime: "9 min read" },
-  { slug: "marssim-survey-unit-classification", title: "MARSSIM Survey Unit Classification: How to Get Class 1, 2, and 3 Right", category: "Technical Guide", readTime: "9 min read" },
-  { slug: "nuclear-decommissioning-contract-structure", title: "Nuclear Decommissioning Contracts: Payment Milestones, Scope, and Avoiding Costly Disputes", category: "Contract & Legal", readTime: "8 min read" },
-  { slug: "alara-nuclear-decommissioning", title: "ALARA in Nuclear Decommissioning: What the NRC Actually Requires You to Document", category: "Regulatory Guidance", readTime: "7 min read" },
-  { slug: "nuclear-decommissioning-project-delays", title: "Why Nuclear Decommissioning Projects Are Always Late: 7 Root Causes (And How to Prevent Them)", category: "Project Management", readTime: "8 min read" },
-  { slug: "minimum-detectable-concentration-nuclear", title: "Minimum Detectable Concentration (MDC) in Nuclear Decommissioning: Calculation Guide", category: "Technical Guide", readTime: "10 min read" },
+  { slug: "marssim-software-2026",                       title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026",                              category: "Software",           readTime: "8 min read" },
+  { slug: "dcgl-calculator-guide",                       title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained",                   category: "Nuclear — Technical", readTime: "10 min read" },
+  { slug: "nuclear-decommissioning-quantity-surveyor",   title: "Why Nuclear Decommissioning Projects Fail: The Missing Quantity Surveyor",                        category: "Industry Analysis",   readTime: "7 min read" },
+  { slug: "marssim-wilcoxon-rank-sum-test",              title: "MARSSIM Wilcoxon Rank Sum Test: Step-by-Step Guide + Free Calculator",                           category: "Nuclear — Technical", readTime: "12 min read" },
+  { slug: "nrc-license-termination-checklist",           title: "NRC License Termination: The 14-Step Checklist (10 CFR 20.1402)",                                category: "Regulatory",          readTime: "9 min read" },
+  { slug: "marssim-survey-unit-classification",          title: "MARSSIM Survey Unit Classification: How to Get Class 1, 2, and 3 Right",                         category: "Nuclear — Technical", readTime: "9 min read" },
+  { slug: "nuclear-decommissioning-contract-structure",  title: "Nuclear Decommissioning Contracts: Payment Milestones, Scope, and Avoiding Costly Disputes",      category: "Contract & Legal",    readTime: "8 min read" },
+  { slug: "alara-nuclear-decommissioning",               title: "ALARA in Nuclear Decommissioning: What the NRC Actually Requires You to Document",                category: "Regulatory",          readTime: "7 min read" },
+  { slug: "nuclear-decommissioning-project-delays",      title: "Why Nuclear Decommissioning Projects Are Always Late: 7 Root Causes (And How to Prevent Them)",  category: "Project Management",  readTime: "8 min read" },
+  { slug: "minimum-detectable-concentration-nuclear",    title: "Minimum Detectable Concentration (MDC) in Nuclear Decommissioning: Calculation Guide",            category: "Nuclear — Technical", readTime: "10 min read" },
+  { slug: "photographic-evidence-nuclear-decommissioning", title: "Photographic Evidence in Nuclear Decommissioning: What NRC Expects and How AI Vision Quantifies Progress", category: "Documentation",   readTime: "9 min read" },
+  { slug: "instrument-calibration-chain-of-custody-marssim", title: "Radiation Instrument Calibration and Chain of Custody for MARSSIM Final Status Surveys",    category: "Instrumentation",     readTime: "8 min read" },
+  { slug: "gamma-shielding-hvl-nuclear-dd",              title: "Gamma Shielding for Nuclear D&D: The HVL Method Explained",                                       category: "Nuclear — Technical", readTime: "7 min read" },
+  { slug: "marssim-scan-survey-grid-planning",           title: "MARSSIM Scan Survey Grid Planning: Spacing, Coverage, and Time Estimation",                       category: "Nuclear — Technical", readTime: "8 min read" },
+  { slug: "10-cfr-61-waste-classification-nuclear-dd",   title: "10 CFR 61 Waste Classification: How to Classify Your Nuclear D&D Waste",                         category: "Regulatory",          readTime: "9 min read" },
+  { slug: "decay-in-storage-nuclear-dd-cost-strategy",   title: "Decay-in-Storage: The Nuclear D&D Cost Strategy Most Projects Ignore",                            category: "Project Management",  readTime: "7 min read" },
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
-  "Software": "bg-primary/10 text-primary border-primary/20",
-  "Technical Guide": "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
-  "Industry Analysis": "bg-secondary/10 text-secondary border-secondary/20",
-  "Regulatory": "bg-orange-500/10 text-orange-400 border-orange-500/20",
+  "Software":            "bg-primary/10 text-primary border-primary/20",
+  "Technical Guide":     "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+  "Nuclear — Technical": "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+  "Industry Analysis":   "bg-secondary/10 text-secondary border-secondary/20",
+  "Regulatory":          "bg-orange-500/10 text-orange-400 border-orange-500/20",
   "Regulatory Guidance": "bg-orange-500/10 text-orange-400 border-orange-500/20",
-  "Contract & Legal": "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  "Project Management": "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+  "Contract & Legal":    "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  "Project Management":  "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+  "Documentation":       "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  "Instrumentation":     "bg-violet-500/10 text-violet-400 border-violet-500/20",
 };
 
 export default function Blogs() {
@@ -33,7 +42,7 @@ export default function Blogs() {
             Expert <span className="text-primary">Blog</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Technical guides and regulatory analysis published on Kojie.works — opens in a new tab.
+            Technical guides and regulatory analysis across nuclear decommissioning, electrical, mechanical, civil, and O&amp;G engineering — published on Kojie.works.
           </p>
         </div>
         <a

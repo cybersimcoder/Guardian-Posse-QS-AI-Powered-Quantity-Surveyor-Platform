@@ -8,7 +8,8 @@ import {
   Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database,
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
-  ShieldAlert, TrendingUp, ChevronDown, ChevronRight,
+  ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
+  Binary, Clock, BarChart2,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -78,9 +79,66 @@ const CALC_CATEGORIES = [
     label: "Project Controls",
     tools: [
       { name: "EVM Calculator",            path: "/kojie-tools/evm-calculator",                   icon: TrendingUp },
+      { name: "TCPI Calculator",           path: "/kojie-tools/tcpi-calculator",                  icon: TrendingUp },
+      { name: "EAC Method Selector",       path: "/kojie-tools/eac-calculator",                   icon: BarChart2 },
+      { name: "Float Burn Rate",           path: "/kojie-tools/float-burn-rate",                  icon: Clock },
+      { name: "Schedule Compression",      path: "/kojie-tools/schedule-compression",             icon: Zap },
       { name: "S-Curve Generator",         path: "/kojie-tools/s-curve-generator",                icon: Activity },
       { name: "Timeline Estimator",        path: "/kojie-tools/timeline-estimator",               icon: CalendarClock },
       { name: "Labor Rate / Burden",       path: "/kojie-tools/labor-rate-calculator",            icon: DollarSign },
+    ],
+  },
+  {
+    key: "ogp",
+    label: "Oil, Gas & Process",
+    tools: [
+      { name: "Pipeline Pressure Drop",    path: "/kojie-tools/pipeline-pressure-drop",           icon: Waves },
+      { name: "Pump BHP / Motor HP",       path: "/kojie-tools/pump-calculator",                  icon: Activity },
+      { name: "Compressor Power",          path: "/kojie-tools/compressor-calculator",            icon: Wind },
+      { name: "ASME B31.3 Wall Thickness", path: "/kojie-tools/pipe-wall-thickness",              icon: Layers },
+      { name: "DP Flow Calculator",        path: "/kojie-tools/dp-flow-calculator",               icon: Droplets },
+    ],
+  },
+  {
+    key: "civil",
+    label: "Civil & Structural",
+    tools: [
+      { name: "Concrete Mix Design",       path: "/kojie-tools/concrete-mix-design",              icon: Building2 },
+      { name: "Beam Load & Deflection",    path: "/kojie-tools/beam-calculator",                  icon: Building2 },
+      { name: "Retaining Wall Stability",  path: "/kojie-tools/retaining-wall",                   icon: Building2 },
+      { name: "Soil Bearing Capacity",     path: "/kojie-tools/soil-bearing-capacity",            icon: Layers },
+      { name: "Earthwork Cut & Fill",      path: "/kojie-tools/earthwork-volume",                 icon: Layers },
+      { name: "Manning's Flow Equation",   path: "/kojie-tools/mannings-equation",                icon: Droplets },
+      { name: "Hazen-Williams Pipe Size",  path: "/kojie-tools/hazen-williams",                   icon: Droplets },
+      { name: "Steel Section Properties",  path: "/kojie-tools/steel-section-properties",         icon: Activity },
+    ],
+  },
+  {
+    key: "mechanical",
+    label: "Mechanical Engineering",
+    tools: [
+      { name: "Gear & Belt Drive",         path: "/kojie-tools/gear-drive-calculator",            icon: Settings },
+      { name: "Bearing Life (L10)",        path: "/kojie-tools/bearing-life-calculator",          icon: Activity },
+      { name: "Shaft Torsion & Key",       path: "/kojie-tools/shaft-key-calculator",             icon: Settings },
+      { name: "Hydraulic Cylinder",        path: "/kojie-tools/hydraulic-cylinder-calculator",    icon: Droplets },
+      { name: "Spring Design",             path: "/kojie-tools/spring-design-calculator",         icon: Activity },
+      { name: "Thermal Expansion",         path: "/kojie-tools/thermal-expansion-calculator",     icon: Thermometer },
+      { name: "LMTD Heat Exchanger",       path: "/kojie-tools/heat-exchanger-lmtd",              icon: Thermometer },
+      { name: "Fastener Torque & Preload", path: "/kojie-tools/fastener-torque-calculator",       icon: Settings },
+    ],
+  },
+  {
+    key: "computer",
+    label: "Computer & Electronics",
+    tools: [
+      { name: "IP Subnet / CIDR",          path: "/kojie-tools/subnet-calculator",                icon: Network },
+      { name: "Binary / Hex / Decimal",    path: "/kojie-tools/base-converter",                   icon: Binary },
+      { name: "Data Transfer Time",        path: "/kojie-tools/data-transfer-time",               icon: Activity },
+      { name: "RAID Calculator",           path: "/kojie-tools/raid-calculator",                  icon: Server },
+      { name: "Resistor Color Code",       path: "/kojie-tools/resistor-color-code",              icon: Cpu },
+      { name: "RC Time Constant",          path: "/kojie-tools/rc-time-constant",                 icon: Activity },
+      { name: "Op-Amp Gain",               path: "/kojie-tools/op-amp-gain",                      icon: Cpu },
+      { name: "Voltage Divider",           path: "/kojie-tools/voltage-divider",                  icon: Zap },
     ],
   },
   {

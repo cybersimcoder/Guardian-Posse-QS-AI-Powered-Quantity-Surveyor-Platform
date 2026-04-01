@@ -66,7 +66,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
           <p className="text-muted-foreground mt-1">
-            Kojie command center — nuclear decommissioning intelligence platform.
+            Kojie command center — nuclear decommissioning project management and gateway to 84 free engineering calculators across 8 disciplines.
           </p>
         </div>
         <div className="flex items-center gap-3">
