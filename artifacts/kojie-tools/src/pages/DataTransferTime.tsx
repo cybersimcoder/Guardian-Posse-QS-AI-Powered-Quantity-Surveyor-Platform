@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Wifi, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -19,11 +19,11 @@ function fmtTime(sec: number): string {
 }
 
 export default function DataTransferTime() {
-  const [size, setSize] = useCalcParams("size", "1");
-  const [sizeUnit, setSizeUnit] = useCalcParams("sizeUnit", "GB");
-  const [bw, setBw] = useCalcParams("bw", "100");
-  const [bwUnit, setBwUnit] = useCalcParams("bwUnit", "Mbps");
-  const [overhead, setOverhead] = useCalcParams("overhead", "10");
+  const [size, setSize] = useCalcParam("size", "1");
+  const [sizeUnit, setSizeUnit] = useCalcParam("sizeUnit", "GB");
+  const [bw, setBw] = useCalcParam("bw", "100");
+  const [bwUnit, setBwUnit] = useCalcParam("bwUnit", "Mbps");
+  const [overhead, setOverhead] = useCalcParam("overhead", "10");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

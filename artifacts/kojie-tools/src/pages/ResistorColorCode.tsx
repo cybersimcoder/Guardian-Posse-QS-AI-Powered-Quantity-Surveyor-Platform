@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Cpu, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -33,14 +33,14 @@ function fmtOhms(v: number): string {
 }
 
 export default function ResistorColorCode() {
-  const [bands, setBands] = useCalcParams<"4" | "5">("bands", "4");
-  const [b1, setB1] = useCalcParams("b1", "2");
-  const [b2, setB2] = useCalcParams("b2", "2");
-  const [b3, setB3] = useCalcParams("b3", "2");
-  const [b4, setB4] = useCalcParams("b4", "4");
-  const [b5, setB5] = useCalcParams("b5", "8");
+  const [bands, setBands] = useCalcParam<"4" | "5">("bands", "4");
+  const [b1, setB1] = useCalcParam("b1", "2");
+  const [b2, setB2] = useCalcParam("b2", "2");
+  const [b3, setB3] = useCalcParam("b3", "2");
+  const [b4, setB4] = useCalcParam("b4", "4");
+  const [b5, setB5] = useCalcParam("b5", "8");
   const [showRef, setShowRef] = useState(false);
-  const [voltage, setVoltage] = useCalcParams("voltage", "5");
+  const [voltage, setVoltage] = useCalcParam("voltage", "5");
 
   const r = useMemo(() => {
     const is5 = bands === "5";

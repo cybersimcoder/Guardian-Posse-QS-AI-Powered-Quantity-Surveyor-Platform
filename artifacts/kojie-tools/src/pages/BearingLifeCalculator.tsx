@@ -1,18 +1,18 @@
 import { useState, useMemo } from "react";
 import { Settings, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function BearingLifeCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [bearingType, setBearingType] = useCalcParams<"ball" | "roller">("bearingType", "ball");
-  const [C, setC] = useCalcParams("C", "12000");
-  const [P, setP] = useCalcParams("P", "3500");
-  const [rpm, setRpm] = useCalcParams("rpm", "1750");
-  const [a1, setA1] = useCalcParams("a1", "1.0");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [bearingType, setBearingType] = useCalcParam<"ball" | "roller">("bearingType", "ball");
+  const [C, setC] = useCalcParam("C", "12000");
+  const [P, setP] = useCalcParam("P", "3500");
+  const [rpm, setRpm] = useCalcParam("rpm", "1750");
+  const [a1, setA1] = useCalcParam("a1", "1.0");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

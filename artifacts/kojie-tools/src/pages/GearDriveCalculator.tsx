@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Settings, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -9,12 +9,12 @@ const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 type Mode = "gear" | "belt";
 
 export default function GearDriveCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [mode, setMode] = useCalcParams<Mode>("mode", "gear");
-  const [n1, setN1] = useCalcParams("n1", mode === "gear" ? "20" : "4");
-  const [n2, setN2] = useCalcParams("n2", mode === "gear" ? "60" : "12");
-  const [rpm, setRpm] = useCalcParams("rpm", "1750");
-  const [power, setPower] = useCalcParams("power", "5");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [mode, setMode] = useCalcParam<Mode>("mode", "gear");
+  const [n1, setN1] = useCalcParam("n1", mode === "gear" ? "20" : "4");
+  const [n2, setN2] = useCalcParam("n2", mode === "gear" ? "60" : "12");
+  const [rpm, setRpm] = useCalcParam("rpm", "1750");
+  const [power, setPower] = useCalcParam("power", "5");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Settings, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -22,11 +22,11 @@ const KEY_TABLE: Record<string, [number, number]> = {
 };
 
 export default function ShaftKeyCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [power, setPower] = useCalcParams("power", "10");
-  const [rpm, setRpm] = useCalcParams("rpm", "1750");
-  const [matIdx, setMatIdx] = useCalcParams("matIdx", "1");
-  const [SF, setSF] = useCalcParams("sf", "2");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [power, setPower] = useCalcParam("power", "10");
+  const [rpm, setRpm] = useCalcParam("rpm", "1750");
+  const [matIdx, setMatIdx] = useCalcParam("matIdx", "1");
+  const [SF, setSF] = useCalcParam("sf", "2");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

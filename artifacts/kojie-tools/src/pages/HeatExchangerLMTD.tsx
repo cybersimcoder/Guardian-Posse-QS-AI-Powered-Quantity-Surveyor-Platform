@@ -1,20 +1,20 @@
 import { useState, useMemo } from "react";
 import { Thermometer, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function HeatExchangerLMTD() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [flowArrangement, setFlowArrangement] = useCalcParams<"counter" | "parallel">("flow", "counter");
-  const [Th1, setTh1] = useCalcParams("Th1", "250");
-  const [Th2, setTh2] = useCalcParams("Th2", "150");
-  const [Tc1, setTc1] = useCalcParams("Tc1", "60");
-  const [Tc2, setTc2] = useCalcParams("Tc2", "120");
-  const [U, setU] = useCalcParams("U", "50");
-  const [Q, setQ] = useCalcParams("Q", "");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [flowArrangement, setFlowArrangement] = useCalcParam<"counter" | "parallel">("flow", "counter");
+  const [Th1, setTh1] = useCalcParam("Th1", "250");
+  const [Th2, setTh2] = useCalcParam("Th2", "150");
+  const [Tc1, setTc1] = useCalcParam("Tc1", "60");
+  const [Tc2, setTc2] = useCalcParam("Tc2", "120");
+  const [U, setU] = useCalcParam("U", "50");
+  const [Q, setQ] = useCalcParam("Q", "");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

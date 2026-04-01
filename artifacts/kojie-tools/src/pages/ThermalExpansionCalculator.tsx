@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Thermometer, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -20,11 +20,11 @@ const MATERIALS = [
 ];
 
 export default function ThermalExpansionCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [matIdx, setMatIdx] = useCalcParams("matIdx", "0");
-  const [L0, setL0] = useCalcParams("L0", "100");
-  const [T1, setT1] = useCalcParams("T1", "70");
-  const [T2, setT2] = useCalcParams("T2", "300");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [matIdx, setMatIdx] = useCalcParam("matIdx", "0");
+  const [L0, setL0] = useCalcParam("L0", "100");
+  const [T1, setT1] = useCalcParam("T1", "70");
+  const [T2, setT2] = useCalcParam("T2", "300");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

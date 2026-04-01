@@ -1,18 +1,18 @@
 import { useState, useMemo } from "react";
 import { Droplets, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function HydraulicCylinderCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [bore, setBore] = useCalcParams("bore", "4");
-  const [rod, setRod] = useCalcParams("rod", "2");
-  const [pressure, setPressure] = useCalcParams("pressure", "2000");
-  const [stroke, setStroke] = useCalcParams("stroke", "12");
-  const [cycleTime, setCycleTime] = useCalcParams("cycleTime", "5");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [bore, setBore] = useCalcParam("bore", "4");
+  const [rod, setRod] = useCalcParam("rod", "2");
+  const [pressure, setPressure] = useCalcParam("pressure", "2000");
+  const [stroke, setStroke] = useCalcParam("stroke", "12");
+  const [cycleTime, setCycleTime] = useCalcParam("cycleTime", "5");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

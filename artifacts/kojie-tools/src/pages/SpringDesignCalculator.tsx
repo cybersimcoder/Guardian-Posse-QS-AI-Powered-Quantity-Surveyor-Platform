@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Settings, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -15,12 +15,12 @@ const MATERIALS_SPRING = [
 ];
 
 export default function SpringDesignCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [d, setD] = useCalcParams("d", "0.125");
-  const [D, setDo] = useCalcParams("D", "1.0");
-  const [Na, setNa] = useCalcParams("Na", "10");
-  const [Lf, setLf] = useCalcParams("Lf", "3.0");
-  const [matIdx, setMatIdx] = useCalcParams("matIdx", "0");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [d, setD] = useCalcParam("d", "0.125");
+  const [D, setDo] = useCalcParam("D", "1.0");
+  const [Na, setNa] = useCalcParam("Na", "10");
+  const [Lf, setLf] = useCalcParam("Lf", "3.0");
+  const [matIdx, setMatIdx] = useCalcParam("matIdx", "0");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

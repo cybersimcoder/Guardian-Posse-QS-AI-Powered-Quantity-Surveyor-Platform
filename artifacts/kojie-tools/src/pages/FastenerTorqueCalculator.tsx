@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Settings, Info, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
@@ -33,11 +33,11 @@ const BOLT_SIZES: Record<string, { At: number; pitch: number }> = {
 };
 
 export default function FastenerTorqueCalculator() {
-  const [units, setUnits] = useCalcParams<"US" | "SI">("units", "US");
-  const [sizeKey, setSizeKey] = useCalcParams("sizeKey", "1/2-13");
-  const [gradeIdx, setGradeIdx] = useCalcParams("gradeIdx", "1");
-  const [mu, setMu] = useCalcParams("mu", "0.15");
-  const [pct, setPct] = useCalcParams("pct", "75");
+  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [sizeKey, setSizeKey] = useCalcParam("sizeKey", "1/2-13");
+  const [gradeIdx, setGradeIdx] = useCalcParam("gradeIdx", "1");
+  const [mu, setMu] = useCalcParam("mu", "0.15");
+  const [pct, setPct] = useCalcParam("pct", "75");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

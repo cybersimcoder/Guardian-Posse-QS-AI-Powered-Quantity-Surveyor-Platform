@@ -1,18 +1,18 @@
 import { useState, useMemo } from "react";
 import { Activity, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 type Config = "inverting" | "noninverting" | "follower" | "differential";
 
 export default function OpAmpGain() {
-  const [config, setConfig] = useCalcParams<Config>("config", "noninverting");
-  const [R1, setR1] = useCalcParams("R1", "10");
-  const [R2, setR2] = useCalcParams("R2", "100");
-  const [GBP, setGBP] = useCalcParams("GBP", "1");
-  const [Vin, setVin] = useCalcParams("Vin", "1");
+  const [config, setConfig] = useCalcParam<Config>("config", "noninverting");
+  const [R1, setR1] = useCalcParam("R1", "10");
+  const [R2, setR2] = useCalcParam("R2", "100");
+  const [GBP, setGBP] = useCalcParam("GBP", "1");
+  const [Vin, setVin] = useCalcParam("Vin", "1");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

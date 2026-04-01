@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Server, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -16,9 +16,9 @@ const RAID_INFO: Record<RaidLevel, { name: string; minDrives: number; faultToler
 };
 
 export default function RaidCalculator() {
-  const [drives, setDrives] = useCalcParams("drives", "4");
-  const [driveSize, setDriveSize] = useCalcParams("driveSize", "4");
-  const [raidLevel, setRaidLevel] = useCalcParams<RaidLevel>("raidLevel", "5");
+  const [drives, setDrives] = useCalcParam("drives", "4");
+  const [driveSize, setDriveSize] = useCalcParam("driveSize", "4");
+  const [raidLevel, setRaidLevel] = useCalcParam<RaidLevel>("raidLevel", "5");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

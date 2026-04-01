@@ -1,15 +1,15 @@
 import { useState, useMemo } from "react";
 import { Binary, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 type InputBase = "dec" | "bin" | "hex" | "oct";
 
 export default function BaseConverter() {
-  const [inputBase, setInputBase] = useCalcParams<InputBase>("base", "dec");
-  const [value, setValue] = useCalcParams("value", "255");
+  const [inputBase, setInputBase] = useCalcParam<InputBase>("base", "dec");
+  const [value, setValue] = useCalcParam("value", "255");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

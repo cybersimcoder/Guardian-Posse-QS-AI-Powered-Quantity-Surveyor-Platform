@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Activity, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -19,11 +19,11 @@ function fmtTime(sec: number): string {
 }
 
 export default function RCTimeConstant() {
-  const [R, setR] = useCalcParams("R", "10");
-  const [rUnit, setRUnit] = useCalcParams("rUnit", "kΩ");
-  const [C, setC] = useCalcParams("C", "100");
-  const [cUnit, setCUnit] = useCalcParams("cUnit", "µF");
-  const [Vs, setVs] = useCalcParams("Vs", "5");
+  const [R, setR] = useCalcParam("R", "10");
+  const [rUnit, setRUnit] = useCalcParam("rUnit", "kΩ");
+  const [C, setC] = useCalcParam("C", "100");
+  const [cUnit, setCUnit] = useCalcParam("cUnit", "µF");
+  const [Vs, setVs] = useCalcParam("Vs", "5");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

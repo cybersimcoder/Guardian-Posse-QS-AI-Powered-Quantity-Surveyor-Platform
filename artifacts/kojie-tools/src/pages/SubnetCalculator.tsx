@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Network, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -21,8 +21,8 @@ function intToIp(n: number): string {
 }
 
 export default function SubnetCalculator() {
-  const [ip, setIp] = useCalcParams("ip", "192.168.1.100");
-  const [cidr, setCidr] = useCalcParams("cidr", "24");
+  const [ip, setIp] = useCalcParam("ip", "192.168.1.100");
+  const [cidr, setCidr] = useCalcParam("cidr", "24");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {

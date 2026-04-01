@@ -1,19 +1,19 @@
 import { useState, useMemo } from "react";
 import { Cpu, Info, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import { useCalcParams } from "@/lib/useCalcParams";
+import { useCalcParam } from "@/lib/useCalcParams";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 type SolveFor = "Vout" | "R2" | "Vin";
 
 export default function VoltageDivider() {
-  const [solveFor, setSolveFor] = useCalcParams<SolveFor>("solveFor", "Vout");
-  const [Vin, setVin] = useCalcParams("Vin", "12");
-  const [R1, setR1] = useCalcParams("R1", "10");
-  const [R2, setR2] = useCalcParams("R2", "4.7");
-  const [Vout, setVout] = useCalcParams("Vout", "3.3");
-  const [Rload, setRload] = useCalcParams("Rload", "");
+  const [solveFor, setSolveFor] = useCalcParam<SolveFor>("solveFor", "Vout");
+  const [Vin, setVin] = useCalcParam("Vin", "12");
+  const [R1, setR1] = useCalcParam("R1", "10");
+  const [R2, setR2] = useCalcParam("R2", "4.7");
+  const [Vout, setVout] = useCalcParam("Vout", "3.3");
+  const [Rload, setRload] = useCalcParam("Rload", "");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {
