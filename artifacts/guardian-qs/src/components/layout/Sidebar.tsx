@@ -36,7 +36,7 @@ const CALC_CATEGORIES = [
       { name: "Sign Test Calculator",      path: "/kojie-tools/sign-test-calculator",             icon: CheckSquare },
       { name: "Waste Classification",      path: "/kojie-tools/waste-classification",             icon: Trash2 },
       { name: "Radioactive Storage",       path: "/kojie-tools/decay-storage",                    icon: Timer },
-      { name: "Smear Converter",           path: "/kojie-tools/smear-converter",                  icon: FlaskConical },
+      { name: "Smear → Waste Class",       path: "/kojie-tools/smear-converter",                  icon: FlaskConical },
       { name: "Volume Estimator",          path: "/kojie-tools/volume-estimator",                 icon: Ruler },
       { name: "Shielding Calculator",      path: "/kojie-tools/shielding-calculator",             icon: ShieldCheck },
       { name: "ALARA Estimator",           path: "/kojie-tools/alara-calculator",                 icon: Activity },

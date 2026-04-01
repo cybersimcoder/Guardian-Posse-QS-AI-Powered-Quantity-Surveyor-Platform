@@ -1,16 +1,16 @@
 /**
- * Smear-to-Concentration Converter
+ * Smear → Waste Class
  *
  * Converts surface smear (swipe) results in dpm/100cm² to volumetric
- * concentration in Ci/m³ — the input unit for the 10 CFR 61 Waste
- * Classification Calculator. Accounts for smear efficiency, contamination
- * depth, and material density.
+ * concentration in Ci/m³ for 10 CFR 61 Waste Classification (Class A/B/C/GTCC).
+ * Accounts for smear efficiency, contamination depth, and material density.
+ * Accepts pre-loaded input from the Smear Analysis Calculator via localStorage bridge.
  */
 import { useState, useMemo, useEffect } from "react";
-import { Zap, AlertTriangle, Info, ArrowRight, Copy, CheckCheck } from "lucide-react";
+import { Atom, AlertTriangle, Info, ArrowRight, Copy, CheckCheck, X } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeSmear } from "@/lib/calcDataBridge";
+import { bridgeSmear, bridgeSmearInput } from "@/lib/calcDataBridge";
 import { useLocation } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -81,6 +81,17 @@ export default function SmearConverter() {
   const [depth,     setDepth]     = useState("0.5");    // contamination depth (cm)
   const [material,  setMaterial]  = useState("Concrete / masonry");
   const [copied,    setCopied]    = useState(false);
+  const [bridgeBanner, setBridgeBanner] = useState<{ dpm: number; label: string } | null>(null);
+
+  // Load pre-filled data from Smear Analysis Calculator
+  useEffect(() => {
+    const bridgeData = bridgeSmearInput.load();
+    if (bridgeData && bridgeData.dpmPer100 > 0) {
+      setRawInput(String(Math.round(bridgeData.dpmPer100 * 100) / 100));
+      setInputMode("dpm");
+      setBridgeBanner({ dpm: bridgeData.dpmPer100, label: bridgeData.groupLabel });
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (rawInput) trackCalcUse("smear-converter");
@@ -155,7 +166,7 @@ export default function SmearConverter() {
   return (
     <>
       <SiteMeta
-        title="Smear-to-Concentration Converter — Surface Activity to Ci/m³ | Nuclear D&D | Kojie"
+        title="Smear → Waste Class — Surface Activity to Ci/m³ | 10 CFR 61 | Nuclear D&D | Kojie"
         description="Free smear (swipe) result converter for nuclear decommissioning. Converts surface activity in dpm/100cm² to volumetric concentration in Ci/m³ for 10 CFR 61 waste classification. Accounts for smear efficiency, contamination depth, and material density."
         keywords="smear converter nuclear, swipe test dpm to Ci/m3, surface activity concentration calculator, nuclear smear efficiency, dpm 100cm2 to Ci m3, 10 CFR 61 waste classification input, radiological smear calculation"
         canonical="https://kojie.works/kojie-tools/smear-converter"
@@ -187,22 +198,36 @@ export default function SmearConverter() {
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 text-violet-400 font-mono text-xs uppercase tracking-wider mb-6">
-            <Zap className="w-3.5 h-3.5" />
-            Surface Activity → Volume Concentration
+            <Atom className="w-3.5 h-3.5" />
+            Step 2 of HP Workflow · dpm/100cm² → Ci/m³ → 10 CFR 61
           </div>
           <h1 className="text-4xl sm:text-5xl font-display font-black mb-4 leading-tight">
-            Smear-to-Concentration<br />
-            <span className="text-violet-400">Converter</span>
+            Smear → Waste Class
           </h1>
           <p className="text-muted-foreground text-base max-w-2xl mx-auto leading-relaxed">
-            Convert surface smear (swipe) results in dpm/100cm² to Ci/m³ — ready for direct
-            input into the 10 CFR 61 Waste Classification Calculator. Accounts for smear efficiency,
-            contamination depth, and material density.
+            Convert surface smear (swipe) readings in dpm/100cm² to volumetric activity (Ci/m³) for
+            10 CFR 61 Waste Classification (Class A/B/C/GTCC). Picks up the max reading from Smear Analysis automatically.
           </p>
         </div>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* Bridge banner — auto-loaded from Smear Analysis */}
+        {bridgeBanner && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-violet-500/8 border border-violet-500/25">
+            <div className="flex items-center gap-2.5">
+              <ArrowRight className="w-4 h-4 text-violet-400 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-violet-300">Loaded from Smear Analysis</p>
+                <p className="text-[11px] text-muted-foreground">Max detected: {bridgeBanner.dpm.toLocaleString(undefined, { maximumFractionDigits: 1 })} dpm/100cm² · {bridgeBanner.label} group · Input pre-filled below</p>
+              </div>
+            </div>
+            <button onClick={() => setBridgeBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Method */}
         <div className="rounded-2xl border border-border bg-card p-6">

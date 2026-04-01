@@ -23,9 +23,10 @@
 import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeSmearInput } from "@/lib/calcDataBridge";
 import {
   CheckCircle2, AlertTriangle, XCircle, Printer,
-  Plus, Trash2, Info, ChevronDown,
+  Plus, Trash2, Info, ChevronDown, ArrowRight,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -248,6 +249,12 @@ export default function SmearAnalysisCalculator() {
 
   const surveyPass = stats.aboveTotal === 0 && stats.aboveRemovable === 0;
   const hasResults = results.some(r => r.result && (n(r.grossCounts) > 0 || n(r.countDuration) > 0));
+
+  useEffect(() => {
+    if (hasResults && stats.max > 0) {
+      bridgeSmearInput.save({ dpmPer100: stats.max, groupId: group.id, groupLabel: group.short });
+    }
+  }, [hasResults, stats.max, group.id, group.short]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fieldCls   = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
   const labelCls   = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
@@ -775,6 +782,22 @@ export default function SmearAnalysisCalculator() {
         </div>
 
         <CalcLeadCapture hasResult={hasResults} source="smear-analysis-calculator" />
+
+        {hasResults && stats.max > 0 && (
+          <div className="px-6 pb-6">
+            <a
+              href="/kojie-tools/smear-converter"
+              className="flex items-center justify-between w-full p-4 rounded-xl bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-colors group"
+            >
+              <div>
+                <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-0.5">Next Step in the HP Workflow</p>
+                <p className="text-sm font-semibold text-foreground">Convert surface reading → volumetric activity → 10 CFR 61 Waste Class</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Max detected: {fmtN(stats.max)} dpm/100cm² — pre-loaded in next tool</p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform shrink-0 ml-4" />
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

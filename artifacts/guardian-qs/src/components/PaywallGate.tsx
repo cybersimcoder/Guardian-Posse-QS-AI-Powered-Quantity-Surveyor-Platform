@@ -12,12 +12,18 @@ const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
 const FEATURES = [
+  { icon: Brain,     text: "4-agent AI consensus on every survey decision" },
+  { icon: Camera,    text: "Geotagged photos — AI reads anomalies, feeds claims" },
   { icon: FileCheck, text: "MARSSIM Final Status Survey management" },
-  { icon: Brain,     text: "4-agent AI consensus on every determination" },
-  { icon: Camera,    text: "Photo library with GPS & AI analysis" },
   { icon: BarChart3, text: "Progress claims & payment tracking" },
   { icon: Scale,     text: "Legal hub — NRC / KDHE compliance" },
   { icon: Atom,      text: "Monte Carlo radiation simulation" },
+];
+
+const HERO_STATS = [
+  { value: "88+",      label: "Free tools",    sub: "across 8 disciplines" },
+  { value: "4×",       label: "AI agents",     sub: "consensus per survey" },
+  { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant" },
 ];
 
 const PLAN_FEATURES = [
@@ -481,18 +487,28 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider mb-6">
-              <Zap className="w-3 h-3" />
+              <Atom className="w-3 h-3 animate-pulse" />
               Nuclear Decommissioning Platform
             </div>
 
             <h2 className="text-4xl font-display font-black text-foreground leading-tight mb-4">
-              The AI Platform<br />
+              The D&amp;D Report<br />
               <span className="text-primary">NRC Reviewers</span><br />
-              Expect to See
+              Accept First Time.
             </h2>
-            <p className="text-muted-foreground text-base leading-relaxed mb-10 max-w-sm">
-              Purpose-built for MARSSIM Final Status Surveys. From initial characterisation through NRC licence termination — C-14 and H-3, one building at a time.
+            <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
+              MARSSIM-native. 4-agent AI. Crypto-signed. Every calculation, photo, and compliance note packaged for submission — while your whole team uses 88 free engineering tools.
             </p>
+
+            <div className="grid grid-cols-3 gap-2.5 mb-8">
+              {HERO_STATS.map(({ value, label, sub }) => (
+                <div key={label} className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center">
+                  <p className="text-primary font-display font-black text-lg leading-none">{value}</p>
+                  <p className="text-foreground/80 text-[10px] font-semibold mt-1 leading-tight">{label}</p>
+                  <p className="text-muted-foreground text-[9px] mt-0.5">{sub}</p>
+                </div>
+              ))}
+            </div>
 
             <div className="grid grid-cols-1 gap-3">
               {FEATURES.map(({ icon: Icon, text }) => (
@@ -672,8 +688,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
               className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
               Sign in to existing account
             </button>
-            <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed">
+            <p className="mt-4 text-center text-xs text-muted-foreground leading-relaxed">
               <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing & plans →</button>
+            </p>
+            <p className="mt-3 text-center">
+              <a href="/kojie-tools" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                Not ready? Browse 88+ free engineering tools →
+              </a>
             </p>
             </>
             )}
@@ -698,13 +719,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
-            <Zap className="w-3 h-3" /> Nuclear Decommissioning Platform
+            <Atom className="w-3 h-3 animate-pulse" /> Nuclear Decommissioning Platform
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-black text-foreground">
-            The AI Platform for<br /><span className="text-primary">MARSSIM Compliance</span>
+            The D&amp;D Report<br /><span className="text-primary">NRC Reviewers</span> Accept.
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Purpose-built for nuclear D&amp;D professionals. Every tool you need from initial survey design through NRC licence termination — powered by 4-agent AI consensus.
+            MARSSIM-native. 4-agent AI consensus. Crypto-signed audit trail. Every calculation, photo, and compliance note — ready for submission. Choose your plan below.
           </p>
         </div>
 

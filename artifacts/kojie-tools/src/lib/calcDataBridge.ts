@@ -33,6 +33,12 @@ export interface SmearBridgeData {
   material: string;
 }
 
+export interface SmearInputBridgeData {
+  dpmPer100: number;
+  groupId: string;
+  groupLabel: string;
+}
+
 export interface SampleSizeBridgeData {
   nmin: number;
   isotope: string;
@@ -42,6 +48,7 @@ export interface SampleSizeBridgeData {
 const K = {
   dcgl: "kojie_bridge_dcgl",
   smear: "kojie_bridge_smear",
+  smearInput: "kojie_bridge_smear_input",
   sampleSize: "kojie_bridge_sample_size",
 } as const;
 
@@ -55,6 +62,12 @@ export const bridgeSmear = {
   save: (data: SmearBridgeData) => save(K.smear, data),
   load: () => load<SmearBridgeData>(K.smear),
   clear: () => { try { localStorage.removeItem(K.smear); } catch {} },
+};
+
+export const bridgeSmearInput = {
+  save: (data: SmearInputBridgeData) => save(K.smearInput, data),
+  load: () => load<SmearInputBridgeData>(K.smearInput),
+  clear: () => { try { localStorage.removeItem(K.smearInput); } catch {} },
 };
 
 export const bridgeSampleSize = {
