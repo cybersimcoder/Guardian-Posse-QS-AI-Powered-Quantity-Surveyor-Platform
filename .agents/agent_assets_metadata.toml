@@ -144,3 +144,117 @@ id = "Nn6Yo-sTY4VCso9c-T7dw"
 uri = "file://artifacts/kojie-tools/public/blog-voltage-divider.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "ZX4xcVHb5cOVZOT5y3n1H"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-pue.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ZJxgT8xudFeHkqprD5zya"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-cooling.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "yyd9mDQkebTMl7bG8AtOr"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-ups.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BMC2oL3_M8CX_HUlLyeaI"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-power-density.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "WfWWPI3hDxCYZgz25SCVa"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-ashrae.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "_rO-FpUl0mDbKdqTCy2zU"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-generator.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "U0s2tMbav9slBUy7CM-hJ"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-tier.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "5BmGcY_nHg6wGGOluYYYW"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-cabling.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "TAI-N2NDlHp2u4v6mNiUr"
+uri = "file://artifacts/kojie-tools/public/blog-data-center-sustainability.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "DBunXKzpb-n-Wn8E-og7p"
+uri = "file://artifacts/kojie-tools/public/blog-nec-wire-sizing.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "B3BVthqHdxxmemk6kiEMq"
+uri = "file://artifacts/kojie-tools/public/blog-arc-flash.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "On1fu9RnL9thh3WKpiEbp"
+uri = "file://artifacts/kojie-tools/public/blog-radiation-shielding-hvl.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "UVkFnwEFd87vIVnR2NGIi"
+uri = "file://artifacts/kojie-tools/public/blog-4-20ma-loop.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AAF-yAjd6HT-1XvLO12Zd"
+uri = "file://artifacts/kojie-tools/public/blog-mda-detection.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "S5HcDVKqzvoeMGW4a_e88"
+uri = "file://artifacts/kojie-tools/public/blog-rtd-thermocouple.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "NC1G80qJWSBl9aZ98cdUA"
+uri = "file://artifacts/kojie-tools/public/blog-radioactive-decay.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "mDLA_ahYHrF6cqi5-uC3k"
+uri = "file://artifacts/kojie-tools/public/blog-instrument-calibration.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "mac67u_3IpyvpEAd_gTOg"
+uri = "file://artifacts/kojie-tools/public/blog-survey-normalization.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "FhVpO0Es9lZbozgZeduGo"
+uri = "file://artifacts/kojie-tools/public/blog-nuclear-decontamination.png"
+type = "image"
+title = "generated_image"

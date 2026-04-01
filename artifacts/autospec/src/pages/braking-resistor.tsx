@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AlertTriangle, ChevronDown } from "lucide-react";
+import { GearPanel } from "@/components/GearPanel";
+import { getBrakingResistors } from "@/data/gear";
 
 export default function BrakingResistor() {
   useEffect(() => { trackCalcUse("braking-resistor"); }, []);
@@ -35,6 +37,8 @@ export default function BrakingResistor() {
 
     return { keJoules, pBrakeAvg, pResistor, pResistorPeak, rMinEst, rRec, vDcBus, pDriveWatts };
   }, [pDrive, vLine, rMinDS, jTotal, n, tDecel, dutyCycle]);
+
+  const gear = useMemo(() => getBrakingResistors(pDrive), [pDrive]);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -179,6 +183,13 @@ export default function BrakingResistor() {
               <p>The peak overload rating of many industrial wirewound resistors is 10× continuous for 5 seconds — verify with manufacturer before derating.</p>
             </CollapsibleContent>
           </Collapsible>
+
+          <GearPanel
+            title="Dynamic Braking Resistor Options"
+            subtitle={`Resistors sized for ${pDrive} HP drive · R ≥ ${calc.rRec.toFixed(1)} Ω · Peak ${(calc.pResistorPeak / 1000).toFixed(1)} kW · Continuous ${(calc.pResistor / 1000).toFixed(2)} kW`}
+            items={gear}
+            emptyMessage="No pre-built DBR products match this HP range. Specify resistance and peak/continuous kW directly to a resistor manufacturer."
+          />
         </div>
       </div>
     </div>

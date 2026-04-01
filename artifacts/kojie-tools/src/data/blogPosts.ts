@@ -756,7 +756,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Every radiation measurement in your Final Status Survey must be traceable to a calibrated instrument. Learn the NRC's calibration documentation requirements, what chain-of-custody records look like in practice, and why an untracked instrument serial number is enough to invalidate a measurement and force a re-survey.",
     tags: ["instrument calibration", "chain of custody", "MARSSIM", "radiation detector", "NRC requirements", "NUREG-1757", "calibration records"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-instrument-calibration.png",
     imageAlt: "Radiation detection instrument calibration for MARSSIM final status survey",
     toolCta: {
       label: "MARSSIM Survey Manager",
@@ -1694,7 +1694,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-28",
     readTime: "9 min read",
     category: "Data Management",
-    image: "/kojie-tools/blog-hotspot.png",
+    image: "/kojie-tools/blog-survey-normalization.png",
     imageAlt: "Nuclear radiation survey data spreadsheets showing inconsistent column formats and units",
     tags: ["data normalization", "nuclear lab data", "dpm", "MARSSIM", "unit conversion", "LSC", "smear survey"],
     excerpt: "Every LSC lab, every GM tube, every gamma spectrometer outputs its own CSV format with its own units. The result: RPSs spend hours re-typing data before any MARSSIM analysis can begin. Here's why the problem is worse than you think — and how to fix it in seconds.",
@@ -2190,7 +2190,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "11 min read",
     category: "Characterisation",
-    image: "/kojie-tools/blog-hotspot.png",
+    image: "/kojie-tools/blog-nuclear-decontamination.png",
     imageAlt: "Nuclear decommissioning workers in PPE performing concrete scabbling decontamination on a contaminated laboratory floor surface",
     tags: ["nuclear decontamination", "decontamination factor", "concrete scabbling", "HEPA decontamination", "nuclear D&D", "remediation nuclear", "hot spot decontamination"],
     excerpt: "When the Hot Spot Evaluator flags a measurement above DCGL_W, the next question is immediate: what decontamination method achieves the required DF — and is it cost-effective? The answer depends on the substrate, the contamination type, and the depth of penetration. This is the practical guide to selecting and justifying a decontamination method for each surface type found in research laboratory and medical facility D&D.",
@@ -2347,7 +2347,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "PUE is the single most important efficiency metric for any data center. Here is what it means, how to calculate it, and what a good PUE actually looks like in practice.",
     tags: ["PUE", "Power Usage Effectiveness", "Data Center Efficiency", "ASHRAE", "Data Center Design"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-pue.png",
     imageAlt: "Data center server rows with overhead cable trays and raised floor cooling infrastructure",
     toolCta: { label: "Calculate your data center PUE:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2390,7 +2390,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Step-by-step guide to calculating your data center total heat load in BTU/hr, converting to tons of cooling, sizing CRAC or CRAH units, and calculating required airflow in CFM.",
     tags: ["Data Center Cooling", "CRAC Sizing", "BTU Calculator", "Cooling Tons", "Data Center Design", "ASHRAE"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-cooling.png",
     imageAlt: "CRAC unit installation in a raised-floor data center with hot aisle containment",
     toolCta: { label: "Calculate your data center cooling load:", text: "Cooling Load Calculator →", path: "/dc-cooling-calculator" },
     content: `
@@ -2439,7 +2439,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "How to calculate UPS battery runtime, right-size your battery bank for your generator transfer time, avoid the Peukert effect at high discharge rates, and select the right UPS topology for data center applications.",
     tags: ["UPS Sizing", "Battery Runtime", "Data Center UPS", "Generator Transfer", "VRLA Battery", "Li-Ion UPS"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-ups.png",
     imageAlt: "UPS battery cabinet installation in a data center with bypass panel and maintenance bypass switch",
     toolCta: { label: "Calculate UPS battery runtime:", text: "UPS Runtime Calculator →", path: "/ups-runtime-calculator" },
     content: `
@@ -2489,7 +2489,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Planning for high-density GPU and AI compute racks requires a fundamentally different approach to power distribution and cooling. Here is how to calculate power density requirements and design around infrastructure limits.",
     tags: ["Data Center Power Density", "High Density Racks", "GPU Racks", "AI Infrastructure", "kW per Rack", "Data Center Design"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-power-density.png",
     imageAlt: "High-density GPU server rack installation with rear-door liquid cooling and overhead cable management",
     toolCta: { label: "Calculate your data center PUE and energy cost:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2541,7 +2541,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "ASHRAE Standard 90.4 and Thermal Guidelines define four equipment classes (A1–A4) with specific inlet temperature and humidity ranges. Understanding these classes is essential for HVAC design and equipment procurement.",
     tags: ["ASHRAE", "Data Center Temperature", "ASHRAE A1 A2 A3 A4", "Data Center HVAC", "Thermal Guidelines", "Server Inlet Temperature"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-ashrae.png",
     imageAlt: "Temperature and humidity monitoring sensors on a data center cold aisle with hot aisle containment",
     toolCta: { label: "Calculate your data center cooling load:", text: "Cooling Load Calculator →", path: "/dc-cooling-calculator" },
     content: `
@@ -2591,7 +2591,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Generator undersizing is the most common cause of ungraceful data center shutdown during a utility outage. Here is how to calculate required kVA correctly — including starting surge, power factor, and fuel runtime.",
     tags: ["Generator Sizing", "Data Center Generator", "kVA Calculator", "Standby Generator", "NFPA 110", "Data Center Power"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-generator.png",
     imageAlt: "Large diesel standby generator installed adjacent to a data center building with day tank and transfer switch",
     toolCta: { label: "Calculate your generator size:", text: "Generator Sizing Calculator →", path: "/generator-sizing-calculator" },
     content: `
@@ -2639,7 +2639,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The Uptime Institute's four-tier classification system is the industry standard for data center reliability and redundancy. Understanding what each tier actually requires — and costs — is essential for any data center planning engagement.",
     tags: ["Data Center Tier", "Uptime Institute", "Tier 3 Data Center", "Tier 4 Data Center", "Data Center Redundancy", "Data Center Design"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-tier.png",
     imageAlt: "Data center infrastructure diagram showing dual power paths and N+1 redundant cooling systems",
     toolCta: { label: "Plan your data center infrastructure costs:", text: "DC TCO Calculator →", path: "/data-center-tco" },
     content: `
@@ -2693,7 +2693,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Cable selection and pathway planning are among the most permanent infrastructure decisions in a data center. Getting the media type, maximum distances, and pathway design right from the start avoids expensive retrofits.",
     tags: ["Data Center Cabling", "Cat6A vs Fiber", "Structured Cabling", "TIA-942", "Data Center Network Design", "Maximum Cable Length"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-cabling.png",
     imageAlt: "Overhead cable tray in a data center with color-coded fiber and copper patch cables",
     toolCta: { label: "Plan your data center infrastructure:", text: "Rack Capacity Planner →", path: "/rack-capacity-planner" },
     content: `
@@ -2743,7 +2743,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Data centers account for approximately 1–2% of global electricity consumption. As ESG commitments become binding for corporate reporting, calculating and reducing data center carbon emissions is increasingly a compliance requirement.",
     tags: ["Data Center Carbon Footprint", "Data Center Sustainability", "ESG Data Center", "Carbon Emissions Calculator", "PUE Sustainability", "Data Center Energy"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-data-center-sustainability.png",
     imageAlt: "Solar panels on data center roof with cooling towers and carbon emissions monitoring display",
     toolCta: { label: "Calculate your data center energy cost and PUE:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2789,7 +2789,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Selecting the wrong wire gauge is one of the most common — and most dangerous — electrical errors in industrial and data center construction. Here is exactly how to use NEC 310 ampacity tables and apply derating correctly.",
     tags: ["NEC Wire Sizing", "Cable Ampacity", "NEC 310", "Conductor Derating", "Wire Gauge Calculator", "Electrical Engineering"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-nec-wire-sizing.png",
     imageAlt: "Electrician pulling THHN conductors through electrical conduit in an industrial facility",
     toolCta: { label: "Calculate your wire size automatically:", text: "Wire Sizing & Ampacity Calculator →", path: "/wire-sizing-calculator" },
     content: `
@@ -2857,7 +2857,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "An arc flash event in a data center or nuclear facility electrical room can release more energy in milliseconds than a hand grenade. NFPA 70E is the standard that governs how you work safely near energized equipment — here is what it actually requires.",
     tags: ["Arc Flash", "NFPA 70E", "Electrical Safety", "Data Center Electrical Safety", "Arc Flash PPE", "Incident Energy"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-arc-flash.png",
     imageAlt: "Electrician in full arc flash PPE (flash suit, face shield, rubber gloves) working on an open MCC",
     toolCta: { label: "Size your facility's electrical infrastructure:", text: "Wire Sizing & Ampacity Calculator →", path: "/wire-sizing-calculator" },
     content: `
@@ -2907,7 +2907,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Every radiation protection engineer and health physicist needs to size lead, concrete, and steel shields. The HVL/TVL method is the foundation — here is how it works, when to use it, and when the simple method is not enough.",
     tags: ["Radiation Shielding", "HVL", "TVL", "Gamma Shielding", "Lead Shielding", "Nuclear Facility Shielding"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-radiation-shielding-hvl.png",
     imageAlt: "Cross-section diagram of lead and concrete shielding wall with radiation attenuation arrows",
     toolCta: { label: "Calculate shield thickness for your isotope:", text: "Radiation Shielding Calculator →", path: "/radiation-shielding-calculator" },
     content: `
@@ -2961,7 +2961,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The 4-20mA current loop is the lingua franca of industrial instrumentation — it connects every process transmitter to every control system in a nuclear facility. Understanding the power budget is what separates a reliable loop from a loop that fails intermittently at the worst possible time.",
     tags: ["4-20mA Loop", "Instrumentation", "HART Protocol", "Loop Power Budget", "IS Barrier", "Nuclear Instrumentation"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-4-20ma-loop.png",
     imageAlt: "Industrial instrumentation panel showing 4-20mA transmitters, IS barriers, and DCS I/O cards",
     toolCta: { label: "Calculate your 4-20mA loop power budget:", text: "4-20mA Loop Power Budget Calculator →", path: "/loop-power-budget" },
     content: `
@@ -3000,7 +3000,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "MDA is the most important performance specification for any radiation measurement system. If your detector's MDA is above the release criterion, your measurement is not fit for purpose — no matter how good the calibration certificate looks.",
     tags: ["MDA", "Minimum Detectable Activity", "Currie Formula", "MARLAP", "ANSI N13.30", "Radiation Survey Instrument"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-mda-detection.png",
     imageAlt: "Health physicist operating a gas proportional counter for alpha survey measurements",
     toolCta: { label: "Calculate MDA for your detector configuration:", text: "MDA Calculator →", path: "/mda-calculator" },
     content: `
@@ -3041,7 +3041,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Choosing between an RTD and a thermocouple for a nuclear facility temperature measurement is not just a sensor selection decision — it determines calibration frequency, accuracy requirements, cable runs, and failure mode behavior for the life of the installation.",
     tags: ["RTD", "Thermocouple", "PT100", "Temperature Sensor", "Nuclear Instrumentation", "IEC 60751"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-rtd-thermocouple.png",
     imageAlt: "PT100 RTD probe and Type K thermocouple assembly on calibration bench with precision reference thermometer",
     toolCta: { label: "Convert PT100/PT1000 resistance to temperature:", text: "RTD Temperature Calculator →", path: "/rtd-calculator" },
     content: `
@@ -3088,7 +3088,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The radioactive decay equation is the most fundamental calculation in nuclear decommissioning — it determines source terms, calculates how long contaminated equipment must be stored before reaching free release levels, and predicts ingrowth of progeny isotopes in stored material.",
     tags: ["Radioactive Decay", "Half-Life", "Source Term", "Nuclear Decommissioning", "Decay Calculation", "Isotope Ingrowth"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-radioactive-decay.png",
     imageAlt: "Graph showing exponential decay curves for multiple isotopes over time on a semi-log plot",
     toolCta: { label: "Calculate remaining activity for any isotope:", text: "Radioactive Decay Calculator →", path: "/radioactive-decay-calculator" },
     content: `

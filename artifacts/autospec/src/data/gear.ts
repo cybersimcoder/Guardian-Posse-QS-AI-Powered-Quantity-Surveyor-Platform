@@ -11,7 +11,8 @@ export type GearCategory =
   | "line-reactor"
   | "harmonic-filter"
   | "capacitor-bank"
-  | "panel-cooler";
+  | "panel-cooler"
+  | "braking-resistor";
 
 export type PriceTier = "budget" | "mid" | "premium";
 
@@ -719,6 +720,97 @@ export function getCapacitorBanks(kvar: number): GearItem[] {
 export function getPanelCoolers(btu: number): GearItem[] {
   return PANEL_COOLER_GEAR.filter(g =>
     g.btuRange && btu >= g.btuRange[0] && btu <= g.btuRange[1]
+  );
+}
+
+// ── Dynamic Braking Resistors ─────────────────────────────────────────────────
+export const BRAKING_RESISTOR_GEAR: GearItem[] = [
+  {
+    id: "ohmite-dbr-wirewound",
+    brand: "Ohmite / Vishay",
+    series: "Wirewound DBR",
+    fullName: "Ohmite / Vishay Wirewound Dynamic Braking Resistors",
+    category: "braking-resistor",
+    hpRange: [0.5, 10],
+    voltages: [230, 460],
+    summary: "Standard wirewound resistors in chassis or enclosed form, widely stocked at industrial distributors. Best for low-HP drives with infrequent braking duty. Derated for continuous braking.",
+    bestFor: ["Small VFDs (< 10 HP)", "Light braking duty (≤ 10% duty cycle)", "Standard 460 V or 230 V bus", "Cost-sensitive retrofit applications"],
+    strengths: [
+      "Immediate availability from major distributors (Allied, Grainger, Digikey)",
+      "Wide resistance range in standard values — easy to match R_min requirement",
+      "Compact chassis mount; multiple units can be paralleled for power",
+      "Low cost — most economical option for infrequent braking duty",
+    ],
+    considerations: [
+      "Derate significantly at elevated ambient temperatures (>40 °C)",
+      "Not rated for high duty cycle — use Cressall or Post Glover for > 10% duty",
+      "Peak overload rating typically 10× continuous for ≤ 5 s — verify with manufacturer",
+      "No enclosure protection (IP20 chassis only) without add-on housing",
+    ],
+    priceTier: "budget",
+    priceNote: "Typically $30–$300 per unit depending on wattage and resistance",
+    leadTimeNote: "Usually in stock at major distributors; same-week delivery typical",
+    certifications: ["UL 508C (component)"],
+  },
+  {
+    id: "cressall-ev2",
+    brand: "Cressall",
+    series: "EV2 / RX Air-Cooled",
+    fullName: "Cressall EV2 / RX Series Dynamic Braking Resistors",
+    category: "braking-resistor",
+    hpRange: [5, 250],
+    voltages: [230, 460, 575],
+    summary: "Purpose-designed dynamic braking resistors for industrial VFD applications. Stainless steel edge-wound construction with high thermal mass for sustained braking duty. IP23/IP54 enclosures standard.",
+    bestFor: ["Mid-range VFDs (5–250 HP)", "Moderate to high braking duty (10–40%)", "Crane, hoist, and elevator applications", "Industrial processes with frequent regenerative braking"],
+    strengths: [
+      "Purpose-built for dynamic braking — not a general-purpose wirewound derated to fit",
+      "Stainless steel edge-wound grid element: high thermal mass handles sustained duty cycles",
+      "Standard IP23 and IP54 enclosures; IP65 available for wet environments",
+      "Pre-engineered resistance values matched to major VFD platforms (ABB, Siemens, Allen-Bradley)",
+      "Thermal overload protection and thermostat contacts included on most models",
+    ],
+    considerations: [
+      "Higher unit cost than wirewound alternatives — justified by duty cycle rating",
+      "Longer lead time (typically 3–6 weeks for non-stock sizes)",
+      "UK-based manufacturer; specify resistance in Ω and peak/continuous kW for quotation",
+    ],
+    priceTier: "mid",
+    priceNote: "Typically $500–$5,000 depending on power rating and enclosure",
+    leadTimeNote: "Standard sizes: 3–4 weeks. Custom: 6–8 weeks. US distributors stock select sizes.",
+    certifications: ["CE", "UL 508A (panel built)", "ATEX optional"],
+  },
+  {
+    id: "post-glover-dbr",
+    brand: "Post Glover",
+    series: "Dynamic Braking Resistors",
+    fullName: "Post Glover Dynamic Braking Resistors (Custom / Edgewise Series)",
+    category: "braking-resistor",
+    hpRange: [10, 2000],
+    voltages: [460, 575, 690],
+    summary: "US-manufactured premium dynamic braking resistors for heavy industrial and utility applications. Designed to exact resistance, peak wattage, and duty cycle — commonly specified for crane, mine hoist, and large process drives.",
+    bestFor: ["Large VFDs (10 HP to 2,000 HP)", "High duty cycle (≥ 40%) or continuous braking", "Mine hoists, paper mills, rolling mills, wind pitch control", "Projects requiring NRTL or custom engineering documentation"],
+    strengths: [
+      "US-based manufacturer with full NEC / NFPA compliance and UL certification",
+      "Custom engineered to exact R, peak kW, continuous kW, and duty cycle — no compromise",
+      "Full engineering drawings, FEA thermal analysis, and documentation for NRC/OSHA submittals",
+      "Available in NEMA 1, 3R, 4, 4X, and 12 enclosures; stainless steel construction",
+      "Factory acceptance testing standard; field service available",
+    ],
+    considerations: [
+      "Premium pricing — budget-conscious projects should evaluate Cressall first",
+      "Lead time typically 6–12 weeks for custom units; stock items may be faster",
+      "Requires resistance (Ω), peak power (kW), continuous power (kW), and duty cycle for RFQ",
+    ],
+    priceTier: "premium",
+    priceNote: "Typically $2,000–$50,000+ for large custom units; contact for quotation",
+    leadTimeNote: "Stock items: 1–2 weeks. Custom engineered: 8–12 weeks",
+    certifications: ["UL 508C", "UL 508A", "NEMA", "ATEX optional"],
+  },
+];
+
+export function getBrakingResistors(hp: number): GearItem[] {
+  return BRAKING_RESISTOR_GEAR.filter(g =>
+    g.hpRange && hp >= g.hpRange[0] && hp <= g.hpRange[1]
   );
 }
 
