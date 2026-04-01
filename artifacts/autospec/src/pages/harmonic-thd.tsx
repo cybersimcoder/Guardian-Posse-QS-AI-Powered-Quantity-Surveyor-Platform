@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AlertTriangle, CheckCircle2, XCircle, ChevronDown } from "lucide-react";
+import { GearPanel } from "@/components/GearPanel";
+import { LINE_REACTOR_GEAR, HARMONIC_FILTER_GEAR } from "@/data/gear";
 
 // IEEE 519-2022 TDD limits based on Isc/IL ratio
 function ieee519Limit(iscIl: number): number {
@@ -93,6 +95,12 @@ export default function HarmonicThd() {
 
     return { ithd100, ithdAtLoad, tdd, vthd, tddLimit, status, recommendation, iscIl };
   }, [pulse, reactor, loadPct, iscIlKey]);
+
+  const gearItems = useMemo(() => {
+    if (calc.status === "compliant") return [];
+    if (pulse === 6 && (reactor === "none" || reactor === "3pct")) return LINE_REACTOR_GEAR;
+    return HARMONIC_FILTER_GEAR;
+  }, [calc.status, pulse, reactor]);
 
   const StatusIcon = calc.status === "compliant" ? CheckCircle2
     : calc.status === "marginal" ? AlertTriangle : XCircle;
@@ -286,6 +294,18 @@ export default function HarmonicThd() {
               <p className="text-muted-foreground">// Actual values require a power quality analyser measurement at the drive terminals.</p>
             </CollapsibleContent>
           </Collapsible>
+
+          {gearItems.length > 0 && (
+            <GearPanel
+              title="MITIGATION GEAR"
+              subtitle={
+                pulse === 6 && (reactor === "none" || reactor === "3pct")
+                  ? "Line reactors to reduce 6-pulse drive harmonics"
+                  : "Active harmonic filters and passive broadband filters for compliance"
+              }
+              items={gearItems}
+            />
+          )}
         </div>
       </div>
     </div>

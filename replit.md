@@ -10,7 +10,13 @@ AutoSpec is a brand-agnostic automation engineering calculator suite targeting i
 - **Moment of Inertia / Servo Sizing** (`/inertia`): Computes inertia for 5 geometries (solid cylinder, hollow cylinder, disk, rectangular mass, linear mass). Servo section calculates reflected inertia and inertia ratio with RAG status (≤3:1 green, 3-5:1 yellow, 5-10:1 orange, >10:1 red).
 - **Braking Resistor Sizer** (`/braking-resistor`): Sizes dynamic braking resistors from KE, braking power, duty cycle. Shows peak and continuous wattage, DC bus voltage, estimated minimum resistance.
 
-**Product positioning:** Brand-agnostic, shows formulas and physics. Targets distributors selling Siemens/AB/ABB/Schneider who need to spec equipment correctly.
+**Gear Recommendations (wired into 5 calculators):**
+- `src/data/gear.ts`: Brand-agnostic product database — 8 VFDs (ABB, Siemens, AB, Yaskawa, Danfoss, WEG), 4 soft starters (Siemens, AB, ABB, Eaton), 2 line reactors (MTE 3%/5%), 2 harmonic filters (Mirus Lineator, Eaton Svelte), 2 capacitor banks (Eaton CL, Schneider VarSet), 3 panel coolers (Rittal, Hoffman/Seifert, Pfannenberg). All products have: bestFor, strengths, considerations, comms, enclosures, priceTier ($/$$/$$$ — budget/mid/premium), priceNote, leadTimeNote, certifications.
+- `src/components/GearPanel.tsx`: Reusable collapsible comparison panel; disclaimer, cards sorted budget→premium, first card auto-expanded, all card content collapse/expand individually.
+- Wired into: `vfd-sizer.tsx` (VFDs filtered by HP/voltage), `starter-selector.tsx` (VFDs vs soft starters vs both, driven by recommendation), `harmonic-thd.tsx` (line reactors or active filters based on compliance gap), `panel-heat.tsx` (panel coolers by BTU/hr), `power-factor.tsx` (capacitor banks by kVAR, shown only when correction needed).
+- Lookup helpers exported from gear.ts: `getVfds(hp, voltage)`, `getSoftStarters(hp)`, `getLineReactors(hp)`, `getHarmonicFilters(hp)`, `getCapacitorBanks(kvar)`, `getPanelCoolers(btu)`
+
+**Product positioning:** Brand-agnostic, shows formulas and physics. Targets distributors selling Siemens/AB/ABB/Schneider who need to spec equipment correctly. Flow: size requirements with calculator → gear panel surfaces matching products sorted by price tier.
 
 # Guardian Posse QS — AI-Powered Quantity Surveyor Platform
 

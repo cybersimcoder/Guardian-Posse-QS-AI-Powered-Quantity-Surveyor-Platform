@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { GearPanel } from "@/components/GearPanel";
+import { getCapacitorBanks } from "@/data/gear";
 
 export default function PowerFactor() {
   useEffect(() => { trackCalcUse("power-factor"); }, []);
@@ -46,6 +48,8 @@ export default function PowerFactor() {
       currentKva, currentKvar, requiredKvar, currentLineA, newLineA, currentReduction, currentReductionPct, annualPenaltyAvoided, payback, warning
     };
   }, [kw, currentPf, targetPf, voltage, hours, penaltyRate]);
+
+  const capBankItems = useMemo(() => getCapacitorBanks(Math.max(results.requiredKvar, 5)), [results.requiredKvar]);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -176,6 +180,14 @@ export default function PowerFactor() {
               <p>• Capacitor bank estimated cost varies. Assumed ~$30/kVAR for general ROI estimation.</p>
             </CollapsibleContent>
           </Collapsible>
+
+          {results.requiredKvar > 0 && (
+            <GearPanel
+              title="CAPACITOR BANK OPTIONS"
+              subtitle={`Banks sized for ${results.requiredKvar.toFixed(0)} kVAR correction — fixed and automatic switching`}
+              items={capBankItems}
+            />
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AlertTriangle, ChevronDown } from "lucide-react";
+import { GearPanel } from "@/components/GearPanel";
+import { getVfds } from "@/data/gear";
 
 export default function VfdSizer() {
   useEffect(() => { trackCalcUse("vfd-sizer"); }, []);
@@ -44,6 +46,8 @@ export default function VfdSizer() {
 
     return { fla, altDerate, tempDerate, combinedDerate, driveCurrent, driveKva };
   }, [hp, altitude, tempF, voltage]);
+
+  const gearItems = useMemo(() => getVfds(hp, voltage), [hp, voltage]);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -181,6 +185,13 @@ export default function VfdSizer() {
               <p>• Derating curves typical for NEMA 1 enclosures. Always consult specific manufacturer technical manuals for absolute derating limits.</p>
             </CollapsibleContent>
           </Collapsible>
+
+          <GearPanel
+            title="GEAR RECOMMENDATIONS"
+            subtitle={`VFDs rated for ${hp} HP at ${voltage} V — sorted budget to premium`}
+            items={gearItems}
+            emptyMessage="No VFDs in the database match this HP / voltage combination. Consult drive manufacturer for custom ratings."
+          />
         </div>
       </div>
     </div>

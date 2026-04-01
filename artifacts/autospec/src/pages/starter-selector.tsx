@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { GearPanel } from "@/components/GearPanel";
+import { getVfds, getSoftStarters } from "@/data/gear";
 
 export default function SoftStarterSelector() {
   useEffect(() => { trackCalcUse("starter-selector"); }, []);
@@ -67,6 +69,12 @@ export default function SoftStarterSelector() {
       fla, iStart, iAtl, currentReduction, kwhSavings, moneySavings, vfdCost, payback, recommend, reason, type, isCentrifugal
     };
   }, [hp, appType, startsPerHour, variableSpeed, energySavings, startingTorque, customFla]);
+
+  const gearItems = useMemo(() => {
+    if (results.recommend === "VFD") return getVfds(hp, 460);
+    if (results.recommend === "Soft Starter") return getSoftStarters(hp);
+    return [...getVfds(hp, 460), ...getSoftStarters(hp)];
+  }, [hp, results.recommend]);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -189,6 +197,18 @@ export default function SoftStarterSelector() {
               <p>• VFD energy savings based on Affinity Laws (Cube Law) for centrifugal loads: <span className="text-foreground">P ∝ N³</span>. At 75% speed, power drops to ~42%.</p>
             </CollapsibleContent>
           </Collapsible>
+
+          <GearPanel
+            title="GEAR RECOMMENDATIONS"
+            subtitle={
+              results.recommend === "Soft Starter"
+                ? `Soft starters for ${hp} HP — sorted budget to premium`
+                : results.recommend === "VFD"
+                ? `VFDs for ${hp} HP at 460 V — sorted budget to premium`
+                : `VFDs and soft starters for ${hp} HP — evaluate cost vs. energy savings`
+            }
+            items={gearItems}
+          />
         </div>
       </div>
     </div>

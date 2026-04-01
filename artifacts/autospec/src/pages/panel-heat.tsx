@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { GearPanel } from "@/components/GearPanel";
+import { getPanelCoolers } from "@/data/gear";
 
 interface DriveRow { id: number; hp: number; qty: number; eff: number; }
 
@@ -66,6 +68,8 @@ export default function PanelHeat() {
 
     return { driveHeat, totalHeat, btu, requiredArea, recommended, needsAC, acNeeded, deltaT, K };
   }, [drives, miscHeat, ambientC, maxInternalC, encType]);
+
+  const coolerItems = useMemo(() => getPanelCoolers(Math.max(calc.acNeeded, 500)), [calc.acNeeded]);
 
   const statCell = (label: string, value: string, sub?: string, color?: string) => (
     <div className="p-4 bg-background border border-border rounded-sm">
@@ -222,6 +226,12 @@ export default function PanelHeat() {
               <p className="text-muted-foreground">// Source: Rittal Handbook, Siemens Drive Application Note, EASA guidelines</p>
             </CollapsibleContent>
           </Collapsible>
+
+          <GearPanel
+            title="ENCLOSURE COOLING GEAR"
+            subtitle={`Panel coolers rated for ${calc.acNeeded.toLocaleString()} BTU/hr — NEMA 12 and 4X options`}
+            items={coolerItems}
+          />
         </div>
       </div>
     </div>
