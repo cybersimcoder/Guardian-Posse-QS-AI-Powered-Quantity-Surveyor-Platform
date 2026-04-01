@@ -22,6 +22,7 @@ const CATEGORIES = [
       { label: "Sum of Fractions",          path: "/sum-of-fractions",              desc: "Multi-isotope MARSSIM clearance" },
       { label: "Waste Classification",      path: "/waste-classification",          desc: "LLW Class A/B/C · 10 CFR 61.55" },
       { label: "Point & Line Source",         path: "/source-geometry-calculator",    desc: "Γ × A / r² · line source geometry · 30+ medical & D&D isotopes" },
+      { label: "NuDat Live Database",       path: "/nudat-lookup",                  desc: "Live IAEA/ENSDF · 3,300+ nuclides · half-lives · gammas · Γ constant" },
       { label: "Radioactive Decay",         path: "/radioactive-decay-calculator",  desc: "A(t) = A₀e^(−λt) · 40+ nuclides" },
       { label: "Radiation Unit Converter",  path: "/radiation-unit-converter",      desc: "mrem ↔ µSv ↔ R ↔ Bq ↔ dpm ↔ pCi" },
       { label: "Specific Activity",         path: "/specific-activity-calculator",  desc: "Ci/g · Bq/g for any radionuclide" },
@@ -105,6 +106,8 @@ const CATEGORIES = [
     fullLabel: "Civil & Structural Engineering",
     twoCol: true,
     tools: [
+      { label: "ASCE 7 Seismic Hazard",    path: "/seismic-hazard",                desc: "Live USGS · Ss, S1, SDS, SD1, SDC · design spectrum · any US site" },
+      { label: "Soil Profile — SSURGO",   path: "/soil-profile",                  desc: "Live USDA · horizon texture, Ksat, pH, AWC · any US address" },
       { label: "Concrete Mix Design",       path: "/concrete-mix-design",           desc: "ACI 211.1 · w/c → f'c + mix proportions/yd³" },
       { label: "Beam Load & Deflection",    path: "/beam-calculator",               desc: "Simple · cantilever · fixed-fixed · UDL + point" },
       { label: "Soil Bearing Capacity",     path: "/soil-bearing-capacity",         desc: "Terzaghi qu · strip, square, circular footings" },
@@ -121,6 +124,7 @@ const CATEGORIES = [
     fullLabel: "Mechanical Engineering",
     twoCol: true,
     tools: [
+      { label: "Fluid Properties — NIST",   path: "/fluid-properties",              desc: "Live NIST WebBook · steam tables · saturation · 11 fluids" },
       { label: "Gear & Belt Drive",          path: "/gear-drive-calculator",         desc: "Speed ratio · output RPM · torque · AGMA efficiency" },
       { label: "Bearing Life (L10)",         path: "/bearing-life-calculator",       desc: "ISO 281 L10 hours · ball & roller · a₁ reliability" },
       { label: "Shaft Torsion & Key",        path: "/shaft-key-calculator",          desc: "Min shaft dia · ANSI B17.1 key · material/SF" },

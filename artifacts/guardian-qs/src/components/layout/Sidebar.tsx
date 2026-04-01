@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings,
   ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail,
   BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network,
-  Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2,
+  Atom, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2,
   Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database,
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
@@ -23,6 +23,7 @@ const CALC_CATEGORIES = [
     key: "nuclear",
     label: "Nuclear D&D",
     tools: [
+      { name: "NuDat Live Database",       path: "/kojie-tools/nudat-lookup",                      icon: Atom },
       { name: "Point & Line Source",       path: "/kojie-tools/source-geometry-calculator",        icon: Radiation },
       { name: "DAC Calculator",           path: "/kojie-tools/dac-calculator",                   icon: Wind },
       { name: "Air Sample Report",         path: "/kojie-tools/air-sample-calculator",             icon: FlaskConical },
@@ -109,6 +110,8 @@ const CALC_CATEGORIES = [
     key: "civil",
     label: "Civil & Structural",
     tools: [
+      { name: "ASCE 7 Seismic Hazard",    path: "/kojie-tools/seismic-hazard",                   icon: Activity },
+      { name: "Soil Profile — SSURGO",    path: "/kojie-tools/soil-profile",                     icon: Layers },
       { name: "Concrete Mix Design",       path: "/kojie-tools/concrete-mix-design",              icon: Building2 },
       { name: "Beam Load & Deflection",    path: "/kojie-tools/beam-calculator",                  icon: Building2 },
       { name: "Retaining Wall Stability",  path: "/kojie-tools/retaining-wall",                   icon: Building2 },
@@ -123,6 +126,7 @@ const CALC_CATEGORIES = [
     key: "mechanical",
     label: "Mechanical Engineering",
     tools: [
+      { name: "Fluid Properties — NIST",  path: "/kojie-tools/fluid-properties",                 icon: Thermometer },
       { name: "Gear & Belt Drive",         path: "/kojie-tools/gear-drive-calculator",            icon: Settings },
       { name: "Bearing Life (L10)",        path: "/kojie-tools/bearing-life-calculator",          icon: Activity },
       { name: "Shaft Torsion & Key",       path: "/kojie-tools/shaft-key-calculator",             icon: Settings },

@@ -25,6 +25,10 @@ import auditRouter from "./audit";
 import calcEventsRouter from "./calc-events";
 import calcSessionsRouter from "./calc-sessions";
 import dbIntelligenceRouter from "./db-intelligence";
+import nudatRouter from "./nudat";
+import seismicRouter from "./seismic";
+import nistRouter from "./nist";
+import soilsRouter from "./soils";
 
 const router: IRouter = Router();
 
@@ -54,5 +58,9 @@ router.use(auditRouter);
 router.use(calcEventsRouter);
 router.use(calcSessionsRouter);
 router.use(dbIntelligenceRouter);
+router.use(nudatRouter);
+router.use(seismicRouter);
+router.use(nistRouter);
+router.use(soilsRouter);
 
 export default router;

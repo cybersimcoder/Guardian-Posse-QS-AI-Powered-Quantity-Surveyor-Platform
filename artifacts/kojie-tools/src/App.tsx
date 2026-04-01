@@ -93,6 +93,10 @@ import DoseRateStayTime from "@/pages/DoseRateStayTime";
 import EVMDashboard from "@/pages/EVMDashboard";
 import UnitRateCalculator from "@/pages/UnitRateCalculator";
 import SourceGeometryCalculator from "@/pages/SourceGeometryCalculator";
+import NudatLookup from "@/pages/NudatLookup";
+import SeismicHazard from "@/pages/SeismicHazard";
+import FluidProperties from "@/pages/FluidProperties";
+import SoilProfile from "@/pages/SoilProfile";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
 import BlogList from "@/pages/BlogList";
@@ -124,6 +128,10 @@ function Router() {
           <Route path="/evm-dashboard" component={EVMDashboard} />
           <Route path="/unit-rate-calculator" component={UnitRateCalculator} />
           <Route path="/source-geometry-calculator" component={SourceGeometryCalculator} />
+          <Route path="/nudat-lookup" component={NudatLookup} />
+          <Route path="/seismic-hazard" component={SeismicHazard} />
+          <Route path="/fluid-properties" component={FluidProperties} />
+          <Route path="/soil-profile" component={SoilProfile} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/blog" component={BlogList} />

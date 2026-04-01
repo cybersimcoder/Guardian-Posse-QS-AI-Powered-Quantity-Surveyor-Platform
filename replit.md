@@ -8,7 +8,7 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides 84 free tools across 8 engineering domains, including new additions in project controls, fluid dynamics, and software engineering/DevOps.
+Kojie.works provides 88+ free tools across 8 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO), project controls, nuclear HP workflow tools, medical physics calculators, and software engineering/DevOps tools.
 
 ## User Preferences
 
@@ -44,6 +44,19 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 - **Drizzle ORM**: Provides a type-safe interface for database interactions.
 - **Google Cloud Storage (GCS)**: Used for robust and scalable object storage.
 - **Containerization**: Designed for Replit environment, implying containerization best practices.
+
+## Live External API Integrations (Kojie Tools)
+
+All proxied via `/api-server/api/` routes with CORS handling. No API keys required.
+
+| Route | Source | Data |
+|---|---|---|
+| `/api/nudat/nuclide?symbol=Co-60` | IAEA NuDat 3 / ENSDF | Half-life, decay modes, gamma emissions, Γ constant |
+| `/api/seismic/hazard?address=…` | USGS Seismic Hazard Design Services | ASCE 7-22/16/10: Ss, S1, SDS, SD1, SDC, spectrum |
+| `/api/nist/properties?fluid=water` | NIST Chemistry WebBook | Saturation/superheated tables for 11 fluids (IAPWS-IF97) |
+| `/api/soils/profile?address=…` | USDA NRCS SSURGO | Soil series, horizon texture, Ksat, pH, AWC, bulk density |
+
+Geocoding uses Census Bureau Geocoder (no key required). EIA energy data (commodity prices) planned — requires free EIA API key (`EIA_API_KEY` env var).
 
 ## External Dependencies
 
