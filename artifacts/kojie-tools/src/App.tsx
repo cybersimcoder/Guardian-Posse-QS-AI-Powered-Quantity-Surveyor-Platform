@@ -92,6 +92,7 @@ import SmearAnalysisCalculator from "@/pages/SmearAnalysisCalculator";
 import DoseRateStayTime from "@/pages/DoseRateStayTime";
 import EVMDashboard from "@/pages/EVMDashboard";
 import UnitRateCalculator from "@/pages/UnitRateCalculator";
+import SourceGeometryCalculator from "@/pages/SourceGeometryCalculator";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
 import BlogList from "@/pages/BlogList";
@@ -122,6 +123,7 @@ function Router() {
           <Route path="/dose-rate-stay-time" component={DoseRateStayTime} />
           <Route path="/evm-dashboard" component={EVMDashboard} />
           <Route path="/unit-rate-calculator" component={UnitRateCalculator} />
+          <Route path="/source-geometry-calculator" component={SourceGeometryCalculator} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/blog" component={BlogList} />

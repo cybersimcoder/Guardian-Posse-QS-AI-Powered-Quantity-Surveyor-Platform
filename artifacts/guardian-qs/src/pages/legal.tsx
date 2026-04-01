@@ -14,8 +14,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "27 March 2026";
-const VERSION = "v4.1.0";
+const EFFECTIVE_DATE = "1 April 2026";
+const VERSION = "v4.2.0";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
@@ -242,8 +242,12 @@ function TermsOfService() {
           "Produces Sovereign 144 cryptographic verification hashes for decommissioning audit trail integrity",
         ]} />
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-4 space-y-2">
-          <p className="text-xs font-bold text-orange-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Critical Regulatory Limitation</p>
+          <p className="text-xs font-bold text-orange-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Critical Regulatory Limitation — Guardian QS</p>
           <p className="text-xs text-muted-foreground leading-relaxed">Kojie outputs — including MARSSIM statistical evaluations, Wilcoxon Rank Sum results, survey unit pass/fail determinations, and BOQ quantity assessments — are <span className="text-foreground font-medium">decision-support tools only</span>. They are not certified regulatory submissions. <span className="text-foreground font-medium">The Consultant of record</span>, as the licensed Radiation Protection Surveyor and Quantity Surveyor, must independently review and certify all data before submission to the applicable Agreement State or NRC license termination proceedings under 10 CFR 20.1402.</p>
+        </div>
+        <div className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-4 space-y-2">
+          <p className="text-xs font-bold text-blue-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Kojie Tools — Free Calculator Disclaimer (All Disciplines)</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">The Kojie Tools free calculators — spanning nuclear, electrical, mechanical, civil, data center, project controls, oil &amp; gas, and medical physics disciplines — are provided for educational and reference purposes only. They are not a substitute for engineering licensure, professional judgment, or site-specific analysis by a qualified engineer or licensed health physicist. <span className="text-foreground font-medium">Medical physics calculators</span> (Source Geometry, Dose Rate &amp; Stay Time, and radioactive decay tools) covering 10 CFR 35-regulated isotopes (I-131, Ir-192, I-125, Pd-103, F-18) are pre-calculation reference aids only — they are not certified clinical treatment planning systems, patient release determination instruments, or medical device software. All medical physics outputs must be verified by a qualified medical physicist or licensed authorised user before clinical application. No patient-identifiable information is collected or processed by Kojie Tools. For HIPAA-regulated environments, do not enter any protected health information (PHI) into any Kojie Tools calculator field.</p>
         </div>
       </SectionBlock>
 
@@ -735,6 +739,48 @@ const REG_MATRIX: RegItem[] = [
     status: "covered",
     category: "Kansas / KDHE",
   },
+  // ── 10 CFR 35 — Medical Use of Byproduct Material ───────────────────────────
+  {
+    reg: "10 CFR 35.12",
+    title: "Application for Medical Use License",
+    requirement: "Authorised user (physician), Radiation Safety Officer, and facility registration required for medical use of byproduct material.",
+    platform: "Kojie Tools Source Geometry Calculator includes 10 CFR 35-relevant isotopes (I-131, I-125, Pd-103, Ir-192, F-18, Ga-68, Lu-177) with medical category labels and beta-only emitter safety warnings. No license management module.",
+    status: "partial",
+    category: "10 CFR 35",
+  },
+  {
+    reg: "10 CFR 35.75",
+    title: "Patient Release Criteria",
+    requirement: "May release patient if dose to any other individual from the released patient is ≤ 500 mrem (5 mSv).",
+    platform: "Source Geometry Calculator computes external dose rate for I-131 therapy doses at distance. Provides reference calculation for patient release distance assessment. Not a certified release determination.",
+    status: "partial",
+    category: "10 CFR 35",
+  },
+  {
+    reg: "10 CFR 35.315 / 35.432",
+    title: "Safety Procedures — Brachytherapy",
+    requirement: "Written directives, source inventory, activity verification, and dose rate surveys required for brachytherapy procedures (HDR Ir-192, seed I-125/Pd-103).",
+    platform: "Source Geometry Calculator computes pre-procedure point and line source dose rates for HDR Ir-192, I-125, and Pd-103 seed configurations. Not a clinical treatment planning system; outputs are pre-calculation reference only.",
+    status: "partial",
+    category: "10 CFR 35",
+  },
+  {
+    reg: "10 CFR 35.610",
+    title: "Safety Procedures — Therapeutic HDR",
+    requirement: "Emergency procedures, source-change survey, and post-implant room survey required after HDR Ir-192 procedures.",
+    platform: "Dose Rate & Stay Time calculator supports Ir-192 for post-procedure room clearance stay-time calculations per 10 CFR 835.603 posting logic. Not a clinical HDR interlock system.",
+    status: "partial",
+    category: "10 CFR 35",
+  },
+  {
+    reg: "10 CFR 35.900",
+    title: "Possession of Radioactive Material — Records",
+    requirement: "Maintain complete source inventory records for all byproduct material authorised under the medical use license.",
+    platform: "No medical source inventory module. Kojie Tools calculators are reference tools only. Source inventory tracking planned for future Guardian QS Medical Physics module.",
+    status: "gap",
+    category: "10 CFR 35",
+  },
+
   {
     reg: "K.A.R. 28-35-282",
     title: "Kansas Survey Requirements",
@@ -755,7 +801,7 @@ function RegulatoryCompliance() {
   const [filterCat, setFilterCat] = useState("All");
   const [filterStatus, setFilterStatus] = useState<RegStatus | "All">("All");
 
-  const categories = ["All", "10 CFR 20", "10 CFR 30", "NUREG-1757", "MARSSIM", "Kansas / KDHE"];
+  const categories = ["All", "10 CFR 20", "10 CFR 30", "10 CFR 35", "NUREG-1757", "MARSSIM", "Kansas / KDHE"];
   const covered = REG_MATRIX.filter(r => r.status === "covered").length;
   const partial  = REG_MATRIX.filter(r => r.status === "partial").length;
   const gap      = REG_MATRIX.filter(r => r.status === "gap").length;
@@ -773,7 +819,7 @@ function RegulatoryCompliance() {
       <div className="space-y-1">
         <h2 className="text-base font-bold text-foreground font-display">Regulatory Compliance Matrix</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Mapping of all applicable regulations — NRC 10 CFR 20, 10 CFR 30, NUREG-1757, MARSSIM (NUREG-1575), and Kansas KDHE K.A.R. 28-35 — to specific platform features. Updated as new modules are deployed.
+          Mapping of all applicable regulations — NRC 10 CFR 20, 10 CFR 30, 10 CFR 35 (Medical Use), NUREG-1757, MARSSIM (NUREG-1575), and Kansas KDHE K.A.R. 28-35 — to specific platform features. Kojie Tools calculators covering medical isotopes (I-131, Ir-192, I-125, F-18) are reference tools only; they are not certified clinical treatment planning or patient release determination systems. Updated as new modules are deployed.
         </p>
       </div>
 

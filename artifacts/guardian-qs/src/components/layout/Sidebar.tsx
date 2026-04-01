@@ -23,6 +23,7 @@ const CALC_CATEGORIES = [
     key: "nuclear",
     label: "Nuclear D&D",
     tools: [
+      { name: "Point & Line Source",       path: "/kojie-tools/source-geometry-calculator",        icon: Radiation },
       { name: "DAC Calculator",           path: "/kojie-tools/dac-calculator",                   icon: Wind },
       { name: "Air Sample Report",         path: "/kojie-tools/air-sample-calculator",             icon: FlaskConical },
       { name: "Smear Analysis",            path: "/kojie-tools/smear-analysis-calculator",         icon: FlaskConical },

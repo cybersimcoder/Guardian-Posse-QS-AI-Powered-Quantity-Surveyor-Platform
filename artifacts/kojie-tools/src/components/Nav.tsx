@@ -21,6 +21,7 @@ const CATEGORIES = [
       { label: "Dose Rate & Stay Time",     path: "/dose-rate-stay-time",           desc: "ISL · stay time · 10 CFR 835.603 area posting" },
       { label: "Sum of Fractions",          path: "/sum-of-fractions",              desc: "Multi-isotope MARSSIM clearance" },
       { label: "Waste Classification",      path: "/waste-classification",          desc: "LLW Class A/B/C · 10 CFR 61.55" },
+      { label: "Point & Line Source",         path: "/source-geometry-calculator",    desc: "Γ × A / r² · line source geometry · 30+ medical & D&D isotopes" },
       { label: "Radioactive Decay",         path: "/radioactive-decay-calculator",  desc: "A(t) = A₀e^(−λt) · 40+ nuclides" },
       { label: "Radiation Unit Converter",  path: "/radiation-unit-converter",      desc: "mrem ↔ µSv ↔ R ↔ Bq ↔ dpm ↔ pCi" },
       { label: "Specific Activity",         path: "/specific-activity-calculator",  desc: "Ci/g · Bq/g for any radionuclide" },
