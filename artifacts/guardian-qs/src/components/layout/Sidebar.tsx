@@ -25,6 +25,7 @@ const CALC_CATEGORIES = [
     tools: [
       { name: "DAC Calculator",           path: "/kojie-tools/dac-calculator",                   icon: Wind },
       { name: "Air Sample Report",         path: "/kojie-tools/air-sample-calculator",             icon: FlaskConical },
+      { name: "Smear Analysis",            path: "/kojie-tools/smear-analysis-calculator",         icon: FlaskConical },
       { name: "Sum of Fractions",          path: "/kojie-tools/sum-of-fractions",                 icon: Sigma },
       { name: "DCGL Calculator",           path: "/kojie-tools/dcgl-calculator",                  icon: Radiation },
       { name: "WRS Test Calculator",       path: "/kojie-tools/wrs-calculator",                   icon: BarChart3 },
