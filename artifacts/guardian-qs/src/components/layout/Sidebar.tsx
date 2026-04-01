@@ -248,7 +248,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                         ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                         : isOrange
                         ? "text-orange-400/60 hover:bg-orange-500/5 hover:text-orange-400"
-                        : "text-primary/70 hover:bg-primary/5 hover:text-primary"
+                        : "text-primary hover:bg-primary/10 hover:text-white"
                     )}
                   >
                     <item.icon className={cn(
@@ -256,7 +256,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                       isActive && isOrange ? "text-orange-400"
                       : isActive ? "text-primary"
                       : isOrange ? "text-orange-400/60 group-hover:text-orange-400"
-                      : "text-primary/60 group-hover:text-primary"
+                      : "text-primary group-hover:text-white"
                     )} />
                     {item.name}
                   </Link>
@@ -282,12 +282,12 @@ export function Sidebar({ projectId }: SidebarProps) {
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                     isActive
                       ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
-                      : "text-primary/70 hover:bg-primary/5 hover:text-primary"
+                      : "text-primary hover:bg-primary/10 hover:text-white"
                   )}
                 >
                   <item.icon className={cn(
                     "w-4 h-4",
-                    isActive ? "text-primary" : "text-primary/60 group-hover:text-primary"
+                    isActive ? "text-primary" : "text-primary group-hover:text-white"
                   )} />
                   {item.name}
                 </Link>
@@ -315,7 +315,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-primary/70 hover:text-primary hover:bg-primary/5"
+                        : "text-primary hover:text-white hover:bg-primary/10"
                     )}
                   >
                     <span>{cat.label}</span>
@@ -348,12 +348,12 @@ export function Sidebar({ projectId }: SidebarProps) {
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
                                 ? "bg-primary/10 text-primary"
-                                : "text-primary/70 hover:bg-primary/5 hover:text-primary"
+                                : "text-primary hover:bg-primary/10 hover:text-white"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-primary" : "text-primary/60 group-hover:text-primary"
+                              isActive ? "text-primary" : "text-primary group-hover:text-white"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
