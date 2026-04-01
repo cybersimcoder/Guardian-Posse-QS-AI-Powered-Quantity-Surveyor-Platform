@@ -229,7 +229,7 @@ export default function Nav() {
                     className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-medium rounded-lg transition-all duration-150 ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-muted-foreground hover:text-foreground hover:bg-card"
+                        : "text-primary/70 hover:text-primary hover:bg-primary/10"
                     }`}
                   >
                     {cat.label}
@@ -297,7 +297,7 @@ export default function Nav() {
                 className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
                   isTopActive(l.path)
                     ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-card"
+                    : "text-primary/70 hover:text-primary hover:bg-primary/10"
                 }`}
               >
                 {l.label}
@@ -337,7 +337,7 @@ export default function Nav() {
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
                     activeCategoryKey === cat.key
                       ? "text-primary bg-primary/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-card"
+                      : "text-primary/70 hover:text-primary hover:bg-primary/10"
                   }`}
                 >
                   {cat.label}
@@ -350,7 +350,7 @@ export default function Nav() {
                         key={tool.path}
                         onClick={() => navigate(tool.path)}
                         className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
-                          isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                          isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-primary/70 hover:text-primary"
                         }`}
                       >
                         {tool.label}
@@ -366,7 +366,7 @@ export default function Nav() {
                   key={l.path}
                   onClick={() => navigate(l.path)}
                   className={`w-full text-left px-3 py-2.5 text-sm rounded-lg transition-all ${
-                    isTopActive(l.path) ? "text-primary bg-primary/10" : "text-muted-foreground"
+                    isTopActive(l.path) ? "text-primary bg-primary/10" : "text-primary/70"
                   }`}
                 >
                   {l.label}
