@@ -3313,4 +3313,528 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The planned S-curve defines the Planned Value (PV) for each time period. When actual cost (AC) data is entered and the amount of work actually completed (expressed as a percentage of total scope) is estimated, Earned Value (EV) can be calculated as BAC × (% complete). With PV, EV, and AC defined, the full suite of EVM metrics follows: SV = EV − PV (positive = ahead of schedule), CV = EV − AC (positive = under budget), SPI = EV/PV (>1 = ahead of schedule), CPI = EV/AC (>1 = under budget), EAC = BAC/CPI (forecast final cost). Use the EVM Calculator at Kojie.works for full nine-metric EVM analysis.</p>
     `.trim(),
   },
+
+  // ─── CIVIL & STRUCTURAL ENGINEERING ────────────────────────────────────────
+  {
+    slug: "simply-supported-beam-calculator",
+    title: "Simply Supported Beam Calculator: Maximum Deflection, Shear, and Moment Without FEA Software",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "11 min read",
+    excerpt: "The simply supported beam is the most common structural element in construction. Yet most engineers reach for heavyweight FEA packages to check something that has an exact closed-form solution. Here's the complete guide to beam deflection and moment calculation — with a free online tool.",
+    tags: ["Beam Calculator", "Simply Supported Beam", "Beam Deflection Calculator", "Structural Engineering", "AISC 360", "Shear Force Diagram", "Bending Moment Diagram"],
+    image: "/kojie-tools/blog-beam-calculator.png",
+    imageAlt: "Structural steel beam spanning between two supports on a construction site",
+    toolCta: { label: "Calculate beam deflection, reactions, and moment:", text: "Open Beam Load & Deflection Calculator →", path: "/beam-calculator" },
+    content: `
+<h2>Why the Simply Supported Beam Has an Exact Solution</h2>
+<p>The simply supported beam — pinned at one end, roller at the other — is statically determinate. This means every reaction, every shear value, and every bending moment can be calculated from equilibrium alone without solving indeterminate systems, without finite elements, and without iterative software. Euler-Bernoulli beam theory gives exact closed-form expressions for deflection at every point along the span. There is no approximation involved. The answers you get from a hand calculation or a properly coded calculator are exactly as accurate as anything a $10,000 FEA package would produce for the same loading case — because the FEA package is just solving the same differential equation numerically.</p>
+<p>This matters practically because a large fraction of structural checking work involves exactly these cases: a beam spanning between two walls, a joist carrying a uniform floor load, a header over a door opening carrying a point load from a column above. Reaching for FEA for these situations doesn't improve accuracy — it just adds time, software cost, and the risk of modelling errors that a simple hand check would immediately catch.</p>
+
+<h2>The Three Load Cases Every Structural Engineer Needs</h2>
+<p><strong>Uniformly distributed load (UDL).</strong> This is the most common case in practice — floor loads, roof loads, self-weight. For a simply supported beam of span L carrying a UDL of w (force per unit length), the maximum bending moment occurs at midspan: M_max = wL²/8. The reactions at each support are equal: R = wL/2. Maximum deflection at midspan is δ_max = 5wL⁴/(384EI), where E is the elastic modulus of the beam material and I is the second moment of area of the cross-section about the bending axis.</p>
+<p><strong>Single point load at midspan.</strong> For a concentrated load P at the centre of a span L, the maximum moment is M_max = PL/4, reactions are R = P/2, and maximum deflection is δ_max = PL³/(48EI). This case applies to a column load transferred through a beam, a mechanical equipment load, or a girder supporting a cross-beam at its midpoint.</p>
+<p><strong>Single point load at arbitrary location.</strong> When the point load P is located at distance a from the left support (with b = L − a the distance from the load to the right support), the left reaction is R_L = Pb/L and the right reaction is R_R = Pa/L. Maximum moment occurs under the load: M = Pab/L. Maximum deflection, which occurs at x = √(L² − b²)/3 when a > b, is δ_max = Pb(L² − b²)^(3/2)/(9√3 · EIL). This is the general case that reduces to the midspan formula when a = b = L/2.</p>
+
+<h2>The Serviceability Limit: L/360 and What It Actually Means</h2>
+<p>Structural design has two limit states: strength (will it break?) and serviceability (will it deflect so much that finishes crack, floors feel bouncy, or equipment is misaligned?). For most structural applications, serviceability governs the beam sizing more often than strength — particularly for long-span or lightly loaded members.</p>
+<p>AISC 360 and IBC Chapter 16 give deflection limits as fractions of span length. The most commonly applied limits are L/360 for live load deflection under floors intended to support non-structural elements such as plastered ceilings (this limit exists to prevent plaster cracking), L/240 for total (dead + live) load deflection, and L/180 for rafters and purlins not supporting plaster. For industrial applications, equipment manufacturers often specify tighter limits — L/500 or even L/1000 for precision machinery platforms. The deflection limit that applies to your situation is a design code and owner-specification question, not a pure structural mechanics question. Once you know the limit, the beam calculator gives you the actual deflection and you compare directly.</p>
+
+<h2>Choosing the Right Section: I, Sx, and the Modular Ratio</h2>
+<p>Once you have M_max from the loading calculation, selecting a beam section is a two-step process. First, calculate the required section modulus: S_req = M_max / F_b, where F_b is the allowable bending stress from AISC for your material and unbraced length. For A992 steel with full lateral bracing, F_b = 0.66 × F_y = 0.66 × 50 ksi = 33 ksi. Second, look up a W-shape (or C-shape, or HSS) with S_x ≥ S_req. Then verify the deflection check with the selected section's I_x value.</p>
+<p>This is why the Kojie.works Beam Calculator includes AISC section properties lookup for 19 standard W-shapes — so you can go from loading inputs directly to section selection without switching tools. Input your span, load type, and load magnitude; get M_max, δ_max, and required section modulus; then select from the W-shape table and immediately check whether the deflection of that specific section is within your limit.</p>
+
+<h2>Cantilever and Fixed-Fixed: The Other Common Cases</h2>
+<p>The cantilever — fixed at one end, free at the other — appears constantly in practice: balcony slabs, retaining wall stems, machine brackets, and signage. For a cantilever of length L with UDL w: M_max = wL²/2 at the fixed support (twice the simply supported midspan moment for the same load and span), δ_max = wL⁴/(8EI) at the free tip. For a point load P at the free tip: M_max = PL, δ_max = PL³/(3EI). Cantilevers are deformation-sensitive because the deflection grows with the fourth power of span — doubling the cantilever length multiplies deflection by sixteen.</p>
+<p>The fixed-fixed beam — both ends fully restrained against rotation — is the stiffest common configuration and produces the lowest deflections for given loading, because the fixed-end moments reduce the midspan moment. For a UDL w on span L: fixed-end moment M_FE = wL²/12, midspan moment M_mid = wL²/24 (half the simply supported value), δ_max = wL⁴/(384EI) — one-fifth the cantilever deflection for the same span and load. Fixed-fixed conditions require that the connection genuinely develops moment — which means welded moment connections or properly designed end plates, not simple shear tabs.</p>
+    `.trim(),
+  },
+  {
+    slug: "aci-211-concrete-mix-design",
+    title: "ACI 211.1 Concrete Mix Design: How to Calculate Water-Cement Ratio and 28-Day Compressive Strength",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "12 min read",
+    excerpt: "ACI 211.1 is the standard method for proportioning normal-weight concrete. Most engineers use it without fully understanding how Abrams' law connects w/c ratio to compressive strength — and how every design decision flows from that relationship. Here's the complete methodology.",
+    tags: ["Concrete Mix Design Calculator", "ACI 211.1", "Water Cement Ratio", "Compressive Strength", "f'c Calculator", "Concrete Proportioning", "Structural Concrete"],
+    image: "/kojie-tools/blog-concrete-mix-design.png",
+    imageAlt: "Ready-mix concrete truck pouring concrete at a construction site with reinforced formwork",
+    toolCta: { label: "Proportion your concrete mix per ACI 211.1:", text: "Open Concrete Mix Design Calculator →", path: "/concrete-mix-design" },
+    content: `
+<h2>Abrams' Law: The Foundation of Everything</h2>
+<p>Every concrete mix design decision flows from a single empirical relationship discovered by Duff Abrams in 1919: the compressive strength of hardened concrete is primarily a function of the water-to-cement ratio (w/c) by weight. Lower w/c produces stronger concrete. This relationship holds across virtually all portland cement types, aggregate sizes, and admixture combinations — it is the most robust empirical law in concrete technology.</p>
+<p>Abrams' law in its modern form is expressed as: f'c = A / B^(w/c), where A and B are empirically derived constants (A ≈ 14,000 psi and B ≈ 4 for Type I/II cement at 28 days, in US customary units). In practice, ACI 211.1 uses tabulated relationships between w/c and f'c based on extensive laboratory data from the Portland Cement Association, rather than the raw formula — but the underlying physics is the same. The designer specifies a target 28-day compressive strength f'c, adds a strength margin to account for variability (the required average strength f'cr), reads the required w/c ratio from the ACI table, and every other proportion flows from that ratio.</p>
+
+<h2>Required Average Strength: Why f'c Is Not Your Target</h2>
+<p>Concrete compressive strength has statistical variability. A batch produced to a w/c of 0.45 will not produce exactly the same cylinder strength every time — it will produce a distribution of strengths with some mean and standard deviation. If you designed exactly to f'c, approximately 50% of test cylinders would fall below the specified strength. ACI 318 requires that the mix be designed to a higher target — the required average compressive strength f'cr — such that the probability of a result falling more than 500 psi below f'c is less than 1%, and the probability of falling below f'c is less than 10%.</p>
+<p>For projects with established standard deviation data: f'cr = f'c + 1.34σ (controls when σ is known from at least 30 tests). For projects without historical data, ACI 211.1 Table 6.3.1 gives conservative prescribed margins: f'cr = f'c + 1,200 psi for f'c ≤ 3,000 psi; f'cr = f'c + 1,400 psi for f'c = 3,000–5,000 psi; f'cr = 1.10f'c + 700 psi for f'c > 5,000 psi. This means a structural specification calling for 4,000 psi concrete requires the mix to target approximately 5,400 psi average strength before the required w/c ratio is determined.</p>
+
+<h2>Step-by-Step: The ACI 211.1 Proportioning Procedure</h2>
+<p><strong>Step 1 — Determine f'cr.</strong> Apply the ACI margin as described above. For 4,000 psi concrete without established standard deviation data: f'cr = 4,000 + 1,400 = 5,400 psi.</p>
+<p><strong>Step 2 — Select w/c ratio.</strong> From ACI 211.1 Table 6.3.4(a), the maximum w/c for f'cr = 5,400 psi with non-air-entrained concrete is approximately 0.44. For exposure-class requirements (freeze-thaw, sulfate, reinforcement corrosion), ACI Table 19.3.3.1 in ACI 318 may impose a tighter w/c limit. The controlling (lower) w/c governs.</p>
+<p><strong>Step 3 — Estimate water content and air content.</strong> ACI 211.1 Table 6.3.3 gives water content (lb/yd³) as a function of slump and maximum aggregate size. For 3–4 inch slump with ¾-inch aggregate, non-air-entrained concrete: approximately 340 lb/yd³. Entrapped air for non-air-entrained concrete with ¾-inch aggregate is estimated at 2%.</p>
+<p><strong>Step 4 — Calculate cement content.</strong> Cement = Water / (w/c) = 340 / 0.44 = 773 lb/yd³. Check against minimum cement content requirements in the project specification.</p>
+<p><strong>Step 5 — Estimate coarse aggregate volume.</strong> ACI 211.1 Table 6.3.6 gives the dry-rodded volume of coarse aggregate per cubic yard of concrete as a function of aggregate size and fine aggregate fineness modulus (FM). For ¾-inch aggregate and sand FM = 2.70: dry-rodded volume fraction ≈ 0.62 yd³/yd³. Multiply by the dry-rodded unit weight of the coarse aggregate (typically 95–105 lb/ft³) to get the coarse aggregate weight per cubic yard.</p>
+<p><strong>Step 6 — Calculate fine aggregate by absolute volume.</strong> Sum the absolute volumes of all known ingredients (water, cement, air, coarse aggregate) and subtract from 1.00 yd³. The difference is the fine aggregate absolute volume. Multiply by the specific gravity of fine aggregate (typically 2.62–2.65) and by 62.4 lb/ft³ to get sand weight per cubic yard.</p>
+
+<h2>What the Kojie.works Calculator Does</h2>
+<p>The Concrete Mix Design Calculator automates all six steps. Enter your specified f'c, slump requirement, maximum aggregate size, whether the mix is air-entrained, and the fineness modulus of your fine aggregate. The calculator applies the ACI required average strength margin, selects the w/c ratio from ACI Table 6.3.4(a), estimates water content from ACI Table 6.3.3, and outputs cement, water, coarse aggregate, and fine aggregate in pounds per cubic yard — along with the w/c ratio, estimated unit weight, and 28-day compressive strength prediction from Abrams' law. Field-adjust proportions as batch test data accumulates.</p>
+    `.trim(),
+  },
+  {
+    slug: "terzaghi-bearing-capacity-calculator",
+    title: "Terzaghi Bearing Capacity: Strip, Square, and Circular Footings — When to Use Each Formula",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "Terzaghi's bearing capacity theory is the foundation of shallow foundation design. But the three footing geometries — strip, square, and circular — use different shape factors. Here's the complete calculation guide with worked examples.",
+    tags: ["Soil Bearing Capacity Calculator", "Terzaghi Bearing Capacity", "Foundation Design", "Footing Calculator", "Strip Footing", "Square Footing", "Geotechnical Engineering"],
+    image: "/kojie-tools/blog-soil-bearing-capacity.png",
+    imageAlt: "Excavated foundation footing showing soil profile and reinforced concrete pad",
+    toolCta: { label: "Calculate ultimate and allowable bearing capacity:", text: "Open Soil Bearing Capacity Calculator →", path: "/soil-bearing-capacity" },
+    content: `
+<h2>What Terzaghi's Theory Actually Calculates</h2>
+<p>Karl von Terzaghi's 1943 bearing capacity theory predicts the load per unit area at which a shallow footing will cause general shear failure in the underlying soil — the ultimate bearing capacity q_u. The theory assumes the footing is rigid and rough (soil does not slide relative to the footing base), the failure surface consists of three zones (a triangular zone directly beneath the footing, a radial shear zone, and a Rankine passive zone extending to the surface), and the soil above the footing base acts as a surcharge load.</p>
+<p>The Terzaghi general equation is: q_u = cN_c + qN_q + 0.5γBN_γ, where c is the cohesion intercept (kPa or psf), q = γD_f is the surcharge from overburden at the footing base level (unit weight × depth of embedment), γ is the soil unit weight below the footing, B is the footing width, and N_c, N_q, N_γ are dimensionless bearing capacity factors that depend only on the soil friction angle φ. The three terms represent the contributions of cohesion, surcharge, and soil self-weight respectively.</p>
+
+<h2>The Three Footing Shapes and Their Shape Factors</h2>
+<p><strong>Strip footing (plane strain).</strong> The strip footing formula above is the base case — no shape factors are applied. This applies when the footing length L is much greater than its width B (typically L/B > 10), such as a continuous wall footing under a load-bearing masonry or concrete wall. For a strip footing on purely frictional sand (c = 0): q_u = qN_q + 0.5γBN_γ. On purely cohesive soft clay (φ = 0, N_q = 1, N_γ = 0, N_c = 5.7 by Terzaghi): q_u = 5.7c + q.</p>
+<p><strong>Square footing.</strong> For an isolated square column pad footing (L = B), Terzaghi introduced empirical shape factors to account for the three-dimensional failure mechanism: q_u = 1.3cN_c + qN_q + 0.4γBN_γ. The factor 1.3 on the cohesion term increases capacity (the 3D failure surface mobilises more soil resistance), while the factor 0.4 on the self-weight term decreases capacity slightly relative to the strip case. Square footings are the most common isolated column footing geometry in building construction.</p>
+<p><strong>Circular footing.</strong> For a circular footing of diameter B: q_u = 1.3cN_c + qN_q + 0.3γBN_γ. The cohesion term is the same as the square footing case (both have equivalent perimeter-to-area characteristics), but the self-weight term factor is 0.3 rather than 0.4. Circular footings appear under columns, tanks, silos, and transmission towers.</p>
+
+<h2>Bearing Capacity Factors: Reading the Table Correctly</h2>
+<p>Terzaghi's original N_c and N_q factors are based on the assumption of a general shear failure mechanism. For loose sands and soft clays where local shear failure may govern, Terzaghi recommended reducing c and tan(φ) by two-thirds before entering the bearing capacity equation. Modern practice often uses Meyerhof or Hansen bearing capacity factors (which include explicit shape, depth, and inclination factors), but Terzaghi's factors remain appropriate for preliminary design and for the standard geotechnical engineering courses where they are taught.</p>
+<p>For φ = 30°: N_c ≈ 37, N_q ≈ 22, N_γ ≈ 20. For φ = 35°: N_c ≈ 58, N_q ≈ 41, N_γ ≈ 42. For φ = 20°: N_c ≈ 18, N_q ≈ 7.4, N_γ ≈ 4.4. These numbers illustrate the strong sensitivity of bearing capacity to friction angle — the difference between φ = 30° and φ = 35° nearly doubles all three factors. This is why the friction angle is the most critical soil parameter in bearing capacity calculations, and why a 1–2° uncertainty in φ (perfectly typical for SPT-based correlations) can shift the calculated bearing capacity by 20–40%.</p>
+
+<h2>Allowable Bearing Capacity and the Factor of Safety</h2>
+<p>The allowable bearing capacity q_a = q_u / FS, where the factor of safety FS is typically 3.0 for permanent loads on spread footings, 2.5 when the load includes substantial temporary components, and 2.0 for temporary structures or exploratory test conditions. The factor of safety of 3 accounts for: uncertainty in soil parameters (which can easily be ±20%), variability in load (dead + live loads are themselves estimated), model uncertainty in Terzaghi's theory (which assumes idealized failure geometry), and the consequence of failure (shallow foundation failure is catastrophic and difficult to remediate once a structure is built). For preliminary design, a net allowable bearing pressure of 1,500–2,000 psf (72–96 kPa) is reasonable for medium-dense sands; 1,000–1,500 psf for stiff clays; and 2,500–3,000 psf for dense gravel.</p>
+    `.trim(),
+  },
+  {
+    slug: "retaining-wall-stability-calculator",
+    title: "Retaining Wall Stability: Overturning, Sliding, and Bearing Checks Explained with Numbers",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "11 min read",
+    excerpt: "A retaining wall that passes the overturning check can still fail in sliding. One that passes sliding can still fail bearing. All three checks must be satisfied simultaneously — here's the complete Rankine-based methodology with factors of safety.",
+    tags: ["Retaining Wall Calculator", "Retaining Wall Stability", "Rankine Earth Pressure", "Overturning Check", "Sliding Check", "Cantilever Retaining Wall", "Geotechnical Engineering"],
+    image: "/kojie-tools/blog-retaining-wall.png",
+    imageAlt: "Reinforced concrete cantilever retaining wall with backfill on a graded site",
+    toolCta: { label: "Check your retaining wall against OT, sliding, and bearing:", text: "Open Retaining Wall Stability Calculator →", path: "/retaining-wall" },
+    content: `
+<h2>The Three Failure Modes of a Cantilever Retaining Wall</h2>
+<p>A cantilever retaining wall can fail in three fundamentally different ways, and the design must address all three simultaneously. Overturning failure occurs when the lateral earth pressure creates a moment about the toe that exceeds the resisting moment from the wall's self-weight and the weight of soil above the heel — the wall tips forward. Sliding failure occurs when the horizontal component of the active earth pressure exceeds the frictional resistance along the base of the footing — the wall slides horizontally through the soil. Bearing capacity failure occurs when the contact pressure under the toe of the footing exceeds the allowable bearing pressure of the foundation soil — the footing punches into the soil under the eccentric load. A fourth check — the kern condition — ensures the resultant of all vertical forces falls within the middle third of the footing width, preventing tension at the heel and ensuring the pressure distribution is trapezoidal rather than triangular with lift-off.</p>
+
+<h2>Rankine's Active Earth Pressure Theory</h2>
+<p>The lateral pressure from retained soil is calculated using Rankine's theory, which assumes the retained soil is a homogeneous, cohesionless, semi-infinite mass and that the retaining wall is free to yield (rotate about its toe) enough to mobilize the active state. The active earth pressure coefficient K_a = (1 − sin φ)/(1 + sin φ) = tan²(45° − φ/2). For a backfill with φ = 30°: K_a = (1 − 0.5)/(1 + 0.5) = 0.333. The horizontal active earth pressure at any depth z is p_a(z) = K_a × γ × z (for cohesionless backfill with no surcharge), giving a triangular pressure distribution with maximum value at the wall base p_a,max = K_a × γ × H, where H is the retained height. The total active thrust per unit length of wall is P_a = 0.5 × K_a × γ × H², acting at H/3 from the base.</p>
+<p>For a uniform surcharge q_s on the backfill surface, an additional rectangular pressure diagram of magnitude K_a × q_s acts over the full height, giving additional thrust ΔP_a = K_a × q_s × H acting at H/2 from the base. Surcharge loads are common in practice — highway loading behind bridge abutments, construction equipment loads during backfilling, and floor slab loads on retained areas all constitute surcharges.</p>
+
+<h2>Overturning Check: Factor of Safety ≥ 1.5–2.0</h2>
+<p>The overturning moment is taken about the toe of the footing (the front bottom corner): M_OT = P_a × H/3 (from backfill pressure) + ΔP_a × H/2 (from surcharge, if present). The resisting moment M_R is provided by the vertical weight components: the self-weight of the wall stem × its moment arm to the toe, the self-weight of the footing × its moment arm, and the weight of soil above the heel × its moment arm. The factor of safety against overturning FS_OT = M_R / M_OT ≥ 2.0 for granular backfill (some codes accept 1.5 for cohesive backfill). The overturning check is rarely the critical check for well-proportioned walls — walls with sufficiently wide footings and adequate heel length almost always achieve FS_OT > 2.5. But walls with narrow footings or heavy surcharges can approach the limit.</p>
+
+<h2>Sliding Check: Factor of Safety ≥ 1.5</h2>
+<p>The driving force is the horizontal active thrust: F_drive = P_a + ΔP_a. The resisting force is the friction along the base: F_resist = μ × ΣV, where μ is the coefficient of friction between the concrete footing and the underlying soil (typically 0.55–0.65 for concrete on dense sand; 0.40–0.50 on soft clay), and ΣV is the sum of all vertical forces (wall weight + soil weight on heel + any passive pressure from the front toe embedment if included). The factor of safety against sliding FS_SL = F_resist / F_drive ≥ 1.5. Sliding is often the more critical check — especially for walls on sandy soils with low friction coefficients, or when the retained height is large relative to the footing width. Mitigation options include deepening the footing (increases ΣV through more soil overburden), adding a shear key beneath the footing (mobilizes passive resistance), or widening the heel (adds more soil weight to resisting forces).</p>
+
+<h2>Bearing and Kern Check</h2>
+<p>The eccentricity of the resultant vertical force from the footing centreline is e = B/2 − (M_R − M_OT)/ΣV. The kern condition requires e ≤ B/6. When satisfied, the bearing pressure distribution is trapezoidal with q_toe = (ΣV/B)(1 + 6e/B) at the toe and q_heel = (ΣV/B)(1 − 6e/B) at the heel. The maximum toe pressure q_toe must not exceed the allowable soil bearing capacity q_a (from a geotechnical investigation or Terzaghi calculation). When e > B/6, the resultant falls outside the kern, tension would develop at the heel, and the effective bearing length reduces to 3(B/2 − e) — a situation most codes require designers to avoid under service loads.</p>
+    `.trim(),
+  },
+  {
+    slug: "mannings-equation-stormwater-calculator",
+    title: "Manning's Equation for Stormwater Engineers: Calculating Flow, Velocity, and Channel Slope",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "Manning's equation is the workhorse of open-channel hydraulics — used by every civil engineer from stormwater design to irrigation to dam spillway sizing. Here's the complete practical guide, including the n-values that control everything.",
+    tags: ["Manning's Equation Calculator", "Open Channel Flow", "Stormwater Design", "Hydraulic Radius", "Manning's n", "Channel Velocity", "Civil Engineering Hydraulics"],
+    image: "/kojie-tools/blog-mannings-equation.png",
+    imageAlt: "Concrete trapezoidal drainage channel carrying stormwater runoff through a developed site",
+    toolCta: { label: "Calculate open channel flow rate, velocity, and slope:", text: "Open Manning's Flow Equation Calculator →", path: "/mannings-equation" },
+    content: `
+<h2>The Manning's Equation Formula and What Each Term Means</h2>
+<p>Manning's equation, developed by Robert Manning in 1889 and refined through decades of empirical calibration, predicts the average flow velocity in an open channel as a function of channel geometry, slope, and surface roughness: V = (1/n) × R^(2/3) × S^(1/2) (SI units, with V in m/s, R in m). In US customary units the formula becomes V = (1.486/n) × R^(2/3) × S^(1/2), with V in ft/s and R in feet. The volumetric flow rate Q = V × A, where A is the cross-sectional area of flow.</p>
+<p>The four variables: <strong>n</strong> is Manning's roughness coefficient — a dimensionless empirical constant that represents the surface texture and irregularity of the channel. <strong>R</strong> is the hydraulic radius — the cross-sectional area of flow divided by the wetted perimeter (A/P). <strong>S</strong> is the channel slope — the drop in elevation per unit of channel length, dimensionless. <strong>A</strong> is the cross-sectional area of flow, which depends on the channel shape (trapezoidal, rectangular, triangular, or circular) and the depth of flow y.</p>
+
+<h2>Manning's n: The Parameter That Controls Everything</h2>
+<p>The roughness coefficient n is the most influential and least certain parameter in Manning's equation — and the one that most engineers look up incorrectly. Common tabulated values: smooth concrete channels n = 0.011–0.013; rough concrete (formed, unfinished) n = 0.015–0.017; corrugated metal pipe n = 0.022–0.026; clean natural earth channels n = 0.020–0.025; natural channels with weeds and brush n = 0.030–0.040; natural floodplains with dense brush n = 0.050–0.100; storm sewer (concrete pipe) n = 0.013.</p>
+<p>The critical practical point is that n values for natural channels are highly uncertain and experience-dependent. The values above are ranges — and the difference between n = 0.025 and n = 0.040 for a natural channel changes the computed velocity by 38% and flow by 38%. This uncertainty means that Manning's equation calculations for natural channels should always include sensitivity analysis: compute at the low-n (high-velocity) and high-n (low-velocity) ends of the range, and design for the adverse condition. For engineered channels with concrete or corrugated metal lining, n is much better defined and Manning's equation is accurate to within a few percent.</p>
+
+<h2>Channel Shapes: Trapezoidal, Rectangular, and Circular</h2>
+<p><strong>Trapezoidal channel</strong> — the most common shape for earthen drainage ditches and lined irrigation canals because it is stable under construction. Cross-section: bottom width b, side slopes z:1 (horizontal:vertical), depth y. Flow area A = (b + zy)y. Wetted perimeter P = b + 2y√(1 + z²). Hydraulic radius R = A/P.</p>
+<p><strong>Rectangular channel</strong> — common for concrete-lined urban channels and culvert inlets where vertical walls are structurally practical. Area A = by. Wetted perimeter P = b + 2y. For the hydraulically efficient rectangular section (minimum perimeter for given area), b = 2y.</p>
+<p><strong>Circular pipe (not full)</strong> — the standard for storm sewer design. A pipe flowing full is not the design condition for peak hydraulic efficiency. A circular pipe flowing at approximately 93–94% of its full depth achieves maximum velocity (not at full flow, because the hydraulic radius peaks at about 81% depth). Storm sewer pipes are typically designed to flow at no more than 75–80% of full capacity at the design storm event.</p>
+
+<h2>Practical Application: Stormwater Channel Sizing</h2>
+<p>The typical stormwater design problem is: given a peak flow Q (calculated from the Rational Method Q = CiA or from a hydrograph), determine the required channel cross-section such that flow velocity V is between minimum self-cleansing velocity (typically 2–3 ft/s to prevent sediment deposition) and maximum non-erosive velocity (4–6 ft/s for earthen channels; 10–15 ft/s for concrete). Manning's equation is rearranged to solve for the required cross-sectional area or depth of flow, with the channel geometry (b, z, n) and slope S given.</p>
+<p>The Kojie.works Manning's Equation Calculator solves the complete channel hydraulics problem for trapezoidal, rectangular, triangular, and circular sections. Input your channel geometry, Manning's n, and slope, and the calculator outputs flow rate Q, velocity V, hydraulic radius R, Froude number Fr (to confirm subcritical flow), and flow regime classification. The calculator also solves the inverse problem: given Q and channel geometry, find the required slope S or depth of flow y.</p>
+    `.trim(),
+  },
+  {
+    slug: "hazen-williams-vs-darcy-weisbach",
+    title: "Hazen-Williams vs Darcy-Weisbach: Which Pipe Flow Formula Should You Actually Use?",
+    category: "Civil & Structural",
+    date: "2026-04-01",
+    readTime: "9 min read",
+    excerpt: "Both formulas calculate pressure drop in pipes. But Hazen-Williams is an empirical approximation for water only, while Darcy-Weisbach is theoretically rigorous for any fluid. Knowing when each applies prevents serious design errors.",
+    tags: ["Hazen-Williams Calculator", "Darcy-Weisbach", "Pipe Flow Calculator", "Head Loss", "Pipe Sizing", "Water Distribution", "NFPA 24 Hydraulics"],
+    image: "/kojie-tools/blog-hazen-williams.png",
+    imageAlt: "Water distribution pipeline under construction with ductile iron pipes being laid in a trench",
+    toolCta: { label: "Calculate pipe friction loss with Hazen-Williams:", text: "Open Hazen-Williams Pipe Sizing Calculator →", path: "/hazen-williams" },
+    content: `
+<h2>Two Formulas, Two Different Philosophies</h2>
+<p>Darcy-Weisbach and Hazen-Williams both predict friction head loss in pipes, but they represent fundamentally different approaches. Darcy-Weisbach (1845) is derived from dimensional analysis and fluid mechanics principles: h_f = f × (L/D) × V²/(2g), where f is the Darcy friction factor (determined from the Moody chart or Colebrook-White equation as a function of Reynolds number and relative roughness). It applies to any fluid at any temperature and velocity, turbulent or laminar, Newtonian or (approximately) non-Newtonian. Darcy-Weisbach requires knowing fluid viscosity and density — which is why it's the formula of choice for oil, gas, chemicals, and steam.</p>
+<p>Hazen-Williams (1906) is a purely empirical formula calibrated for water at typical supply temperatures: V = 0.849 × C × R^0.63 × S^0.54 (SI), where C is the Hazen-Williams roughness coefficient, R is the hydraulic radius, and S is the slope of the hydraulic grade line (head loss per unit length). Rearranged for head loss: h_f = 10.67 × L × Q^1.852 / (C^1.852 × D^4.87) (SI, with D in meters and Q in m³/s). The formula is accurate for water at temperatures between 40°F and 75°F (4–24°C) and velocities below about 10 ft/s. Outside these ranges, accuracy degrades significantly.</p>
+
+<h2>Hazen-Williams C Values: What They Mean and Common Mistakes</h2>
+<p>The Hazen-Williams C coefficient represents pipe material smoothness. Higher C means lower friction and higher flow capacity for a given head loss. Common values: cement-lined ductile iron (new) C = 140; PVC plastic pipe C = 150; copper tubing C = 140; unlined cast iron (new) C = 130; unlined cast iron (old, tuberculated) C = 80–100; steel (new) C = 140; steel (old, some corrosion) C = 120; concrete pipe C = 120–140.</p>
+<p>The most common error is using new-pipe C values for aging systems. Water utility engineers routinely observe that 30-year-old unlined cast iron water mains have C values of 70–90 due to tuberculation and scaling — not the 130 value used in the original system design. Using C = 130 for an old unlined cast iron main will overestimate flow capacity by 30–50%, which is why fire flow tests often reveal dramatically worse performance than hydraulic models predict. Fire protection engineers sizing fire sprinkler systems per NFPA 13 typically use C = 120 for standard schedule 40 steel piping and C = 150 for CPVC or stainless steel — conservative C values to ensure adequate fire flow under worst-case conditions.</p>
+
+<h2>When Hazen-Williams Fails: The Temperature and Viscosity Problem</h2>
+<p>Hazen-Williams was calibrated for water at approximately 60°F (16°C). At 32°F, water viscosity increases by about 70% — making the actual friction loss substantially higher than Hazen-Williams predicts. At 140°F, viscosity drops by about 45% — making actual friction loss lower. For cold climates where water mains operate near freezing, Darcy-Weisbach will predict higher friction losses than Hazen-Williams, and the Darcy-Weisbach answer is correct. Similarly, Hazen-Williams cannot be used for any fluid other than water — it has no viscosity term and will give nonsensical results for oil, glycol solutions, or slurries.</p>
+<p>For water distribution system modelling using EPANET, the industry-standard hydraulic simulation software, Hazen-Williams is the default head loss formulation — it was built into the software because water utilities had decades of calibrated C values. For pipeline projects involving any other fluid, for steam systems, for gas distribution, or for fire protection systems where precise head loss matters for suppression adequacy, use Darcy-Weisbach.</p>
+
+<h2>NFPA 24, AWWA, and Code Requirements</h2>
+<p>NFPA 24 (Standard for the Installation of Private Fire Service Mains) permits the use of either Hazen-Williams or Darcy-Weisbach for hydraulic calculations, but the vast majority of fire protection engineers use Hazen-Williams because the C values are established in NFPA 13 and hydraulic calculation software (such as SprinkCALC and HydraCalc) defaults to it. AWWA M11 (Steel Pipe Design and Installation) recommends Hazen-Williams for water service applications. For all oil and gas pipelines, API and ASME standards specify Darcy-Weisbach with the AGA fully turbulent friction factor for compressible gas flow calculations.</p>
+    `.trim(),
+  },
+
+  // ─── MECHANICAL ENGINEERING ────────────────────────────────────────────────
+  {
+    slug: "gear-ratio-calculator-guide",
+    title: "Gear Ratio Calculator: How to Find Output RPM, Torque, and AGMA Efficiency for Any Drive Train",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "11 min read",
+    excerpt: "A gear ratio tells you the speed relationship between two shafts. But RPM is only half the story — torque goes in the opposite direction, and efficiency losses are real. Here's the complete drive train calculation guide for spur gears, chain drives, and V-belt systems.",
+    tags: ["Gear Ratio Calculator", "Gear Reduction Calculator", "Output RPM Calculator", "Torque Calculator", "AGMA Efficiency", "Drive Train Design", "Mechanical Engineering"],
+    image: "/kojie-tools/blog-gear-drive.png",
+    imageAlt: "Industrial gearbox with visible spur gear train on a manufacturing plant floor",
+    toolCta: { label: "Calculate speed ratio, output RPM, and torque:", text: "Open Gear & Belt Drive Calculator →", path: "/gear-drive-calculator" },
+    content: `
+<h2>The Fundamental Relationship: Speed Ratio and Torque Ratio</h2>
+<p>The gear ratio (or speed ratio) of a gear drive is the ratio of input speed to output speed: GR = N_input / N_output = ω_input / ω_output. For a simple spur gear pair, this is equal to the inverse ratio of tooth counts: GR = T_output / T_input, where T is the number of gear teeth. A drive gear with 20 teeth meshing with a driven gear with 60 teeth has a gear ratio of 3:1 — the output shaft turns at one-third the input speed.</p>
+<p>The torque relationship follows directly from the principle of power conservation. In an ideal (lossless) gear drive: Power_in = Power_out, so T_input × ω_input = T_output × ω_output. Therefore T_output = T_input × GR. A 3:1 gear reduction that reduces speed by a factor of 3 multiplies output torque by a factor of 3 (before efficiency losses). This is the primary reason gear reductions are used in power transmission: to trade rotational speed for torque, matching the high-speed, low-torque output of electric motors to the low-speed, high-torque requirements of conveyor drives, hoists, mixers, and rolling mills.</p>
+
+<h2>Efficiency and Real-World Power Loss</h2>
+<p>Real gear drives are not lossless. Power is dissipated in gear tooth meshing (sliding friction), bearing friction, oil churning (in enclosed gearboxes), and windage. AGMA (American Gear Manufacturers Association) efficiency ratings for well-lubricated spur gears are approximately 97–99% per mesh. Helical gears achieve similar efficiency (96–99%) with slightly higher axial bearing loads. Worm gears are significantly less efficient: from 50% for high reduction ratios with single-thread worms to 90% for low-ratio multi-thread worm gears — the low efficiency of worm drives means they generate substantial heat that must be accounted for in thermal ratings.</p>
+<p>For a multi-stage gear train, overall efficiency is the product of stage efficiencies. A two-stage spur gearbox with 98% per stage achieves 0.98 × 0.98 = 96% overall efficiency — the remaining 4% of input power becomes heat in the oil. For a three-stage unit: 0.98³ = 94%. This is why high-ratio gear reductions should use as few stages as necessary — each stage adds efficiency loss and heat generation.</p>
+
+<h2>Belt Drives: V-Belt Efficiency and Slip</h2>
+<p>V-belt drives are widely used where moderate power transmission efficiency (90–97%) and slight speed variation are acceptable, where physical separation between shaft centres is required, and where cost and simplicity are priorities over precision. The speed ratio of a belt drive is determined by pulley (sheave) diameters: GR = D_driven / D_driver. Slip — the difference between belt surface speed and driven pulley surface speed — is typically 1–3% for V-belt drives, which introduces a small speed error relative to the nominal ratio. For precision applications requiring exact speed ratios, timing belts (synchronous belts) eliminate slip entirely.</p>
+<p>Belt drive power capacity is limited by the tension difference between the tight and slack sides of the belt. Exceeding the rated power capacity causes slipping, rapid belt wear, and potential sheave groove damage. Multiple V-belts in parallel (double, triple, etc.) multiply power capacity proportionally. Belt service life is strongly affected by temperature, misalignment, and centre distance — short centre distances produce high belt bending frequency and reduce life.</p>
+
+<h2>Chain Drives: Advantages and Limitations</h2>
+<p>Roller chain drives share the positive engagement of gear drives (no slip) with the centre distance flexibility of belt drives. Chain efficiency is typically 97–99%, comparable to spur gears. The chain pitch (distance between pin centres) and sprocket tooth count determine speed ratio, which is exact (no slip). Chain drives are preferred where: the speed ratio must be exact (conveyors, timing applications), the environment precludes belt drives (high temperature, oil contamination), or very high torques must be transmitted at moderate speeds.</p>
+<p>Chain drives require lubrication — dry operation causes rapid pin and bushing wear. For speeds above approximately 1,200 ft/min (6 m/s), continuous oil bath lubrication is required. Chordal action (the polygon effect) creates small cyclical speed variations as the chain wraps on and off the sprocket, which becomes significant at low tooth counts. Minimum recommended sprocket tooth counts are 15–17 teeth for the small sprocket to keep chordal action within acceptable limits.</p>
+
+<h2>Putting It Together: Motor Selection</h2>
+<p>The complete drive selection process starts from the load requirements: what output speed (RPM) is needed, and what torque (or power) must be delivered at the output shaft? From output requirements plus selected gear ratio, back-calculate the required input power: P_input = P_output / η. Select a motor with rated power at least equal to P_input, and rated speed at or near the input speed corresponding to the selected ratio. Check that the motor's rated torque at the selected operating speed does not exceed the gear drive's input shaft torque rating. Verify the gearbox output torque capacity against the peak (not just average) load torque, which may be 2–3× the running torque during starting or jam conditions.</p>
+    `.trim(),
+  },
+  {
+    slug: "l10-bearing-life-calculator",
+    title: "ISO 281 L10 Bearing Life: What Your Bearing Supplier's Catalog Doesn't Show You",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "The L10 bearing life rating tells you how long 90% of a batch of bearings will survive. But the catalog value assumes ideal conditions that almost never exist. Here's what L10 actually means, how to calculate modified L10h, and what the life adjustment factors do.",
+    tags: ["Bearing Life Calculator", "L10 Bearing Life", "ISO 281", "Bearing Selection", "Ball Bearing Life", "Roller Bearing Life", "Mechanical Engineering"],
+    image: "/kojie-tools/blog-bearing-life.png",
+    imageAlt: "Cross-section of a deep groove ball bearing showing race, balls, and cage components",
+    toolCta: { label: "Calculate L10 bearing life per ISO 281:", text: "Open Bearing Life (L10) Calculator →", path: "/bearing-life-calculator" },
+    content: `
+<h2>What L10 Life Actually Means</h2>
+<p>The L10 bearing life is defined as the number of operating hours (or million revolutions) at which 10% of a large population of nominally identical bearings will have failed due to rolling contact fatigue — assuming constant load, constant speed, adequate lubrication, and clean operating conditions. Put differently: if you install 100 identical bearings under identical conditions, the L10 life is the time by which 10 of them will have failed. The remaining 90% will still be operating. This is a statistical statement about a population, not a guarantee for any individual bearing.</p>
+<p>The L10 calculation in ISO 281 is: L10 = (C/P)^p × (10^6 / (60 × n)), where C is the dynamic load rating of the bearing (kN, from the manufacturer's catalog), P is the equivalent dynamic bearing load (kN, calculated from the actual radial and axial forces on the bearing), p is the load-life exponent (3 for ball bearings, 10/3 for roller bearings), and n is the operating speed in RPM. L10 is in hours when the constants are set up correctly.</p>
+
+<h2>Equivalent Dynamic Load: The Calculation Most Engineers Get Wrong</h2>
+<p>When a bearing experiences both radial load F_r and axial (thrust) load F_a simultaneously, the equivalent dynamic load P is not simply the vector sum. ISO 281 uses a formula that weights the axial load by a factor e that depends on the bearing type and the ratio F_a/C_0 (where C_0 is the static load rating): P = X × F_r + Y × F_a, where X and Y are dynamic radial and axial load factors from ISO/bearing manufacturer tables. For deep groove ball bearings, when F_a/F_r ≤ e: P = F_r (axial load is small enough to be ignored). When F_a/F_r > e: P = 0.56 × F_r + Y × F_a, with Y typically in the range 1.0–2.0 depending on the bearing series.</p>
+<p>The practical consequence: for bearings operating with combined loading near the threshold ratio e, the equivalent load calculation can increase P by 50–100% compared to using F_r alone, which reduces predicted L10 life by a factor of 4–8. Engineers who use only radial load in their L10 calculation for combined loading are significantly overestimating bearing life.</p>
+
+<h2>The a₁ Life Adjustment Factor for Reliability</h2>
+<p>The L10 rating corresponds to 90% reliability — 10% of bearings fail before L10. If higher reliability is required, the life is reduced by the factor a₁. ISO 281 Table 1 gives: a₁ = 1.00 for 90% reliability (L10), a₁ = 0.62 for 95% reliability (L5), a₁ = 0.53 for 96% reliability, a₁ = 0.44 for 97% reliability, a₁ = 0.33 for 98% reliability (L2), a₁ = 0.21 for 99% reliability (L1). So to achieve 99% reliability from a bearing that has an L10 life of 20,000 hours, the actual design life is only 0.21 × 20,000 = 4,200 hours. Applications where bearing failure is catastrophic — aviation, medical equipment, nuclear plant — must use high a₁ reliability values, which can dramatically change the required bearing selection.</p>
+
+<h2>Modern L10m: The ISO 281 Life Modification Factor a_ISO</h2>
+<p>ISO 281:2007 introduced the modified rating life L10m = a₁ × a_ISO × L10, where a_ISO is a composite life modification factor that accounts for lubrication film thickness (viscosity ratio κ = actual viscosity / required viscosity), contamination level, and material fatigue limit. When the lubrication is adequate (κ ≥ 1) and contamination is controlled, a_ISO can be significantly greater than 1 — meaning the actual life exceeds the catalog L10 life. In a well-designed machine with clean oil, appropriate viscosity, and high-quality bearings, L10m life factors of 3–10 times L10 are achievable.</p>
+<p>Conversely, inadequate lubrication (κ < 0.4) and heavy contamination can reduce a_ISO to 0.1–0.3, dramatically shortening actual bearing life below the catalog L10. The single biggest controllable factor in bearing life is lubrication — the correct viscosity grade at the operating temperature, clean oil free from water and particles, and adequate supply to the bearing raceways. Bearing failures attributed to "overloading" are often actually lubrication failures.</p>
+    `.trim(),
+  },
+  {
+    slug: "bolt-torque-preload-calculator",
+    title: "Bolt Torque and Preload: Why 70% of Fastener Failures Are Actually Installation Errors",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "Most bolted joint failures don't happen because the bolt was too small. They happen because it wasn't tightened properly. Here's the torque-preload relationship, what nut factor K really means, and how SAE, ASTM, and ISO grade systems compare.",
+    tags: ["Bolt Torque Calculator", "Fastener Torque", "Preload Calculation", "Nut Factor K", "SAE Grade 5", "SAE Grade 8", "A325 Bolt", "ISO 8.8 Bolt"],
+    image: "/kojie-tools/blog-fastener-torque.png",
+    imageAlt: "Torque wrench tightening a structural bolt on a steel connection with visible bolt grades",
+    toolCta: { label: "Calculate bolt torque and clamping force:", text: "Open Bolt Torque Calculator →", path: "/fastener-torque-calculator" },
+    content: `
+<h2>The Torque-Preload Equation</h2>
+<p>The tightening torque required to develop a target preload (clamping force) in a bolted joint is: T = K × F_i × d, where T is the applied torque (N·m or in-lb), F_i is the desired preload (N or lb), d is the nominal bolt diameter (m or inches), and K is the nut factor (also called the torque coefficient) — a dimensionless empirical constant that lumps together the frictional characteristics of the threads and nut bearing face. This formula is simple in appearance but K is difficult to determine precisely, which is the fundamental limitation of torque-controlled fastener installation.</p>
+<p>K varies significantly with surface condition, lubrication, plating, and thread form. Typical values: unlubricated as-received steel fasteners K = 0.20; cadmium-plated fasteners K = 0.12; zinc-plated (hot-dip galvanized) K = 0.18–0.22; molybdenum disulfide (anti-seize) lubricated K = 0.13–0.15; waxed (dry film lubricant) K = 0.12–0.15. The difference between K = 0.12 (lubricated) and K = 0.22 (unlubricated zinc-plated) means that applying a fixed torque T to fasteners from the same production lot — some lubricated, some not — can produce preloads that differ by nearly 2:1. This scatter is the reason that torque-controlled installation is only used when scatter of ±25–30% in preload is acceptable.</p>
+
+<h2>Why Preload Matters: The Clamping Force Model</h2>
+<p>A bolted joint depends on clamping force (preload) to stay together under external loads. The external tensile load F_ext applied to a bolted joint is shared between the bolt and the clamped plates in proportion to their stiffnesses. For a properly preloaded joint, the bolt takes only a fraction of the external load (typically 10–20% for soft gaskets, approaching 100% for rigid flanges). As long as the total bolt force (preload + bolt's share of external load) stays below the proof load, and the clamping force on the interface stays positive (the joint doesn't separate), the joint behaves predictably.</p>
+<p>A joint with inadequate preload — from under-torquing, from embedment relaxation (settlement of asperities on the mating surfaces after tightening), or from thermal cycling — loses clamping force and becomes susceptible to: fatigue failure (bolt takes all external load variation rather than the stiffness-proportioned share); gapping (joint interfaces separate, allowing fluid leakage and fretting); and slippage (in friction-type structural connections). Most "bolt failures" in service are not fracture failures — they are loosening and loss of preload over time, which then allows the mechanism above to proceed to failure.</p>
+
+<h2>SAE, ASTM, and ISO Grade Systems Compared</h2>
+<p><strong>SAE Grade 5</strong>: Proof strength 85 ksi, tensile strength 120 ksi, yield 92 ksi — the most common structural grade for general industrial fasteners. Requires two-line radial mark head identification. <strong>SAE Grade 8</strong>: Proof strength 120 ksi, tensile strength 150 ksi — used in high-strength applications. Six-line radial marks. Target preload is typically 75% of proof load for Grade 5 and Grade 8 in general applications.</p>
+<p><strong>ASTM A325</strong>: Used exclusively in structural steel connections. Proof strength 85 ksi (¾" and larger: 74 ksi), tensile strength 120 ksi. Snug-tight or fully pre-tensioned installation per AISC and RCSC Specification. Fully pre-tensioned A325 bolts require minimum preload of 28 kips (¾") to 51 kips (1"). <strong>ASTM A490</strong>: Higher strength structural bolt, tensile 150 ksi, minimum preload 35 kips (¾") to 64 kips (1"). A490 bolts may not be galvanized due to hydrogen embrittlement risk.</p>
+<p><strong>ISO 8.8</strong>: Proof strength 600 MPa, tensile strength 800 MPa — roughly equivalent to SAE Grade 5 but metric. <strong>ISO 10.9</strong>: Proof strength 900 MPa, tensile strength 1,000 MPa — roughly equivalent to SAE Grade 8. The ISO grade designation uses two numbers separated by a point: the first digit × 100 = minimum tensile strength (MPa), and the product of both digits × 10 = proof strength (MPa). So ISO 10.9: tensile = 10 × 100 = 1,000 MPa; proof = 10 × 9 × 10 = 900 MPa.</p>
+    `.trim(),
+  },
+  {
+    slug: "compression-spring-design-calculator",
+    title: "Wahl Stress Factor in Spring Design: Complete Calculation Guide for Helical Compression Springs",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "11 min read",
+    excerpt: "The Wahl correction factor accounts for curvature stress in helical spring wire — the effect most spring design shortcuts miss. Here's the complete guide from spring rate k through solid height, safety factor, and material selection.",
+    tags: ["Compression Spring Calculator", "Spring Design Calculator", "Wahl Stress Factor", "Spring Rate", "Helical Compression Spring", "Spring Design", "Mechanical Engineering"],
+    image: "/kojie-tools/blog-spring-design.png",
+    imageAlt: "Array of helical compression springs of various sizes on a machined metal surface",
+    toolCta: { label: "Design a helical compression spring with Wahl correction:", text: "Open Compression Spring Design Calculator →", path: "/spring-design-calculator" },
+    content: `
+<h2>Spring Rate: The Fundamental Output</h2>
+<p>The spring rate k (N/mm or lb/in) defines the force required to deflect a spring by unit distance: k = F/δ. For a helical compression spring made from round wire, the spring rate is: k = Gd⁴/(8D³N_a), where G is the shear modulus of the wire material (80.7 GPa for steel, 44 GPa for phosphor bronze, 69 GPa for stainless 302), d is the wire diameter, D is the mean coil diameter (= outer diameter − wire diameter), and N_a is the number of active coils. The spring rate depends on wire diameter to the fourth power and coil diameter to the third power — small changes in wire diameter have large effects on rate, making wire diameter the primary design variable for rate adjustment.</p>
+<p>Active coils are coils that deflect under load. End coils (the closed or ground end turns) do not contribute to deflection because they are pressed flat against the spring seat and transmit load without bending. For closed and ground ends (the most common configuration), N_a = N_total − 2. For closed but not ground: N_a = N_total − 1.75. For open (plain) ends: N_a = N_total.</p>
+
+<h2>The Spring Index and Why It Matters</h2>
+<p>The spring index C = D/d is the ratio of mean coil diameter to wire diameter. It is the most important geometric parameter in spring design. Low C (< 4) means a tightly wound spring with high curvature stress — difficult to manufacture and prone to cracking. High C (> 12) means a loosely wound spring with low curvature stress — easier to manufacture but prone to buckling and tangling in production. The preferred range is C = 6–12, with C = 8–10 being optimal for most applications.</p>
+<p>Curvature stress is the reason the Wahl correction factor exists. In a straight bar under torsion, shear stress is uniform around the cross-section. In a curved spring coil, the inner surface of the wire is subjected to higher stress than the outer surface due to the curvature — and the direct shear from the transverse force through the wire further increases inner fiber stress. These effects are not captured by the simple torsion formula τ = 8FD/(πd³).</p>
+
+<h2>The Wahl Correction Factor</h2>
+<p>The Wahl correction factor K_W accounts for curvature stress concentration and direct shear: K_W = (4C − 1)/(4C − 4) + 0.615/C. For C = 6: K_W = (24 − 1)/(24 − 4) + 0.615/6 = 23/20 + 0.1025 = 1.2525. For C = 10: K_W = (40 − 1)/(40 − 4) + 0.0615 = 39/36 + 0.0615 = 1.1444. The corrected maximum shear stress in the spring wire is: τ_max = K_W × 8FD/(πd³). This corrected stress must not exceed the allowable shear stress for the wire material, which is typically 35–40% of the tensile strength for static loading, or 20–30% for fatigue loading.</p>
+<p>The Wahl factor always exceeds 1.0 and increases as C decreases (tighter coils have higher stress concentration). For C = 4: K_W = (16 − 1)/(16 − 4) + 0.154 = 15/12 + 0.154 = 1.404 — a 40% stress increase over the uncorrected simple torsion formula. For C = 12: K_W = (48 − 1)/(48 − 4) + 0.051 = 47/44 + 0.051 = 1.118 — an 11% increase. The significance of the correction grows dramatically at low spring indices.</p>
+
+<h2>Solid Height, Free Length, and Safety Factor</h2>
+<p>The solid height L_s is the spring length when fully compressed (all coils touching): L_s = N_total × d. The spring must never be fully compressed in service — contact between adjacent coils causes load spikes and fatigue damage. The design free length L_f must provide a minimum clearance (called clash allowance) at maximum deflection: typically δ_clash ≥ 0.15 × maximum operating deflection, or 10–15% of free length. The installed (pre-compressed) length L_1 establishes the initial load F_1. The operating length L_2 = L_1 − δ_operating establishes the operating load F_2 = F_1 + k × δ_operating.</p>
+<p>The safety factor against yielding is SF = τ_allowable / τ_max, where τ_max is evaluated at maximum load (fully compressed if clash allowance is zero, or at maximum operating deflection plus clash deflection). A safety factor of 1.2 is considered minimum for non-critical applications; 1.5 for general engineering; 2.0 for fatigue loading or safety-critical applications. Music wire (ASTM A228) is the strongest and most commonly used spring wire material with tensile strengths up to 325 ksi at 0.010" diameter; stainless 302 is used for corrosion resistance at reduced strength; chrome-vanadium ASTM A232 for elevated temperature applications up to 425°F.</p>
+    `.trim(),
+  },
+  {
+    slug: "lmtd-heat-exchanger-calculator",
+    title: "LMTD Heat Exchanger Calculator: Counter-Flow vs Parallel-Flow — Which Configuration Wins?",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "The Log Mean Temperature Difference method is the standard approach for sizing shell-and-tube and plate heat exchangers. Counter-flow always achieves better heat transfer than parallel-flow — here's the math that proves it and the area calculation that follows.",
+    tags: ["LMTD Heat Exchanger Calculator", "Log Mean Temperature Difference", "Heat Exchanger Design", "Counter Flow Heat Exchanger", "Shell and Tube Heat Exchanger", "Thermal Engineering", "HVAC Engineering"],
+    image: "/kojie-tools/blog-heat-exchanger.png",
+    imageAlt: "Shell-and-tube heat exchanger in an industrial plant with labeled hot and cold fluid connections",
+    toolCta: { label: "Calculate LMTD and required heat transfer area:", text: "Open LMTD Heat Exchanger Calculator →", path: "/heat-exchanger-lmtd" },
+    content: `
+<h2>The Fundamental Heat Exchanger Equation</h2>
+<p>Any heat exchanger can be sized using three related quantities: the heat duty Q (watts or BTU/hr — the rate of energy transfer required), the overall heat transfer coefficient U (W/m²·K — how well the heat exchanger surfaces transfer heat, accounting for both fluid film resistances and wall conduction), and the heat transfer area A (m²). These are related by the fundamental equation: Q = U × A × LMTD, where LMTD is the Log Mean Temperature Difference between the hot and cold fluid streams. Rearranged for sizing: A = Q/(U × LMTD). This tells you exactly how much surface area is needed for a given duty, given U and LMTD.</p>
+<p>The heat duty Q can be calculated independently from energy balances on the hot and cold streams: Q = ṁ_hot × c_p,hot × (T_hot,in − T_hot,out) = ṁ_cold × c_p,cold × (T_cold,out − T_cold,in), where ṁ is mass flow rate and c_p is specific heat capacity. Once Q is established from the process requirements, the LMTD gives the available temperature driving force, and A = Q/(U × LMTD) gives the required surface area.</p>
+
+<h2>What the LMTD Formula Calculates</h2>
+<p>The log mean temperature difference is defined as: LMTD = (ΔT₁ − ΔT₂) / ln(ΔT₁/ΔT₂), where ΔT₁ and ΔT₂ are the temperature differences between the hot and cold streams at each end of the heat exchanger. For counter-flow (the more common and more efficient configuration): ΔT₁ = T_hot,in − T_cold,out (the "hot end") and ΔT₂ = T_hot,out − T_cold,in (the "cold end"). For parallel-flow (both fluids enter the same end): ΔT₁ = T_hot,in − T_cold,in and ΔT₂ = T_hot,out − T_cold,out.</p>
+<p>The logarithm arises naturally from integrating the differential heat transfer equation dQ = U × (T_hot − T_cold) × dA along the heat exchanger, where the temperature difference between streams is not constant but varies continuously. The LMTD is the appropriate average temperature difference for this non-uniform profile.</p>
+
+<h2>Counter-Flow vs Parallel-Flow: The Math Behind Why Counter-Flow Wins</h2>
+<p>Consider a heat exchanger cooling water from 80°C to 40°C using cooling water entering at 20°C and leaving at 50°C. Counter-flow: ΔT₁ = 80 − 50 = 30°C, ΔT₂ = 40 − 20 = 20°C. LMTD = (30 − 20)/ln(30/20) = 10/0.405 = 24.7°C. Parallel-flow: ΔT₁ = 80 − 20 = 60°C, ΔT₂ = 40 − 50 = −10°C — wait, the cold fluid cannot exit hotter than the hot fluid in parallel flow with this duty. This illustrates a critical point: for the temperatures in this example, parallel-flow is thermodynamically impossible — the cold outlet temperature (50°C) would exceed the hot outlet temperature (40°C), which violates the second law of thermodynamics for parallel flow. Counter-flow allows the cold outlet to exceed the hot outlet because the two streams are separated along the exchanger length.</p>
+<p>Even in cases where parallel flow is thermodynamically possible, the LMTD is always lower than for counter-flow, requiring more surface area for the same duty. Take a simpler case: hot stream 100°C in, 60°C out; cold stream 20°C in, 50°C out. Counter-flow: ΔT₁ = 100−50 = 50, ΔT₂ = 60−20 = 40. LMTD = (50−40)/ln(50/40) = 10/0.223 = 44.9°C. Parallel-flow: ΔT₁ = 100−20 = 80, ΔT₂ = 60−50 = 10. LMTD = (80−10)/ln(80/10) = 70/2.079 = 33.7°C. Counter-flow LMTD is 33% higher, meaning 33% less area is needed for the same duty — a direct capital cost advantage.</p>
+
+<h2>The LMTD Correction Factor F for Shell-and-Tube Exchangers</h2>
+<p>Pure counter-flow LMTD applies exactly to double-pipe (hairpin) heat exchangers with a single pass on each side. Shell-and-tube exchangers with multiple tube passes or cross-flow configurations are not pure counter-flow — some portions of the exchanger operate in parallel-flow or cross-flow. The effective temperature driving force is reduced by a correction factor F (always ≤ 1.0): Q = U × A × F × LMTD_counterflow. The factor F is a function of two dimensionless parameters (P and R, defined from terminal temperatures) and is read from TEMA correction factor charts or calculated from algebraic formulas. For well-designed shell-and-tube exchangers, F should be ≥ 0.85; values below 0.75 indicate the selected shell-and-tube configuration is inefficient for the temperature program and a different flow arrangement should be considered.</p>
+    `.trim(),
+  },
+  {
+    slug: "thermal-expansion-steel-pipe-calculator",
+    title: "Thermal Expansion in Steel Piping: How to Calculate ΔL and Whether Your Expansion Joint Is Enough",
+    category: "Mechanical Engineering",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "A 100-foot steel pipe line heated from 70°F to 400°F expands by over 2 inches. If those 2 inches have nowhere to go, the stress in the pipe can exceed yield. Here's the full thermal expansion calculation including constrained stress and material comparison.",
+    tags: ["Thermal Expansion Calculator", "Pipe Thermal Expansion", "Thermal Stress", "Expansion Joint Sizing", "Steel Thermal Expansion", "Mechanical Engineering", "Process Piping"],
+    image: "/kojie-tools/blog-thermal-expansion.png",
+    imageAlt: "Steam piping system in an industrial plant showing expansion loops and pipe guides",
+    toolCta: { label: "Calculate linear thermal expansion and constrained stress:", text: "Open Thermal Expansion Calculator →", path: "/thermal-expansion-calculator" },
+    content: `
+<h2>The Thermal Expansion Formula</h2>
+<p>The linear thermal expansion of a material is: ΔL = α × L × ΔT, where α is the coefficient of linear thermal expansion (in/in/°F or mm/mm/°C — a material property), L is the original length of the member, and ΔT = T_final − T_initial is the temperature change. For carbon steel, α ≈ 6.5 × 10⁻⁶ in/in/°F (11.7 × 10⁻⁶ mm/mm/°C). For a 100-foot (1,200 inch) steel pipe heated from 70°F to 400°F: ΔL = 6.5 × 10⁻⁶ × 1,200 × (400 − 70) = 6.5 × 10⁻⁶ × 1,200 × 330 = 2.57 inches. This 2.57 inches of expansion must go somewhere — through an expansion loop, expansion joint, flexible connector, or engineered pipe offsets — or it will generate stress.</p>
+
+<h2>Material Comparison: Why Invar Exists</h2>
+<p>Coefficients of thermal expansion vary significantly between materials, and the choice of material determines whether thermal expansion is a manageable nuisance or a critical design driver. Aluminum (23.6 × 10⁻⁶/°C) expands roughly twice as much as steel for the same temperature change — which is why aluminum structures in extreme thermal environments require careful expansion accommodation. Copper (16.9 × 10⁻⁶/°C) expands moderately. Stainless 304 (17.3 × 10⁻⁶/°C) expands about 50% more than carbon steel, which is a significant factor in designing stainless-lined or cladded vessels where differential expansion between the cladding and the base metal creates shear stress at the bond interface.</p>
+<p>Invar (FeNi36 alloy) has α ≈ 1.2 × 10⁻⁶/°C — roughly one-tenth the expansion of carbon steel. This extraordinarily low expansion is the reason Invar is used in precision instruments, geodetic survey tapes, shadow masks for CRT displays, and telescope mirror structures where dimensional stability over temperature is essential. The low expansion comes at a cost: Invar is expensive, difficult to weld, and has lower strength than standard steels.</p>
+
+<h2>Constrained Thermal Stress: What Happens When Expansion Is Blocked</h2>
+<p>If a pipe or structural member is restrained from expanding — held at both ends by rigid anchors — the thermal expansion ΔL is converted into compressive strain: ε_thermal = α × ΔT. By Hooke's law, this strain generates stress: σ_thermal = E × ε_thermal = E × α × ΔT, where E is the elastic modulus. For carbon steel (E = 30 × 10⁶ psi): σ_thermal = 30 × 10⁶ × 6.5 × 10⁻⁶ × (400 − 70) = 30 × 10⁶ × 6.5 × 10⁻⁶ × 330 = 64,350 psi. The yield strength of A36 carbon steel is 36,000 psi. A fully restrained A36 carbon steel pipe heated from 70°F to 400°F will yield in compression — the thermal stress exceeds the material's elastic limit by 79%. This is not a theoretical concern; unrestrained buried steam pipes, unguided process piping, and thermally loaded structural frames all experience real-world versions of this failure mode.</p>
+
+<h2>Expansion Accommodation: Loops, Offsets, and Joints</h2>
+<p>Piping systems accommodate thermal expansion through three approaches. <strong>Pipe loops</strong> — U-shaped or L-shaped detours in the pipe route — absorb expansion through bending of the loop legs. The loop provides flexibility proportional to the cube of the leg length; doubling the loop leg increases flexibility by 8×. ASME B31.3 process piping code requires formal flexibility analysis (Caesar II, AutoPIPE, or equivalent) for any piping system where thermal stress could be significant. <strong>Expansion offsets</strong> — intentional changes in pipe direction that exploit the bending flexibility of the offset length — work similarly to loops but use planned direction changes in the pipe route rather than dedicated expansion geometry. <strong>Expansion joints</strong> — bellows, ball joints, or slip joints — mechanically absorb the expansion movement. Bellows expansion joints are rated for specific axial travel and lateral offset; exceeding these ratings causes fatigue failure in the bellows convolutions. Slip joints (telescoping) accommodate large axial travel but require careful sealing design to prevent leakage.</p>
+<p>The Kojie.works Thermal Expansion Calculator computes ΔL and constrained thermal stress for 10 materials including carbon steel, stainless 304/316, aluminum 6061, copper, PVC, and Invar, across a user-specified temperature range. Input pipe length and temperature change; get expansion in inches and mm, constrained thermal stress in psi and MPa, and a yield limit check against the selected material's tensile strength.</p>
+    `.trim(),
+  },
+
+  // ─── COMPUTER & ELECTRONICS ENGINEERING ───────────────────────────────────
+  {
+    slug: "cidr-subnet-calculator-guide",
+    title: "CIDR Subnet Calculator: Network Address, Broadcast Address, and Host Range Explained",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "Subnetting is the most searched networking topic on the internet — and the one most engineers learn by memorizing rules they don't fully understand. Here's the complete CIDR guide with the binary logic that makes subnet masks actually make sense.",
+    tags: ["Subnet Calculator", "CIDR Calculator", "IP Subnet Calculator", "IP Address Calculator", "Network Address", "Subnetting Guide", "VLSM", "Network Engineering"],
+    image: "/kojie-tools/blog-subnet-calculator.png",
+    imageAlt: "Network topology diagram showing IP subnets, routers, and CIDR notation labels",
+    toolCta: { label: "Calculate subnet addresses, host range, and broadcast:", text: "Open IP Subnet / CIDR Calculator →", path: "/subnet-calculator" },
+    content: `
+<h2>Why CIDR Replaced Class-Based Addressing</h2>
+<p>The original Internet address allocation system divided IPv4 addresses into three classes. Class A networks (/8 prefix) had 16 million host addresses — allocated to large organizations. Class B networks (/16) had 65,534 hosts — for medium organizations. Class C networks (/24) had 254 hosts — for small organizations. The problem: the class boundaries were fixed and rigid. A company that needed 300 hosts couldn't use a /24 (too small) and had to take a /16 (65,534 hosts) — wasting 65,234 addresses. By the early 1990s, this inefficiency was consuming the IPv4 address space at an unsustainable rate.</p>
+<p>Classless Inter-Domain Routing (CIDR), introduced in RFC 1519 in 1993, replaced fixed class boundaries with variable-length subnet masks. Instead of /8, /16, or /24 only, any prefix length from /0 to /32 became valid. A company needing 300 hosts gets a /23 network (510 usable hosts — much closer to actual need). A data center with 4,000 servers can be allocated a single /20 (4,094 hosts) rather than 16 separate /24 blocks. CIDR dramatically slowed IPv4 exhaustion and is the foundation of modern routing table aggregation (route summarization), which keeps global routing tables manageable.</p>
+
+<h2>Reading CIDR Notation: What /24 Actually Means</h2>
+<p>CIDR notation writes an IP address followed by a slash and the prefix length: 192.168.1.0/24. The prefix length (24 in this example) is the number of bits in the network portion of the address — the bits that are fixed and identify the network. The remaining bits (32 − 24 = 8 bits in this case) are the host portion — the bits that vary to identify individual hosts within the network. A /24 has 2^8 = 256 total addresses: one network address (all host bits = 0), one broadcast address (all host bits = 1), and 254 usable host addresses.</p>
+<p>The subnet mask is the decimal representation of the prefix: /24 corresponds to the binary string 11111111.11111111.11111111.00000000, which in dotted decimal is 255.255.255.0. The prefix length and the subnet mask are exactly equivalent notations — /24 and 255.255.255.0 describe the same thing. Modern network equipment and configuration almost universally uses CIDR prefix notation.</p>
+
+<h2>Calculating Network Address, Broadcast, and Host Range</h2>
+<p>For any IP address and prefix length, the network address is found by performing a bitwise AND between the IP address and the subnet mask. For 192.168.10.45/26: subnet mask = 255.255.255.192 (/26 = 11111111.11111111.11111111.11000000 = 255.255.255.192). Bitwise AND: 192.168.10.45 AND 255.255.255.192 = 192.168.10.0. Network address = 192.168.10.0.</p>
+<p>The broadcast address is found by setting all host bits to 1. For /26, the host portion is 6 bits (bits 27–32). Set those 6 bits to 1 in 192.168.10.0: 192.168.10.0 + 63 = 192.168.10.63. Broadcast = 192.168.10.63. Usable host range: 192.168.10.1 through 192.168.10.62 — 62 usable hosts (2^6 − 2 = 62). This /26 subnet divides the /24 space into four equal /26 blocks: .0/26, .64/26, .128/26, .192/26, each with 62 usable hosts.</p>
+
+<h2>VLSM: Different Subnets, Different Sizes</h2>
+<p>Variable-Length Subnet Masking (VLSM) extends CIDR to allow subnets of different sizes within the same address space — matching address allocation to actual network requirements. A corporate network with three segments might use: a /26 (62 hosts) for the engineering workstations, a /28 (14 hosts) for the management VLAN, and a /30 (2 hosts) for the point-to-point WAN links between routers (which need only two host addresses each — one for each end of the link). VLSM is how enterprise IP addressing is designed efficiently: allocate exactly as many addresses as needed for each segment, reserve blocks for future growth, and document the addressing scheme systematically.</p>
+<p>The Kojie.works Subnet Calculator performs the complete CIDR calculation for any IPv4 address and prefix from /0 to /32: network address, broadcast address, first and last usable host addresses, total addresses, usable host count, subnet mask in dotted decimal, and wildcard mask (the inverse of the subnet mask, used in Cisco ACL and OSPF area configuration). Input any combination of IP + prefix or IP + dotted-decimal mask.</p>
+    `.trim(),
+  },
+  {
+    slug: "resistor-color-code-calculator",
+    title: "Resistor Color Code Calculator: 4-Band vs 5-Band Decoding in Under 10 Seconds",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "8 min read",
+    excerpt: "The resistor color code is one of those things every electronics student memorizes and most engineers secretly still look up. Here's the complete guide — 4-band and 5-band decoding, tolerance bands, E-series values, and the Ohm's law calculation that follows.",
+    tags: ["Resistor Color Code Calculator", "Resistor Color Code", "4 Band Resistor", "5 Band Resistor", "Electronics Calculator", "Ohm's Law Calculator", "Electronics Engineering"],
+    image: "/kojie-tools/blog-resistor-color-code.png",
+    imageAlt: "Close-up of through-hole resistors on a breadboard showing colored band markings",
+    toolCta: { label: "Decode any resistor color code and calculate Ohm's law:", text: "Open Resistor Color Code Calculator →", path: "/resistor-color-code" },
+    content: `
+<h2>The Color Code System: How It Works</h2>
+<p>The resistor color code was standardized by EIA (Electronic Industries Alliance) and IEC to allow resistor values to be read without numerical printing — which would be too small to read reliably on components as small as 0402 SMD (1.0 × 0.5 mm). Each color maps to a digit: black=0, brown=1, red=2, orange=3, yellow=4, green=5, blue=6, violet=7, grey=8, white=9. The mnemonic most students use: "Black Brown Red Orange Yellow Green Blue Violet Grey White" or its various mnemonics. The numbers 0 through 9 in order, with the colors assigned by visible light spectrum (Roy G Biv) for the middle colors and arbitrary for black/white/grey.</p>
+<p>Reading direction: resistors are read left-to-right, with the tolerance band (always gold, silver, or a fourth color for 5-band) on the right. If you can't tell which end is which from band spacing, note that gold and silver are only used as tolerance bands, never as significant digit bands — so any gold or silver band is always on the right (tolerance) end.</p>
+
+<h2>4-Band Resistors: The Standard Format</h2>
+<p>A 4-band resistor has two significant digit bands, one multiplier band, and one tolerance band. Calculation: value = (digit₁ × 10 + digit₂) × 10^(multiplier_value). Example: Yellow-Violet-Red-Gold = 4, 7, ×100, ±5% = 47 × 100 = 4,700 Ω = 4.7 kΩ ±5%. Example: Brown-Black-Orange-Silver = 1, 0, ×1000, ±10% = 10 × 1,000 = 10,000 Ω = 10 kΩ ±10%. The multiplier colors use the same digit map plus two special entries: gold multiplier = ×0.1 (for sub-ohm values like 0.47Ω), silver multiplier = ×0.01. Tolerance bands: gold = ±5% (most common), silver = ±10%, no band = ±20% (older resistors), brown = ±1%, red = ±2%.</p>
+
+<h2>5-Band Resistors: Higher Precision</h2>
+<p>5-band resistors provide three significant digits and are used for precision resistors with tolerances of 1% or 2% (E96 series). Reading: (digit₁ × 100 + digit₂ × 10 + digit₃) × 10^(multiplier). Example: Brown-Green-Red-Black-Brown = 1, 5, 2, ×1, ±1% = 152 × 1 = 152 Ω ±1%. Example: Red-Red-Black-Red-Brown = 2, 2, 0, ×100, ±1% = 220 × 100 = 22,000 Ω = 22 kΩ ±1%.</p>
+<p>The most common mistake with 5-band resistors is misidentifying the tolerance band end. A 5-band resistor's tolerance band is always on the right, but the gap between the 4th (multiplier) and 5th (tolerance) bands is slightly wider than the gaps between the first four bands. If a brown band appears at what looks like the first position, it could instead be a brown tolerance band (±1%) at the right end on a 4-band resistor — and the reading is reversed. When in doubt, use a multimeter to confirm.</p>
+
+<h2>E-Series: Why Resistors Come in Specific Values</h2>
+<p>Resistors are not manufactured in arbitrary values. They come in standardized series — E12 (12 values per decade), E24 (24 values), E48, E96, E192 — defined so that the tolerance ranges of adjacent values just touch or slightly overlap. The E12 series (±10% tolerance) values in each decade: 1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2. These are multiplied by powers of 10 to cover the full range (1Ω through 10MΩ for typical component values). The E24 series (±5%) adds twelve intermediate values. E96 (±1%) provides 96 values per decade for precision applications. If you design a circuit that theoretically requires 4,231 Ω, you must choose the nearest E96 value (4,220 Ω or 4,270 Ω) and verify that the circuit tolerates the resulting error.</p>
+    `.trim(),
+  },
+  {
+    slug: "op-amp-gain-calculator-guide",
+    title: "Op-Amp Gain Calculator: Inverting, Non-Inverting, and Differential Configurations Side-by-Side",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "10 min read",
+    excerpt: "The operational amplifier is in virtually every piece of analog electronics. But the inverting, non-inverting, and differential configurations have very different gain equations and input impedance characteristics. Here's the complete guide with the formulas that distinguish each.",
+    tags: ["Op Amp Gain Calculator", "Inverting Amplifier", "Non-Inverting Amplifier", "Differential Amplifier", "Voltage Follower", "Op-Amp Circuit", "Electronics Engineering"],
+    image: "/kojie-tools/blog-op-amp-gain.png",
+    imageAlt: "Op-amp circuit on a PCB with labeled feedback resistors and input/output connections",
+    toolCta: { label: "Calculate gain, bandwidth, and output voltage for any op-amp config:", text: "Open Op-Amp Gain Calculator →", path: "/op-amp-gain" },
+    content: `
+<h2>The Ideal Op-Amp Assumptions That Make the Math Work</h2>
+<p>All standard op-amp gain calculations rest on two ideal assumptions: infinite open-loop gain (A_OL → ∞) and infinite input impedance (no current flows into the input terminals). These assumptions allow the use of the "virtual ground" and "virtual short" principles that make circuit analysis simple. In practice, real op-amps (LM741, TL071, LM358, OPA2134, AD8220) have open-loop gains of 10,000–1,000,000 (80–120 dB) and input impedances of 1MΩ–10TΩ — close enough to ideal that the simplified gain equations are accurate to within a fraction of a percent for closed-loop gains up to perhaps 1/1000 of the open-loop gain.</p>
+<p>The critical consequence of infinite open-loop gain with negative feedback: the differential input voltage (V+ − V−) is driven to effectively zero by the feedback loop. This is the virtual short — the two input terminals are at the same voltage even though no current flows between them. This principle generates all four standard configuration gain equations.</p>
+
+<h2>Inverting Amplifier: Gain = −R_f/R_in</h2>
+<p>In the inverting configuration, the signal is applied to the inverting (−) input through an input resistor R_in. The non-inverting (+) input is tied to ground. A feedback resistor R_f connects the output back to the inverting input. By the virtual short: V− = V+ = 0V (virtual ground). By Ohm's law: current through R_in = V_in/R_in. Since no current enters the op-amp input: this same current flows through R_f. Voltage at output: V_out = −I × R_f = −V_in × R_f/R_in. Gain A_v = V_out/V_in = −R_f/R_in. The negative sign indicates phase inversion — output is 180° out of phase with input.</p>
+<p>Input impedance of the inverting configuration = R_in (since the inverting input is a virtual ground, the source sees R_in as the load). This is a significant limitation — to achieve high gain, either R_f must be very large (introducing noise and bandwidth issues) or R_in must be small (loading the source). For high input impedance requirements with large gain, the non-inverting configuration is preferred.</p>
+
+<h2>Non-Inverting Amplifier: Gain = 1 + R_f/R_in</h2>
+<p>In the non-inverting configuration, the signal is applied directly to the non-inverting (+) input. A voltage divider formed by R_f and R_in connects the output to the inverting (−) input. By virtual short: V− = V+ = V_in. The voltage divider gives: V− = V_out × R_in/(R_in + R_f) = V_in. Therefore: V_out = V_in × (1 + R_f/R_in). Gain A_v = 1 + R_f/R_in. The gain is always ≥ 1 (cannot attenuate in this configuration), and the output is in phase with the input.</p>
+<p>Input impedance of the non-inverting configuration = A_OL × (input impedance of op-amp) — effectively approaching infinity for practical purposes. This makes the non-inverting configuration ideal for buffering high-impedance sources such as sensors, piezoelectric transducers, or pH electrodes where loading the source would alter the measurement. The voltage follower (unity gain buffer) is the special case where R_f = 0 and R_in = ∞ (or R_in is omitted): gain = 1, input impedance extremely high, output impedance extremely low.</p>
+
+<h2>Differential Amplifier: Gain = R_f/R_in (when matched)</h2>
+<p>The differential amplifier amplifies the difference between two input signals while rejecting signals common to both inputs (common-mode rejection). With matched resistor pairs (R1 = R3, R2 = R4): V_out = (R_f/R_in) × (V2 − V1). The common-mode rejection ratio (CMRR) of the ideal differential amplifier is infinite — any signal present equally on both inputs (power supply noise, electromagnetic interference) is cancelled. In practice, CMRR is limited by resistor matching: 1% resistor tolerance achieves about 40 dB CMRR; 0.1% matching achieves 60 dB; precision thin-film matched networks achieve 80–100 dB.</p>
+<p>The bandwidth of an op-amp circuit is determined by the gain-bandwidth product (GBW): bandwidth = GBW / |A_v|. A unity-gain-stable op-amp with GBW = 1 MHz used at a gain of 10 has a −3dB bandwidth of 100 kHz. Increasing gain to 100 reduces bandwidth to 10 kHz. This gain-bandwidth tradeoff is fundamental — high-speed applications requiring both high gain and wide bandwidth require either multiple stages or wideband op-amps (GBW 100 MHz to several GHz).</p>
+    `.trim(),
+  },
+  {
+    slug: "raid-5-vs-raid-6-calculator",
+    title: "RAID 5 vs RAID 6: Usable Capacity, Fault Tolerance, and When Each Makes Sense",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "9 min read",
+    excerpt: "RAID 5 and RAID 6 both use parity for fault tolerance, but RAID 6 can survive two simultaneous drive failures while RAID 5 cannot. With today's large drives and rebuild times measured in days, the choice between them has real consequences.",
+    tags: ["RAID Calculator", "RAID 5 Calculator", "RAID 6 Calculator", "RAID Storage Calculator", "Usable Capacity", "Fault Tolerance", "Storage Engineering"],
+    image: "/kojie-tools/blog-raid-calculator.png",
+    imageAlt: "Server rack with hot-swappable hard drives showing RAID array storage configuration",
+    toolCta: { label: "Calculate usable capacity and fault tolerance for any RAID level:", text: "Open RAID Storage Calculator →", path: "/raid-calculator" },
+    content: `
+<h2>RAID 5: Single Parity, Single Drive Tolerance</h2>
+<p>RAID 5 distributes data and parity across all drives in the array (minimum 3 drives). For N drives of capacity C each, usable storage = (N − 1) × C. A 5-drive RAID 5 array of 4TB drives has usable capacity = 4 × 4TB = 16TB (vs 20TB raw) — 80% efficiency. The single parity block for each stripe is stored on a different drive in rotation (rotated parity), so no single drive is dedicated to parity and write performance is balanced across all drives. RAID 5 can survive any single drive failure: the missing data is reconstructed on the fly from the remaining data and parity blocks using XOR arithmetic.</p>
+<p>During a failed drive rebuild, the array operates in degraded mode — all reads require reading all remaining drives and reconstructing missing data. Rebuild time for a failed drive depends on the size of the failed drive and the rebuild I/O rate, which competes with production workload for disk resources. For a 4TB drive rebuilding at 50 MB/s (typical under load): rebuild time = 4 × 10¹² bytes / (50 × 10⁶ bytes/s) = 80,000 seconds ≈ 22 hours. For an 8TB drive at the same rate: 44 hours. For a 16TB drive: 89 hours — nearly 4 days. During all of that time, the array is one drive failure away from total data loss.</p>
+
+<h2>RAID 6: Dual Parity, Two-Drive Tolerance</h2>
+<p>RAID 6 adds a second, independent parity calculation (using a different polynomial — typically Reed-Solomon coding rather than simple XOR) that allows recovery from any two simultaneous drive failures. For N drives of capacity C: usable storage = (N − 2) × C. A 6-drive RAID 6 array of 4TB drives: usable = 4 × 4TB = 16TB — same usable capacity as 5-drive RAID 5, but at the cost of one additional drive. Efficiency for large arrays: 6-drive RAID 6 = 67%; 10-drive RAID 6 = 80%; 20-drive RAID 6 = 90%. Write performance is slightly lower than RAID 5 because two parity calculations are performed per write stripe rather than one.</p>
+<p>The critical advantage of RAID 6 in the modern era: during the 44-hour rebuild of a failed 8TB drive in a RAID 5 array, the probability that a second drive in the array fails is not zero. With enterprise drives, annualized failure rate (AFR) is typically 0.5–1.5%. For a 12-drive array with 1% AFR, the probability of another drive failing within 48 hours while in degraded mode is approximately: 11 remaining drives × (1%/8,760 hours) × 48 hours ≈ 0.6% per degraded event. With RAID 6, that second failure is survivable — the array continues operating in degraded mode and data is intact. RAID 5 loses all data at that point.</p>
+
+<h2>RAID 0, 1, and 10: The Other Common Configurations</h2>
+<p><strong>RAID 0 (striping, no parity):</strong> All drives contribute full capacity (100% efficiency), performance is maximized (reads and writes distributed across all drives), but there is zero fault tolerance — any single drive failure loses all data. RAID 0 is used where performance is paramount and data is either disposable (scratch space, temporary caches) or backed up by other means (replicated databases, object storage systems with their own redundancy). Usable capacity = N × C.</p>
+<p><strong>RAID 1 (mirroring):</strong> Two drives store identical copies of all data. 50% efficiency (regardless of drive count in a mirror set). Survives one drive failure per mirror pair. Excellent read performance (reads can be served from either drive). Write performance is limited by the slower of the two drives. Used for boot drives, small critical databases, and any application where fast rebuild and the simplest possible failure mode are priorities.</p>
+<p><strong>RAID 10 (mirror + stripe):</strong> Requires minimum 4 drives (pairs of mirrors, then striped across pairs). Usable = 50% of raw capacity. Survives one drive failure per mirror pair (potentially multiple simultaneous failures if they are in different pairs). Performance equals RAID 0 read and write. Preferred for high-transaction databases (SQL Server, Oracle, MySQL) where write performance and fast rebuild (only the failed drive's mirror is rebuilt, not the whole stripe set) justify the 50% capacity overhead.</p>
+    `.trim(),
+  },
+  {
+    slug: "rc-time-constant-filter-calculator",
+    title: "RC Time Constant: From τ = RC to Filter Cutoff Frequency — A Practical Guide",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "9 min read",
+    excerpt: "The RC circuit appears in every electronics design — from debouncing a button to setting the bandwidth of an audio amplifier. The time constant τ = RC governs charging, discharging, and filter frequency response. Here's the complete practical guide.",
+    tags: ["RC Time Constant Calculator", "RC Circuit Calculator", "Low Pass Filter Calculator", "Cutoff Frequency", "RC Filter Design", "Electronics Engineering", "Circuit Design"],
+    image: "/kojie-tools/blog-rc-time-constant.png",
+    imageAlt: "Oscilloscope waveform showing exponential RC charging curve with time constant markers",
+    toolCta: { label: "Calculate RC time constant, charging curve, and filter cutoff:", text: "Open RC Time Constant Calculator →", path: "/rc-time-constant" },
+    content: `
+<h2>The RC Time Constant: τ = RC</h2>
+<p>The time constant τ (tau) of a resistor-capacitor circuit is the product of resistance and capacitance: τ = R × C, with units of ohms × farads = seconds. It is the single most important parameter of any RC circuit, governing both transient (charging/discharging) and steady-state (frequency filtering) behavior. At time t = τ after a step voltage is applied to an RC series circuit, the capacitor voltage has risen to 63.2% of the supply voltage (= 1 − 1/e). At t = 2τ: 86.5%. At t = 3τ: 95.0%. At t = 5τ: 99.3% — the circuit is considered to have reached steady state. Conversely, a capacitor discharging through a resistor falls to 36.8% of initial voltage at t = τ, 13.5% at 2τ, and 0.7% at 5τ.</p>
+<p>The exponential functions for an RC circuit charging from 0V to V_supply through resistance R: V_C(t) = V_supply × (1 − e^(−t/τ)). For discharging from V_0 through R to ground: V_C(t) = V_0 × e^(−t/τ). The current in both cases: I(t) = (V_supply/R) × e^(−t/τ) for charging — maximum at t=0 (capacitor acts as short circuit), decaying exponentially to zero as the capacitor charges. This explains why inrush current occurs when capacitors are first connected to a power supply.</p>
+
+<h2>RC as a Low-Pass Filter</h2>
+<p>An RC circuit with the capacitor as the output element is a first-order low-pass filter. The transfer function H(jω) = 1/(1 + jωτ) = 1/(1 + jω RC). The magnitude response: |H(f)| = 1/√(1 + (f/f_c)²), where f_c = 1/(2πRC) is the cutoff frequency (-3dB frequency). At f ≪ f_c: output ≈ input (passband). At f = f_c: output = 0.707 × input (−3dB, signal power halved). At f ≫ f_c: output rolls off at −20 dB/decade (the signal is attenuated by 10× for every 10× increase in frequency beyond f_c).</p>
+<p>The same RC circuit with the resistor as the output element is a first-order high-pass filter. Transfer function: H(jω) = jωτ/(1 + jωτ). Cutoff frequency is the same f_c = 1/(2πRC), but now frequencies below f_c are attenuated and frequencies above f_c pass. The phase shift is also opposite: +90° at DC (all signal blocked) to 0° well above cutoff for the high-pass configuration.</p>
+
+<h2>Practical Applications: Where RC Circuits Appear</h2>
+<p><strong>Signal conditioning and anti-aliasing:</strong> Before any analog-to-digital conversion, an anti-aliasing low-pass filter with cutoff below the Nyquist frequency (half the sampling rate) is required to prevent aliasing. A simple RC filter is often the first implementation — inexpensive, passive, requires no power supply. For audio at 44.1 kHz sampling: cutoff at 20 kHz requires RC = 1/(2π × 20,000) = 7.96 μs. With C = 10 nF: R = 796 Ω (use standard 820Ω).</p>
+<p><strong>Power supply decoupling:</strong> Bypass capacitors on IC power pins form RC filters with the parasitic inductance and resistance of the PCB traces. Proper bypass capacitor selection (correct capacitance, correct ESR, placed close to the IC) ensures that high-frequency switching transients on the power rail are filtered before they can couple into sensitive analog circuits. The RC time constant of the bypass network must be short relative to the period of the highest-frequency transients to be filtered.</p>
+<p><strong>Timing circuits:</strong> RC circuits are the basis of 555 timer circuits, crystal-less oscillators, and monostable multivibrator (one-shot) timing. The time period of the monostable output in a 555 timer circuit is t = 1.1 × R × C. For a 100ms output pulse: with C = 10μF, R = 100ms/(1.1 × 10 × 10⁻⁶) = 9,090Ω (use 9.1kΩ standard).</p>
+<p><strong>Button debouncing:</strong> Mechanical switches bounce (make and break contact multiple times) during the first 5–20ms after closing. An RC low-pass filter with τ = 5–10ms followed by a Schmitt trigger input (or a comparator with hysteresis) suppresses the bounce by smoothing the voltage transitions, preventing false multiple-trigger events in digital logic.</p>
+    `.trim(),
+  },
+  {
+    slug: "voltage-divider-calculator-guide",
+    title: "Voltage Divider Calculator: The Circuit That's in Every Device You Own",
+    category: "Computer & Electronics",
+    date: "2026-04-01",
+    readTime: "8 min read",
+    excerpt: "The voltage divider is the most fundamental passive circuit — two resistors that produce a fraction of the supply voltage. But load effect, output impedance, and Thevenin equivalents make the real calculation more subtle than it first appears.",
+    tags: ["Voltage Divider Calculator", "Resistor Voltage Divider", "Thevenin Equivalent", "Load Effect", "Output Impedance", "Electronics Calculator", "Circuit Design"],
+    image: "/kojie-tools/blog-voltage-divider.png",
+    imageAlt: "Schematic diagram of a voltage divider circuit with labeled R1, R2, Vin, and Vout nodes",
+    toolCta: { label: "Calculate Vout, load effect, and power dissipation:", text: "Open Voltage Divider Calculator →", path: "/voltage-divider" },
+    content: `
+<h2>The Unloaded Voltage Divider</h2>
+<p>A voltage divider consists of two resistors R1 and R2 connected in series between a supply voltage V_in and ground. The output voltage V_out is taken at the junction between R1 and R2: V_out = V_in × R2/(R1 + R2). This formula assumes the output terminal drives no current — it is the unloaded or open-circuit output voltage. If V_in = 12V, R1 = 10kΩ, R2 = 5kΩ: V_out = 12 × 5/(10 + 5) = 12 × 0.333 = 4.0V. The current through the divider: I = V_in/(R1 + R2) = 12/15,000 = 0.8 mA. Power dissipation in R1: P1 = I² × R1 = 0.64 × 10⁻⁶ × 10,000 = 6.4 mW. Power in R2: P2 = I² × R2 = 3.2 mW. Total: 9.6 mW dissipated as heat.</p>
+<p>The voltage divider appears in: sensor bias networks, reference voltage generation, ADC input scaling (reducing a 24V industrial signal to 0–3.3V for a microcontroller ADC), temperature measurement (NTC thermistor in series with a reference resistor), RF attenuators, and feedback networks in power supply regulators. It is probably the circuit you will encounter most frequently in any analog electronics context.</p>
+
+<h2>Load Effect: Why the Unloaded Formula Is Often Wrong</h2>
+<p>When a load resistance R_L is connected across R2 (the output terminals), it draws current — current that was not accounted for in the simple formula. The effective resistance at the output is now R2 parallel with R_L: R_parallel = R2 × R_L/(R2 + R_L), which is always less than R2. The loaded output voltage: V_out,loaded = V_in × R_parallel/(R1 + R_parallel) < V_out,unloaded.</p>
+<p>For the example above with a 5kΩ load: R_parallel = 5000 × 5000/(5000 + 5000) = 2,500Ω. V_out,loaded = 12 × 2,500/(10,000 + 2,500) = 12 × 0.20 = 2.4V. The load has dropped the output from 4.0V to 2.4V — a 40% error if you used the unloaded formula. This is the fundamental design rule for voltage dividers: the load impedance must be much greater than R2 (at least 10× is a common rule of thumb, 100× for accuracy better than 1%) for the unloaded formula to give a useful answer. If the load is comparable to R2, you must account for the load in the design.</p>
+
+<h2>Thevenin Equivalent: The Systematic Approach</h2>
+<p>The Thevenin equivalent of a voltage divider is the most important tool for analyzing how it behaves when driving a load. The Thevenin equivalent consists of a Thevenin voltage V_th and Thevenin resistance R_th. V_th = V_out,unloaded = V_in × R2/(R1 + R2) (the open-circuit output voltage). R_th = R1 parallel R2 = R1 × R2/(R1 + R2) (the resistance seen looking back into the output terminals with V_in shorted to ground). For the example: V_th = 4.0V; R_th = 10,000 × 5,000/15,000 = 3,333Ω.</p>
+<p>The loaded output voltage is then simply a new voltage divider formed by R_th and R_L: V_out,loaded = V_th × R_L/(R_th + R_L). With R_L = 5kΩ: V_out = 4.0 × 5,000/(3,333 + 5,000) = 4.0 × 0.600 = 2.4V — same result as before, but the Thevenin approach is more systematic and scales naturally when analyzing cascaded stages or complex loads.</p>
+
+<h2>Practical Design: Choosing R Values</h2>
+<p>The key tension in voltage divider design is between accuracy (which wants small R values so that R_L ≫ R2 is easily satisfied) and power dissipation (which wants large R values to minimize standing current). For a reference divider driving a high-impedance op-amp input (input impedance ≥ 1MΩ), R values of 10kΩ–100kΩ are appropriate — the load condition is easily satisfied at the high end of op-amp impedance. For a divider driving a microcontroller GPIO pin (typically 10kΩ–50kΩ input impedance), R values of 1kΩ–5kΩ keep the loading error below 5–10%. For battery-powered designs where the divider runs continuously, higher R values (100kΩ–1MΩ) minimize current drain at the cost of requiring high-impedance loads only.</p>
+    `.trim(),
+  },
 ];

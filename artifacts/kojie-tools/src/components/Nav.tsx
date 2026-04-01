@@ -122,12 +122,12 @@ const CATEGORIES = [
       { label: "Spring Design",              path: "/spring-design-calculator",      desc: "Wahl stress · k · solid height · SF — helical compression" },
       { label: "Thermal Expansion",          path: "/thermal-expansion-calculator",  desc: "ΔL · constrained stress · 10 materials · °F or °C" },
       { label: "LMTD Heat Exchanger",        path: "/heat-exchanger-lmtd",           desc: "Counter/parallel flow · LMTD · area A = Q/(U×LMTD)" },
-      { label: "Fastener Torque & Preload",  path: "/fastener-torque-calculator",    desc: "SAE 5/8 · A325/A490 · ISO 8.8/10.9 · friction μ" },
+      { label: "Bolt Torque Calculator",      path: "/fastener-torque-calculator",    desc: "SAE 2/5/8 · A325/A490 · ISO 8.8/10.9 · preload · μ" },
     ],
   },
   {
     key: "computer",
-    label: "COMPUTER",
+    label: "COMPUTER & ELECTRONICS",
     fullLabel: "Computer & Electronics Engineering",
     twoCol: true,
     tools: [

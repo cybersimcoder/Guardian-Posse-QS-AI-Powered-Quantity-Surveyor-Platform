@@ -188,7 +188,7 @@ const CATEGORY_META = [
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Building2 className="w-6 h-6" />,
     headline: "Concrete · Beam · Soil · Retaining Wall · Hydraulics · AISC Steel",
-    desc: "8 free tools for civil and structural engineers — ACI concrete mix design, beam deflection (AISC 360), Terzaghi soil bearing, retaining wall stability (Rankine), earthwork volumes, Manning's open-channel flow, Hazen-Williams pipe sizing, and AISC steel section properties.",
+    desc: "Structural checks in seconds. ACI 211.1 concrete mix proportions, simply supported & cantilever beam deflection, Terzaghi soil bearing capacity, Rankine retaining wall stability (OT, sliding, bearing), earthwork cut/fill volumes, Manning's open-channel flow, Hazen-Williams pipe sizing, and AISC steel section properties — free, no account required.",
     tools: CIVIL_TOOLS,
   },
   {
@@ -201,7 +201,7 @@ const CATEGORY_META = [
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Settings className="w-6 h-6" />,
     headline: "Gears · Bearings · Hydraulics · Springs · Heat Transfer · Fasteners",
-    desc: "8 free tools built for the problems maintenance professionals and mechanical engineers face daily — drive ratios, bearing life, shaft sizing, hydraulic cylinder force, spring design, thermal expansion, LMTD heat exchangers, and fastener torque specs.",
+    desc: "From the shop floor to the drawing board. Gear & belt drive ratios (AGMA), ISO 281 L10 bearing life, shaft torsion & ANSI key sizing, hydraulic cylinder force & flow, Wahl compression spring design, thermal expansion for 10 materials, LMTD heat exchanger area, and bolt torque-to-preload — free, no signup.",
     tools: MECH_TOOLS,
   },
   {
@@ -214,7 +214,7 @@ const CATEGORY_META = [
     badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
     icon: <Network className="w-6 h-6" />,
     headline: "Subnets · RAID · Base Conversion · RC · Op-Amp · Voltage Divider",
-    desc: "8 free tools spanning networking, storage, and electronics — IP subnetting, binary/hex/decimal conversion, data transfer time, RAID capacity, resistor color code, RC time constants, op-amp gain, and voltage dividers.",
+    desc: "Networking meets electronics. IP subnet/CIDR with host range & broadcast, binary/hex/decimal/ASCII conversion, RAID 0/1/5/6/10 usable capacity, data transfer time, resistor color code (4 & 5-band), RC time constant & filter cutoff, op-amp gain (inverting/non-inverting/differential), and voltage divider with load effect — free, no account.",
     tools: COMP_TOOLS,
   },
 ];
