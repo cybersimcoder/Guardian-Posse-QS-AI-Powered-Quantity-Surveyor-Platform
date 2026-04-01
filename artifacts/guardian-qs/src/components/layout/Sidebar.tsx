@@ -81,6 +81,8 @@ const CALC_CATEGORIES = [
     key: "project-controls",
     label: "Project Controls",
     tools: [
+      { name: "EVM Dashboard",             path: "/kojie-tools/evm-dashboard",                    icon: BarChart2 },
+      { name: "Unit Rate & Productivity",  path: "/kojie-tools/unit-rate-calculator",              icon: TrendingUp },
       { name: "EVM Calculator",            path: "/kojie-tools/evm-calculator",                   icon: TrendingUp },
       { name: "TCPI Calculator",           path: "/kojie-tools/tcpi-calculator",                  icon: TrendingUp },
       { name: "EAC Method Selector",       path: "/kojie-tools/eac-calculator",                   icon: BarChart2 },

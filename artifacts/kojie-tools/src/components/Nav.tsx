@@ -73,6 +73,8 @@ const CATEGORIES = [
     fullLabel: "EVM & Project Controls",
     twoCol: false,
     tools: [
+      { label: "EVM Dashboard",             path: "/evm-dashboard",                 desc: "Multi-WP rollup · all 4 EAC methods · CPR report" },
+      { label: "Unit Rate & Productivity",  path: "/unit-rate-calculator",          desc: "Tons/hr · sq-ft/day · PI · cost-to-complete · D&D EAC" },
       { label: "EVM Calculator",            path: "/evm-calculator",                desc: "SPI · CPI · EAC · ETC · VAC · TCPI" },
       { label: "TCPI Calculator",           path: "/tcpi-calculator",               desc: "To-Complete Performance Index" },
       { label: "EAC Method Selector",       path: "/eac-calculator",                desc: "4 EAC forecasting methods compared" },

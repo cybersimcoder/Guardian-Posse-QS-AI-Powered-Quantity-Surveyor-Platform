@@ -90,6 +90,8 @@ import SumOfFractionsCalculator from "@/pages/SumOfFractionsCalculator";
 import AirSampleCalculator from "@/pages/AirSampleCalculator";
 import SmearAnalysisCalculator from "@/pages/SmearAnalysisCalculator";
 import DoseRateStayTime from "@/pages/DoseRateStayTime";
+import EVMDashboard from "@/pages/EVMDashboard";
+import UnitRateCalculator from "@/pages/UnitRateCalculator";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
 import BlogList from "@/pages/BlogList";
@@ -118,6 +120,8 @@ function Router() {
           <Route path="/air-sample-calculator" component={AirSampleCalculator} />
           <Route path="/smear-analysis-calculator" component={SmearAnalysisCalculator} />
           <Route path="/dose-rate-stay-time" component={DoseRateStayTime} />
+          <Route path="/evm-dashboard" component={EVMDashboard} />
+          <Route path="/unit-rate-calculator" component={UnitRateCalculator} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/blog" component={BlogList} />
