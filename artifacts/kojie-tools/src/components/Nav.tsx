@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, ChevronDown } from "lucide-react";
+import { Menu, X, Zap, Atom, ChevronDown } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 
 const CATEGORIES = [
@@ -213,7 +213,7 @@ export default function Nav() {
           {/* Logo */}
           <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <Zap className="w-4 h-4 text-primary" />
+              <Atom className="w-4 h-4 text-primary" />
             </div>
             <div className="text-left">
               <span className="text-sm font-bold text-primary font-display tracking-wider">
