@@ -1,0 +1,146 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "x3Q5CYSar4MDMiCsmpKkg"
+uri = "file://artifacts/kojie-tools/public/blog-api-retry.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "wGUk2yJq_sz2sP6zgb-hw"
+uri = "file://artifacts/kojie-tools/public/blog-beam-calculator.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BOyZcAq80-75ZXqVNietk"
+uri = "file://artifacts/kojie-tools/public/blog-bearing-life.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "6R0dv9vyeUKH0uG_YPiUE"
+uri = "file://artifacts/kojie-tools/public/blog-concrete-mix-design.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "O3jQ5xsyXyCjN-hJg39e0"
+uri = "file://artifacts/kojie-tools/public/blog-cron-builder.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "8jEKMRm9oupQytrMtTve4"
+uri = "file://artifacts/kojie-tools/public/blog-fastener-torque.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "A-jChVzx5NVB0iFpRfabH"
+uri = "file://artifacts/kojie-tools/public/blog-gear-drive.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "3mtnbhmWvqzHn7rmpVcQQ"
+uri = "file://artifacts/kojie-tools/public/blog-hazen-williams.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "eDKHNTOu1IBzku9NEslqZ"
+uri = "file://artifacts/kojie-tools/public/blog-heat-exchanger.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "4NmthMmgNlKDQky6dbwjc"
+uri = "file://artifacts/kojie-tools/public/blog-k8s-resources.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "08f6ATDU2j3MzifmOHpg-"
+uri = "file://artifacts/kojie-tools/public/blog-load-testing.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "MjTliEOG1TvBcC6dXY4WN"
+uri = "file://artifacts/kojie-tools/public/blog-mannings-equation.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "2WSBqgwxJ96juYuc29Ah4"
+uri = "file://artifacts/kojie-tools/public/blog-op-amp-gain.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "k6doQqLN34bHHvDjEUjyw"
+uri = "file://artifacts/kojie-tools/public/blog-raid-calculator.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "_YYKXH5gFfdchpCUE8Def"
+uri = "file://artifacts/kojie-tools/public/blog-rc-time-constant.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "E_3pp2XvNAgjf8m6tvxMr"
+uri = "file://artifacts/kojie-tools/public/blog-resistor-color-code.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ruWrsieAUm7omozVBYAdH"
+uri = "file://artifacts/kojie-tools/public/blog-retaining-wall.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "_BTrOfRdbsoxckk_8FRf4"
+uri = "file://artifacts/kojie-tools/public/blog-sla-uptime.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "U84i4MPqzs5b_ApzrYO_A"
+uri = "file://artifacts/kojie-tools/public/blog-soil-bearing-capacity.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "2nA6eCXaRKXxqttuXKSTp"
+uri = "file://artifacts/kojie-tools/public/blog-spring-design.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "w5vf2DleLQbh7XW_X8zqx"
+uri = "file://artifacts/kojie-tools/public/blog-sprint-planner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Cmiaab2pdxUmeB1-qnI_2"
+uri = "file://artifacts/kojie-tools/public/blog-subnet-calculator.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "3LT-uqVNaeX1ZiMu0092Y"
+uri = "file://artifacts/kojie-tools/public/blog-thermal-expansion.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Nn6Yo-sTY4VCso9c-T7dw"
+uri = "file://artifacts/kojie-tools/public/blog-voltage-divider.png"
+type = "image"
+title = "generated_image"
