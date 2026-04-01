@@ -18,6 +18,7 @@ const CATEGORIES = [
       { label: "DAC Calculator",            path: "/dac-calculator",                desc: "Airborne conc. limits — 10 CFR 20 App. B" },
       { label: "Air Sample Report",         path: "/air-sample-calculator",         desc: "Flow → volume → CPM → activity → DAC-hrs" },
       { label: "Smear Analysis",            path: "/smear-analysis-calculator",     desc: "Swipe counts → dpm/100cm² → 10 CFR 835 pass/fail" },
+      { label: "Dose Rate & Stay Time",     path: "/dose-rate-stay-time",           desc: "ISL · stay time · 10 CFR 835.603 area posting" },
       { label: "Sum of Fractions",          path: "/sum-of-fractions",              desc: "Multi-isotope MARSSIM clearance" },
       { label: "Waste Classification",      path: "/waste-classification",          desc: "LLW Class A/B/C · 10 CFR 61.55" },
       { label: "Radioactive Decay",         path: "/radioactive-decay-calculator",  desc: "A(t) = A₀e^(−λt) · 40+ nuclides" },
