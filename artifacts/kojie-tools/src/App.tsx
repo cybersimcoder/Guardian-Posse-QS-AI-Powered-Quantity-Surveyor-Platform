@@ -75,6 +75,12 @@ import CIPipelineAnalyzer from "@/pages/CIPipelineAnalyzer";
 import JenkinsCapacity from "@/pages/JenkinsCapacity";
 import GitCommandBuilder from "@/pages/GitCommandBuilder";
 import JenkinsfileGenerator from "@/pages/JenkinsfileGenerator";
+import SlaUptimeCalculator from "@/pages/SlaUptimeCalculator";
+import CronBuilder from "@/pages/CronBuilder";
+import K8sResourcePlanner from "@/pages/K8sResourcePlanner";
+import LoadTestCalculator from "@/pages/LoadTestCalculator";
+import ApiRetryBackoff from "@/pages/ApiRetryBackoff";
+import SprintPlanner from "@/pages/SprintPlanner";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -177,6 +183,12 @@ function Router() {
           <Route path="/jenkins-capacity" component={JenkinsCapacity} />
           <Route path="/git-command-builder" component={GitCommandBuilder} />
           <Route path="/jenkinsfile-generator" component={JenkinsfileGenerator} />
+          <Route path="/sla-uptime" component={SlaUptimeCalculator} />
+          <Route path="/cron-builder" component={CronBuilder} />
+          <Route path="/k8s-resource-planner" component={K8sResourcePlanner} />
+          <Route path="/load-test-calculator" component={LoadTestCalculator} />
+          <Route path="/api-retry-backoff" component={ApiRetryBackoff} />
+          <Route path="/sprint-planner" component={SprintPlanner} />
           <Route component={NotFound} />
         </Switch>
       </main>

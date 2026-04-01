@@ -3837,4 +3837,198 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The key tension in voltage divider design is between accuracy (which wants small R values so that R_L ≫ R2 is easily satisfied) and power dissipation (which wants large R values to minimize standing current). For a reference divider driving a high-impedance op-amp input (input impedance ≥ 1MΩ), R values of 10kΩ–100kΩ are appropriate — the load condition is easily satisfied at the high end of op-amp impedance. For a divider driving a microcontroller GPIO pin (typically 10kΩ–50kΩ input impedance), R values of 1kΩ–5kΩ keep the loading error below 5–10%. For battery-powered designs where the divider runs continuously, higher R values (100kΩ–1MΩ) minimize current drain at the cost of requiring high-impedance loads only.</p>
     `.trim(),
   },
+  /* ── Software Engineering & DevOps blog posts ─────────────────────────── */
+  {
+    slug: "sla-uptime-what-does-99-9-mean",
+    title: "What Does 99.9% Uptime Really Mean? SLA Downtime in Minutes Explained",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "7 min read",
+    excerpt: "Three nines, four nines, five nines — these SLA tiers are quoted constantly, but few engineers can tell you what they actually mean in concrete downtime minutes. Here's the math behind every tier, plus the trap of chaining multiple 99.9% services.",
+    tags: ["SLA Calculator", "Uptime Calculator", "99.9% Uptime", "Error Budget", "DevOps", "SRE", "Service Level Agreement"],
+    image: "/kojie-tools/blog-sla-uptime.png",
+    imageAlt: "Dashboard showing uptime percentage and downtime budget by tier for SLA management",
+    toolCta: { label: "Calculate your SLA downtime budget:", text: "Open SLA & Uptime Calculator →", path: "/sla-uptime" },
+    content: `
+<h2>The Math Behind the Nines</h2>
+<p>A service with a 99.9% SLA is allowed to be unavailable for 0.1% of the time in the agreed measurement period. The formula is simple: <strong>allowed downtime = total period minutes × (1 − SLA/100)</strong>. For a calendar month (43,800 minutes): 43,800 × 0.001 = 43.8 minutes. That is the "three nines" tier — one of the most common SLA commitments in cloud infrastructure.</p>
+<p>Here is the full tier table that every engineer should have memorized:</p>
+<ul>
+<li><strong>99% (two nines):</strong> 7.2 hours/month · 3.65 days/year</li>
+<li><strong>99.9% (three nines):</strong> 43.8 min/month · 8.7 hours/year</li>
+<li><strong>99.95%:</strong> 21.9 min/month · 4.4 hours/year</li>
+<li><strong>99.99% (four nines):</strong> 4.4 min/month · 52.6 min/year</li>
+<li><strong>99.999% (five nines):</strong> 26 seconds/month · 5.3 min/year</li>
+</ul>
+<p>Five nines is the standard for carrier-grade telephony infrastructure and critical financial systems. Achieving it requires active-active redundancy, automated failover in under 30 seconds, chaos engineering practices, and global traffic management. Most cloud services (AWS, GCP, Azure) offer four-nines SLAs for their managed services, with five-nines available for specialized configurations like Global Accelerator or multi-region deployments.</p>
+
+<h2>The Composite SLA Trap</h2>
+<p>Here is where most engineers are wrong: if your application depends on multiple services — each with its own SLA — the overall availability is NOT the lowest individual SLA. It is the product of all of them. This is because the services can fail independently, and any failure causes an outage.</p>
+<p>If your application chains together: API Gateway (99.95%) → Application servers (99.9%) → Database (99.99%) → Cache (99.99%): composite availability = 0.9995 × 0.999 × 0.9999 × 0.9999 = 0.9983 = 99.83%. Your effective SLA is only 99.83% even though every individual component meets 99.9% or better. The allowed downtime expands to 7.5 hours per month — from what looked like a solid 99.9% system.</p>
+<p>This is why microservices architecture has a hidden operational cost: every new service dependency you add erodes your composite availability. A monolith with a single database and a single SLA is often more reliable than a 10-service architecture where each service is individually 99.9% available.</p>
+
+<h2>Error Budgets: The SRE Approach</h2>
+<p>Google's Site Reliability Engineering (SRE) practice introduced the concept of the error budget — the maximum downtime allowed by your SLA, treated as a finite resource to spend deliberately. If your service has a 99.9% SLA, your monthly error budget is 43.8 minutes. You can spend it on risky deployments, infrastructure experiments, or chaos engineering. When the budget is exhausted, deployments freeze until the next month.</p>
+<p>The error budget model changes the cultural dynamic between development (who want to ship fast) and operations (who want stability). Both teams now share a concrete budget. Development wants to ship features; operations wants reliability. The error budget creates a neutral, mathematical boundary: you can do what you want, as long as you stay within the budget. Once it's gone, everyone agrees to slow down — not because of policy, but because of math.</p>
+
+<h2>Measuring Uptime Correctly</h2>
+<p>The most common mistake in SLA measurement is using the wrong numerator. There are two approaches: <strong>time-based availability</strong> (what fraction of minutes was the service responding normally) and <strong>request-based availability</strong> (what fraction of requests succeeded). For most modern systems, request-based is more meaningful — a service that processes 1,000 requests/second with a 60-second outage failed 60,000 requests, but technically was only down for 0.001% of the minute.</p>
+<p>Define your SLI (Service Level Indicator) precisely before committing to an SLO (Service Level Objective). Common SLIs: <em>availability</em> (successful responses / total requests), <em>latency</em> (p99 response time ≤ threshold), <em>error rate</em> (5xx responses / total). Each SLI becomes an SLO target, and the SLO target becomes your contractual SLA with customers.</p>
+    `.trim(),
+  },
+  {
+    slug: "cron-expression-guide-build-verify-schedules",
+    title: "Cron Syntax Explained: Build and Verify Cron Schedules Without Guessing",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "8 min read",
+    excerpt: "Cron expressions run the majority of scheduled jobs on the planet, but their syntax trips up even experienced engineers. This guide covers all five fields, step values, ranges, the timezone trap, and the next-run preview trick that eliminates errors.",
+    tags: ["Cron Expression", "Cron Builder", "Cron Syntax", "Scheduled Jobs", "Kubernetes CronJob", "GitHub Actions Schedule", "Jenkins"],
+    image: "/kojie-tools/blog-cron-builder.png",
+    imageAlt: "Cron expression breakdown showing the five fields: minute, hour, day-of-month, month, and day-of-week",
+    toolCta: { label: "Build and verify your cron schedule:", text: "Open Cron Expression Builder →", path: "/cron-builder" },
+    content: `
+<h2>The Five-Field Format</h2>
+<p>A standard Unix cron expression has five whitespace-separated fields: <code>minute hour day-of-month month day-of-week</code>. Each field represents a time unit and can contain a specific value, a wildcard (<code>*</code>), a range (<code>a-b</code>), a comma-separated list (<code>a,b,c</code>), or a step value (<code>*/n</code>). The sixth field — year — appears in some extended implementations (Quartz, AWS EventBridge) but not in standard Unix cron.</p>
+<ul>
+<li><strong>Minute:</strong> 0–59</li>
+<li><strong>Hour:</strong> 0–23</li>
+<li><strong>Day of month:</strong> 1–31</li>
+<li><strong>Month:</strong> 1–12 (or JAN–DEC in some implementations)</li>
+<li><strong>Day of week:</strong> 0–6 (0 = Sunday; 7 = Sunday in some systems)</li>
+</ul>
+<p>The expression <code>0 9 * * 1-5</code> means: at minute 0, at hour 9, every day-of-month, every month, on weekdays 1–5 (Monday–Friday). This fires at 9:00 AM every weekday. The <code>*</code> wildcards in positions 3 and 4 mean "every day of month" and "every month" — they are unrestricted.</p>
+
+<h2>Step Values and Their Clock-Aligned Behavior</h2>
+<p>Step values use the <code>*/n</code> syntax. <code>*/5</code> in the minute field means "every 5 minutes" — but it always runs at clock-aligned times: :00, :05, :10, :15, ... :55. It does NOT mean "5 minutes after the last run." This distinction matters if your job takes more than the step interval to complete — two instances can overlap. Use a job queue or locking mechanism if your jobs aren't idempotent.</p>
+<p>You can combine ranges with steps: <code>0-30/10</code> means "every 10 minutes from minute 0 to minute 30" — firing at :00, :10, :20, :30. This is useful for jobs that only need to run during the first half of each hour.</p>
+
+<h2>The Timezone Trap</h2>
+<p>Standard Unix cron uses the system timezone of the machine running the cron daemon. This creates a pervasive operational problem: your cron jobs will shift by 1 hour during daylight saving time transitions, potentially causing jobs to run twice (at the "fall back" transition) or not at all (at the "spring forward" transition). The 2:00 AM job on the Sunday of DST change is the classic trap.</p>
+<p>Kubernetes CronJobs use UTC by default and do not honor DST. AWS EventBridge Scheduler uses explicit timezone support and correctly handles DST. GitHub Actions schedules always run in UTC. The safest practice: schedule all cron jobs in UTC and convert to local time in your application logic, not at the scheduler level.</p>
+
+<h2>Testing Your Expression Before Deploying</h2>
+<p>The highest-leverage thing you can do before deploying a scheduled job is preview the next 10 run times with a tool or REPL command. In Node.js: <code>require('cron-parser').parseExpression('0 9 * * 1-5').iterate(10).map(d => d.toString())</code>. If the dates look wrong — weekend runs, wrong hours, wrong month — catch it before it hits production. The most common errors: confusing 0-indexed weekdays (0 = Sunday, not Monday), forgetting that day-of-month and day-of-week use an OR relationship in standard cron (both constraints fire independently), and using a system-timezone cron server when UTC was intended.</p>
+    `.trim(),
+  },
+  {
+    slug: "kubernetes-requests-limits-pod-sizing",
+    title: "Kubernetes Requests vs Limits: How to Size Your Pods Correctly",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "9 min read",
+    excerpt: "OOMKilled pods, CPU throttling at low load, and over-provisioned nodes — all symptoms of the same root cause: incorrect Kubernetes resource requests and limits. Here's the definitive guide to sizing containers, choosing ratios, and estimating node count.",
+    tags: ["Kubernetes", "K8s Resource Calculator", "Pod Sizing", "CPU Requests Limits", "Memory OOMKill", "Container Resources", "DevOps"],
+    image: "/kojie-tools/blog-k8s-resources.png",
+    imageAlt: "Kubernetes pod resource request and limit diagram showing CPU throttling and OOMKill boundaries",
+    toolCta: { label: "Size your Kubernetes pods and nodes:", text: "Open K8s Resource Planner →", path: "/k8s-resource-planner" },
+    content: `
+<h2>Requests vs. Limits: The Core Distinction</h2>
+<p>Kubernetes resources have two settings for CPU and memory: <strong>requests</strong> and <strong>limits</strong>. They serve fundamentally different purposes. <strong>Requests</strong> are used by the scheduler to decide which node can fit a pod — a node must have enough unreserved CPU and memory to satisfy the request. <strong>Limits</strong> are enforced at runtime by the container runtime (containerd/cri-o) — they set the maximum the container can consume.</p>
+<p>CPU limits are enforced by the Linux CFS scheduler through CPU throttling. When a container exceeds its CPU limit, the kernel simply doesn't give it CPU time — the container slows down but keeps running. Memory limits are enforced differently: when a container exceeds its memory limit, the kernel's OOM killer terminates the process and Kubernetes restarts the container. This is the OOMKill that shows up in your pod logs as <code>OOMKilled</code>.</p>
+
+<h2>What Happens Without Requests and Limits</h2>
+<p>Pods without resource requests are placed by the scheduler without any capacity awareness. The scheduler doesn't know how much CPU or memory they'll use, so it can't make good placement decisions. Nodes can become overcommitted, leading to "noisy neighbor" problems where one pod consumes all CPU and starves others. Pods without requests also get the lowest QoS class (BestEffort) and are the first to be evicted under memory pressure.</p>
+<p>Pods without limits can consume unbounded resources. A memory leak or traffic spike can kill the entire node by exhausting memory, triggering OS-level OOM kills of other processes including kubelet itself — causing the node to go NotReady and triggering a cascading eviction of all pods on that node.</p>
+
+<h2>Sizing CPU: The Request/Limit Ratio</h2>
+<p>CPU is measured in millicores (m): 1000m = 1 vCPU. A reasonable starting ratio for most microservices is <strong>100–250m request, 500–1000m limit</strong>. The ratio of limit to request (sometimes called the "overcommit ratio") determines how aggressively you can pack workloads onto nodes. A 4:1 ratio (100m request, 400m limit) means you can schedule 4× more containers per node than if you set requests equal to limits — but it means all pods burst simultaneously, CPU throttling increases, and latency spikes.</p>
+<p>For Java/JVM workloads, keep the ratio lower (2:1 or 3:1) because JVM garbage collection creates CPU bursts that are highly correlated across JVM instances. Throttling during GC can cause cascading latency issues. For CPU-bound batch jobs, set requests = limits to get predictable scheduling and prevent CPU throttling.</p>
+
+<h2>Sizing Memory: Set Limits Above Real Peak Usage</h2>
+<p>Memory is measured in mebibytes (Mi) or gibibytes (Gi). The critical rule: <strong>set the memory limit at least 1.5× your observed peak memory usage</strong>. OOMKill happens instantly when the limit is crossed — there's no throttling like with CPU. If your Java container normally uses 512Mi but hits 600Mi during load, a 512Mi limit will get OOMKilled under load. A 768Mi limit provides safe headroom.</p>
+<p>For JVM workloads, set <code>-Xmx</code> to at most 75% of the container memory limit. The JVM heap is not the only memory the JVM uses — metaspace, code cache, thread stacks, and native memory (off-heap buffers) add ~200–400Mi on top of the heap. A JVM container with <code>-Xmx512m</code> and a 512Mi memory limit will always OOMKill.</p>
+
+<h2>Node Sizing and the Overhead Factor</h2>
+<p>Kubernetes reserves a portion of each node's resources for system overhead: kubelet, kube-proxy, containerd, kernel, and OS daemons. AWS EKS reserves approximately 0.1 vCPU + 255Mi per node plus graduated memory reservations. This means a 4-vCPU/16-GiB node has approximately 3.9 vCPU and 14.5 GiB available for workloads. The minimum node count for your workload is: <code>ceil(total_cpu_request / effective_node_cpu)</code> and <code>ceil(total_memory_request / effective_node_memory)</code>, taking the larger of the two.</p>
+<p>Add at least one extra node for rolling deployments and node failures. A cluster sized at exactly the minimum node count will fail to schedule during a rolling update because new pods need to be placed before old pods are terminated. The commonly recommended buffer is N+1 for small clusters, N+ceil(N×0.25) for larger ones.</p>
+    `.trim(),
+  },
+  {
+    slug: "littles-law-rps-concurrency-response-time",
+    title: "Little's Law Explained: RPS, Concurrency, and Response Time for Load Testing",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "7 min read",
+    excerpt: "Every load test requires translating a throughput target (RPS) into a virtual user count. Little's Law gives you the exact formula — and reveals why slow APIs require more concurrent users even at the same request rate.",
+    tags: ["Little's Law", "Load Testing", "RPS Calculator", "Concurrent Users", "Throughput", "k6", "JMeter", "Performance Testing"],
+    image: "/kojie-tools/blog-load-testing.png",
+    imageAlt: "Load testing diagram showing the relationship between throughput, concurrency, and response time using Little's Law",
+    toolCta: { label: "Calculate RPS, concurrency, and response time:", text: "Open Load Test Calculator →", path: "/load-test-calculator" },
+    content: `
+<h2>Little's Law: N = λW</h2>
+<p>Little's Law is one of the most useful results in queueing theory. Stated simply: the average number of items in a system equals the average arrival rate times the average time each item spends in the system. In software performance terms: <strong>N = λ × W</strong>, where N is the number of concurrent requests in flight, λ is the throughput in requests per second, and W is the average response time in seconds.</p>
+<p>The law was proved by John Little in 1961 and is remarkable for its generality: it applies to any system in a steady state, regardless of the distribution of arrival times, service times, or number of servers. It doesn't matter whether requests arrive in Poisson bursts or uniform intervals — if the system is stable, N = λW holds.</p>
+
+<h2>Converting RPS to Virtual Users</h2>
+<p>When running a load test with k6, JMeter, Locust, or Gatling, you configure the tool in terms of virtual users (VUs) — concurrent simulated users. To achieve a target of 100 RPS with an average response time of 500ms: N = 100 × 0.500 = 50 virtual users. To hit 1,000 RPS with 200ms response time: N = 1,000 × 0.200 = 200 virtual users.</p>
+<p>This calculation is frequently done wrong. The most common mistake is configuring too few virtual users and wondering why the tool can't reach the target RPS. The VU count is the rate-limiting constraint — if each VU waits for a response before sending the next request, the maximum RPS from N VUs at response time W is: λ_max = N / W. With 50 VUs and 200ms response time: λ_max = 50 / 0.200 = 250 RPS.</p>
+
+<h2>Think Time and Its Effect on Virtual Users</h2>
+<p>Real users don't send requests as fast as the server can respond — they pause to read, scroll, or interact with the UI. This pause is the "think time" (sometimes called "pacing" in load testing tools). Adding think time changes the effective W in Little's Law: W = response_time + think_time. With 200ms response time and 800ms think time: effective W = 1.0 second. To achieve 100 RPS: N = 100 × 1.0 = 100 VUs — twice as many as without think time.</p>
+<p>Load tests without think time are valid for pure API performance testing (measuring server-side capacity). Load tests with think time are more realistic for simulating browser-based user traffic. Neither is wrong — they measure different things. Know which scenario your load test is modeling.</p>
+
+<h2>The Latency-Concurrency Trap</h2>
+<p>Little's Law reveals a critical insight about system design: if your response time increases under load (which it always does), the number of concurrent requests in the system increases proportionally — even if the arrival rate stays constant. At 100 RPS with 200ms response time: N = 20 concurrent requests. At 100 RPS with 2,000ms response time (10× slowdown under load): N = 200 concurrent requests. This means more memory consumed (each in-flight request holds state), more database connections held open, more file descriptors consumed, and more thread stack space used. Systems that get slow under load experience a feedback loop: slowness → more concurrency → more resource consumption → more slowness. This is why tail latency matters so much: a small fraction of very slow requests disproportionately increases the average concurrency burden on the system.</p>
+    `.trim(),
+  },
+  {
+    slug: "exponential-backoff-jitter-retry-api",
+    title: "Exponential Backoff with Jitter: The Right Way to Retry API Calls",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "8 min read",
+    excerpt: "Most engineers add retry logic. Fewer add exponential backoff. Almost none add jitter — the random spread that prevents the thundering herd problem. Here's why jitter matters, how to configure the parameters correctly, and which HTTP status codes deserve a retry.",
+    tags: ["Exponential Backoff", "Retry Logic", "Jitter", "API Rate Limiting", "Thundering Herd", "Circuit Breaker", "Resilience Engineering"],
+    image: "/kojie-tools/blog-api-retry.png",
+    imageAlt: "Diagram showing exponential backoff with jitter versus fixed retry intervals and the thundering herd problem",
+    toolCta: { label: "Calculate your retry backoff parameters:", text: "Open API Retry & Backoff Calculator →", path: "/api-retry-backoff" },
+    content: `
+<h2>Why Naive Retries Make Things Worse</h2>
+<p>When a server returns a 503 Service Unavailable or 429 Too Many Requests, it is telling you: "I can't handle this right now." If all of your clients retry simultaneously after a fixed interval, they all hit the server again at the same moment — possibly overloading it all over again. This is the <strong>thundering herd problem</strong>: a correlated retry burst that causes cascading failures instead of allowing recovery.</p>
+<p>The simplest retry loop — retry immediately on failure — is frequently the worst possible response to a transient error. It maximizes load on an already struggling server, consumes your own client threads waiting for failures, and turns a brief hiccup into a sustained outage.</p>
+
+<h2>Exponential Backoff: Spreading Retries Over Time</h2>
+<p>Exponential backoff increases the wait time between each retry attempt by a multiplicative factor. The canonical formula: <code>delay = min(maxDelay, base × multiplier^n)</code>, where n is the attempt number (0-indexed). With base = 200ms, multiplier = 2, and maxDelay = 30s: attempt 0 → immediate, attempt 1 → 200ms, attempt 2 → 400ms, attempt 3 → 800ms, attempt 4 → 1,600ms, attempt 5 → 3,200ms, ... capped at 30,000ms. The cap prevents infinite growth and bounds the total retry budget.</p>
+<p>The total worst-case wait for 4 retries with these parameters: 200 + 400 + 800 + 1,600 = 3,000ms. With the delay capped at 30s and 10 retries: the first 8 retries consume 200+400+800+1600+3200+6400+12800+25600 = 51,000ms; retries 9 and 10 each add 30,000ms = 111,000ms total — about 1.85 minutes. Size your retry budget to fit within your overall operation timeout.</p>
+
+<h2>Jitter: Breaking the Correlated Retry Wave</h2>
+<p>Jitter adds randomness to the backoff delay. AWS published research in 2015 comparing four jitter strategies: No Jitter (the thundering herd baseline), Full Jitter (random between 0 and cap), Equal Jitter (cap/2 + random(0, cap/2)), and Decorrelated (random between base and previous_delay × 3). Their finding: Full Jitter dramatically reduces server load compared to No Jitter, particularly as the number of concurrent clients increases. Equal Jitter is slightly more predictable while still providing good spread.</p>
+<p>The implementation of Equal Jitter in JavaScript: <code>const delay = cap / 2 + Math.random() * (cap / 2)</code>. This guarantees the delay is never less than cap/2, preventing extremely short retries while still spreading out the upper half randomly. The AWS recommendation for most use cases is Full Jitter (<code>Math.random() * cap</code>) as it produces the lowest server-side concurrency during recovery.</p>
+
+<h2>Which Status Codes to Retry</h2>
+<p>Not all errors are retryable. Retrying a 400 Bad Request is wasteful — your request is malformed and the same request will fail again. The retryable status codes are: <strong>429 Too Many Requests</strong> (rate limit hit — always retry with backoff, and honor the Retry-After header if present), <strong>500 Internal Server Error</strong> (transient server error — retry cautiously), <strong>502 Bad Gateway</strong> and <strong>503 Service Unavailable</strong> (upstream unavailable — retry with backoff), <strong>504 Gateway Timeout</strong> (transient network issue — retry). Never retry on 400, 401, 403, 404, or 405 — these are client errors that will not change on retry and waste your retry budget.</p>
+<p>When a 429 response includes a <code>Retry-After</code> header, always honor it rather than using your own backoff calculation. The server is telling you exactly how long to wait. Ignoring Retry-After and retrying sooner will trigger more 429s and may result in your API key being suspended.</p>
+    `.trim(),
+  },
+  {
+    slug: "sprint-velocity-capacity-agile-planning",
+    title: "Sprint Velocity vs. Capacity: How Agile Teams Should Plan Each Sprint",
+    category: "Software Engineering",
+    date: "2026-04-01",
+    readTime: "7 min read",
+    excerpt: "Sprint planning goes wrong in predictable ways: committing to capacity instead of velocity, ignoring focus factor, or trusting a single sprint's data. Here's how to use both metrics correctly and build a forecast the team and stakeholders can trust.",
+    tags: ["Sprint Velocity", "Sprint Capacity", "Agile Planning", "Story Points", "Scrum", "Velocity Calculator", "Backlog Forecast"],
+    image: "/kojie-tools/blog-sprint-planner.png",
+    imageAlt: "Agile sprint planning board showing velocity history, team capacity, and backlog delivery forecast",
+    toolCta: { label: "Calculate your sprint velocity and capacity:", text: "Open Sprint Velocity Planner →", path: "/sprint-planner" },
+    content: `
+<h2>Velocity vs. Capacity: Two Different Measurements</h2>
+<p><strong>Velocity</strong> is a historical measurement: how many story points did the team actually deliver, on average, over recent sprints. It is calculated from what was completed, not what was committed. A team that planned 40 points and delivered 35 has a velocity of 35 for that sprint — not 40. Velocity is backward-looking and empirical.</p>
+<p><strong>Capacity</strong> is a forward-looking estimate: how much work can the team theoretically fit into the next sprint given their availability. It is calculated from team size, sprint length, focus factor (the percentage of each day spent on sprint work), and planned time-off. Capacity is calculated before the sprint begins.</p>
+<p>The critical rule: <strong>commit to velocity, not capacity</strong>. Teams that commit to capacity consistently over-commit. Real work always expands to fill available time, and planned capacity never accounts for all the interruptions, context-switching, and unexpected complexity that reduce actual productivity.</p>
+
+<h2>Calculating Velocity Correctly</h2>
+<p>Use a rolling average of the last 3–5 completed sprints. Using a longer window smooths out individual sprint anomalies (a sprint where half the team was at a conference, a sprint with a production incident that consumed 2 days). Using a shorter window makes the velocity number more responsive to team changes like adding a new member or significant refactoring work.</p>
+<p>Count only <strong>completed</strong> stories — stories that meet your team's Definition of Done. Partially completed stories count as zero. This is a common source of velocity inflation: counting stories "90% done" as complete inflates velocity and creates a predictable pattern of technical debt accumulation. A story is either done or it isn't.</p>
+
+<h2>Focus Factor: The Most Underestimated Input</h2>
+<p>Focus factor (sometimes called "availability factor") is the percentage of a team member's work day that goes toward sprint tasks. The rest is consumed by: meetings (standups, retrospectives, refinement, reviews, 1:1s), support rotations, code review, administrative tasks, interview panels, and unexpected interruptions. For most software engineers, a realistic focus factor is 60–75%. For architects and tech leads with broader responsibilities, 40–50% is common.</p>
+<p>The capacity calculation: <code>capacity_points = sum(member_days_available × hours_per_day × focus_pct) / hours_per_point</code>. Using 8 hours/day and 4 hours/story point (a common baseline): a 3-person team with focus factors of 70%, 70%, and 50% over a 10-day sprint: (10 × 8 × 0.70) + (10 × 8 × 0.70) + (10 × 8 × 0.50) = 56 + 56 + 40 = 152 focused hours = 38 story points capacity. This is a theoretical ceiling — the recommended commitment is 85% of capacity (32 points) to provide a realistic buffer.</p>
+
+<h2>Backlog Forecasting: How Many Sprints to Done</h2>
+<p>Given velocity, you can forecast when the backlog will be delivered: <code>sprints_to_done = ceil(total_backlog_points / velocity)</code>. If the backlog contains 150 items with an average size of 3 points (450 total points) and the team delivers 35 points per sprint: 450 / 35 = 12.9 → 13 sprints → approximately 26 weeks for a 2-week sprint cadence.</p>
+<p>This forecast is probabilistic, not deterministic. Backlog items are added continuously, story point estimates are imprecise, and velocity varies sprint-to-sprint. A more rigorous approach: run Monte Carlo simulations over the historical velocity distribution (using the standard deviation as well as the mean) to produce confidence intervals — "we'll deliver the MVP scope in 10–14 sprints with 80% confidence." This is far more honest and useful than a single-point estimate.</p>
+    `.trim(),
+  },
 ];

@@ -8,6 +8,7 @@ import {
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
+  RefreshCcw, Users,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -114,12 +115,18 @@ const COMP_TOOLS = [
 ];
 
 const SOFTWARE_TOOLS = [
-  { slug: "dora-metrics",          label: "DORA Metrics Calculator",   desc: "Deployment frequency, lead time, MTTR, CFR → Elite/High/Medium/Low team tier per Google DevOps research", icon: <Rocket className="w-5 h-5" />, hot: true },
-  { slug: "semver-calculator",     label: "Semantic Version Calc",      desc: "SemVer 2.0 bump engine — major/minor/patch/pre-release with git tag + npm version commands", icon: <Tag className="w-5 h-5" />, hot: true },
+  { slug: "sla-uptime",            label: "SLA & Uptime Calculator",   desc: "Convert any SLA% to downtime per day/week/month/year · multi-service compounding · error budget", icon: <Shield className="w-5 h-5" />, hot: true },
+  { slug: "cron-builder",          label: "Cron Expression Builder",   desc: "Human-readable description + next 10 runs + 12 common presets — Unix, Kubernetes, GitHub Actions", icon: <Clock className="w-5 h-5" />, hot: true },
+  { slug: "k8s-resource-planner",  label: "K8s Resource Planner",      desc: "CPU/memory requests & limits → node count, OOMKill risk, namespace budget, copy-ready YAML", icon: <Server className="w-5 h-5" />, hot: true },
+  { slug: "load-test-calculator",  label: "Load Test Calculator",      desc: "Little's Law (N=λW): RPS ↔ concurrent users ↔ response time + throughput scenario table", icon: <Activity className="w-5 h-5" /> },
+  { slug: "api-retry-backoff",     label: "API Retry & Backoff Calc",  desc: "Exponential backoff with jitter · per-attempt delay table · TypeScript + Python code snippets", icon: <RefreshCcw className="w-5 h-5" /> },
+  { slug: "sprint-planner",        label: "Sprint Velocity Planner",   desc: "Historical velocity + team capacity → sprint commitment, backlog burn rate, delivery forecast", icon: <Users className="w-5 h-5" /> },
+  { slug: "dora-metrics",          label: "DORA Metrics Calculator",   desc: "Deployment frequency, lead time, MTTR, CFR → Elite/High/Medium/Low team tier per Google DevOps research", icon: <Rocket className="w-5 h-5" /> },
+  { slug: "semver-calculator",     label: "Semantic Version Calc",      desc: "SemVer 2.0 bump engine — major/minor/patch/pre-release with git tag + npm version commands", icon: <Tag className="w-5 h-5" /> },
   { slug: "ci-pipeline",           label: "CI/CD Pipeline Analyzer",    desc: "Pipeline stage DAG → critical path, wall time, parallelization savings, and bottleneck detection", icon: <Layers className="w-5 h-5" /> },
   { slug: "jenkins-capacity",      label: "Jenkins Capacity Planner",   desc: "Daily builds + avg duration → executor count, queue time, agent node CPU/RAM sizing", icon: <Server className="w-5 h-5" /> },
-  { slug: "git-command-builder",   label: "Git Command Builder",        desc: "Interactive builder for rebase, cherry-pick, reflog recovery, stash, bisect, tags, submodules, worktrees", icon: <GitBranch className="w-5 h-5" />, hot: true },
-  { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" />, hot: true },
+  { slug: "git-command-builder",   label: "Git Command Builder",        desc: "Interactive builder for rebase, cherry-pick, reflog recovery, stash, bisect, tags, submodules, worktrees", icon: <GitBranch className="w-5 h-5" /> },
+  { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" /> },
 ];
 
 const CATEGORY_META = [
@@ -236,8 +243,8 @@ const CATEGORY_META = [
     glow: "from-cyan-500/10 to-transparent",
     badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
     icon: <GitBranch className="w-6 h-6" />,
-    headline: "DORA · SemVer · CI/CD · Jenkins · Git · Jenkinsfile",
-    desc: "6 tools for software engineering and DevOps teams — DORA performance tier classification, SemVer 2.0 bump engine, CI/CD pipeline critical path analysis, Jenkins capacity planning, Git command builder (10 workflows), and declarative Jenkinsfile generator.",
+    headline: "SLA · Cron · K8s · Backoff · Sprint · DORA · SemVer · Jenkins",
+    desc: "12 tools for software engineers and DevOps teams — SLA uptime budget, cron expression builder, Kubernetes pod sizing, load test throughput (Little's Law), API retry with jitter, sprint velocity planner, DORA metrics, SemVer bump, CI/CD critical path, Jenkins capacity, Git command builder, and Jenkinsfile generator.",
     tools: SOFTWARE_TOOLS,
   },
 ];
@@ -341,7 +348,7 @@ const BLOG_COUNT = BLOG_POSTS.length;
 const STATS = [
   { value: String(TOOL_COUNT), label: "Free engineering calculators" },
   { value: String(BLOG_COUNT), label: "Expert technical articles" },
-  { value: "8",                label: "Engineering domains covered" },
+  { value: "9",                label: "Engineering domains covered" },
   { value: "0",                label: "Login required — ever" },
 ];
 
@@ -400,7 +407,7 @@ export default function Home() {
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas · Software Engineering &amp; DevOps.
               Free, peer-reviewed tools built by licensed engineers — no account needed.
             </p>
 

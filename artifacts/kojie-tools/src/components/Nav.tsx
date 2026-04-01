@@ -145,7 +145,7 @@ const CATEGORIES = [
     key: "software",
     label: "SOFTWARE ENG.",
     fullLabel: "Software Engineering & DevOps",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "DORA Metrics Calculator",    path: "/dora-metrics",                  desc: "Elite/High/Medium/Low team tier — Google DevOps research" },
       { label: "Semantic Version Calc",      path: "/semver-calculator",             desc: "SemVer 2.0 bump · git tag · npm version commands" },
@@ -153,6 +153,12 @@ const CATEGORIES = [
       { label: "Jenkins Capacity Planner",  path: "/jenkins-capacity",              desc: "Executor count · queue time · agent CPU/RAM sizing" },
       { label: "Git Command Builder",       path: "/git-command-builder",           desc: "Rebase · cherry-pick · reflog · stash · bisect · tags" },
       { label: "Jenkinsfile Generator",     path: "/jenkinsfile-generator",         desc: "Declarative pipeline DSL from guided form · copy-ready" },
+      { label: "SLA & Uptime Calculator",   path: "/sla-uptime",                    desc: "Downtime budget by tier · multi-service SLA compounding" },
+      { label: "Cron Expression Builder",   path: "/cron-builder",                  desc: "Human description · next 10 runs · 12 presets" },
+      { label: "K8s Resource Planner",      path: "/k8s-resource-planner",          desc: "CPU/mem requests & limits · node count · OOMKill risk" },
+      { label: "Load Test Calculator",      path: "/load-test-calculator",          desc: "Little's Law: RPS ↔ concurrency ↔ response time" },
+      { label: "API Retry & Backoff",       path: "/api-retry-backoff",             desc: "Exponential backoff with jitter · TS & Python snippets" },
+      { label: "Sprint Velocity Planner",   path: "/sprint-planner",               desc: "Velocity history · capacity · commitment · forecast" },
     ],
   },
 ];
