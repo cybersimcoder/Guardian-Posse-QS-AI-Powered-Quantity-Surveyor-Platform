@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { useEffect } from "react";
+import { trackCalcUse } from "@/lib/calcTrack";
 import SampleSizeCalculator from "@/pages/SampleSizeCalculator";
 import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
@@ -249,11 +250,24 @@ function PixelTracker() {
   return null;
 }
 
+const NON_CALC_SLUGS = new Set(["", "blog", "marssim-software", "not-found"]);
+
+function RouteTracker() {
+  const [loc] = useLocation();
+  useEffect(() => {
+    const slug = loc.replace(/^\//, "").split("?")[0].split("#")[0];
+    if (!slug || NON_CALC_SLUGS.has(slug) || slug.startsWith("blog/")) return;
+    trackCalcUse(slug);
+  }, [loc]);
+  return null;
+}
+
 function App() {
   return (
     <>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <PixelTracker />
+        <RouteTracker />
         <Router />
       </WouterRouter>
       <Toaster />
