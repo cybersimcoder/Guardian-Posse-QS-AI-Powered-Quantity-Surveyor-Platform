@@ -141,6 +141,20 @@ const CATEGORIES = [
       { label: "Voltage Divider",            path: "/voltage-divider",               desc: "Vout · R2 · Vin solve · load effect · power" },
     ],
   },
+  {
+    key: "software",
+    label: "SOFTWARE ENG.",
+    fullLabel: "Software Engineering & DevOps",
+    twoCol: false,
+    tools: [
+      { label: "DORA Metrics Calculator",    path: "/dora-metrics",                  desc: "Elite/High/Medium/Low team tier — Google DevOps research" },
+      { label: "Semantic Version Calc",      path: "/semver-calculator",             desc: "SemVer 2.0 bump · git tag · npm version commands" },
+      { label: "CI/CD Pipeline Analyzer",   path: "/ci-pipeline",                   desc: "Critical path · wall time · parallelization savings" },
+      { label: "Jenkins Capacity Planner",  path: "/jenkins-capacity",              desc: "Executor count · queue time · agent CPU/RAM sizing" },
+      { label: "Git Command Builder",       path: "/git-command-builder",           desc: "Rebase · cherry-pick · reflog · stash · bisect · tags" },
+      { label: "Jenkinsfile Generator",     path: "/jenkinsfile-generator",         desc: "Declarative pipeline DSL from guided form · copy-ready" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [

@@ -89,7 +89,18 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 | Compressor Power | `/compressor-calculator` | Adiabatic BHP, stage count, discharge temp for natural gas/CO₂/air |
 | ASME B31.3 Pipe Wall | `/pipe-wall-thickness` | B31.3 t_min, CA, mill tolerance, weld joint factor, MAWP |
 
-**Blog articles**: 57 total (badge updated in Home.tsx). SEO blog articles cover thermocouple mV→temperature, arc flash NFPA 70E, DP flow transmitters, fault current NEC 110.9, specific activity D&D, and S-curve project reporting.
+**Software Engineering & DevOps** (6 tools — cyan theme):
+| Tool | Route | Description |
+|---|---|---|
+| DORA Metrics Calculator | `/dora-metrics` | Deployment freq, lead time, MTTR, CFR → Elite/High/Medium/Low tier per Google DORA research |
+| Semantic Version Calculator | `/semver-calculator` | SemVer 2.0 bump engine: major/minor/patch/pre-release with git tag + npm version commands + version comparator |
+| CI/CD Pipeline Analyzer | `/ci-pipeline` | Stage DAG builder → critical path, wall time, parallelization savings, bottleneck detection |
+| Jenkins Capacity Planner | `/jenkins-capacity` | Daily builds + avg duration → executor count, queue time, agent CPU/RAM sizing with Jenkinsfile snippet |
+| Git Command Builder | `/git-command-builder` | 10-category interactive builder: undo/reset, cherry-pick, rebase, reflog, archive/bundle, tags, stash, bisect, submodules, worktrees |
+| Jenkinsfile Generator | `/jenkinsfile-generator` | GUI wizard → full declarative Jenkins pipeline with parallel stages, env vars, tools, artifacts, Slack/email notifications |
+
+**Tool count**: 78 unique calculator routes (auto-computed dynamically via `TOOL_COUNT` constant from CATEGORY_META unique slugs in Home.tsx).
+**Blog articles**: 74 total (auto-computed dynamically via `BLOG_COUNT = BLOG_POSTS.length` in Home.tsx).
 
 ## External Dependencies
 

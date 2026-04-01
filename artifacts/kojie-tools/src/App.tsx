@@ -69,6 +69,12 @@ import ResistorColorCode from "@/pages/ResistorColorCode";
 import RCTimeConstant from "@/pages/RCTimeConstant";
 import OpAmpGain from "@/pages/OpAmpGain";
 import VoltageDivider from "@/pages/VoltageDivider";
+import DoraMetrics from "@/pages/DoraMetrics";
+import SemverCalculator from "@/pages/SemverCalculator";
+import CIPipelineAnalyzer from "@/pages/CIPipelineAnalyzer";
+import JenkinsCapacity from "@/pages/JenkinsCapacity";
+import GitCommandBuilder from "@/pages/GitCommandBuilder";
+import JenkinsfileGenerator from "@/pages/JenkinsfileGenerator";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -165,6 +171,12 @@ function Router() {
           <Route path="/rc-time-constant" component={RCTimeConstant} />
           <Route path="/op-amp-gain" component={OpAmpGain} />
           <Route path="/voltage-divider" component={VoltageDivider} />
+          <Route path="/dora-metrics" component={DoraMetrics} />
+          <Route path="/semver-calculator" component={SemverCalculator} />
+          <Route path="/ci-pipeline" component={CIPipelineAnalyzer} />
+          <Route path="/jenkins-capacity" component={JenkinsCapacity} />
+          <Route path="/git-command-builder" component={GitCommandBuilder} />
+          <Route path="/jenkinsfile-generator" component={JenkinsfileGenerator} />
           <Route component={NotFound} />
         </Switch>
       </main>

@@ -7,7 +7,7 @@ import {
   Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
-  Settings, Network, Binary,
+  Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -111,6 +111,15 @@ const COMP_TOOLS = [
   { slug: "rc-time-constant",             label: "RC Time Constant",               desc: "τ = RC, 1–5τ charging curve, -3dB cutoff frequency — pF to mF, Ω to MΩ, with voltage table", icon: <Activity className="w-5 h-5" /> },
   { slug: "op-amp-gain",                  label: "Op-Amp Gain Calculator",          desc: "Gain, bandwidth, output voltage for inverting, non-inverting, voltage follower, differential configs", icon: <Cpu className="w-5 h-5" /> },
   { slug: "voltage-divider",              label: "Voltage Divider",                desc: "Solve for Vout, R2, or Vin — with load effect, current draw, and power dissipation", icon: <Zap className="w-5 h-5" /> },
+];
+
+const SOFTWARE_TOOLS = [
+  { slug: "dora-metrics",          label: "DORA Metrics Calculator",   desc: "Deployment frequency, lead time, MTTR, CFR → Elite/High/Medium/Low team tier per Google DevOps research", icon: <Rocket className="w-5 h-5" />, hot: true },
+  { slug: "semver-calculator",     label: "Semantic Version Calc",      desc: "SemVer 2.0 bump engine — major/minor/patch/pre-release with git tag + npm version commands", icon: <Tag className="w-5 h-5" />, hot: true },
+  { slug: "ci-pipeline",           label: "CI/CD Pipeline Analyzer",    desc: "Pipeline stage DAG → critical path, wall time, parallelization savings, and bottleneck detection", icon: <Layers className="w-5 h-5" /> },
+  { slug: "jenkins-capacity",      label: "Jenkins Capacity Planner",   desc: "Daily builds + avg duration → executor count, queue time, agent node CPU/RAM sizing", icon: <Server className="w-5 h-5" /> },
+  { slug: "git-command-builder",   label: "Git Command Builder",        desc: "Interactive builder for rebase, cherry-pick, reflog recovery, stash, bisect, tags, submodules, worktrees", icon: <GitBranch className="w-5 h-5" />, hot: true },
+  { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" />, hot: true },
 ];
 
 const CATEGORY_META = [
@@ -217,6 +226,19 @@ const CATEGORY_META = [
     headline: "Subnets · RAID · Base Conversion · RC · Op-Amp · Voltage Divider",
     desc: "Networking meets electronics. IP subnet/CIDR with host range & broadcast, binary/hex/decimal/ASCII conversion, RAID 0/1/5/6/10 usable capacity, data transfer time, resistor color code (4 & 5-band), RC time constant & filter cutoff, op-amp gain (inverting/non-inverting/differential), and voltage divider with load effect — free, no account.",
     tools: COMP_TOOLS,
+  },
+  {
+    key: "software",
+    label: "Software Engineering & DevOps",
+    color: "text-cyan-400",
+    bg: "bg-cyan-500/10",
+    border: "border-cyan-500/20 hover:border-cyan-500/50",
+    glow: "from-cyan-500/10 to-transparent",
+    badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+    icon: <GitBranch className="w-6 h-6" />,
+    headline: "DORA · SemVer · CI/CD · Jenkins · Git · Jenkinsfile",
+    desc: "6 tools for software engineering and DevOps teams — DORA performance tier classification, SemVer 2.0 bump engine, CI/CD pipeline critical path analysis, Jenkins capacity planning, Git command builder (10 workflows), and declarative Jenkinsfile generator.",
+    tools: SOFTWARE_TOOLS,
   },
 ];
 
