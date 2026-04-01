@@ -34,17 +34,17 @@
 
 :root {
   --background: 223 48% 7%;
-  --foreground: 210 40% 98%;
+  --foreground: 0 0% 100%;
   --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
+  --card-foreground: 0 0% 100%;
   --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
+  --popover-foreground: 0 0% 100%;
   --primary: 167 100% 50%;
   --primary-foreground: 223 48% 7%;
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
   --muted: 217 32% 17%;
-  --muted-foreground: 215 20% 65%;
+  --muted-foreground: 215 15% 76%;
   --accent: 25 100% 50%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
@@ -75,7 +75,7 @@
 .teal-text { color: #00ffc8; }
 
 .prose-custom {
-  color: hsl(215 20% 75%);
+  color: hsl(215 15% 82%);
   line-height: 1.8;
 }
 .prose-custom h2 {
@@ -103,7 +103,7 @@
   color: #00ffc8;
   font-weight: bold;
 }
-.prose-custom strong { color: hsl(210 40% 98%); }
+.prose-custom strong { color: hsl(0 0% 100%); }
 .prose-custom code {
   background: hsl(217 32% 17%);
   padding: 0.1rem 0.4rem;
@@ -114,7 +114,7 @@
 .prose-custom blockquote {
   border-left: 3px solid #d4a843;
   padding-left: 1rem;
-  color: hsl(215 20% 60%);
+  color: hsl(215 15% 72%);
   font-style: italic;
   margin: 1.5rem 0;
 }

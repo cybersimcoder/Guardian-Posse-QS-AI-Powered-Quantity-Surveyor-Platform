@@ -44,14 +44,14 @@
 :root {
   /* Enforcing Dark Theme Always for Guardian Posse Industrial Tech Feel */
   --background: 223 48% 7%;      /* #0a0f1c */
-  --foreground: 210 40% 98%;     /* off-white */
+  --foreground: 0 0% 100%;       /* pure white */
   
   --card: 222 47% 11%;           /* #111827 */
-  --card-foreground: 210 40% 98%;
+  --card-foreground: 0 0% 100%;
   --card-border: 217 32% 17%;
   
   --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
+  --popover-foreground: 0 0% 100%;
   --popover-border: 217 32% 17%;
 
   --primary: 167 100% 50%;       /* #00ffc8 (Teal) */
@@ -61,7 +61,7 @@
   --secondary-foreground: 223 48% 7%;
   
   --muted: 217 32% 17%;          /* Dark gray/blue */
-  --muted-foreground: 215 20% 65%;
+  --muted-foreground: 215 15% 76%;
   
   --accent: 25 100% 50%;         /* #FF6B00 (Safety Orange) */
   --accent-foreground: 210 40% 98%;
