@@ -53,6 +53,22 @@ import RetainingWall from "@/pages/RetainingWall";
 import ManningsEquation from "@/pages/ManningsEquation";
 import HazenWilliams from "@/pages/HazenWilliams";
 import SteelSectionProperties from "@/pages/SteelSectionProperties";
+import GearDriveCalculator from "@/pages/GearDriveCalculator";
+import BearingLifeCalculator from "@/pages/BearingLifeCalculator";
+import ShaftKeyCalculator from "@/pages/ShaftKeyCalculator";
+import HydraulicCylinderCalculator from "@/pages/HydraulicCylinderCalculator";
+import SpringDesignCalculator from "@/pages/SpringDesignCalculator";
+import ThermalExpansionCalculator from "@/pages/ThermalExpansionCalculator";
+import HeatExchangerLMTD from "@/pages/HeatExchangerLMTD";
+import FastenerTorqueCalculator from "@/pages/FastenerTorqueCalculator";
+import SubnetCalculator from "@/pages/SubnetCalculator";
+import BaseConverter from "@/pages/BaseConverter";
+import DataTransferTime from "@/pages/DataTransferTime";
+import RaidCalculator from "@/pages/RaidCalculator";
+import ResistorColorCode from "@/pages/ResistorColorCode";
+import RCTimeConstant from "@/pages/RCTimeConstant";
+import OpAmpGain from "@/pages/OpAmpGain";
+import VoltageDivider from "@/pages/VoltageDivider";
 import { Toaster } from "@/components/ui/toaster";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -133,6 +149,22 @@ function Router() {
           <Route path="/mannings-equation" component={ManningsEquation} />
           <Route path="/hazen-williams" component={HazenWilliams} />
           <Route path="/steel-section-properties" component={SteelSectionProperties} />
+          <Route path="/gear-drive-calculator" component={GearDriveCalculator} />
+          <Route path="/bearing-life-calculator" component={BearingLifeCalculator} />
+          <Route path="/shaft-key-calculator" component={ShaftKeyCalculator} />
+          <Route path="/hydraulic-cylinder-calculator" component={HydraulicCylinderCalculator} />
+          <Route path="/spring-design-calculator" component={SpringDesignCalculator} />
+          <Route path="/thermal-expansion-calculator" component={ThermalExpansionCalculator} />
+          <Route path="/heat-exchanger-lmtd" component={HeatExchangerLMTD} />
+          <Route path="/fastener-torque-calculator" component={FastenerTorqueCalculator} />
+          <Route path="/subnet-calculator" component={SubnetCalculator} />
+          <Route path="/base-converter" component={BaseConverter} />
+          <Route path="/data-transfer-time" component={DataTransferTime} />
+          <Route path="/raid-calculator" component={RaidCalculator} />
+          <Route path="/resistor-color-code" component={ResistorColorCode} />
+          <Route path="/rc-time-constant" component={RCTimeConstant} />
+          <Route path="/op-amp-gain" component={OpAmpGain} />
+          <Route path="/voltage-divider" component={VoltageDivider} />
           <Route component={NotFound} />
         </Switch>
       </main>

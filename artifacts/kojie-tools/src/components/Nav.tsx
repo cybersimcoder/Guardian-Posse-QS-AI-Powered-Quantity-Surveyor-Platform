@@ -109,6 +109,38 @@ const CATEGORIES = [
       { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
     ],
   },
+  {
+    key: "mechanical",
+    label: "MECHANICAL",
+    fullLabel: "Mechanical Engineering",
+    twoCol: true,
+    tools: [
+      { label: "Gear & Belt Drive",          path: "/gear-drive-calculator",         desc: "Speed ratio · output RPM · torque · AGMA efficiency" },
+      { label: "Bearing Life (L10)",         path: "/bearing-life-calculator",       desc: "ISO 281 L10 hours · ball & roller · a₁ reliability" },
+      { label: "Shaft Torsion & Key",        path: "/shaft-key-calculator",          desc: "Min shaft dia · ANSI B17.1 key · material/SF" },
+      { label: "Hydraulic Cylinder",         path: "/hydraulic-cylinder-calculator", desc: "Extend/retract force · flow GPM · power HP" },
+      { label: "Spring Design",              path: "/spring-design-calculator",      desc: "Wahl stress · k · solid height · SF — helical compression" },
+      { label: "Thermal Expansion",          path: "/thermal-expansion-calculator",  desc: "ΔL · constrained stress · 10 materials · °F or °C" },
+      { label: "LMTD Heat Exchanger",        path: "/heat-exchanger-lmtd",           desc: "Counter/parallel flow · LMTD · area A = Q/(U×LMTD)" },
+      { label: "Fastener Torque & Preload",  path: "/fastener-torque-calculator",    desc: "SAE 5/8 · A325/A490 · ISO 8.8/10.9 · friction μ" },
+    ],
+  },
+  {
+    key: "computer",
+    label: "COMPUTER",
+    fullLabel: "Computer & Electronics Engineering",
+    twoCol: true,
+    tools: [
+      { label: "IP Subnet / CIDR",           path: "/subnet-calculator",             desc: "Network · broadcast · host range · usable count" },
+      { label: "Binary / Hex / Decimal",     path: "/base-converter",                desc: "Base conversion + ASCII + bit grouping (nibble/byte)" },
+      { label: "Data Transfer Time",         path: "/data-transfer-time",            desc: "File size + bandwidth → transfer time + overhead" },
+      { label: "RAID Calculator",            path: "/raid-calculator",               desc: "RAID 0/1/5/6/10 usable TB · efficiency · fault tolerance" },
+      { label: "Resistor Color Code",        path: "/resistor-color-code",           desc: "4 & 5-band decode → Ω + tolerance + Ohm's law" },
+      { label: "RC Time Constant",           path: "/rc-time-constant",              desc: "τ = RC · 1–5τ curve · cutoff freq fc · pF to mF" },
+      { label: "Op-Amp Gain",                path: "/op-amp-gain",                   desc: "Inverting · non-inverting · follower · differential Av" },
+      { label: "Voltage Divider",            path: "/voltage-divider",               desc: "Vout · R2 · Vin solve · load effect · power" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [

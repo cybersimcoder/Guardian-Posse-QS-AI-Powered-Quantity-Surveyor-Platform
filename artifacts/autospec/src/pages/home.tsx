@@ -4,12 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const KOJIE_TOOLS_LINK = "/kojie-tools";
 
 const ALSO_ON_KOJIE = [
-  { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay — full MARSSIM suite",             href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
-  { label: "Electrical & I&C",           desc: "Arc flash (NFPA 70E), fault current (NEC 110.9), wire sizing, conduit fill",     href: `${KOJIE_TOOLS_LINK}/arc-flash-calculator` },
-  { label: "Civil & Structural",         desc: "Beam deflection, concrete mix (ACI 211), soil bearing, retaining wall, AISC steel", href: `${KOJIE_TOOLS_LINK}/beam-calculator` },
-  { label: "Data Center Infrastructure", desc: "PUE, cooling load, UPS runtime, generator sizing, rack capacity, TCO",           href: `${KOJIE_TOOLS_LINK}/pue-calculator` },
-  { label: "EVM & Project Controls",     desc: "SPI, CPI, EAC, TCPI, float burn rate, S-curve, labor burden rate",              href: `${KOJIE_TOOLS_LINK}/evm-calculator` },
-  { label: "Oil, Gas & Process",         desc: "Darcy-Weisbach ΔP, pump BHP, compressor power, ASME B31.3 pipe wall",           href: `${KOJIE_TOOLS_LINK}/pipeline-pressure-drop` },
+  { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay — full MARSSIM suite",                        href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
+  { label: "Electrical & I&C",           desc: "Arc flash (NFPA 70E), fault current (NEC 110.9), wire sizing, conduit fill",                href: `${KOJIE_TOOLS_LINK}/arc-flash-calculator` },
+  { label: "Mechanical Engineering",     desc: "Gear ratios, bearing L10 life, hydraulic cylinder force, spring design, LMTD, fastener torque", href: `${KOJIE_TOOLS_LINK}/gear-drive-calculator` },
+  { label: "Computer & Electronics",     desc: "IP subnetting, binary/hex/decimal, RAID capacity, RC time constant, op-amp gain, voltage divider", href: `${KOJIE_TOOLS_LINK}/subnet-calculator` },
+  { label: "Civil & Structural",         desc: "Beam deflection, concrete mix (ACI 211), soil bearing, retaining wall, AISC steel",          href: `${KOJIE_TOOLS_LINK}/beam-calculator` },
+  { label: "Data Center Infrastructure", desc: "PUE, cooling load, UPS runtime, generator sizing, rack capacity, TCO",                      href: `${KOJIE_TOOLS_LINK}/pue-calculator` },
+  { label: "EVM & Project Controls",     desc: "SPI, CPI, EAC, TCPI, float burn rate, S-curve, labor burden rate",                         href: `${KOJIE_TOOLS_LINK}/evm-calculator` },
+  { label: "Oil, Gas & Process",         desc: "Darcy-Weisbach ΔP, pump BHP, compressor power, ASME B31.3 pipe wall",                      href: `${KOJIE_TOOLS_LINK}/pipeline-pressure-drop` },
 ];
 
 export default function Home() {
@@ -153,7 +155,7 @@ export default function Home() {
       <section className="border-t border-border pt-10">
         <div className="flex items-center gap-4 mb-2">
           <h2 className="text-xl font-mono font-bold tracking-tight text-foreground uppercase">Also on Kojie Tools</h2>
-          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">68 FREE CALCULATORS</span>
+          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">84 FREE CALCULATORS</span>
         </div>
         <p className="text-muted-foreground font-mono text-sm mb-6 border-l-2 border-primary/40 pl-4">
           AutoSpec is part of the Kojie.works engineering platform. The same no-login, no-paywall policy covers all six domains below.

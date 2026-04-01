@@ -7,6 +7,7 @@ import {
   Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
+  Settings, Network, Binary,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -89,6 +90,28 @@ const CIVIL_TOOLS = [
   { slug: "steel-section-properties",   label: "Steel Section Properties",     desc: "Ix, Sx, rx — 19 AISC W-shapes + custom HSS and solid sections (AISC 360-22)", icon: <Activity className="w-5 h-5" /> },
 ];
 
+const MECH_TOOLS = [
+  { slug: "gear-drive-calculator",         label: "Gear & Belt Drive",              desc: "Speed ratio, output RPM, input/output torque — spur gears, chain drives, V-belt pulleys (AGMA 97%)", icon: <Settings className="w-5 h-5" />, hot: true },
+  { slug: "bearing-life-calculator",       label: "Bearing Life (L10)",             desc: "ISO 281 L10 life hours for ball and roller bearings from C, P, RPM, and reliability factor a₁", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "shaft-key-calculator",          label: "Shaft Torsion & Key Sizing",     desc: "Minimum shaft diameter from torsional shear stress with ANSI B17.1 standard key lookup", icon: <Settings className="w-5 h-5" /> },
+  { slug: "hydraulic-cylinder-calculator", label: "Hydraulic Cylinder",             desc: "Extension and retraction force (F=PA), flow rate (GPM/L·min), and system power (HP/kW)", icon: <Droplets className="w-5 h-5" />, hot: true },
+  { slug: "spring-design-calculator",      label: "Compression Spring Design",      desc: "Spring rate k, solid height, Wahl-corrected shear stress, safety factor — music wire to SS", icon: <Activity className="w-5 h-5" /> },
+  { slug: "thermal-expansion-calculator",  label: "Thermal Expansion",              desc: "Linear expansion ΔL and constrained thermal stress for 10 materials — steel, Al, copper, invar", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "heat-exchanger-lmtd",           label: "LMTD Heat Exchanger",            desc: "Log mean temperature difference, effectiveness, required area A=Q/(U×LMTD) — counter/parallel flow", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "fastener-torque-calculator",    label: "Fastener Torque & Preload",      desc: "Tightening torque and clamping force for SAE 2/5/8, A325/A490, ISO 8.8/10.9 bolts", icon: <Settings className="w-5 h-5" /> },
+];
+
+const COMP_TOOLS = [
+  { slug: "subnet-calculator",             label: "IP Subnet / CIDR Calculator",   desc: "Network address, broadcast, host range, usable hosts, subnet mask from IP + CIDR prefix", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "base-converter",               label: "Number Base Converter",          desc: "Binary ↔ Hex ↔ Decimal ↔ Octal + ASCII, bit grouping, bit length — PLC register reading", icon: <Binary className="w-5 h-5" />, hot: true },
+  { slug: "data-transfer-time",           label: "Data Transfer Time",             desc: "Transfer time from file size and bandwidth — bits to TB, bps to Gbps, configurable overhead", icon: <Activity className="w-5 h-5" /> },
+  { slug: "raid-calculator",              label: "RAID Storage Calculator",         desc: "RAID 0/1/5/6/10 usable capacity, overhead, efficiency, and fault tolerance from drive count and size", icon: <Server className="w-5 h-5" />, hot: true },
+  { slug: "resistor-color-code",          label: "Resistor Color Code",            desc: "4-band and 5-band color code decoder → Ω value, tolerance, min/max, Ohm's law at any voltage", icon: <Cpu className="w-5 h-5" /> },
+  { slug: "rc-time-constant",             label: "RC Time Constant",               desc: "τ = RC, 1–5τ charging curve, -3dB cutoff frequency — pF to mF, Ω to MΩ, with voltage table", icon: <Activity className="w-5 h-5" /> },
+  { slug: "op-amp-gain",                  label: "Op-Amp Gain Calculator",          desc: "Gain, bandwidth, output voltage for inverting, non-inverting, voltage follower, differential configs", icon: <Cpu className="w-5 h-5" /> },
+  { slug: "voltage-divider",              label: "Voltage Divider",                desc: "Solve for Vout, R2, or Vin — with load effect, current draw, and power dissipation", icon: <Zap className="w-5 h-5" /> },
+];
+
 const CATEGORY_META = [
   {
     key: "nuclear",
@@ -167,6 +190,32 @@ const CATEGORY_META = [
     headline: "Concrete · Beam · Soil · Retaining Wall · Hydraulics · AISC Steel",
     desc: "8 free tools for civil and structural engineers — ACI concrete mix design, beam deflection (AISC 360), Terzaghi soil bearing, retaining wall stability (Rankine), earthwork volumes, Manning's open-channel flow, Hazen-Williams pipe sizing, and AISC steel section properties.",
     tools: CIVIL_TOOLS,
+  },
+  {
+    key: "mechanical",
+    label: "Mechanical Engineering",
+    color: "text-orange-400",
+    bg: "bg-orange-500/10",
+    border: "border-orange-500/20 hover:border-orange-500/50",
+    glow: "from-orange-500/10 to-transparent",
+    badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    icon: <Settings className="w-6 h-6" />,
+    headline: "Gears · Bearings · Hydraulics · Springs · Heat Transfer · Fasteners",
+    desc: "8 free tools built for the problems maintenance professionals and mechanical engineers face daily — drive ratios, bearing life, shaft sizing, hydraulic cylinder force, spring design, thermal expansion, LMTD heat exchangers, and fastener torque specs.",
+    tools: MECH_TOOLS,
+  },
+  {
+    key: "computer",
+    label: "Computer & Electronics Engineering",
+    color: "text-violet-400",
+    bg: "bg-violet-500/10",
+    border: "border-violet-500/20 hover:border-violet-500/50",
+    glow: "from-violet-500/10 to-transparent",
+    badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+    icon: <Network className="w-6 h-6" />,
+    headline: "Subnets · RAID · Base Conversion · RC · Op-Amp · Voltage Divider",
+    desc: "8 free tools spanning networking, storage, and electronics — IP subnetting, binary/hex/decimal conversion, data transfer time, RAID capacity, resistor color code, RC time constants, op-amp gain, and voltage dividers.",
+    tools: COMP_TOOLS,
   },
 ];
 
@@ -263,9 +312,9 @@ const PROBLEMS = [
 ];
 
 const STATS = [
-  { value: "68", label: "Free engineering calculators" },
+  { value: "84", label: "Free engineering calculators" },
   { value: "57", label: "Expert technical articles" },
-  { value: "6", label: "Engineering domains covered" },
+  { value: "8", label: "Engineering domains covered" },
   { value: "0", label: "Login required — ever" },
 ];
 
@@ -280,7 +329,7 @@ export default function Home() {
   return (
     <>
       <SiteMeta
-        title="Kojie — 68 Free Engineering Calculators | Nuclear, Electrical, Civil, Data Center, O&G, Project Controls"
+        title="Kojie — 84 Free Engineering Calculators | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls"
         description="Free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), civil & structural engineering (concrete mix design, beam deflection, soil bearing capacity, retaining wall stability, Manning's flow, AISC steel sections), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC), and O&G process engineering. No login required."
         keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, concrete mix design calculator ACI 211, beam deflection calculator AISC, soil bearing capacity calculator Terzaghi, retaining wall stability calculator Rankine, Manning's equation calculator open channel, Hazen-Williams pipe sizing, steel section properties AISC W-shape, earthwork cut fill calculator"
         canonical="https://kojie.works/kojie-tools/"
@@ -288,7 +337,7 @@ export default function Home() {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
           "name": "Kojie — Free Engineering Calculators",
-          "description": "68 free calculators for nuclear decommissioning, electrical engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
+          "description": "84 free calculators for nuclear decommissioning, electrical engineering, mechanical engineering, computer & electronics engineering, civil & structural engineering, data center infrastructure, project controls (EVM/TCPI), and oil & gas process engineering.",
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
@@ -317,7 +366,7 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              68 Free Calculators · No Login · No Paywall
+              84 Free Calculators · No Login · No Paywall
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
