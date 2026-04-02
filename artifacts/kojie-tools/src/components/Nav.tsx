@@ -220,16 +220,27 @@ const CATEGORIES = [
   },
   {
     key: "automation",
-    label: "AUTOMATION",
-    fullLabel: "Industrial Automation",
-    twoCol: false,
+    label: "DRIVES & AUTO.",
+    fullLabel: "VFD, Drives, Motion & Industrial Automation",
+    twoCol: true,
     tools: [
-      { label: "PLC I/O Sizing & BOM",      path: "/plc-io-sizing",                 desc: "Rack count · card BOM · PS sizing · ISA-5.4 spare % · brand-agnostic" },
-      { label: "DP Flow Calculator",         path: "/dp-flow-calculator",            desc: "ΔP → flow rate · orifice sizing · ISO 5167 · liquids & gases" },
-      { label: "4-20 mA Loop Budget",        path: "/loop-power-budget",             desc: "Compliance voltage at 4/20 mA · max cable distance by AWG" },
-      { label: "RTD Calculator",             path: "/rtd-calculator",                desc: "PT100/PT1000 · Callendar–Van Dusen · resistance ↔ temperature" },
-      { label: "Thermocouple Calculator",    path: "/thermocouple-calculator",       desc: "mV ↔ °C ↔ °F · J, K, T, E, N, R, S, B types with CJC" },
-      { label: "Loop Scaling Calculator",    path: "/loop-scaling-calculator",       desc: "4-20mA ↔ engineering units · LRV/URV full-span table" },
+      { label: "VFD Sizer",                  path: "/vfd-sizer",         href: "/autospec/vfd-sizer",         desc: "HP/kW → VFD kVA rating · full-load amps · cable sizing · derating" },
+      { label: "Motor Load Calculator",      path: "/motor-load",        href: "/autospec/motor-load",        desc: "Torque, slip, efficiency, power factor from nameplate data · NEMA MG-1" },
+      { label: "Servo Inertia Ratio",        path: "/inertia",           href: "/autospec/inertia",           desc: "Load-to-motor inertia ratio · reflected inertia · settling time" },
+      { label: "Braking Resistor",           path: "/braking-resistor",  href: "/autospec/braking-resistor",  desc: "Ohm rating · watt capacity · duty cycle · regen energy" },
+      { label: "Soft Starter Selector",      path: "/starter-selector",  href: "/autospec/starter-selector",  desc: "Motor kW + start profile → soft starter current rating · bypass contactor" },
+      { label: "Power Factor Correction",    path: "/power-factor",      href: "/autospec/power-factor",      desc: "kVAR capacitor bank sizing · PF penalty estimate · IEEE 1036" },
+      { label: "Robot Joint Torque",         path: "/robot-joint",       href: "/autospec/robot-joint",       desc: "Static + dynamic joint torque · gear ratio · reflected inertia at motor" },
+      { label: "Motion Profile Builder",     path: "/motion-profile",    href: "/autospec/motion-profile",    desc: "Trapezoidal / S-curve: peak velocity, acceleration, jerk, cycle time" },
+      { label: "Harmonic THD (IEEE 519)",    path: "/harmonic-thd",      href: "/autospec/harmonic-thd",      desc: "VFD harmonic current distortion · TDD vs IEEE 519 limits" },
+      { label: "Acceleration Time",          path: "/accel-time",        href: "/autospec/accel-time",        desc: "Motor run-up time from WK² · breakdown torque · load torque curve" },
+      { label: "Panel Heat Dissipation",     path: "/panel-heat",        href: "/autospec/panel-heat",        desc: "NEMA 12 enclosure Qgen → ΔT rise · fan or A/C sizing (Hoffman method)" },
+      { label: "PLC I/O Sizing & BOM",      path: "/plc-io-sizing",                                          desc: "Rack count · card BOM · PS sizing · ISA-5.4 spare % · brand-agnostic" },
+      { label: "DP Flow Calculator",         path: "/dp-flow-calculator",                                     desc: "ΔP → flow rate · orifice sizing · ISO 5167 · liquids & gases" },
+      { label: "4-20 mA Loop Budget",        path: "/loop-power-budget",                                      desc: "Compliance voltage at 4/20 mA · max cable distance by AWG" },
+      { label: "RTD Calculator",             path: "/rtd-calculator",                                         desc: "PT100/PT1000 · Callendar–Van Dusen · resistance ↔ temperature" },
+      { label: "Thermocouple Calculator",    path: "/thermocouple-calculator",                                desc: "mV ↔ °C ↔ °F · J, K, T, E, N, R, S, B types with CJC" },
+      { label: "Loop Scaling Calculator",    path: "/loop-scaling-calculator",                                desc: "4-20mA ↔ engineering units · LRV/URV full-span table" },
     ],
   },
 ];
@@ -327,28 +338,44 @@ export default function Nav() {
                         </p>
                         <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
                           {cat.tools.map(tool => (
-                            <button
-                              key={tool.path}
-                              onClick={() => navigate(tool.path)}
-                              className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
-                                isToolActive(tool.path)
-                                  ? "bg-primary/15 text-primary"
-                                  : "text-foreground hover:bg-muted/60"
-                              }`}
-                            >
-                              <div className="text-xs font-medium leading-tight">{tool.label}</div>
-                              <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
-                            </button>
+                            tool.href ? (
+                              <a
+                                key={tool.path}
+                                href={tool.href}
+                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 text-foreground hover:bg-amber-400/10 group"
+                              >
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-medium leading-tight flex items-center gap-1.5">
+                                    {tool.label}
+                                    <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
+                                  </div>
+                                  <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                                </div>
+                              </a>
+                            ) : (
+                              <button
+                                key={tool.path}
+                                onClick={() => navigate(tool.path)}
+                                className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
+                                  isToolActive(tool.path)
+                                    ? "bg-primary/15 text-primary"
+                                    : "text-foreground hover:bg-muted/60"
+                                }`}
+                              >
+                                <div className="text-xs font-medium leading-tight">{tool.label}</div>
+                                <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                              </button>
+                            )
                           ))}
                         </div>
                       </div>
                       <div className="border-t border-border px-3 py-2 space-y-1.5">
-                        {cat.key === "electrical" && (
+                        {cat.key === "automation" && (
                           <a
                             href="/autospec/"
-                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-card text-muted-foreground hover:text-primary hover:bg-primary/8 transition-all text-[10px] font-mono font-bold uppercase tracking-wider border border-border hover:border-primary/30"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[10px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
                           >
-                            <span>Motor Sizing · VFD · Servo — AutoSpec</span>
+                            <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
                             <span className="opacity-70">↗</span>
                           </a>
                         )}
@@ -463,15 +490,26 @@ export default function Nav() {
                 {expandedMobile === cat.key && (
                   <div className="pl-3 mt-0.5 space-y-0.5">
                     {cat.tools.map(tool => (
-                      <button
-                        key={tool.path}
-                        onClick={() => navigate(tool.path)}
-                        className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
-                          isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-primary hover:text-white"
-                        }`}
-                      >
-                        {tool.label}
-                      </button>
+                      tool.href ? (
+                        <a
+                          key={tool.path}
+                          href={tool.href}
+                          className="w-full text-left px-3 py-2 text-xs rounded-lg transition-all flex items-center gap-1.5 text-primary hover:text-white"
+                        >
+                          {tool.label}
+                          <span className="text-[9px] font-mono text-amber-400">↗</span>
+                        </a>
+                      ) : (
+                        <button
+                          key={tool.path}
+                          onClick={() => navigate(tool.path)}
+                          className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
+                            isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-primary hover:text-white"
+                          }`}
+                        >
+                          {tool.label}
+                        </button>
+                      )
                     ))}
                   </div>
                 )}
