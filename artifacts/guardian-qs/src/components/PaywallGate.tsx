@@ -341,13 +341,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="w-full max-w-md space-y-8 text-center">
           <div className="flex justify-center">
-            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white flex items-center justify-center">
-              <img src="/kojie-logo.jpg" alt="Kojie" className="w-14 h-14 object-contain" />
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+              <Atom className="w-5 h-5 text-primary" />
             </div>
           </div>
           <div>
             <h1 className="text-3xl font-display font-black text-foreground">
-              KOJIE<span className="text-primary">.</span>WORKS
+              <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
             </h1>
             <p className="text-muted-foreground text-sm mt-2">Sign in to your account</p>
           </div>
@@ -475,14 +475,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-12">
-              <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center">
-                <img src="/kojie-logo.jpg" alt="Kojie" className="w-10 h-10 object-contain" />
+              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <Atom className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <p className="text-base font-display font-black text-foreground tracking-widest">
-                  KOJIE<span className="text-primary">.</span>WORKS
+                <p className="text-base font-display font-black leading-none tracking-widest">
+                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Powered by Guardian Posse</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
               </div>
             </div>
 
@@ -535,12 +535,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
         <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16">
           <div className="w-full max-w-md mx-auto">
             <div className="flex items-center gap-3 mb-8 lg:hidden">
-              <div className="w-9 h-9 rounded-xl overflow-hidden bg-white">
-                <img src="/kojie-logo.jpg" alt="Kojie" className="w-9 h-9 object-contain" />
+              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <Atom className="w-4 h-4 text-primary" />
               </div>
-              <p className="text-lg font-display font-black text-foreground tracking-widest">
-                KOJIE<span className="text-primary">.</span>WORKS
-              </p>
+              <div>
+                <p className="text-base font-display font-black leading-none tracking-widest">
+                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+                </p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
+              </div>
             </div>
 
             {/* #3 Social proof + #4 Urgency */}
@@ -714,8 +717,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
       <div className="max-w-5xl mx-auto px-4 py-16 space-y-12">
         <div className="text-center space-y-4">
           <div className="flex justify-center mb-6">
-            <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white flex items-center justify-center">
-              <img src="/kojie-logo.jpg" alt="Kojie" className="w-14 h-14 object-contain" />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+                <Atom className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="text-lg font-display font-black leading-none tracking-widest">
+                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+                </p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
+              </div>
             </div>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">

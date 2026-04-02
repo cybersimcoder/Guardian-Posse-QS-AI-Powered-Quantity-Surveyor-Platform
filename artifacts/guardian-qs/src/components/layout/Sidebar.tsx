@@ -304,15 +304,15 @@ export function Sidebar({ projectId }: SidebarProps) {
     <aside className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex">
       {/* Logo */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
-        <div className="w-10 h-10 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0">
-          <img src="/kojie-logo.jpg" alt="Kojie" className="w-10 h-10 object-contain" />
+        <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+          <Atom className="w-4 h-4 text-primary" />
         </div>
         <div>
-          <h1 className="font-display font-black text-foreground leading-none tracking-wider text-lg">
-            KOJIE<span className="text-primary">.</span>WORKS
+          <h1 className="font-display font-black leading-none tracking-wider text-base">
+            <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
           </h1>
-          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-[9px] text-muted-foreground uppercase tracking-widest font-mono leading-tight mt-0.5 hover:text-primary transition-colors">
-            powered by Guardian Posse ↗
+          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity" style={{ color: "#d4a843" }}>
+            Powered by Guardian Posse ↗
           </a>
         </div>
       </div>
