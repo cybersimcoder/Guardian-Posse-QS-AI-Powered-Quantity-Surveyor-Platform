@@ -10,7 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
-  FolderOpen, Star, CalendarCheck,
+  FolderOpen, Star, CalendarCheck, Briefcase,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -257,6 +257,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "System Reports",         path: "/reports",              icon: FileText },
     { name: "Project Calendar",       path: "/calendar",             icon: CalendarDays,   highlight: "teal" },
     { name: "Document Intelligence",  path: "/documents",            icon: FileCode2 },
+    { name: "Program Dashboard",       path: "/program",              icon: Briefcase,       highlight: "teal" },
     { name: "Schedule Snapshot",      path: "/schedule-snapshot",    icon: CalendarCheck,   highlight: "teal" },
     { name: "Site Intelligence Brief",path: "/site-intelligence",    icon: Brain,           highlight: "teal" },
     { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
@@ -286,6 +287,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Loop Performance Log",    path: `/projects/${projectId}/loop-performance`,icon: Activity,   highlight: "teal" },
     { name: "Motor & Drive Assets",    path: `/projects/${projectId}/asset-register`,  icon: Cog,        highlight: "teal" },
     { name: "OEE Dashboard",           path: `/projects/${projectId}/oee-dashboard`,   icon: BarChart2,  highlight: "teal" },
+    { name: "Project Controls / EVM",  path: `/projects/${projectId}/controls`,        icon: Briefcase,  highlight: "teal" },
   ] : [];
 
   const toggleCalc = (key: string) =>

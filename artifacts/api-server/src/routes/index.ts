@@ -36,6 +36,7 @@ import tagRegisterRouter from "./tag-register";
 import loopPerformanceRouter from "./loop-performance";
 import motorAssetsRouter from "./motor-assets";
 import oeeRecordsRouter from "./oee-records";
+import evmRouter from "./evm";
 
 const router: IRouter = Router();
 
@@ -76,5 +77,6 @@ router.use(tagRegisterRouter);
 router.use(loopPerformanceRouter);
 router.use(motorAssetsRouter);
 router.use(oeeRecordsRouter);
+router.use(evmRouter);
 
 export default router;

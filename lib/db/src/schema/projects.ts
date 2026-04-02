@@ -461,6 +461,42 @@ export const motorAssetTable = pgTable("qs_motor_assets", {
 });
 export type MotorAsset = typeof motorAssetTable.$inferSelect;
 
+// ── EVM Period Snapshots ───────────────────────────────────────────────────
+// Each row is one period's cumulative EVM reading (PV%, EV%, AC) for a project.
+// Used to build the S-curve and compute SPI/CPI trends.
+export const evmSnapshotsTable = pgTable("qs_evm_snapshots", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  periodLabel:  text("period_label").notNull(),           // e.g. "Week 12", "Q1-2025"
+  periodDate:   date("period_date").notNull(),            // ISO date for x-axis ordering
+  plannedPct:   doublePrecision("planned_pct").notNull(), // Cumulative PV as % of BAC
+  earnedPct:    doublePrecision("earned_pct").notNull(),  // Cumulative EV as % of BAC
+  actualCost:   doublePrecision("actual_cost").notNull(), // Cumulative AC ($)
+  notes:        text("notes").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+export type EvmSnapshot = typeof evmSnapshotsTable.$inferSelect;
+export type InsertEvmSnapshot = typeof evmSnapshotsTable.$inferInsert;
+
+// ── Change Control Log ─────────────────────────────────────────────────────
+export const changeLogTable = pgTable("qs_change_log", {
+  id:                  serial("id").primaryKey(),
+  projectId:           integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  changeRef:           text("change_ref").notNull(),                   // CCN-001, PCO-002, etc.
+  title:               text("title").notNull(),
+  description:         text("description").notNull().default(""),
+  requestedBy:         text("requested_by").notNull().default(""),
+  status:              text("status").notNull().default("pending"),    // pending | approved | rejected | on-hold
+  costImpact:          doublePrecision("cost_impact"),                 // +/- $
+  scheduleImpactDays:  integer("schedule_impact_days"),               // +/- calendar days
+  dateSubmitted:       date("date_submitted").notNull(),
+  dateDecided:         date("date_decided"),
+  notes:               text("notes").notNull().default(""),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+});
+export type ChangeLogItem = typeof changeLogTable.$inferSelect;
+export type InsertChangeLogItem = typeof changeLogTable.$inferInsert;
+
 // ── OEE Production Records ─────────────────────────────────────────────────
 export const oeeRecordTable = pgTable("qs_oee_records", {
   id:                serial("id").primaryKey(),
