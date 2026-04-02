@@ -203,6 +203,22 @@ const CATEGORIES = [
     ],
   },
   {
+    key: "scada-ctrl",
+    label: "SCADA & CTRL.",
+    fullLabel: "SCADA, Control Systems & Networks",
+    twoCol: false,
+    tools: [
+      { label: "PID Tuning Calculator",        path: "/pid-tuning",             desc: "Ziegler-Nichols, IMC-PID, Cohen-Coon · Kp Ki Kd from FOPDT or Ku/Pu" },
+      { label: "Modbus RTU Timing",            path: "/modbus-rtu-timing",      desc: "Baud · registers · stations → message time · scan cycle · max poll rate" },
+      { label: "RS-485 Bus Design",            path: "/rs485-bus-design",       desc: "TIA/EIA-485 · termination resistor · max cable length vs. baud · node count" },
+      { label: "Fiber Optic Link Budget",      path: "/fiber-link-budget",      desc: "Tx/Rx power · dB margin · max distance · SM/MM · ITU-T G.652" },
+      { label: "PoE Switch Budget",            path: "/poe-budget",             desc: "IEEE 802.3af/at/bt Class 1–8 · PSU sizing · port watts · headroom" },
+      { label: "Control Loop Step Response",   path: "/control-loop-response",  desc: "Rise time · settling time · overshoot from ζ and ωn — 2nd-order system" },
+      { label: "SCADA Tag Bandwidth",          path: "/scada-tag-bandwidth",    desc: "OPC-UA · Modbus TCP · DNP3 · tag count × update rate → Mbps · utilization" },
+      { label: "Industrial Ethernet Calc",     path: "/industrial-ethernet",    desc: "EtherNet/IP · PROFINET · EtherCAT · cycle time · node count · utilization" },
+    ],
+  },
+  {
     key: "automation",
     label: "AUTOMATION",
     fullLabel: "Industrial Automation",

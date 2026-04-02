@@ -124,6 +124,14 @@ import ScenarioComparator from "@/pages/ScenarioComparator";
 import PLCIOSizing from "@/pages/PLCIOSizing";
 import ProjectWorkspace from "@/pages/ProjectWorkspace";
 import ComplianceChecker from "@/pages/ComplianceChecker";
+import PIDTuning from "@/pages/PIDTuning";
+import ModbusRTUTiming from "@/pages/ModbusRTUTiming";
+import RS485BusDesign from "@/pages/RS485BusDesign";
+import FiberLinkBudget from "@/pages/FiberLinkBudget";
+import PoEBudget from "@/pages/PoEBudget";
+import ControlLoopResponse from "@/pages/ControlLoopResponse";
+import SCADATagBandwidth from "@/pages/SCADATagBandwidth";
+import IndustrialEthernet from "@/pages/IndustrialEthernet";
 import OEECalculator from "@/pages/OEECalculator";
 import TaktTimeCalculator from "@/pages/TaktTimeCalculator";
 import ProcessCapability from "@/pages/ProcessCapability";
@@ -275,6 +283,14 @@ function Router() {
           <Route path="/eoq-calculator" component={EOQCalculator} />
           <Route path="/queuing-calculator" component={QueuingCalculator} />
           <Route path="/line-balancing" component={LineBalancing} />
+          <Route path="/pid-tuning" component={PIDTuning} />
+          <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
+          <Route path="/rs485-bus-design" component={RS485BusDesign} />
+          <Route path="/fiber-link-budget" component={FiberLinkBudget} />
+          <Route path="/poe-budget" component={PoEBudget} />
+          <Route path="/control-loop-response" component={ControlLoopResponse} />
+          <Route path="/scada-tag-bandwidth" component={SCADATagBandwidth} />
+          <Route path="/industrial-ethernet" component={IndustrialEthernet} />
           <Route component={NotFound} />
         </Switch>
       </main>

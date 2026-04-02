@@ -8,7 +8,7 @@ import {
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
-  RefreshCcw, Users,
+  RefreshCcw, Users, Radio, Wifi,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -151,6 +151,17 @@ const INDUSTRIAL_ENGINEERING_TOOLS = [
   { slug: "line-balancing",           label: "Line Balancing",                  desc: "Assembly line efficiency, minimum workstations, idle time per station, and task assignments using Largest Task Rule — inputs: task times + takt", icon: <Layers className="w-5 h-5" /> },
 ];
 
+const SCADA_TOOLS = [
+  { slug: "pid-tuning",           label: "PID Tuning Calculator",        desc: "Kp, Ki, Kd from FOPDT process model — Ziegler-Nichols open/closed loop, IMC-PID, and Cohen-Coon tuning methods side by side; parallel ISA form output", icon: <Settings className="w-5 h-5" />, hot: true },
+  { slug: "modbus-rtu-timing",    label: "Modbus RTU Timing",            desc: "Baud rate + register count + station count → message time (µs), max polling frequency (Hz), total scan cycle — per Modbus App Protocol §2.5 inter-frame gap rules", icon: <Binary className="w-5 h-5" /> },
+  { slug: "rs485-bus-design",     label: "RS-485 Bus Design",            desc: "TIA/EIA-485 termination resistor, max cable length vs. baud rate, 32-node standard UL limit, capacitive load check, propagation delay — Modbus RTU wiring", icon: <Cable className="w-5 h-5" /> },
+  { slug: "fiber-link-budget",    label: "Fiber Optic Link Budget",      desc: "Tx power + Rx sensitivity + fiber attenuation + connector/splice losses → dB margin, received power, max distance — SM 9/125 OS2 and MM 50/125 OM3/OM4", icon: <Radio className="w-5 h-5" /> },
+  { slug: "poe-budget",           label: "PoE Switch Budget",            desc: "IEEE 802.3af/at/bt Class 1–8 mix → port draw, PSU headroom, over-budget warning — IP cameras, wireless APs, VoIP, I/O gateways at industrial sites", icon: <Zap className="w-5 h-5" /> },
+  { slug: "control-loop-response",label: "Control Loop Step Response",   desc: "Second-order closed-loop: rise time (10–90%), peak time, % overshoot, settling time (±2%/±5%) from damping ratio ζ and natural frequency ωn — ISA-5.9", icon: <Activity className="w-5 h-5" /> },
+  { slug: "scada-tag-bandwidth",  label: "SCADA Tag Bandwidth",          desc: "OPC-UA, Modbus TCP, DNP3, EtherNet/IP: tag count × update rate × frame overhead → Mbps, link utilization, max tags at 70% — OT network planning", icon: <Wifi className="w-5 h-5" /> },
+  { slug: "industrial-ethernet",  label: "Industrial Ethernet Calc",     desc: "EtherNet/IP (ODVA), PROFINET RT/IRT (IEC 61158), EtherCAT, Modbus TCP, POWERLINK: cycle time, bandwidth utilization, max nodes at requested scan rate", icon: <Network className="w-5 h-5" /> },
+];
+
 const INDUSTRIAL_AUTOMATION_TOOLS = [
   { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, card BOM, and 24 VDC power budget from any ISA-5.4 I/O list — brand-agnostic, configurable spare %, CPU slot accounting, hot-spare option", icon: <Cpu className="w-5 h-5" />, hot: true },
   { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Orifice plate differential pressure → volumetric flow with gas compressibility, discharge coefficient Cd correction — ISO 5167-2 liquids and gases", icon: <Droplets className="w-5 h-5" /> },
@@ -290,6 +301,19 @@ const CATEGORY_META = [
     headline: "OEE · Takt Time · Cp/Cpk · NIOSH RWL · MTBF · EOQ · Queuing · Line Balancing",
     desc: "From the shop floor to the supply chain. 8 free tools covering the metrics every manufacturing and operations engineer searches for: OEE six-loss waterfall, lean takt time and line efficiency, Six Sigma process capability (Cp/Cpk/Ppk/DPMO), NIOSH 1994 ergonomics compliance, MTBF/MTTR/availability, EOQ inventory optimization, Erlang C queuing theory, and assembly line balancing.",
     tools: INDUSTRIAL_ENGINEERING_TOOLS,
+  },
+  {
+    key: "scada-ctrl",
+    label: "SCADA, Control Systems & Networks",
+    color: "text-sky-400",
+    bg: "bg-sky-400/10",
+    border: "border-sky-400/20 hover:border-sky-400/50",
+    glow: "from-sky-400/10 to-transparent",
+    badge: "bg-sky-400/10 text-sky-400 border-sky-400/20",
+    icon: <Network className="w-6 h-6" />,
+    headline: "PID Tuning · Modbus RTU · RS-485 · Fiber Budget · PoE · Step Response · SCADA BW · Industrial Ethernet",
+    desc: "8 free tools for the engineers at the OT/IT boundary — PLC loop tuning (Ziegler-Nichols, IMC-PID, Cohen-Coon), Modbus RTU scan cycle math, TIA/EIA-485 bus design (termination, max length vs. baud), fiber optic link budget (OS2/OM3/OM4, dB margin), PoE switch power planning (IEEE 802.3af/at/bt Classes 1–8), second-order step response (rise time, overshoot, settling), SCADA tag bandwidth (OPC-UA/Modbus TCP/DNP3), and EtherNet/IP / PROFINET / EtherCAT cycle time.",
+    tools: SCADA_TOOLS,
   },
   {
     key: "automation",
