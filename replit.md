@@ -8,7 +8,7 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides 88+ free tools across 8 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO), project controls, nuclear HP workflow tools, medical physics calculators, and software engineering/DevOps tools.
+Kojie.works provides 91+ free tools across 9 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates), project controls, nuclear HP workflow tools, medical physics calculators, and software engineering/DevOps tools. Recent additions: H2S Safety Zone Calculator (OSHA/ACGIH/NIOSH), PSV Sizing API 520 (gas/liquid, orifice D-T), Data Center Tier Classifier (Uptime Institute Tier I-IV), and Data Center TCO with live EIA electricity rates by state. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
 
 ## User Preferences
 

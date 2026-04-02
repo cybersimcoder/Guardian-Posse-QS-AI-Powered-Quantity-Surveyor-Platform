@@ -29,6 +29,7 @@ import nudatRouter from "./nudat";
 import seismicRouter from "./seismic";
 import nistRouter from "./nist";
 import soilsRouter from "./soils";
+import eiaRouter from "./eia";
 
 const router: IRouter = Router();
 
@@ -62,5 +63,6 @@ router.use(nudatRouter);
 router.use(seismicRouter);
 router.use(nistRouter);
 router.use(soilsRouter);
+router.use(eiaRouter);
 
 export default router;

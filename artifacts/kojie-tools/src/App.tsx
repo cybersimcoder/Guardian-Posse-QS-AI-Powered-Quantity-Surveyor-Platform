@@ -100,6 +100,9 @@ import FluidProperties from "@/pages/FluidProperties";
 import SoilProfile from "@/pages/SoilProfile";
 import DcglCalculator from "@/pages/DcglCalculator";
 import WrsCalculator from "@/pages/WrsCalculator";
+import H2SSafetyCalculator from "@/pages/H2SSafetyCalculator";
+import PSVSizingCalculator from "@/pages/PSVSizingCalculator";
+import DataCenterTierClassifier from "@/pages/DataCenterTierClassifier";
 import BlogList from "@/pages/BlogList";
 import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
@@ -183,6 +186,9 @@ function Router() {
           <Route path="/pump-calculator" component={PumpCalculator} />
           <Route path="/compressor-calculator" component={CompressorCalculator} />
           <Route path="/pipe-wall-thickness" component={PipeWallThickness} />
+          <Route path="/h2s-safety-calculator" component={H2SSafetyCalculator} />
+          <Route path="/psv-sizing" component={PSVSizingCalculator} />
+          <Route path="/dc-tier-classifier" component={DataCenterTierClassifier} />
           <Route path="/concrete-mix-design" component={ConcreteStrengthCalculator} />
           <Route path="/beam-calculator" component={BeamCalculator} />
           <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />

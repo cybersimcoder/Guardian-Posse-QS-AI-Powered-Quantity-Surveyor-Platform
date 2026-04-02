@@ -66,7 +66,8 @@ const CATEGORIES = [
       { label: "UPS Runtime Calc",          path: "/ups-runtime-calculator",        desc: "Battery Ah + kW → runtime in minutes" },
       { label: "Generator Sizing",          path: "/generator-sizing-calculator",   desc: "kVA + surge factor + fuel tank runtime" },
       { label: "Rack Capacity Planner",     path: "/rack-capacity-planner",         desc: "U space · power vs NEC 80% circuit limit" },
-      { label: "Data Center TCO",           path: "/data-center-tco",              desc: "5-yr total cost per kW: energy, staff, capex" },
+      { label: "Data Center TCO",           path: "/data-center-tco",              desc: "5-yr total cost per kW: energy, staff, capex · live EIA rates" },
+      { label: "Tier Classifier",           path: "/dc-tier-classifier",           desc: "Uptime Institute Tier I–IV · redundancy gap analysis" },
     ],
   },
   {
@@ -98,6 +99,8 @@ const CATEGORIES = [
       { label: "Compressor Power",          path: "/compressor-calculator",         desc: "Adiabatic BHP, discharge temp, stage count" },
       { label: "ASME B31.3 Wall Thickness", path: "/pipe-wall-thickness",           desc: "Min wall · CA · mill tolerance · MAWP" },
       { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → volumetric flow · ISO 5167 orifice" },
+      { label: "H₂S Safety Zones",         path: "/h2s-safety-calculator",         desc: "OSHA PEL · ACGIH TLV · IDLH · LEL · dilution CFM" },
+      { label: "PSV Sizing — API 520",      path: "/psv-sizing",                    desc: "Required orifice area · gas, vapor & liquid · D–T designation" },
     ],
   },
   {

@@ -3,10 +3,24 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, DollarSign } from "lucide-react";
+import { AlertTriangle, Info, DollarSign, Zap, Loader2 } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}data-center-tco`;
+const API = () => `${window.location.origin}/api-server/api`;
+
+const US_STATES = [
+  ["US","National Avg"],["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],
+  ["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["FL","Florida"],
+  ["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],
+  ["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],
+  ["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],
+  ["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],
+  ["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],
+  ["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],
+  ["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],
+  ["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],
+];
 
 export default function DataCenterTCO() {
   const [capex,      setCapex]      = useState("");
@@ -17,11 +31,40 @@ export default function DataCenterTCO() {
   const [maintPct,   setMaintPct]   = useState("3");
   const [years,      setYears]      = useState("5");
 
+  const [eiaState,   setEiaState]   = useState("TX");
+  const [eiaSector,  setEiaSector]  = useState("commercial");
+  const [eiaLoading, setEiaLoading] = useState(false);
+  const [eiaInfo,    setEiaInfo]    = useState<{ period: string; state: string; sector: string } | null>(null);
+  const [eiaError,   setEiaError]   = useState("");
+
   type YearRow = { yr: number; energy: number; maintenance: number; staff: number; depreciation: number; total: number };
   const [result, setResult] = useState<null | {
     rows: YearRow[]; grandTotal: number; costPerKw: number; costPerKwh: number; annualEnergy: number;
   }>(null);
   const [error, setError] = useState("");
+
+  async function loadLiveRate() {
+    setEiaLoading(true); setEiaError(""); setEiaInfo(null);
+    try {
+      const r = await fetch(`${API()}/eia/electricity-rate?state=${eiaState}&sector=${eiaSector}`);
+      const json = await r.json();
+      if (!r.ok) {
+        if (json.fallback_rate_usd_per_kwh) {
+          setEiaError(`EIA API key not configured. Using fallback rate $${json.fallback_rate_usd_per_kwh}/kWh. ${json.message}`);
+          setRateUsd(String(json.fallback_rate_usd_per_kwh));
+        } else {
+          setEiaError(json.message ?? json.error ?? "EIA lookup failed");
+        }
+        return;
+      }
+      setRateUsd(json.price_usd_per_kwh.toFixed(4));
+      setEiaInfo({ period: json.period, state: json.statename ?? json.state, sector: eiaSector });
+    } catch (e: any) {
+      setEiaError("Could not reach EIA API — check network");
+    } finally {
+      setEiaLoading(false);
+    }
+  }
 
   function calculate() {
     setError(""); setResult(null);
@@ -76,7 +119,7 @@ export default function DataCenterTCO() {
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "url": canonical,
-        "description": "Calculate 5-year data center total cost of ownership (TCO). Includes energy cost at PUE, maintenance, staffing, and depreciation — with cost per kW and cost per kWh delivered.",
+        "description": "Calculate data center total cost of ownership (TCO) with live EIA electricity rates by state. Includes energy cost at PUE, maintenance, staffing, and depreciation.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
       },
@@ -87,29 +130,24 @@ export default function DataCenterTCO() {
           { "@type": "ListItem", "position": 2, "name": "Data Center TCO Calculator", "item": canonical },
         ],
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          { "@type": "Question", "name": "What is included in data center TCO?", "acceptedAnswer": { "@type": "Answer", "text": "Data center total cost of ownership (TCO) includes: capital expenditure (CapEx) for infrastructure — UPS, cooling, generators, PDUs, raised floor, fire suppression; energy cost (IT load × PUE × electricity rate × hours); maintenance (typically 2–4% of CapEx per year); staffing (data center technicians and facilities management); and depreciation of capital assets over the analysis period." } },
-          { "@type": "Question", "name": "What is a typical data center cost per kW?", "acceptedAnswer": { "@type": "Answer", "text": "Colocation pricing for enterprise data centers typically ranges from $150–$500/month per kW of IT load, or $1,800–$6,000/kW/year. Built-to-suit enterprise data centers with CapEx of $10–15M per MW of IT capacity typically have a 5-year TCO of $3,000–$6,000 per kW of IT load when all energy, staffing, and maintenance costs are included." } },
-          { "@type": "Question", "name": "How does PUE affect data center TCO?", "acceptedAnswer": { "@type": "Answer", "text": "PUE directly multiplies the IT energy cost — a PUE of 2.0 doubles the energy bill compared to a PUE of 1.0. For a 500 kW IT load at $0.10/kWh, reducing PUE from 2.0 to 1.5 saves $219,000/year in energy costs — over $1 million in 5-year TCO. Improving PUE is typically the highest-ROI investment in data center efficiency." } },
-        ],
-      },
     ],
   };
 
   return (
     <>
       <SiteMeta
-        title="Data Center TCO Calculator | Kojie"
-        description="Calculate data center 5-year total cost of ownership (TCO). Energy at PUE, maintenance, staffing, depreciation — with cost per kW and per kWh delivered. Free, no login."
-        keywords="data center TCO calculator, total cost of ownership data center, data center cost per kW, data center 5 year cost, colocation vs build TCO"
+        title="Data Center TCO Calculator | Live EIA Electricity Rates | Kojie"
+        description="Calculate data center N-year total cost of ownership with live EIA electricity rates by US state. Energy at PUE, maintenance, staffing, depreciation — cost per kW and kWh."
+        keywords="data center TCO calculator, total cost of ownership data center, data center cost per kW, EIA electricity rates data center"
         canonical={canonical}
         jsonLd={jsonLd}
       />
 
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
+          <nav className="text-xs text-muted-foreground mb-3 flex items-center gap-1.5">
+            <span>DATA CENTER</span><span className="opacity-40">/</span><span>ECONOMICS</span>
+          </nav>
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
             <DollarSign className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
           </p>
@@ -118,8 +156,57 @@ export default function DataCenterTCO() {
             <span className="text-primary">TCO Calculator</span>
           </h1>
           <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-            Calculate N-year total cost of ownership — energy at your PUE, maintenance, staffing,
-            and depreciation — with cost per kW and cost per kWh delivered to IT equipment.
+            N-year total cost of ownership — energy at your PUE, maintenance, staffing, and depreciation.
+            Pull live commercial electricity rates by US state from EIA.
+          </p>
+        </div>
+
+        {/* ── Live EIA Rate Panel ── */}
+        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 mb-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Zap size={14} className="text-primary" />
+            <p className="text-xs font-semibold text-primary tracking-widest">LIVE EIA ELECTRICITY RATE</p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mb-3">
+            <div>
+              <label className="block text-xs text-muted-foreground mb-1">State</label>
+              <select value={eiaState} onChange={e => setEiaState(e.target.value)}
+                className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-primary">
+                {US_STATES.map(([code, name]) => (
+                  <option key={code} value={code}>{code} — {name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs text-muted-foreground mb-1">Sector</label>
+              <select value={eiaSector} onChange={e => setEiaSector(e.target.value)}
+                className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:border-primary">
+                <option value="commercial">Commercial</option>
+                <option value="industrial">Industrial</option>
+                <option value="residential">Residential</option>
+              </select>
+            </div>
+            <div className="flex items-end">
+              <button onClick={loadLiveRate} disabled={eiaLoading}
+                className="w-full flex items-center justify-center gap-1.5 bg-primary text-black text-sm font-semibold py-1.5 px-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-60">
+                {eiaLoading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                {eiaLoading ? "Loading…" : "Load Rate"}
+              </button>
+            </div>
+          </div>
+          {eiaInfo && (
+            <p className="text-xs text-emerald-400">
+              EIA rate loaded for {eiaInfo.state} ({eiaInfo.sector}) — {eiaInfo.period}. Rate applied below.
+            </p>
+          )}
+          {eiaError && (
+            <p className="text-xs text-yellow-400">{eiaError}</p>
+          )}
+          <p className="text-xs text-muted-foreground mt-1">
+            Source: EIA Retail Electricity Sales (Form EIA-861). Requires{" "}
+            <a href="https://www.eia.gov/opendata/register.php" target="_blank" rel="noopener noreferrer"
+              className="text-primary hover:underline">EIA_API_KEY ↗</a>{" "}
+            environment variable (free registration).
           </p>
         </div>
 
@@ -147,10 +234,13 @@ export default function DataCenterTCO() {
               <p className="text-[10px] text-muted-foreground mt-1">Use the PUE Calculator if you don't know your current PUE.</p>
             </div>
             <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Electricity Rate ($/kWh)</Label>
+              <Label className="text-xs text-muted-foreground mb-1 block">
+                Electricity Rate ($/kWh)
+                {eiaInfo && <span className="ml-2 text-emerald-400 text-[10px]">· EIA live rate</span>}
+              </Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 0.10"
-                value={rateUsd} onChange={e => setRateUsd(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Blended rate from utility bill.</p>
+                value={rateUsd} onChange={e => { setRateUsd(e.target.value); setEiaInfo(null); }} />
+              <p className="text-[10px] text-muted-foreground mt-1">Blended rate from utility bill, or load live rate above.</p>
             </div>
           </div>
 
