@@ -1,12 +1,34 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { photosTable, stitchJobsTable } from "@workspace/db/schema";
+import { photosTable, stitchJobsTable, siteBriefTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { extractPanoOcr, analyzeImageWithTriad } from "../lib/visionAnalysis.js";
 import { analyzeTiled, analyzePanoramaTiled, compareQuantities } from "../lib/visionTiling.js";
 
 const router = Router();
+
+// ── Build a facility context string from the live Site Intelligence Brief ──────
+async function buildFacilityCtx(): Promise<string | undefined> {
+  try {
+    const [brief] = await db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1);
+    if (!brief) return undefined;
+    const parts: string[] = [];
+    if (brief.facilityName) parts.push(`Facility: ${brief.facilityName}`);
+    if (brief.licenseNumber) parts.push(`NRC License: ${brief.licenseNumber}`);
+    if (brief.phase)         parts.push(`D&D Phase: ${brief.phase}`);
+    if (brief.sqft)          parts.push(`Building: ${brief.sqft} sq ft`);
+    if (brief.floors)        parts.push(`Floors: ${brief.floors}`);
+    if (brief.isotopes && (brief.isotopes as string[]).length)
+      parts.push(`Primary isotopes: ${(brief.isotopes as string[]).join(", ")}`);
+    if (brief.dcglValues && Object.keys(brief.dcglValues as object).length)
+      parts.push(`DCGL values: ${JSON.stringify(brief.dcglValues)}`);
+    if (!parts.length) return undefined;
+    return `You are analysing a photograph from a nuclear decommissioning site.\n${parts.join("\n")}\nAll observations must align with MARSSIM (NUREG-1575) and 10 CFR 20 Subpart E.`;
+  } catch {
+    return undefined;
+  }
+}
 
 // ── GET /api/projects/:id/photos — list all photos for a project ──────────────
 router.get("/projects/:id/photos", async (req, res) => {
@@ -284,7 +306,11 @@ router.post("/photos/:id/ocr", async (req, res) => {
       ? `http://localhost:8080${imageUrl}`
       : imageUrl;
 
-    const result = await extractPanoOcr(resolvedUrl);
+    const facilityCtx = await buildFacilityCtx();
+    const result = await extractPanoOcr(resolvedUrl, facilityCtx);
+    await db.update(photosTable)
+      .set({ analysisStatus: "complete", analysisResults: result as any })
+      .where(eq(photosTable.id, photoId));
     return res.json({ photoId, isPanorama: photo.isPanorama, ...result });
   } catch (err: any) {
     console.error("[OCR] Error:", err);
@@ -340,10 +366,14 @@ router.post("/photos/:id/analyze-tiled", async (req, res) => {
       ? `http://localhost:8080${imageUrl}`
       : imageUrl;
 
+    const facilityCtx = await buildFacilityCtx();
     const result = photo.isPanorama
-      ? await analyzePanoramaTiled(resolvedUrl, targetItem, category)
-      : await analyzeTiled(resolvedUrl, targetItem, category, { rows, cols, overlap });
+      ? await analyzePanoramaTiled(resolvedUrl, targetItem, category, facilityCtx)
+      : await analyzeTiled(resolvedUrl, targetItem, category, { rows, cols, overlap }, facilityCtx);
 
+    await db.update(photosTable)
+      .set({ analysisStatus: "complete", analysisResults: result as any })
+      .where(eq(photosTable.id, photoId));
     return res.json({ photoId, isPanorama: photo.isPanorama ?? false, ...result });
   } catch (err: any) {
     console.error("[TiledAnalysis] Error:", err);

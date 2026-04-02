@@ -13,8 +13,8 @@
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { db } from "@workspace/db";
-import { siteBriefTable } from "@workspace/db/schema";
-import { desc } from "drizzle-orm";
+import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
+import { desc, or, eq } from "drizzle-orm";
 
 const router = Router();
 
@@ -76,10 +76,26 @@ router.post("/api/nuclear-ai", async (req, res) => {
 
   const context = CALC_CONTEXT[calculator] ?? `${calculator} nuclear engineering calculator.`;
 
-  // Pull site intelligence brief to ground the AI in project-specific context
+  // Pull site intelligence brief and recent knowledge bank entries in parallel
   let siteCtx = "";
+  let kbCtx   = "";
   try {
-    const [brief] = await db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1);
+    const [[brief], kbEntries] = await Promise.all([
+      db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1),
+      db.select({
+        title:         knowledgeBankTable.title,
+        category:      knowledgeBankTable.category,
+        extractedText: knowledgeBankTable.extractedText,
+        keyFindings:   knowledgeBankTable.keyFindings,
+      }).from(knowledgeBankTable)
+        .where(or(
+          eq(knowledgeBankTable.category, "nuclear"),
+          eq(knowledgeBankTable.category, "radiation-survey"),
+          eq(knowledgeBankTable.category, "compliance"),
+        ))
+        .orderBy(desc(knowledgeBankTable.id))
+        .limit(3),
+    ]);
     if (brief) {
       const parts: string[] = [];
       if (brief.facilityName) parts.push(`Facility: ${brief.facilityName}`);
@@ -90,11 +106,19 @@ router.post("/api/nuclear-ai", async (req, res) => {
       if (brief.rpsName)       parts.push(`RPS/HP: ${brief.rpsName}`);
       if (parts.length)        siteCtx = `\nSITE INTELLIGENCE (from Site Brief):\n${parts.join("\n")}\n`;
     }
+    if (kbEntries.length > 0) {
+      const snippets = kbEntries.map(e => {
+        const text = (e.extractedText ?? "").slice(0, 800);
+        const findings = Array.isArray(e.keyFindings) ? (e.keyFindings as string[]).slice(0, 3).join("; ") : "";
+        return `[${e.category?.toUpperCase() ?? "DOC"}] ${e.title ?? "Uploaded document"}:\n${text}${findings ? `\nKey findings: ${findings}` : ""}`;
+      }).join("\n\n");
+      kbCtx = `\nKNOWLEDGE BANK (from uploaded project documents — use these values where they conflict with generic defaults):\n${snippets}\n`;
+    }
   } catch (_) {}
 
   const userMsg = `
 Calculator: ${context}
-${siteCtx}
+${siteCtx}${kbCtx}
 INPUTS:
 ${JSON.stringify(inputs, null, 2)}
 

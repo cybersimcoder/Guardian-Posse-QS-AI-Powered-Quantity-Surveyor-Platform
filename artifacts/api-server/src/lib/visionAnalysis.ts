@@ -280,7 +280,9 @@ function parseAgentJson(agentName: string, raw: string): AgentRaw | null {
 }
 
 // ── System prompt builders ────────────────────────────────────────────────────
-function buildSystemPrompts(targetItem: string, category: string, isPanorama: boolean) {
+function buildSystemPrompts(targetItem: string, category: string, isPanorama: boolean, facilityCtx?: string) {
+  const ctx = facilityCtx?.trim() || NUCLEAR_CONTEXT;
+
   const panoNote = isPanorama
     ? "This is a PANORAMIC (360°) image — scan the full horizontal field systematically left to right. Account for perspective distortion at edges."
     : "This is a standard site photograph.";
@@ -289,7 +291,7 @@ function buildSystemPrompts(targetItem: string, category: string, isPanorama: bo
   const catNote   = `Category is "${category}". Value must be in appropriate units (count/linear ft/sq ft/%).`;
 
   return {
-    SecuritySentinel: `${NUCLEAR_CONTEXT}
+    SecuritySentinel: `${ctx}
 You are SecuritySentinel — the chain-of-custody and tamper-detection specialist.
 ${panoNote}
 Your task: Verify the scene for chain-of-custody integrity, then COUNT or MEASURE ${targetItem}.
@@ -298,7 +300,7 @@ Respond with a JSON object only — no prose, no markdown fences:
 ${jsonShape}
 ${catNote}`,
 
-    AiOracle: `${NUCLEAR_CONTEXT}
+    AiOracle: `${ctx}
 You are AiOracle — the primary quantity extraction and object identification agent.
 ${panoNote}
 Your task: Precisely COUNT or MEASURE ${targetItem} visible in this image.
@@ -307,7 +309,7 @@ Respond with a JSON object only — no prose, no markdown fences:
 ${jsonShape}
 ${catNote}`,
 
-    DataWizard: `${NUCLEAR_CONTEXT}
+    DataWizard: `${ctx}
 You are DataWizard — the statistical interpretation and BOQ correlation specialist (Gemini model).
 ${panoNote}
 Your task: Estimate ${targetItem} using careful visual statistical inference.
@@ -316,7 +318,7 @@ Respond with a JSON object only — no prose, no markdown fences:
 ${jsonShape}
 ${catNote}`,
 
-    ComplianceChief: `${NUCLEAR_CONTEXT}
+    ComplianceChief: `${ctx}
 You are ComplianceChief — MARSSIM/NRC regulatory compliance specialist (Claude model).
 ${panoNote}
 Your task: Count or measure ${targetItem} AND flag any MARSSIM/NRC non-conformances (contamination areas, missing labels, improper decon, unsecured radiological material).
@@ -352,13 +354,14 @@ export interface TriadConsensus {
 
 // ── Main entry point ──────────────────────────────────────────────────────────
 export async function analyzeImageWithTriad(
-  imageUrl:   string,
-  targetItem: string,
-  category:   "count" | "linear" | "area" | "volume" | "percentage",
-  isPanorama: boolean = false,
+  imageUrl:    string,
+  targetItem:  string,
+  category:    "count" | "linear" | "area" | "volume" | "percentage",
+  isPanorama:  boolean = false,
+  facilityCtx?: string,
 ): Promise<TriadConsensus> {
   const useXai  = Boolean(XAI_KEY);
-  const prompts = buildSystemPrompts(targetItem, category, isPanorama);
+  const prompts = buildSystemPrompts(targetItem, category, isPanorama, facilityCtx);
 
   // ── Fire all four agents in parallel across four different providers ────────
   const [rawSS, rawAO, rawDW, rawCC] = await Promise.all([
@@ -493,8 +496,7 @@ export interface PanoOcrResult {
   confidence:        number;
 }
 
-const PANO_OCR_SYSTEM = `${NUCLEAR_CONTEXT}
-You are a specialist OCR extraction engine for nuclear decommissioning panoramic photography.
+const PANO_OCR_BASE = `You are a specialist OCR extraction engine for nuclear decommissioning panoramic photography.
 Scan the ENTIRE panoramic image (full horizontal sweep) and extract ALL legible text.
 Return a JSON object with these fields (arrays empty if nothing found):
 {
@@ -509,7 +511,8 @@ Return a JSON object with these fields (arrays empty if nothing found):
 }
 No markdown fences. Pure JSON only.`;
 
-export async function extractPanoOcr(imageUrl: string): Promise<PanoOcrResult> {
+export async function extractPanoOcr(imageUrl: string, facilityCtx?: string): Promise<PanoOcrResult> {
+  const panoOcrSystem = `${facilityCtx?.trim() || NUCLEAR_CONTEXT}\n${PANO_OCR_BASE}`;
   const useXai = Boolean(XAI_KEY);
   const base   = useXai ? XAI_BASE : OPENAI_BASE;
   const key    = useXai ? XAI_KEY  : OPENAI_KEY;
@@ -524,7 +527,7 @@ export async function extractPanoOcr(imageUrl: string): Promise<PanoOcrResult> {
         model,
         max_tokens: 800,
         messages: [
-          { role: "system", content: PANO_OCR_SYSTEM },
+          { role: "system", content: panoOcrSystem },
           {
             role: "user",
             content: [

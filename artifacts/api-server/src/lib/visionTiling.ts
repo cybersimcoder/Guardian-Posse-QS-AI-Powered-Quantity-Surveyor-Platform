@@ -78,19 +78,21 @@ export interface CalibrationResult {
 
 // ─── Core tile call ────────────────────────────────────────────────────────────
 async function analyzeTile(
-  tileB64:    string,
-  tileIndex:  number,
-  row:        number,
-  col:        number,
-  targetItem: string,
-  category:   string,
-  isEdgeTile: boolean,
+  tileB64:     string,
+  tileIndex:   number,
+  row:         number,
+  col:         number,
+  targetItem:  string,
+  category:    string,
+  isEdgeTile:  boolean,
+  facilityCtx?: string,
 ): Promise<TileResult> {
   const edgeNote = isEdgeTile
     ? "NOTE: This is an edge/boundary tile. Report items that appear cut off at the edges as 'edge items' in edgeCount."
     : "";
 
-  const system = `You are a precision quantity counting agent for nuclear decommissioning at Smith-East Lab, KUMC.
+  const facilityNote = facilityCtx?.trim() || "nuclear decommissioning facility";
+  const system = `You are a precision quantity counting agent for ${facilityNote}.
 You are analysing TILE ${tileIndex + 1} (row ${row + 1}, col ${col + 1}) of a larger image.
 ${edgeNote}
 COUNT all instances of: ${targetItem}
@@ -231,6 +233,7 @@ export async function analyzeTiled(
     overlap?: number;  // 0–0.4, default 0.25
     calibrate?: boolean;
   } = {},
+  facilityCtx?: string,
 ): Promise<TiledAnalysis> {
   const rows    = opts.rows    ?? 2;
   const cols    = opts.cols    ?? 3;
@@ -298,7 +301,7 @@ export async function analyzeTiled(
           .toBuffer();
 
         const b64 = tileBuffer.toString("base64");
-        return analyzeTile(b64, tileIndex, job.row, job.col, targetItem, category, isEdgeTile);
+        return analyzeTile(b64, tileIndex, job.row, job.col, targetItem, category, isEdgeTile, facilityCtx);
       } catch (err) {
         console.warn(`[Tiling] Extract error tile ${tileIndex}:`, err);
         return { tileIndex, row: job.row, col: job.col, count: 0, edgeCount: 0, confidence: 0, items: [], flags: ["extract_error"] } as TileResult;
@@ -377,13 +380,14 @@ async function buildFallback(targetItem: string, category: string, unit: string)
 
 // ─── Panorama-specific tiling (wider grid, horizontal emphasis) ───────────────
 export async function analyzePanoramaTiled(
-  imageUrl:   string,
-  targetItem: string,
-  category:   "count" | "linear" | "area" | "volume" | "percentage",
+  imageUrl:    string,
+  targetItem:  string,
+  category:    "count" | "linear" | "area" | "volume" | "percentage",
+  facilityCtx?: string,
 ): Promise<TiledAnalysis> {
   return analyzeTiled(imageUrl, targetItem, category, {
     rows: 2, cols: 6, overlap: 0.2, calibrate: true,
-  });
+  }, facilityCtx);
 }
 
 // ─── Math utilities exported for use in routes ─────────────────────────────────

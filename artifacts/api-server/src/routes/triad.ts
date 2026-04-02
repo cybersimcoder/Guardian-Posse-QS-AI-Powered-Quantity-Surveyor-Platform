@@ -25,7 +25,7 @@ import {
   projectsTable, siteBriefTable, photosTable,
   boqItemsTable, riskRegisterTable, loopDatasheetTable, tagRegisterTable,
   loopPerformanceTable, motorAssetTable, oeeRecordTable, evmSnapshotsTable,
-  changeLogTable, cyberFindingTable, complianceCheckTable,
+  changeLogTable, cyberFindingTable, complianceCheckTable, knowledgeBankTable,
 } from "@workspace/db/schema";
 import { eq, desc, and, isNotNull, ne } from "drizzle-orm";
 
@@ -100,6 +100,7 @@ function buildTriadPrompt(
   changes:      any[],
   cyber:        any[],
   compliance:   any[],
+  kbEntries:    any[],
 ): string {
   const lines: string[] = [];
 
@@ -168,6 +169,17 @@ function buildTriadPrompt(
     }
   } else {
     lines.push("No site brief or parsed documents loaded. This is a significant data gap — document intelligence is blind.");
+  }
+
+  if (kbEntries.length > 0) {
+    lines.push(`Knowledge Bank (${kbEntries.length} uploaded document${kbEntries.length > 1 ? "s" : ""} parsed and indexed):`);
+    kbEntries.forEach((e: any) => {
+      const snippet = (e.extractedText ?? "").slice(0, 600);
+      const findings = Array.isArray(e.keyFindings) ? (e.keyFindings as string[]).slice(0, 3).join("; ") : "";
+      lines.push(`  [${(e.category ?? "document").toUpperCase()}] "${e.title ?? "Unnamed"}": ${snippet}${findings ? ` | Key findings: ${findings}` : ""}`);
+    });
+  } else {
+    lines.push("Knowledge Bank: No documents uploaded yet — upload MARSSIM surveys, DSAR filings, or P&ID specs to strengthen Source A.");
   }
   lines.push("");
 
@@ -247,6 +259,7 @@ router.post("/:projectId/triad", async (req, res) => {
     allPhotos,
     boq, risks, tags, sheets, loops, motors,
     oee, evm, changes, cyber, compliance,
+    kbEntries,
   ] = await Promise.all([
     db.select().from(projectsTable).where(eq(projectsTable.id, parseInt(projectId))).limit(1),
     db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1),
@@ -262,6 +275,12 @@ router.post("/:projectId/triad", async (req, res) => {
     db.select().from(changeLogTable).where(eq(changeLogTable.projectId, parseInt(projectId))),
     db.select().from(cyberFindingTable).where(eq(cyberFindingTable.projectId, parseInt(projectId))),
     db.select().from(complianceCheckTable).where(eq(complianceCheckTable.projectId, parseInt(projectId))),
+    db.select({
+      title:         knowledgeBankTable.title,
+      category:      knowledgeBankTable.category,
+      extractedText: knowledgeBankTable.extractedText,
+      keyFindings:   knowledgeBankTable.keyFindings,
+    }).from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.id)).limit(5),
   ]);
 
   if (!project) return res.status(404).json({ error: "project_not_found" });
@@ -279,6 +298,7 @@ router.post("/:projectId/triad", async (req, res) => {
     project, siteBrief ?? null, allPhotos,
     boq, risks, tags, sheets, loops, motors,
     oee, evm, changes, cyber, compliance,
+    kbEntries,
   );
 
   try {
