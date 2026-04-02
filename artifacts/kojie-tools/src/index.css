@@ -39,7 +39,7 @@
   --card-foreground: 0 0% 100%;
   --popover: 222 47% 11%;
   --popover-foreground: 0 0% 100%;
-  --primary: 167 100% 50%;
+  --primary: 167 100% 40%;
   --primary-foreground: 223 48% 7%;
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
@@ -68,11 +68,11 @@
 }
 
 .teal-glow {
-  box-shadow: 0 0 40px rgba(0, 255, 200, 0.08);
+  box-shadow: 0 0 40px rgba(0, 204, 160, 0.08);
 }
 
 .gold-text { color: #d4a843; }
-.teal-text { color: #00ffc8; }
+.teal-text { color: #00cca0; }
 
 .prose-custom {
   color: hsl(215 15% 82%);
@@ -87,7 +87,7 @@
   border-bottom: 1px solid hsl(217 32% 17%);
 }
 .prose-custom h3 {
-  color: #00ffc8;
+  color: #00cca0;
   font-size: 1.1rem;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -100,7 +100,7 @@
 }
 .prose-custom ul li::before {
   content: "→ ";
-  color: #00ffc8;
+  color: #00cca0;
   font-weight: bold;
 }
 .prose-custom strong { color: hsl(0 0% 100%); }
@@ -109,7 +109,7 @@
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
   font-size: 0.85em;
-  color: #00ffc8;
+  color: #00cca0;
 }
 .prose-custom blockquote {
   border-left: 3px solid #d4a843;
