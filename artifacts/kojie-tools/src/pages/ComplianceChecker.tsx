@@ -154,7 +154,6 @@ const STANDARDS: Standard[] = [
         compute: ({ circuit_a, voltage_v, location }) => {
           const inGfciRange = circuit_a <= 20 && voltage_v >= 125 && voltage_v <= 250;
           const requiredLocation = location >= 0.5;
-          const pass = !(inGfciRange && requiredLocation);
           return {
             pass: inGfciRange && requiredLocation ? false : true,
             citation: "NEC 2023 §210.8(A) / §210.8(B)",
@@ -163,6 +162,187 @@ const STANDARDS: Standard[] = [
               : inGfciRange && !requiredLocation
               ? `${circuit_a}A, ${voltage_v}V circuit — verify location classification. GFCI may still be required depending on specific occupancy per NEC §210.8.`
               : `${circuit_a}A or ${voltage_v}V is outside the 15/20A, 125–250V GFCI applicability window per NEC §210.8. Standard receptacle protection applies.`,
+          };
+        },
+      },
+      {
+        id: "nec-temp-derate",
+        label: "Conductor Ampacity — Ambient Temperature Correction (NEC 310.15(B)(1))",
+        description: "Conductor ampacity must be derated when ambient temperature exceeds the 30°C base. Corrected ampacity = Base ampacity × √((T_rated − T_ambient) / (T_rated − 30)).",
+        inputs: [
+          { id: "base_ampacity", label: "Base Ampacity (at 30°C)", unit: "A", defaultVal: 30, min: 1, max: 2000, step: 1 },
+          { id: "ambient_c", label: "Actual Ambient Temperature", unit: "°C", defaultVal: 45, min: -40, max: 90, step: 1 },
+          { id: "conductor_rating_c", label: "Conductor Insulation Temp Rating", unit: "°C", defaultVal: 75, min: 60, max: 90, step: 15 },
+          { id: "required_a", label: "Required Load Current", unit: "A", defaultVal: 24, min: 0.1, max: 2000, step: 0.1 },
+        ],
+        compute: ({ base_ampacity, ambient_c, conductor_rating_c, required_a }) => {
+          const cf = Math.sqrt((conductor_rating_c - ambient_c) / (conductor_rating_c - 30));
+          const corrected = base_ampacity * cf;
+          const pass = corrected >= required_a;
+          return {
+            pass,
+            margin: corrected - required_a,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §310.15(B)(1) / Table 310.15(B)(1)",
+            note: pass
+              ? `Derated ampacity ${corrected.toFixed(1)}A (${base_ampacity}A × ${cf.toFixed(3)} at ${ambient_c}°C) ≥ ${required_a}A required. ✓`
+              : `Derated ampacity ${corrected.toFixed(1)}A < ${required_a}A at ${ambient_c}°C. Upsize conductor or use 90°C-rated insulation.`,
+          };
+        },
+      },
+      {
+        id: "nec-sccr",
+        label: "Short-Circuit Current Rating (SCCR) — NEC 110.10",
+        description: "Equipment SCCR must equal or exceed the available fault current (AFC) at the point of installation. Applies to panelboards, MCCs, switchgear, and listed equipment.",
+        inputs: [
+          { id: "sccr_ka", label: "Equipment SCCR", unit: "kA", defaultVal: 22, min: 0.1, max: 200, step: 0.1 },
+          { id: "afc_ka", label: "Available Fault Current (AFC)", unit: "kA", defaultVal: 18, min: 0.1, max: 200, step: 0.1 },
+        ],
+        compute: ({ sccr_ka, afc_ka }) => {
+          const pass = sccr_ka >= afc_ka;
+          return {
+            pass,
+            margin: sccr_ka - afc_ka,
+            marginUnit: "kA margin",
+            citation: "NEC 2023 §110.10 / §110.9",
+            note: pass
+              ? `Equipment SCCR ${sccr_ka}kA ≥ AFC ${afc_ka}kA. Equipment is rated for the available fault current. ✓`
+              : `Equipment SCCR ${sccr_ka}kA < AFC ${afc_ka}kA. Equipment may fail catastrophically during a fault. Upgrade SCCR rating or add current-limiting fuses upstream.`,
+          };
+        },
+      },
+      {
+        id: "nec-bundling",
+        label: "Conductor Bundling Derating (NEC 310.15(C)(1))",
+        description: "When more than 3 current-carrying conductors (CCC) are bundled, ampacity must be derated: 4–6 = 80%, 7–9 = 70%, 10–20 = 50%, 21–30 = 45%, 31–40 = 40%, 41+ = 35%.",
+        inputs: [
+          { id: "base_ampacity", label: "Base Ampacity", unit: "A", defaultVal: 30, min: 1, max: 2000, step: 1 },
+          { id: "n_ccc", label: "Number of Current-Carrying Conductors", unit: "", defaultVal: 9, min: 1, max: 100, step: 1 },
+          { id: "required_a", label: "Required Load Current", unit: "A", defaultVal: 18, min: 0.1, max: 2000, step: 0.1 },
+        ],
+        compute: ({ base_ampacity, n_ccc, required_a }) => {
+          let factor = 1.0;
+          if (n_ccc <= 3)       factor = 1.0;
+          else if (n_ccc <= 6)  factor = 0.80;
+          else if (n_ccc <= 9)  factor = 0.70;
+          else if (n_ccc <= 20) factor = 0.50;
+          else if (n_ccc <= 30) factor = 0.45;
+          else if (n_ccc <= 40) factor = 0.40;
+          else                   factor = 0.35;
+          const derated = base_ampacity * factor;
+          const pass = derated >= required_a;
+          return {
+            pass,
+            margin: derated - required_a,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §310.15(C)(1) / Table 310.15(C)(1)",
+            note: pass
+              ? `Derated ampacity ${derated.toFixed(1)}A (${base_ampacity}A × ${(factor * 100).toFixed(0)}% for ${n_ccc} CCC) ≥ ${required_a}A required. ✓`
+              : `Derated ampacity ${derated.toFixed(1)}A < ${required_a}A. Separate conductors, use conduit, or upsize conductors.`,
+          };
+        },
+      },
+      {
+        id: "nec-xfmr-secondary",
+        label: "Transformer Secondary Conductor Sizing (NEC 240.21(C))",
+        description: "Transformer secondary conductors must be rated ≥ 125% of secondary FLA for continuous loads. Secondary FLA = kVA × 1000 / (√3 × V_LL) for 3-phase, or kVA × 1000 / V for single-phase.",
+        inputs: [
+          { id: "conductor_a", label: "Secondary Conductor Ampacity", unit: "A", defaultVal: 250, min: 1, max: 3000, step: 1 },
+          { id: "kva", label: "Transformer kVA Rating", unit: "kVA", defaultVal: 150, min: 0.5, max: 10000, step: 0.5 },
+          { id: "sec_v", label: "Secondary Voltage (Line-to-Line)", unit: "V", defaultVal: 480, min: 100, max: 15000, step: 1 },
+          { id: "three_phase", label: "Three-Phase? (0=Single-Phase, 1=Three-Phase)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
+        ],
+        compute: ({ conductor_a, kva, sec_v, three_phase }) => {
+          const fla = three_phase >= 0.5
+            ? (kva * 1000) / (Math.sqrt(3) * sec_v)
+            : (kva * 1000) / sec_v;
+          const required = fla * 1.25;
+          const pass = conductor_a >= required;
+          return {
+            pass,
+            margin: conductor_a - required,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §240.21(C) / §450.3",
+            note: pass
+              ? `Secondary FLA = ${fla.toFixed(1)}A. 125% = ${required.toFixed(1)}A ≤ conductor ${conductor_a}A. ✓`
+              : `Secondary FLA = ${fla.toFixed(1)}A. 125% = ${required.toFixed(1)}A > conductor ${conductor_a}A. Upsize secondary conductors.`,
+          };
+        },
+      },
+      {
+        id: "nec-motor-disconnect",
+        label: "Motor Disconnecting Means Rating (NEC 430.110)",
+        description: "Motor disconnect switch must be rated ≥ 115% of motor FLA per NEC 430.110(A). Applies to single motor installations.",
+        inputs: [
+          { id: "disconnect_a", label: "Disconnect Ampere Rating", unit: "A", defaultVal: 30, min: 1, max: 6000, step: 1 },
+          { id: "motor_fla", label: "Motor FLA (Nameplate)", unit: "A", defaultVal: 21.0, min: 0.1, max: 1500, step: 0.1 },
+        ],
+        compute: ({ disconnect_a, motor_fla }) => {
+          const required = motor_fla * 1.15;
+          const pass = disconnect_a >= required;
+          return {
+            pass,
+            margin: disconnect_a - required,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §430.110(A)",
+            note: pass
+              ? `Disconnect ${disconnect_a}A ≥ 115% × ${motor_fla}A FLA = ${required.toFixed(1)}A. ✓`
+              : `Disconnect ${disconnect_a}A < ${required.toFixed(1)}A required (115% × ${motor_fla}A FLA). Upsize disconnect.`,
+          };
+        },
+      },
+      {
+        id: "nec-panelboard-load",
+        label: "Panelboard Continuous Load Capacity (NEC 408.36 / 210.20)",
+        description: "A panelboard's continuous load must not exceed 80% of the panelboard's busbar ampere rating. Total load = sum of all circuit loads; continuous load = loads on for 3 hours or more.",
+        inputs: [
+          { id: "panel_a", label: "Panelboard Busbar Rating", unit: "A", defaultVal: 200, min: 30, max: 6000, step: 10 },
+          { id: "cont_load_a", label: "Total Continuous Load on Panel", unit: "A", defaultVal: 145, min: 0, max: 6000, step: 1 },
+          { id: "noncont_load_a", label: "Total Non-Continuous Load on Panel", unit: "A", defaultVal: 20, min: 0, max: 6000, step: 1 },
+        ],
+        compute: ({ panel_a, cont_load_a, noncont_load_a }) => {
+          const effectiveLoad = cont_load_a * 1.25 + noncont_load_a;
+          const pass = effectiveLoad <= panel_a;
+          return {
+            pass,
+            margin: panel_a - effectiveLoad,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §408.36 / §210.20(A)",
+            note: pass
+              ? `Effective load ${effectiveLoad.toFixed(0)}A (125%×${cont_load_a}A cont + ${noncont_load_a}A non-cont) ≤ ${panel_a}A panelboard rating. ✓`
+              : `Effective load ${effectiveLoad.toFixed(0)}A exceeds ${panel_a}A panelboard rating. Reduce load, split circuits, or upsize panelboard.`,
+          };
+        },
+      },
+      {
+        id: "nec-neutral-sizing",
+        label: "Neutral Conductor Sizing — Unbalanced Load (NEC 220.61)",
+        description: "The neutral conductor carries only the unbalanced current between phases. For a balanced 3-phase system with linear loads, the neutral carries zero; for unbalanced or nonlinear loads, the neutral must be sized for the maximum phase imbalance or harmonic current.",
+        inputs: [
+          { id: "neutral_a", label: "Neutral Conductor Ampacity", unit: "A", defaultVal: 100, min: 1, max: 3000, step: 1 },
+          { id: "phase_a_a", label: "Phase A Load", unit: "A", defaultVal: 60, min: 0, max: 3000, step: 1 },
+          { id: "phase_b_a", label: "Phase B Load", unit: "A", defaultVal: 80, min: 0, max: 3000, step: 1 },
+          { id: "phase_c_a", label: "Phase C Load", unit: "A", defaultVal: 40, min: 0, max: 3000, step: 1 },
+        ],
+        compute: ({ neutral_a, phase_a_a, phase_b_a, phase_c_a }) => {
+          const avg = (phase_a_a + phase_b_a + phase_c_a) / 3;
+          const imbalance = Math.max(
+            Math.abs(phase_a_a - avg),
+            Math.abs(phase_b_a - avg),
+            Math.abs(phase_c_a - avg),
+          );
+          const worstPhase = Math.max(phase_a_a, phase_b_a, phase_c_a);
+          const neutralRequired = worstPhase - Math.min(phase_a_a, phase_b_a, phase_c_a);
+          const imbalancePct = (imbalance / avg) * 100;
+          const pass = neutral_a >= neutralRequired;
+          return {
+            pass,
+            margin: neutral_a - neutralRequired,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §220.61 / §310.15",
+            note: pass
+              ? `Worst-case neutral demand ${neutralRequired.toFixed(1)}A ≤ neutral ampacity ${neutral_a}A. Phase imbalance ${imbalancePct.toFixed(1)}%. ✓`
+              : `Neutral demand ${neutralRequired.toFixed(1)}A > neutral ampacity ${neutral_a}A. Rebalance loads across phases or upsize neutral conductor.`,
           };
         },
       },
