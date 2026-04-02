@@ -4031,4 +4031,329 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>This forecast is probabilistic, not deterministic. Backlog items are added continuously, story point estimates are imprecise, and velocity varies sprint-to-sprint. A more rigorous approach: run Monte Carlo simulations over the historical velocity distribution (using the standard deviation as well as the mean) to produce confidence intervals — "we'll deliver the MVP scope in 10–14 sprints with 80% confidence." This is far more honest and useful than a single-point estimate.</p>
     `.trim(),
   },
+  {
+    slug: "nec-430-motor-circuit-calculator-guide",
+    title: "NEC 430 Motor Branch Circuit Design: Conductors, Breakers, and OL Relays Explained",
+    category: "Technical Guide",
+    readTime: "7 min read",
+    excerpt: "NEC Article 430 is the most calculation-intensive article in the code. Here's the step-by-step design sequence for motor branch circuits — conductor ampacity, breaker maximum, NEMA starter sizing, and overload relay setting — done correctly the first time.",
+    tags: ["NEC 430", "Motor Branch Circuit", "NEMA Starter", "Overload Relay", "FLA Table", "Motor Breaker Sizing", "Electrical Engineering"],
+    image: "/kojie-tools/blog-motor-circuit-calculator.png",
+    imageAlt: "Industrial motor control center with NEMA starters and motor branch circuit breakers in a manufacturing facility",
+    toolCta: { label: "Size your motor branch circuit per NEC 430:", text: "Open Motor Circuit Calculator →", path: "/motor-circuit-calculator" },
+    content: `
+<h2>Why Motor Circuits Are Their Own Article</h2>
+<p>NEC Article 430 exists because motors are categorically different from other loads. They draw 6–7× nameplate current during startup (locked-rotor current), run continuously at a fixed load (unlike the 125% service factor applied to other continuous loads), and require protection against both short circuits and sustained overheating — two fundamentally different fault modes that require two different protective devices.</p>
+<p>Understanding this dual-protection philosophy is the key to Article 430. The branch circuit overcurrent device (breaker or fuse) protects the wiring against short circuits and ground faults. The overload relay (OL) in the motor controller protects the motor against sustained overcurrent — a condition that the breaker would not trip on because the current isn't high enough or fast enough to operate the breaker's thermal or magnetic trip mechanisms.</p>
+
+<h2>Step 1: Full-Load Amperes from NEC Tables 430.248 and 430.250</h2>
+<p>Motor branch circuit design starts with the <strong>Full-Load Amperes (FLA)</strong> from NEC Table 430.248 (single-phase) or Table 430.250 (three-phase) — not from the motor nameplate. This is a common source of error. NEC 430.6(A)(1) requires that the tables be used for conductor and overcurrent device sizing. The nameplate current is used only for overload relay sizing.</p>
+<p>For a typical 15 HP, 460V, 3-phase motor: NEC Table 430.250 lists FLA = 21 A. For a 100 HP, 460V, 3-phase motor: FLA = 124 A. These values are conservative design-basis numbers. Using nameplate current (which is often slightly lower) would undersize the protective devices.</p>
+
+<h2>Step 2: Minimum Conductor Size — 125% of FLA</h2>
+<p>Per NEC 430.22(A), branch circuit conductors for a single motor shall have an ampacity not less than 125% of the motor's FLA. For the 15 HP example: minimum conductor ampacity = 21 × 1.25 = 26.25 A. From NEC Table 310.15(B)(16) with 90°C insulation and 75°C terminations: #10 AWG copper (35 A rated) is the minimum. Apply ambient temperature derating and conduit fill derating as required by NEC 310.15(B)(2) and (3).</p>
+<p>For motor feeder circuits serving multiple motors per NEC 430.24, the ampacity must equal 125% of the largest motor FLA plus 100% of all other motor FLA values.</p>
+
+<h2>Step 3: Maximum Branch Circuit Breaker Size</h2>
+<p>NEC 430.52 sets the <em>maximum</em> rating for motor branch circuit short-circuit and ground-fault protection. For an inverse time circuit breaker (the most common type), the maximum is 250% of FLA. For the 15 HP example: maximum breaker = 21 × 2.50 = 52.5 A → round up to the next standard size = <strong>60 A</strong>. NEC 430.52(C)(1) Exception allows rounding up to the next standard size when the calculation doesn't land exactly on a standard size.</p>
+<p>The reason for the 250% maximum is the motor's high inrush current. A smaller breaker rated closer to FLA would nuisance-trip on every motor start. The circuit breaker is sized to ride through starting current — overload protection is handled separately by the OL relay.</p>
+
+<h2>Step 4: NEMA Starter and Overload Relay</h2>
+<p>NEMA starter size is determined by the motor's HP and voltage rating. NEMA Size 1 handles motors up to 7.5 HP at 230V or 10 HP at 460V. NEMA Size 2 handles up to 15 HP at 460V. NEMA Size 3 handles up to 30 HP at 460V. NEMA Size 4 handles up to 50 HP at 460V. NEMA Size 5 handles up to 100 HP at 460V.</p>
+<p>The overload relay element is set based on the motor's <strong>nameplate full-load current</strong> (not the NEC table FLA) per NEC 430.32(A)(1). For a standard motor (service factor ≥ 1.15 or temperature rise ≤ 40°C): OL relay trip setting = nameplate FLA × 1.25. For all other motors: nameplate FLA × 1.15. The OL relay element size (heating element or electronic setting range) must overlap this trip current. If the motor doesn't start reliably, NEC 430.32(C) permits increasing the setting to a maximum of 140% of nameplate FLA.</p>
+    `.trim(),
+  },
+  {
+    slug: "power-factor-correction-capacitor-bank-sizing",
+    title: "Power Factor Correction: Why Utilities Charge for Reactive Power and How to Fix It",
+    category: "Technical Guide",
+    readTime: "6 min read",
+    excerpt: "A 0.72 power factor means 28% of your electrical infrastructure is carrying current that does no useful work but still heats conductors and stresses equipment. Here's how to calculate the kVAR correction needed, size the capacitor bank, and estimate the demand charge savings.",
+    tags: ["Power Factor Correction", "kVAR", "Capacitor Bank", "Reactive Power", "Demand Charge", "IEEE 1459", "Electrical Engineering"],
+    image: "/kojie-tools/blog-power-factor-correction.png",
+    imageAlt: "Power triangle diagram showing real power kW, reactive power kVAR, and apparent power kVA relationship for power factor correction",
+    toolCta: { label: "Calculate kVAR correction and capacitor sizing:", text: "Open Power Factor Correction Calculator →", path: "/power-factor-correction" },
+    content: `
+<h2>The Power Triangle</h2>
+<p>Electrical power in AC systems has three components. <strong>Real power (kW)</strong> does actual work — running motors, lighting, heating. <strong>Reactive power (kVAR)</strong> is exchanged between the supply and inductive/capacitive loads without doing useful work. <strong>Apparent power (kVA)</strong> is the vector sum: kVA² = kW² + kVAR². Power factor is the ratio kW/kVA — a number between 0 and 1 (or 0% to 100%) that tells you how efficiently current is being converted to useful work.</p>
+<p>An induction motor operating at full load typically has a power factor of 0.85–0.90. At partial load — which is most of the time — power factor can drop to 0.70–0.75. Transformers, fluorescent ballasts, and variable frequency drives all contribute lagging reactive power. A facility with many motors and few power factor correction devices typically runs at 0.70–0.80.</p>
+
+<h2>Why Low Power Factor Costs Money</h2>
+<p>Most commercial and industrial utility tariffs include a <strong>demand charge</strong> based on peak kVA (apparent power) rather than peak kW (real power). If you draw 100 kW at 0.75 power factor, your apparent power is 100 / 0.75 = 133 kVA. If the utility charges $15/kVA per month on the peak kVA demand: your demand charge is 133 × $15 = $1,995/month. Correct the power factor to 0.95: apparent power = 100 / 0.95 = 105 kVA, demand charge = 105 × $15 = $1,575/month. Savings: $420/month — $5,040/year — for simply installing capacitors that add reactive power at the right location.</p>
+<p>Beyond demand charges, low power factor increases current for a given kW load, which increases I²R losses in conductors and transformers, increases voltage drop, and reduces available capacity on existing electrical infrastructure.</p>
+
+<h2>Calculating Required kVAR Correction</h2>
+<p>To correct from an existing power factor (PF₁) to a target power factor (PF₂), the required capacitor kVAR is:</p>
+<p><code>kVAR_correction = kW × (tan(arccos(PF₁)) − tan(arccos(PF₂)))</code></p>
+<p>For a 500 kW load at PF₁ = 0.75 to be corrected to PF₂ = 0.95: kVAR = 500 × (tan(arccos(0.75)) − tan(arccos(0.95))) = 500 × (0.8819 − 0.3287) = 500 × 0.5532 = <strong>276.6 kVAR</strong>. This is the total reactive compensation needed at the point of measurement.</p>
+
+<h2>Sizing the Capacitor Bank</h2>
+<p>Capacitor banks are manufactured in standard kVAR ratings. Select the nearest standard rating at or above the calculated kVAR requirement. For a 480V, 60 Hz system, the capacitance in microfarads for a three-phase wye-connected bank is: <code>C(μF) = kVAR × 1000 / (2π × f × V_LN²)</code>, where V_LN = 480/√3 = 277 V. For 276.6 kVAR: C = 276,600 / (2π × 60 × 277²) = 276,600 / 288,540 = <strong>959 μF per phase</strong>.</p>
+<p>Capacitors must be rated at 110% of the system nominal voltage (NEC 460.8(A)) and protected with fuses per NEC 460.8(B). Fixed capacitor banks are the most economical; automatic switched banks are used when the load varies significantly to avoid leading power factor at light load, which can cause voltage rise and resonance issues.</p>
+
+<h2>Installation Location</h2>
+<p>Capacitors are most effective when installed as close to the lagging load as possible — individual capacitors at each motor provide the greatest reduction in reactive current on feeders and the transformer, and give the most flexibility for loads that operate independently. A central bank at the main switchgear only improves the utility metering point (reducing demand charges) but does nothing for internal conductor losses. In practice, a combination is often used: individual correction at large motors plus a central bank for the balance.</p>
+    `.trim(),
+  },
+  {
+    slug: "nec-450-transformer-sizing-ocp-fault-current",
+    title: "NEC 450 Transformer Sizing: kVA Rating, Primary/Secondary OCP, and Available Fault Current",
+    category: "Technical Guide",
+    readTime: "7 min read",
+    excerpt: "Selecting a transformer isn't just picking the next kVA size up from your connected load. NEC Article 450 sets overcurrent protection requirements for both the primary and secondary, and the transformer's impedance determines the available fault current that every downstream device must be rated for.",
+    tags: ["NEC 450", "Transformer Sizing", "kVA Rating", "Overcurrent Protection", "Fault Current", "ANSI C57.12", "Electrical Engineering"],
+    image: "/kojie-tools/blog-transformer-sizing.png",
+    imageAlt: "Dry-type distribution transformer with primary and secondary terminals in an electrical room showing overcurrent protection devices",
+    toolCta: { label: "Size your transformer per NEC 450:", text: "Open Transformer Sizing Calculator →", path: "/transformer-sizing" },
+    content: `
+<h2>From Connected Load to Standard kVA Rating</h2>
+<p>Transformer sizing starts with the connected load in kVA. If you know the load in kW and power factor, convert: kVA = kW / PF. Apply demand factors from NEC Article 220 or from engineering judgment — not all loads operate simultaneously at full capacity. Add a 20–25% growth margin for future loads.</p>
+<p>Standard dry-type transformer ratings per ANSI C57.12 are: 15, 25, 37.5, 50, 75, 100, 112.5, 150, 167, 225, 300, 500, 750, 1000, 1500, 2000, 2500 kVA. Select the next standard size equal to or greater than the demand load in kVA. For a 380 kW load at 0.85 PF with 15% growth margin: kVA_required = 380/0.85 × 1.15 = 513 kVA → next standard size = <strong>750 kVA</strong>.</p>
+
+<h2>NEC 450.3(B) — Overcurrent Protection Requirements</h2>
+<p>NEC 450.3(B) covers transformers 600V and below (the vast majority of distribution transformers). The requirements depend on whether supervised or unsupervised locations:</p>
+<p>For transformers with a primary current ≥ 9 A and secondary current ≥ 9 A in a supervised location: primary OCP ≤ 250% of rated primary current; secondary OCP ≤ 125% of rated secondary current. These are the maximum ratings — you can use smaller values and often should.</p>
+<p>Primary full-load current: I_primary = kVA × 1000 / (√3 × V_primary). For 750 kVA, 480V primary: I_primary = 750,000 / (1.732 × 480) = 902 A. Maximum primary OCP = 902 × 2.50 = 2,254 A → next standard breaker size = <strong>2,500 A</strong>.</p>
+<p>Secondary full-load current: I_secondary = kVA × 1000 / (√3 × V_secondary). For 750 kVA, 208V secondary: I_secondary = 750,000 / (1.732 × 208) = 2,082 A. Maximum secondary OCP = 2,082 × 1.25 = 2,602 A → <strong>2,500 A</strong> secondary main breaker.</p>
+
+<h2>Transformer Impedance and Available Fault Current</h2>
+<p>The most important value transformer impedance (%Z) determines is the <strong>available symmetrical short-circuit current</strong> at the secondary terminals. This number is not optional — every breaker, disconnect, bus, and load center on the secondary side must have an interrupt rating (AIC) equal to or greater than the available fault current at that point. NEC 110.9 requires it; NEC 110.10 requires that the equipment is rated for the available fault current.</p>
+<p>Available fault current at the transformer secondary: <code>I_sc = I_FLA_secondary / (%Z / 100)</code>. For 750 kVA at 208V secondary with %Z = 5.75%: I_FLA_secondary = 2,082 A. I_sc = 2,082 / 0.0575 = <strong>36,200 A (36.2 kA)</strong>. This is the bolted three-phase fault current with the transformer's secondary terminals shorted — the worst-case available fault current. All equipment on the 208/120V system in that building must be rated for at least 36.2 kAIC.</p>
+<p>Typical %Z values: 2% for transformers below 75 kVA; 5.75% for 75–500 kVA; 5.5–6.0% for 500–2500 kVA. Lower impedance means higher fault current — more fault clearing stress on equipment. Higher impedance reduces fault current but also increases voltage regulation (voltage drop from no-load to full-load).</p>
+
+<h2>Distance from Fault Reduces Available Current</h2>
+<p>The fault current calculated above is at the transformer secondary terminals. At a panel 100 feet away via #4/0 AWG conductors, the cable impedance adds to the fault circuit impedance and reduces the available fault current — a calculation handled by the Fault Current Calculator. For equipment selection, always use the highest available fault current at each location (which is at the transformer secondary for the main switchgear).</p>
+    `.trim(),
+  },
+  {
+    slug: "555-timer-astable-monostable-circuit-design",
+    title: "555 Timer Circuits: Astable and Monostable Design Formulas with E24 Component Selection",
+    category: "Technical Guide",
+    readTime: "7 min read",
+    excerpt: "The NE555 has been in continuous production since 1972 because it solves so many problems elegantly. Here's the complete design guide for astable oscillators and monostable one-shots — including the diode modification that breaks the 50% duty cycle minimum.",
+    tags: ["555 Timer", "Astable", "Monostable", "NE555", "Timer Circuit", "E24 Resistors", "Electronics"],
+    image: "/kojie-tools/blog-555-timer-calculator.png",
+    imageAlt: "NE555 timer IC schematic showing astable multivibrator configuration with timing resistors and capacitor on breadboard",
+    toolCta: { label: "Calculate 555 timer frequency, duty cycle, and component values:", text: "Open 555 Timer Calculator →", path: "/timer-555-calculator" },
+    content: `
+<h2>How the 555 Works</h2>
+<p>The 555 timer is built around two voltage comparators, an SR flip-flop, a discharge transistor, and a resistor divider that sets thresholds at 1/3 Vcc (lower) and 2/3 Vcc (upper). In astable mode, the output continuously oscillates between high and low. In monostable mode, a trigger pulse sets the output high for a fixed time determined by an RC network, then the output returns low and waits for the next trigger.</p>
+<p>The timer's operation is essentially supply-independent over a wide voltage range (4.5V to 15V for the NE555; 2V to 15V for the CMOS TLC555). Frequency and timing depend only on the RC values, not on the supply voltage — a significant advantage over simple RC timing circuits that drift with voltage variation.</p>
+
+<h2>Astable Mode: Frequency and Duty Cycle</h2>
+<p>In the standard astable configuration, pins 2 and 6 are connected together and connected to the capacitor. The capacitor charges through R1 + R2 and discharges through R2 only (via the discharge transistor at pin 7).</p>
+<p>Timing intervals:</p>
+<ul>
+<li><strong>Charge time (output HIGH)</strong>: t₁ = 0.693 × (R1 + R2) × C</li>
+<li><strong>Discharge time (output LOW)</strong>: t₂ = 0.693 × R2 × C</li>
+<li><strong>Period</strong>: T = t₁ + t₂ = 0.693 × (R1 + 2R2) × C</li>
+<li><strong>Frequency</strong>: f = 1.44 / ((R1 + 2R2) × C)</li>
+<li><strong>Duty cycle</strong>: D = (R1 + R2) / (R1 + 2R2)</li>
+</ul>
+<p>Notice that D is always greater than 50% in the standard configuration — R1 adds to the charge path but not the discharge path. The minimum duty cycle approaches 50% as R1 → 0, but R1 must be at least a few hundred ohms to protect the discharge transistor at pin 7. This means you cannot achieve a 50% or lower duty cycle with the standard astable circuit.</p>
+
+<h2>The Diode Modification for Sub-50% Duty Cycle</h2>
+<p>Add a diode across R2 with the anode at pin 7 and cathode at pins 2/6. The diode bypasses R2 during the charge cycle (the capacitor charges through R1 only via the diode). During discharge, the diode is reverse-biased and the capacitor discharges through R2 as before. Result:</p>
+<ul>
+<li><strong>Charge time</strong>: t₁ = 0.693 × R1 × C</li>
+<li><strong>Discharge time</strong>: t₂ = 0.693 × R2 × C</li>
+<li><strong>Duty cycle</strong>: D = R1 / (R1 + R2)</li>
+</ul>
+<p>Now R1 controls the HIGH time and R2 controls the LOW time independently. Setting R1 &lt; R2 gives D &lt; 50%. Use a 1N4148 signal diode for signals up to a few mA, or a 1N4001 for higher-current outputs.</p>
+
+<h2>Monostable Mode: One-Shot Pulse Width</h2>
+<p>In monostable mode, a negative-going trigger pulse on pin 2 (below 1/3 Vcc) sets the output high. The capacitor charges through R1 until it reaches 2/3 Vcc, at which point the output resets low and the discharge transistor pulls the capacitor back to ground.</p>
+<p>Pulse width: <code>t_w = 1.1 × R1 × C</code>. For a 250ms pulse: with C = 10 μF, R1 = 250ms / (1.1 × 10×10⁻⁶) = 22,727 Ω → nearest E24 value = <strong>22 kΩ</strong>. The 1.1 multiplier is precise; the actual pulse width with standard component tolerances is typically within 5% of the calculation.</p>
+
+<h2>E24 Component Selection and Frequency Error</h2>
+<p>Real resistor and capacitor values come in standardized series (E12, E24, E96). The E24 series (24 values per decade) gives maximum deviation of ±5% from any target value. When designing for a specific frequency, solve for the R×C product, then select E24 component values and calculate the actual frequency achieved. The 555 Timer Calculator selects optimal E24 R1, R2, and C combinations that minimize the error from your target frequency.</p>
+    `.trim(),
+  },
+  {
+    slug: "rlc-resonance-frequency-q-factor-bandwidth-guide",
+    title: "RLC Resonant Circuits: Resonance Frequency, Q Factor, and Bandwidth Explained",
+    category: "Technical Guide",
+    readTime: "6 min read",
+    excerpt: "Every filter, oscillator, and impedance matching network depends on RLC resonance. Here's what happens at resonance in series and parallel circuits, how Q factor determines selectivity, and why the impedance sweep plot reveals circuit behavior across the full frequency range.",
+    tags: ["RLC Resonance", "Q Factor", "Bandwidth", "Filter Design", "Impedance", "Series Resonance", "Parallel Resonance", "Electronics"],
+    image: "/kojie-tools/blog-rlc-resonance-calculator.png",
+    imageAlt: "RLC series resonance circuit diagram with impedance vs frequency plot showing resonant peak and -3dB bandwidth",
+    toolCta: { label: "Calculate RLC resonance frequency, Q factor, and impedance:", text: "Open RLC Resonance Calculator →", path: "/rlc-resonance" },
+    content: `
+<h2>What Happens at Resonance</h2>
+<p>In an RLC circuit, the inductive reactance X_L = 2πfL increases with frequency, while the capacitive reactance X_C = 1/(2πfC) decreases with frequency. At the resonant frequency f₀, they are equal and opposite: X_L = X_C. This cancellation has dramatically different effects depending on whether the components are in series or parallel.</p>
+<p>In a <strong>series RLC circuit</strong> at resonance, X_L and X_C cancel, leaving only R. Impedance is at its minimum (= R). Current is at its maximum for a given source voltage. The voltages across L and C individually can be much larger than the source voltage — by a factor of Q (the quality factor). This is the basis of series resonance voltage magnification, used in radio tuners and impedance matching.</p>
+<p>In a <strong>parallel RLC circuit</strong> at resonance, the reactive currents through L and C circulate internally, presenting very high impedance to the source — ideally infinite for a lossless circuit. Current from the source is at its minimum. This is used in bandpass filtering and tank circuits in oscillators, where you want to present high impedance at the resonant frequency.</p>
+
+<h2>Resonant Frequency</h2>
+<p>The resonant frequency is the same for both series and parallel configurations (for the idealized case with no resistance in L or C):</p>
+<p><code>f₀ = 1 / (2π√(LC))</code></p>
+<p>For L = 100 μH and C = 470 pF: f₀ = 1 / (2π × √(100×10⁻⁶ × 470×10⁻¹²)) = 1 / (2π × 2.168×10⁻⁷) = <strong>733.8 kHz</strong>. This falls in the AM broadcast band (535–1705 kHz), which is exactly where this type of tank circuit is used in AM radio receiver front ends.</p>
+
+<h2>Quality Factor Q and Circuit Selectivity</h2>
+<p>The Q factor is a dimensionless measure of how selective (narrow-band) the circuit is. A high-Q circuit responds strongly at resonance and attenuates signals at nearby frequencies sharply. A low-Q circuit has a broader response and less selectivity.</p>
+<p>For a series RLC circuit: <code>Q = (1/R) × √(L/C)</code>. For a parallel RLC circuit: <code>Q = R × √(C/L)</code>. Note that for series circuits, lower R gives higher Q (less loss → more selective). For parallel circuits, higher R gives higher Q (lower conductance → less damping). This apparent reversal makes sense when you consider that R in series adds to loss, while R in parallel adds to the damping of the tank.</p>
+
+<h2>Bandwidth and the -3dB Points</h2>
+<p>The -3dB bandwidth of a resonant circuit is: <code>BW = f₀ / Q</code>. This is the frequency range over which the circuit's response is within 3dB (or 70.7%) of the peak response. A Q of 10 at f₀ = 1 MHz gives BW = 100 kHz (900 kHz to 1.1 MHz). A Q of 100 at the same frequency gives BW = 10 kHz (995 kHz to 1.005 MHz) — far more selective.</p>
+<p>Typical Q values in practice: air-core inductors achieve Q = 50–200; ferrite-core inductors: Q = 20–100; ceramic capacitors have very high Q (low loss) at RF frequencies; electrolytic capacitors are too lossy for resonant circuits. PCB parasitic capacitance and trace resistance degrade the effective Q of any resonant circuit.</p>
+
+<h2>Impedance Sweep and Filter Response</h2>
+<p>Plotting impedance versus frequency across a 10:1 range above and below f₀ shows the full character of the resonant circuit. For a series circuit: the impedance is minimum at f₀ (= R) and rises symmetrically as frequency increases or decreases from resonance. For a parallel circuit: impedance is maximum at f₀ and decreases away from resonance. The RLC Resonance Calculator generates this sweep as an SVG plot, allowing you to visualize the full frequency response and identify where the circuit transitions from inductive to capacitive behavior.</p>
+    `.trim(),
+  },
+  {
+    slug: "pcb-trace-width-ipc-2221a-current-capacity-guide",
+    title: "PCB Trace Width and IPC-2221A: Current Capacity, Temperature Rise, and Resistance",
+    category: "Technical Guide",
+    readTime: "6 min read",
+    excerpt: "Undersizing a PCB trace is one of the most common PCB design errors. The IPC-2221A standard defines the relationship between trace width, copper weight, current, and temperature rise — and the math is different for external and internal layers. Here's the complete design process.",
+    tags: ["PCB Trace Width", "IPC-2221A", "Current Capacity", "Copper Weight", "Temperature Rise", "PCB Design", "Electronics"],
+    image: "/kojie-tools/blog-pcb-trace-width.png",
+    imageAlt: "PCB layout showing power traces with different widths and copper pours with thermal relief patterns",
+    toolCta: { label: "Calculate minimum trace width per IPC-2221A:", text: "Open PCB Trace Width Calculator →", path: "/pcb-trace-width" },
+    content: `
+<h2>The IPC-2221A Empirical Model</h2>
+<p>IPC-2221A (formerly IPC-D-275) provides empirical curves derived from testing that relate trace width, copper weight (thickness), current, and temperature rise. The governing equation is:</p>
+<p><code>I = k × ΔT^0.44 × A^0.725</code></p>
+<p>where I is current in amperes, ΔT is the temperature rise above ambient in °C, A is the cross-sectional area in circular mils (width × thickness in mils), and k is a constant that differs by layer type: <strong>k = 0.048</strong> for external (outer) traces and <strong>k = 0.024</strong> for internal traces. Solving for width:</p>
+<p><code>Width (mils) = (I / (k × ΔT^0.44))^(1/0.725) / thickness_mils</code></p>
+<p>The factor of 2 difference in k between external and internal layers reflects heat dissipation. External traces can radiate and convect heat to the surrounding air; internal traces are embedded in FR4, a poor thermal conductor (≈0.25 W/m·K), so they run hotter for the same current.</p>
+
+<h2>Copper Weight and Trace Thickness</h2>
+<p>Copper weight is specified in ounces per square foot (oz/ft²), which directly translates to thickness. Standard values:</p>
+<ul>
+<li>0.5 oz = 0.68 mil (17.5 μm) — fine-pitch signal layers</li>
+<li>1 oz = 1.37 mil (34.8 μm) — standard signal layer</li>
+<li>2 oz = 2.74 mil (69.6 μm) — power distribution</li>
+<li>3 oz = 4.11 mil (104.4 μm) — high-current power planes</li>
+<li>4 oz = 5.48 mil (139.2 μm) — motor drives, power electronics</li>
+</ul>
+<p>Heavier copper dramatically reduces required trace width for a given current. A 10A trace with 1oz copper and 10°C rise requires approximately 155 mil (3.94mm). With 2oz copper at the same parameters: approximately 87 mil (2.21mm) — a 44% reduction in required width for double the copper cost.</p>
+
+<h2>Temperature Rise Selection</h2>
+<p>The allowable temperature rise depends on the application:</p>
+<ul>
+<li><strong>10°C rise</strong>: Conservative, suitable for sensitive signal circuits and high-reliability applications. Leaves substantial margin for ambient temperature variation.</li>
+<li><strong>20°C rise</strong>: Common for power traces in consumer electronics.</li>
+<li><strong>40°C rise</strong>: Maximum for most applications. Requires that the ambient temperature plus 40°C does not exceed the PCB's rated operating temperature (85°C or 105°C for standard FR4).</li>
+</ul>
+<p>IPC-2221A does not specify a maximum temperature rise — that is an application requirement. However, sustained operation at elevated temperature accelerates copper migration, solder joint degradation, and FR4 delamination. For long-life designs (>10 years), limit temperature rise to 10–15°C.</p>
+
+<h2>Trace Resistance, Voltage Drop, and Power Dissipation</h2>
+<p>Once minimum width is established, calculate the trace's electrical characteristics over its length. Resistivity of copper: ρ = 1.724 × 10⁻⁸ Ω·m (at 20°C). Resistance per length: <code>R/in = ρ / (width_m × thickness_m) × 0.0254</code>. In practical terms for 1oz copper: approximately 0.53 mΩ per square (a "square" being any length equal to the width).</p>
+<p>For a 10A trace, 100 mil wide, 1oz copper, 3.5 inches long: R = (0.53 mΩ/□) × (3.5 in / 0.100 in) = 0.53 × 35 = 18.6 mΩ. Voltage drop = 10A × 0.0186Ω = <strong>186 mV</strong>. Power dissipated = I²R = 100 × 0.0186 = <strong>1.86 W</strong> — a significant thermal load for a single trace that must be accounted for in the thermal budget.</p>
+
+<h2>Standard Width Rounding</h2>
+<p>PCB manufacturers work with standard width increments and have minimum trace width limits (typically 4–6 mil for standard processes, 3 mil for advanced). After calculating the minimum required width, round up to a standard value (5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100 mil, etc.) and recalculate the actual current capacity at that standard width to confirm adequate margin. Never use exactly the IPC minimum without at least 10–15% width margin to account for manufacturing variation in copper thickness and etch tolerance.</p>
+    `.trim(),
+  },
+  {
+    slug: "api-gravity-crude-oil-density-classification-guide",
+    title: "API Gravity Explained: Crude Oil Classification, Density Conversion, and ASTM D1250 Temperature Correction",
+    category: "Technical Guide",
+    readTime: "6 min read",
+    excerpt: "API gravity is the petroleum industry's universal language for crude oil density. Every pricing formula, pipeline specification, and refinery feed analysis uses it. Here's what it means, how it relates to specific gravity and weight per barrel, and how temperature affects the measurement.",
+    tags: ["API Gravity", "Crude Oil Density", "Specific Gravity", "ASTM D1250", "Petroleum Engineering", "Oil Classification"],
+    image: "/kojie-tools/blog-api-gravity-converter.png",
+    imageAlt: "Oil production facility with crude oil storage tanks and pipeline showing different crude grades from heavy to light",
+    toolCta: { label: "Convert °API to specific gravity, lb/gal, and kg/m³:", text: "Open API Gravity Converter →", path: "/api-gravity-converter" },
+    content: `
+<h2>The API Gravity Scale</h2>
+<p>API gravity (°API) was developed by the American Petroleum Institute as a means of comparing crude oil densities to water at 60°F (the reference temperature). The formula is: <code>°API = 141.5 / SG₆₀ − 131.5</code>, where SG₆₀ is the specific gravity relative to water at 60°F. Water itself has °API = 10.0; liquids lighter than water have °API > 10; liquids heavier than water have °API < 10.</p>
+<p>The scale is intentionally inverted from specific gravity — higher °API means lighter oil, which is generally more valuable because light crude yields more gasoline and less heavy residual fuel during refining. The formula was designed so that a 1°API change corresponds to a nearly constant change in specific gravity across the range of commercially important crude oils (30–45°API), making the scale convenient for field use with hydrometers.</p>
+
+<h2>Crude Oil Classification by API Gravity</h2>
+<ul>
+<li><strong>Condensate / Ultra-light</strong>: &gt;50°API — SG &lt; 0.78. Natural gas condensate, Eagle Ford condensate. Very high gasoline and naphtha yield.</li>
+<li><strong>Light crude</strong>: 40–50°API — SG 0.78–0.825. WTI (39.6°API), Brent Blend (38.1°API). The benchmark crudes. High value, preferred by most refineries.</li>
+<li><strong>Medium crude</strong>: 25–40°API — SG 0.825–0.904. Arab Light (33°API), majority of OPEC production. Requires more processing than light crude.</li>
+<li><strong>Heavy crude</strong>: 10–25°API — SG 0.904–1.0. Arab Heavy (27°API), Pemex Maya (21°API). Higher residual fuel yield, lower market value, requires deep conversion refinery.</li>
+<li><strong>Extra-heavy / Bitumen</strong>: &lt;10°API — SG &gt;1.0. Venezuelan Boscan (10.1°API), Athabasca oil sands. Heavier than water, requires diluent or upgrading to transport by pipeline.</li>
+</ul>
+
+<h2>Density Conversions</h2>
+<p>From API gravity, all other density units follow from the specific gravity: <code>SG = 141.5 / (°API + 131.5)</code>. Key conversions:</p>
+<ul>
+<li><strong>lb/gallon</strong> = SG × 8.3454 (density of water at 60°F in lb/gal)</li>
+<li><strong>kg/m³</strong> = SG × 999.016 (density of water at 60°F in kg/m³)</li>
+<li><strong>lb/barrel</strong> = lb/gal × 42 (1 barrel = 42 US gallons)</li>
+</ul>
+<p>For WTI at 39.6°API: SG = 141.5 / (39.6 + 131.5) = 0.8272. Density = 0.8272 × 8.3454 = <strong>6.901 lb/gal</strong> = 0.8272 × 999.016 = <strong>826.5 kg/m³</strong>. The ASTM barrel weight = 6.901 × 42 = <strong>289.8 lb/bbl</strong>.</p>
+
+<h2>ASTM D1250 Temperature Correction</h2>
+<p>API gravity is always defined at 60°F. Field measurements made at other temperatures must be corrected to the 60°F reference. ASTM D1250 (Table 6A) provides correction factors using the crude oil's volume correction factor (VCF): <code>V₆₀ = V_T × VCF(T, API)</code>.</p>
+<p>The approximate thermal expansion correction using the ASTM linear model: <code>SG₆₀ = SG_T / (1 + α × (T_°F − 60))</code>, where α (coefficient of thermal expansion) ≈ 0.00035/°F for light crude (40°API) and ≈ 0.00020/°F for heavy crude (20°API). A crude measured at 80°F with apparent 38°API: SG_T = 141.5 / (38 + 131.5) = 0.8341. SG₆₀ ≈ 0.8341 / (1 + 0.00033 × 20) = 0.8341 / 1.0066 = 0.8286 → corrected °API = 141.5/0.8286 − 131.5 = <strong>39.0°API</strong>.</p>
+<p>ASTM D1250 full tables are required for custody transfer — pipeline tariffs, terminal receipts, and refinery gate transactions are all based on 60°F barrel volumes, not field measurement volumes. The correction can represent several tenths of a percent of volume — significant at scale.</p>
+    `.trim(),
+  },
+  {
+    slug: "psychrometric-calculator-hvac-humidity-enthalpy-ashrae",
+    title: "Psychrometrics for HVAC: Humidity Ratio, Enthalpy, and ASHRAE 55 Comfort Zone Explained",
+    category: "Technical Guide",
+    readTime: "7 min read",
+    excerpt: "Psychrometrics is the thermodynamics of moist air — the science behind every HVAC load calculation, cooling coil selection, and indoor air quality analysis. Here's how the key quantities relate to each other and why the ASHRAE 55 comfort zone is defined where it is.",
+    tags: ["Psychrometrics", "HVAC", "Humidity Ratio", "Specific Enthalpy", "ASHRAE 55", "Dew Point", "Wet Bulb", "Mechanical Engineering"],
+    image: "/kojie-tools/blog-psychrometric-calculator.png",
+    imageAlt: "Psychrometric chart showing humidity ratio versus dry bulb temperature with ASHRAE 55 comfort zone highlighted",
+    toolCta: { label: "Calculate the full moist air state from dry bulb, RH, wet bulb, or dew point:", text: "Open Psychrometric Calculator →", path: "/psychrometric-calculator" },
+    content: `
+<h2>Dry Bulb, Wet Bulb, and Dew Point</h2>
+<p>Three temperatures describe moist air. The <strong>dry bulb temperature (Tdb)</strong> is what a standard thermometer reads — the actual air temperature. The <strong>wet bulb temperature (Twb)</strong> is the temperature measured by a thermometer whose sensing element is covered by a wet wick in an airstream; evaporation cools the wick to an equilibrium temperature that depends on both the actual temperature and the moisture content. The <strong>dew point (Tdp)</strong> is the temperature at which the air would become saturated if cooled at constant pressure — the temperature at which condensation begins.</p>
+<p>Given any two of these three temperatures (plus barometric pressure), the complete state of moist air is fully determined. In practice, the most common input pairs are: Tdb + RH (typical weather data and psychrometers), Tdb + Twb (sling psychrometer field measurement), and Tdb + Tdp (chilled mirror hygrometer, dew point sensor).</p>
+
+<h2>Saturation Pressure and Humidity Ratio</h2>
+<p>The saturation pressure of water vapor (P_sat) is the partial pressure of water vapor when air is fully saturated at a given temperature. It depends only on temperature, not on total pressure, and is calculated from the Antoine equation or the Buck equation (used in this calculator for its ±0.02% accuracy): <code>P_sat = 0.61121 × exp((18.678 − T/234.5) × T/(257.14 + T))</code> in kPa, with T in °C.</p>
+<p>Relative humidity: RH = P_vapor / P_sat. Humidity ratio (W) — also called specific humidity or mixing ratio — is the mass of water vapor per mass of dry air: <code>W = 0.6219 × P_vapor / (P_total − P_vapor)</code> kg/kg_dry_air, or in grains/lb (used in US HVAC): W_gr = W × 7000 (since 1 lb = 7000 grains). At 75°F and 50% RH, W ≈ 65 grains/lb — a common HVAC design point for indoor comfort.</p>
+
+<h2>Specific Enthalpy: The HVAC Load Currency</h2>
+<p>Specific enthalpy (h) is the thermal energy content of moist air per unit mass of dry air. It is the single quantity used to calculate sensible and latent cooling loads — because air conditioning changes the state of air from inlet conditions (outdoor or return) to supply conditions, and the energy required is proportional to the enthalpy change.</p>
+<p><code>h = 0.240 × Tdb + W × (1061 + 0.444 × Tdb)</code> BTU/lb_dry_air (IP units), where Tdb is in °F and W is in lb/lb. Or in SI: <code>h = 1.006 × Tdb + W × (2501 + 1.86 × Tdb)</code> kJ/kg_dry_air, with Tdb in °C.</p>
+<p>The 1061 BTU/lb (or 2501 kJ/kg) term is the latent heat of vaporization of water at 0°F (0°C) — the energy required to evaporate water. This latent component dominates in humid climates. The sensible component (0.240 × Tdb) handles the temperature part. This is why cooling humid outdoor air (high h) requires far more energy than cooling dry air at the same temperature.</p>
+
+<h2>ASHRAE 55 Comfort Zone</h2>
+<p>ASHRAE Standard 55 defines the combinations of temperature, humidity, clothing, metabolic rate, air speed, and radiant temperature that at least 80% of occupants will find thermally acceptable. For sedentary office occupancy (1.0–1.3 MET) with standard clothing (0.5–1.0 clo): the acceptable operative temperature range is approximately 67–82°F (19.4–27.8°C), with humidity ratio between 0 and 12.5 g/kg (≈0 to 90 grains/lb). The upper humidity limit is more restrictive than comfort alone — it reflects concerns about mold growth and perceived air quality at high humidity.</p>
+<p>The comfort zone has no lower humidity limit specified in ASHRAE 55 — dry air is not itself uncomfortable within the temperature range, though below about 20% RH, mucous membrane irritation and static electricity become concerns that affect other standards. Most HVAC engineers use 20–30% RH as the practical minimum for humidification system design.</p>
+
+<h2>Altitude Correction</h2>
+<p>At altitude, lower atmospheric pressure reduces the partial pressure available for water vapor, shifting the psychrometric chart. Saturation humidity ratio at altitude is higher than at sea level for the same temperature and RH. The ICAO standard atmosphere pressure at altitude h (feet): <code>P = 14.696 × (1 − 6.8754×10⁻⁶ × h)^5.2559</code> psia. At 5,000 ft (Denver): P = 12.23 psia (83.3% of sea level). A 75°F, 50% RH air mass at 5,000 ft has W ≈ 78 gr/lb, versus 65 gr/lb at sea level — 20% more moisture per pound of dry air, which affects cooling coil selection and humidification system capacity.</p>
+    `.trim(),
+  },
+  {
+    slug: "gas-compressibility-z-factor-hall-yarborough-guide",
+    title: "Gas Compressibility Z-Factor: Why Real Gases Deviate from Ideal and How to Calculate It",
+    category: "Technical Guide",
+    readTime: "7 min read",
+    excerpt: "Every natural gas pipeline flow calculation, compressor sizing, and reserves estimate requires Z — the compressibility factor that corrects ideal gas behavior for real gas conditions. The Hall-Yarborough method is the industry standard. Here's the full methodology including Wichert-Aziz correction for sour gas.",
+    tags: ["Gas Z-Factor", "Compressibility", "Hall-Yarborough", "Wichert-Aziz", "Natural Gas", "Real Gas", "Formation Volume Factor", "Oil & Gas"],
+    image: "/kojie-tools/blog-gas-z-factor.png",
+    imageAlt: "Natural gas processing facility with compression equipment and pipeline showing gas compressibility measurement instrumentation",
+    toolCta: { label: "Calculate gas Z-factor with Hall-Yarborough or Brill & Beggs correlation:", text: "Open Gas Z-Factor Calculator →", path: "/gas-z-factor" },
+    content: `
+<h2>Why Real Gases Deviate from Ideal</h2>
+<p>The ideal gas law (PV = nRT) assumes that gas molecules have no volume and no intermolecular attractive forces — two assumptions that fail at high pressure and low temperature. The compressibility factor Z corrects for this: <code>PV = ZnRT</code>. When Z &lt; 1, the gas is more compressible than ideal (attractive forces dominate — common for natural gas at moderate pressures). When Z &gt; 1, the gas is less compressible than ideal (volume effects dominate — common at very high pressures, &gt;5,000 psia for most hydrocarbons). At low pressure (below ~500 psia), Z ≈ 1 and the ideal gas law is a good approximation.</p>
+<p>The consequences of ignoring Z are significant. A calculation assuming ideal gas at 2,000 psia and 150°F for 0.65 gravity dry gas gives Z ≈ 0.844. Calculated pipeline flow using ideal gas is 1/0.844 = 18.5% too high — a material error that would cause undersized compressors, incorrect metering, and reserve underestimates.</p>
+
+<h2>Pseudo-Critical Properties from Gas Gravity</h2>
+<p>Z is calculated from reduced pressure and reduced temperature — the actual conditions divided by the gas's critical properties. For a gas mixture (natural gas), pseudo-critical properties are calculated from the component critical properties using Kay's mixing rule. Since field gas composition is often not fully known, the Sutton (1985) correlation from gas gravity (γ_g, air=1) is widely used:</p>
+<ul>
+<li><code>T_pc = 169.2 + 349.5γ_g − 74.0γ_g²</code> (°R)</li>
+<li><code>P_pc = 756.8 − 131.0γ_g − 3.6γ_g²</code> (psia)</li>
+</ul>
+<p>For γ_g = 0.65 (dry gas, predominantly methane): T_pc = 169.2 + 349.5(0.65) − 74.0(0.65²) = 169.2 + 227.2 − 31.3 = 365.1°R. P_pc = 756.8 − 131.0(0.65) − 3.6(0.65²) = 756.8 − 85.2 − 1.5 = 670.1 psia. Reduced properties at 2,000 psia and 150°F (609.67°R): T_pr = 609.67/365.1 = 1.669; P_pr = 2,000/670.1 = 2.985.</p>
+
+<h2>Hall-Yarborough Method (1974)</h2>
+<p>Hall and Yarborough (1974) developed an iterative correlation using the Pitzer correlation equations. The solution requires solving a nonlinear equation for the reduced density y (a packed-sphere parameter) via Newton-Raphson iteration:</p>
+<p><code>F(y) = -A·P_pr + (y + y² + y³ − y⁴)/(1−y)³ − (14.76/T_pr − 9.76/T_pr² + 4.58/T_pr³)y² + (90.7/T_pr − 242.2/T_pr² + 42.4/T_pr³)y^(2.18+2.82/T_pr) = 0</code></p>
+<p>where A = 0.06125·P_pr·exp(−1.2(1−1/T_pr)²). Once y is found iteratively, Z = A/y. The Hall-Yarborough correlation is accurate to within ±2% for most natural gas conditions (T_pr: 1.2–3.0; P_pr: 0–15). It is the most widely used Z-factor correlation in the petroleum industry for its accuracy and the ease of numerical implementation.</p>
+
+<h2>Wichert-Aziz Correction for H₂S and CO₂</h2>
+<p>Natural gas containing significant hydrogen sulfide (H₂S) or carbon dioxide (CO₂) requires correction of the pseudo-critical properties before applying any Z-factor correlation. The Wichert-Aziz (1972) correction:</p>
+<p><code>ε = 120(A^0.9 − A^1.6) + 15(B^0.5 − B^4)</code></p>
+<p>where A = mol fraction H₂S + CO₂, B = mol fraction H₂S only. Corrected pseudo-critical properties: T_pc* = T_pc − ε; P_pc* = P_pc × T_pc* / (T_pc + B(1−B)ε). The correction ε can be as large as 20°R for gases with &gt;30 mol% H₂S/CO₂, which shifts Z significantly. Sour gas fields in the Middle East and Permian Basin use this correction routinely.</p>
+
+<h2>Gas Density and Formation Volume Factor B_g</h2>
+<p>Once Z is known, gas density follows directly: <code>ρ_g = 28.97γ_g × P / (ZRT)</code> in lb/ft³ (with R = 10.7316 psia·ft³/lb-mol·°R). The formation volume factor B_g converts reservoir volumes (at reservoir pressure and temperature) to surface conditions (14.7 psia, 60°F): <code>B_g = 0.02829 × Z × T / P</code> res bbl/scf, or <code>B_g = 0.00504 × Z × T / P</code> Mcf/Mcf. B_g is essential for reserves calculation and material balance studies — converting reservoir gas volumes measured in pressure-volume tests to the surface volumes on which contracts and royalties are based.</p>
+    `.trim(),
+  },
 ];
