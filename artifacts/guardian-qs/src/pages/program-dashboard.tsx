@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import {
   TrendingUp, TrendingDown, Minus, BarChart3, AlertTriangle,
   CheckCircle2, AlertCircle, DollarSign, Loader2, ExternalLink,
+  Radiation, ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -45,6 +46,11 @@ type ProjectSummary = {
   latestPeriod: string | null;
   latestDate: string | null;
   pendingChanges: number;
+  fssTotal: number;
+  fssPassing: number;
+  fssFailing: number;
+  fssSurveys: number;
+  openRisks: number;
 };
 
 function IndexPill({ value }: { value: number | null }) {
@@ -79,6 +85,9 @@ export default function ProgramDashboard() {
       totalEv:  summaries.reduce((s, p) => s + (p.ev ?? 0), 0),
       totalAc:  summaries.reduce((s, p) => s + (p.ac ?? 0), 0),
       pendingChanges: summaries.reduce((s, p) => s + p.pendingChanges, 0),
+      fssTotalUnits:   summaries.reduce((s, p) => s + (p.fssTotal ?? 0), 0),
+      fssPassingUnits: summaries.reduce((s, p) => s + (p.fssPassing ?? 0), 0),
+      openRisksTotal:  summaries.reduce((s, p) => s + (p.openRisks ?? 0), 0),
     };
   }, [summaries]);
 
@@ -96,7 +105,7 @@ export default function ProgramDashboard() {
       </div>
 
       {/* Portfolio KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-1">
             <CheckCircle2 className="w-4 h-4 text-green-400" />
@@ -124,10 +133,28 @@ export default function ProgramDashboard() {
         <div className="bg-card border border-border rounded-xl p-4">
           <div className="flex items-center gap-2 mb-1">
             <AlertCircle className="w-4 h-4 text-yellow-400" />
-            <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Pending Changes</span>
+            <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Pending Δ</span>
           </div>
           <div className="text-3xl font-bold text-yellow-400">{stats.pendingChanges}</div>
-          <div className="text-xs text-muted-foreground">Across all projects</div>
+          <div className="text-xs text-muted-foreground">Change orders</div>
+        </div>
+        <div className={cn("border rounded-xl p-4", stats.fssPassingUnits > 0 && stats.fssPassingUnits === stats.fssTotalUnits ? "bg-primary/5 border-primary/20" : "bg-card border-border")}>
+          <div className="flex items-center gap-2 mb-1">
+            <Radiation className="w-4 h-4 text-primary" />
+            <span className="text-xs font-mono text-primary uppercase tracking-wider">FSS Units</span>
+          </div>
+          <div className="text-3xl font-bold text-primary">
+            {stats.fssPassingUnits}<span className="text-base text-muted-foreground">/{stats.fssTotalUnits}</span>
+          </div>
+          <div className="text-xs text-muted-foreground">Survey units passing</div>
+        </div>
+        <div className={cn("border rounded-xl p-4", stats.openRisksTotal > 0 ? "bg-red-500/5 border-red-500/20" : "bg-green-500/5 border-green-500/20")}>
+          <div className="flex items-center gap-2 mb-1">
+            <ShieldAlert className={cn("w-4 h-4", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")} />
+            <span className={cn("text-xs font-mono uppercase tracking-wider", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>Open Risks</span>
+          </div>
+          <div className={cn("text-3xl font-bold", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>{stats.openRisksTotal}</div>
+          <div className="text-xs text-muted-foreground">Across portfolio</div>
         </div>
       </div>
 
@@ -185,6 +212,8 @@ export default function ProgramDashboard() {
                   <th className="text-right px-3 py-3">VAC</th>
                   <th className="text-right px-3 py-3">Latest Period</th>
                   <th className="text-right px-3 py-3">Pending Δ</th>
+                  <th className="text-right px-3 py-3">FSS Progress</th>
+                  <th className="text-right px-3 py-3">Open Risks</th>
                   <th className="w-10"></th>
                 </tr>
               </thead>
@@ -233,6 +262,31 @@ export default function ProgramDashboard() {
                         {p.pendingChanges > 0 ? (
                           <span className="bg-yellow-500/15 text-yellow-400 text-[10px] font-mono px-1.5 py-0.5 rounded-full border border-yellow-500/20">
                             {p.pendingChanges}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
+                      </td>
+                      <td className="text-right px-3 py-3">
+                        {p.fssTotal > 0 ? (
+                          <span className={cn(
+                            "text-[10px] font-mono px-1.5 py-0.5 rounded-full border",
+                            p.fssFailing > 0
+                              ? "bg-red-500/10 text-red-400 border-red-500/20"
+                              : p.fssPassing === p.fssTotal
+                              ? "bg-primary/10 text-primary border-primary/20"
+                              : "bg-muted/10 text-muted-foreground border-muted/20"
+                          )}>
+                            {p.fssPassing}/{p.fssTotal} pass
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">no surveys</span>
+                        )}
+                      </td>
+                      <td className="text-right px-3 py-3">
+                        {p.openRisks > 0 ? (
+                          <span className="bg-red-500/10 text-red-400 text-[10px] font-mono px-1.5 py-0.5 rounded-full border border-red-500/20">
+                            {p.openRisks}
                           </span>
                         ) : (
                           <span className="text-muted-foreground text-xs">—</span>

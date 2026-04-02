@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { evmSnapshotsTable, changeLogTable, boqItemsTable, projectsTable } from "@workspace/db/schema";
-import { eq, desc, asc, sql } from "drizzle-orm";
+import { evmSnapshotsTable, changeLogTable, boqItemsTable, projectsTable, riskRegisterTable, marssimSurveysTable } from "@workspace/db/schema";
+import { eq, desc, asc, sql, and } from "drizzle-orm";
 
 const router = Router();
 
@@ -184,6 +184,21 @@ router.get("/program/evm-summary", async (req, res) => {
         .where(eq(changeLogTable.projectId, p.id));
       const pendingChanges = changesPending[0]?.cnt ?? 0;
 
+      // MARSSIM FSS survey progress — aggregate across all surveys for this project
+      const marssimSurveys = await db.select({
+        totalUnits:   sql<number>`coalesce(sum(total_survey_units),0)::int`,
+        passingUnits: sql<number>`coalesce(sum(passing_units),0)::int`,
+        failingUnits: sql<number>`coalesce(sum(failing_units),0)::int`,
+        surveyCount:  sql<number>`count(*)::int`,
+      }).from(marssimSurveysTable).where(eq(marssimSurveysTable.projectId, p.id));
+      const marssim = marssimSurveys[0] ?? { totalUnits: 0, passingUnits: 0, failingUnits: 0, surveyCount: 0 };
+
+      // Open risk count
+      const openRisksQ = await db.select({ cnt: sql<number>`count(*)::int` })
+        .from(riskRegisterTable)
+        .where(and(eq(riskRegisterTable.projectId, p.id), eq(riskRegisterTable.status, "open")));
+      const openRisks = openRisksQ[0]?.cnt ?? 0;
+
       return {
         projectId: p.id,
         projectName: p.name,
@@ -200,6 +215,11 @@ router.get("/program/evm-summary", async (req, res) => {
         latestPeriod: latestSnap?.periodLabel ?? null,
         latestDate: latestSnap?.periodDate ?? null,
         pendingChanges,
+        fssTotal:    marssim.totalUnits,
+        fssPassing:  marssim.passingUnits,
+        fssFailing:  marssim.failingUnits,
+        fssSurveys:  marssim.surveyCount,
+        openRisks,
       };
     }));
 

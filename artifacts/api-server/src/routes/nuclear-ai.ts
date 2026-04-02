@@ -12,6 +12,9 @@
 
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { db } from "@workspace/db";
+import { siteBriefTable } from "@workspace/db/schema";
+import { desc } from "drizzle-orm";
 
 const router = Router();
 
@@ -73,16 +76,32 @@ router.post("/api/nuclear-ai", async (req, res) => {
 
   const context = CALC_CONTEXT[calculator] ?? `${calculator} nuclear engineering calculator.`;
 
+  // Pull site intelligence brief to ground the AI in project-specific context
+  let siteCtx = "";
+  try {
+    const [brief] = await db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1);
+    if (brief) {
+      const parts: string[] = [];
+      if (brief.facilityName) parts.push(`Facility: ${brief.facilityName}`);
+      if (brief.licenseNumber) parts.push(`License: ${brief.licenseNumber}`);
+      if (brief.phase)         parts.push(`D&D Phase: ${brief.phase}`);
+      if (brief.isotopes)      parts.push(`Isotopes of record: ${brief.isotopes}`);
+      if (brief.dcglValues)    parts.push(`Site DCGL values: ${brief.dcglValues}`);
+      if (brief.rpsName)       parts.push(`RPS/HP: ${brief.rpsName}`);
+      if (parts.length)        siteCtx = `\nSITE INTELLIGENCE (from Site Brief):\n${parts.join("\n")}\n`;
+    }
+  } catch (_) {}
+
   const userMsg = `
 Calculator: ${context}
-
+${siteCtx}
 INPUTS:
 ${JSON.stringify(inputs, null, 2)}
 
 RESULTS:
 ${JSON.stringify(outputs, null, 2)}
 
-Interpret these results in NRC regulatory language and provide actionable findings for the D&D engineer.
+Interpret these results in NRC regulatory language and provide actionable findings for the D&D engineer. Where site-specific DCGL values or isotopes are provided above, use those exact values — do not substitute generic defaults.
 `.trim();
 
   if (!OPENAI_KEY) {
