@@ -145,23 +145,24 @@ const STANDARDS: Standard[] = [
       {
         id: "nec-gfci",
         label: "GFCI Protection — Required Ampere Rating Threshold (NEC 210.8)",
-        description: "GFCI protection is required for 15A and 20A, 125V through 250V receptacles in specified locations. Check if the circuit qualifies for GFCI-required service.",
+        description: "GFCI protection is required for 15A and 20A, 125V-rated receptacles (fed by 120V circuits) through 250V in specified locations. 120V circuits use 125V-rated receptacles and are fully in scope. Check if the circuit requires GFCI protection.",
         inputs: [
           { id: "circuit_a", label: "Circuit Rating", unit: "A", defaultVal: 20, min: 1, max: 60, step: 1 },
-          { id: "voltage_v", label: "Circuit Voltage", unit: "V", defaultVal: 120, min: 100, max: 480, step: 1 },
-          { id: "location", label: "Location (0=Dry commercial, 1=Bathroom/Kitchen/Garage/Outdoor/Crawl/etc.)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
+          { id: "voltage_v", label: "Circuit Voltage (120 V = standard US single-phase)", unit: "V", defaultVal: 120, min: 100, max: 480, step: 1 },
+          { id: "location", label: "Location (0=Dry commercial/office, 1=Bathroom/Kitchen/Garage/Outdoor/Crawlspace/etc.)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
         ],
         compute: ({ circuit_a, voltage_v, location }) => {
-          const inGfciRange = circuit_a <= 20 && voltage_v >= 125 && voltage_v <= 250;
+          const inGfciRange = circuit_a <= 20 && voltage_v >= 110 && voltage_v <= 250;
           const requiredLocation = location >= 0.5;
+          const gfciRequired = inGfciRange && requiredLocation;
           return {
-            pass: inGfciRange && requiredLocation ? false : true,
+            pass: !gfciRequired,
             citation: "NEC 2023 §210.8(A) / §210.8(B)",
-            note: inGfciRange && requiredLocation
-              ? `${circuit_a}A, ${voltage_v}V circuit in a GFCI-required location — GFCI receptacle or GFCI breaker REQUIRED. ✓ (Reminder: this check confirms the requirement exists, not that GFCI is installed.)`
+            note: gfciRequired
+              ? `${circuit_a}A, ${voltage_v}V circuit in a GFCI-required location — GFCI receptacle or GFCI circuit breaker is REQUIRED per NEC §210.8. (This check flags the requirement; verify GFCI device is installed.)`
               : inGfciRange && !requiredLocation
-              ? `${circuit_a}A, ${voltage_v}V circuit — verify location classification. GFCI may still be required depending on specific occupancy per NEC §210.8.`
-              : `${circuit_a}A or ${voltage_v}V is outside the 15/20A, 125–250V GFCI applicability window per NEC §210.8. Standard receptacle protection applies.`,
+              ? `${circuit_a}A, ${voltage_v}V circuit — location classified as non-required. Verify occupancy type; GFCI may still apply depending on specific use per NEC §210.8.`
+              : `${circuit_a}A / ${voltage_v}V is outside the ≤20A, 110–250V GFCI scope per NEC §210.8. Standard protection applies.`,
           };
         },
       },
@@ -1263,7 +1264,8 @@ export default function ComplianceChecker() {
                             max={inp.max}
                             step={inp.step}
                             onChange={e => {
-                              setInputVals(v => ({ ...v, [inp.id]: parseFloat(e.target.value) }));
+                              const parsed = parseFloat(e.target.value);
+                              setInputVals(v => ({ ...v, [inp.id]: isNaN(parsed) ? inp.defaultVal : parsed }));
                               setResult(null);
                             }}
                             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono"
