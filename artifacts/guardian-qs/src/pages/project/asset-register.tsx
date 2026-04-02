@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Cog, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -231,6 +232,8 @@ export default function AssetRegister() {
           );
         })}
       </div>
+
+      <AIInsightPanel projectId={projectId!} page="motor-assets" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useRoute, Link } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   TrendingUp, TrendingDown, Minus, Plus, Trash2, Edit2, X, CheckCircle2,
@@ -564,6 +565,8 @@ export default function ProjectControls() {
           </div>
         </div>
       )}
+
+      <AIInsightPanel projectId={projectId!} page="controls" />
 
       {/* Change Log Dialog */}
       <Dialog open={showChangeForm} onOpenChange={v => { setShowChangeForm(v); if (!v) { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); } }}>

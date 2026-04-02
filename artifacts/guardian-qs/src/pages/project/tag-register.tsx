@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tag, Plus, Trash2, Loader2, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -192,6 +193,8 @@ export default function TagRegister() {
           </div>
         </div>
       )}
+
+      <AIInsightPanel projectId={projectId!} page="tag-register" />
     </div>
   );
 }

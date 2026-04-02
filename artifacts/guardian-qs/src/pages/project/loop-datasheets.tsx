@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   FileCode2, Plus, Trash2, ChevronDown, ChevronUp, Loader2,
@@ -239,6 +240,8 @@ export default function LoopDatasheets() {
           );
         })}
       </div>
+
+      <AIInsightPanel projectId={projectId!} page="loop-datasheets" />
     </div>
   );
 }

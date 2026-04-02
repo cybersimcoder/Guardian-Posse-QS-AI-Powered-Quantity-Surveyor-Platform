@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, Plus, X, TrendingUp, TrendingDown, Minus,
@@ -452,6 +453,8 @@ export default function RiskRegister() {
           )}
         </div>
       </div>
+
+      <AIInsightPanel projectId={projectId!} page="risk" />
 
       {/* ── Add / Edit Modal ─────────────────────────────────────────── */}
       <Dialog open={showModal} onOpenChange={v => { if (!v) setShowModal(false); }}>

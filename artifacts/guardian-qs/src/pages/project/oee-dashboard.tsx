@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BarChart2, Plus, Trash2, Loader2, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -261,6 +262,8 @@ export default function OeeDashboard() {
           </div>
         </div>
       )}
+
+      <AIInsightPanel projectId={projectId!} page="oee" />
     </div>
   );
 }

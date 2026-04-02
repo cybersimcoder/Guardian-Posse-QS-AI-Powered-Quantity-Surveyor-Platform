@@ -1,0 +1,257 @@
+/**
+ * POST /api/projects/:projectId/page-intelligence
+ *
+ * AI intelligence layer for all Guardian QS engineering pages.
+ * Collects cross-page data from the DB, then asks the AI to surface:
+ *   - insights   (observations about the page data)
+ *   - alerts     (problems that need action)
+ *   - suggestions (actionable next steps)
+ *   - calculators (relevant Kojie Tools links with pre-fill)
+ *   - crossLinks  (connections to other Guardian QS pages)
+ *   - autoFill    (suggested values for the next form entry)
+ *
+ * Caches are implicit via the client's React Query staleTime.
+ */
+
+import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  projectsTable, boqItemsTable, riskRegisterTable,
+  loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
+  motorAssetTable, oeeRecordTable, evmSnapshotsTable, changeLogTable,
+} from "@workspace/db/schema";
+import { eq, desc } from "drizzle-orm";
+
+const router = Router();
+
+const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? "";
+
+// ── Response shape ────────────────────────────────────────────────────────────
+interface Insight    { text: string; severity: "info" | "warn" | "alert"; category?: string }
+interface Suggestion { text: string; actionLabel?: string; actionData?: Record<string,string> }
+interface CrossLink  { page: string; path: string; label: string; reason: string }
+interface Calculator { slug: string; label: string; reason: string; preFill: Record<string,string> }
+
+interface PageIntelligence {
+  insights:     Insight[];
+  suggestions:  Suggestion[];
+  crossLinks:   CrossLink[];
+  calculators:  Calculator[];
+  autoFill:     Record<string,string>;
+  summary:      string;
+}
+
+// ── Fallback per page ─────────────────────────────────────────────────────────
+const FALLBACKS: Record<string, PageIntelligence> = {
+  risk: {
+    summary: "Review your risk register for uncovered schedule and cost risks.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Add probability and impact scores to all open risks." }],
+    crossLinks: [{ page: "EVM", path: "controls", label: "Project Controls", reason: "High cost risks should drive EAC sensitivity analysis." }],
+    calculators: [{ slug: "timeline-estimator", label: "Timeline Estimator", reason: "Model schedule impact of high-probability risks.", preFill: {} }],
+    autoFill: {},
+  },
+  "loop-datasheets": {
+    summary: "Ensure all instrument tags have complete range and fail-state data.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Cross-check all instrument tags against the SCADA Tag Register." }],
+    crossLinks: [{ page: "SCADA Tag Register", path: "tag-register", label: "Tag Register", reason: "Verify all datasheet tags exist in the tag register." }],
+    calculators: [{ slug: "loop-power-budget", label: "4-20 mA Loop Budget", reason: "Verify transmitter compliance voltage across cable distances.", preFill: {} }],
+    autoFill: {},
+  },
+  "tag-register": {
+    summary: "Validate tag naming conventions and address assignments.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Check for duplicate Modbus addresses across tags." }],
+    crossLinks: [{ page: "Loop Datasheets", path: "loop-datasheets", label: "Loop Datasheets", reason: "Tags without loop datasheets may be undocumented instruments." }],
+    calculators: [{ slug: "scada-tag-bandwidth", label: "SCADA Tag Bandwidth", reason: "Calculate total network bandwidth from tag count and update rates.", preFill: {} }],
+    autoFill: {},
+  },
+  "loop-performance": {
+    summary: "Review loops with high overshoot or long settle times for retuning.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Log updated PID gains after every tuning session." }],
+    crossLinks: [{ page: "SCADA Tag Register", path: "tag-register", label: "Tag Register", reason: "Loop tags should match SCADA tag register entries." }],
+    calculators: [{ slug: "pid-tuning", label: "PID Tuning Calculator", reason: "Ziegler-Nichols or IMC-PID gain calculation from FOPDT model.", preFill: {} }],
+    autoFill: {},
+  },
+  "motor-assets": {
+    summary: "Review motor nameplate data and VFD sizing for all active drives.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Add FLA values for all motors to enable NEC 430 compliance checks." }],
+    crossLinks: [{ page: "OEE Dashboard", path: "oee-dashboard", label: "OEE Dashboard", reason: "Motor downtime directly impacts availability metrics." }],
+    calculators: [{ slug: "motor-circuit-calculator", label: "Motor Circuit Calculator", reason: "Verify NEC 430 conductor and breaker sizing for each motor.", preFill: {} }],
+    autoFill: {},
+  },
+  oee: {
+    summary: "Identify the dominant OEE loss driver and apply targeted improvement actions.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Focus on the lowest of Availability, Performance, or Quality first." }],
+    crossLinks: [{ page: "Motor & Drive Assets", path: "asset-register", label: "Motor Assets", reason: "Availability losses often trace to motor or drive failures." }],
+    calculators: [{ slug: "oee-calculator", label: "OEE Calculator", reason: "Verify OEE calculation and benchmark against world-class targets.", preFill: {} }],
+    autoFill: {},
+  },
+  controls: {
+    summary: "EVM indicators suggest reviewing earned value against actuals.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Add a period snapshot for the current reporting period." }],
+    crossLinks: [{ page: "Risk Register", path: "risk", label: "Risk Register", reason: "Cost and schedule variances should be reflected in the risk register." }],
+    calculators: [{ slug: "evm-calculator", label: "EVM Calculator", reason: "Calculate full EVM metrics from your latest period data.", preFill: {} }],
+    autoFill: {},
+  },
+};
+
+// ── Page-specific DB loaders ──────────────────────────────────────────────────
+async function loadPageData(page: string, projectId: number) {
+  switch (page) {
+    case "risk": {
+      const rows = await db.select().from(riskRegisterTable).where(eq(riskRegisterTable.projectId, projectId)).limit(50);
+      return rows.map(r => ({ title: r.title, cat: r.category, prob: r.probability, impact: r.impact, status: r.status, trend: r.trend, owner: r.owner, mitigation: r.mitigation }));
+    }
+    case "loop-datasheets": {
+      const rows = await db.select().from(loopDatasheetTable).where(eq(loopDatasheetTable.projectId, projectId)).limit(50);
+      return rows.map(r => ({ tag: r.instrumentTag, type: r.instrumentType, fluid: r.processFluid, min: r.minRange, max: r.maxRange, units: r.units, failState: r.failState, signal: r.signal, location: r.location }));
+    }
+    case "tag-register": {
+      const rows = await db.select().from(tagRegisterTable).where(eq(tagRegisterTable.projectId, projectId)).limit(100);
+      return rows.map(r => ({ tag: r.tagName, addr: r.address, type: r.dataType, unit: r.unit, proto: r.protocol, rate: r.updateRateMs, desc: r.description }));
+    }
+    case "loop-performance": {
+      const rows = await db.select().from(loopPerformanceTable).where(eq(loopPerformanceTable.projectId, projectId)).orderBy(desc(loopPerformanceTable.tuneDate)).limit(50);
+      return rows.map(r => ({ tag: r.loopTag, ctrl: r.controllerType, kp: r.kp, ki: r.ki, kd: r.kd, overshoot: r.overshootPct, settle: r.settleTimeSec, sp: r.setpoint, pv: r.processVar, method: r.tuningMethod, status: r.status }));
+    }
+    case "motor-assets": {
+      const rows = await db.select().from(motorAssetTable).where(eq(motorAssetTable.projectId, projectId)).limit(50);
+      return rows.map(r => ({ tag: r.assetTag, desc: r.description, hp: r.motorHp, v: r.voltage, fla: r.fla, rpm: r.ratedRpm, vfd: r.starterType === "VFD", vfdKva: r.vfdKva, status: r.status, loc: r.location }));
+    }
+    case "oee": {
+      const rows = await db.select().from(oeeRecordTable).where(eq(oeeRecordTable.projectId, projectId)).orderBy(desc(oeeRecordTable.recordDate)).limit(30);
+      return rows.map(r => ({ line: r.lineName, date: r.recordDate, shift: r.shift, avail: r.availabilityPct, perf: r.performancePct, qual: r.qualityPct, oee: r.oeePct, good: r.goodParts, reject: r.rejectParts }));
+    }
+    case "controls": {
+      const [snaps, changes] = await Promise.all([
+        db.select().from(evmSnapshotsTable).where(eq(evmSnapshotsTable.projectId, projectId)).orderBy(desc(evmSnapshotsTable.periodDate)).limit(10),
+        db.select().from(changeLogTable).where(eq(changeLogTable.projectId, projectId)).limit(20),
+      ]);
+      return { snaps: snaps.map(s => ({ period: s.periodLabel, pv: s.plannedPct, ev: s.earnedPct, ac: s.actualCost })), changes: changes.map(c => ({ ref: c.changeRef, title: c.title, status: c.status, cost: c.costImpact, days: c.scheduleImpactDays })) };
+    }
+    default:
+      return [];
+  }
+}
+
+// ── System prompt ─────────────────────────────────────────────────────────────
+function buildSystemPrompt(page: string): string {
+  return `You are an AI engineering intelligence assistant embedded in Guardian QS — a nuclear decommissioning and industrial project management platform by Guardian Posse / Kojie.works.
+
+You are analysing the "${page}" page of a project and must return ONLY a JSON object with this exact shape:
+{
+  "summary": "<one sentence executive summary of the page's current state>",
+  "insights": [
+    { "text": "<observation>", "severity": "info" | "warn" | "alert", "category": "<optional tag>" }
+  ],
+  "suggestions": [
+    { "text": "<actionable suggestion>", "actionLabel": "<optional short button label>", "actionData": { "<key>": "<value>" } }
+  ],
+  "crossLinks": [
+    { "page": "<page name>", "path": "<route slug e.g. risk, loop-datasheets, tag-register, loop-performance, asset-register, oee-dashboard, controls>", "label": "<link label>", "reason": "<why this page is relevant>" }
+  ],
+  "calculators": [
+    { "slug": "<kojie-tools calculator slug>", "label": "<calculator name>", "reason": "<why it applies to this page data>", "preFill": { "<paramKey>": "<value>" } }
+  ],
+  "autoFill": { "<formFieldName>": "<suggested value>" }
+}
+
+Rules:
+- insights: 2–5 items. severity "alert" = needs immediate action, "warn" = worth investigating, "info" = useful observation
+- suggestions: 2–4 actionable items specific to what the data shows
+- crossLinks: 1–3 links to other Guardian QS pages where this data has implications
+- calculators: 2–4 relevant Kojie Tools calculators with page-appropriate pre-filled values
+- autoFill: key/value pairs mapping to the page's add-form field names, based on patterns in the existing data
+- Be specific: reference actual tag names, loop IDs, risk titles, OEE values, or motor tags when you can
+- For nuclear D&D projects, prioritise safety and regulatory compliance insights
+- Available calc slugs include: arc-flash-calculator, fault-current-calculator, wire-sizing-calculator, motor-circuit-calculator, power-factor-correction, loop-power-budget, rtd-calculator, thermocouple-calculator, dp-flow-calculator, pid-tuning, modbus-rtu-timing, rs485-bus-design, scada-tag-bandwidth, poe-budget, control-loop-response, oee-calculator, mtbf-calculator, evm-calculator, s-curve-generator, dcgl-calculator, alara-calculator, wrs-calculator, timeline-estimator, labor-rate-calculator, risk-heat-map (not a calc—skip), process-capability`;
+}
+
+// ── Route ─────────────────────────────────────────────────────────────────────
+router.post("/projects/:projectId/page-intelligence", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const page = (req.body?.page as string) ?? "risk";
+
+    // Guard unknown pages
+    if (!FALLBACKS[page]) return res.status(400).json({ error: "unknown_page" });
+
+    // ── Load project + page data + cross-page context ──────────────────────
+    const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+    if (!project) return res.status(404).json({ error: "not_found" });
+
+    const [pageData, boqItems, risks] = await Promise.all([
+      loadPageData(page, projectId),
+      db.select({ desc: boqItemsTable.description, qty: boqItemsTable.plannedQuantity, pct: boqItemsTable.completionPct, rate: boqItemsTable.unitRate })
+        .from(boqItemsTable).where(eq(boqItemsTable.projectId, projectId)).limit(20),
+      db.select({ title: riskRegisterTable.title, prob: riskRegisterTable.probability, impact: riskRegisterTable.impact, cat: riskRegisterTable.category, status: riskRegisterTable.status })
+        .from(riskRegisterTable).where(eq(riskRegisterTable.projectId, projectId)).limit(20),
+    ]);
+
+    const bac = boqItems.reduce((s, b) => s + b.qty * (b.rate ?? 0), 0);
+    const ev  = boqItems.reduce((s, b) => s + (b.pct / 100) * b.qty * (b.rate ?? 0), 0);
+
+    const isNuclear = [project.name, project.address ?? ""].join(" ").toLowerCase()
+      .match(/nuclear|decom|rad|marssim|nrc|llw|waste/) != null;
+
+    // ── No AI — return fallback ────────────────────────────────────────────
+    if (!OPENAI_KEY) {
+      return res.json({ ...FALLBACKS[page], source: "fallback" });
+    }
+
+    // ── Build user message ─────────────────────────────────────────────────
+    const projectCtx = `Project: ${project.name} | ${project.status} | ${project.overallCompletion}% complete | Nuclear: ${isNuclear ? "YES" : "NO"} | BAC: $${Math.round(bac).toLocaleString()} | EV: $${Math.round(ev).toLocaleString()}`;
+    const boqCtx = boqItems.map(b => b.desc).join("; ");
+    const riskCtx = risks.map(r => `${r.title} (P${r.prob}×I${r.impact}, ${r.status})`).join("; ");
+    const pageDataStr = JSON.stringify(pageData, null, 0).slice(0, 3000); // token limit guard
+
+    const userMsg = `${projectCtx}
+BOQ scope: ${boqCtx || "none"}
+Active risks: ${riskCtx || "none"}
+Current page (${page}) data:
+${pageDataStr}`;
+
+    const aiRes = await fetch(`${OPENAI_BASE}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
+      body: JSON.stringify({
+        model: "gpt-4o",
+        temperature: 0.25,
+        max_tokens: 1400,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: buildSystemPrompt(page) },
+          { role: "user",   content: userMsg },
+        ],
+      }),
+    });
+
+    if (!aiRes.ok) {
+      console.error("[PageIntelligence] OpenAI error:", await aiRes.text());
+      return res.json({ ...FALLBACKS[page], source: "fallback" });
+    }
+
+    const aiJson = await aiRes.json() as any;
+    const raw = aiJson?.choices?.[0]?.message?.content ?? "{}";
+    let parsed: PageIntelligence;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return res.json({ ...FALLBACKS[page], source: "fallback" });
+    }
+
+    res.json({ ...parsed, source: "ai" });
+  } catch (err: any) {
+    console.error("[PageIntelligence]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+export default router;

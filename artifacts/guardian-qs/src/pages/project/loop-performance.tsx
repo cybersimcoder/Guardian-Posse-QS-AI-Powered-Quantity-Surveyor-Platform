@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Activity, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -202,6 +203,8 @@ export default function LoopPerformance() {
           );
         })}
       </div>
+
+      <AIInsightPanel projectId={projectId!} page="loop-performance" />
     </div>
   );
 }

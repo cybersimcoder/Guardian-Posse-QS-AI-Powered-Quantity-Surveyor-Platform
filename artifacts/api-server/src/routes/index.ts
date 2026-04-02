@@ -38,6 +38,7 @@ import motorAssetsRouter from "./motor-assets";
 import oeeRecordsRouter from "./oee-records";
 import evmRouter from "./evm";
 import recommendCalculatorsRouter from "./recommend-calculators";
+import pageIntelligenceRouter from "./page-intelligence";
 
 const router: IRouter = Router();
 
@@ -80,5 +81,6 @@ router.use(motorAssetsRouter);
 router.use(oeeRecordsRouter);
 router.use(evmRouter);
 router.use(recommendCalculatorsRouter);
+router.use(pageIntelligenceRouter);
 
 export default router;
