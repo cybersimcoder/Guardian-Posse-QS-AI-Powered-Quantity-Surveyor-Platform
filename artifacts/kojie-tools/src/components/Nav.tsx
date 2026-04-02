@@ -55,6 +55,7 @@ const CATEGORIES = [
       { label: "Volume Estimator",          path: "/volume-estimator",              desc: "BOQ volume from drawing dimensions" },
       { label: "Motor Circuit (NEC 430)",   path: "/motor-circuit-calculator",      desc: "FLA · 125% conductor · breaker max · NEMA starter · OL setting" },
       { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
+      { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
     ],
   },
   {
@@ -103,6 +104,8 @@ const CATEGORIES = [
       { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → volumetric flow · ISO 5167 orifice" },
       { label: "H₂S Safety Zones",         path: "/h2s-safety-calculator",         desc: "OSHA PEL · ACGIH TLV · IDLH · LEL · dilution CFM" },
       { label: "PSV Sizing — API 520",      path: "/psv-sizing",                    desc: "Required orifice area · gas, vapor & liquid · D–T designation" },
+      { label: "API Gravity & Density",     path: "/api-gravity-converter",         desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · temp correction" },
+      { label: "Gas Z-Factor (Hall-Y)",     path: "/gas-z-factor",                  desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ · Bg" },
     ],
   },
   {
@@ -141,6 +144,7 @@ const CATEGORIES = [
       { label: "Bolt Torque Calculator",      path: "/fastener-torque-calculator",    desc: "SAE 2/5/8 · A325/A490 · ISO 8.8/10.9 · preload · μ" },
       { label: "ASME VIII Pressure Vessel",  path: "/pressure-vessel-design",        desc: "Shell & head thickness · MAWP · joint efficiency · CA" },
       { label: "Fan & Blower Sizing",         path: "/fan-sizing",                    desc: "BHP · NEMA motor HP · specific speed · affinity laws" },
+      { label: "Psychrometric Calculator",    path: "/psychrometric-calculator",      desc: "Dry/wet bulb · dew point · humidity ratio · enthalpy · density · ASHRAE 55" },
     ],
   },
   {
@@ -159,6 +163,7 @@ const CATEGORIES = [
       { label: "Voltage Divider",            path: "/voltage-divider",               desc: "Vout · R2 · Vin solve · load effect · power" },
       { label: "555 Timer Calculator",       path: "/timer-555-calculator",          desc: "Astable freq + duty cycle · monostable pulse · E24 std values" },
       { label: "RLC Resonance Calculator",   path: "/rlc-resonance",                 desc: "f₀ · Q factor · bandwidth · series & parallel · impedance sweep" },
+      { label: "PCB Trace Width (IPC-2221)", path: "/pcb-trace-width",              desc: "External/internal copper · current capacity · mΩ/in · voltage drop" },
     ],
   },
   {

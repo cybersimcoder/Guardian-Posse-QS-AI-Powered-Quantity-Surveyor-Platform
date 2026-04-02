@@ -110,6 +110,11 @@ import MotorCircuitCalculator from "@/pages/MotorCircuitCalculator";
 import PowerFactorCorrection from "@/pages/PowerFactorCorrection";
 import Timer555Calculator from "@/pages/Timer555Calculator";
 import RLCResonanceCalculator from "@/pages/RLCResonanceCalculator";
+import PCBTraceWidth from "@/pages/PCBTraceWidth";
+import TransformerSizing from "@/pages/TransformerSizing";
+import APIGravityConverter from "@/pages/APIGravityConverter";
+import PsychrometricCalculator from "@/pages/PsychrometricCalculator";
+import GasZFactor from "@/pages/GasZFactor";
 import BlogList from "@/pages/BlogList";
 import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
@@ -203,6 +208,11 @@ function Router() {
           <Route path="/power-factor-correction" component={PowerFactorCorrection} />
           <Route path="/timer-555-calculator" component={Timer555Calculator} />
           <Route path="/rlc-resonance" component={RLCResonanceCalculator} />
+          <Route path="/pcb-trace-width" component={PCBTraceWidth} />
+          <Route path="/transformer-sizing" component={TransformerSizing} />
+          <Route path="/api-gravity-converter" component={APIGravityConverter} />
+          <Route path="/psychrometric-calculator" component={PsychrometricCalculator} />
+          <Route path="/gas-z-factor" component={GasZFactor} />
           <Route path="/concrete-mix-design" component={ConcreteStrengthCalculator} />
           <Route path="/beam-calculator" component={BeamCalculator} />
           <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />
