@@ -10,7 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
-  FolderOpen, Star,
+  FolderOpen, Star, CalendarCheck,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -257,6 +257,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "System Reports",         path: "/reports",              icon: FileText },
     { name: "Project Calendar",       path: "/calendar",             icon: CalendarDays,   highlight: "teal" },
     { name: "Document Intelligence",  path: "/documents",            icon: FileCode2 },
+    { name: "Schedule Snapshot",      path: "/schedule-snapshot",    icon: CalendarCheck,   highlight: "teal" },
     { name: "Site Intelligence Brief",path: "/site-intelligence",    icon: Brain,           highlight: "teal" },
     { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
     { name: "Database Intelligence",  path: "/database-intelligence",icon: Database,        highlight: "teal" },

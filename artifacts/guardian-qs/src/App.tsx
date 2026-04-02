@@ -35,6 +35,7 @@ import AdminPanel from "@/pages/admin";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
+import ScheduleSnapshot from "@/pages/schedule-snapshot";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -90,6 +91,7 @@ function Router() {
         <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
         <Route path="/knowledge-graph" component={KnowledgeGraph} />
         <Route path="/database-intelligence" component={DatabaseIntelligence} />
+        <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />
