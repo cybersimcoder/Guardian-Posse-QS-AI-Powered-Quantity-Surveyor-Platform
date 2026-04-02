@@ -51,6 +51,9 @@ const ELECTRICAL_TOOLS = [
   { slug: "dp-flow-calculator",            label: "DP Flow Calculator",            desc: "Differential pressure → volumetric flow, density correction, orifice sizing", icon: <Droplets className="w-5 h-5" /> },
   { slug: "decon-method-selector",         label: "Decon Method Selector",         desc: "Surface decontamination technique selection by contamination type and substrate", icon: <ShieldAlert className="w-5 h-5" /> },
   { slug: "volume-estimator",              label: "Volume Estimator",              desc: "BOQ volume from drawing dimensions — concrete, soil, structural steel", icon: <Ruler className="w-5 h-5" /> },
+  { slug: "motor-circuit-calculator",     label: "Motor Circuit Calculator",      desc: "NEC 430 FLA tables, 125% conductor, 250% breaker max, NEMA starter & OL relay sizing", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "power-factor-correction",      label: "Power Factor Correction",       desc: "kVAR to reach target PF, capacitor bank μF at system voltage, demand charge savings", icon: <TrendingUp className="w-5 h-5" /> },
+  { slug: "transformer-sizing",           label: "Transformer Sizing (NEC 450)",  desc: "Next standard kVA, primary/secondary OCP per NEC 450.3(B), available fault kA at LV bus", icon: <Cable className="w-5 h-5" />, hot: true },
 ];
 
 const DATACENTER_TOOLS = [
@@ -79,6 +82,10 @@ const OGP_TOOLS = [
   { slug: "compressor-calculator",       label: "Compressor Power Calc",        desc: "Adiabatic compression BHP, shaft kW, stage count, discharge temperature for natural gas, CO₂, air", icon: <Wind className="w-5 h-5" />, hot: true },
   { slug: "pipe-wall-thickness",         label: "ASME B31.3 Wall Thickness",    desc: "Minimum pipe wall thickness per ASME B31.3 with CA, mill tolerance, weld factor, and MAWP", icon: <Layers className="w-5 h-5" />, hot: true },
   { slug: "dp-flow-calculator",          label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, orifice sizing, ISO 5167 — liquids and gases", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "h2s-safety-calculator",       label: "H₂S Safety Zones",             desc: "OSHA PEL, ACGIH TLV, IDLH, LEL exposure limits — dilution ventilation CFM", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "psv-sizing",                  label: "PSV Sizing — API 520",          desc: "Required orifice area for gas/vapor/liquid relief — D through T letter designation", icon: <Layers className="w-5 h-5" /> },
+  { slug: "api-gravity-converter",       label: "API Gravity & Density",        desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · ASTM D1250 temp correction", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "gas-z-factor",               label: "Gas Z-Factor (Hall-Y)",         desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ correction · Bg", icon: <Wind className="w-5 h-5" />, hot: true },
 ];
 
 const CIVIL_TOOLS = [
@@ -101,6 +108,7 @@ const MECH_TOOLS = [
   { slug: "thermal-expansion-calculator",  label: "Thermal Expansion",              desc: "Linear expansion ΔL and constrained thermal stress for 10 materials — steel, Al, copper, invar", icon: <Thermometer className="w-5 h-5" /> },
   { slug: "heat-exchanger-lmtd",           label: "LMTD Heat Exchanger",            desc: "Log mean temperature difference, effectiveness, required area A=Q/(U×LMTD) — counter/parallel flow", icon: <Thermometer className="w-5 h-5" /> },
   { slug: "fastener-torque-calculator",    label: "Fastener Torque & Preload",      desc: "Tightening torque and clamping force for SAE 2/5/8, A325/A490, ISO 8.8/10.9 bolts", icon: <Settings className="w-5 h-5" /> },
+  { slug: "psychrometric-calculator",     label: "Psychrometric Calculator",       desc: "Moist air state: humidity ratio, enthalpy BTU/kJ, density — RH/wet bulb/dew point input, ASHRAE 55 comfort", icon: <Thermometer className="w-5 h-5" />, hot: true },
 ];
 
 const COMP_TOOLS = [
@@ -112,6 +120,9 @@ const COMP_TOOLS = [
   { slug: "rc-time-constant",             label: "RC Time Constant",               desc: "τ = RC, 1–5τ charging curve, -3dB cutoff frequency — pF to mF, Ω to MΩ, with voltage table", icon: <Activity className="w-5 h-5" /> },
   { slug: "op-amp-gain",                  label: "Op-Amp Gain Calculator",          desc: "Gain, bandwidth, output voltage for inverting, non-inverting, voltage follower, differential configs", icon: <Cpu className="w-5 h-5" /> },
   { slug: "voltage-divider",              label: "Voltage Divider",                desc: "Solve for Vout, R2, or Vin — with load effect, current draw, and power dissipation", icon: <Zap className="w-5 h-5" /> },
+  { slug: "timer-555-calculator",        label: "555 Timer Calculator",           desc: "Astable freq + duty cycle (E24 R/C), monostable pulse width — diode trick for <50% duty", icon: <Clock className="w-5 h-5" />, hot: true },
+  { slug: "rlc-resonance",              label: "RLC Resonance Calculator",        desc: "Series/parallel f₀, Q, bandwidth, impedance sweep SVG — Chebyshev & Butterworth context", icon: <Activity className="w-5 h-5" /> },
+  { slug: "pcb-trace-width",            label: "PCB Trace Width (IPC-2221A)",     desc: "Min trace width for DC current — external/internal layers, resistance, voltage drop, power", icon: <Cpu className="w-5 h-5" />, hot: true },
 ];
 
 const SOFTWARE_TOOLS = [
@@ -152,8 +163,8 @@ const CATEGORY_META = [
     glow: "from-orange-500/10 to-transparent",
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Zap className="w-6 h-6" />,
-    headline: "Arc Flash · Fault Current · NEC Wire Sizing",
-    desc: "12 tools for E&I engineers and electricians — arc flash incident energy, available fault current, wire sizing, voltage drop, conduit fill, and loop signal calculations.",
+    headline: "Arc Flash · Fault Current · NEC Wire Sizing · Motor Circuit · Transformer",
+    desc: "15 tools for E&I engineers and electricians — arc flash incident energy, fault current, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, and loop signal calculations.",
     tools: ELECTRICAL_TOOLS,
   },
   {
@@ -191,8 +202,8 @@ const CATEGORY_META = [
     glow: "from-amber-500/10 to-transparent",
     badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     icon: <Waves className="w-6 h-6" />,
-    headline: "Pressure Drop · Pump BHP · Compressor · ASME B31.3",
-    desc: "5 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, and DP flow.",
+    headline: "Pressure Drop · Pump BHP · API Gravity · Gas Z-Factor · PSV · H₂S",
+    desc: "9 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, DP flow orifice sizing, H₂S safety zones, API 520 PSV sizing, API gravity conversion, and gas compressibility Z-factor.",
     tools: OGP_TOOLS,
   },
   {
@@ -217,8 +228,8 @@ const CATEGORY_META = [
     glow: "from-orange-500/10 to-transparent",
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Settings className="w-6 h-6" />,
-    headline: "Gears · Bearings · Hydraulics · Springs · Heat Transfer · Fasteners",
-    desc: "From the shop floor to the drawing board. Gear & belt drive ratios (AGMA), ISO 281 L10 bearing life, shaft torsion & ANSI key sizing, hydraulic cylinder force & flow, Wahl compression spring design, thermal expansion for 10 materials, LMTD heat exchanger area, and bolt torque-to-preload — free, no signup.",
+    headline: "Gears · Bearings · Hydraulics · Springs · Heat Transfer · Psychrometrics",
+    desc: "From the shop floor to the drawing board. Gear & belt drive ratios (AGMA), ISO 281 L10 bearing life, shaft torsion & ANSI key sizing, hydraulic cylinder force & flow, Wahl compression spring design, thermal expansion, LMTD heat exchanger, bolt torque-to-preload, and ASHRAE psychrometrics (humidity ratio, enthalpy, comfort) — free, no signup.",
     tools: MECH_TOOLS,
   },
   {
@@ -230,8 +241,8 @@ const CATEGORY_META = [
     glow: "from-violet-500/10 to-transparent",
     badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
     icon: <Network className="w-6 h-6" />,
-    headline: "Subnets · RAID · Base Conversion · RC · Op-Amp · Voltage Divider",
-    desc: "Networking meets electronics. IP subnet/CIDR with host range & broadcast, binary/hex/decimal/ASCII conversion, RAID 0/1/5/6/10 usable capacity, data transfer time, resistor color code (4 & 5-band), RC time constant & filter cutoff, op-amp gain (inverting/non-inverting/differential), and voltage divider with load effect — free, no account.",
+    headline: "Subnets · RAID · 555 Timer · RLC Resonance · PCB Trace · Op-Amp",
+    desc: "Networking meets electronics. IP subnet/CIDR, binary/hex/decimal/ASCII conversion, RAID usable capacity, data transfer time, resistor color code, RC time constant, op-amp gain, voltage divider, 555 timer (astable/monostable), RLC resonance with impedance sweep, and PCB trace width per IPC-2221A — free, no account.",
     tools: COMP_TOOLS,
   },
   {
