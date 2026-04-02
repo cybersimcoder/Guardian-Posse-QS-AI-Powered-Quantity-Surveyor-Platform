@@ -609,6 +609,8 @@ export default function RiskRegister() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AIInsightPanel projectId={projectId!} page="risk" />
     </div>
   );
 }

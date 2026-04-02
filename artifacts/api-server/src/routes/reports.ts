@@ -9,7 +9,7 @@ import {
   siteBriefTable,
   analysisJobsTable,
 } from "@workspace/db/schema";
-import { gte, count, avg, and, eq, desc, sql } from "drizzle-orm";
+import { gte, count, avg, and, eq, desc, sql, isNull } from "drizzle-orm";
 
 // ── MARSSIM / Nuclear decommissioning static context (Smith-East Lab / KUMC) ──
 const MARSSIM_CONTEXT = {
@@ -50,14 +50,33 @@ const MARSSIM_CONTEXT = {
 const router = Router();
 
 // ── Live context: merge saved SIB fields over MARSSIM_CONTEXT defaults ────────
-async function getLiveContext() {
+// Accepts optional projectId — tries project-specific brief first, falls back to global.
+async function getLiveContext(projectId?: number | null) {
   try {
-    const rows = await db
-      .select()
-      .from(siteBriefTable)
-      .orderBy(desc(siteBriefTable.updatedAt))
-      .limit(1);
-    const sib = rows[0] ?? null;
+    let sib: typeof siteBriefTable.$inferSelect | null = null;
+
+    // Try project-specific brief first if projectId provided
+    if (projectId != null && !isNaN(projectId)) {
+      const rows = await db
+        .select()
+        .from(siteBriefTable)
+        .where(eq(siteBriefTable.projectId, projectId))
+        .orderBy(desc(siteBriefTable.updatedAt))
+        .limit(1);
+      sib = rows[0] ?? null;
+    }
+
+    // Fall back to global brief
+    if (!sib) {
+      const rows = await db
+        .select()
+        .from(siteBriefTable)
+        .where(isNull(siteBriefTable.projectId))
+        .orderBy(desc(siteBriefTable.updatedAt))
+        .limit(1);
+      sib = rows[0] ?? null;
+    }
+
     if (!sib) return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null };
 
     return {
@@ -132,9 +151,10 @@ function thirtyDaysAgo() {
 }
 
 // ── Weekly Progress Report ──────────────────────────────────────────────────
-router.get("/reports/weekly", async (_req, res) => {
+router.get("/reports/weekly", async (req, res) => {
   const since = sevenDaysAgo();
-  const ctx = await getLiveContext();
+  const projectIdParam = req.query.projectId ? Number(req.query.projectId) : null;
+  const ctx = await getLiveContext(projectIdParam);
 
   const projects = await db.select().from(projectsTable);
   const recentMeasurements = await db
@@ -226,9 +246,10 @@ router.get("/reports/weekly", async (_req, res) => {
 });
 
 // ── Monthly QS Report ───────────────────────────────────────────────────────
-router.get("/reports/monthly", async (_req, res) => {
+router.get("/reports/monthly", async (req, res) => {
   const since = thirtyDaysAgo();
-  const ctx = await getLiveContext();
+  const projectIdParam = req.query.projectId ? Number(req.query.projectId) : null;
+  const ctx = await getLiveContext(projectIdParam);
 
   const projects = await db.select().from(projectsTable);
   const measurements = await db
@@ -313,8 +334,9 @@ router.get("/reports/monthly", async (_req, res) => {
 });
 
 // ── Deficiency Report ───────────────────────────────────────────────────────
-router.get("/reports/deficiency", async (_req, res) => {
-  const ctx = await getLiveContext();
+router.get("/reports/deficiency", async (req, res) => {
+  const projectIdParam = req.query.projectId ? Number(req.query.projectId) : null;
+  const ctx = await getLiveContext(projectIdParam);
   const projects = await db.select().from(projectsTable);
 
   const flagged = await db
@@ -391,8 +413,9 @@ router.get("/reports/deficiency", async (_req, res) => {
 });
 
 // ── MARSSIM Survey Status Report ────────────────────────────────────────────
-router.get("/reports/marssim-status", async (_req, res) => {
-  const ctx = await getLiveContext();
+router.get("/reports/marssim-status", async (req, res) => {
+  const projectIdParam = req.query.projectId ? Number(req.query.projectId) : null;
+  const ctx = await getLiveContext(projectIdParam);
   const projects = await db.select().from(projectsTable);
   const measurements = await db.select().from(measurementsTable);
   const photos = await db.select().from(photosTable);
