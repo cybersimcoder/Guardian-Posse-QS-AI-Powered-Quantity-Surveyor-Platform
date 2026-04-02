@@ -13,6 +13,55 @@ export interface BlogPostType {
 
 export const BLOG_POSTS: BlogPostType[] = [
   {
+    slug: "kojie-works-platform-integration-autospec-guardian-qs",
+    title: "One Project, Three Tools: How Kojie.works Connects AutoSpec, Kojie Tools, and Guardian QS",
+    category: "Software",
+    readTime: "6 min read",
+    excerpt: "Nuclear D&D engineers run DCGL calcs in one tab, build loop datasheets in another, and manage MARSSIM compliance in a third — then manually copy numbers between all three. Here's why that's a traceability risk and how the Kojie.works platform closes the loop.",
+    tags: ["AutoSpec", "Guardian QS", "Kojie Tools", "Nuclear Decommissioning", "SCADA", "Loop Datasheets", "MARSSIM", "Data Pipeline"],
+    image: "/kojie-tools/blog-marssim-software.jpg",
+    imageAlt: "Engineering platform connecting instrumentation design, regulatory calculators, and project compliance documentation",
+    toolCta: { label: "See the connected platform in action:", text: "Explore Demo Project →", path: "/guardian-qs" },
+    content: `
+<h2>The Three-Tab Problem</h2>
+<p>Walk through a nuclear decommissioning project office and you'll find the same pattern everywhere. One engineer has a DCGL calculator open in a browser tab. Another is building loop datasheets for the SCADA radiation monitoring network. The project manager is tracking MARSSIM survey unit compliance in a spreadsheet. Three workflows, three data sources, zero connection between them.</p>
+<p>When the DCGL value changes — because the health physicist updated the dose rate model after new characterization data came in — that change has to be manually propagated into the compliance module, the WRS test inputs, and the FSS report narrative. When a radiation monitor gets recalibrated and its operating range changes, that update lives in the instrument datasheet but never makes it into the compliance record that the NRC reviewer will scrutinize.</p>
+<p>This isn't an efficiency problem. It's a traceability problem. NUREG-1575 (MARSSIM) and 10 CFR 20.1402 require that every measurement, every DCGL comparison, and every survey pass/fail decision be fully traceable. Manual transcription between disconnected tools is where that traceability breaks.</p>
+
+<h2>How the Kojie.works Platform Is Built</h2>
+<p>Kojie.works is three interconnected products, not three separate apps:</p>
+<ul>
+<li><strong>Kojie Tools</strong> — 124 free engineering calculators across nuclear, electrical, mechanical, civil, data center, O&amp;G, and software engineering disciplines. No account required.</li>
+<li><strong>AutoSpec</strong> — A brand-agnostic automation engineering suite for sizing VFDs, building loop datasheets, managing SCADA tag registers, and documenting instrumentation for industrial control systems.</li>
+<li><strong>Guardian QS</strong> — A nuclear D&amp;D project management platform with MARSSIM-native survey unit tracking, 4-agent AI consensus, geotagged photo intelligence, EVM, and one-click NRC-ready FSS report generation.</li>
+</ul>
+<p>Each tool is useful standalone. But the platform value emerges from their connections.</p>
+
+<h2>Connection 1: Kojie Tools DCGL → Guardian QS Compliance</h2>
+<p>The DCGL Calculator on Kojie Tools computes Derived Concentration Guideline Levels for any combination of radionuclide, exposure scenario, and dose limit. It outputs the DCGL_W value (in Bq/g or pCi/g), the scaled average dose, and a residual dose projection in mrem/yr — the exact numbers that define a MARSSIM survey unit's pass threshold.</p>
+<p>In Guardian QS, every survey unit holds a DCGL_W reference. When a Kojie Tools DCGL calculation is pinned to a Guardian QS project, that reference populates automatically. The WRS test and Sign test calculators within Guardian QS read directly from the same value. If the DCGL changes — because the site-specific dose model was updated — one change propagates to every affected survey unit without manual re-entry.</p>
+<p>This matters most during NRC review. When a Request for Additional Information (RAI) asks "what DCGL did you use for survey unit 3B and what is the basis?" the answer is traceable from the FSS report back to the original DCGL calculation, timestamped, and signed by the engineer who ran it.</p>
+
+<h2>Connection 2: AutoSpec Loop Datasheets → Guardian QS Instrumentation Records</h2>
+<p>A nuclear D&amp;D project decommissions active systems before they can be torn down. That means the SCADA network monitoring the ventilation isolation valves, the radiation area monitors on the survey floor, and the effluent monitoring equipment all need to be documented — both for the I&amp;C turnover package and for the MARSSIM record of which instruments were used for measurements and with what calibrated range.</p>
+<p>AutoSpec manages loop datasheets for the instrumentation side: tag numbers, manufacturers, signal types (4-20mA, HART, Modbus), engineering unit ranges, and calibration status. Guardian QS tracks the same instruments in its tag register and loop datasheet module — but for the regulatory documentation context: what measurements were taken with each instrument, what the MDC was at the time of the survey, and whether the calibration was current.</p>
+<p>When a loop datasheet is published from AutoSpec to a Guardian QS project, the tag register populates without re-keying. Calibration range changes in AutoSpec flag as pending updates in the Guardian QS compliance record, preventing a common documentation error where the FSS report cites a measurement range that doesn't match the calibration certificate in the instrument file.</p>
+
+<h2>Connection 3: The Kojie Triad Intelligence Layer</h2>
+<p>Guardian QS's AI Watchdog agent monitors each project module individually — flagging anomalies in BOQ costs, identifying ALARA documentation gaps, detecting missing calibration records. But the Kojie Triad Intelligence layer operates across all three data sources simultaneously: site brief documents, field photos, and all nine project modules including the loop datasheets and tag register.</p>
+<p>A Triad finding might read: "FT-201 (flow transmitter, ventilation exhaust) appears in the AutoSpec loop datasheet with a range of 0-500 SCFM, but the SCADA tag register shows the last calibration range as 0-200 SCFM. This discrepancy affects scan survey grid calculations for Survey Unit 7, which uses this instrument for airborne radioactivity monitoring. Recommend verification before FSS data collection." No individual module would surface this — it requires data from AutoSpec, the tag register, and the survey unit module simultaneously.</p>
+
+<h2>Who This Is Built For</h2>
+<p>The three-platform architecture isn't designed for every engineering job. It's specifically built for nuclear decommissioning projects where the I&amp;C engineer, the health physicist, and the project manager are working the same site from different angles.</p>
+<p>The I&amp;C engineer uses AutoSpec to document and size the active monitoring systems that will stay in place through decommissioning. The health physicist uses Kojie Tools to run the DCGL, WRS, and MDC calculations that define survey requirements. The project manager uses Guardian QS to track the decommissioning milestones, manage the BOQ, and generate the NRC-ready documentation package.</p>
+<p>When all three are working in the same platform, the data flows instead of being manually transcribed. That's the difference between a traceability chain that holds under NRC scrutiny and one that unravels during RAI review.</p>
+
+<h2>Getting Started</h2>
+<p>All three platforms have free entry points. Kojie Tools requires no account — all 124 calculators are open to any engineer. AutoSpec is free for all calculation tools. Guardian QS includes a full demo project — Elk Creek Generating Station — with pre-loaded BOQ, risk register, SCADA tags, loop datasheets, MARSSIM survey data, and AI-generated insights, so you can explore the full platform before uploading a single piece of your own project data.</p>
+<p>The demo project is built from a real decommissioning scenario with realistic numbers. Run the Triad Intelligence synthesis to see how the AI correlates data across all three sources. Then start your own project — the first project is free, DCGL and WRS calculators are included, and the FSS report generator requires no prior data entry beyond what you've already collected in the field.</p>
+    `.trim(),
+  },
+  {
     slug: "marssim-software-2026",
     title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026",
     category: "Software",

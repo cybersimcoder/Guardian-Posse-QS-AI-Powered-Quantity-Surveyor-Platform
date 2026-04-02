@@ -62,6 +62,12 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <span>↑ KOJIE.WORKS</span>
             </a>
+            <a
+              href="/kojie-tools/blog"
+              className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all"
+            >
+              <span>KNOWLEDGE BASE</span>
+            </a>
           </div>
           
           <div className="hidden md:flex gap-6 items-center">
