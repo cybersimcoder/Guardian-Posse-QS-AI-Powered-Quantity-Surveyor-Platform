@@ -292,10 +292,10 @@ export default function Nav() {
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md" ref={navRef}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 gap-2">
+        <div className="flex items-center h-16 gap-2">
 
-          {/* Logo */}
-          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
+          {/* Logo — far left */}
+          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0 mr-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
               <Atom className="w-4 h-4 text-primary" />
             </div>
@@ -307,7 +307,7 @@ export default function Nav() {
             </div>
           </button>
 
-          {/* Desktop — category nav */}
+          {/* Desktop — all nav items centered */}
           <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
             {CATEGORIES.map(cat => {
               const isOpen = activeCategory === cat.key;
@@ -430,15 +430,16 @@ export default function Nav() {
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Desktop — right side links */}
-          <div className="hidden lg:flex items-center gap-1 shrink-0">
+            {/* Separator */}
+            <div className="w-px h-5 bg-border mx-1 shrink-0" />
+
+            {/* Blog, MARSSIM, AutoSpec — grouped with nav */}
             {TOP_LINKS.map(l => (
               <button
                 key={l.path}
                 onClick={() => navigate(l.path)}
-                className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
+                className={`px-3 py-2 text-xs font-mono rounded-lg transition-all duration-200 ${
                   isTopActive(l.path)
                     ? "text-primary bg-primary/10"
                     : "text-primary hover:text-white hover:bg-primary/10"
@@ -454,13 +455,15 @@ export default function Nav() {
             >
               AUTOSPEC ↗
             </a>
-            <a
-              href={PLATFORM_URL}
-              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
-            >
-              Try Kojie →
-            </a>
           </div>
+
+          {/* Desktop — Try Kojie far right */}
+          <a
+            href={PLATFORM_URL}
+            className="hidden lg:flex shrink-0 ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
+          >
+            Try Kojie →
+          </a>
 
           {/* Mobile hamburger */}
           <button
