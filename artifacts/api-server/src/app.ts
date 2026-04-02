@@ -1,50 +1,150 @@
-import express, { type Express } from "express";
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
+import compression from "compression";
+import helmet from "helmet";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
 
 const app: Express = express();
 
+// ── Security headers ────────────────────────────────────────────────────────
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  contentSecurityPolicy: false, // handled by the frontend
+}));
+
+// ── CORS ────────────────────────────────────────────────────────────────────
+const ALLOWED_ORIGINS = [
+  /\.replit\.dev$/,
+  /\.janeway\.replit\.dev$/,
+  /\.replit\.app$/,
+  /localhost/,
+  /127\.0\.0\.1/,
+];
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin) return cb(null, true);              // server-to-server / curl
+    if (ALLOWED_ORIGINS.some(p => p.test(origin))) return cb(null, true);
+    cb(new Error(`CORS: origin ${origin} not allowed`));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email"],
+}));
+
+// ── Response compression (gzip) ─────────────────────────────────────────────
+app.use(compression({
+  threshold: 1024,   // only compress responses > 1 KB
+  level: 6,          // balanced speed vs ratio
+  filter: (req, res) => {
+    if (req.headers["x-no-compression"]) return false;
+    return compression.filter(req, res);
+  },
+}));
+
+// ── Rate limiting ────────────────────────────────────────────────────────────
+// General API — 200 req / minute per IP
+const generalLimiter = rateLimit({
+  windowMs:         60 * 1000,
+  max:              200,
+  standardHeaders:  "draft-7",
+  legacyHeaders:    false,
+  message:          { error: "too_many_requests", retryAfterMs: 60000 },
+  skip: (req) => req.path === "/health",
+});
+
+// AI endpoints — expensive; 20 req / minute per IP
+const aiLimiter = rateLimit({
+  windowMs:         60 * 1000,
+  max:              20,
+  standardHeaders:  "draft-7",
+  legacyHeaders:    false,
+  message:          { error: "ai_rate_limit_exceeded", retryAfterMs: 60000 },
+  keyGenerator: (req) =>
+    (req.headers["x-user-email"] as string) || ipKeyGenerator(req),
+});
+
+app.use(generalLimiter);
+
+// ── Health check (before body parsers — fast path) ──────────────────────────
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
+});
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
+});
+app.get("/api-server/api/health", (_req, res) => {
+  res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
+});
+
+// ── Stripe webhooks (raw body, before JSON parser) ──────────────────────────
 app.post(
-  '/api-server/api/stripe/webhook',
-  express.raw({ type: 'application/json' }),
+  "/api-server/api/stripe/webhook",
+  express.raw({ type: "application/json" }),
   async (req, res) => {
-    const signature = req.headers['stripe-signature'];
-    if (!signature) return res.status(400).json({ error: 'Missing stripe-signature' });
+    const signature = req.headers["stripe-signature"];
+    if (!signature) return res.status(400).json({ error: "Missing stripe-signature" });
     try {
       const sig = Array.isArray(signature) ? signature[0] : signature;
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
       res.status(200).json({ received: true });
     } catch (error: any) {
-      console.error('Webhook error:', error.message);
-      res.status(400).json({ error: 'Webhook processing error' });
+      console.error("Webhook error:", error.message);
+      res.status(400).json({ error: "Webhook processing error" });
     }
-  }
+  },
 );
 
 app.post(
-  '/api/stripe/webhook',
-  express.raw({ type: 'application/json' }),
+  "/api/stripe/webhook",
+  express.raw({ type: "application/json" }),
   async (req, res) => {
-    const signature = req.headers['stripe-signature'];
-    if (!signature) return res.status(400).json({ error: 'Missing stripe-signature' });
+    const signature = req.headers["stripe-signature"];
+    if (!signature) return res.status(400).json({ error: "Missing stripe-signature" });
     try {
       const sig = Array.isArray(signature) ? signature[0] : signature;
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
       res.status(200).json({ received: true });
     } catch (error: any) {
-      console.error('Webhook error:', error.message);
-      res.status(400).json({ error: 'Webhook processing error' });
+      console.error("Webhook error:", error.message);
+      res.status(400).json({ error: "Webhook processing error" });
     }
-  }
+  },
 );
 
-app.use(cors());
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
-app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
+// ── Body parsers (tighter limits for JSON) ──────────────────────────────────
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+// Only allow large payloads for document/photo upload paths
+app.use("/api/upload",        express.raw({ type: "*/*", limit: "50mb" }));
+app.use("/api-server/upload", express.raw({ type: "*/*", limit: "50mb" }));
+app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "10mb" }));
 
+// ── AI rate limiter on expensive endpoints ──────────────────────────────────
+app.use([
+  "/api/projects/:id/watchdog",
+  "/api/projects/:id/triad",
+  "/api/projects/:id/page-intelligence",
+  "/api/projects/:id/quick-ask",
+  "/api-server/api/projects/:id/watchdog",
+  "/api-server/api/projects/:id/triad",
+], aiLimiter);
+
+// ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);
 app.use("/api-server/api", router);
+
+// ── 404 handler ─────────────────────────────────────────────────────────────
+app.use((_req, res) => {
+  res.status(404).json({ error: "not_found" });
+});
+
+// ── Global error handler ─────────────────────────────────────────────────────
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  const status = err.status ?? err.statusCode ?? 500;
+  console.error(`[API Error] ${status}`, err?.message ?? err);
+  res.status(status).json({ error: err?.message ?? "internal_server_error" });
+});
 
 export default app;

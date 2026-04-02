@@ -15,6 +15,7 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -242,7 +243,7 @@ Active risks: ${riskCtx || "none"}
 Current page (${page}) data:
 ${pageDataStr}`;
 
-    const aiRes = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
@@ -255,7 +256,7 @@ ${pageDataStr}`;
           { role: "user",   content: userMsg },
         ],
       }),
-    });
+    }, 30_000);
 
     if (!aiRes.ok) {
       console.error("[PageIntelligence] OpenAI error:", await aiRes.text());

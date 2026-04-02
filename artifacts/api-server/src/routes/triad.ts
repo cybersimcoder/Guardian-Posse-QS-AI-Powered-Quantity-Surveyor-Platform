@@ -20,6 +20,7 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
 import {
   projectsTable, siteBriefTable, photosTable,
   boqItemsTable, riskRegisterTable, loopDatasheetTable, tagRegisterTable,
@@ -281,7 +282,7 @@ router.post("/:projectId/triad", async (req, res) => {
   );
 
   try {
-    const aiRes = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${OPENAI_KEY}`,

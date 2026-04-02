@@ -10,7 +10,21 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// ── Connection pool — tuned for Replit's managed Postgres ────────────────────
+// Replit Postgres allows ~20 connections; leave headroom for migrations/admin.
+export const pool = new Pool({
+  connectionString:  process.env.DATABASE_URL,
+  max:               10,          // max concurrent DB connections
+  idleTimeoutMillis: 30_000,      // release idle connections after 30 s
+  connectionTimeoutMillis: 5_000, // fail fast if DB is unreachable
+  allowExitOnIdle:   false,       // keep pool alive between requests
+});
+
+// Log connection errors so they surface in workflow logs
+pool.on("error", (err) => {
+  console.error("[DB Pool] unexpected error on idle client:", err.message);
+});
+
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

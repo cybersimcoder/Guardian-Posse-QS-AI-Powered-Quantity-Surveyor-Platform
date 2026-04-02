@@ -2,6 +2,7 @@ import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import app from "./app";
 import { startRelay } from "./lib/guardianPosseRelay.js";
+import { createIndexes } from "./lib/createIndexes.js";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -36,6 +37,7 @@ async function main() {
   if (Number.isNaN(port) || port <= 0) throw new Error(`Invalid PORT value: "${rawPort}"`);
 
   await initStripe();
+  await createIndexes();
 
   app.listen(port, () => {
     console.log(`Server listening on port ${port}`);

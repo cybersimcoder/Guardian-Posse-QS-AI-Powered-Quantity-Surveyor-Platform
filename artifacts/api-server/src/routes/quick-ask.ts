@@ -8,6 +8,7 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -70,7 +71,7 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
       `Question: ${question.trim()}`,
     ].join("\n");
 
-    const aiRes = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
@@ -82,7 +83,7 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
           { role: "user",   content: userMessage },
         ],
       }),
-    });
+    }, 20_000);
 
     if (!aiRes.ok) {
       console.error("[QuickAsk] OpenAI error:", await aiRes.text());

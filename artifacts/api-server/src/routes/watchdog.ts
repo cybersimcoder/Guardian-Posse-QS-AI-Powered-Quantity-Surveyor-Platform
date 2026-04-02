@@ -13,6 +13,7 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
 import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
@@ -145,7 +146,7 @@ Rules:
 - Focus on cross-module connections that individual page AI cannot see
 - For nuclear D&D: prioritise MARSSIM/ALARA data integrity, cybersecurity of radiation monitoring systems`;
 
-    const aiRes = await fetch(`${OPENAI_BASE}/chat/completions`, {
+    const aiRes = await fetchWithTimeout(`${OPENAI_BASE}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
       body: JSON.stringify({
@@ -155,7 +156,7 @@ Rules:
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: systemPrompt }, { role: "user", content: ctx }],
       }),
-    });
+    }, 30_000);
 
     if (!aiRes.ok) {
       console.error("[Watchdog] OpenAI error:", await aiRes.text());
