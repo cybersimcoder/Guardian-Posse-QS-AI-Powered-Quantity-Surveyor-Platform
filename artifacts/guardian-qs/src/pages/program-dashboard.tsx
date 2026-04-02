@@ -6,9 +6,9 @@ import {
   CheckCircle2, AlertCircle, DollarSign, Loader2, ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE  = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 const fmt$ = (v: number | null | undefined) =>
   v == null ? "—" : "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -59,7 +59,7 @@ export default function ProgramDashboard() {
   const summaryQ = useQuery<ProjectSummary[]>({
     queryKey: ["program-evm"],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/program/evm-summary`);
+      const r = await fetch(`${API_BASE}/api/program/evm-summary`, { headers: apiHeaders() });
       return r.json();
     },
     refetchInterval: 60_000,

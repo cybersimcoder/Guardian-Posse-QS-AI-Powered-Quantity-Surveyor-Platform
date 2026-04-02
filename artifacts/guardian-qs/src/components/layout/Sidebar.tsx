@@ -512,7 +512,7 @@ export function Sidebar({ projectId }: SidebarProps) {
           <button
             onClick={signOut}
             title="Sign out"
-            className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-red-400 hover:border-red-400/30 transition-all"
+            className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-all"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign out</span>

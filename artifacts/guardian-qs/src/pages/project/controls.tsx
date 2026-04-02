@@ -15,12 +15,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 const fmt$ = (v: number | null | undefined) =>
   v == null ? "—" : "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -78,21 +78,21 @@ export default function ProjectControls() {
   const boqQ = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/boq`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/boq`, { headers: apiHeaders() });
       return r.json();
     },
   });
   const snapQ = useQuery<Snapshot[]>({
     queryKey: ["evm-snaps", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots`, { headers: apiHeaders() });
       return r.json();
     },
   });
   const changeQ = useQuery<ChangeItem[]>({
     queryKey: ["change-log", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/change-log`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/change-log`, { headers: apiHeaders() });
       return r.json();
     },
   });
@@ -136,7 +136,7 @@ export default function ProjectControls() {
   const addSnapMut = useMutation({
     mutationFn: async (body: object) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        method: "POST", headers: apiHeaders(), body: JSON.stringify(body),
       });
       if (!r.ok) throw new Error(await r.text());
       return r.json();
@@ -152,7 +152,7 @@ export default function ProjectControls() {
 
   const deleteSnapMut = useMutation({
     mutationFn: async (id: number) => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots/${id}`, { method: "DELETE" });
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots/${id}`, { method: "DELETE", headers: apiHeaders() });
       if (!r.ok) throw new Error(await r.text());
     },
     onSuccess: () => {
@@ -168,7 +168,7 @@ export default function ProjectControls() {
         : `${API_BASE}/api/projects/${projectId}/change-log`;
       const r = await fetch(url, {
         method: id ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify(body),
       });
       if (!r.ok) throw new Error(await r.text());
@@ -186,7 +186,7 @@ export default function ProjectControls() {
 
   const deleteChangeMut = useMutation({
     mutationFn: async (id: number) => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/change-log/${id}`, { method: "DELETE" });
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/change-log/${id}`, { method: "DELETE", headers: apiHeaders() });
       if (!r.ok) throw new Error(await r.text());
     },
     onSuccess: () => {
