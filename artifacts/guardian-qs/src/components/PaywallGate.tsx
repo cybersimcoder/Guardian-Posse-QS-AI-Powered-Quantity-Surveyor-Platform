@@ -21,7 +21,7 @@ const FEATURES = [
 ];
 
 const HERO_STATS = [
-  { value: "88+",      label: "Free tools",    sub: "across 8 disciplines" },
+  { value: "112+",     label: "Free tools",    sub: "across 12 disciplines" },
   { value: "4×",       label: "AI agents",     sub: "consensus per survey" },
   { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant" },
 ];
@@ -497,7 +497,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               Accept First Time.
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
-              MARSSIM-native. 4-agent AI. Crypto-signed. Every calculation, photo, and compliance note packaged for submission — while your whole team uses 88 free engineering tools.
+              MARSSIM-native. 4-agent AI. Crypto-signed. Every calculation, photo, and compliance note packaged for submission — while your whole team uses 112+ free engineering tools across 12 disciplines.
             </p>
 
             <div className="grid grid-cols-3 gap-2.5 mb-8">
@@ -693,7 +693,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </p>
             <p className="mt-3 text-center">
               <a href="/kojie-tools" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                Not ready? Browse 88+ free engineering tools →
+                Not ready? Browse 112+ free engineering tools →
               </a>
             </p>
             </>

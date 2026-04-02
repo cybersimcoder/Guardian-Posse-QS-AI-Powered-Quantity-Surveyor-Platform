@@ -10,6 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
+  FolderOpen, Star,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -17,6 +18,14 @@ import { useState } from "react";
 interface SidebarProps {
   projectId?: string;
 }
+
+const PRO_TOOLS = [
+  { name: "Compliance Checker",   path: "/kojie-tools/compliance-checker",  icon: ShieldCheck, desc: "NEC · NFPA 70E · API 520 · IEC 61508" },
+  { name: "Report Builder",       path: "/kojie-tools/report-builder",       icon: FileText,    desc: "Multi-calc PDF engineering report" },
+  { name: "Scenario Comparator",  path: "/kojie-tools/scenario-comparator",  icon: BarChart3,   desc: "2–4 side-by-side design scenarios" },
+  { name: "Project Workspace",    path: "/kojie-tools/project-workspace",    icon: FolderOpen,  desc: "Save calc runs · organize by project" },
+  { name: "PLC I/O Sizing & BOM", path: "/kojie-tools/plc-io-sizing",        icon: Cpu,         desc: "Rack count · card BOM · PS sizing" },
+];
 
 const CALC_CATEGORIES = [
   {
@@ -374,6 +383,30 @@ export function Sidebar({ projectId }: SidebarProps) {
                 </Link>
               );
             })}
+          </nav>
+        </div>
+
+        {/* Pro Tools */}
+        <div>
+          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2 flex items-center gap-1.5">
+            <Star className="w-3 h-3 text-amber-400" />
+            Pro Tools
+          </h2>
+          <nav className="space-y-0.5">
+            {PRO_TOOLS.map((item) => (
+              <a
+                key={item.path}
+                href={item.path}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-amber-400/70 hover:bg-amber-500/10 hover:text-amber-300"
+                title={item.desc}
+              >
+                <item.icon className="w-3.5 h-3.5 shrink-0 text-amber-400/50 group-hover:text-amber-300" />
+                <span className="flex-1 truncate">{item.name}</span>
+                <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
+              </a>
+            ))}
           </nav>
         </div>
 

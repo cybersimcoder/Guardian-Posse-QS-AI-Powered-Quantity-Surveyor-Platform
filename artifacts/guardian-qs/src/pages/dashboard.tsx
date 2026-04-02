@@ -4,7 +4,8 @@ import { Link, useLocation } from "wouter";
 import {
   Plus, HardHat, Camera, CheckCircle2, ArrowRight, Trash2,
   AlertTriangle, Brain, FolderOpen, Upload, Wifi, Shield,
-  Zap, FileText, Atom,
+  Zap, FileText, Atom, Building2, Droplets, Code2, FactoryIcon,
+  Gauge, Cog, ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,18 @@ import { apiHeaders } from "@/lib/api";
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
+const KOJIE_BASE = BASE_URL.replace("/guardian-qs", "/kojie-tools");
+
+const DISCIPLINES = [
+  { key: "nuclear",     label: "Nuclear D&D",       icon: Atom,        iconBg: "bg-primary/10",    iconColor: "text-primary",    tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
+  { key: "electrical",  label: "Electrical & I&C",  icon: Zap,         iconBg: "bg-yellow-400/10", iconColor: "text-yellow-400", tools: ["Arc Flash Calc", "Wire Sizing NEC 310", "4-20 mA Loop Budget"] },
+  { key: "civil",       label: "Civil & Structural", icon: Building2,   iconBg: "bg-blue-400/10",   iconColor: "text-blue-400",   tools: ["Beam Deflection", "Seismic Load Factor", "Retaining Wall"] },
+  { key: "oilgas",      label: "Oil & Gas",          icon: Droplets,    iconBg: "bg-orange-400/10", iconColor: "text-orange-400", tools: ["DP Flow Calculator", "PSV Sizing API 520", "API Gravity / Z-Factor"] },
+  { key: "software",    label: "Software & DevOps",  icon: Code2,       iconBg: "bg-violet-400/10", iconColor: "text-violet-400", tools: ["DORA Metrics", "SLA / Uptime Calculator", "Sprint Velocity"] },
+  { key: "industrial",  label: "Industrial Eng.",    icon: FactoryIcon, iconBg: "bg-lime-400/10",   iconColor: "text-lime-400",   tools: ["OEE Calculator", "Takt Time", "MTBF / MTTR"] },
+  { key: "scada",       label: "SCADA & Controls",   icon: Gauge,       iconBg: "bg-sky-400/10",    iconColor: "text-sky-400",    tools: ["PID Tuning (IMC/ZN)", "SCADA Tag Bandwidth", "Control Loop Response"] },
+  { key: "mechanical",  label: "Mechanical",         icon: Cog,         iconBg: "bg-slate-400/10",  iconColor: "text-slate-400",  tools: ["Pump Head & BHP", "Fan & Blower Sizing", "Heat Exchanger Log-Mean ΔT"] },
+];
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
@@ -66,7 +79,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
           <p className="text-muted-foreground mt-1">
-            Kojie command center — nuclear decommissioning project management and gateway to 84 free engineering calculators across 8 disciplines.
+            Kojie command center — nuclear D&D project management and gateway to 112 free engineering calculators across 12 disciplines.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -192,6 +205,46 @@ export default function Dashboard() {
           </button>
         </div>
       )}
+
+      {/* Discipline Quick Start */}
+      <div className="pt-8 border-t border-border/40">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">112 free calculators across 12 disciplines — pick your field</p>
+          </div>
+          <a
+            href={KOJIE_BASE}
+            className="text-xs text-primary hover:underline font-mono flex items-center gap-1"
+          >
+            All tools <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+          {DISCIPLINES.map(d => (
+            <a
+              key={d.key}
+              href={KOJIE_BASE}
+              className="group p-3 rounded-xl border border-border/50 hover:border-primary/30 bg-card hover:bg-primary/5 transition-all duration-200 flex flex-col gap-2"
+            >
+              <div className="flex items-center gap-2">
+                <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${d.iconBg}`}>
+                  <d.icon className={`w-3.5 h-3.5 ${d.iconColor}`} />
+                </div>
+                <span className="text-[10px] font-bold text-foreground font-mono tracking-wide leading-tight">{d.label}</span>
+              </div>
+              <div className="space-y-0.5">
+                {d.tools.map(t => (
+                  <div key={t} className="text-[9px] text-muted-foreground/50 leading-snug truncate">{t}</div>
+                ))}
+              </div>
+              <div className="text-[9px] text-primary/40 group-hover:text-primary font-mono transition-colors mt-auto">
+                Open →
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
 
       <Dialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
         <DialogContent className="bg-card border-border max-w-sm">
