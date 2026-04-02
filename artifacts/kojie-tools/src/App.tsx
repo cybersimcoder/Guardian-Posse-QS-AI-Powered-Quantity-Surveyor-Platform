@@ -106,6 +106,10 @@ import DataCenterTierClassifier from "@/pages/DataCenterTierClassifier";
 import PrecipitationIDF from "@/pages/PrecipitationIDF";
 import PressureVesselDesign from "@/pages/PressureVesselDesign";
 import FanSizingCalculator from "@/pages/FanSizingCalculator";
+import MotorCircuitCalculator from "@/pages/MotorCircuitCalculator";
+import PowerFactorCorrection from "@/pages/PowerFactorCorrection";
+import Timer555Calculator from "@/pages/Timer555Calculator";
+import RLCResonanceCalculator from "@/pages/RLCResonanceCalculator";
 import BlogList from "@/pages/BlogList";
 import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
@@ -195,6 +199,10 @@ function Router() {
           <Route path="/precipitation-idf" component={PrecipitationIDF} />
           <Route path="/pressure-vessel-design" component={PressureVesselDesign} />
           <Route path="/fan-sizing" component={FanSizingCalculator} />
+          <Route path="/motor-circuit-calculator" component={MotorCircuitCalculator} />
+          <Route path="/power-factor-correction" component={PowerFactorCorrection} />
+          <Route path="/timer-555-calculator" component={Timer555Calculator} />
+          <Route path="/rlc-resonance" component={RLCResonanceCalculator} />
           <Route path="/concrete-mix-design" component={ConcreteStrengthCalculator} />
           <Route path="/beam-calculator" component={BeamCalculator} />
           <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />

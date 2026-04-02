@@ -53,6 +53,8 @@ const CATEGORIES = [
       { label: "Loop Scaling Calculator",   path: "/loop-scaling-calculator",       desc: "4-20mA ↔ engineering units · LRV/URV" },
       { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → flow · orifice sizing · ISO 5167" },
       { label: "Volume Estimator",          path: "/volume-estimator",              desc: "BOQ volume from drawing dimensions" },
+      { label: "Motor Circuit (NEC 430)",   path: "/motor-circuit-calculator",      desc: "FLA · 125% conductor · breaker max · NEMA starter · OL setting" },
+      { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
     ],
   },
   {
@@ -155,6 +157,8 @@ const CATEGORIES = [
       { label: "RC Time Constant",           path: "/rc-time-constant",              desc: "τ = RC · 1–5τ curve · cutoff freq fc · pF to mF" },
       { label: "Op-Amp Gain",                path: "/op-amp-gain",                   desc: "Inverting · non-inverting · follower · differential Av" },
       { label: "Voltage Divider",            path: "/voltage-divider",               desc: "Vout · R2 · Vin solve · load effect · power" },
+      { label: "555 Timer Calculator",       path: "/timer-555-calculator",          desc: "Astable freq + duty cycle · monostable pulse · E24 std values" },
+      { label: "RLC Resonance Calculator",   path: "/rlc-resonance",                 desc: "f₀ · Q factor · bandwidth · series & parallel · impedance sweep" },
     ],
   },
   {
