@@ -30,6 +30,7 @@ import seismicRouter from "./seismic";
 import nistRouter from "./nist";
 import soilsRouter from "./soils";
 import eiaRouter from "./eia";
+import noaaRouter from "./noaa";
 
 const router: IRouter = Router();
 
@@ -64,5 +65,6 @@ router.use(seismicRouter);
 router.use(nistRouter);
 router.use(soilsRouter);
 router.use(eiaRouter);
+router.use(noaaRouter);
 
 export default router;

@@ -119,6 +119,7 @@ const CATEGORIES = [
       { label: "Manning's Flow Equation",   path: "/mannings-equation",             desc: "Open channel + pipe flow · Q, V, slope" },
       { label: "Hazen-Williams Pipe Size",  path: "/hazen-williams",                desc: "hf, Q, or D · GPM ↔ L/s · water supply" },
       { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
+      { label: "Precipitation IDF — NOAA",  path: "/precipitation-idf",             desc: "Live NOAA Atlas 14 · design rainfall intensity · Rational Method Q=CiA" },
     ],
   },
   {
@@ -136,6 +137,8 @@ const CATEGORIES = [
       { label: "Thermal Expansion",          path: "/thermal-expansion-calculator",  desc: "ΔL · constrained stress · 10 materials · °F or °C" },
       { label: "LMTD Heat Exchanger",        path: "/heat-exchanger-lmtd",           desc: "Counter/parallel flow · LMTD · area A = Q/(U×LMTD)" },
       { label: "Bolt Torque Calculator",      path: "/fastener-torque-calculator",    desc: "SAE 2/5/8 · A325/A490 · ISO 8.8/10.9 · preload · μ" },
+      { label: "ASME VIII Pressure Vessel",  path: "/pressure-vessel-design",        desc: "Shell & head thickness · MAWP · joint efficiency · CA" },
+      { label: "Fan & Blower Sizing",         path: "/fan-sizing",                    desc: "BHP · NEMA motor HP · specific speed · affinity laws" },
     ],
   },
   {
