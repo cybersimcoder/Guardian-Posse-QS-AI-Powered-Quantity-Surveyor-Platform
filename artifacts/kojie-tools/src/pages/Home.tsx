@@ -140,6 +140,17 @@ const SOFTWARE_TOOLS = [
   { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" /> },
 ];
 
+const INDUSTRIAL_ENGINEERING_TOOLS = [
+  { slug: "oee-calculator",           label: "OEE Calculator",                  desc: "Overall Equipment Effectiveness = Availability × Performance × Quality — six big losses breakdown, world-class 85% benchmark, shift-level input", icon: <BarChart2 className="w-5 h-5" />, hot: true },
+  { slug: "takt-time-calculator",     label: "Takt Time & Cycle Time",          desc: "Takt time = available production time ÷ customer demand — line balancing efficiency, minimum station count, demand vs cycle time gap analysis", icon: <Clock className="w-5 h-5" /> },
+  { slug: "process-capability",       label: "Process Capability",              desc: "Cp, Cpk, Ppk, Cpm, sigma level and DPMO from summary stats or raw data — AIAG SPC Manual, six sigma benchmarks, one-sided and two-sided specs", icon: <Sigma className="w-5 h-5" />, hot: true },
+  { slug: "niosh-lifting-equation",   label: "NIOSH Lifting Equation",          desc: "1994 NIOSH RWL and Lifting Index — all 6 multipliers (HM, VM, DM, AM, FM, CM), OSHA ergonomics compliance, LI > 1.0 = elevated MSK risk", icon: <ShieldCheck className="w-5 h-5" /> },
+  { slug: "mtbf-calculator",          label: "MTBF / MTTR / Availability",      desc: "Mean time between failures, repair, system availability, failure rate λ, and exponential mission reliability R(t) — IEEE 762 / IEC 61508", icon: <Activity className="w-5 h-5" /> },
+  { slug: "eoq-calculator",           label: "EOQ / Reorder Point",             desc: "Wilson EOQ formula — optimal order quantity, reorder point with lead time, safety stock, annual holding + ordering cost minimization", icon: <Database className="w-5 h-5" /> },
+  { slug: "queuing-calculator",       label: "Queuing Theory (M/M/1, M/M/c)",   desc: "Erlang C queuing — Lq, L, Wq, W, server utilization, probability of waiting, Little's Law verification for workstation and service design", icon: <Users className="w-5 h-5" /> },
+  { slug: "line-balancing",           label: "Line Balancing",                  desc: "Assembly line efficiency, minimum workstations, idle time per station, and task assignments using Largest Task Rule — inputs: task times + takt", icon: <Layers className="w-5 h-5" /> },
+];
+
 const INDUSTRIAL_AUTOMATION_TOOLS = [
   { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, card BOM, and 24 VDC power budget from any ISA-5.4 I/O list — brand-agnostic, configurable spare %, CPU slot accounting, hot-spare option", icon: <Cpu className="w-5 h-5" />, hot: true },
   { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Orifice plate differential pressure → volumetric flow with gas compressibility, discharge coefficient Cd correction — ISO 5167-2 liquids and gases", icon: <Droplets className="w-5 h-5" /> },
@@ -266,6 +277,19 @@ const CATEGORY_META = [
     headline: "SLA · Cron · K8s · Backoff · Sprint · DORA · SemVer · Jenkins",
     desc: "12 tools for software engineers and DevOps teams — SLA uptime budget, cron expression builder, Kubernetes pod sizing, load test throughput (Little's Law), API retry with jitter, sprint velocity planner, DORA metrics, SemVer bump, CI/CD critical path, Jenkins capacity, Git command builder, and Jenkinsfile generator.",
     tools: SOFTWARE_TOOLS,
+  },
+  {
+    key: "industrial-eng",
+    label: "Industrial Engineering",
+    color: "text-lime-400",
+    bg: "bg-lime-400/10",
+    border: "border-lime-400/20 hover:border-lime-400/50",
+    glow: "from-lime-400/10 to-transparent",
+    badge: "bg-lime-400/10 text-lime-400 border-lime-400/20",
+    icon: <Building2 className="w-6 h-6" />,
+    headline: "OEE · Takt Time · Cp/Cpk · NIOSH RWL · MTBF · EOQ · Queuing · Line Balancing",
+    desc: "From the shop floor to the supply chain. 8 free tools covering the metrics every manufacturing and operations engineer searches for: OEE six-loss waterfall, lean takt time and line efficiency, Six Sigma process capability (Cp/Cpk/Ppk/DPMO), NIOSH 1994 ergonomics compliance, MTBF/MTTR/availability, EOQ inventory optimization, Erlang C queuing theory, and assembly line balancing.",
+    tools: INDUSTRIAL_ENGINEERING_TOOLS,
   },
   {
     key: "automation",

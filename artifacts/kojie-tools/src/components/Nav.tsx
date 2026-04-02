@@ -187,6 +187,22 @@ const CATEGORIES = [
     ],
   },
   {
+    key: "industrial-eng",
+    label: "INDUSTRIAL ENG.",
+    fullLabel: "Industrial Engineering",
+    twoCol: false,
+    tools: [
+      { label: "OEE Calculator",            path: "/oee-calculator",              desc: "Availability × Performance × Quality · world-class 85% benchmark" },
+      { label: "Takt Time & Cycle Time",    path: "/takt-time-calculator",        desc: "Heartbeat of lean: available time ÷ demand · line efficiency" },
+      { label: "Process Capability",        path: "/process-capability",          desc: "Cp, Cpk, Ppk, Cpm · sigma level · DPMO — raw data or summary stats" },
+      { label: "NIOSH Lifting Equation",    path: "/niosh-lifting-equation",      desc: "1994 NIOSH RWL · Lifting Index · all 6 multipliers (HM VM DM AM FM CM)" },
+      { label: "MTBF / MTTR / Availability",path: "/mtbf-calculator",             desc: "Failure rate · system availability · exponential mission reliability" },
+      { label: "EOQ / Reorder Point",       path: "/eoq-calculator",              desc: "Wilson EOQ · ROP · safety stock · annual holding + ordering cost" },
+      { label: "Queuing Theory (M/M/1,c)",  path: "/queuing-calculator",          desc: "Erlang C · Lq · Wq · utilization · P(wait) · Little's Law verification" },
+      { label: "Line Balancing",            path: "/line-balancing",              desc: "Station assignments · efficiency · idle time · Largest Task Rule" },
+    ],
+  },
+  {
     key: "automation",
     label: "AUTOMATION",
     fullLabel: "Industrial Automation",

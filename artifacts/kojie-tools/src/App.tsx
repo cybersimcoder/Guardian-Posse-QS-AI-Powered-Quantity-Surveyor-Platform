@@ -124,6 +124,14 @@ import ScenarioComparator from "@/pages/ScenarioComparator";
 import PLCIOSizing from "@/pages/PLCIOSizing";
 import ProjectWorkspace from "@/pages/ProjectWorkspace";
 import ComplianceChecker from "@/pages/ComplianceChecker";
+import OEECalculator from "@/pages/OEECalculator";
+import TaktTimeCalculator from "@/pages/TaktTimeCalculator";
+import ProcessCapability from "@/pages/ProcessCapability";
+import NIOSHLifting from "@/pages/NIOSHLifting";
+import MTBFCalculator from "@/pages/MTBFCalculator";
+import EOQCalculator from "@/pages/EOQCalculator";
+import QueuingCalculator from "@/pages/QueuingCalculator";
+import LineBalancing from "@/pages/LineBalancing";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -259,6 +267,14 @@ function Router() {
           <Route path="/plc-io-sizing" component={PLCIOSizing} />
           <Route path="/project-workspace" component={ProjectWorkspace} />
           <Route path="/compliance-checker" component={ComplianceChecker} />
+          <Route path="/oee-calculator" component={OEECalculator} />
+          <Route path="/takt-time-calculator" component={TaktTimeCalculator} />
+          <Route path="/process-capability" component={ProcessCapability} />
+          <Route path="/niosh-lifting-equation" component={NIOSHLifting} />
+          <Route path="/mtbf-calculator" component={MTBFCalculator} />
+          <Route path="/eoq-calculator" component={EOQCalculator} />
+          <Route path="/queuing-calculator" component={QueuingCalculator} />
+          <Route path="/line-balancing" component={LineBalancing} />
           <Route component={NotFound} />
         </Switch>
       </main>
