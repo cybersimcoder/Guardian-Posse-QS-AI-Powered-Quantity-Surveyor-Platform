@@ -141,12 +141,12 @@ const SOFTWARE_TOOLS = [
 ];
 
 const INDUSTRIAL_AUTOMATION_TOOLS = [
-  { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, I/O card BOM, power supply sizing — brand-agnostic, ISA-5.4 spare %, ISA-5.1 loop counts", icon: <Cpu className="w-5 h-5" />, hot: true },
-  { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, density correction, orifice sizing — ISO 5167 liquids & gases", icon: <Droplets className="w-5 h-5" /> },
-  { slug: "loop-power-budget",        label: "4-20 mA Loop Budget",          desc: "Transmitter compliance voltage at 4 mA and 20 mA, max cable distance by AWG — ISA-5.1", icon: <Activity className="w-5 h-5" /> },
-  { slug: "rtd-calculator",           label: "RTD Calculator",               desc: "PT100/PT1000 resistance ↔ temperature conversion, Callendar–Van Dusen — 3-wire correction", icon: <Thermometer className="w-5 h-5" /> },
-  { slug: "thermocouple-calculator",  label: "Thermocouple Calculator",      desc: "mV ↔ °C ↔ °F for J, K, T, E, N, R, S, B thermocouples with CJC correction and NIST tables", icon: <Thermometer className="w-5 h-5" /> },
-  { slug: "loop-scaling-calculator",  label: "Loop Scaling Calculator",      desc: "4-20 mA → engineering units with LRV/URV and full span table — PLC analog input scaling", icon: <Gauge className="w-5 h-5" /> },
+  { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, card BOM, and 24 VDC power budget from any ISA-5.4 I/O list — brand-agnostic, configurable spare %, CPU slot accounting, hot-spare option", icon: <Cpu className="w-5 h-5" />, hot: true },
+  { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Orifice plate differential pressure → volumetric flow with gas compressibility, discharge coefficient Cd correction — ISO 5167-2 liquids and gases", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "loop-power-budget",        label: "4-20 mA Loop Budget",          desc: "Max cable distance from PSU voltage and transmitter burden resistance at 20 mA — ISA-5.1; validates HART headroom at 4 mA; includes AWG lookup", icon: <Activity className="w-5 h-5" /> },
+  { slug: "rtd-calculator",           label: "RTD Calculator",               desc: "PT100/PT1000 resistance ↔ °C ↔ °F using Callendar–Van Dusen coefficients, 3-wire lead correction, and out-of-range alarm detection", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "thermocouple-calculator",  label: "Thermocouple Calculator",      desc: "mV ↔ °C ↔ °F for IEC 60584 types J, K, T, E, N, R, S, B with cold junction compensation — NIST polynomial coefficients, no lookup table guesswork", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "loop-scaling-calculator",  label: "Loop Scaling Calculator",      desc: "4-20 mA → engineering units with LRV/URV span table and PLC register scaling formula — ISA-5.1; catches zero-suppressed and elevated-zero spans", icon: <Gauge className="w-5 h-5" /> },
 ];
 
 const CATEGORY_META = [
@@ -276,8 +276,8 @@ const CATEGORY_META = [
     glow: "from-amber-400/10 to-transparent",
     badge: "bg-amber-400/10 text-amber-400 border-amber-400/20",
     icon: <Cpu className="w-6 h-6" />,
-    headline: "PLC I/O Sizing · DP Flow · 4-20mA Loop · RTD · Thermocouple · Scaling",
-    desc: "Brand-agnostic industrial automation engineering tools — PLC rack sizing & BOM per ISA-5.4, differential-pressure flow (ISO 5167), 4-20 mA loop budget (ISA-5.1), PT100/PT1000 RTD conversion, J/K/T/E thermocouple mV↔°C, and 4-20 mA loop scaling. New: PLC I/O Sizing Pro.",
+    headline: "PLC I/O BOM · DP Flow (ISO 5167) · 4-20 mA Loop · RTD · Thermocouple · VFD → AutoSpec",
+    desc: "From the panel to the field junction box. Brand-agnostic I&C tools that automation engineers search for and can't find free: PLC rack count & power budget (ISA-5.4 spare %), orifice plate DP flow (ISO 5167-2), 4-20 mA loop compliance voltage (ISA-5.1 + HART), PT100/PT1000 Callendar–Van Dusen, IEC 60584 thermocouple mV↔°C with CJC, and loop scaling formulas for PLC commissioning. VFD sizing, servo inertia ratio, harmonic THD (IEEE 519), braking resistors, and motion profiles live in AutoSpec.",
     tools: INDUSTRIAL_AUTOMATION_TOOLS,
   },
 ];
@@ -381,7 +381,7 @@ const BLOG_COUNT = BLOG_POSTS.length;
 const STATS = [
   { value: String(TOOL_COUNT), label: "Free engineering calculators" },
   { value: String(BLOG_COUNT), label: "Expert technical articles" },
-  { value: "9",                label: "Engineering domains covered" },
+  { value: String(CATEGORY_META.length), label: "Engineering domains covered" },
   { value: "0",                label: "Login required — ever" },
 ];
 
@@ -440,7 +440,7 @@ export default function Home() {
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas · Software Engineering &amp; DevOps.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Industrial Automation · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas · Software Engineering &amp; DevOps.
               Free, peer-reviewed tools built by licensed engineers — no account needed.
             </p>
 
@@ -489,7 +489,7 @@ export default function Home() {
           <div className="text-center space-y-3">
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">Tools by Domain</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Built for the problems that come up daily on nuclear facilities, electrical project sites, data center builds, and civil & structural engineering projects.
+              Built for the problems that come up daily on nuclear facilities, electrical project sites, data center builds, industrial automation panels, and civil & structural engineering projects.
             </p>
           </div>
 
@@ -528,6 +528,24 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+
+                {/* Automation → AutoSpec crosslink */}
+                {cat.key === "automation" && (
+                  <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-amber-400/25 bg-amber-400/5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">VFD · SERVO · HARMONICS · BRAKING · MOTION PROFILE → AutoSpec</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        11 drive & servo calculators built for the same audience — VFD sizing (NEMA MG-1 derating), soft-starter vs VFD selector, inertia ratio / servo match, braking resistor Ω & watt rating, acceleration time, harmonic THD (IEEE 519-2022), panel heat (IEC 60890), robot joint torque (ISO 9283), and trapezoidal motion profile.
+                      </p>
+                    </div>
+                    <a
+                      href="/autospec/"
+                      className="shrink-0 px-4 py-2 rounded-xl border border-amber-400/30 text-amber-400 text-xs font-mono font-bold hover:bg-amber-400/10 transition-colors whitespace-nowrap self-start sm:self-center"
+                    >
+                      Open AutoSpec ↗
+                    </a>
+                  </div>
+                )}
               </div>
             ))}
 
