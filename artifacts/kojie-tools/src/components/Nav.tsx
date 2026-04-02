@@ -292,23 +292,25 @@ export default function Nav() {
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md" ref={navRef}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center h-16 gap-2">
+        <div className="flex items-center h-16">
 
-          {/* Logo — far left */}
-          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0 mr-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <Atom className="w-4 h-4 text-primary" />
-            </div>
-            <div className="text-left">
-              <span className="text-sm font-bold text-primary font-display tracking-wider">
-                KOJIE<span className="text-foreground">.WORKS</span>
-              </span>
-              <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">Nuclear Tools</div>
-            </div>
-          </button>
+          {/* Left column — logo anchored to far left */}
+          <div className="flex-1 flex items-center">
+            <button onClick={() => navigate("/")} className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
+                <Atom className="w-4 h-4 text-primary" />
+              </div>
+              <div className="text-left">
+                <span className="text-sm font-bold text-primary font-display tracking-wider">
+                  KOJIE<span className="text-foreground">.WORKS</span>
+                </span>
+                <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">Nuclear Tools</div>
+              </div>
+            </button>
+          </div>
 
-          {/* Desktop — all nav items centered */}
-          <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
+          {/* Center column — nav items truly centered (no flex-1) */}
+          <div className="hidden lg:flex items-center gap-0.5">
             {CATEGORIES.map(cat => {
               const isOpen = activeCategory === cat.key;
               const isCatActive = activeCategoryKey === cat.key;
@@ -433,8 +435,8 @@ export default function Nav() {
 
           </div>
 
-          {/* Desktop — right side: Blog, MARSSIM, AutoSpec + Try Kojie far right */}
-          <div className="hidden lg:flex items-center gap-1 shrink-0 ml-2">
+          {/* Right column — secondary links + CTA anchored to far right */}
+          <div className="flex-1 hidden lg:flex items-center justify-end gap-1">
             {TOP_LINKS.map(l => (
               <button
                 key={l.path}
