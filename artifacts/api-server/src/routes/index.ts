@@ -47,6 +47,7 @@ import triadRouter from "./triad";
 import autospecAiRouter from "./autospec-ai";
 import nuclearAiRouter from "./nuclear-ai";
 import blogAskRouter from "./blog-ask";
+import monteCarloRouter from "./monte-carlo";
 
 const router: IRouter = Router();
 
@@ -98,5 +99,6 @@ router.use("/projects", triadRouter);
 router.use(autospecAiRouter);
 router.use(nuclearAiRouter);
 router.use(blogAskRouter);
+router.use(monteCarloRouter);
 
 export default router;

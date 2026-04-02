@@ -38,6 +38,7 @@ import ProjectCalendar from "@/pages/calendar";
 import ScheduleSnapshot from "@/pages/schedule-snapshot";
 import ProjectControls from "@/pages/project/controls";
 import Cybersecurity from "@/pages/project/cybersecurity";
+import MonteCarloAnalysis from "@/pages/project/monte-carlo";
 import ProgramDashboard from "@/pages/program-dashboard";
 import NotFound from "@/pages/not-found";
 
@@ -83,6 +84,7 @@ function Router() {
         <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
         <Route path="/projects/:id/controls" component={ProjectControls} />
         <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
+        <Route path="/projects/:id/monte-carlo" component={MonteCarloAnalysis} />
 
         {/* Global Routes */}
         <Route path="/program" component={ProgramDashboard} />
