@@ -431,10 +431,10 @@ export default function Nav() {
               )}
             </div>
 
-            {/* Separator */}
-            <div className="w-px h-5 bg-border mx-1 shrink-0" />
+          </div>
 
-            {/* Blog, MARSSIM, AutoSpec — grouped with nav */}
+          {/* Desktop — right side: Blog, MARSSIM, AutoSpec + Try Kojie far right */}
+          <div className="hidden lg:flex items-center gap-1 shrink-0 ml-2">
             {TOP_LINKS.map(l => (
               <button
                 key={l.path}
@@ -455,15 +455,13 @@ export default function Nav() {
             >
               AUTOSPEC ↗
             </a>
+            <a
+              href={PLATFORM_URL}
+              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
+            >
+              Try Kojie →
+            </a>
           </div>
-
-          {/* Desktop — Try Kojie far right */}
-          <a
-            href={PLATFORM_URL}
-            className="hidden lg:flex shrink-0 ml-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
-          >
-            Try Kojie →
-          </a>
 
           {/* Mobile hamburger */}
           <button
