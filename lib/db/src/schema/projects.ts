@@ -231,6 +231,7 @@ export type UserSession = typeof userSessionsTable.$inferSelect;
 
 export const siteBriefTable = pgTable("qs_site_brief", {
   id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projectsTable.id, { onDelete: "cascade" }),
   facilityName: text("facility_name"),
   licenseNumber: text("license_number"),
   address: text("address"),

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck, FolderOpen, ChevronDown } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -199,14 +200,30 @@ export default function SiteIntelligenceBrief() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [sibInReports, setSibInReports] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // ── Load saved brief on mount ────────────────────────────────────────────
+  // ── Fetch available projects for scoping ────────────────────────────────
+  const { data: projects = [] } = useQuery<{ id: number; name: string }[]>({
+    queryKey: ["projects-list"],
+    queryFn: async () => {
+      const r = await fetch(`${BASE_URL}/api/projects`);
+      return r.ok ? r.json() : [];
+    },
+    staleTime: 60_000,
+  });
+
+  // ── Load saved brief whenever project scope changes ───────────────────
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/site-brief`);
+        const url = selectedProjectId != null
+          ? `${BASE_URL}/api/site-brief?projectId=${selectedProjectId}`
+          : `${BASE_URL}/api/site-brief`;
+        const res = await fetch(url);
         if (!res.ok) return;
+        // Reset to defaults before applying saved data so switching projects is clean
+        setQas(INITIAL_QA);
         const data = await res.json();
         if (!data.exists || !data.brief) return;
         const brief = data.brief;
@@ -226,7 +243,7 @@ export default function SiteIntelligenceBrief() {
         }
       } catch {}
     })();
-  }, []);
+  }, [selectedProjectId]);
 
   // ── Save brief to DB ──────────────────────────────────────────────────────
   const saveBrief = async () => {
@@ -237,6 +254,7 @@ export default function SiteIntelligenceBrief() {
       const licenseMatch = licenseAnswer.match(/(?:License Number:|License:)\s*([A-Z0-9\-]{4,20})/i);
 
       const payload = {
+        projectId: selectedProjectId,
         facilityName: "Smith-East Lab (SEL)",
         address: "3901 Rainbow Blvd, Kansas City, KS 66160",
         licenseNumber: licenseMatch?.[1] ?? null,
@@ -417,7 +435,7 @@ Collins Federal Services retains responsibility for all regulatory submissions.
               </div>
               <div>
                 <h1 className="text-2xl font-display font-bold text-foreground tracking-wide">Site Intelligence Brief</h1>
-                <p className="text-xs font-mono text-muted-foreground">KUMC Smith-East Lab · Collins Federal Services · Powered by Kojie</p>
+                <p className="text-xs font-mono text-muted-foreground">Collins Federal Services · Powered by Kojie</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
@@ -425,6 +443,36 @@ Collins Federal Services retains responsibility for all regulatory submissions.
               Upload NRC licence documents, floor plans, or historical surveys to auto-populate answers from document content.
               Every answer is fully editable.
             </p>
+
+            {/* Project scope selector */}
+            <div className="mt-4 flex items-center gap-2">
+              <FolderOpen className="w-4 h-4 text-primary/60 shrink-0" />
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Brief scope:</span>
+              <div className="relative">
+                <select
+                  value={selectedProjectId ?? ""}
+                  onChange={e => {
+                    const v = e.target.value;
+                    setSelectedProjectId(v === "" ? null : Number(v));
+                    setSibInReports(false);
+                    setLastSavedAt(null);
+                    setFiles([]);
+                  }}
+                  className="appearance-none bg-background/60 border border-border rounded-lg pl-3 pr-8 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
+                >
+                  <option value="">Global (all projects)</option>
+                  {projects.map(p => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground pointer-events-none" />
+              </div>
+              {selectedProjectId != null && (
+                <span className="text-[10px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
+                  project-scoped
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex flex-col gap-2 shrink-0 text-right">
             <div className="grid grid-cols-3 gap-2">

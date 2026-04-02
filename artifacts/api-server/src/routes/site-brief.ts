@@ -1,18 +1,46 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { siteBriefTable } from "@workspace/db/schema";
-import { desc } from "drizzle-orm";
+import { desc, eq, isNull, and } from "drizzle-orm";
 
 const router = Router();
 
 // ── GET /api/site-brief — fetch latest saved brief ──────────────────────────
-router.get("/site-brief", async (_req, res) => {
+// Accepts optional ?projectId=X query param.
+// Resolution order: project-specific brief → global brief (projectId IS NULL).
+router.get("/site-brief", async (req, res) => {
   try {
-    const rows = await db
-      .select()
-      .from(siteBriefTable)
-      .orderBy(desc(siteBriefTable.updatedAt))
-      .limit(1);
+    const rawId = req.query.projectId;
+    const projectId = rawId != null && rawId !== "" ? Number(rawId) : null;
+
+    let rows;
+    if (projectId != null && !isNaN(projectId)) {
+      // Try project-specific first
+      rows = await db
+        .select()
+        .from(siteBriefTable)
+        .where(eq(siteBriefTable.projectId, projectId))
+        .orderBy(desc(siteBriefTable.updatedAt))
+        .limit(1);
+
+      // Fall back to global brief
+      if (rows.length === 0) {
+        rows = await db
+          .select()
+          .from(siteBriefTable)
+          .where(isNull(siteBriefTable.projectId))
+          .orderBy(desc(siteBriefTable.updatedAt))
+          .limit(1);
+      }
+    } else {
+      // No projectId → return global brief
+      rows = await db
+        .select()
+        .from(siteBriefTable)
+        .where(isNull(siteBriefTable.projectId))
+        .orderBy(desc(siteBriefTable.updatedAt))
+        .limit(1);
+    }
 
     if (rows.length === 0) {
       return res.json({ exists: false, brief: null });
@@ -25,9 +53,11 @@ router.get("/site-brief", async (_req, res) => {
 });
 
 // ── POST /api/site-brief — upsert the brief ──────────────────────────────────
+// Accepts optional projectId in body. Upserts per (projectId) scope.
 router.post("/site-brief", async (req, res) => {
   try {
     const {
+      projectId: rawProjectId,
       facilityName,
       licenseNumber,
       address,
@@ -46,13 +76,21 @@ router.post("/site-brief", async (req, res) => {
       documentSources,
     } = req.body;
 
-    // Check if a row already exists
+    const projectId = rawProjectId != null && rawProjectId !== "" ? Number(rawProjectId) : null;
+
+    // Check if a row already exists for this scope (project-specific or global)
+    const whereClause = projectId != null && !isNaN(projectId)
+      ? eq(siteBriefTable.projectId, projectId)
+      : isNull(siteBriefTable.projectId);
+
     const existing = await db
       .select({ id: siteBriefTable.id })
       .from(siteBriefTable)
+      .where(whereClause)
       .limit(1);
 
     const payload = {
+      projectId: (projectId != null && !isNaN(projectId)) ? projectId : null,
       facilityName: facilityName ?? null,
       licenseNumber: licenseNumber ?? null,
       address: address ?? null,
@@ -77,6 +115,7 @@ router.post("/site-brief", async (req, res) => {
       const rows = await db
         .update(siteBriefTable)
         .set(payload)
+        .where(whereClause)
         .returning();
       saved = rows[0];
     } else {
