@@ -42,6 +42,7 @@ import pageIntelligenceRouter from "./page-intelligence";
 import cybersecurityRouter from "./cybersecurity";
 import watchdogRouter from "./watchdog";
 import quickAskRouter from "./quick-ask";
+import demoSeedRouter from "./demo-seed";
 
 const router: IRouter = Router();
 
@@ -88,5 +89,6 @@ router.use(pageIntelligenceRouter);
 router.use(cybersecurityRouter);
 router.use(watchdogRouter);
 router.use(quickAskRouter);
+router.use(demoSeedRouter);
 
 export default router;

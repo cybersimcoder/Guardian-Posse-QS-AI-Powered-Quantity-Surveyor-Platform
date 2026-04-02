@@ -8,7 +8,7 @@ import {
   ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays,
   Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock,
   ChevronDown as ChevDown, Sparkles, RefreshCw, Loader2, Info,
-  Cpu, Layers, Server, Gauge, PlugZap, Wrench,
+  Cpu, Layers, Server, Gauge, PlugZap, Wrench, Brain, ArrowRight,
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
@@ -601,8 +601,30 @@ export default function ProjectDetail() {
     },
   ];
 
+  const isDemo = project.clientName === "DEMO_PROJECT";
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      {/* ── Demo Mode Banner ────────────────────────────────────────── */}
+      {isDemo && (
+        <div className="flex items-center justify-between gap-4 px-5 py-3 rounded-xl bg-primary/5 border border-primary/20 text-sm">
+          <div className="flex items-center gap-2.5 text-primary">
+            <Brain className="w-4 h-4 shrink-0" />
+            <span>
+              <span className="font-semibold">You're exploring the Elk Creek demo.</span>
+              <span className="text-muted-foreground ml-1.5">All 9 intelligence modules are live — this is exactly what your own project looks like.</span>
+            </span>
+          </div>
+          <button
+            onClick={() => setLocation("/")}
+            className="shrink-0 text-xs font-semibold text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
+          >
+            Start my project
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* ── Hero Header ─────────────────────────────────────────────── */}
       <div className="glass-panel p-8 rounded-2xl border border-border relative overflow-hidden">
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-[80px]" />
@@ -629,7 +651,7 @@ export default function ProjectDetail() {
                   {project.address}
                 </span>
               )}
-              {project.clientName && (
+              {project.clientName && project.clientName !== "DEMO_PROJECT" && (
                 <span className="flex items-center gap-1.5">
                   <HardHat className="w-4 h-4 text-secondary shrink-0" />
                   {project.clientName}

@@ -73,6 +73,21 @@ export default function Dashboard() {
     queryClient.invalidateQueries({ queryKey: ["/api/projects", userEmail] });
   };
 
+  const demoMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`${API_BASE}/api/demo/seed`, {
+        method:  "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body:    JSON.stringify({ email: userEmail }),
+      });
+      if (!res.ok) throw new Error("seed_failed");
+      return (await res.json()) as { projectId: number; existed: boolean };
+    },
+    onSuccess: ({ projectId }) => {
+      navigate(`/projects/${projectId}`);
+    },
+  });
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -118,7 +133,12 @@ export default function Dashboard() {
           <p className="text-muted-foreground text-sm">Could not load projects. Please refresh the page.</p>
         </div>
       ) : projects.length === 0 ? (
-        <EmptyState onNewProject={() => setShowNewProject(true)} userEmail={userEmail} />
+        <EmptyState
+          onNewProject={() => setShowNewProject(true)}
+          onExploreDemo={() => demoMutation.mutate()}
+          isDemoLoading={demoMutation.isPending}
+          userEmail={userEmail}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {projects.map((project: any) => (
@@ -291,9 +311,13 @@ export default function Dashboard() {
 
 function EmptyState({
   onNewProject,
+  onExploreDemo,
+  isDemoLoading,
   userEmail,
 }: {
   onNewProject: () => void;
+  onExploreDemo: () => void;
+  isDemoLoading: boolean;
   userEmail: string;
 }) {
   return (
@@ -312,8 +336,8 @@ function EmptyState({
           Your workspace is ready.
         </h2>
         <p className="text-muted-foreground text-base leading-relaxed max-w-lg">
-          Welcome to Kojie.works. No projects have been added to your account yet — create your first one
-          and the AI team will configure it automatically based on your building type and isotope set.
+          Welcome to Kojie.works. Create your first project and the intelligence layer wires everything
+          together automatically — or explore a fully-loaded demo project to see it in action.
         </p>
         {userEmail && (
           <p className="text-xs font-mono text-muted-foreground/60">
@@ -322,15 +346,40 @@ function EmptyState({
         )}
       </div>
 
-      <Button
-        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20 px-8 py-6 text-base"
-        onClick={onNewProject}
-      >
-        <Plus className="w-5 h-5 mr-2" />
-        Create Your First Project
-      </Button>
+      <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md">
+        <Button
+          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20 px-6 py-6 text-base"
+          onClick={onNewProject}
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Create Your First Project
+        </Button>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full pt-4">
+        <Button
+          variant="outline"
+          className="flex-1 border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/60 font-semibold px-6 py-6 text-base"
+          onClick={onExploreDemo}
+          disabled={isDemoLoading}
+        >
+          {isDemoLoading ? (
+            <>
+              <span className="w-4 h-4 mr-2 border-2 border-primary/50 border-t-primary rounded-full animate-spin" />
+              Loading Demo…
+            </>
+          ) : (
+            <>
+              <Brain className="w-5 h-5 mr-2" />
+              Explore Demo Project
+            </>
+          )}
+        </Button>
+      </div>
+
+      <p className="text-xs text-muted-foreground/50 -mt-4">
+        The demo loads a real nuclear D&D project — Elk Creek Generating Station — with live AI insights across all 9 modules.
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full pt-2">
         <OnboardingCard
           icon={Upload}
           title="Upload Photos"
