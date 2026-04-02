@@ -336,10 +336,8 @@ export function Sidebar({ projectId }: SidebarProps) {
                     href={item.path}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                      isActive && isOrange
+                      isActive
                         ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
-                        : isActive
-                        ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                         : isOrange
                         ? "text-red-400 hover:bg-red-500/5 hover:text-orange-400"
                         : "text-primary hover:bg-primary/10 hover:text-white"
@@ -347,8 +345,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                   >
                     <item.icon className={cn(
                       "w-4 h-4",
-                      isActive && isOrange ? "text-orange-400"
-                      : isActive ? "text-primary"
+                      isActive ? "text-orange-400"
                       : isOrange ? "text-red-400 group-hover:text-orange-400"
                       : "text-primary group-hover:text-white"
                     )} />
