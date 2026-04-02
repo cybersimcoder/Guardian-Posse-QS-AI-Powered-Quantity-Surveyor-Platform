@@ -16,6 +16,11 @@ import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
 import ALARADashboard from "@/pages/project/alara";
 import RiskRegister from "@/pages/project/risk";
+import LoopDatasheets from "@/pages/project/loop-datasheets";
+import TagRegister from "@/pages/project/tag-register";
+import LoopPerformance from "@/pages/project/loop-performance";
+import AssetRegister from "@/pages/project/asset-register";
+import OeeDashboard from "@/pages/project/oee-dashboard";
 import ProjectReport from "@/pages/project/report";
 import Reports from "@/pages/reports";
 import Documents from "@/pages/documents";
@@ -67,6 +72,11 @@ function Router() {
         <Route path="/projects/:id/timeline" component={ProjectTimeline} />
         <Route path="/projects/:id/risk" component={RiskRegister} />
         <Route path="/projects/:id/report" component={ProjectReport} />
+        <Route path="/projects/:id/loop-datasheets" component={LoopDatasheets} />
+        <Route path="/projects/:id/tag-register" component={TagRegister} />
+        <Route path="/projects/:id/loop-performance" component={LoopPerformance} />
+        <Route path="/projects/:id/asset-register" component={AssetRegister} />
+        <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
         
         {/* Global Routes */}
         <Route path="/calendar" component={ProjectCalendar} />

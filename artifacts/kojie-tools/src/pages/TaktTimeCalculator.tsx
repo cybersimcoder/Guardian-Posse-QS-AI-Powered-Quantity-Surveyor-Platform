@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -190,6 +191,13 @@ export default function TaktTimeCalculator() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
               <p>Takt time derived from Toyota Production System / JIT methodology. Line balancing efficiency = Σ(task times) ÷ (n × takt time). World-class line efficiency target: ≥ 85%. Use with OEE Calculator to understand total production system performance.</p>
             </div>
+            <SaveToProject
+              tool="takt-time"
+              toolLabel="Takt Time Calculator"
+              inputs={{ availTime, demand, cycleTime, numStations }}
+              outputs={{ taktTime_s: +result.taktTime.toFixed(2), minStations: result.minStations, lineEff_pct: +(result.lineEff * 100).toFixed(1), meetsDemand: result.meetsDemand }}
+              resultSummary={`Takt ${result.taktTime.toFixed(1)}s · ${result.minStations} stations · ${(result.lineEff * 100).toFixed(0)}% eff.`}
+            />
           </div>
         )}
       </div>

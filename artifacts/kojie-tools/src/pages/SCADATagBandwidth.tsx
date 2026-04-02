@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -181,6 +182,13 @@ export default function SCADATagBandwidth() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Protocol overhead: IP header 20 bytes + TCP header 20 bytes + application layer per protocol. OPC-UA Part 14 (PubSub) reduces overhead vs. client-server model. ISA-99 / IEC 62443 recommends OT network utilization ≤ 30% to maintain determinism and accommodate burst traffic. Layer 2 Industrial Ethernet switches must be managed with VLAN segmentation between OT and IT zones.</p>
             </div>
+            <SaveToProject
+              tool="scada-tag-bandwidth"
+              toolLabel="SCADA Tag Bandwidth Calculator"
+              inputs={{ protocol, tagCount, tagsPerMsg, bytesPerTag, updateRateMs, linkSpeed }}
+              outputs={{ bwMbps: +result.bwMbps.toFixed(3), utilization_pct: +result.utilization.toFixed(2), linkOk: result.linkOk, msgsPerSec: +result.msgsPerSec.toFixed(1) }}
+              resultSummary={`${tagCount} tags · ${result.bwMbps.toFixed(2)} Mbps · ${result.utilization.toFixed(1)}% utilization`}
+            />
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -201,6 +202,13 @@ export default function QueuingCalculator() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>M/M/1 assumes Poisson arrivals, exponential service times, single server, infinite queue (Kendall notation). M/M/c uses Erlang C formula for multi-server systems. Little's Law L = λW (1961) is model-independent. Utilization ρ &lt; 0.7 recommended for stable systems; ρ &gt; 0.8 causes exponential queue growth.</p>
             </div>
+            <SaveToProject
+              tool="queuing-calculator"
+              toolLabel="Queuing Theory Calculator"
+              inputs={{ lambda, mu, servers, model }}
+              outputs={{ utilization_rho: +result.rho.toFixed(4), avgQueueLength_Lq: +result.Lq.toFixed(4), avgSystemLength_L: +result.L.toFixed(4), avgWaitTime_Wq: +result.Wq.toFixed(6), probWaiting_pct: +(result.probWait * 100).toFixed(2) }}
+              resultSummary={`ρ=${result.rho.toFixed(2)} · Lq=${result.Lq.toFixed(2)} · Wq=${result.Wq.toFixed(4)}`}
+            />
           </div>
         )}
       </div>

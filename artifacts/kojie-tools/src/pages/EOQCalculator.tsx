@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -190,6 +191,13 @@ export default function EOQCalculator() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Wilson EOQ formula (1913). Assumes constant demand rate, instantaneous replenishment, and no quantity discounts. Reorder Point ROP = (D/365) × L + SS. At EOQ, annual holding cost = annual ordering cost (balanced). For variable demand, apply safety stock using: SS = z × σ_d × √L where z is service level z-score.</p>
             </div>
+            <SaveToProject
+              tool="eoq-calculator"
+              toolLabel="EOQ Inventory Calculator"
+              inputs={{ demand, orderCost, holdingCost, leadTime, safetyStock, unitCost, period }}
+              outputs={{ eoq_units: Math.round(result.eoq), rop_units: Math.ceil(result.rop), totalInventoryCost: +result.totalCost.toFixed(2), ordersPerYear: +result.ordersPerYear.toFixed(1) }}
+              resultSummary={`EOQ ${Math.round(result.eoq)} units · ROP ${Math.ceil(result.rop)} · $${result.totalCost.toFixed(0)}/yr`}
+            />
           </div>
         )}
       </div>

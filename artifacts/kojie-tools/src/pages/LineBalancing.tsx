@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,13 @@ export default function LineBalancing() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Line balancing efficiency = Σ(task times) ÷ (n × takt time). Minimum stations = ⌈Σ(task times) ÷ takt⌉. Largest Task Rule is a greedy heuristic — not guaranteed optimal but fast and practical. For precedence-constrained assembly, apply Ranked Positional Weight (Helgeson-Birnie) or Kilbridge-Wester method manually.</p>
             </div>
+            <SaveToProject
+              tool="line-balancing"
+              toolLabel="Assembly Line Balancing"
+              inputs={{ taktTime, taskCount: tasks.length, totalTaskTime: result.totalTaskTime }}
+              outputs={{ efficiency_pct: +(result.efficiency * 100).toFixed(1), stations: result.stations.length, minStations: result.minStations, takt_s: result.takt, bottleneck: result.bottleneck }}
+              resultSummary={`${result.stations.length} stations · ${(result.efficiency * 100).toFixed(0)}% eff. · Takt ${result.takt}s`}
+            />
           </div>
         )}
       </div>

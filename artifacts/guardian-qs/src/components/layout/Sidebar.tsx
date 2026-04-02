@@ -9,7 +9,7 @@ import {
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
-  Binary, Clock, BarChart2,
+  Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -205,6 +205,11 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,       icon: Zap,        highlight: "orange" },
     { name: "Project Timeline",        path: `/projects/${projectId}/timeline`,    icon: CalendarDays,highlight: "teal" },
     { name: "Risk Register",           path: `/projects/${projectId}/risk`,        icon: ShieldAlert, highlight: "orange" },
+    { name: "Loop Datasheets",         path: `/projects/${projectId}/loop-datasheets`, icon: FileCode2,  highlight: "teal" },
+    { name: "SCADA Tag Register",      path: `/projects/${projectId}/tag-register`,    icon: Tag,        highlight: "teal" },
+    { name: "Loop Performance Log",    path: `/projects/${projectId}/loop-performance`,icon: Activity,   highlight: "teal" },
+    { name: "Motor & Drive Assets",    path: `/projects/${projectId}/asset-register`,  icon: Cog,        highlight: "teal" },
+    { name: "OEE Dashboard",           path: `/projects/${projectId}/oee-dashboard`,   icon: BarChart2,  highlight: "teal" },
   ] : [];
 
   const toggleCalc = (key: string) =>

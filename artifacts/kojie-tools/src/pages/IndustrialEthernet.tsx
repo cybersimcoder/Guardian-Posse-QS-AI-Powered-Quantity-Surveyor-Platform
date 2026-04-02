@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -195,6 +196,13 @@ export default function IndustrialEthernet() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>EtherNet/IP per ODVA Vol. 2 — RPI (Requested Packet Interval) sets connection update rate. PROFINET RT per IEC 61158-6-10; IRT (Isochronous Real-Time) achieves &lt;1 ms via time-slot scheduling. EtherCAT per IEC 61158-3-12 uses on-the-fly frame processing for sub-100 µs cycle times. Recommended OT network utilization: ≤ 50% to maintain determinism under burst traffic and RSTP reconvergence events.</p>
             </div>
+            <SaveToProject
+              tool="industrial-ethernet"
+              toolLabel="Industrial Ethernet Cycle Time"
+              inputs={{ protocol, nodes, payloadBytes, cycleMsReq, linkMbps, switchDelay }}
+              outputs={{ cycleTime_us: +result.cycleTimeUs.toFixed(1), utilization_pct: +result.utilization.toFixed(2), cycleMet: result.cycleMet, maxNodes: result.maxNodes }}
+              resultSummary={`${nodes} nodes · ${(result.cycleTimeUs/1000).toFixed(2)} ms cycle · ${result.cycleMet ? "PASS" : "FAIL"}`}
+            />
           </div>
         )}
       </div>

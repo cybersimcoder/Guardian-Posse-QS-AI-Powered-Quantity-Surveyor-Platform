@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -197,6 +198,13 @@ export default function RS485BusDesign() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>TIA/EIA-485-A: Electrical Characteristics of Generators and Receivers for Use in Balanced Digital Multipoint Systems. Standard unit load = 12 kΩ input impedance. 1/8 unit load (96 kΩ) devices support 256 nodes. Maximum capacitance: 52.5 nF total. Termination at both line ends required when cable length &gt; one-tenth of the wavelength at the highest data frequency.</p>
             </div>
+            <SaveToProject
+              tool="rs485-bus-design"
+              toolLabel="RS-485 Bus Design Calculator"
+              inputs={{ baud, cableKey, lengthFt, nodes, termBoth }}
+              outputs={{ termResistor_ohm: result.termResistor, maxLengthFt: result.maxLengthFt, nodesOk: result.nodesOk, lengthOk: result.lengthOk, capOk: result.capOk }}
+              resultSummary={`${baud} baud · ${nodes} nodes · ${result.nodesOk && result.lengthOk ? "PASS" : "CHECK"}`}
+            />
           </div>
         )}
       </div>

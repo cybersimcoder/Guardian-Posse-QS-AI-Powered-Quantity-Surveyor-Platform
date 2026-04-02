@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -199,6 +200,13 @@ export default function OEECalculator() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
               <p>OEE formula per SEMI E10 standard. World-class benchmarks from the OEE Industry Standard (Nakajima, 1988 TPM methodology). Availability loss = planned downtime + unplanned failures. Performance loss = speed losses + minor stoppages. Quality loss = scrap + rework.</p>
             </div>
+            <SaveToProject
+              tool="oee-calculator"
+              toolLabel="OEE Calculator"
+              inputs={{ plannedTime, downtime, idealCycle, totalParts, rejectParts }}
+              outputs={{ availability_pct: +(result.availability * 100).toFixed(1), performance_pct: +(result.performance * 100).toFixed(1), quality_pct: +(result.quality * 100).toFixed(1), oee_pct: +(result.oee * 100).toFixed(1) }}
+              resultSummary={`OEE ${(result.oee * 100).toFixed(1)}% · A=${(result.availability * 100).toFixed(0)}% P=${(result.performance * 100).toFixed(0)}% Q=${(result.quality * 100).toFixed(0)}%`}
+            />
           </div>
         )}
       </div>

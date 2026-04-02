@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -218,6 +219,13 @@ export default function ModbusRTUTiming() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Modbus Application Protocol Specification V1.1b3 §2.5.1. Inter-frame gap = 3.5 character times (silence). Default framing: 8E1 (8 data, even parity, 1 stop). At baud rates ≥ 19200, minimum inter-frame gap is fixed at 1.75 ms per spec. Bus utilization &gt; 70% increases timeout risk — add stations or split across separate COM ports.</p>
             </div>
+            <SaveToProject
+              tool="modbus-rtu-timing"
+              toolLabel="Modbus RTU Timing Calculator"
+              inputs={{ baud, dataBits, parity, stopBits, registers, funcCode, stations, turnaround }}
+              outputs={{ totalScanCycle_ms: +result.totalScanCycle.toFixed(3), maxUpdateRate_Hz: +result.maxUpdateRate.toFixed(3), utilization_pct: +result.utilization.toFixed(2) }}
+              resultSummary={`${baud} baud · ${stations} station(s) · ${result.totalScanCycle.toFixed(1)} ms scan`}
+            />
           </div>
         )}
       </div>

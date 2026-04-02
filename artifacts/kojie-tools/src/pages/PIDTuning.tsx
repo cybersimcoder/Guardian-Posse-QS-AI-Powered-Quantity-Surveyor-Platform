@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -199,6 +200,13 @@ export default function PIDTuning() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
               <p>Ziegler-Nichols open-loop rules (1942). Cohen-Coon (1953) adds dead-time correction. IMC-PID from Rivera, Morari & Skogestad (1986) — τc is your one tuning knob. Ki = Kp/Ti, Kd = Kp·Td. For parallel PID form (ISA standard): output = Kp·e + Ki·∫e + Kd·de/dt. Always validate against actual process — Z-N produces quarter-decay response which may be too aggressive for your application.</p>
             </div>
+            <SaveToProject
+              tool="pid-tuning"
+              toolLabel="PID Tuning Calculator"
+              inputs={{ mode, Kp, tau, theta, tauC, Ku, Pu }}
+              outputs={results[0] ? { method: results[0].method, kp: +results[0].kp.toFixed(4), ki: +results[0].ki.toFixed(6), kd: +results[0].kd.toFixed(4) } : {}}
+              resultSummary={results[0] ? `${results[0].method} Kp=${results[0].kp.toFixed(3)}` : undefined}
+            />
           </div>
         )}
       </div>

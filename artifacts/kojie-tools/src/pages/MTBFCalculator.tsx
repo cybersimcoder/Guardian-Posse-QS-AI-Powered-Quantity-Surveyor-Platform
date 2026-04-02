@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -198,6 +199,13 @@ export default function MTBFCalculator() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>MTBF / MTTR per IEEE 762 (power system reliability) and IEC 60050-192. Reliability R(t) = e^(−λt) assumes constant hazard rate (exponential distribution) — appropriate for electronic equipment in useful life phase (IEC 61508). For wear-out or infant mortality, Weibull analysis applies.</p>
             </div>
+            <SaveToProject
+              tool="mtbf-calculator"
+              toolLabel="MTBF / Reliability Calculator"
+              inputs={{ mode, totalTime, failures, downtime, missionT, mtbfDirect, mttrDirect }}
+              outputs={{ mtbf_hrs: +result.mtbf.toFixed(2), mttr_hrs: +result.mttr.toFixed(2), availability_pct: +(result.availability * 100).toFixed(4), reliability_pct: +(result.reliability * 100).toFixed(2) }}
+              resultSummary={`MTBF ${result.mtbf.toFixed(0)} h · Avail ${(result.availability * 100).toFixed(3)}% · R(t) ${(result.reliability * 100).toFixed(1)}%`}
+            />
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -223,6 +224,13 @@ export default function FiberLinkBudget() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Fiber attenuation per ITU-T G.652 (OS2 single-mode) and IEC 60793-2 (multimode). Connector loss per IEC 61300-3-4 (typical 0.3–0.5 dB). Fusion splice loss: 0.02–0.1 dB. Recommended minimum margin: 3 dB for industrial links (temperature variation, aging, field-made connectors). Max distance: {result.maxDist.toFixed(2)} km at current budget.</p>
             </div>
+            <SaveToProject
+              tool="fiber-link-budget"
+              toolLabel="Fiber Link Budget Calculator"
+              inputs={{ fiberType, wavelength, txPower, rxSens, distKm, connectors, splices, connLoss, spliceLoss, systemMargin }}
+              outputs={{ rxPower_dBm: +result.rxPower.toFixed(2), margin_dB: +result.margin.toFixed(2), ok: result.ok, maxDist_km: +result.maxDist.toFixed(2) }}
+              resultSummary={`${distKm} km · Margin ${result.margin.toFixed(1)} dB · ${result.ok ? "PASS" : "FAIL"}`}
+            />
           </div>
         )}
       </div>

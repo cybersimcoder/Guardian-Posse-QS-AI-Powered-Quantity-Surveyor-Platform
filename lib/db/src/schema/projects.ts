@@ -381,3 +381,101 @@ export const riskRegisterTable = pgTable("qs_risk_register", {
 });
 
 export type RiskItem = typeof riskRegisterTable.$inferSelect;
+
+// ── Instrument Loop Datasheets ─────────────────────────────────────────────
+export const loopDatasheetTable = pgTable("qs_loop_datasheets", {
+  id:             serial("id").primaryKey(),
+  projectId:      integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  instrumentTag:  text("instrument_tag").notNull(),
+  instrumentType: text("instrument_type").notNull().default("Temperature"),
+  manufacturer:   text("manufacturer").notNull().default(""),
+  model:          text("model").notNull().default(""),
+  location:       text("location").notNull().default(""),
+  processFluid:   text("process_fluid").notNull().default(""),
+  minRange:       text("min_range").notNull().default(""),
+  maxRange:       text("max_range").notNull().default(""),
+  units:          text("units").notNull().default(""),
+  failState:      text("fail_state").notNull().default("Fail-Safe"),
+  signal:         text("signal").notNull().default("4–20 mA"),
+  notes:          text("notes").notNull().default(""),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+export type LoopDatasheet = typeof loopDatasheetTable.$inferSelect;
+
+// ── SCADA Tag Register ─────────────────────────────────────────────────────
+export const tagRegisterTable = pgTable("qs_tag_register", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  tagName:      text("tag_name").notNull(),
+  address:      text("address").notNull().default(""),
+  dataType:     text("data_type").notNull().default("REAL"),
+  unit:         text("unit").notNull().default(""),
+  protocol:     text("protocol").notNull().default("Modbus"),
+  updateRateMs: integer("update_rate_ms").notNull().default(1000),
+  description:  text("description").notNull().default(""),
+  notes:        text("notes").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+export type TagRegisterItem = typeof tagRegisterTable.$inferSelect;
+
+// ── Control Loop Performance Log ───────────────────────────────────────────
+export const loopPerformanceTable = pgTable("qs_loop_performance", {
+  id:             serial("id").primaryKey(),
+  projectId:      integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  loopTag:        text("loop_tag").notNull(),
+  controllerType: text("controller_type").notNull().default("PID"),
+  kp:             doublePrecision("kp").notNull().default(0),
+  ki:             doublePrecision("ki").notNull().default(0),
+  kd:             doublePrecision("kd").notNull().default(0),
+  overshootPct:   doublePrecision("overshoot_pct"),
+  settleTimeSec:  doublePrecision("settle_time_sec"),
+  setpoint:       doublePrecision("setpoint"),
+  processVar:     doublePrecision("process_var"),
+  tuningMethod:   text("tuning_method").notNull().default("Manual"),
+  status:         text("status").notNull().default("active"),
+  notes:          text("notes").notNull().default(""),
+  tuneDate:       text("tune_date").notNull().default(""),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+export type LoopPerformanceItem = typeof loopPerformanceTable.$inferSelect;
+
+// ── Drive & Motor Asset Register ───────────────────────────────────────────
+export const motorAssetTable = pgTable("qs_motor_assets", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  assetTag:     text("asset_tag").notNull(),
+  description:  text("description").notNull().default(""),
+  motorHp:      doublePrecision("motor_hp"),
+  voltage:      text("voltage").notNull().default(""),
+  frame:        text("frame").notNull().default(""),
+  fla:          doublePrecision("fla"),
+  ratedRpm:     integer("rated_rpm"),
+  vfdMake:      text("vfd_make").notNull().default(""),
+  vfdModel:     text("vfd_model").notNull().default(""),
+  vfdKva:       doublePrecision("vfd_kva"),
+  starterType:  text("starter_type").notNull().default("VFD"),
+  location:     text("location").notNull().default(""),
+  status:       text("status").notNull().default("active"),
+  notes:        text("notes").notNull().default(""),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+export type MotorAsset = typeof motorAssetTable.$inferSelect;
+
+// ── OEE Production Records ─────────────────────────────────────────────────
+export const oeeRecordTable = pgTable("qs_oee_records", {
+  id:                serial("id").primaryKey(),
+  projectId:         integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  lineName:          text("line_name").notNull(),
+  recordDate:        text("record_date").notNull(),
+  shift:             text("shift").notNull().default("Day"),
+  plannedTimeMin:    doublePrecision("planned_time_min").notNull(),
+  availabilityPct:   doublePrecision("availability_pct").notNull(),
+  performancePct:    doublePrecision("performance_pct").notNull(),
+  qualityPct:        doublePrecision("quality_pct").notNull(),
+  oeePct:            doublePrecision("oee_pct").notNull(),
+  goodParts:         integer("good_parts"),
+  rejectParts:       integer("reject_parts"),
+  notes:             text("notes").notNull().default(""),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+});
+export type OeeRecord = typeof oeeRecordTable.$inferSelect;

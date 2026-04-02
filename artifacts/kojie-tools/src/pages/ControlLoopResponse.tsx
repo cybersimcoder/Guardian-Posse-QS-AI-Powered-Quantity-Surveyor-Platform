@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -199,6 +200,13 @@ export default function ControlLoopResponse() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Second-order closed-loop transfer function: Y(s)/R(s) = ωn² / (s² + 2ζωns + ωn²). Overshoot = exp(−πζ/√(1−ζ²)). Rise time approximation per Ogata, Modern Control Engineering 5th Ed. Settling time: 4/σ (±2%), 3/σ (±5%). ISA-5.9 defines closed-loop response specification metrics.</p>
             </div>
+            <SaveToProject
+              tool="control-loop-response"
+              toolLabel="Control Loop Response Calculator"
+              inputs={{ mode, zeta, wn, stepSize, Ku, Pu }}
+              outputs={{ overshoot_pct: +result.overshoot.toFixed(2), riseTime_s: +result.tr.toFixed(4), settleTime2pct_s: +result.ts2.toFixed(4), zeta: +result.zeta.toFixed(3), wn: +result.wn.toFixed(4) }}
+              resultSummary={`ζ=${result.zeta.toFixed(2)} ωn=${result.wn.toFixed(3)} OS=${result.overshoot.toFixed(1)}%`}
+            />
           </div>
         )}
       </div>

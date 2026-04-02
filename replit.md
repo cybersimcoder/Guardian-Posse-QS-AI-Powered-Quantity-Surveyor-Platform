@@ -22,6 +22,7 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 - **Color Scheme**: Primary: Teal (#00ffc8), Cyan (#00e4ff), Gold (#d4a843). MARSSIM accent: Safety Orange (#FF6B00). Background: Dark (#0a0f1c).
 - **Fonts**: Space Mono (measurements), Inter (body).
 - **Core Pages**: Projects Dashboard, Project Detail, Photo Library, Ask a Question (AI vision analysis with 3-step workflow), MARSSIM Surveys, Project Timeline, Risk Register, Executive KPI Panel, Project Calendar, Knowledge Graph, Database Intelligence.
+- **Pro Tools (per-project)**: Engineering Calc Audit Log (SaveToProject on 47 Kojie Tools pages feeds Guardian QS), Instrument Loop Datasheet Generator (`qs_loop_datasheets`), SCADA Tag Register (`qs_tag_register`), Control Loop Performance Log (`qs_loop_performance`), Motor & Drive Asset Register (`qs_motor_assets`), OEE Production Dashboard (`qs_oee_records`).
 - **AutoSpec Theme**: Dark theme with blue accent and monospaced numerics.
 - **Kojie.works Software Engineering & DevOps Tools Theme**: Cyan theme.
 

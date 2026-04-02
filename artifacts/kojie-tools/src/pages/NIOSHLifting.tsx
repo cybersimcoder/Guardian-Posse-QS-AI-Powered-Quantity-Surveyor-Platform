@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -231,6 +232,13 @@ export default function NIOSHLifting() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>NIOSH Technical Report 94-110: Applications Manual for the Revised NIOSH Lifting Equation (1994). Load Constant (LC) = 51 lbs. OSHA uses this equation in ergonomics enforcement guidance. LI &gt; 1.0 = elevated risk; LI &gt; 3.0 = immediate intervention.</p>
             </div>
+            <SaveToProject
+              tool="niosh-lifting"
+              toolLabel="NIOSH Lifting Equation"
+              inputs={{ weight, H, V, D, A, freqKey, duration, coupling }}
+              outputs={{ RWL_lbs: +result.RWL.toFixed(2), LI: +result.LI.toFixed(3) }}
+              resultSummary={`LI ${result.LI.toFixed(2)} · RWL ${result.RWL.toFixed(1)} lbs · ${result.LI <= 1 ? "ACCEPTABLE" : result.LI <= 3 ? "ELEVATED RISK" : "IMMEDIATE ACTION"}`}
+            />
           </div>
         )}
       </div>

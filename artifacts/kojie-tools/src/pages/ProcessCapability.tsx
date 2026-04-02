@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -216,6 +217,13 @@ export default function ProcessCapability() {
               <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Cp/Cpk per AIAG SPC Manual 2nd Ed. Cpm per Taguchi (1986). Sigma level conversion assumes ±1.5σ long-term shift (Motorola convention). DPMO derived from normal distribution CDF. Ppk uses long-term overall σ — input overall σ for Ppk interpretation.</p>
             </div>
+            <SaveToProject
+              tool="process-capability"
+              toolLabel="Process Capability Calculator"
+              inputs={{ mean, sigma, usl, lsl, mode }}
+              outputs={{ cp: +result.cp.toFixed(4), cpk: +result.cpk.toFixed(4), sigmaLevel: +result.sigmaLevel.toFixed(2), dpmo: +result.dpmo.toFixed(0), yieldPct: +result.yieldPct.toFixed(4) }}
+              resultSummary={`Cpk ${result.cpk.toFixed(3)} · ${result.sigmaLevel.toFixed(1)}σ · ${result.dpmo.toFixed(0)} DPMO`}
+            />
           </div>
         )}
       </div>

@@ -31,6 +31,11 @@ import nistRouter from "./nist";
 import soilsRouter from "./soils";
 import eiaRouter from "./eia";
 import noaaRouter from "./noaa";
+import loopDatasheetsRouter from "./loop-datasheets";
+import tagRegisterRouter from "./tag-register";
+import loopPerformanceRouter from "./loop-performance";
+import motorAssetsRouter from "./motor-assets";
+import oeeRecordsRouter from "./oee-records";
 
 const router: IRouter = Router();
 
@@ -66,5 +71,10 @@ router.use(nistRouter);
 router.use(soilsRouter);
 router.use(eiaRouter);
 router.use(noaaRouter);
+router.use(loopDatasheetsRouter);
+router.use(tagRegisterRouter);
+router.use(loopPerformanceRouter);
+router.use(motorAssetsRouter);
+router.use(oeeRecordsRouter);
 
 export default router;

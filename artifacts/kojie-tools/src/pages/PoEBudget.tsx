@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -181,6 +182,13 @@ export default function PoEBudget() {
               <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>IEEE 802.3af (PoE, 2003): max 15.4 W port / 12.95 W device. IEEE 802.3at (PoE+, 2009): max 30 W / 25.5 W. IEEE 802.3bt (PoE++, 2018): Type 3 = 60 W / 51 W; Type 4 = 90 W / 71.3 W (4-pair). PSU budget uses port (not device) watts because the switch guarantees port power regardless of device consumption. Maintain ≥ 20% headroom for thermal margin and future expansion.</p>
             </div>
+            <SaveToProject
+              tool="poe-budget"
+              toolLabel="PoE Budget Calculator"
+              inputs={{ switchPSU, efficiency, deviceCount: entries.length }}
+              outputs={{ totalPortW: +result.totalPortW.toFixed(1), headroomW: +result.headroomW.toFixed(1), headroomPct: +result.headroomPct.toFixed(1), ok: result.ok }}
+              resultSummary={`${result.totalPortW.toFixed(0)} W load · ${result.headroomPct.toFixed(0)}% headroom · ${result.ok ? "OK" : "OVERLOADED"}`}
+            />
           </div>
         )}
       </div>
