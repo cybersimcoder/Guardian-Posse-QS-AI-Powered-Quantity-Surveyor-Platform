@@ -118,6 +118,54 @@ const STANDARDS: Standard[] = [
           };
         },
       },
+      {
+        id: "nec-motor-overload",
+        label: "Motor Overload Protection Sizing (NEC 430.32)",
+        description: "Thermal overload relay (OLR) trip current must be ≤ 125% of motor nameplate FLA for standard motors (115% if motor marked for 1.0 SF or >40°C rise). Maximum per NEC 430.32(A)(1).",
+        inputs: [
+          { id: "olr_trip_a", label: "OLR Trip Current", unit: "A", defaultVal: 26.0, min: 0.1, max: 1500, step: 0.1 },
+          { id: "motor_fla", label: "Motor Nameplate FLA", unit: "A", defaultVal: 21.0, min: 0.1, max: 1500, step: 0.1 },
+          { id: "sf_ge115", label: "Service Factor ≥ 1.15 or Temp Rise ≤ 40°C? (1=Yes, 0=No)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
+        ],
+        compute: ({ olr_trip_a, motor_fla, sf_ge115 }) => {
+          const pct = sf_ge115 >= 0.5 ? 1.25 : 1.15;
+          const limit = motor_fla * pct;
+          const pass = olr_trip_a <= limit;
+          return {
+            pass,
+            margin: limit - olr_trip_a,
+            marginUnit: "A headroom",
+            citation: "NEC 2023 §430.32(A)(1)",
+            note: pass
+              ? `OLR trip ${olr_trip_a}A ≤ ${(pct * 100).toFixed(0)}% × ${motor_fla}A FLA = ${limit.toFixed(1)}A max. ✓`
+              : `OLR trip ${olr_trip_a}A > ${limit.toFixed(1)}A max (${(pct * 100).toFixed(0)}% × ${motor_fla}A). Reduce overload relay setting.`,
+          };
+        },
+      },
+      {
+        id: "nec-gfci",
+        label: "GFCI Protection — Required Ampere Rating Threshold (NEC 210.8)",
+        description: "GFCI protection is required for 15A and 20A, 125V through 250V receptacles in specified locations. Check if the circuit qualifies for GFCI-required service.",
+        inputs: [
+          { id: "circuit_a", label: "Circuit Rating", unit: "A", defaultVal: 20, min: 1, max: 60, step: 1 },
+          { id: "voltage_v", label: "Circuit Voltage", unit: "V", defaultVal: 120, min: 100, max: 480, step: 1 },
+          { id: "location", label: "Location (0=Dry commercial, 1=Bathroom/Kitchen/Garage/Outdoor/Crawl/etc.)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
+        ],
+        compute: ({ circuit_a, voltage_v, location }) => {
+          const inGfciRange = circuit_a <= 20 && voltage_v >= 125 && voltage_v <= 250;
+          const requiredLocation = location >= 0.5;
+          const pass = !(inGfciRange && requiredLocation);
+          return {
+            pass: inGfciRange && requiredLocation ? false : true,
+            citation: "NEC 2023 §210.8(A) / §210.8(B)",
+            note: inGfciRange && requiredLocation
+              ? `${circuit_a}A, ${voltage_v}V circuit in a GFCI-required location — GFCI receptacle or GFCI breaker REQUIRED. ✓ (Reminder: this check confirms the requirement exists, not that GFCI is installed.)`
+              : inGfciRange && !requiredLocation
+              ? `${circuit_a}A, ${voltage_v}V circuit — verify location classification. GFCI may still be required depending on specific occupancy per NEC §210.8.`
+              : `${circuit_a}A or ${voltage_v}V is outside the 15/20A, 125–250V GFCI applicability window per NEC §210.8. Standard receptacle protection applies.`,
+          };
+        },
+      },
     ],
   },
 
@@ -157,7 +205,6 @@ const STANDARDS: Standard[] = [
           { id: "wd_in",  label: "Working Distance",   unit: "inches", defaultVal: 18, min: 0, max: 200, step: 1 },
         ],
         compute: ({ afb_in, wd_in }) => {
-          const pass = wd_in >= afb_in || wd_in >= afb_in;
           const inside = wd_in < afb_in;
           return {
             pass: !inside,
@@ -167,6 +214,67 @@ const STANDARDS: Standard[] = [
             note: inside
               ? `Working distance (${wd_in}″) is inside the arc flash boundary (${afb_in}″). PPE is required.`
               : `Working distance (${wd_in}″) exceeds the arc flash boundary (${afb_in}″). No arc flash PPE required at this location.`,
+          };
+        },
+      },
+      {
+        id: "70e-restricted-approach",
+        label: "Restricted Approach Boundary — Exposed Energized Conductors (Table 130.4(D)(a))",
+        description: "Verify that the worker's closest approach distance to an exposed, energized part does not cross the Restricted Approach Boundary (RAB) without appropriate shock PPE. Only qualified persons may cross the Limited Approach Boundary.",
+        inputs: [
+          { id: "system_kv", label: "System Voltage (phase-to-phase)", unit: "kV", defaultVal: 4.16, min: 0.05, max: 800, step: 0.01 },
+          { id: "worker_dist_in", label: "Worker's Closest Distance to Exposed Part", unit: "inches", defaultVal: 48, min: 0, max: 3000, step: 1 },
+        ],
+        compute: ({ system_kv, worker_dist_in }) => {
+          let rab_in = 0, lab_in = 0;
+          if (system_kv < 0.05) { rab_in = 0; lab_in = 42; }
+          else if (system_kv <= 0.75) { rab_in = 12; lab_in = 42; }
+          else if (system_kv <= 2.0)  { rab_in = 15; lab_in = 42; }
+          else if (system_kv <= 15)   { rab_in = 15; lab_in = 72; }
+          else if (system_kv <= 36)   { rab_in = 37; lab_in = 144; }
+          else if (system_kv <= 46)   { rab_in = 49; lab_in = 144; }
+          else if (system_kv <= 72.5) { rab_in = 61; lab_in = 192; }
+          else if (system_kv <= 121)  { rab_in = 85; lab_in = 264; }
+          else if (system_kv <= 145)  { rab_in = 97; lab_in = 312; }
+          else if (system_kv <= 169)  { rab_in = 109; lab_in = 360; }
+          else if (system_kv <= 242)  { rab_in = 145; lab_in = 480; }
+          else { rab_in = 241; lab_in = 720; }
+          const insideRab = worker_dist_in < rab_in;
+          const insideLab = worker_dist_in < lab_in;
+          return {
+            pass: !insideRab,
+            margin: worker_dist_in - rab_in,
+            marginUnit: "in from RAB",
+            citation: "NFPA 70E-2021 Table 130.4(D)(a)",
+            note: insideRab
+              ? `${worker_dist_in}″ is inside the Restricted Approach Boundary (${rab_in}″) for ${system_kv}kV. Rubber insulating gloves with sleeves and full shock PPE are REQUIRED.`
+              : insideLab
+              ? `${worker_dist_in}″ is outside RAB (${rab_in}″) but inside the Limited Approach Boundary (${lab_in}″). Only qualified persons may work here; shock hazard awareness required.`
+              : `${worker_dist_in}″ exceeds the Limited Approach Boundary (${lab_in}″) for ${system_kv}kV. No shock PPE required — unqualified persons may approach.`,
+          };
+        },
+      },
+      {
+        id: "70e-glove-class",
+        label: "Shock Protection — Rubber Insulating Glove Class vs System Voltage (Table 130.4(C)(a))",
+        description: "NFPA 70E classifies rubber insulating gloves from Class 00 to Class 4. The selected glove class must have a rated proof-test voltage exceeding the system voltage to which the worker is exposed.",
+        inputs: [
+          { id: "glove_class", label: "Glove Class (00=0, 0=1, 1=2, 2=3, 3=4, 4=5)", unit: "class 0–4", defaultVal: 2, min: 0, max: 4, step: 1 },
+          { id: "system_v", label: "Maximum System Voltage (phase-to-ground)", unit: "V", defaultVal: 7200, min: 50, max: 36000, step: 100 },
+        ],
+        compute: ({ glove_class, system_v }) => {
+          const gloveMaxV: Record<number, number> = { 0: 500, 1: 1000, 2: 7500, 3: 17000, 4: 26500 };
+          const cls = Math.round(Math.min(4, Math.max(0, glove_class)));
+          const rated = gloveMaxV[cls] ?? 500;
+          const pass = rated >= system_v;
+          return {
+            pass,
+            margin: rated - system_v,
+            marginUnit: "V margin",
+            citation: "NFPA 70E-2021 Table 130.4(C)(a) / ASTM D120",
+            note: pass
+              ? `Class ${cls} gloves (rated to ${rated.toLocaleString()}V) are adequate for ${system_v.toLocaleString()}V exposure. ✓`
+              : `Class ${cls} gloves (rated to ${rated.toLocaleString()}V) are INSUFFICIENT for ${system_v.toLocaleString()}V. Upgrade to Class ${Math.min(4, cls + 1)} or higher.`,
           };
         },
       },
@@ -220,6 +328,60 @@ const STANDARDS: Standard[] = [
           };
         },
       },
+      {
+        id: "api520-accumulation",
+        label: "Allowable Accumulation — Set Pressure vs MAWP (API 520 / 521)",
+        description: "The relieving pressure (set pressure + accumulation) must not exceed the code-allowable limit. Non-fire: 110% MAWP (single PRD), Fire: 121% MAWP. Check that set pressure is set correctly for the scenario.",
+        inputs: [
+          { id: "set_psig",  label: "PSV Set Pressure", unit: "psig", defaultVal: 100, min: 1, max: 20000, step: 1 },
+          { id: "mawp_psig", label: "Vessel MAWP", unit: "psig", defaultVal: 100, min: 1, max: 20000, step: 1 },
+          { id: "fire_case", label: "Fire Case? (0=No, 1=Yes)", unit: "", defaultVal: 0, min: 0, max: 1, step: 1 },
+          { id: "acc_pct",   label: "Actual Accumulation %", unit: "%", defaultVal: 10, min: 0, max: 50, step: 0.1 },
+        ],
+        compute: ({ set_psig, mawp_psig, fire_case, acc_pct }) => {
+          const pSetLimit = mawp_psig;
+          const accLimit = fire_case >= 0.5 ? 21 : 10;
+          const relieving = set_psig * (1 + acc_pct / 100);
+          const allowable = mawp_psig * (1 + accLimit / 100);
+          const passSet = set_psig <= pSetLimit;
+          const passRel = relieving <= allowable;
+          const pass = passSet && passRel;
+          return {
+            pass,
+            margin: allowable - relieving,
+            marginUnit: "psig headroom",
+            citation: fire_case >= 0.5 ? "API 521 §5.15.1.1 / API 520 Part I §4.1" : "API 520 Part I §4.1",
+            note: pass
+              ? `Set pressure ${set_psig}psig ≤ MAWP ${mawp_psig}psig. Relieving pressure ${relieving.toFixed(0)}psig ≤ ${accLimit}% accumulation limit ${allowable.toFixed(0)}psig. ✓`
+              : !passSet
+              ? `Set pressure ${set_psig}psig > MAWP ${mawp_psig}psig. PSV must be set ≤ MAWP.`
+              : `Relieving pressure ${relieving.toFixed(0)}psig exceeds ${accLimit}% accumulation limit of ${allowable.toFixed(0)}psig (${fire_case >= 0.5 ? "fire" : "non-fire"} case). Reduce accumulation or lower set pressure.`,
+          };
+        },
+      },
+      {
+        id: "api520-inlet-drop",
+        label: "PSV Inlet Pressure Drop — 3% Rule (API 520 Part II §5.6)",
+        description: "The pressure drop in the inlet piping to a PSV must not exceed 3% of the PSV set pressure at the rated flow to prevent chattering (dynamic instability).",
+        inputs: [
+          { id: "dp_psi",  label: "Calculated Inlet Pressure Drop", unit: "psi", defaultVal: 2.5, min: 0, max: 500, step: 0.1 },
+          { id: "p_set",   label: "PSV Set Pressure", unit: "psig", defaultVal: 100, min: 1, max: 20000, step: 1 },
+        ],
+        compute: ({ dp_psi, p_set }) => {
+          const limit_psi = p_set * 0.03;
+          const dp_pct = dp_psi / p_set * 100;
+          const pass = dp_psi <= limit_psi;
+          return {
+            pass,
+            margin: limit_psi - dp_psi,
+            marginUnit: "psi headroom",
+            citation: "API 520 Part II:2015 §5.6 / API 521 §5.4.3",
+            note: pass
+              ? `Inlet ΔP ${dp_psi}psi (${dp_pct.toFixed(1)}%) ≤ 3% of ${p_set}psig set = ${limit_psi.toFixed(1)}psi. ✓`
+              : `Inlet ΔP ${dp_psi}psi (${dp_pct.toFixed(1)}%) > 3% limit (${limit_psi.toFixed(1)}psi). PSV will chatter. Upsize inlet line or reduce line length.`,
+          };
+        },
+      },
     ],
   },
 
@@ -251,6 +413,76 @@ const STANDARDS: Standard[] = [
             note: pass
               ? `Actual ${t_actual.toFixed(3)}″ ≥ t_min ${t_min.toFixed(3)}″. ✓`
               : `Actual ${t_actual.toFixed(3)}″ < t_min ${t_min.toFixed(3)}″. Upsize wall or reduce pressure.`,
+          };
+        },
+      },
+      {
+        id: "b313-sustained-stress",
+        label: "Sustained Stress Check — Pressure + Weight (§302.3.5)",
+        description: "The longitudinal stress due to sustained loads (S_L = P×D/(4×t) + 0.75i×M_A/Z) must not exceed the hot allowable stress S_h. S_L ≤ S_h.",
+        inputs: [
+          { id: "SL_psi", label: "Calculated Sustained Stress S_L", unit: "psi", defaultVal: 12000, min: 0, max: 200000, step: 100 },
+          { id: "Sh_psi", label: "Hot Allowable Stress S_h", unit: "psi", defaultVal: 17500, min: 1000, max: 200000, step: 100 },
+        ],
+        compute: ({ SL_psi, Sh_psi }) => {
+          const ratio = SL_psi / Sh_psi;
+          const pass = SL_psi <= Sh_psi;
+          return {
+            pass,
+            margin: Sh_psi - SL_psi,
+            marginUnit: "psi headroom",
+            citation: "ASME B31.3-2020 §302.3.5(c)",
+            note: pass
+              ? `S_L ${SL_psi.toLocaleString()}psi ≤ S_h ${Sh_psi.toLocaleString()}psi (${(ratio * 100).toFixed(1)}% utilization). ✓`
+              : `S_L ${SL_psi.toLocaleString()}psi > S_h ${Sh_psi.toLocaleString()}psi. Add pipe supports, reduce span, or upsize wall.`,
+          };
+        },
+      },
+      {
+        id: "b313-hydro-test",
+        label: "Hydrostatic Pressure Test Limit (§345.4.2)",
+        description: "Hydrostatic test pressure must be ≥ 1.5× design pressure (adjusted for temperature ratio), and must not stress the weakest component above 90% of yield at test temperature.",
+        inputs: [
+          { id: "p_test",   label: "Applied Test Pressure", unit: "psig", defaultVal: 450, min: 1, max: 100000, step: 1 },
+          { id: "p_design", label: "Design Pressure",       unit: "psig", defaultVal: 300, min: 1, max: 60000, step: 1 },
+          { id: "Sc_psi",   label: "Cold Allowable Stress (S_c)", unit: "psi", defaultVal: 20000, min: 1000, max: 200000, step: 100 },
+          { id: "Sh_psi",   label: "Hot Allowable Stress (S_h)",  unit: "psi", defaultVal: 17500, min: 1000, max: 200000, step: 100 },
+        ],
+        compute: ({ p_test, p_design, Sc_psi, Sh_psi }) => {
+          const minTest = 1.5 * p_design * (Sc_psi / Sh_psi);
+          const pass = p_test >= minTest;
+          return {
+            pass,
+            margin: p_test - minTest,
+            marginUnit: "psig vs min test",
+            citation: "ASME B31.3-2020 §345.4.2(a)",
+            note: pass
+              ? `Test pressure ${p_test}psig ≥ minimum required ${minTest.toFixed(0)}psig (1.5×${p_design}×${(Sc_psi / Sh_psi).toFixed(3)}). ✓`
+              : `Test pressure ${p_test}psig < minimum required ${minTest.toFixed(0)}psig. Increase test pressure or verify temperature ratio.`,
+          };
+        },
+      },
+      {
+        id: "b313-thermal-expansion",
+        label: "Thermal Expansion Stress Range (§319.4.4(a))",
+        description: "The calculated expansion stress range S_E must not exceed the allowable displacement stress range S_A = f(1.25S_c + 0.25S_h).",
+        inputs: [
+          { id: "SE_psi", label: "Expansion Stress Range S_E", unit: "psi", defaultVal: 18000, min: 0, max: 200000, step: 100 },
+          { id: "Sc_psi", label: "Cold Allowable Stress S_c", unit: "psi", defaultVal: 20000, min: 1000, max: 200000, step: 100 },
+          { id: "Sh_psi", label: "Hot Allowable Stress S_h",  unit: "psi", defaultVal: 17500, min: 1000, max: 200000, step: 100 },
+          { id: "f",      label: "Stress Range Reduction Factor f", unit: "", defaultVal: 1.0, min: 0.15, max: 1.0, step: 0.05 },
+        ],
+        compute: ({ SE_psi, Sc_psi, Sh_psi, f }) => {
+          const SA = f * (1.25 * Sc_psi + 0.25 * Sh_psi);
+          const pass = SE_psi <= SA;
+          return {
+            pass,
+            margin: SA - SE_psi,
+            marginUnit: "psi headroom",
+            citation: "ASME B31.3-2020 §319.4.4(a)",
+            note: pass
+              ? `S_E ${SE_psi.toLocaleString()}psi ≤ S_A ${SA.toFixed(0)}psi (f=${f}, 1.25×S_c + 0.25×S_h). ✓`
+              : `S_E ${SE_psi.toLocaleString()}psi > S_A ${SA.toFixed(0)}psi. Add expansion loops/bellows, reduce anchor span, or increase flexibility.`,
           };
         },
       },
@@ -307,7 +539,7 @@ const STANDARDS: Standard[] = [
       {
         id: "cfr20-effluent-air",
         label: "Airborne Radioactivity — Restricted Area (§20.1201 / App. B)",
-        description: "Airborne concentration as fraction of DAC must not exceed 1.0 in restricted areas without ALara controls.",
+        description: "Airborne concentration as fraction of DAC must not exceed 1.0 in restricted areas without ALARA controls.",
         inputs: [
           { id: "dac_fraction", label: "Airborne Conc. as Fraction of DAC", unit: "DAC", defaultVal: 0.08, min: 0, max: 10, step: 0.01 },
         ],
@@ -323,6 +555,27 @@ const STANDARDS: Standard[] = [
             note: pass
               ? `${dac_fraction.toFixed(2)} DAC ≤ 1.0 DAC regulatory limit.${dac_fraction >= actionLevel ? " Exceeds 0.1 DAC — respiratory protection evaluation required per 10 CFR 20.1703." : ""}`
               : `${dac_fraction.toFixed(2)} DAC exceeds 1.0 DAC. Immediately post area, require respiratory protection per 10 CFR 20.1701.`,
+          };
+        },
+      },
+      {
+        id: "cfr20-extremity-dose",
+        label: "Extremity (Shallow-Dose Equivalent) Limit (§20.1201(a)(2))",
+        description: "The annual shallow-dose equivalent to the skin of the whole body or any extremity (hands, forearms, feet, ankles) must not exceed 50 rem (500 mSv) per year.",
+        inputs: [
+          { id: "shallow_rem", label: "Calculated Annual Shallow Dose Equivalent", unit: "rem", defaultVal: 8.5, min: 0, max: 200, step: 0.1 },
+        ],
+        compute: ({ shallow_rem }) => {
+          const limit = 50;
+          const pass = shallow_rem <= limit;
+          return {
+            pass,
+            margin: limit - shallow_rem,
+            marginUnit: "rem headroom",
+            citation: "10 CFR 20.1201(a)(2)(ii)",
+            note: pass
+              ? `Shallow dose ${shallow_rem.toFixed(1)} rem ≤ 50 rem annual extremity limit.${shallow_rem > 5 ? " Note: Exceeds whole-body limit — evaluate if skin/extremity exposure is the dominant pathway." : ""} ✓`
+              : `Shallow dose ${shallow_rem.toFixed(1)} rem exceeds 50 rem annual limit. Immediately evaluate skin contamination sources and hand dose reduction measures.`,
           };
         },
       },
@@ -395,6 +648,33 @@ const STANDARDS: Standard[] = [
           };
         },
       },
+      {
+        id: "ipc-via-current",
+        label: "PCB Via Current Capacity (IPC-2221A §6.2 / IPC-7251)",
+        description: "Estimates via current capacity from drilled diameter and copper plating thickness using the same IPC-2221A thermal model as trace width. Via barrel cross-section area must handle the full current without exceeding the temperature rise limit.",
+        inputs: [
+          { id: "via_dia_mils",  label: "Via Drilled Diameter", unit: "mils", defaultVal: 12, min: 4, max: 200, step: 1 },
+          { id: "plating_mils",  label: "Cu Plating Thickness", unit: "mils", defaultVal: 1, min: 0.5, max: 3, step: 0.1 },
+          { id: "current_a",     label: "Via Current",           unit: "A", defaultVal: 0.8, min: 0.01, max: 30, step: 0.05 },
+          { id: "temp_rise",     label: "Allowable Temp Rise",   unit: "°C", defaultVal: 10, min: 5, max: 50, step: 1 },
+        ],
+        compute: ({ via_dia_mils, plating_mils, current_a, temp_rise }) => {
+          const circumference = Math.PI * via_dia_mils;
+          const area_mils2 = circumference * plating_mils;
+          const k = 0.048;
+          const i_max = k * Math.pow(temp_rise, 0.44) * Math.pow(area_mils2, 0.725);
+          const pass = i_max >= current_a;
+          return {
+            pass,
+            margin: i_max - current_a,
+            marginUnit: "A capacity margin",
+            citation: "IPC-2221A §6.2 / IPC-7251 via barrel model",
+            note: pass
+              ? `Via (${via_dia_mils}mil dia, ${plating_mils}mil Cu) rated ~${i_max.toFixed(2)}A ≥ ${current_a}A required. ✓`
+              : `Via rated ~${i_max.toFixed(2)}A < ${current_a}A required. Increase via diameter, add plating, or use multiple vias in parallel.`,
+          };
+        },
+      },
     ],
   },
 
@@ -444,6 +724,29 @@ const STANDARDS: Standard[] = [
             note: pass
               ? `1.2D + 1.6L = ${combo.toFixed(0)} kips ≤ φRn = ${phi_rn.toFixed(0)} kips. ✓`
               : `1.2D + 1.6L = ${combo.toFixed(0)} kips > φRn = ${phi_rn.toFixed(0)} kips. Member overstressed. Increase section.`,
+          };
+        },
+      },
+      {
+        id: "aisc-slenderness",
+        label: "Column / Compression Member Slenderness Ratio (AISC 360-22 §E2)",
+        description: "The slenderness ratio KL/r of a compression member must not exceed 200 (preferred limit per AISC commentary). Values above 200 indicate an extremely slender column prone to elastic buckling.",
+        inputs: [
+          { id: "K",    label: "Effective Length Factor K", unit: "", defaultVal: 1.0, min: 0.5, max: 2.1, step: 0.05 },
+          { id: "L_in", label: "Unbraced Length L", unit: "inches", defaultVal: 120, min: 1, max: 10000, step: 1 },
+          { id: "r_in", label: "Least Radius of Gyration r", unit: "inches", defaultVal: 1.18, min: 0.1, max: 50, step: 0.01 },
+        ],
+        compute: ({ K, L_in, r_in }) => {
+          const kl_r = (K * L_in) / r_in;
+          const pass = kl_r <= 200;
+          return {
+            pass,
+            margin: 200 - kl_r,
+            marginUnit: "KL/r headroom",
+            citation: "AISC 360-22 §E2 / Commentary §C-E2",
+            note: pass
+              ? `KL/r = ${kl_r.toFixed(1)} ≤ 200 preferred limit. ${kl_r > 150 ? "Note: KL/r > 150 — consider adding bracing to improve efficiency." : "Column slenderness is satisfactory. ✓"}`
+              : `KL/r = ${kl_r.toFixed(1)} exceeds 200. Member is excessively slender. Add bracing to reduce effective length or increase section size.`,
           };
         },
       },
@@ -498,6 +801,37 @@ const STANDARDS: Standard[] = [
           };
         },
       },
+      {
+        id: "ashrae-airspeed",
+        label: "Air Speed — Elevated Air Speed Comfort Allowance (§5.3.3)",
+        description: "ASHRAE 55 permits occupants to accept higher operative temperatures when mean air speed is elevated. At speeds above 0.2 m/s, the upper comfort boundary can be extended up to 3.5°C (6.3°F) depending on speed and occupant control.",
+        inputs: [
+          { id: "v_ms",    label: "Mean Air Speed", unit: "m/s", defaultVal: 0.35, min: 0, max: 2.0, step: 0.05 },
+          { id: "t_op_f",  label: "Operative Temperature", unit: "°F", defaultVal: 81, min: 60, max: 100, step: 0.5 },
+          { id: "season",  label: "Season (0=Winter, 1=Summer)", unit: "", defaultVal: 1, min: 0, max: 1, step: 1 },
+        ],
+        compute: ({ v_ms, t_op_f, season }) => {
+          const baseHi = season >= 0.5 ? 79 : 76;
+          let allowance_f = 0;
+          if (v_ms >= 0.6)      allowance_f = 6.3;
+          else if (v_ms >= 0.4) allowance_f = 3.6;
+          else if (v_ms >= 0.2) allowance_f = 1.8;
+          const adjustedHi = baseHi + allowance_f;
+          const baseLo = season >= 0.5 ? 73 : 68;
+          const pass = t_op_f >= baseLo && t_op_f <= adjustedHi;
+          return {
+            pass,
+            margin: adjustedHi - t_op_f,
+            marginUnit: "°F from boundary",
+            citation: "ASHRAE 55-2023 §5.3.3 / Table 5.3.3",
+            note: pass
+              ? `${t_op_f}°F within allowable range (${baseLo}–${adjustedHi.toFixed(1)}°F) at ${v_ms}m/s air speed. Elevated air speed provides +${allowance_f.toFixed(1)}°F allowance. ✓`
+              : allowance_f === 0
+              ? `Air speed ${v_ms}m/s < 0.2 m/s — no elevated-air-speed allowance applies. Operative temperature standard limit applies (${baseLo}–${baseHi}°F).`
+              : `${t_op_f}°F exceeds even the elevated-speed upper limit of ${adjustedHi.toFixed(1)}°F at ${v_ms}m/s. Increase air speed beyond 0.6 m/s or reduce operative temperature.`,
+          };
+        },
+      },
     ],
   },
 
@@ -526,6 +860,70 @@ const STANDARDS: Standard[] = [
             note: pass
               ? `PFDavg = 1×10^(${pfd_exp}) is within SIL ${Math.round(sil)} range (${lo} – ${hi}). ✓`
               : `PFDavg = 1×10^(${pfd_exp}) is outside SIL ${Math.round(sil)} range (${lo} – ${hi}). Redesign SIS architecture.`,
+          };
+        },
+      },
+      {
+        id: "iec-sff",
+        label: "Safe Failure Fraction (SFF) vs SIL / Hardware Fault Tolerance (IEC 61508-2 Table 3)",
+        description: "SFF = (λS + λDD) / (λS + λD). For Type A subsystems (simple hardware), SFF must meet the minimum threshold for the desired SIL at the design's HFT. HFT 0 = SIL 1 at SFF<60%, SIL 2 at 60–90%, SIL 3 at ≥90%. HFT 1 raises the bar by one SIL. Type B (complex) requires SFF ≥ 90% for SIL 3 at HFT 1.",
+        inputs: [
+          { id: "sff_pct",    label: "Calculated SFF", unit: "%", defaultVal: 72, min: 0, max: 100, step: 0.1 },
+          { id: "hft",        label: "Hardware Fault Tolerance (HFT)", unit: "", defaultVal: 1, min: 0, max: 2, step: 1 },
+          { id: "target_sil", label: "Target SIL", unit: "", defaultVal: 2, min: 1, max: 3, step: 1 },
+          { id: "type_b",     label: "Type B hardware? (0=Type A simple, 1=Type B complex)", unit: "", defaultVal: 0, min: 0, max: 1, step: 1 },
+        ],
+        compute: ({ sff_pct, hft, target_sil, type_b }) => {
+          const hftN = Math.round(Math.min(2, Math.max(0, hft)));
+          const silN = Math.round(Math.min(3, Math.max(1, target_sil)));
+          const isTypeB = type_b >= 0.5;
+          const minSff: Record<string, number> = {
+            "A_0_1": 0, "A_0_2": 60, "A_0_3": 90,
+            "A_1_1": 0, "A_1_2": 0,  "A_1_3": 60,
+            "A_2_1": 0, "A_2_2": 0,  "A_2_3": 0,
+            "B_0_1": 60, "B_0_2": 90, "B_0_3": 99,
+            "B_1_1": 60, "B_1_2": 60, "B_1_3": 90,
+            "B_2_1": 60, "B_2_2": 60, "B_2_3": 60,
+          };
+          const key = `${isTypeB ? "B" : "A"}_${hftN}_${silN}`;
+          const minRequired = minSff[key] ?? 60;
+          const pass = sff_pct >= minRequired;
+          return {
+            pass,
+            margin: sff_pct - minRequired,
+            marginUnit: "% SFF headroom",
+            citation: "IEC 61508-2:2010 Table 3 (Type A) / Table 4 (Type B)",
+            note: pass
+              ? `SFF ${sff_pct.toFixed(1)}% ≥ ${minRequired}% required for SIL ${silN} (Type ${isTypeB ? "B" : "A"}, HFT ${hftN}). ✓`
+              : `SFF ${sff_pct.toFixed(1)}% < ${minRequired}% required for SIL ${silN} (Type ${isTypeB ? "B" : "A"}, HFT ${hftN}). Improve diagnostic coverage, add redundancy, or redesign.`,
+          };
+        },
+      },
+      {
+        id: "iec-rrf",
+        label: "Risk Reduction Factor (RRF) vs Required SIL",
+        description: "RRF = 1 / PFDavg. The SIF must provide a Risk Reduction Factor meeting or exceeding the target RRF derived from the safety requirements specification. SIL 1: RRF 10–100, SIL 2: 100–1,000, SIL 3: 1,000–10,000, SIL 4: 10,000–100,000.",
+        inputs: [
+          { id: "rrf",        label: "Calculated RRF (= 1 / PFDavg)", unit: "", defaultVal: 250, min: 1, max: 200000, step: 1 },
+          { id: "target_sil", label: "Required SIL Level (1–4)", unit: "", defaultVal: 2, min: 1, max: 4, step: 1 },
+        ],
+        compute: ({ rrf, target_sil }) => {
+          const silN = Math.round(Math.min(4, Math.max(1, target_sil)));
+          const rrfRanges: Record<number, [number, number]> = {
+            1: [10, 100], 2: [100, 1000], 3: [1000, 10000], 4: [10000, 100000],
+          };
+          const [lo, hi] = rrfRanges[silN] ?? [100, 1000];
+          const pass = rrf >= lo && rrf < hi;
+          return {
+            pass,
+            margin: rrf - lo,
+            marginUnit: "RRF margin above SIL minimum",
+            citation: "IEC 61508-1:2010 Table 2 / IEC 61511 §9.3",
+            note: pass
+              ? `RRF = ${rrf.toLocaleString()} is within SIL ${silN} range (${lo.toLocaleString()} – ${hi.toLocaleString()}). ✓`
+              : rrf < lo
+              ? `RRF = ${rrf.toLocaleString()} is below the SIL ${silN} minimum of ${lo.toLocaleString()}. SIF PFDavg is too high — improve architectural or diagnostic measures.`
+              : `RRF = ${rrf.toLocaleString()} exceeds SIL ${silN} upper bound (${hi.toLocaleString()}). The system actually achieves SIL ${silN + 1 <= 4 ? silN + 1 : 4} — verify the target SIL in the SRS.`,
           };
         },
       },
