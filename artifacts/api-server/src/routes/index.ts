@@ -37,6 +37,7 @@ import loopPerformanceRouter from "./loop-performance";
 import motorAssetsRouter from "./motor-assets";
 import oeeRecordsRouter from "./oee-records";
 import evmRouter from "./evm";
+import recommendCalculatorsRouter from "./recommend-calculators";
 
 const router: IRouter = Router();
 
@@ -78,5 +79,6 @@ router.use(loopPerformanceRouter);
 router.use(motorAssetsRouter);
 router.use(oeeRecordsRouter);
 router.use(evmRouter);
+router.use(recommendCalculatorsRouter);
 
 export default router;

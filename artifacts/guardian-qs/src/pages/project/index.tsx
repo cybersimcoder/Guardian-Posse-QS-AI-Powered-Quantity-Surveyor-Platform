@@ -6,7 +6,9 @@ import {
   MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
   Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle,
   ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays,
-  Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock, ChevronDown as ChevDown
+  Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock,
+  ChevronDown as ChevDown, Sparkles, RefreshCw, Loader2, Info,
+  Cpu, Layers, Server, Gauge, PlugZap, Wrench,
 } from "lucide-react";
 import { DEMO_PROJECTS } from "@/lib/demo-data";
 import { Badge } from "@/components/ui/badge";
@@ -31,21 +33,92 @@ const STATUS_COLORS: Record<string, string> = {
 const KOJIE_BASE = "/kojie-tools";
 const API_BASE = () => getApiBase();
 
-const CALC_TOOLS = [
-  { slug: "dcgl-calculator",       label: "DCGL Calculator",        icon: <Radiation className="w-5 h-5" />,    color: "from-green-950/40 to-card", border: "hover:border-green-500/40", iconBg: "bg-green-500/10 text-green-400", desc: "NUREG-1757 residual activity clearance" },
-  { slug: "wrs-calculator",        label: "WRS / Sign Test",        icon: <FlaskConical className="w-5 h-5" />, color: "from-cyan-950/40 to-card",   border: "hover:border-cyan-500/40",  iconBg: "bg-cyan-500/10 text-cyan-400",  desc: "MARSSIM statistical tests" },
-  { slug: "evm-calculator",        label: "EVM Calculator",         icon: <TrendingUp className="w-5 h-5" />,   color: "from-blue-950/40 to-card",   border: "hover:border-blue-500/40",  iconBg: "bg-blue-500/10 text-blue-400",  desc: "Earned value — SPI, CPI, EAC" },
-  { slug: "s-curve-generator",     label: "S-Curve Generator",      icon: <BarChart2 className="w-5 h-5" />,    color: "from-violet-950/40 to-card", border: "hover:border-violet-500/40",iconBg: "bg-violet-500/10 text-violet-400", desc: "Cost/schedule curve planning" },
-  { slug: "alara-calculator",      label: "ALARA Dose Estimator",   icon: <Activity className="w-5 h-5" />,     color: "from-yellow-950/40 to-card", border: "hover:border-yellow-500/40",iconBg: "bg-yellow-500/10 text-yellow-400", desc: "Annual dose projection — 10 CFR 20" },
-  { slug: "arc-flash-calculator",  label: "Arc Flash Calculator",   icon: <Zap className="w-5 h-5" />,          color: "from-orange-950/40 to-card", border: "hover:border-orange-500/40",iconBg: "bg-orange-500/10 text-orange-400", desc: "NFPA 70E PPE category, incident energy" },
-  { slug: "fault-current-calculator", label: "Fault Current",      icon: <Zap className="w-5 h-5" />,          color: "from-red-950/40 to-card",    border: "hover:border-red-500/40",   iconBg: "bg-red-500/10 text-red-400",    desc: "NEC 110.9 short-circuit kA" },
-];
+// ── AI Calculator Recommendation types ───────────────────────────────────────
+interface CalcRecommendation {
+  slug:       string;
+  label:      string;
+  reason:     string;
+  confidence: "high" | "medium" | "low";
+  preFill:    Record<string, string>;
+}
+
+// Maps slug patterns → icon + colour palette
+function slugMeta(slug: string): {
+  icon: React.ReactNode; color: string; border: string; iconBg: string;
+} {
+  if (/dcgl|alara|mda|dac|sum-of-frac|waste-class|smear|decay|scan|hotspot|rad-unit|specific-act|shielding|data-norm/.test(slug))
+    return { icon: <Radiation className="w-5 h-5" />,    color: "from-green-950/40 to-card",  border: "hover:border-green-500/40",  iconBg: "bg-green-500/10 text-green-400" };
+  if (/wrs|sample-size/.test(slug))
+    return { icon: <FlaskConical className="w-5 h-5" />, color: "from-cyan-950/40 to-card",   border: "hover:border-cyan-500/40",   iconBg: "bg-cyan-500/10 text-cyan-400" };
+  if (/evm|tcpi|eac|float|s-curve|schedule-comp|labor-rate|timeline/.test(slug))
+    return { icon: <TrendingUp className="w-5 h-5" />,   color: "from-blue-950/40 to-card",   border: "hover:border-blue-500/40",   iconBg: "bg-blue-500/10 text-blue-400" };
+  if (/arc-flash|fault-current|wire-sizing|voltage-drop|conduit|motor-circuit|power-factor|transformer|loop-power|loop-scal|dp-flow|rtd|thermocouple|decon-method/.test(slug))
+    return { icon: <Zap className="w-5 h-5" />,          color: "from-orange-950/40 to-card", border: "hover:border-orange-500/40", iconBg: "bg-orange-500/10 text-orange-400" };
+  if (/pue|dc-cool|ups-run|generator|rack-cap|data-center-tco/.test(slug))
+    return { icon: <Server className="w-5 h-5" />,       color: "from-slate-950/40 to-card",  border: "hover:border-slate-500/40",  iconBg: "bg-slate-500/10 text-slate-400" };
+  if (/pipeline|pump|compress|pipe-wall|h2s|psv|api-grav|gas-z/.test(slug))
+    return { icon: <Gauge className="w-5 h-5" />,        color: "from-amber-950/40 to-card",  border: "hover:border-amber-500/40",  iconBg: "bg-amber-500/10 text-amber-400" };
+  if (/concrete|beam|retaining|soil|earthwork|manning|hazen|steel-sec/.test(slug))
+    return { icon: <Building2 className="w-5 h-5" />,    color: "from-stone-950/40 to-card",  border: "hover:border-stone-500/40",  iconBg: "bg-stone-500/10 text-stone-400" };
+  if (/gear|bearing|shaft|hydraulic|spring|thermal-exp|heat-ex|fastener|psychro/.test(slug))
+    return { icon: <Wrench className="w-5 h-5" />,       color: "from-violet-950/40 to-card", border: "hover:border-violet-500/40", iconBg: "bg-violet-500/10 text-violet-400" };
+  if (/pid|modbus|rs485|fiber|poe|control-loop|scada-tag|industrial-eth/.test(slug))
+    return { icon: <Cpu className="w-5 h-5" />,          color: "from-sky-950/40 to-card",    border: "hover:border-sky-500/40",    iconBg: "bg-sky-500/10 text-sky-400" };
+  if (/oee|takt|process-cap|niosh|mtbf|eoq|queuing|line-bal/.test(slug))
+    return { icon: <Activity className="w-5 h-5" />,     color: "from-lime-950/40 to-card",   border: "hover:border-lime-500/40",   iconBg: "bg-lime-500/10 text-lime-400" };
+  if (/plc-io/.test(slug))
+    return { icon: <Layers className="w-5 h-5" />,       color: "from-indigo-950/40 to-card", border: "hover:border-indigo-500/40", iconBg: "bg-indigo-500/10 text-indigo-400" };
+  if (/subnet|base-conv|data-transfer|raid|resistor|rc-time|op-amp|voltage-div|555|rlc|pcb/.test(slug))
+    return { icon: <Cpu className="w-5 h-5" />,          color: "from-purple-950/40 to-card", border: "hover:border-purple-500/40", iconBg: "bg-purple-500/10 text-purple-400" };
+  return { icon: <Calculator className="w-5 h-5" />,   color: "from-primary/5 to-card",     border: "hover:border-primary/40",    iconBg: "bg-primary/10 text-primary" };
+}
+
+const CONFIDENCE_BADGE: Record<string, string> = {
+  high:   "bg-green-500/10 text-green-400 border-green-500/20",
+  medium: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+  low:    "bg-muted/20 text-muted-foreground border-muted/20",
+};
 
 function KojieToolsPanel({ projectId, projectName }: { projectId: string; projectName: string }) {
-  const [open, setOpen] = useState(true);
-  const params = `projectId=${encodeURIComponent(projectId)}&projectName=${encodeURIComponent(projectName)}`;
+  const [open, setOpen]             = useState(true);
+  const [expandedReason, setExpandedReason] = useState<string | null>(null);
+  const qc = useQueryClient();
+
+  const baseParams = `projectId=${encodeURIComponent(projectId)}&projectName=${encodeURIComponent(projectName)}`;
+
+  const { data, isLoading, isFetching, error } = useQuery<{
+    recommendations: CalcRecommendation[];
+    source: "ai" | "fallback";
+  }>({
+    queryKey: ["calc-recommendations", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE()}/api/projects/${projectId}/recommend-calculators`, {
+        method:  "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body:    JSON.stringify({}),
+      });
+      if (!r.ok) throw new Error("recommend failed");
+      return r.json();
+    },
+    enabled: open,
+    staleTime: 10 * 60 * 1000, // 10 min cache — only re-runs when data changes
+    retry: 1,
+  });
+
+  const recs = data?.recommendations ?? [];
+  const isAI = data?.source === "ai";
+
+  const buildUrl = (r: CalcRecommendation) => {
+    const qs = new URLSearchParams({
+      projectId, projectName,
+      ...Object.fromEntries(Object.entries(r.preFill ?? {}).filter(([, v]) => v != null)),
+    });
+    return `${KOJIE_BASE}/${r.slug}?${qs.toString()}`;
+  };
+
   return (
     <div className="bg-card border border-border rounded-2xl overflow-hidden">
+      {/* Header */}
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
@@ -55,32 +128,118 @@ function KojieToolsPanel({ projectId, projectName }: { projectId: string; projec
             <Calculator className="w-4 h-4 text-primary" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-bold text-foreground">Kojie Tools — Engineering Calculators</p>
-            <p className="text-xs text-muted-foreground">Launch a calculator pre-linked to this project</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-bold text-foreground">Kojie Tools — AI Recommended Calculators</p>
+              {isAI && (
+                <span className="flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <Sparkles className="w-2.5 h-2.5" /> AI
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {isLoading
+                ? "Analysing your project data…"
+                : `${recs.length} calculators selected for this project · pre-filled with your data`}
+            </p>
           </div>
         </div>
-        <ChevDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        <div className="flex items-center gap-2">
+          {open && (
+            <button
+              onClick={e => { e.stopPropagation(); qc.invalidateQueries({ queryKey: ["calc-recommendations", projectId] }); }}
+              className="p-1.5 rounded-lg hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+              title="Refresh recommendations"
+              disabled={isFetching}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} />
+            </button>
+          )}
+          <ChevDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        </div>
       </button>
+
+      {/* Body */}
       {open && (
         <div className="border-t border-border px-6 pb-6 pt-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {CALC_TOOLS.map(tool => (
-              <a
-                key={tool.slug}
-                href={`${KOJIE_BASE}/${tool.slug}?${params}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br ${tool.color} border border-border ${tool.border} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg`}
-              >
-                <div className={`p-2 rounded-lg flex-shrink-0 ${tool.iconBg}`}>{tool.icon}</div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-foreground leading-tight">{tool.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{tool.desc}</p>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 mt-0.5 group-hover:text-muted-foreground transition-colors" />
-              </a>
-            ))}
-          </div>
+
+          {/* Loading skeleton */}
+          {isLoading && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="animate-pulse rounded-xl bg-muted/20 border border-border h-24" />
+              ))}
+            </div>
+          )}
+
+          {/* Error state */}
+          {error && !isLoading && (
+            <div className="flex items-center gap-2 text-sm text-red-400 py-4">
+              <AlertTriangle className="w-4 h-4" /> Could not load recommendations — check your connection.
+            </div>
+          )}
+
+          {/* Recommendations grid */}
+          {!isLoading && recs.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+              {recs.map(rec => {
+                const meta = slugMeta(rec.slug);
+                const url  = buildUrl(rec);
+                const showingReason = expandedReason === rec.slug;
+                return (
+                  <div
+                    key={rec.slug}
+                    className={`group relative rounded-xl bg-gradient-to-br ${meta.color} border border-border ${meta.border} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg`}
+                  >
+                    {/* Confidence badge — top right */}
+                    <div className="absolute top-2.5 right-2.5">
+                      <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full border ${CONFIDENCE_BADGE[rec.confidence]}`}>
+                        {rec.confidence}
+                      </span>
+                    </div>
+
+                    {/* Main clickable area */}
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-3 p-4 pr-12"
+                    >
+                      <div className={`p-2 rounded-lg flex-shrink-0 ${meta.iconBg}`}>{meta.icon}</div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-foreground leading-tight">{rec.label}</p>
+                        {Object.keys(rec.preFill ?? {}).filter(k => !["projectId","projectName"].includes(k)).length > 0 && (
+                          <p className="text-[10px] font-mono text-primary/70 mt-0.5">
+                            Pre-filled: {Object.keys(rec.preFill).filter(k => !["projectId","projectName"].includes(k)).join(", ")}
+                          </p>
+                        )}
+                        <ExternalLink className="w-3 h-3 text-muted-foreground/40 mt-1 group-hover:text-muted-foreground transition-colors" />
+                      </div>
+                    </a>
+
+                    {/* Reason row — toggle */}
+                    <button
+                      onClick={() => setExpandedReason(showingReason ? null : rec.slug)}
+                      className="w-full flex items-center gap-1.5 px-4 pb-3 text-left"
+                    >
+                      <Info className="w-3 h-3 text-muted-foreground/50 flex-shrink-0" />
+                      <p className={`text-[11px] leading-snug transition-colors ${showingReason ? "text-foreground" : "text-muted-foreground/70 line-clamp-1 hover:text-muted-foreground"}`}>
+                        {rec.reason}
+                      </p>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Explain footer */}
+          {!isLoading && recs.length > 0 && (
+            <p className="text-[10px] text-muted-foreground/50 mt-3 flex items-center gap-1">
+              <Sparkles className="w-3 h-3" />
+              Recommendations are generated by analysing your BOQ descriptions, risk register, measurement history, and saved calculations.
+              Click <RefreshCw className="w-2.5 h-2.5 inline" /> to re-run after adding new data.
+            </p>
+          )}
         </div>
       )}
     </div>
