@@ -43,6 +43,7 @@ const PAGE_LABELS: Record<string, string> = {
   "motor-assets":    "Motor & Drive Assets",
   oee:               "OEE Dashboard",
   controls:          "Project Controls / EVM",
+  cyber:             "Cybersecurity Assessment",
 };
 
 // ── Severity helpers ──────────────────────────────────────────────────────────

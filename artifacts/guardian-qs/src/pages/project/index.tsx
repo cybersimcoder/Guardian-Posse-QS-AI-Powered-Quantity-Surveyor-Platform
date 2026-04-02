@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import WatchdogPanel from "@/components/WatchdogPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -801,6 +802,9 @@ export default function ProjectDetail() {
 
       {/* ── Saved Calculations ────────────────────────────────────────── */}
       <SavedCalculations projectId={id!} projectName={project?.name ?? ""} />
+
+      {/* ── Guardian AI Watchdog ──────────────────────────────────────── */}
+      <WatchdogPanel projectId={id!} />
 
       {/* ── Edit Modal ───────────────────────────────────────────────── */}
       <Dialog open={showEdit} onOpenChange={v => { if (!v) setShowEdit(false); }}>

@@ -37,6 +37,7 @@ import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
 import ScheduleSnapshot from "@/pages/schedule-snapshot";
 import ProjectControls from "@/pages/project/controls";
+import Cybersecurity from "@/pages/project/cybersecurity";
 import ProgramDashboard from "@/pages/program-dashboard";
 import NotFound from "@/pages/not-found";
 
@@ -81,6 +82,7 @@ function Router() {
         <Route path="/projects/:id/asset-register" component={AssetRegister} />
         <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
         <Route path="/projects/:id/controls" component={ProjectControls} />
+        <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
 
         {/* Global Routes */}
         <Route path="/program" component={ProgramDashboard} />

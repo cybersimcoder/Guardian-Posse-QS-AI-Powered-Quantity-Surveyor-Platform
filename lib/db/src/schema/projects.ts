@@ -1,4 +1,4 @@
-import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -496,6 +496,40 @@ export const changeLogTable = pgTable("qs_change_log", {
 });
 export type ChangeLogItem = typeof changeLogTable.$inferSelect;
 export type InsertChangeLogItem = typeof changeLogTable.$inferInsert;
+
+// ── Cybersecurity Findings ────────────────────────────────────────────────
+export const cyberFindingTable = pgTable("qs_cyber_findings", {
+  id:             serial("id").primaryKey(),
+  projectId:      integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  findingRef:     varchar("finding_ref", { length: 50 }).notNull().default(""),
+  title:          text("title").notNull(),
+  category:       varchar("category", { length: 50 }).notNull().default("network"),
+  severity:       varchar("severity", { length: 20 }).notNull().default("medium"),
+  status:         varchar("status", { length: 30 }).notNull().default("open"),
+  affectedSystem: text("affected_system").notNull().default(""),
+  description:    text("description").notNull().default(""),
+  recommendation: text("recommendation").notNull().default(""),
+  framework:      varchar("framework", { length: 50 }).notNull().default(""),
+  controlRef:     varchar("control_ref", { length: 100 }).notNull().default(""),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+export type CyberFinding = typeof cyberFindingTable.$inferSelect;
+export type InsertCyberFinding = typeof cyberFindingTable.$inferInsert;
+
+// ── Compliance Check Assessments ─────────────────────────────────────────
+export const complianceCheckTable = pgTable("qs_compliance_checks", {
+  id:          serial("id").primaryKey(),
+  projectId:   integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  framework:   varchar("framework", { length: 50 }).notNull(),
+  controlId:   varchar("control_id", { length: 50 }).notNull(),
+  status:      varchar("status", { length: 30 }).notNull().default("not-assessed"),
+  evidence:    text("evidence").notNull().default(""),
+  notes:       text("notes").notNull().default(""),
+  assessedAt:  timestamp("assessed_at"),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+});
+export type ComplianceCheck = typeof complianceCheckTable.$inferSelect;
+export type InsertComplianceCheck = typeof complianceCheckTable.$inferInsert;
 
 // ── OEE Production Records ─────────────────────────────────────────────────
 export const oeeRecordTable = pgTable("qs_oee_records", {

@@ -19,6 +19,7 @@ import {
   projectsTable, boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
   motorAssetTable, oeeRecordTable, evmSnapshotsTable, changeLogTable,
+  cyberFindingTable, complianceCheckTable,
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 
@@ -100,6 +101,14 @@ const FALLBACKS: Record<string, PageIntelligence> = {
     calculators: [{ slug: "evm-calculator", label: "EVM Calculator", reason: "Calculate full EVM metrics from your latest period data.", preFill: {} }],
     autoFill: {},
   },
+  cyber: {
+    summary: "Assess ICS/OT cybersecurity posture against IEC 62443 and NIST SP 800-82.",
+    insights: [{ text: "No AI key configured — using static defaults.", severity: "info" }],
+    suggestions: [{ text: "Review SCADA tag register for unauthenticated protocols (Modbus TCP, DNP3)." }],
+    crossLinks: [{ page: "SCADA Tag Register", path: "tag-register", label: "Tag Register", reason: "Unencrypted protocols in the tag register are direct cybersecurity findings." }],
+    calculators: [{ slug: "arc-flash-calculator", label: "Arc Flash Calculator", reason: "Secure physical access to electrical panels per PE-3.", preFill: {} }],
+    autoFill: { category: "network", severity: "medium", framework: "iec62443" },
+  },
 };
 
 // ── Page-specific DB loaders ──────────────────────────────────────────────────
@@ -128,6 +137,18 @@ async function loadPageData(page: string, projectId: number) {
     case "oee": {
       const rows = await db.select().from(oeeRecordTable).where(eq(oeeRecordTable.projectId, projectId)).orderBy(desc(oeeRecordTable.recordDate)).limit(30);
       return rows.map(r => ({ line: r.lineName, date: r.recordDate, shift: r.shift, avail: r.availabilityPct, perf: r.performancePct, qual: r.qualityPct, oee: r.oeePct, good: r.goodParts, reject: r.rejectParts }));
+    }
+    case "cyber": {
+      const [findings, checks] = await Promise.all([
+        db.select().from(cyberFindingTable).where(eq(cyberFindingTable.projectId, projectId)).limit(50),
+        db.select().from(complianceCheckTable).where(eq(complianceCheckTable.projectId, projectId)).limit(100),
+      ]);
+      const tags = await db.select({ tag: tagRegisterTable.tagName, proto: tagRegisterTable.protocol, addr: tagRegisterTable.address }).from(tagRegisterTable).where(eq(tagRegisterTable.projectId, projectId)).limit(30);
+      return {
+        findings: findings.map(f => ({ ref: f.findingRef, title: f.title, sev: f.severity, status: f.status, cat: f.category, system: f.affectedSystem })),
+        compliance: { total: checks.length, compliant: checks.filter(c => c.status === "compliant").length, nonCompliant: checks.filter(c => c.status === "non-compliant").length },
+        scadaTags: tags.map(t => ({ tag: t.tag, proto: t.proto, addr: t.addr })),
+      };
     }
     case "controls": {
       const [snaps, changes] = await Promise.all([
@@ -171,6 +192,7 @@ Rules:
 - autoFill: key/value pairs mapping to the page's add-form field names, based on patterns in the existing data
 - Be specific: reference actual tag names, loop IDs, risk titles, OEE values, or motor tags when you can
 - For nuclear D&D projects, prioritise safety and regulatory compliance insights
+- For cybersecurity page: cross-reference SCADA tag protocols (Modbus TCP = unauthenticated = IEC 62443 SR-3.1 gap; DNP3 clear = similar), motor assets with network VFDs, compliance gaps vs IEC 62443 and NIST SP 800-82 controls; suggest specific finding refs and control IDs; highlight nuclear D&D specific risks (unauthorized modification of MARSSIM/ALARA measurement data, access control to radiation monitoring systems)
 - Available calc slugs include: arc-flash-calculator, fault-current-calculator, wire-sizing-calculator, motor-circuit-calculator, power-factor-correction, loop-power-budget, rtd-calculator, thermocouple-calculator, dp-flow-calculator, pid-tuning, modbus-rtu-timing, rs485-bus-design, scada-tag-bandwidth, poe-budget, control-loop-response, oee-calculator, mtbf-calculator, evm-calculator, s-curve-generator, dcgl-calculator, alara-calculator, wrs-calculator, timeline-estimator, labor-rate-calculator, risk-heat-map (not a calc—skip), process-capability`;
 }
 

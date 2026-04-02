@@ -39,6 +39,8 @@ import oeeRecordsRouter from "./oee-records";
 import evmRouter from "./evm";
 import recommendCalculatorsRouter from "./recommend-calculators";
 import pageIntelligenceRouter from "./page-intelligence";
+import cybersecurityRouter from "./cybersecurity";
+import watchdogRouter from "./watchdog";
 
 const router: IRouter = Router();
 
@@ -82,5 +84,7 @@ router.use(oeeRecordsRouter);
 router.use(evmRouter);
 router.use(recommendCalculatorsRouter);
 router.use(pageIntelligenceRouter);
+router.use(cybersecurityRouter);
+router.use(watchdogRouter);
 
 export default router;

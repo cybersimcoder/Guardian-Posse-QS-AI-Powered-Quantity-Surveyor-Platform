@@ -288,6 +288,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Motor & Drive Assets",    path: `/projects/${projectId}/asset-register`,  icon: Cog,        highlight: "teal" },
     { name: "OEE Dashboard",           path: `/projects/${projectId}/oee-dashboard`,   icon: BarChart2,  highlight: "teal" },
     { name: "Project Controls / EVM",  path: `/projects/${projectId}/controls`,        icon: Briefcase,  highlight: "teal" },
+    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck, highlight: "orange" },
   ] : [];
 
   const toggleCalc = (key: string) =>
