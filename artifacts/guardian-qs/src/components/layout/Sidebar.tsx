@@ -19,6 +19,12 @@ interface SidebarProps {
   projectId?: string;
 }
 
+const GQS_PRO_FEATURES = [
+  { name: "Program Dashboard",      path: "/program",            icon: Briefcase,    desc: "Cross-project EVM · schedule · risk" },
+  { name: "Schedule Snapshot",      path: "/schedule-snapshot",  icon: CalendarCheck,desc: "Baseline vs. actual schedule view" },
+  { name: "Site Intelligence Brief",path: "/site-intelligence",  icon: Brain,        desc: "AI-generated site condition summary" },
+];
+
 const PRO_TOOLS = [
   { name: "Compliance Checker",   path: "/kojie-tools/compliance-checker",  icon: ShieldCheck, desc: "NEC · NFPA 70E · API 520 · IEC 61508" },
   { name: "Report Builder",       path: "/kojie-tools/report-builder",       icon: FileText,    desc: "Multi-calc PDF engineering report" },
@@ -257,9 +263,6 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "System Reports",         path: "/reports",              icon: FileText },
     { name: "Project Calendar",       path: "/calendar",             icon: CalendarDays,   highlight: "teal" },
     { name: "Document Intelligence",  path: "/documents",            icon: FileCode2 },
-    { name: "Program Dashboard",       path: "/program",              icon: Briefcase,       highlight: "teal" },
-    { name: "Schedule Snapshot",      path: "/schedule-snapshot",    icon: CalendarCheck,   highlight: "teal" },
-    { name: "Site Intelligence Brief",path: "/site-intelligence",    icon: Brain,           highlight: "teal" },
     { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
     { name: "Database Intelligence",  path: "/database-intelligence",icon: Database,        highlight: "teal" },
     { name: "Blog",                   path: "/blogs",                icon: BookOpen },
@@ -394,6 +397,26 @@ export function Sidebar({ projectId }: SidebarProps) {
             Pro Tools
           </h2>
           <nav className="space-y-0.5">
+            {GQS_PRO_FEATURES.map((item) => {
+              const isActive = location === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group",
+                    isActive
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-primary/70 hover:bg-primary/10 hover:text-primary"
+                  )}
+                  title={item.desc}
+                >
+                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-primary" : "text-primary/50 group-hover:text-primary")} />
+                  <span className="flex-1 truncate">{item.name}</span>
+                </Link>
+              );
+            })}
+            <div className="border-t border-border/40 my-1.5" />
             {PRO_TOOLS.map((item) => (
               <a
                 key={item.path}
