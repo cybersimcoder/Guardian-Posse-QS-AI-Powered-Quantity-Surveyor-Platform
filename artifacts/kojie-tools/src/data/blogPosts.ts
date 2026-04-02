@@ -19,7 +19,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "8 min read",
     excerpt: "There are ~4,000 active NRC material licenses in the US. Every one will need a MARSSIM Final Status Survey before license termination. Until now, everyone was using Excel. Here's why that has to change.",
     tags: ["MARSSIM", "FSS Software", "Nuclear Decommissioning", "NRC", "NUREG-1575"],
-    image: "/kojie-tools/blog-marssim-software.png",
+    image: "/kojie-tools/blog-marssim-software.jpg",
     imageAlt: "Radiation Protection Surveyor scanning surfaces in a decommissioned nuclear research facility",
     toolCta: { label: "Try the free MARSSIM WRS test calculator:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
     content: `
@@ -65,7 +65,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "10 min read",
     excerpt: "Every nuclear decommissioning survey requires comparison to a DCGL_W. For research laboratories, C-14 and H-3 are the dominant isotopes. Here's exactly how DCGLs are calculated and what values to use.",
     tags: ["DCGL", "C-14", "H-3", "Tritium", "10 CFR 20.1402", "NUREG-1757", "Nuclear Decommissioning"],
-    image: "/kojie-tools/blog-dcgl-calculator.png",
+    image: "/kojie-tools/blog-dcgl-calculator.jpg",
     imageAlt: "Nuclear laboratory radiation measurement instruments — dosimeter, scintillation detector, LSC counter",
     toolCta: { label: "Calculate DCGL_W for your isotope:", text: "Open DCGL Calculator →", path: "/dcgl-calculator" },
     content: `
@@ -131,7 +131,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "7 min read",
     excerpt: "Nuclear D&D contractors are radiation experts. They are rarely cost management experts. The result: projects that run 30–50% over budget. Here's what a Quantity Surveyor does in a decommissioning context — and why the industry desperately needs them.",
     tags: ["Nuclear Decommissioning", "Quantity Surveying", "D&D Cost Estimating", "Progress Claims", "NRC", "Nuclear QS"],
-    image: "/kojie-tools/blog-nuclear-qs.png",
+    image: "/kojie-tools/blog-nuclear-qs.jpg",
     imageAlt: "Workers in protective suits decommissioning a nuclear research laboratory facility",
     content: `
 <h2>The Nuclear D&D Cost Problem</h2>
@@ -183,7 +183,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "12 min read",
     excerpt: "The WRS test is the statistical backbone of every MARSSIM Final Status Survey. Most RPS professionals use it without fully understanding it — which leads to errors that can invalidate an entire survey. Here's the complete guide.",
     tags: ["Wilcoxon Rank Sum Test", "WRS Test", "MARSSIM", "NUREG-1575", "Nuclear Statistics", "FSS Clearance", "Radiation Survey"],
-    image: "/kojie-tools/blog-wrs-test.png",
+    image: "/kojie-tools/blog-wrs-test.jpg",
     imageAlt: "Statistical radiation survey data visualization showing measurement distributions for WRS analysis",
     toolCta: { label: "Run the WRS test on your own data:", text: "Open WRS Calculator →", path: "/wrs-calculator" },
     content: `
@@ -262,7 +262,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "9 min read",
     excerpt: "Terminating an NRC materials license requires navigating 10 CFR 20.1402, MARSSIM survey requirements, ALARA demonstrations, and state coordination. Most facilities get stuck somewhere in this process. Here's the complete roadmap.",
     tags: ["NRC License Termination", "10 CFR 20.1402", "Nuclear Decommissioning Checklist", "NRC Materials License", "KDHE", "Decommissioning Plan", "MARSSIM"],
-    image: "/kojie-tools/blog-license-termination.png",
+    image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "Official NRC license termination documents being signed at a regulatory office",
     content: `
 <h2>Understanding NRC License Termination</h2>
@@ -361,7 +361,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "9 min read",
     excerpt: "The single most consequential decision in any MARSSIM Final Status Survey is survey unit classification. Get it wrong and you'll either miss contamination (and fail NRC review) or waste tens of thousands on over-surveying. Here's the complete classification guide.",
     tags: ["MARSSIM", "Survey Unit Classification", "Class 1", "Class 2", "Class 3", "NUREG-1575", "FSS", "Nuclear Decommissioning"],
-    image: "/kojie-tools/blog-survey-unit-classification.png",
+    image: "/kojie-tools/blog-survey-unit-classification.jpg",
     imageAlt: "Nuclear laboratory floor plan with color-coded radiation survey zones showing Class 1, 2, and 3 classification areas",
     toolCta: { label: "Run statistical tests for your survey units:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
     content: `
@@ -419,7 +419,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "8 min read",
     excerpt: "The most expensive nuclear decommissioning disputes aren't about radiation — they're about money. Vague scope definitions, ambiguous payment milestones, and missing variation clauses cost facilities and contractors hundreds of thousands of dollars. Here's how to structure a D&D contract properly.",
     tags: ["Nuclear Decommissioning Contract", "D&D Payment Milestones", "Progress Claims", "Nuclear Contract Law", "Decommissioning Scope of Work", "NRC"],
-    image: "/kojie-tools/blog-decommissioning-contract.png",
+    image: "/kojie-tools/blog-decommissioning-contract.jpg",
     imageAlt: "Two professionals signing a nuclear decommissioning services contract in a formal boardroom setting",
     content: `
 <h2>The Contract Problem Nobody Talks About</h2>
@@ -479,7 +479,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "7 min read",
     excerpt: "ALARA — As Low As Reasonably Achievable — is a legal requirement for NRC license termination, not just a philosophy. But what does the NRC actually look for in your ALARA demonstration? Most FSS reports get this wrong. Here's exactly what is required.",
     tags: ["ALARA", "NRC License Termination", "10 CFR 20.1402", "10 CFR 20.1403", "ALARA Decommissioning", "FSS Report", "Nuclear Decommissioning"],
-    image: "/kojie-tools/blog-alara-documentation.png",
+    image: "/kojie-tools/blog-alara-documentation.jpg",
     imageAlt: "Health physicist reviewing ALARA radiation dose records and monitoring dosimetry data in a nuclear facility control room",
     toolCta: { label: "Manage your FSS documentation digitally:", text: "Try Kojie →", path: "/" },
     content: `
@@ -536,7 +536,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "8 min read",
     excerpt: "The average nuclear decommissioning project runs 6–18 months over its original schedule. This isn't bad luck — it's a predictable set of failures that occur on almost every project. Here are the 7 root causes and the practical fixes.",
     tags: ["Nuclear Decommissioning Project Management", "D&D Schedule", "Decommissioning Timeline", "Nuclear Project Delays", "NRC License Termination", "MARSSIM Schedule"],
-    image: "/kojie-tools/blog-project-management.png",
+    image: "/kojie-tools/blog-project-management.jpg",
     imageAlt: "Nuclear decommissioning project management command center with detailed Gantt chart milestone schedule",
     content: `
 <h2>The Schedule Problem Is Systemic</h2>
@@ -593,7 +593,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     readTime: "10 min read",
     excerpt: "MDC is the survey instrument's lower detection limit — and it must be below DCGL_W for your FSS data to be valid. Regulatory reviewers catch MDC errors frequently. Here's the complete calculation method and why it matters.",
     tags: ["Minimum Detectable Concentration", "MDC Nuclear", "MARSSIM MDC", "Radiation Survey Detection Limit", "NUREG-1575", "FSS Instrumentation", "Nuclear Decommissioning"],
-    image: "/kojie-tools/blog-license-termination.png",
+    image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "Nuclear laboratory radiation measurement instruments and detection equipment for FSS surveys",
     toolCta: { label: "Check DCGL values for your isotopes:", text: "Open DCGL Calculator →", path: "/dcgl-calculator" },
     content: `
@@ -686,7 +686,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "11 min read",
     excerpt: "Photographic documentation is not optional in nuclear decommissioning — it is regulatory evidence. Learn exactly what NRC inspectors look for, how to structure your photo library by survey unit, and how AI vision analysis is beginning to replace manual progress estimation for wire pulls, piping removal, fixture counts, and surface decon verification.",
     tags: ["photo documentation", "nuclear decommissioning", "NRC evidence", "AI vision", "progress verification", "MARSSIM"],
-    image: "/kojie-tools/blog-alara-documentation.png",
+    image: "/kojie-tools/blog-alara-documentation.jpg",
     imageAlt: "Photographic documentation in nuclear decommissioning facility",
     toolCta: {
       label: "Photo Library",
@@ -756,7 +756,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Every radiation measurement in your Final Status Survey must be traceable to a calibrated instrument. Learn the NRC's calibration documentation requirements, what chain-of-custody records look like in practice, and why an untracked instrument serial number is enough to invalidate a measurement and force a re-survey.",
     tags: ["instrument calibration", "chain of custody", "MARSSIM", "radiation detector", "NRC requirements", "NUREG-1757", "calibration records"],
-    image: "/kojie-tools/blog-instrument-calibration.png",
+    image: "/kojie-tools/blog-instrument-calibration.jpg",
     imageAlt: "Radiation detection instrument calibration for MARSSIM final status survey",
     toolCta: {
       label: "MARSSIM Survey Manager",
@@ -835,7 +835,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "When a radiation measurement exceeds your DCGL, a number on a spreadsheet is not enough. Learn how a formal Non-Conformance Report (NCR) workflow — from exceedance identification through root cause, remediation, re-survey, and closure — satisfies NRC quality assurance requirements under 10 CFR 50 Appendix B and protects the integrity of your FSS data package.",
     tags: ["non-conformance report", "NCR", "nuclear decommissioning", "quality assurance", "remediation workflow", "DCGL exceedance", "10 CFR 50 Appendix B"],
-    image: "/kojie-tools/blog-project-management.png",
+    image: "/kojie-tools/blog-project-management.jpg",
     imageAlt: "Non-conformance report and remediation workflow in nuclear decommissioning",
     toolCta: {
       label: "MARSSIM Survey Manager",
@@ -904,7 +904,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "14 min read",
     excerpt: "An NRC Request for Additional Information on a Final Status Survey report halts license termination by 6 to 18 months and costs $50,000 to $200,000 in staff time. These are the five most common triggers — missing elevated measurement comparison documentation, invalid reference area selection, incomplete FSS report structure, absent cost basis, and data quality gaps — and the specific steps to close each one before submission.",
     tags: ["NRC RAI", "final status survey report", "FSS report template", "elevated measurement comparison", "background reference area MARSSIM", "nuclear decommissioning cost estimate", "NRC license termination", "NUREG-1575"],
-    image: "/kojie-tools/blog-license-termination.png",
+    image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "NRC Additional Information Request letter on Final Status Survey report for nuclear decommissioning facility",
     toolCta: {
       label: "MARSSIM Survey Manager",
@@ -987,7 +987,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "One of the most common planning errors in MARSSIM Final Status Surveys is not knowing how many measurements are required per survey unit. NUREG-1575 Appendix B provides the formula — here is exactly how to use it.",
     tags: ["MARSSIM", "Sample Size", "N_min", "NUREG-1575", "Survey Design", "Statistics"],
-    image: "/kojie-tools/blog-marssim-sample-size.png",
+    image: "/kojie-tools/blog-marssim-sample-size.jpg",
     imageAlt: "MARSSIM sample size N_min formula diagram",
     toolCta: { label: "Use the free N_min calculator:", text: "Sample Size Calculator →", path: "/sample-size-calculator" },
     content: `
@@ -1081,7 +1081,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "MARSSIM requires both the Wilcoxon Rank Sum test and the Sign Test for Final Status Survey clearance. Most practitioners understand the WRS test. Far fewer understand exactly what the Sign Test is checking — and what a Sign Test failure actually means.",
     tags: ["MARSSIM", "Sign Test", "WRS Test", "NUREG-1575", "Statistics", "FSS"],
-    image: "/kojie-tools/blog-sign-test.png",
+    image: "/kojie-tools/blog-sign-test.jpg",
     imageAlt: "MARSSIM Sign Test vs WRS test comparison diagram",
     toolCta: { label: "Use the free Sign Test calculator:", text: "Sign Test Calculator →", path: "/sign-test-calculator" },
     content: `
@@ -1160,7 +1160,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Every kilogram of contaminated material removed during nuclear decommissioning must be classified under 10 CFR 61.55 before it can be shipped to a licensed disposal facility. This guide explains the summing-fractions rule, the Class A/B/C/GTCC distinction, and what it means for your D&D project budget.",
     tags: ["10 CFR 61", "LLW", "Waste Classification", "D&D", "GTCC", "Class A", "Waste Management"],
-    image: "/kojie-tools/blog-waste-class.png",
+    image: "/kojie-tools/blog-waste-class.jpg",
     imageAlt: "10 CFR 61 Waste Classification diagram showing Class A B C and GTCC",
     toolCta: { label: "Use the free calculator:", text: "10 CFR 61 Waste Classification Calculator →", path: "/waste-classification" },
     content: `
@@ -1263,7 +1263,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "When a waste stream measures just above Class A limits, storing it while short-lived isotopes decay can reduce disposal costs by 5–100× per cubic foot. Decay-in-storage (DIS) is explicitly permitted under 10 CFR 61.56 — yet most D&D projects never model it.",
     tags: ["Decay-in-Storage", "10 CFR 61", "LLW", "Cost Optimisation", "H-3", "Co-60", "Waste Management"],
-    image: "/kojie-tools/blog-decay-storage.png",
+    image: "/kojie-tools/blog-decay-storage.jpg",
     imageAlt: "Radioactive decay curve showing waste class reduction over storage time",
     toolCta: { label: "Model your waste stream:", text: "Decay-in-Storage Calculator →", path: "/decay-storage" },
     content: `
@@ -1328,7 +1328,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Radiological surveys report contamination in dpm/100cm². Waste classification under 10 CFR 61.55 requires Ci/m³. Bridging these two units requires smear efficiency, contamination depth, and material density — three parameters most D&D practitioners handle inconsistently.",
     tags: ["Smear Survey", "dpm/100cm²", "Ci/m³", "Waste Classification", "Characterisation", "MARSSIM", "10 CFR 61"],
-    image: "/kojie-tools/blog-smear-converter.png",
+    image: "/kojie-tools/blog-smear-converter.jpg",
     imageAlt: "Nuclear laboratory smear survey converting dpm to Ci per cubic metre",
     toolCta: { label: "Convert your smear results:", text: "Smear-to-Concentration Converter →", path: "/smear-converter" },
     content: `
@@ -1409,7 +1409,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "Waste volume estimation is the first step in any nuclear D&D cost model. Get it wrong by a factor of 2 and your budget is off by hundreds of thousands of dollars. This guide walks through the methodology for estimating LLW volumes from room dimensions, surface contamination maps, and ancillary waste streams.",
     tags: ["Waste Volume", "D&D", "Project Management", "LLW", "Cost Estimating", "Nuclear Decommissioning"],
-    image: "/kojie-tools/blog-volume-estimator.png",
+    image: "/kojie-tools/blog-volume-estimator.jpg",
     imageAlt: "Nuclear decommissioning waste volume estimation diagram with room dimensions",
     toolCta: { label: "Estimate your project waste volumes:", text: "Waste Volume Estimator →", path: "/volume-estimator" },
     content: `
@@ -1486,7 +1486,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     category: "Radiation Protection",
     excerpt: "How to calculate required shielding thickness using half-value layers — a practical guide for D&D project managers and health physicists.",
     tags: ["shielding","radiation protection","HVL","gamma","lead","concrete"],
-    image: "/kojie-tools/blog-shielding.png",
+    image: "/kojie-tools/blog-shielding.jpg",
     imageAlt: "Lead shielding blocks and concrete gamma radiation barriers in a nuclear decommissioning facility",
     content: `
 <h2>Why Shielding Matters in Nuclear D&D</h2>
@@ -1536,7 +1536,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     category: "Radiation Protection",
     excerpt: "How to project annual occupational dose from field measurements, trigger ALARA reviews, and keep workers within 10 CFR 20 limits throughout a nuclear D&D project.",
     tags: ["ALARA","10 CFR 20","occupational dose","dose limits","radiation worker","health physics"],
-    image: "/kojie-tools/blog-alara-estimator.png",
+    image: "/kojie-tools/blog-alara-estimator.jpg",
     imageAlt: "Health physicist reviewing annual occupational radiation dose records and TLD dosimetry badges in a nuclear facility",
     content: `
 <h2>What is ALARA?</h2>
@@ -1593,7 +1593,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     category: "Survey Planning",
     excerpt: "How to calculate scan grid spacing for MARSSIM Class 1/2/3 survey units, estimate survey time, and document scan coverage as a regulatory deliverable.",
     tags: ["MARSSIM","scan survey","grid planning","NUREG-1575","FSS","survey unit"],
-    image: "/kojie-tools/blog-scan-planner.png",
+    image: "/kojie-tools/blog-scan-planner.jpg",
     imageAlt: "Overhead view of nuclear decommissioning facility floor plan with systematic serpentine scan grid and radiation technician",
     content: `
 <h2>The Role of Scan Surveys in MARSSIM</h2>
@@ -1642,7 +1642,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     category: "Survey & Statistics",
     excerpt: "MARSSIM §8.5 allows survey units with localised elevated measurements to clear — if the area-weighted average is below DCGL_W and no EMC exceedances are present. Here's how the calculation works.",
     tags: ["MARSSIM","hot spot","DCGL","EMC","area-weighted average","remediation"],
-    image: "/kojie-tools/blog-hotspot.png",
+    image: "/kojie-tools/blog-hotspot.jpg",
     imageAlt: "Radiation technician measuring a hot spot on a decommissioning laboratory floor with a GM detector showing elevated reading",
     content: `
 <h2>The Hot Spot Problem in FSS</h2>
@@ -1694,7 +1694,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-28",
     readTime: "9 min read",
     category: "Data Management",
-    image: "/kojie-tools/blog-survey-normalization.png",
+    image: "/kojie-tools/blog-survey-normalization.jpg",
     imageAlt: "Nuclear radiation survey data spreadsheets showing inconsistent column formats and units",
     tags: ["data normalization", "nuclear lab data", "dpm", "MARSSIM", "unit conversion", "LSC", "smear survey"],
     excerpt: "Every LSC lab, every GM tube, every gamma spectrometer outputs its own CSV format with its own units. The result: RPSs spend hours re-typing data before any MARSSIM analysis can begin. Here's why the problem is worse than you think — and how to fix it in seconds.",
@@ -1762,7 +1762,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "10 min read",
     category: "Project Management",
-    image: "/kojie-tools/blog-project-management.png",
+    image: "/kojie-tools/blog-project-management.jpg",
     imageAlt: "Nuclear decommissioning project manager reviewing cost estimates and schedule milestones for a research laboratory D&D project",
     tags: ["nuclear decommissioning cost", "cost per square foot", "D&D budget", "research laboratory decommissioning", "nuclear project management", "BOQ"],
     excerpt: "The most-searched question in nuclear decommissioning has no public answer. Cost per square foot ranges from $12 to $95+ — and the difference is entirely explainable once you understand the five cost drivers. Here are the benchmarks, why they vary, and how to build a defensible estimate for a research laboratory or medical facility.",
@@ -1837,7 +1837,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "13 min read",
     category: "Regulatory Guidance",
-    image: "/kojie-tools/blog-license-termination.png",
+    image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "NRC license termination documentation package — Final Status Survey report binder and statistical data appendices on a regulatory desk",
     tags: ["FSS report", "final status survey report", "NUREG-1575", "NRC license termination", "FSS report template", "MARSSIM documentation", "nuclear decommissioning"],
     excerpt: "Every NRC license termination review starts with one document: the Final Status Survey report. NUREG-1575 Appendix H specifies what it must contain — but the guidance is dense, non-sequential, and scattered across four volumes of NUREG-1757. This is the section-by-section structure NRC reviewers use, what they look for in each section, and the formatting decisions that determine whether your report passes review on the first submission.",
@@ -1909,7 +1909,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "11 min read",
     category: "Technical Guide",
-    image: "/kojie-tools/blog-survey-unit-classification.png",
+    image: "/kojie-tools/blog-survey-unit-classification.jpg",
     imageAlt: "Floor plan of a nuclear research laboratory showing candidate background reference areas outside the facility's radiological boundary",
     tags: ["background reference area", "MARSSIM", "NUREG-1575", "WRS test", "NRC RAI", "final status survey", "nuclear decommissioning"],
     excerpt: "A single wrong decision on background reference area selection can invalidate every WRS test in your Final Status Survey. NUREG-1575 Chapter 4 sets four mandatory criteria — but gives no decision checklist. This is exactly what NRC reviewers look for, why reference area RAIs are so common, and how to select and document your reference area so the question is never asked.",
@@ -2004,7 +2004,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "12 min read",
     category: "Statistics",
-    image: "/kojie-tools/blog-wrs-test.png",
+    image: "/kojie-tools/blog-wrs-test.jpg",
     imageAlt: "Radiation Protection Surveyor reviewing elevated measurement data against DCGL reference lines on a laptop in a decommissioned laboratory",
     tags: ["elevated measurement comparison", "MARSSIM EMC", "DCGL EMC", "hot spot evaluation", "NUREG-1575", "final status survey", "nuclear decommissioning"],
     excerpt: "When a single measurement exceeds 3×DCGL_W, standard MARSSIM clearance testing is no longer sufficient. The Elevated Measurement Comparison is one of the least understood — and most project-stopping — requirements in NUREG-1575. Here is exactly what it requires, why it trips up even experienced RPS professionals, and how to handle it without delaying your FSS.",
@@ -2097,7 +2097,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "12 min read",
     category: "Technical Guide",
-    image: "/kojie-tools/blog-smear-converter.png",
+    image: "/kojie-tools/blog-smear-converter.jpg",
     imageAlt: "Laboratory technician preparing smear samples for LSC analysis to detect tritium H-3 surface contamination in a research facility",
     tags: ["tritium decommissioning", "H-3 decommissioning", "tritium contamination", "LSC nuclear", "H-3 cleanup", "MARSSIM tritium", "nuclear decommissioning"],
     excerpt: "Tritium is the most common isotope at university research facilities and medical centers — and the most misunderstood to decommission. It cannot be detected with any field instrument. It migrates silently into concrete over years. And its apparent absence on surface wipes does not mean it is not there. Here is everything a Radiation Protection Surveyor needs to know about H-3 decommissioning.",
@@ -2142,7 +2142,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "10 min read",
     category: "Technical Guide",
-    image: "/kojie-tools/blog-nuclear-qs.png",
+    image: "/kojie-tools/blog-nuclear-qs.jpg",
     imageAlt: "Nuclear facility records room with historical operational logs, radiation survey reports, and isotope inventory documentation",
     tags: ["historical site assessment", "MARSSIM HSA", "nuclear decommissioning planning", "NUREG-1575", "survey unit classification", "scoping survey", "nuclear decommissioning"],
     excerpt: "Every MARSSIM Final Status Survey is built on a foundation that most practitioners underestimate: the Historical Site Assessment. Done correctly, the HSA determines which areas are Class 1, which can be Class 3, and how many measurements your FSS will require. Done poorly, it produces a survey design that either wastes budget on unnecessary Class 1 measurements or misses contamination that causes FSS failures later.",
@@ -2190,7 +2190,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "11 min read",
     category: "Characterisation",
-    image: "/kojie-tools/blog-nuclear-decontamination.png",
+    image: "/kojie-tools/blog-nuclear-decontamination.jpg",
     imageAlt: "Nuclear decommissioning workers in PPE performing concrete scabbling decontamination on a contaminated laboratory floor surface",
     tags: ["nuclear decontamination", "decontamination factor", "concrete scabbling", "HEPA decontamination", "nuclear D&D", "remediation nuclear", "hot spot decontamination"],
     excerpt: "When the Hot Spot Evaluator flags a measurement above DCGL_W, the next question is immediate: what decontamination method achieves the required DF — and is it cost-effective? The answer depends on the substrate, the contamination type, and the depth of penetration. This is the practical guide to selecting and justifying a decontamination method for each surface type found in research laboratory and medical facility D&D.",
@@ -2235,7 +2235,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "11 min read",
     category: "Regulatory Guidance",
-    image: "/kojie-tools/blog-license-termination.png",
+    image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "Nuclear regulatory attorney reviewing NRC license termination options — restricted release deed covenant versus unrestricted release documentation",
     tags: ["restricted release nuclear", "unrestricted release", "10 CFR 20.1402", "10 CFR 20.1403", "NRC license termination", "DCGL restricted release", "nuclear decommissioning cost"],
     excerpt: "Most facilities assume they must clean to unrestricted release criteria — the 25 mrem/year standard under 10 CFR 20.1402. What they do not realize is that 10 CFR 20.1403 offers a restricted release path with significantly higher DCGL_W values that can reduce project cost by 40–60% for facilities where unrestricted use is not the realistic post-decommissioning scenario. Here is exactly when restricted release applies and what it requires.",
@@ -2289,7 +2289,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     date: "2026-03-31",
     readTime: "10 min read",
     category: "Project Management",
-    image: "/kojie-tools/blog-project-management.png",
+    image: "/kojie-tools/blog-project-management.jpg",
     imageAlt: "Nuclear decommissioning project timeline Gantt chart showing phases from historical site assessment through NRC license termination",
     tags: ["nuclear decommissioning timeline", "NRC license termination timeline", "decommissioning schedule", "MARSSIM phases", "FSS timeline", "nuclear D&D planning"],
     excerpt: "How long does nuclear decommissioning take? For a research laboratory or medical facility, the honest answer is 18 months at the low end and 8 years at the high end — and the difference is almost entirely determined by decisions made in the first 90 days of the project. This is the phase-by-phase schedule, the variables that extend or compress each phase, and the decisions that determine where your project lands in that range.",
@@ -2347,7 +2347,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "PUE is the single most important efficiency metric for any data center. Here is what it means, how to calculate it, and what a good PUE actually looks like in practice.",
     tags: ["PUE", "Power Usage Effectiveness", "Data Center Efficiency", "ASHRAE", "Data Center Design"],
-    image: "/kojie-tools/blog-data-center-pue.png",
+    image: "/kojie-tools/blog-data-center-pue.jpg",
     imageAlt: "Data center server rows with overhead cable trays and raised floor cooling infrastructure",
     toolCta: { label: "Calculate your data center PUE:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2390,7 +2390,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Step-by-step guide to calculating your data center total heat load in BTU/hr, converting to tons of cooling, sizing CRAC or CRAH units, and calculating required airflow in CFM.",
     tags: ["Data Center Cooling", "CRAC Sizing", "BTU Calculator", "Cooling Tons", "Data Center Design", "ASHRAE"],
-    image: "/kojie-tools/blog-data-center-cooling.png",
+    image: "/kojie-tools/blog-data-center-cooling.jpg",
     imageAlt: "CRAC unit installation in a raised-floor data center with hot aisle containment",
     toolCta: { label: "Calculate your data center cooling load:", text: "Cooling Load Calculator →", path: "/dc-cooling-calculator" },
     content: `
@@ -2439,7 +2439,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "How to calculate UPS battery runtime, right-size your battery bank for your generator transfer time, avoid the Peukert effect at high discharge rates, and select the right UPS topology for data center applications.",
     tags: ["UPS Sizing", "Battery Runtime", "Data Center UPS", "Generator Transfer", "VRLA Battery", "Li-Ion UPS"],
-    image: "/kojie-tools/blog-data-center-ups.png",
+    image: "/kojie-tools/blog-data-center-ups.jpg",
     imageAlt: "UPS battery cabinet installation in a data center with bypass panel and maintenance bypass switch",
     toolCta: { label: "Calculate UPS battery runtime:", text: "UPS Runtime Calculator →", path: "/ups-runtime-calculator" },
     content: `
@@ -2489,7 +2489,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Planning for high-density GPU and AI compute racks requires a fundamentally different approach to power distribution and cooling. Here is how to calculate power density requirements and design around infrastructure limits.",
     tags: ["Data Center Power Density", "High Density Racks", "GPU Racks", "AI Infrastructure", "kW per Rack", "Data Center Design"],
-    image: "/kojie-tools/blog-data-center-power-density.png",
+    image: "/kojie-tools/blog-data-center-power-density.jpg",
     imageAlt: "High-density GPU server rack installation with rear-door liquid cooling and overhead cable management",
     toolCta: { label: "Calculate your data center PUE and energy cost:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2541,7 +2541,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "ASHRAE Standard 90.4 and Thermal Guidelines define four equipment classes (A1–A4) with specific inlet temperature and humidity ranges. Understanding these classes is essential for HVAC design and equipment procurement.",
     tags: ["ASHRAE", "Data Center Temperature", "ASHRAE A1 A2 A3 A4", "Data Center HVAC", "Thermal Guidelines", "Server Inlet Temperature"],
-    image: "/kojie-tools/blog-data-center-ashrae.png",
+    image: "/kojie-tools/blog-data-center-ashrae.jpg",
     imageAlt: "Temperature and humidity monitoring sensors on a data center cold aisle with hot aisle containment",
     toolCta: { label: "Calculate your data center cooling load:", text: "Cooling Load Calculator →", path: "/dc-cooling-calculator" },
     content: `
@@ -2591,7 +2591,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Generator undersizing is the most common cause of ungraceful data center shutdown during a utility outage. Here is how to calculate required kVA correctly — including starting surge, power factor, and fuel runtime.",
     tags: ["Generator Sizing", "Data Center Generator", "kVA Calculator", "Standby Generator", "NFPA 110", "Data Center Power"],
-    image: "/kojie-tools/blog-data-center-generator.png",
+    image: "/kojie-tools/blog-data-center-generator.jpg",
     imageAlt: "Large diesel standby generator installed adjacent to a data center building with day tank and transfer switch",
     toolCta: { label: "Calculate your generator size:", text: "Generator Sizing Calculator →", path: "/generator-sizing-calculator" },
     content: `
@@ -2639,7 +2639,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The Uptime Institute's four-tier classification system is the industry standard for data center reliability and redundancy. Understanding what each tier actually requires — and costs — is essential for any data center planning engagement.",
     tags: ["Data Center Tier", "Uptime Institute", "Tier 3 Data Center", "Tier 4 Data Center", "Data Center Redundancy", "Data Center Design"],
-    image: "/kojie-tools/blog-data-center-tier.png",
+    image: "/kojie-tools/blog-data-center-tier.jpg",
     imageAlt: "Data center infrastructure diagram showing dual power paths and N+1 redundant cooling systems",
     toolCta: { label: "Plan your data center infrastructure costs:", text: "DC TCO Calculator →", path: "/data-center-tco" },
     content: `
@@ -2693,7 +2693,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Cable selection and pathway planning are among the most permanent infrastructure decisions in a data center. Getting the media type, maximum distances, and pathway design right from the start avoids expensive retrofits.",
     tags: ["Data Center Cabling", "Cat6A vs Fiber", "Structured Cabling", "TIA-942", "Data Center Network Design", "Maximum Cable Length"],
-    image: "/kojie-tools/blog-data-center-cabling.png",
+    image: "/kojie-tools/blog-data-center-cabling.jpg",
     imageAlt: "Overhead cable tray in a data center with color-coded fiber and copper patch cables",
     toolCta: { label: "Plan your data center infrastructure:", text: "Rack Capacity Planner →", path: "/rack-capacity-planner" },
     content: `
@@ -2743,7 +2743,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Data centers account for approximately 1–2% of global electricity consumption. As ESG commitments become binding for corporate reporting, calculating and reducing data center carbon emissions is increasingly a compliance requirement.",
     tags: ["Data Center Carbon Footprint", "Data Center Sustainability", "ESG Data Center", "Carbon Emissions Calculator", "PUE Sustainability", "Data Center Energy"],
-    image: "/kojie-tools/blog-data-center-sustainability.png",
+    image: "/kojie-tools/blog-data-center-sustainability.jpg",
     imageAlt: "Solar panels on data center roof with cooling towers and carbon emissions monitoring display",
     toolCta: { label: "Calculate your data center energy cost and PUE:", text: "PUE Calculator →", path: "/pue-calculator" },
     content: `
@@ -2789,7 +2789,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Selecting the wrong wire gauge is one of the most common — and most dangerous — electrical errors in industrial and data center construction. Here is exactly how to use NEC 310 ampacity tables and apply derating correctly.",
     tags: ["NEC Wire Sizing", "Cable Ampacity", "NEC 310", "Conductor Derating", "Wire Gauge Calculator", "Electrical Engineering"],
-    image: "/kojie-tools/blog-nec-wire-sizing.png",
+    image: "/kojie-tools/blog-nec-wire-sizing.jpg",
     imageAlt: "Electrician pulling THHN conductors through electrical conduit in an industrial facility",
     toolCta: { label: "Calculate your wire size automatically:", text: "Wire Sizing & Ampacity Calculator →", path: "/wire-sizing-calculator" },
     content: `
@@ -2857,7 +2857,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "An arc flash event in a data center or nuclear facility electrical room can release more energy in milliseconds than a hand grenade. NFPA 70E is the standard that governs how you work safely near energized equipment — here is what it actually requires.",
     tags: ["Arc Flash", "NFPA 70E", "Electrical Safety", "Data Center Electrical Safety", "Arc Flash PPE", "Incident Energy"],
-    image: "/kojie-tools/blog-arc-flash.png",
+    image: "/kojie-tools/blog-arc-flash.jpg",
     imageAlt: "Electrician in full arc flash PPE (flash suit, face shield, rubber gloves) working on an open MCC",
     toolCta: { label: "Size your facility's electrical infrastructure:", text: "Wire Sizing & Ampacity Calculator →", path: "/wire-sizing-calculator" },
     content: `
@@ -2907,7 +2907,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Every radiation protection engineer and health physicist needs to size lead, concrete, and steel shields. The HVL/TVL method is the foundation — here is how it works, when to use it, and when the simple method is not enough.",
     tags: ["Radiation Shielding", "HVL", "TVL", "Gamma Shielding", "Lead Shielding", "Nuclear Facility Shielding"],
-    image: "/kojie-tools/blog-radiation-shielding-hvl.png",
+    image: "/kojie-tools/blog-radiation-shielding-hvl.jpg",
     imageAlt: "Cross-section diagram of lead and concrete shielding wall with radiation attenuation arrows",
     toolCta: { label: "Calculate shield thickness for your isotope:", text: "Radiation Shielding Calculator →", path: "/radiation-shielding-calculator" },
     content: `
@@ -2961,7 +2961,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The 4-20mA current loop is the lingua franca of industrial instrumentation — it connects every process transmitter to every control system in a nuclear facility. Understanding the power budget is what separates a reliable loop from a loop that fails intermittently at the worst possible time.",
     tags: ["4-20mA Loop", "Instrumentation", "HART Protocol", "Loop Power Budget", "IS Barrier", "Nuclear Instrumentation"],
-    image: "/kojie-tools/blog-4-20ma-loop.png",
+    image: "/kojie-tools/blog-4-20ma-loop.jpg",
     imageAlt: "Industrial instrumentation panel showing 4-20mA transmitters, IS barriers, and DCS I/O cards",
     toolCta: { label: "Calculate your 4-20mA loop power budget:", text: "4-20mA Loop Power Budget Calculator →", path: "/loop-power-budget" },
     content: `
@@ -3000,7 +3000,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "MDA is the most important performance specification for any radiation measurement system. If your detector's MDA is above the release criterion, your measurement is not fit for purpose — no matter how good the calibration certificate looks.",
     tags: ["MDA", "Minimum Detectable Activity", "Currie Formula", "MARLAP", "ANSI N13.30", "Radiation Survey Instrument"],
-    image: "/kojie-tools/blog-mda-detection.png",
+    image: "/kojie-tools/blog-mda-detection.jpg",
     imageAlt: "Health physicist operating a gas proportional counter for alpha survey measurements",
     toolCta: { label: "Calculate MDA for your detector configuration:", text: "MDA Calculator →", path: "/mda-calculator" },
     content: `
@@ -3041,7 +3041,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Choosing between an RTD and a thermocouple for a nuclear facility temperature measurement is not just a sensor selection decision — it determines calibration frequency, accuracy requirements, cable runs, and failure mode behavior for the life of the installation.",
     tags: ["RTD", "Thermocouple", "PT100", "Temperature Sensor", "Nuclear Instrumentation", "IEC 60751"],
-    image: "/kojie-tools/blog-rtd-thermocouple.png",
+    image: "/kojie-tools/blog-rtd-thermocouple.jpg",
     imageAlt: "PT100 RTD probe and Type K thermocouple assembly on calibration bench with precision reference thermometer",
     toolCta: { label: "Convert PT100/PT1000 resistance to temperature:", text: "RTD Temperature Calculator →", path: "/rtd-calculator" },
     content: `
@@ -3088,7 +3088,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The radioactive decay equation is the most fundamental calculation in nuclear decommissioning — it determines source terms, calculates how long contaminated equipment must be stored before reaching free release levels, and predicts ingrowth of progeny isotopes in stored material.",
     tags: ["Radioactive Decay", "Half-Life", "Source Term", "Nuclear Decommissioning", "Decay Calculation", "Isotope Ingrowth"],
-    image: "/kojie-tools/blog-radioactive-decay.png",
+    image: "/kojie-tools/blog-radioactive-decay.jpg",
     imageAlt: "Graph showing exponential decay curves for multiple isotopes over time on a semi-log plot",
     toolCta: { label: "Calculate remaining activity for any isotope:", text: "Radioactive Decay Calculator →", path: "/radioactive-decay-calculator" },
     content: `
@@ -3323,7 +3323,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "11 min read",
     excerpt: "The simply supported beam is the most common structural element in construction. Yet most engineers reach for heavyweight FEA packages to check something that has an exact closed-form solution. Here's the complete guide to beam deflection and moment calculation — with a free online tool.",
     tags: ["Beam Calculator", "Simply Supported Beam", "Beam Deflection Calculator", "Structural Engineering", "AISC 360", "Shear Force Diagram", "Bending Moment Diagram"],
-    image: "/kojie-tools/blog-beam-calculator.png",
+    image: "/kojie-tools/blog-beam-calculator.jpg",
     imageAlt: "Structural steel beam spanning between two supports on a construction site",
     toolCta: { label: "Calculate beam deflection, reactions, and moment:", text: "Open Beam Load & Deflection Calculator →", path: "/beam-calculator" },
     content: `
@@ -3357,7 +3357,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "12 min read",
     excerpt: "ACI 211.1 is the standard method for proportioning normal-weight concrete. Most engineers use it without fully understanding how Abrams' law connects w/c ratio to compressive strength — and how every design decision flows from that relationship. Here's the complete methodology.",
     tags: ["Concrete Mix Design Calculator", "ACI 211.1", "Water Cement Ratio", "Compressive Strength", "f'c Calculator", "Concrete Proportioning", "Structural Concrete"],
-    image: "/kojie-tools/blog-concrete-mix-design.png",
+    image: "/kojie-tools/blog-concrete-mix-design.jpg",
     imageAlt: "Ready-mix concrete truck pouring concrete at a construction site with reinforced formwork",
     toolCta: { label: "Proportion your concrete mix per ACI 211.1:", text: "Open Concrete Mix Design Calculator →", path: "/concrete-mix-design" },
     content: `
@@ -3389,7 +3389,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Terzaghi's bearing capacity theory is the foundation of shallow foundation design. But the three footing geometries — strip, square, and circular — use different shape factors. Here's the complete calculation guide with worked examples.",
     tags: ["Soil Bearing Capacity Calculator", "Terzaghi Bearing Capacity", "Foundation Design", "Footing Calculator", "Strip Footing", "Square Footing", "Geotechnical Engineering"],
-    image: "/kojie-tools/blog-soil-bearing-capacity.png",
+    image: "/kojie-tools/blog-soil-bearing-capacity.jpg",
     imageAlt: "Excavated foundation footing showing soil profile and reinforced concrete pad",
     toolCta: { label: "Calculate ultimate and allowable bearing capacity:", text: "Open Soil Bearing Capacity Calculator →", path: "/soil-bearing-capacity" },
     content: `
@@ -3418,7 +3418,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "11 min read",
     excerpt: "A retaining wall that passes the overturning check can still fail in sliding. One that passes sliding can still fail bearing. All three checks must be satisfied simultaneously — here's the complete Rankine-based methodology with factors of safety.",
     tags: ["Retaining Wall Calculator", "Retaining Wall Stability", "Rankine Earth Pressure", "Overturning Check", "Sliding Check", "Cantilever Retaining Wall", "Geotechnical Engineering"],
-    image: "/kojie-tools/blog-retaining-wall.png",
+    image: "/kojie-tools/blog-retaining-wall.jpg",
     imageAlt: "Reinforced concrete cantilever retaining wall with backfill on a graded site",
     toolCta: { label: "Check your retaining wall against OT, sliding, and bearing:", text: "Open Retaining Wall Stability Calculator →", path: "/retaining-wall" },
     content: `
@@ -3447,7 +3447,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Manning's equation is the workhorse of open-channel hydraulics — used by every civil engineer from stormwater design to irrigation to dam spillway sizing. Here's the complete practical guide, including the n-values that control everything.",
     tags: ["Manning's Equation Calculator", "Open Channel Flow", "Stormwater Design", "Hydraulic Radius", "Manning's n", "Channel Velocity", "Civil Engineering Hydraulics"],
-    image: "/kojie-tools/blog-mannings-equation.png",
+    image: "/kojie-tools/blog-mannings-equation.jpg",
     imageAlt: "Concrete trapezoidal drainage channel carrying stormwater runoff through a developed site",
     toolCta: { label: "Calculate open channel flow rate, velocity, and slope:", text: "Open Manning's Flow Equation Calculator →", path: "/mannings-equation" },
     content: `
@@ -3477,7 +3477,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "Both formulas calculate pressure drop in pipes. But Hazen-Williams is an empirical approximation for water only, while Darcy-Weisbach is theoretically rigorous for any fluid. Knowing when each applies prevents serious design errors.",
     tags: ["Hazen-Williams Calculator", "Darcy-Weisbach", "Pipe Flow Calculator", "Head Loss", "Pipe Sizing", "Water Distribution", "NFPA 24 Hydraulics"],
-    image: "/kojie-tools/blog-hazen-williams.png",
+    image: "/kojie-tools/blog-hazen-williams.jpg",
     imageAlt: "Water distribution pipeline under construction with ductile iron pipes being laid in a trench",
     toolCta: { label: "Calculate pipe friction loss with Hazen-Williams:", text: "Open Hazen-Williams Pipe Sizing Calculator →", path: "/hazen-williams" },
     content: `
@@ -3507,7 +3507,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "11 min read",
     excerpt: "A gear ratio tells you the speed relationship between two shafts. But RPM is only half the story — torque goes in the opposite direction, and efficiency losses are real. Here's the complete drive train calculation guide for spur gears, chain drives, and V-belt systems.",
     tags: ["Gear Ratio Calculator", "Gear Reduction Calculator", "Output RPM Calculator", "Torque Calculator", "AGMA Efficiency", "Drive Train Design", "Mechanical Engineering"],
-    image: "/kojie-tools/blog-gear-drive.png",
+    image: "/kojie-tools/blog-gear-drive.jpg",
     imageAlt: "Industrial gearbox with visible spur gear train on a manufacturing plant floor",
     toolCta: { label: "Calculate speed ratio, output RPM, and torque:", text: "Open Gear & Belt Drive Calculator →", path: "/gear-drive-calculator" },
     content: `
@@ -3539,7 +3539,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "The L10 bearing life rating tells you how long 90% of a batch of bearings will survive. But the catalog value assumes ideal conditions that almost never exist. Here's what L10 actually means, how to calculate modified L10h, and what the life adjustment factors do.",
     tags: ["Bearing Life Calculator", "L10 Bearing Life", "ISO 281", "Bearing Selection", "Ball Bearing Life", "Roller Bearing Life", "Mechanical Engineering"],
-    image: "/kojie-tools/blog-bearing-life.png",
+    image: "/kojie-tools/blog-bearing-life.jpg",
     imageAlt: "Cross-section of a deep groove ball bearing showing race, balls, and cage components",
     toolCta: { label: "Calculate L10 bearing life per ISO 281:", text: "Open Bearing Life (L10) Calculator →", path: "/bearing-life-calculator" },
     content: `
@@ -3567,7 +3567,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Most bolted joint failures don't happen because the bolt was too small. They happen because it wasn't tightened properly. Here's the torque-preload relationship, what nut factor K really means, and how SAE, ASTM, and ISO grade systems compare.",
     tags: ["Bolt Torque Calculator", "Fastener Torque", "Preload Calculation", "Nut Factor K", "SAE Grade 5", "SAE Grade 8", "A325 Bolt", "ISO 8.8 Bolt"],
-    image: "/kojie-tools/blog-fastener-torque.png",
+    image: "/kojie-tools/blog-fastener-torque.jpg",
     imageAlt: "Torque wrench tightening a structural bolt on a steel connection with visible bolt grades",
     toolCta: { label: "Calculate bolt torque and clamping force:", text: "Open Bolt Torque Calculator →", path: "/fastener-torque-calculator" },
     content: `
@@ -3593,7 +3593,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "11 min read",
     excerpt: "The Wahl correction factor accounts for curvature stress in helical spring wire — the effect most spring design shortcuts miss. Here's the complete guide from spring rate k through solid height, safety factor, and material selection.",
     tags: ["Compression Spring Calculator", "Spring Design Calculator", "Wahl Stress Factor", "Spring Rate", "Helical Compression Spring", "Spring Design", "Mechanical Engineering"],
-    image: "/kojie-tools/blog-spring-design.png",
+    image: "/kojie-tools/blog-spring-design.jpg",
     imageAlt: "Array of helical compression springs of various sizes on a machined metal surface",
     toolCta: { label: "Design a helical compression spring with Wahl correction:", text: "Open Compression Spring Design Calculator →", path: "/spring-design-calculator" },
     content: `
@@ -3622,7 +3622,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "The Log Mean Temperature Difference method is the standard approach for sizing shell-and-tube and plate heat exchangers. Counter-flow always achieves better heat transfer than parallel-flow — here's the math that proves it and the area calculation that follows.",
     tags: ["LMTD Heat Exchanger Calculator", "Log Mean Temperature Difference", "Heat Exchanger Design", "Counter Flow Heat Exchanger", "Shell and Tube Heat Exchanger", "Thermal Engineering", "HVAC Engineering"],
-    image: "/kojie-tools/blog-heat-exchanger.png",
+    image: "/kojie-tools/blog-heat-exchanger.jpg",
     imageAlt: "Shell-and-tube heat exchanger in an industrial plant with labeled hot and cold fluid connections",
     toolCta: { label: "Calculate LMTD and required heat transfer area:", text: "Open LMTD Heat Exchanger Calculator →", path: "/heat-exchanger-lmtd" },
     content: `
@@ -3650,7 +3650,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "A 100-foot steel pipe line heated from 70°F to 400°F expands by over 2 inches. If those 2 inches have nowhere to go, the stress in the pipe can exceed yield. Here's the full thermal expansion calculation including constrained stress and material comparison.",
     tags: ["Thermal Expansion Calculator", "Pipe Thermal Expansion", "Thermal Stress", "Expansion Joint Sizing", "Steel Thermal Expansion", "Mechanical Engineering", "Process Piping"],
-    image: "/kojie-tools/blog-thermal-expansion.png",
+    image: "/kojie-tools/blog-thermal-expansion.jpg",
     imageAlt: "Steam piping system in an industrial plant showing expansion loops and pipe guides",
     toolCta: { label: "Calculate linear thermal expansion and constrained stress:", text: "Open Thermal Expansion Calculator →", path: "/thermal-expansion-calculator" },
     content: `
@@ -3679,7 +3679,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "Subnetting is the most searched networking topic on the internet — and the one most engineers learn by memorizing rules they don't fully understand. Here's the complete CIDR guide with the binary logic that makes subnet masks actually make sense.",
     tags: ["Subnet Calculator", "CIDR Calculator", "IP Subnet Calculator", "IP Address Calculator", "Network Address", "Subnetting Guide", "VLSM", "Network Engineering"],
-    image: "/kojie-tools/blog-subnet-calculator.png",
+    image: "/kojie-tools/blog-subnet-calculator.jpg",
     imageAlt: "Network topology diagram showing IP subnets, routers, and CIDR notation labels",
     toolCta: { label: "Calculate subnet addresses, host range, and broadcast:", text: "Open IP Subnet / CIDR Calculator →", path: "/subnet-calculator" },
     content: `
@@ -3708,7 +3708,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "The resistor color code is one of those things every electronics student memorizes and most engineers secretly still look up. Here's the complete guide — 4-band and 5-band decoding, tolerance bands, E-series values, and the Ohm's law calculation that follows.",
     tags: ["Resistor Color Code Calculator", "Resistor Color Code", "4 Band Resistor", "5 Band Resistor", "Electronics Calculator", "Ohm's Law Calculator", "Electronics Engineering"],
-    image: "/kojie-tools/blog-resistor-color-code.png",
+    image: "/kojie-tools/blog-resistor-color-code.jpg",
     imageAlt: "Close-up of through-hole resistors on a breadboard showing colored band markings",
     toolCta: { label: "Decode any resistor color code and calculate Ohm's law:", text: "Open Resistor Color Code Calculator →", path: "/resistor-color-code" },
     content: `
@@ -3735,7 +3735,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "10 min read",
     excerpt: "The operational amplifier is in virtually every piece of analog electronics. But the inverting, non-inverting, and differential configurations have very different gain equations and input impedance characteristics. Here's the complete guide with the formulas that distinguish each.",
     tags: ["Op Amp Gain Calculator", "Inverting Amplifier", "Non-Inverting Amplifier", "Differential Amplifier", "Voltage Follower", "Op-Amp Circuit", "Electronics Engineering"],
-    image: "/kojie-tools/blog-op-amp-gain.png",
+    image: "/kojie-tools/blog-op-amp-gain.jpg",
     imageAlt: "Op-amp circuit on a PCB with labeled feedback resistors and input/output connections",
     toolCta: { label: "Calculate gain, bandwidth, and output voltage for any op-amp config:", text: "Open Op-Amp Gain Calculator →", path: "/op-amp-gain" },
     content: `
@@ -3764,7 +3764,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "RAID 5 and RAID 6 both use parity for fault tolerance, but RAID 6 can survive two simultaneous drive failures while RAID 5 cannot. With today's large drives and rebuild times measured in days, the choice between them has real consequences.",
     tags: ["RAID Calculator", "RAID 5 Calculator", "RAID 6 Calculator", "RAID Storage Calculator", "Usable Capacity", "Fault Tolerance", "Storage Engineering"],
-    image: "/kojie-tools/blog-raid-calculator.png",
+    image: "/kojie-tools/blog-raid-calculator.jpg",
     imageAlt: "Server rack with hot-swappable hard drives showing RAID array storage configuration",
     toolCta: { label: "Calculate usable capacity and fault tolerance for any RAID level:", text: "Open RAID Storage Calculator →", path: "/raid-calculator" },
     content: `
@@ -3790,7 +3790,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "The RC circuit appears in every electronics design — from debouncing a button to setting the bandwidth of an audio amplifier. The time constant τ = RC governs charging, discharging, and filter frequency response. Here's the complete practical guide.",
     tags: ["RC Time Constant Calculator", "RC Circuit Calculator", "Low Pass Filter Calculator", "Cutoff Frequency", "RC Filter Design", "Electronics Engineering", "Circuit Design"],
-    image: "/kojie-tools/blog-rc-time-constant.png",
+    image: "/kojie-tools/blog-rc-time-constant.jpg",
     imageAlt: "Oscilloscope waveform showing exponential RC charging curve with time constant markers",
     toolCta: { label: "Calculate RC time constant, charging curve, and filter cutoff:", text: "Open RC Time Constant Calculator →", path: "/rc-time-constant" },
     content: `
@@ -3817,7 +3817,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "The voltage divider is the most fundamental passive circuit — two resistors that produce a fraction of the supply voltage. But load effect, output impedance, and Thevenin equivalents make the real calculation more subtle than it first appears.",
     tags: ["Voltage Divider Calculator", "Resistor Voltage Divider", "Thevenin Equivalent", "Load Effect", "Output Impedance", "Electronics Calculator", "Circuit Design"],
-    image: "/kojie-tools/blog-voltage-divider.png",
+    image: "/kojie-tools/blog-voltage-divider.jpg",
     imageAlt: "Schematic diagram of a voltage divider circuit with labeled R1, R2, Vin, and Vout nodes",
     toolCta: { label: "Calculate Vout, load effect, and power dissipation:", text: "Open Voltage Divider Calculator →", path: "/voltage-divider" },
     content: `
@@ -3846,7 +3846,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Three nines, four nines, five nines — these SLA tiers are quoted constantly, but few engineers can tell you what they actually mean in concrete downtime minutes. Here's the math behind every tier, plus the trap of chaining multiple 99.9% services.",
     tags: ["SLA Calculator", "Uptime Calculator", "99.9% Uptime", "Error Budget", "DevOps", "SRE", "Service Level Agreement"],
-    image: "/kojie-tools/blog-sla-uptime.png",
+    image: "/kojie-tools/blog-sla-uptime.jpg",
     imageAlt: "Dashboard showing uptime percentage and downtime budget by tier for SLA management",
     toolCta: { label: "Calculate your SLA downtime budget:", text: "Open SLA & Uptime Calculator →", path: "/sla-uptime" },
     content: `
@@ -3884,7 +3884,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Cron expressions run the majority of scheduled jobs on the planet, but their syntax trips up even experienced engineers. This guide covers all five fields, step values, ranges, the timezone trap, and the next-run preview trick that eliminates errors.",
     tags: ["Cron Expression", "Cron Builder", "Cron Syntax", "Scheduled Jobs", "Kubernetes CronJob", "GitHub Actions Schedule", "Jenkins"],
-    image: "/kojie-tools/blog-cron-builder.png",
+    image: "/kojie-tools/blog-cron-builder.jpg",
     imageAlt: "Cron expression breakdown showing the five fields: minute, hour, day-of-month, month, and day-of-week",
     toolCta: { label: "Build and verify your cron schedule:", text: "Open Cron Expression Builder →", path: "/cron-builder" },
     content: `
@@ -3919,7 +3919,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "9 min read",
     excerpt: "OOMKilled pods, CPU throttling at low load, and over-provisioned nodes — all symptoms of the same root cause: incorrect Kubernetes resource requests and limits. Here's the definitive guide to sizing containers, choosing ratios, and estimating node count.",
     tags: ["Kubernetes", "K8s Resource Calculator", "Pod Sizing", "CPU Requests Limits", "Memory OOMKill", "Container Resources", "DevOps"],
-    image: "/kojie-tools/blog-k8s-resources.png",
+    image: "/kojie-tools/blog-k8s-resources.jpg",
     imageAlt: "Kubernetes pod resource request and limit diagram showing CPU throttling and OOMKill boundaries",
     toolCta: { label: "Size your Kubernetes pods and nodes:", text: "Open K8s Resource Planner →", path: "/k8s-resource-planner" },
     content: `
@@ -3952,7 +3952,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Every load test requires translating a throughput target (RPS) into a virtual user count. Little's Law gives you the exact formula — and reveals why slow APIs require more concurrent users even at the same request rate.",
     tags: ["Little's Law", "Load Testing", "RPS Calculator", "Concurrent Users", "Throughput", "k6", "JMeter", "Performance Testing"],
-    image: "/kojie-tools/blog-load-testing.png",
+    image: "/kojie-tools/blog-load-testing.jpg",
     imageAlt: "Load testing diagram showing the relationship between throughput, concurrency, and response time using Little's Law",
     toolCta: { label: "Calculate RPS, concurrency, and response time:", text: "Open Load Test Calculator →", path: "/load-test-calculator" },
     content: `
@@ -3980,7 +3980,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "8 min read",
     excerpt: "Most engineers add retry logic. Fewer add exponential backoff. Almost none add jitter — the random spread that prevents the thundering herd problem. Here's why jitter matters, how to configure the parameters correctly, and which HTTP status codes deserve a retry.",
     tags: ["Exponential Backoff", "Retry Logic", "Jitter", "API Rate Limiting", "Thundering Herd", "Circuit Breaker", "Resilience Engineering"],
-    image: "/kojie-tools/blog-api-retry.png",
+    image: "/kojie-tools/blog-api-retry.jpg",
     imageAlt: "Diagram showing exponential backoff with jitter versus fixed retry intervals and the thundering herd problem",
     toolCta: { label: "Calculate your retry backoff parameters:", text: "Open API Retry & Backoff Calculator →", path: "/api-retry-backoff" },
     content: `
@@ -4009,7 +4009,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Sprint planning goes wrong in predictable ways: committing to capacity instead of velocity, ignoring focus factor, or trusting a single sprint's data. Here's how to use both metrics correctly and build a forecast the team and stakeholders can trust.",
     tags: ["Sprint Velocity", "Sprint Capacity", "Agile Planning", "Story Points", "Scrum", "Velocity Calculator", "Backlog Forecast"],
-    image: "/kojie-tools/blog-sprint-planner.png",
+    image: "/kojie-tools/blog-sprint-planner.jpg",
     imageAlt: "Agile sprint planning board showing velocity history, team capacity, and backlog delivery forecast",
     toolCta: { label: "Calculate your sprint velocity and capacity:", text: "Open Sprint Velocity Planner →", path: "/sprint-planner" },
     content: `
@@ -4038,7 +4038,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "NEC Article 430 is the most calculation-intensive article in the code. Here's the step-by-step design sequence for motor branch circuits — conductor ampacity, breaker maximum, NEMA starter sizing, and overload relay setting — done correctly the first time.",
     tags: ["NEC 430", "Motor Branch Circuit", "NEMA Starter", "Overload Relay", "FLA Table", "Motor Breaker Sizing", "Electrical Engineering"],
-    image: "/kojie-tools/blog-motor-circuit-calculator.png",
+    image: "/kojie-tools/blog-motor-circuit-calculator.jpg",
     imageAlt: "Industrial motor control center with NEMA starters and motor branch circuit breakers in a manufacturing facility",
     toolCta: { label: "Size your motor branch circuit per NEC 430:", text: "Open Motor Circuit Calculator →", path: "/motor-circuit-calculator" },
     content: `
@@ -4070,7 +4070,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "A 0.72 power factor means 28% of your electrical infrastructure is carrying current that does no useful work but still heats conductors and stresses equipment. Here's how to calculate the kVAR correction needed, size the capacitor bank, and estimate the demand charge savings.",
     tags: ["Power Factor Correction", "kVAR", "Capacitor Bank", "Reactive Power", "Demand Charge", "IEEE 1459", "Electrical Engineering"],
-    image: "/kojie-tools/blog-power-factor-correction.png",
+    image: "/kojie-tools/blog-power-factor-correction.jpg",
     imageAlt: "Power triangle diagram showing real power kW, reactive power kVAR, and apparent power kVA relationship for power factor correction",
     toolCta: { label: "Calculate kVAR correction and capacitor sizing:", text: "Open Power Factor Correction Calculator →", path: "/power-factor-correction" },
     content: `
@@ -4102,7 +4102,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Selecting a transformer isn't just picking the next kVA size up from your connected load. NEC Article 450 sets overcurrent protection requirements for both the primary and secondary, and the transformer's impedance determines the available fault current that every downstream device must be rated for.",
     tags: ["NEC 450", "Transformer Sizing", "kVA Rating", "Overcurrent Protection", "Fault Current", "ANSI C57.12", "Electrical Engineering"],
-    image: "/kojie-tools/blog-transformer-sizing.png",
+    image: "/kojie-tools/blog-transformer-sizing.jpg",
     imageAlt: "Dry-type distribution transformer with primary and secondary terminals in an electrical room showing overcurrent protection devices",
     toolCta: { label: "Size your transformer per NEC 450:", text: "Open Transformer Sizing Calculator →", path: "/transformer-sizing" },
     content: `
@@ -4132,7 +4132,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "The NE555 has been in continuous production since 1972 because it solves so many problems elegantly. Here's the complete design guide for astable oscillators and monostable one-shots — including the diode modification that breaks the 50% duty cycle minimum.",
     tags: ["555 Timer", "Astable", "Monostable", "NE555", "Timer Circuit", "E24 Resistors", "Electronics"],
-    image: "/kojie-tools/blog-555-timer-calculator.png",
+    image: "/kojie-tools/blog-555-timer-calculator.jpg",
     imageAlt: "NE555 timer IC schematic showing astable multivibrator configuration with timing resistors and capacitor on breadboard",
     toolCta: { label: "Calculate 555 timer frequency, duty cycle, and component values:", text: "Open 555 Timer Calculator →", path: "/timer-555-calculator" },
     content: `
@@ -4176,7 +4176,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "Every filter, oscillator, and impedance matching network depends on RLC resonance. Here's what happens at resonance in series and parallel circuits, how Q factor determines selectivity, and why the impedance sweep plot reveals circuit behavior across the full frequency range.",
     tags: ["RLC Resonance", "Q Factor", "Bandwidth", "Filter Design", "Impedance", "Series Resonance", "Parallel Resonance", "Electronics"],
-    image: "/kojie-tools/blog-rlc-resonance-calculator.png",
+    image: "/kojie-tools/blog-rlc-resonance-calculator.jpg",
     imageAlt: "RLC series resonance circuit diagram with impedance vs frequency plot showing resonant peak and -3dB bandwidth",
     toolCta: { label: "Calculate RLC resonance frequency, Q factor, and impedance:", text: "Open RLC Resonance Calculator →", path: "/rlc-resonance" },
     content: `
@@ -4209,7 +4209,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "Undersizing a PCB trace is one of the most common PCB design errors. The IPC-2221A standard defines the relationship between trace width, copper weight, current, and temperature rise — and the math is different for external and internal layers. Here's the complete design process.",
     tags: ["PCB Trace Width", "IPC-2221A", "Current Capacity", "Copper Weight", "Temperature Rise", "PCB Design", "Electronics"],
-    image: "/kojie-tools/blog-pcb-trace-width.png",
+    image: "/kojie-tools/blog-pcb-trace-width.jpg",
     imageAlt: "PCB layout showing power traces with different widths and copper pours with thermal relief patterns",
     toolCta: { label: "Calculate minimum trace width per IPC-2221A:", text: "Open PCB Trace Width Calculator →", path: "/pcb-trace-width" },
     content: `
@@ -4255,7 +4255,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "API gravity is the petroleum industry's universal language for crude oil density. Every pricing formula, pipeline specification, and refinery feed analysis uses it. Here's what it means, how it relates to specific gravity and weight per barrel, and how temperature affects the measurement.",
     tags: ["API Gravity", "Crude Oil Density", "Specific Gravity", "ASTM D1250", "Petroleum Engineering", "Oil Classification"],
-    image: "/kojie-tools/blog-api-gravity-converter.png",
+    image: "/kojie-tools/blog-api-gravity-converter.jpg",
     imageAlt: "Oil production facility with crude oil storage tanks and pipeline showing different crude grades from heavy to light",
     toolCta: { label: "Convert °API to specific gravity, lb/gal, and kg/m³:", text: "Open API Gravity Converter →", path: "/api-gravity-converter" },
     content: `
@@ -4294,7 +4294,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Psychrometrics is the thermodynamics of moist air — the science behind every HVAC load calculation, cooling coil selection, and indoor air quality analysis. Here's how the key quantities relate to each other and why the ASHRAE 55 comfort zone is defined where it is.",
     tags: ["Psychrometrics", "HVAC", "Humidity Ratio", "Specific Enthalpy", "ASHRAE 55", "Dew Point", "Wet Bulb", "Mechanical Engineering"],
-    image: "/kojie-tools/blog-psychrometric-calculator.png",
+    image: "/kojie-tools/blog-psychrometric-calculator.jpg",
     imageAlt: "Psychrometric chart showing humidity ratio versus dry bulb temperature with ASHRAE 55 comfort zone highlighted",
     toolCta: { label: "Calculate the full moist air state from dry bulb, RH, wet bulb, or dew point:", text: "Open Psychrometric Calculator →", path: "/psychrometric-calculator" },
     content: `
@@ -4326,7 +4326,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "7 min read",
     excerpt: "Every natural gas pipeline flow calculation, compressor sizing, and reserves estimate requires Z — the compressibility factor that corrects ideal gas behavior for real gas conditions. The Hall-Yarborough method is the industry standard. Here's the full methodology including Wichert-Aziz correction for sour gas.",
     tags: ["Gas Z-Factor", "Compressibility", "Hall-Yarborough", "Wichert-Aziz", "Natural Gas", "Real Gas", "Formation Volume Factor", "Oil & Gas"],
-    image: "/kojie-tools/blog-gas-z-factor.png",
+    image: "/kojie-tools/blog-gas-z-factor.jpg",
     imageAlt: "Natural gas processing facility with compression equipment and pipeline showing gas compressibility measurement instrumentation",
     toolCta: { label: "Calculate gas Z-factor with Hall-Yarborough or Brill & Beggs correlation:", text: "Open Gas Z-Factor Calculator →", path: "/gas-z-factor" },
     content: `

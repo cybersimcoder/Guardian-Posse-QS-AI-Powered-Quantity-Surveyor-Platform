@@ -258,3 +258,57 @@ id = "FhVpO0Es9lZbozgZeduGo"
 uri = "file://artifacts/kojie-tools/public/blog-nuclear-decontamination.png"
 type = "image"
 title = "generated_image"
+
+[[generated]]
+id = "5OwBm0P_aeCPpuBpogSMX"
+uri = "file://artifacts/kojie-tools/public/blog-motor-circuit-calculator.png"
+type = "image"
+title = "motor control center electrical"
+
+[[generated]]
+id = "LYzq_reJEOm-OB_QRm9b5"
+uri = "file://artifacts/kojie-tools/public/blog-power-factor-correction.png"
+type = "image"
+title = "capacitor bank power factor"
+
+[[generated]]
+id = "dZK9oWIQwun6LPi-LP2fO"
+uri = "file://artifacts/kojie-tools/public/blog-transformer-sizing.png"
+type = "image"
+title = "distribution transformer electrical room"
+
+[[generated]]
+id = "Bo1jRQsf-nJ44kZHKGuu9"
+uri = "file://artifacts/kojie-tools/public/blog-555-timer-calculator.png"
+type = "image"
+title = "555 timer electronics breadboard"
+
+[[generated]]
+id = "a73ScfCTB4UeVbpoDFFXd"
+uri = "file://artifacts/kojie-tools/public/blog-rlc-resonance-calculator.png"
+type = "image"
+title = "RLC resonance circuit electronics"
+
+[[generated]]
+id = "CNk-bUTzWhgReIWR407b1"
+uri = "file://artifacts/kojie-tools/public/blog-pcb-trace-width.png"
+type = "image"
+title = "PCB trace circuit board macro"
+
+[[generated]]
+id = "1bpqZpflMog9ABFKRy7iQ"
+uri = "file://artifacts/kojie-tools/public/blog-api-gravity-converter.png"
+type = "image"
+title = "oil refinery crude oil tanks"
+
+[[generated]]
+id = "bHkbDPMMXw27f5fYbqZJe"
+uri = "file://artifacts/kojie-tools/public/blog-psychrometric-calculator.png"
+type = "image"
+title = "HVAC air handling mechanical room"
+
+[[generated]]
+id = "N9KDGjm-SxiGNdgIlMt3L"
+uri = "file://artifacts/kojie-tools/public/blog-gas-z-factor.png"
+type = "image"
+title = "natural gas compressor station pipeline"
