@@ -340,7 +340,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                         : isActive
                         ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
                         : isOrange
-                        ? "text-orange-400/60 hover:bg-orange-500/5 hover:text-orange-400"
+                        ? "text-red-400 hover:bg-red-500/5 hover:text-orange-400"
                         : "text-primary hover:bg-primary/10 hover:text-white"
                     )}
                   >
@@ -348,7 +348,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                       "w-4 h-4",
                       isActive && isOrange ? "text-orange-400"
                       : isActive ? "text-primary"
-                      : isOrange ? "text-orange-400/60 group-hover:text-orange-400"
+                      : isOrange ? "text-red-400 group-hover:text-orange-400"
                       : "text-primary group-hover:text-white"
                     )} />
                     {item.name}
