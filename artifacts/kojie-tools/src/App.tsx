@@ -119,6 +119,11 @@ import BlogList from "@/pages/BlogList";
 import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
 import NotFound from "@/pages/not-found";
+import ReportBuilder from "@/pages/ReportBuilder";
+import ScenarioComparator from "@/pages/ScenarioComparator";
+import PLCIOSizing from "@/pages/PLCIOSizing";
+import ProjectWorkspace from "@/pages/ProjectWorkspace";
+import ComplianceChecker from "@/pages/ComplianceChecker";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -249,6 +254,11 @@ function Router() {
           <Route path="/load-test-calculator" component={LoadTestCalculator} />
           <Route path="/api-retry-backoff" component={ApiRetryBackoff} />
           <Route path="/sprint-planner" component={SprintPlanner} />
+          <Route path="/report-builder" component={ReportBuilder} />
+          <Route path="/scenario-comparator" component={ScenarioComparator} />
+          <Route path="/plc-io-sizing" component={PLCIOSizing} />
+          <Route path="/project-workspace" component={ProjectWorkspace} />
+          <Route path="/compliance-checker" component={ComplianceChecker} />
           <Route component={NotFound} />
         </Switch>
       </main>

@@ -140,6 +140,15 @@ const SOFTWARE_TOOLS = [
   { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" /> },
 ];
 
+const INDUSTRIAL_AUTOMATION_TOOLS = [
+  { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, I/O card BOM, power supply sizing — brand-agnostic, ISA-5.4 spare %, ISA-5.1 loop counts", icon: <Cpu className="w-5 h-5" />, hot: true },
+  { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, density correction, orifice sizing — ISO 5167 liquids & gases", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "loop-power-budget",        label: "4-20 mA Loop Budget",          desc: "Transmitter compliance voltage at 4 mA and 20 mA, max cable distance by AWG — ISA-5.1", icon: <Activity className="w-5 h-5" /> },
+  { slug: "rtd-calculator",           label: "RTD Calculator",               desc: "PT100/PT1000 resistance ↔ temperature conversion, Callendar–Van Dusen — 3-wire correction", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "thermocouple-calculator",  label: "Thermocouple Calculator",      desc: "mV ↔ °C ↔ °F for J, K, T, E, N, R, S, B thermocouples with CJC correction and NIST tables", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "loop-scaling-calculator",  label: "Loop Scaling Calculator",      desc: "4-20 mA → engineering units with LRV/URV and full span table — PLC analog input scaling", icon: <Gauge className="w-5 h-5" /> },
+];
+
 const CATEGORY_META = [
   {
     key: "nuclear",
@@ -257,6 +266,19 @@ const CATEGORY_META = [
     headline: "SLA · Cron · K8s · Backoff · Sprint · DORA · SemVer · Jenkins",
     desc: "12 tools for software engineers and DevOps teams — SLA uptime budget, cron expression builder, Kubernetes pod sizing, load test throughput (Little's Law), API retry with jitter, sprint velocity planner, DORA metrics, SemVer bump, CI/CD critical path, Jenkins capacity, Git command builder, and Jenkinsfile generator.",
     tools: SOFTWARE_TOOLS,
+  },
+  {
+    key: "automation",
+    label: "Industrial Automation",
+    color: "text-amber-400",
+    bg: "bg-amber-400/10",
+    border: "border-amber-400/20 hover:border-amber-400/50",
+    glow: "from-amber-400/10 to-transparent",
+    badge: "bg-amber-400/10 text-amber-400 border-amber-400/20",
+    icon: <Cpu className="w-6 h-6" />,
+    headline: "PLC I/O Sizing · DP Flow · 4-20mA Loop · RTD · Thermocouple · Scaling",
+    desc: "Brand-agnostic industrial automation engineering tools — PLC rack sizing & BOM per ISA-5.4, differential-pressure flow (ISO 5167), 4-20 mA loop budget (ISA-5.1), PT100/PT1000 RTD conversion, J/K/T/E thermocouple mV↔°C, and 4-20 mA loop scaling. New: PLC I/O Sizing Pro.",
+    tools: INDUSTRIAL_AUTOMATION_TOOLS,
   },
 ];
 

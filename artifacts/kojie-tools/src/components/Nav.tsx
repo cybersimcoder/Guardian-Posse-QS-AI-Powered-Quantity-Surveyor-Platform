@@ -186,11 +186,33 @@ const CATEGORIES = [
       { label: "Sprint Velocity Planner",   path: "/sprint-planner",               desc: "Velocity history · capacity · commitment · forecast" },
     ],
   },
+  {
+    key: "automation",
+    label: "AUTOMATION",
+    fullLabel: "Industrial Automation",
+    twoCol: false,
+    tools: [
+      { label: "PLC I/O Sizing & BOM",      path: "/plc-io-sizing",                 desc: "Rack count · card BOM · PS sizing · ISA-5.4 spare % · brand-agnostic" },
+      { label: "DP Flow Calculator",         path: "/dp-flow-calculator",            desc: "ΔP → flow rate · orifice sizing · ISO 5167 · liquids & gases" },
+      { label: "4-20 mA Loop Budget",        path: "/loop-power-budget",             desc: "Compliance voltage at 4/20 mA · max cable distance by AWG" },
+      { label: "RTD Calculator",             path: "/rtd-calculator",                desc: "PT100/PT1000 · Callendar–Van Dusen · resistance ↔ temperature" },
+      { label: "Thermocouple Calculator",    path: "/thermocouple-calculator",       desc: "mV ↔ °C ↔ °F · J, K, T, E, N, R, S, B types with CJC" },
+      { label: "Loop Scaling Calculator",    path: "/loop-scaling-calculator",       desc: "4-20mA ↔ engineering units · LRV/URV full-span table" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [
   { label: "Blog",             path: "/blog" },
   { label: "MARSSIM Software", path: "/marssim-software" },
+];
+
+const PRO_TOOLS = [
+  { label: "Report Builder",        path: "/report-builder",      desc: "Multi-calc engineering report · print-to-PDF" },
+  { label: "Scenario Comparator",   path: "/scenario-comparator", desc: "2–4 side-by-side design scenarios" },
+  { label: "Compliance Checker",    path: "/compliance-checker",  desc: "PASS/FAIL vs NEC, NFPA 70E, API 520, B31.3 …" },
+  { label: "Project Workspace",     path: "/project-workspace",   desc: "Save calc runs · organize by project · export" },
+  { label: "PLC I/O Sizing & BOM",  path: "/plc-io-sizing",       desc: "Rack count · card BOM · power supply sizing" },
 ];
 
 export default function Nav() {
@@ -311,6 +333,44 @@ export default function Nav() {
                 </div>
               );
             })}
+
+            {/* Pro Tools dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => toggleCategory("pro")}
+                className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 border ${
+                  activeCategory === "pro" || PRO_TOOLS.some(t => isToolActive(t.path))
+                    ? "text-primary bg-primary/10 border-primary/40"
+                    : "text-primary border-primary/25 hover:bg-primary/10 hover:border-primary/50"
+                }`}
+              >
+                PRO TOOLS ✦
+                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
+              </button>
+              {activeCategory === "pro" && (
+                <div className="absolute top-full mt-1.5 w-72 right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                  <div className="px-3 pt-3 pb-1">
+                    <p className="text-[9px] font-mono text-primary uppercase tracking-widest px-2 pb-2 border-b border-primary/20 mb-2">
+                      Pro Tools · {PRO_TOOLS.length} premium calculators
+                    </p>
+                    {PRO_TOOLS.map(tool => (
+                      <button
+                        key={tool.path}
+                        onClick={() => navigate(tool.path)}
+                        className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
+                          isToolActive(tool.path)
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground hover:bg-primary/8"
+                        }`}
+                      >
+                        <div className="text-xs font-medium leading-tight">{tool.label}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Desktop — right side links */}
@@ -385,6 +445,31 @@ export default function Nav() {
                 )}
               </div>
             ))}
+            {/* Mobile — Pro Tools */}
+            <div>
+              <button
+                onClick={() => setExpandedMobile(prev => prev === "pro" ? null : "pro")}
+                className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg border border-primary/30 text-primary hover:bg-primary/10 transition-all mt-1"
+              >
+                PRO TOOLS ✦
+                <ChevronDown className={`w-3 h-3 transition-transform ${expandedMobile === "pro" ? "rotate-180" : ""}`} />
+              </button>
+              {expandedMobile === "pro" && (
+                <div className="pl-3 mt-0.5 space-y-0.5">
+                  {PRO_TOOLS.map(tool => (
+                    <button
+                      key={tool.path}
+                      onClick={() => navigate(tool.path)}
+                      className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
+                        isToolActive(tool.path) ? "text-primary bg-primary/10" : "text-primary hover:text-white"
+                      }`}
+                    >
+                      {tool.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <div className="border-t border-border pt-2 mt-2 space-y-0.5">
               {TOP_LINKS.map(l => (
                 <button
