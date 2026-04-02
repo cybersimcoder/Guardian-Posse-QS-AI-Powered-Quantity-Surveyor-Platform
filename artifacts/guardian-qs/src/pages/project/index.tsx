@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import WatchdogPanel from "@/components/WatchdogPanel";
+import TriadPanel from "@/components/TriadPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -827,6 +828,9 @@ export default function ProjectDetail() {
 
       {/* ── Guardian AI Watchdog ──────────────────────────────────────── */}
       <WatchdogPanel projectId={id!} />
+
+      {/* ── Kojie Triad Intelligence (Pro) ───────────────────────────── */}
+      <TriadPanel projectId={parseInt(id!)} />
 
       {/* ── Edit Modal ───────────────────────────────────────────────── */}
       <Dialog open={showEdit} onOpenChange={v => { if (!v) setShowEdit(false); }}>

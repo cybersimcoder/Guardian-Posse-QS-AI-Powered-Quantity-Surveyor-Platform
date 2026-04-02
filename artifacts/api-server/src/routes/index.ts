@@ -43,6 +43,7 @@ import cybersecurityRouter from "./cybersecurity";
 import watchdogRouter from "./watchdog";
 import quickAskRouter from "./quick-ask";
 import demoSeedRouter from "./demo-seed";
+import triadRouter from "./triad";
 
 const router: IRouter = Router();
 
@@ -90,5 +91,6 @@ router.use(cybersecurityRouter);
 router.use(watchdogRouter);
 router.use(quickAskRouter);
 router.use(demoSeedRouter);
+router.use("/projects", triadRouter);
 
 export default router;
