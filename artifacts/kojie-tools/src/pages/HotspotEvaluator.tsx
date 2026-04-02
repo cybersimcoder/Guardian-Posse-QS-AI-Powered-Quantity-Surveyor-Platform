@@ -6,6 +6,7 @@
  * with hot spots can still be cleared or requires remediation.
  */
 import { useState, useMemo, useEffect } from "react";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { AlertTriangle, CheckCircle2, XCircle, Target, Flame } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
@@ -443,6 +444,14 @@ export default function HotspotEvaluator() {
             MARSSIM FSS plan before making clearance decisions.
           </div>
         </div>
+
+        {validMeas.length > 0 && (
+          <NuclearAIPanel
+            calculator="hotspot-evaluator"
+            inputs={{ dcglW_dpm100cm2: DCGL_W, dcglEMC_dpm100cm2: DCGL_EMC, surveyUnit_sqFt: SU_AREA, totalMeasurements: validMeas.length, hotspotMeasurements: hotspotMeas.length }}
+            outputs={{ weightedAverage_dpm100cm2: weightedAvg, passesWeightedAvg: weightedAvg <= DCGL_W, emcExceedances: emcExceedances.length, measurementsAboveDcglW: overDcglW.length, hotspotArea_sqFt: hotspotArea, backgroundArea_sqFt: bgArea, hotspotAvg_dpm100cm2: hotspotAvg, backgroundAvg_dpm100cm2: bgAvg, overallStatus: status }}
+          />
+        )}
 
         <CalcLeadCapture hasResult={measurements.length > 0} source="hotspot-evaluator" />
       </div>

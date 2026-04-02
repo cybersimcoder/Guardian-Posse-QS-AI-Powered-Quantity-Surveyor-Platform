@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AlertTriangle, CheckCircle2, XCircle, ChevronDown } from "lucide-react";
 import { GearPanel } from "@/components/GearPanel";
+import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 import { LINE_REACTOR_GEAR, HARMONIC_FILTER_GEAR } from "@/data/gear";
 
 // IEEE 519-2022 TDD limits based on Isc/IL ratio
@@ -259,6 +260,12 @@ export default function HarmonicThd() {
               </div>
             </CardContent>
           </Card>
+
+          <AutoSpecAIPanel
+            calculator="harmonic-thd"
+            inputs={{ pulse_number: pulse, line_reactor: reactor, load_percent: loadPct, isc_il_ratio_band: iscIlKey }}
+            outputs={{ ithd_at_full_load_pct: calc.ithd100, ithd_at_load_pct: calc.ithdAtLoad, tdd_pct: calc.tdd, vthd_pct: calc.vthd, ieee519_tdd_limit_pct: calc.tddLimit, ieee519_status: calc.status, iscIl_approx: calc.iscIl }}
+          />
 
           {/* Formulas */}
           <Collapsible open={formulaOpen} onOpenChange={setFormulaOpen}>

@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Tag, Calculator, BarChart2 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { BLOG_POSTS } from "@/data/blogPosts";
 import { PLATFORM_URL } from "@/lib/platform";
+import BlogAskWidget from "@/components/BlogAskWidget";
 
 export default function BlogPost() {
   const [, params] = useRoute("/blog/:slug");
@@ -147,6 +148,13 @@ export default function BlogPost() {
           </div>
         </div>
       </div>
+
+      <BlogAskWidget
+        postTitle={post.title}
+        postExcerpt={post.excerpt}
+        postTags={post.tags}
+        postContent={post.content}
+      />
     </>
   );
 }

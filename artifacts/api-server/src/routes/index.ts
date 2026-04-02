@@ -44,6 +44,9 @@ import watchdogRouter from "./watchdog";
 import quickAskRouter from "./quick-ask";
 import demoSeedRouter from "./demo-seed";
 import triadRouter from "./triad";
+import autospecAiRouter from "./autospec-ai";
+import nuclearAiRouter from "./nuclear-ai";
+import blogAskRouter from "./blog-ask";
 
 const router: IRouter = Router();
 
@@ -92,5 +95,8 @@ router.use(watchdogRouter);
 router.use(quickAskRouter);
 router.use(demoSeedRouter);
 router.use("/projects", triadRouter);
+router.use(autospecAiRouter);
+router.use(nuclearAiRouter);
+router.use(blogAskRouter);
 
 export default router;

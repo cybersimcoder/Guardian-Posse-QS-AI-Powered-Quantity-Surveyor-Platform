@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -319,6 +320,12 @@ export default function MotorLoad() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <AutoSpecAIPanel
+        calculator="motor-load"
+        inputs={{ conveyor_beltSpeed_fpm: beltSpeed, conveyor_loadWeight_lb: loadWeight, conveyor_angle_deg: angle, conveyor_friction: friction, conveyor_driveEfficiency_pct: efficiency, conveyor_pulleyRadius_in: pulleyRadius, pump_speedFrom_rpm: n1, pump_speedTo_rpm: n2, pump_flowFrom_gpm: q1, pump_headFrom_ft: h1, pump_powerFrom_hp: p1 }}
+        outputs={{ conveyor_force_lb: conveyorCalc.f, conveyor_power_hp: conveyorCalc.hp, conveyor_torque_lbft: conveyorCalc.torque, pump_flowTo_gpm: pumpCalc.q2, pump_headTo_ft: pumpCalc.h2, pump_powerTo_hp: pumpCalc.p2, pump_speedRatio: pumpCalc.ratio }}
+      />
     </div>
   );
 }

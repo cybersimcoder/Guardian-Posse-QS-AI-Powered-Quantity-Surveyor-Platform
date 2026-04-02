@@ -9,6 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { AlertTriangle, ChevronDown } from "lucide-react";
 import { GearPanel } from "@/components/GearPanel";
 import { getVfds } from "@/data/gear";
+import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 export default function VfdSizer() {
   useEffect(() => { trackCalcUse("vfd-sizer"); }, []);
@@ -173,6 +174,12 @@ export default function VfdSizer() {
               </CardContent>
             </Card>
           </div>
+
+          <AutoSpecAIPanel
+            calculator="vfd-sizer"
+            inputs={{ hp, loadType, duty, altitude_ft: altitude, ambient_tempF: tempF, voltage_V: voltage }}
+            outputs={{ fla_A: calc.fla, altitudeDerate: calc.altDerate, tempDerate: calc.tempDerate, combinedDerate: calc.combinedDerate, requiredDriveCurrent_A: calc.driveCurrent, requiredDrive_kVA: calc.driveKva }}
+          />
 
           <Collapsible className="border border-border bg-card">
             <CollapsibleTrigger className="flex items-center justify-between w-full p-4 font-mono text-sm hover:bg-muted/50 transition-colors">

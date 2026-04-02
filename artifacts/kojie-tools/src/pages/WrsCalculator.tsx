@@ -9,6 +9,7 @@ import { bridgeDcgl } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -625,6 +626,18 @@ export default function WrsCalculator() {
               )}
             </div>
           </div>
+        )}
+
+        {(wrsResult || signResult) && (
+          <NuclearAIPanel
+            calculator="wrs"
+            inputs={{ testType: activeTest, backgroundMeasurements: bgRaw.trim().split(/\s+/).length, surveyUnitMeasurements: svRaw.trim().split(/\s+/).length, dcglW: dcglBridge?.dcglW }}
+            outputs={activeTest === "wrs" && wrsResult ? {
+              Ws_statistic: wrsResult.W_s, Wcritical: wrsResult.W_critical, Z_score: wrsResult.Z, pValue: wrsResult.pValue, n_background: wrsResult.m, n_surveyUnit: wrsResult.n, pass: wrsResult.pass,
+            } : signResult ? {
+              sMinus_belowDcgl: signResult.sMinus, sPlus_aboveDcgl: signResult.sPlus, Z_score: signResult.Z, pValue: signResult.pValue, n_measurements: signResult.n, pass: signResult.pass,
+            } : {}}
+          />
         )}
 
         <FailCTA

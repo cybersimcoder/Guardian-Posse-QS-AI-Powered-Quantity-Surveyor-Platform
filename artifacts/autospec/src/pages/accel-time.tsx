@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -233,6 +234,12 @@ export default function AccelTime() {
               </svg>
             </CardContent>
           </Card>
+
+          <AutoSpecAIPanel
+            calculator="accel-time"
+            inputs={{ motor_hp: hp, rated_rpm: rpm, load_WK2_lbft2: loadWK2, useMotorInertiaEstimate: useMotorEstimate, motorWK2_manual_lbft2: motorWK2Manual, speedChange_pct: speedChangePct, torqueAvailable_pctRated: torqueMultiplier, driveMode: mode }}
+            outputs={{ motorWK2_lbft2: calc.motorWK2, totalWK2_lbft2: calc.totalWK2, ratedTorque_lbft: calc.T_rated, avgAccelTorque_lbft: calc.T_avg, speedChange_rpm: calc.deltaRpm, accelTime_s: calc.tAccel, decelTime_s: calc.tDecel, rampRate_HzPerS: calc.rampHz, kineticEnergy_kWh: calc.eKwh, inertiaRatio: calc.inertiaRatio, inertiaStatus: calc.inertiaStatus }}
+          />
 
           {/* Formula */}
           <Collapsible open={formulaOpen} onOpenChange={setFormulaOpen}>

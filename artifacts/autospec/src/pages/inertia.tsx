@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
+import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 export default function Inertia() {
   useEffect(() => { trackCalcUse("inertia"); }, []);
@@ -183,6 +184,12 @@ export default function Inertia() {
               </CardContent>
             </Card>
           </div>
+
+          <AutoSpecAIPanel
+            calculator="inertia"
+            inputs={{ geometry: geo, mass_lb: mass, outerRadius_in: r, innerRadius_in: rInner, width_in: w, depth_in: d, leadScrew_inPerRev: lead, motorInertia_lbInS2: jMotor, gearRatio }}
+            outputs={{ loadInertia_lbInS2: calc.jLoad, reflectedInertia_lbInS2: calc.jReflected, totalInertia_lbInS2: calc.jTotal, inertiaRatio: calc.ratio }}
+          />
 
           <Collapsible className="border border-border bg-card mt-8">
             <CollapsibleTrigger className="flex items-center justify-between w-full p-4 font-mono text-sm hover:bg-muted/50 transition-colors">

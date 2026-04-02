@@ -8,6 +8,7 @@ import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl } from "@/lib/calcDataBridge";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 const ISOTOPES = [
   { id: "C-14",   label: "Carbon-14 (C-14)",        dcglW: 5000,  unit: "dpm/100cm²", scannable: true,  halfLife: "5,730 years",      notes: "Direct scan or smear survey. DCGL_W per NUREG-1757 Vol. 2. Detectable with Ludlum 44-9 pancake GM probe (beta, 156 keV max)." },
@@ -389,6 +390,14 @@ export default function DcglCalculator() {
             </div>
           </div>
         </div>
+
+        {hasResult && (
+          <NuclearAIPanel
+            calculator="dcgl"
+            inputs={{ isotope: isotopeId, measurementMethod: method, surveyArea_cm2: area }}
+            outputs={{ dcglW_dpm100cm2: dcglW, measuredActivity_dpm100cm2: measuredVal, scaledDcgl_dpm100cm2: scaledDcgl, passesCompare: pass, measurementAsPctOfDcgl: Number(ratio) }}
+          />
+        )}
 
         {/* Methodology */}
         <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
