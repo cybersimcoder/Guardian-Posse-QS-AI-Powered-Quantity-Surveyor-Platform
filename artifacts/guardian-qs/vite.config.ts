@@ -47,6 +47,13 @@ export default defineConfig({
     port,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      "/api-server/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-server/, ""),
+      },
+    },
     fs: {
       strict: true,
       deny: ["**/.*"],
