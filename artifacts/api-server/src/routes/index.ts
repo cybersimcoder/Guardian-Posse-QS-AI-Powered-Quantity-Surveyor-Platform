@@ -41,6 +41,7 @@ import recommendCalculatorsRouter from "./recommend-calculators";
 import pageIntelligenceRouter from "./page-intelligence";
 import cybersecurityRouter from "./cybersecurity";
 import watchdogRouter from "./watchdog";
+import quickAskRouter from "./quick-ask";
 
 const router: IRouter = Router();
 
@@ -86,5 +87,6 @@ router.use(recommendCalculatorsRouter);
 router.use(pageIntelligenceRouter);
 router.use(cybersecurityRouter);
 router.use(watchdogRouter);
+router.use(quickAskRouter);
 
 export default router;
