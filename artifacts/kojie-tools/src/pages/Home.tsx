@@ -122,6 +122,11 @@ const MECH_TOOLS: ToolDef[] = [
 
 const COMP_TOOLS: ToolDef[] = [
   { slug: "subnet-calculator",             label: "IP Subnet / CIDR Calculator",   desc: "Network address, broadcast, host range, usable hosts, subnet mask from IP + CIDR prefix", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "vlsm-planner",                 label: "VLSM Subnet Planner",            desc: "Variable-length subnet mask design — multi-subnet IPv4 allocation, sorted largest-first, RFC 950 boundary-aligned, waste analysis", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "tcp-throughput",               label: "TCP Throughput / BDP Calc",      desc: "Actual TCP throughput = min(link speed, window÷RTT) — bandwidth-delay product, window scaling (RFC 1323), long-fat-network bottleneck analysis", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "wifi-path-loss",               label: "Wi-Fi Path Loss Calculator",     desc: "Free space path loss (FSPL) for 2.4/5/6 GHz — received signal (dBm), link margin, signal grade (Excellent/Good/Fair/Poor), max LOS range", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "voip-bandwidth",               label: "VoIP Bandwidth Calculator",      desc: "G.711/G.729/G.722/Opus/AMR-WB — kbps per call, total Mbps, ITU-T G.114 delay notes, max calls per WAN circuit (75% voice rule)", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "network-pps",                  label: "Network PPS Calculator",         desc: "Packets per second at any Ethernet line rate — 64B worst-case to 9000B jumbo, MPPS table, mixed traffic profile, switch ASIC sizing", icon: <Activity className="w-5 h-5" />, hot: true },
   { slug: "base-converter",               label: "Number Base Converter",          desc: "Binary ↔ Hex ↔ Decimal ↔ Octal + ASCII, bit grouping, bit length — PLC register reading", icon: <Binary className="w-5 h-5" />, hot: true },
   { slug: "data-transfer-time",           label: "Data Transfer Time",             desc: "Transfer time from file size and bandwidth — bits to TB, bps to Gbps, configurable overhead", icon: <Activity className="w-5 h-5" /> },
   { slug: "raid-calculator",              label: "RAID Storage Calculator",         desc: "RAID 0/1/5/6/10 usable capacity, overhead, efficiency, and fault tolerance from drive count and size", icon: <Server className="w-5 h-5" />, hot: true },
@@ -281,8 +286,8 @@ const CATEGORY_META = [
     glow: "from-violet-500/10 to-transparent",
     badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
     icon: <Network className="w-6 h-6" />,
-    headline: "Subnets · RAID · 555 Timer · RLC Resonance · PCB Trace · Op-Amp",
-    desc: "Networking meets electronics. IP subnet/CIDR, binary/hex/decimal/ASCII conversion, RAID usable capacity, data transfer time, resistor color code, RC time constant, op-amp gain, voltage divider, 555 timer (astable/monostable), RLC resonance with impedance sweep, and PCB trace width per IPC-2221A — free, no account.",
+    headline: "Subnets · VLSM · TCP Throughput · Wi-Fi Path Loss · VoIP · PPS · RAID · PCB Trace",
+    desc: "Networking meets electronics. IP subnet/CIDR, VLSM multi-subnet planner (RFC 950), TCP throughput & bandwidth-delay product, Wi-Fi free space path loss (2.4/5/6 GHz), VoIP bandwidth (G.711/G.729/Opus), network PPS/MPPS sizing, RAID capacity, binary/hex/decimal, resistor color code, RC time constant, op-amp gain, voltage divider, 555 timer, RLC resonance, PCB trace width — free, no account.",
     tools: COMP_TOOLS,
   },
   {

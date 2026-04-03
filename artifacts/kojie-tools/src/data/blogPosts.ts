@@ -4406,4 +4406,169 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>Once Z is known, gas density follows directly: <code>ρ_g = 28.97γ_g × P / (ZRT)</code> in lb/ft³ (with R = 10.7316 psia·ft³/lb-mol·°R). The formation volume factor B_g converts reservoir volumes (at reservoir pressure and temperature) to surface conditions (14.7 psia, 60°F): <code>B_g = 0.02829 × Z × T / P</code> res bbl/scf, or <code>B_g = 0.00504 × Z × T / P</code> Mcf/Mcf. B_g is essential for reserves calculation and material balance studies — converting reservoir gas volumes measured in pressure-volume tests to the surface volumes on which contracts and royalties are based.</p>
     `.trim(),
   },
+  {
+    slug: "vlsm-subnet-planning-guide",
+    title: "VLSM Subnetting: How to Design a Variable-Length Subnet Mask Addressing Scheme",
+    category: "Networking",
+    readTime: "7 min read",
+    excerpt: "Every network engineer has carved up a /24 and run out of address space before finishing. VLSM solves this — but only if you understand the algorithm. Here's the complete design method with a worked example.",
+    tags: ["VLSM", "Subnetting", "IPv4", "Network Design", "CIDR", "RFC 950", "Network Engineering"],
+    toolCta: { label: "Design your VLSM addressing scheme:", text: "VLSM Subnet Planner →", path: "/vlsm-planner" },
+    content: `
+<h2>Why Flat Subnetting Fails</h2>
+<p>The old approach to subnetting was simple: take a block, divide it into equal-sized subnets. A /24 becomes sixteen /28s, or four /26s — clean, uniform, predictable. The problem is that real networks aren't uniform. The management VLAN needs 10 hosts. The server farm needs 60. The warehouse wireless network needs 200. If you allocate equal-sized subnets, you either waste huge amounts of address space in small VLANs or run out of hosts in large ones.</p>
+<p>Variable Length Subnet Masking (VLSM) solves this by letting each subnet be independently sized to its actual requirement. A VLSM-designed network can fit a 100-host subnet, a 50-host subnet, and a 6-host subnet into a single /24 — using exactly as much address space as each needs, with no more waste than the power-of-2 rounding requires.</p>
+
+<h2>The VLSM Algorithm</h2>
+<p>VLSM follows a strict allocation sequence. The approach is always to allocate the <em>largest subnet first</em>, then progressively smaller ones. This ensures that large subnets can always be aligned to their natural power-of-2 boundaries without fragmenting the address space.</p>
+<p><strong>Step 1: Determine the prefix for each subnet.</strong> For a subnet requiring H hosts, the minimum prefix length is <code>32 − ⌈log₂(H + 2)⌉</code>. The "+2" accounts for the network address and broadcast address, which consume one address each. A 100-host requirement needs: ⌈log₂(102)⌉ = 7 bits, so a /25 (128 addresses, 126 usable).</p>
+<p><strong>Step 2: Sort by subnet size, largest first.</strong> Allocate in descending order of required hosts. This maximizes the chance that larger subnets can claim their natural boundary alignment without being blocked by previously-allocated smaller subnets.</p>
+<p><strong>Step 3: Align to power-of-2 boundaries.</strong> Per RFC 950, each subnet must start at an address that is a multiple of its size. A /25 (128 addresses) must start at .0, .128, .0 of the next octet, etc. A /26 (64 addresses) must start at .0, .64, .128, .192. Misaligned subnets are invalid — the network address won't match the subnet mask.</p>
+<p><strong>Step 4: Assign sequentially.</strong> Starting at the network address of the major block, assign each subnet in turn. After each allocation, the next available address is one beyond the broadcast address of the previous subnet. Advance to the next aligned boundary if necessary.</p>
+
+<h2>Worked Example: Designing a /24</h2>
+<p>Suppose you have 192.168.10.0/24 and five VLANs: Workstations (100 hosts), Servers (30), Guest Wi-Fi (50), Management (14), and DMZ (6).</p>
+<p>Sorted by hosts descending: Workstations (100), Guest Wi-Fi (50), Servers (30), Management (14), DMZ (6).</p>
+<ul>
+<li><strong>Workstations (100 hosts):</strong> Need ⌈log₂(102)⌉ = 7 bits → /25. Starts at 192.168.10.0. Range: .1–.126. Broadcast: .127.</li>
+<li><strong>Guest Wi-Fi (50 hosts):</strong> Need ⌈log₂(52)⌉ = 6 bits → /26. Next address: .128 (already /26-aligned). Range: .129–.190. Broadcast: .191.</li>
+<li><strong>Servers (30 hosts):</strong> Need ⌈log₂(32)⌉ = 5 bits → /27. Next address: .192 (already /27-aligned). Range: .193–.222. Broadcast: .223.</li>
+<li><strong>Management (14 hosts):</strong> Need ⌈log₂(16)⌉ = 4 bits → /28. Next address: .224. Range: .225–.238. Broadcast: .239.</li>
+<li><strong>DMZ (6 hosts):</strong> Need ⌈log₂(8)⌉ = 3 bits → /29. Next address: .240. Range: .241–.246. Broadcast: .247.</li>
+</ul>
+<p>Total addresses used: 128 + 64 + 32 + 16 + 8 = 248 out of 256. Eight addresses remain (.248–.255) — one /29 of reserve space. Efficiency: 97%.</p>
+
+<h2>VLSM on Routed Networks</h2>
+<p>VLSM requires a classless routing protocol. RIP v1 and IGRP are classful — they don't carry subnet masks in routing updates, which means they assume uniform subnet sizes within a classful network boundary. OSPF, EIGRP, RIP v2, IS-IS, and BGP are all classless and fully support VLSM. In any modern network running OSPF or BGP, VLSM is the default design approach.</p>
+<p>The practical impact: when configuring a router interface for 192.168.10.0/25, the routing protocol advertises the prefix <em>with its mask</em>. Neighboring routers install the specific /25 route rather than summarizing to /24. This is what allows multiple different-sized subnets to coexist within the same classful network block without routing confusion.</p>
+
+<h2>Common VLSM Mistakes</h2>
+<p><strong>Allocating small subnets first:</strong> This fragments the address space. A /29 allocated at .0 means a /25 would need to start at .8, which is not aligned to a 128-address boundary. The /25 can't start until .128, leaving .8–.127 inaccessible for /25 use. Always largest-first.</p>
+<p><strong>Forgetting point-to-point links:</strong> Router-to-router links need only 2 hosts. Use /30 (4 addresses, 2 usable) or /31 per RFC 3021 (2 addresses, both usable — no network/broadcast). Every WAN link that isn't a /30 or /31 is wasting address space.</p>
+<p><strong>Not reserving growth space:</strong> Allocate subnets with a 25–50% headroom factor on the host count. A server segment that currently needs 30 hosts and gets a /27 (30 usable) has no room to grow. Size it as a /26 (62 usable) and document the reasoning.</p>
+    `.trim(),
+  },
+  {
+    slug: "tcp-throughput-bandwidth-delay-product",
+    title: "Why Your 1Gbps WAN Gets 50Mbps: TCP Window Size, BDP, and Long-Fat Networks",
+    category: "Networking",
+    readTime: "8 min read",
+    excerpt: "A satellite link with a 1Gbps connection and a 600ms RTT maxes out at 0.85 Mbps — mathematically guaranteed by the TCP window. Here's the physics of TCP throughput and how to fix it.",
+    tags: ["TCP", "Throughput", "Bandwidth Delay Product", "Window Scaling", "WAN Optimization", "Networking", "RFC 1323"],
+    toolCta: { label: "Calculate your TCP throughput and BDP:", text: "TCP Throughput Calculator →", path: "/tcp-throughput" },
+    content: `
+<h2>The TCP Throughput Equation</h2>
+<p>Network engineers routinely discover that a link provisioned at 100 Mbps or 1 Gbps delivers a fraction of that throughput on real transfers. The cause almost never involves hardware failure. It's almost always TCP's window mechanism.</p>
+<p>TCP throughput is bounded by two independent limits: <code>Throughput = min(link speed, window size / RTT)</code>. The first limit is the physical link. The second is TCP's receive window — the maximum number of bytes the receiver will let the sender put on the wire before acknowledgement. If the window fills up before the ACK returns, the sender stops transmitting and waits. This waiting is dead time on the wire.</p>
+<p>On a local area network with a 1ms RTT, a 64KB window is more than adequate — you can push 64KB every millisecond, which is 512 Mbps, well above most LAN speeds. But on a WAN link with a 100ms RTT, that same 64KB window limits throughput to 64KB / 0.1s = 640 KB/s = 5.1 Mbps — even on a 100Mbps circuit. The link is running at 5% utilization while the user assumes something is broken.</p>
+
+<h2>The Bandwidth-Delay Product</h2>
+<p>The bandwidth-delay product (BDP) is the amount of data that can be "in flight" on the link at any moment: <code>BDP = link speed × RTT</code>. A 100Mbps link with a 100ms RTT has a BDP of 100 Mbps × 0.1s / 8 = 1.25 MB. To saturate this link, the TCP window must be at least 1.25 MB. The default 64KB window is 95% smaller than needed.</p>
+<p>BDP is often described as the "pipe size" — the volume of water in the garden hose. To keep the hose full, you need a pump that can keep that volume in motion at once. TCP's window is the pump capacity. If the window is smaller than the pipe, the hose runs half-empty regardless of how much water is available at the source.</p>
+<p>Networks where BDP >> window size are called <em>long-fat networks</em> (LFNs) — long for high latency, fat for high bandwidth. Satellite links, intercontinental MPLS circuits, and high-bandwidth research networks are all long-fat. Standard TCP behaves poorly on LFNs without intervention.</p>
+
+<h2>TCP Window Scaling (RFC 1323)</h2>
+<p>The original TCP specification (RFC 793, 1981) defined a 16-bit receive window field — maximum 65,535 bytes (64KB). At 1981 WAN speeds, this was enormous. At modern link rates over intercontinental paths, it's a bottleneck.</p>
+<p>RFC 1323 (1992, updated by RFC 7323 in 2014) introduced the Window Scale option. During TCP handshake, each side advertises a scale factor S (0–14). The effective window is then <code>window_field × 2^S</code>. With scale factor 7, the maximum effective window becomes 64KB × 128 = 8MB. At scale 14, it's 64KB × 16384 = 1GB — enough for the most extreme LFN scenarios.</p>
+<p>Window scaling is negotiated at connection setup. Both sides must support it. Most modern operating systems enable it by default, but it can be disabled by intermediate firewalls, load balancers, or network appliances that rewrite TCP headers. A common symptom: throughput on short LAN transfers is fine, but cross-WAN transfers plateau at ~5Mbps regardless of circuit size.</p>
+
+<h2>Diagnosing a Window-Limited Connection</h2>
+<p>In Wireshark, filter for a single TCP stream (<code>tcp.stream eq N</code>) and look at the "Window Size" column in the packet list. If you see the window value repeatedly hitting the same ceiling — 65535 bytes, or a small multiple thereof — the receiver is advertising a full window and the sender is being throttled. The complementary evidence is in the "TCP Window Full" expert info messages.</p>
+<p>On Linux, the socket buffer sizes control the maximum window the OS will advertise: <code>net.core.rmem_max</code> and <code>net.ipv4.tcp_rmem</code>. The autotuning range is defined by the third value in tcp_rmem. On high-BDP links, set <code>net.core.rmem_max=67108864</code> and <code>net.ipv4.tcp_rmem="4096 87380 67108864"</code>. On Windows, TCP autotuning is enabled by default but can be verified with <code>netsh int tcp show global</code>.</p>
+
+<h2>Other Throughput Limiters</h2>
+<p>Window size is the most common cause of LFN underperformance, but not the only one. Packet loss triggers TCP congestion control (Cubic, RACK, BBR) which reduces the congestion window, compounding the effective window limit. On a link with even 0.1% loss at 100ms RTT, the Mathis equation predicts throughput of only: <code>MSS × C / (RTT × √loss)</code> ≈ 12 Mbps on a 100Mbps circuit — a 90% loss to packet loss alone. BBRv2 and QUIC both handle high-BDP lossy links far better than traditional CUBIC.</p>
+    `.trim(),
+  },
+  {
+    slug: "wifi-free-space-path-loss-guide",
+    title: "Wi-Fi Signal Strength and Range: How Free Space Path Loss Actually Works",
+    category: "Networking",
+    readTime: "6 min read",
+    excerpt: "\"How far does my access point reach?\" depends on the frequency, transmit power, antenna gain, and receiver sensitivity — not the spec sheet range. Here's the physics that AP vendors don't explain.",
+    tags: ["WiFi", "Free Space Path Loss", "FSPL", "Signal Strength", "dBm", "802.11", "Wireless Engineering", "RSSI"],
+    toolCta: { label: "Calculate Wi-Fi signal strength and range:", text: "Wi-Fi Path Loss Calculator →", path: "/wifi-path-loss" },
+    content: `
+<h2>The Free Space Path Loss Formula</h2>
+<p>Every wireless signal weakens with distance — not because power is absorbed, but because it spreads out over a larger area. A transmitter radiating equally in all directions spreads its power over a sphere whose surface area grows as r². Double the distance, and the power density at any point drops to one-quarter. This is free space path loss (FSPL).</p>
+<p>The formula is: <code>FSPL (dB) = 20·log₁₀(d) + 20·log₁₀(f) − 147.55</code>, where d is in metres and f is in Hz. At 2.4 GHz and 50 metres: FSPL = 20·log₁₀(50) + 20·log₁₀(2.437×10⁹) − 147.55 = 34.0 + 187.7 − 147.55 = 74.2 dB. Every doubling of distance adds 6 dB. Every doubling of frequency adds 6 dB.</p>
+<p>The frequency dependence explains why 5 GHz Wi-Fi has shorter range than 2.4 GHz at the same transmit power. A 5 GHz signal (5.5 GHz, for example) has 7.1 dB more path loss than a 2.4 GHz signal at the same distance — roughly 2.3× the power loss. This is entirely a free-space geometric effect, not absorption. The shorter wavelength means the receiving antenna captures a smaller fraction of the passing wavefront.</p>
+
+<h2>The Link Budget</h2>
+<p>To determine whether a link will work, build a link budget: start with transmit power, add antenna gains, subtract path loss, and compare the result to the receiver sensitivity. If received power > sensitivity, the link works. The margin between them is the link margin — headroom for obstacles, interference, and multipath.</p>
+<p>Received Power (dBm) = TX Power (dBm) + TX Antenna Gain (dBi) + RX Antenna Gain (dBi) − FSPL (dB). A typical indoor AP: 20 dBm TX power, 2 dBi TX antenna, 2 dBi RX antenna on the client. At 50 metres on 2.4 GHz: received power = 20 + 2 + 2 − 74.2 = −50.2 dBm. Most clients have a sensitivity of −80 dBm or better, giving a link margin of 29.8 dB — excellent coverage even with walls and furniture.</p>
+
+<h2>How Walls Actually Affect Range</h2>
+<p>FSPL assumes line-of-sight in free space. Real indoor environments add attenuation on top of FSPL. Typical additional losses per obstruction: drywall partition 3 dB, concrete wall 15–20 dB, reinforced concrete 20–30 dB, glass 2–3 dB (but metallic low-E glass 13 dB), metal filing cabinet 5–8 dB. A concrete wall at 5 GHz can consume 20 dB of your link margin instantly — the equivalent of tripling the distance.</p>
+<p>For indoor planning, use FSPL plus a per-wall penalty model. For outdoor deployments at 5 GHz through foliage, add 20–40 dB per 100 metres of heavy vegetation (ITU-R P.833). For outdoor microwave links, include rain fade calculations for paths over 5 km (the K and α rain attenuation coefficients from ITU-R P.838).</p>
+
+<h2>Reading RSSI: What the dBm Numbers Mean</h2>
+<p>Client devices report Received Signal Strength Indicator (RSSI) in dBm (a logarithmic measure relative to 1 milliwatt). The practical quality scale: −50 dBm or better is excellent — maximum speed, stable connection; −60 to −70 dBm is good — reliable for video streaming; −70 to −80 dBm is fair — usable but susceptible to interference; below −80 dBm is poor — connection may drop; below −90 dBm is the noise floor — no reliable connection.</p>
+<p>Note that RSSI doesn't tell the whole story. SNR (signal-to-noise ratio) matters as much as signal strength. A −75 dBm signal in a −90 dBm noise environment (15 dB SNR) supports 802.11ac MCS 5 (approximately 58 Mbps at 40 MHz). The same −75 dBm with a −80 dBm noise floor (5 dB SNR) drops to MCS 1 or association failure.</p>
+
+<h2>6 GHz and Wi-Fi 6E: More Range Loss, More Throughput</h2>
+<p>Wi-Fi 6E opens the 6 GHz band (5.925–7.125 GHz), providing 1200 MHz of spectrum — six times the spectrum available in the entire 5 GHz band. The throughput benefits are substantial: no legacy devices competing for airtime, 160 MHz and 320 MHz channel widths, and genuinely uncongested spectrum in most markets. The coverage tradeoff is real: 6 GHz has 3.8 dB more free-space path loss than 5 GHz at the same distance, and walls absorb it more aggressively. Plan 6 GHz for high-density short-range deployments — conference rooms, stadiums, warehouses — and use 2.4 GHz for long-range coverage of sparse areas.</p>
+    `.trim(),
+  },
+  {
+    slug: "voip-bandwidth-sizing-guide",
+    title: "How to Size WAN Bandwidth for VoIP: G.711, G.729, Codec Headers, and the 75% Rule",
+    category: "Networking",
+    readTime: "7 min read",
+    excerpt: "Undersized WAN circuits cause dropped calls. Oversized circuits waste budget. Here's the exact math for every major VoIP codec — G.711 to Opus — including the header overhead that vendors always forget.",
+    tags: ["VoIP", "G.711", "G.729", "Opus", "SIP", "Bandwidth", "WAN Sizing", "QoS", "ITU-T G.114"],
+    toolCta: { label: "Calculate VoIP bandwidth for any codec:", text: "VoIP Bandwidth Calculator →", path: "/voip-bandwidth" },
+    content: `
+<h2>Why Codec Payload Isn't the Whole Story</h2>
+<p>Every VoIP deployment starts with codec selection. Network engineers look up "G.711 bandwidth" and find 64 kbps. They multiply by the expected concurrent call count, divide by 1000, and order a circuit. Then the calls drop. The problem: 64 kbps is the voice payload. The actual on-wire bandwidth per call is significantly higher once you add the protocol stack sitting beneath it.</p>
+<p>A G.711 VoIP call over IP/UDP/RTP/Ethernet uses: 20 bytes RTP header + 8 bytes UDP header + 20 bytes IPv4 header + 14 bytes Ethernet header = 62 bytes of overhead. The G.711 payload at 20ms packet interval is 160 bytes (64 kbps × 0.02s / 8 × 1000). Total frame size: 222 bytes. Packets per second: 50 (1000ms / 20ms). Total bandwidth: 222 × 8 × 50 = 88,800 bps ≈ 87 kbps — 36% more than the 64 kbps payload figure.</p>
+<p>For G.729 (8 kbps payload), the headers represent an even larger fraction. G.729 payload at 20ms: 20 bytes. Headers: 62 bytes. Total: 82 bytes. Bandwidth: 82 × 8 × 50 = 32,800 bps ≈ 26 kbps — more than three times the 8 kbps payload bitrate. If you sized a G.729 deployment at 8 kbps per call, you need to add 225% overhead.</p>
+
+<h2>Codec Selection Guide</h2>
+<p><strong>G.711 (μ-law / A-law):</strong> 64 kbps payload, ~87 kbps on-wire. PSTN-quality, no codec delay, no computation. Required for fax (T.38 fallback) and for calls traversing PSTN gateways. Use when WAN bandwidth is abundant and quality is non-negotiable.</p>
+<p><strong>G.729:</strong> 8 kbps payload, ~26 kbps on-wire. 10ms algorithmic delay plus packetization. Good quality for voice, but perceptibly inferior to G.711 especially on background noise and music-on-hold. Use on constrained WAN links (T1 circuits, MPLS CIR < 2 Mbps). Avoid for UC platforms with screen sharing or audio-heavy content.</p>
+<p><strong>G.722:</strong> 64 kbps payload, ~87 kbps on-wire. Wideband (7 kHz), dramatically better than G.711 for voice intelligibility. Same bandwidth footprint as G.711. Use whenever both endpoints support it — most modern IP phones and softphones do.</p>
+<p><strong>Opus:</strong> Adaptive 6–510 kbps. WebRTC standard. At 24 kbps: ~52 kbps on-wire. Used by Microsoft Teams (24 kbps default), Zoom, WebEx, Google Meet. The most flexible codec — automatically adapts to network conditions. For enterprise UC deployments, Opus at 24 kbps delivers excellent quality with about 40% less bandwidth than G.711.</p>
+
+<h2>The 75% Rule and QoS</h2>
+<p>Voice traffic requires Quality of Service (QoS) guarantees. Best-practice WAN sizing reserves 75% of total circuit bandwidth for voice — leaving 25% for signaling (SIP/H.225), management traffic, retransmission headroom, and burst capacity. If your voice traffic requirement is 20 Mbps, your WAN circuit should be at least 27 Mbps. In practice, provision to the next standard circuit size: 50 Mbps MPLS or 30 Mbps DIA.</p>
+<p>Mark voice payload with DSCP EF (Expedited Forwarding, DSCP 46, CoS 5). Mark signaling (SIP, H.225, MGCP) with DSCP CS3 (DSCP 24, CoS 3). Configure the WAN interface with a strict priority queue for EF traffic, and a bandwidth-guaranteed queue for CS3. Without QoS, data bursts will cause jitter and one-way audio on the voice calls sharing the circuit.</p>
+
+<h2>ITU-T G.114: The One-Way Delay Standard</h2>
+<p>The ITU-T G.114 recommendation specifies that one-way mouth-to-ear delay should not exceed 150 milliseconds for acceptable voice quality. Beyond 150ms one-way (300ms round-trip), callers begin to talk over each other — the "satellite delay" effect. Above 400ms one-way, the call becomes difficult to hold a conversation on.</p>
+<p>Delay budget: Codec processing (G.711: 0ms, G.729: 10ms, G.722: 5ms) + Packetization delay (half the packet interval: 10ms for 20ms packets) + Network propagation (distance/speed of light, ~5ms per 1000km in fibre) + Jitter buffer (30–60ms typical) + Equipment processing (&lt;5ms for enterprise gear). A cross-country US call over a corporate MPLS with G.729: 10 + 10 + 25 + 40 + 3 = 88ms — comfortably inside the G.114 limit. Add international routing, satellite backup, or multiple WAN hops and the budget erodes quickly.</p>
+    `.trim(),
+  },
+  {
+    slug: "packets-per-second-switch-sizing",
+    title: "Packets Per Second: How to Size a Router or Switch for Wire-Rate Forwarding",
+    category: "Networking",
+    readTime: "6 min read",
+    excerpt: "A 10GbE switch port needs 14.88 Mpps forwarding capacity at 64-byte frames — but only 0.81 Mpps at 1500-byte frames. Most network engineers pick the wrong spec. Here's how to get it right.",
+    tags: ["PPS", "Packets Per Second", "Switch Sizing", "Router Throughput", "Network Engineering", "MPPS", "Ethernet"],
+    toolCta: { label: "Calculate PPS for any Ethernet link:", text: "Network PPS Calculator →", path: "/network-pps" },
+    content: `
+<h2>Why PPS Matters More Than Gbps</h2>
+<p>Network hardware is marketed in Gbps — and Gbps is what you pay for on your WAN circuit. But inside a router or switch, the ASIC forwards <em>packets</em>, not bits. Each packet requires a lookup in the forwarding table, a header update, and a buffer operation. These take a fixed number of nanoseconds per packet — regardless of packet size. A router that forwards 10 million packets per second (10 Mpps) can saturate a 10GbE port at 1500-byte frames (8.1 Mpps required) but will drop packets at 64-byte frames (14.88 Mpps required at wire rate).</p>
+<p>The gap between these two cases is 10:1 — the ASIC must work 10× harder at minimum frame sizes than at maximum. DoS attacks, gaming traffic, and VoIP workloads all tend toward small packets. A firewall or router sized for throughput in Gbps but not in Mpps will buckle under small-packet flood conditions — sometimes with no indication other than performance degradation.</p>
+
+<h2>The Wire-Rate PPS Formula</h2>
+<p>Maximum PPS at wire rate: <code>PPS = line rate / ((frame size + IFG) × 8)</code>. The IFG (Inter-Frame Gap) is 12 bytes of mandatory silence between frames, plus 8 bytes of preamble/SFD = 20 bytes total overhead per frame at Layer 1.</p>
+<p>For a 10GbE port at 64-byte frames: PPS = 10,000,000,000 / ((64 + 20) × 8) = 10,000,000,000 / 672 = 14,880,952 pps ≈ 14.88 Mpps. This is the famous RFC 2544 benchmark figure, used as the standard measure of maximum switch/router performance.</p>
+<p>At 1500-byte frames: PPS = 10,000,000,000 / ((1500 + 20) × 8) = 10,000,000,000 / 12,160 = 822,368 pps ≈ 0.82 Mpps. The same 10GbE port only needs 0.82 Mpps to run at line rate with large frames — 18× less demanding than minimum frames.</p>
+
+<h2>Frame Size Distribution in Real Traffic</h2>
+<p>CAIDA traffic studies of internet backbone links consistently show a bimodal frame size distribution: a large peak at 64–128 bytes (TCP ACKs, DNS queries, ICMP, small protocol messages) and another peak at 1440–1500 bytes (bulk data transfers). The "average" frame size on a typical enterprise network is around 500–800 bytes, giving effective PPS requirements of 1.5–4 Mpps on a 10GbE port.</p>
+<p>For sizing purposes: use the <em>worst-case</em> frame mix your application will generate. An enterprise campus network with lots of VoIP (160-byte frames at 50pps per call) and DNS traffic should be sized much closer to the small-frame worst case than to the 1500-byte best case. A storage network running iSCSI with jumbo frames (9000-byte) can be sized at a fraction of the small-frame requirement — a 100GbE switch port only needs 1.45 Mpps at 9000-byte jumbo frames.</p>
+
+<h2>Reading Switch Datasheets</h2>
+<p>Enterprise switch datasheets publish forwarding capacity in two ways: aggregate throughput in Gbps (usually total across all ports) and forwarding rate in Mpps (usually at 64-byte frames). A switch with 48× 1GbE + 4× 10GbE ports has a total port bandwidth of 128 Gbps. If the aggregate switching capacity is 128 Gbps, it's "non-blocking" at line rate for large frames. If the forwarding rate is listed as 95 Mpps and full wire-rate forwarding at 64 bytes requires: 48 × 1.488 Mpps + 4 × 14.88 Mpps = 71.4 + 59.5 = 130.9 Mpps — the switch is not wire-rate capable at minimum frame sizes.</p>
+<p>Many midrange switches are non-blocking in Gbps but cannot forward at wire rate for small frames. This is acceptable for enterprise workloads (few 64-byte storms) but critical to understand for security appliances, internet edge routers handling DDoS mitigation, and any device expected to handle high-volume small-packet traffic without dropping.</p>
+
+<h2>Practical Sizing Rules</h2>
+<p>For campus access/distribution switches: size for 1.5–2× the expected line-rate Mpps at your average frame size. Oversubscription at 4:1 or 8:1 on access ports is normal — not every port will be active simultaneously.</p>
+<p>For data center ToR switches and spine/leaf fabrics: require wire-rate forwarding at 64-byte frames on all ports simultaneously. Modern merchant silicon (Broadcom Tomahawk, Tofino, Cisco Silicon One) is designed for this. Anything less leaves a vulnerability for small-packet storms.</p>
+<p>For internet edge routers performing full-table BGP lookups and ACL processing: the Mpps rating must account for the per-packet lookup cost. A hardware-assisted TCAM-based ACL lookup adds minimal latency; a software-based lookup on every packet at high Mpps can consume entire CPU cores.</p>
+    `.trim(),
+  },
 ];

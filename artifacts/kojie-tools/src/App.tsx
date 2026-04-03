@@ -63,6 +63,11 @@ import ThermalExpansionCalculator from "@/pages/ThermalExpansionCalculator";
 import HeatExchangerLMTD from "@/pages/HeatExchangerLMTD";
 import FastenerTorqueCalculator from "@/pages/FastenerTorqueCalculator";
 import SubnetCalculator from "@/pages/SubnetCalculator";
+import VLSMPlanner from "@/pages/VLSMPlanner";
+import TCPThroughputCalculator from "@/pages/TCPThroughputCalculator";
+import WiFiPathLossCalculator from "@/pages/WiFiPathLossCalculator";
+import VoIPBandwidthCalculator from "@/pages/VoIPBandwidthCalculator";
+import NetworkPPSCalculator from "@/pages/NetworkPPSCalculator";
 import BaseConverter from "@/pages/BaseConverter";
 import DataTransferTime from "@/pages/DataTransferTime";
 import RaidCalculator from "@/pages/RaidCalculator";
@@ -251,6 +256,11 @@ function Router() {
           <Route path="/heat-exchanger-lmtd" component={HeatExchangerLMTD} />
           <Route path="/fastener-torque-calculator" component={FastenerTorqueCalculator} />
           <Route path="/subnet-calculator" component={SubnetCalculator} />
+          <Route path="/vlsm-planner" component={VLSMPlanner} />
+          <Route path="/tcp-throughput" component={TCPThroughputCalculator} />
+          <Route path="/wifi-path-loss" component={WiFiPathLossCalculator} />
+          <Route path="/voip-bandwidth" component={VoIPBandwidthCalculator} />
+          <Route path="/network-pps" component={NetworkPPSCalculator} />
           <Route path="/base-converter" component={BaseConverter} />
           <Route path="/data-transfer-time" component={DataTransferTime} />
           <Route path="/raid-calculator" component={RaidCalculator} />
