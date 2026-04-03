@@ -133,7 +133,7 @@ export default function RegAssist() {
     setAnswer(null);
 
     try {
-      const res = await fetch(`${API_BASE}/reg-assist`, {
+      const res = await fetch(`${API_BASE}/api/reg-assist`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ question: q.trim() }),
