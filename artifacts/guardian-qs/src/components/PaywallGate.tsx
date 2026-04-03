@@ -7,6 +7,7 @@ import {
   TrendingUp, FileText, BookOpen, Microscope, Radiation,
   ClipboardList, DollarSign, Fingerprint,
   Building2, PhoneCall, Mail, Clock, BadgeCheck,
+  Search, X, FlaskConical,
 } from "lucide-react";
 
 import { getApiBase } from "@/lib/api";
@@ -199,6 +200,54 @@ interface Plan {
   savings?: string;
 }
 
+const TRIAL_DAYS = 14;
+
+interface SearchItem { label: string; cat: string; tier: "free" | "pro"; path: string | null; }
+
+const SEARCHABLE_ITEMS: SearchItem[] = [
+  // ── Free tools (Kojie Tools) ──────────────────────────────────────────────
+  { label: "DCGL Calculator",              cat: "Nuclear",         tier: "free", path: "/dcgl-calculator" },
+  { label: "WRS Calculator",              cat: "Nuclear",         tier: "free", path: "/wrs-calculator" },
+  { label: "MARSSIM Class Boundaries",    cat: "Nuclear",         tier: "free", path: "/marssim-class-boundaries" },
+  { label: "MDA Calculator",              cat: "Nuclear",         tier: "free", path: "/mda-calculator" },
+  { label: "Survey Unit Designer",        cat: "Nuclear",         tier: "free", path: "/survey-unit-designer" },
+  { label: "ALARA Stay-Time Calculator",  cat: "Nuclear",         tier: "free", path: "/alara-stay-time" },
+  { label: "Tap & Drill Master",          cat: "Machine Shop",    tier: "free", path: "/machinist-tap-drill" },
+  { label: "Feeds & Speeds Calculator",   cat: "Machine Shop",    tier: "free", path: "/machinist-feeds-speeds" },
+  { label: "Taper Reference & Calculator",cat: "Machine Shop",    tier: "free", path: "/machinist-taper-calculator" },
+  { label: "Plain English → G-Code",     cat: "Machine Shop",    tier: "free", path: "/machinist-gcode-translator" },
+  { label: "Knurling Tracker Calculator", cat: "Machine Shop",    tier: "free", path: "/machinist-knurling" },
+  { label: "Transformer Turns Ratio",     cat: "Electrical",      tier: "free", path: "/transformer-turns-ratio" },
+  { label: "Motor HP Calculator",         cat: "Electrical",      tier: "free", path: "/motor-hp-calculator" },
+  { label: "Voltage Drop Calculator",     cat: "Electrical",      tier: "free", path: "/voltage-drop-calculator" },
+  { label: "Arc Flash Calculator",        cat: "Electrical",      tier: "free", path: "/arc-flash-calculator" },
+  { label: "RTD Calculator",              cat: "Automation",      tier: "free", path: "/rtd-calculator" },
+  { label: "Thermocouple Calculator",     cat: "Automation",      tier: "free", path: "/thermocouple-calculator" },
+  { label: "4-20mA Loop Scaling",         cat: "Automation",      tier: "free", path: "/loop-scaling-calculator" },
+  { label: "CVSS v3.1 Calculator",        cat: "Cybersecurity",   tier: "free", path: "/cvss-calculator" },
+  { label: "Password Entropy Calculator", cat: "Cybersecurity",   tier: "free", path: "/password-entropy" },
+  { label: "NIST 800-171 Assessment",     cat: "Cybersecurity",   tier: "free", path: "/nist-800-171" },
+  { label: "Pipe Wall Thickness",         cat: "Mechanical",      tier: "free", path: "/pipe-wall-thickness" },
+  { label: "Pump Head Calculator",        cat: "Mechanical",      tier: "free", path: "/pump-head-calculator" },
+  { label: "Concrete Mix Design",         cat: "Civil",           tier: "free", path: "/concrete-mix-design" },
+  { label: "DNA Profiler",                cat: "Innovation Forge", tier: "free", path: "/idea-engineering" },
+  { label: "Meta-Prompt Builder",         cat: "Innovation Forge", tier: "free", path: "/meta-prompt-builder" },
+  { label: "Tech Stack Advisor",          cat: "Innovation Forge", tier: "free", path: "/tech-stack-advisor" },
+  // ── Pro (Guardian QS) ─────────────────────────────────────────────────────
+  { label: "MARSSIM Final Status Survey", cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "4-Agent AI Consensus Engine", cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "ALARA Dose & Air Sampling",   cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "GPS-Tagged Photo Library",    cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Document Intelligence",       cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Regulatory AI Assistant",     cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Monte Carlo Risk Analysis",   cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Certified Payment Applications", cat: "Guardian QS",  tier: "pro",  path: null },
+  { label: "BOQ & Measurements",          cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Crypto-Signed Audit Trail",   cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "Project EVM Dashboard",       cat: "Guardian QS",     tier: "pro",  path: null },
+  { label: "SCADA Tag Register",          cat: "Guardian QS",     tier: "pro",  path: null },
+];
+
 interface PaywallGateProps {
   children: React.ReactNode;
 }
@@ -242,6 +291,19 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [otpSending, setOtpSending] = useState(false);
   // #6 Real-time email validation
   const [emailTouched, setEmailTouched] = useState(false);
+  // Tool search
+  const [toolSearch, setToolSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Trial
+  const [trialDaysLeft, setTrialDaysLeft] = useState(0);
+
+  const searchResults = useMemo(() => {
+    if (toolSearch.length < 2) return [];
+    const q = toolSearch.toLowerCase();
+    return SEARCHABLE_ITEMS.filter(
+      item => item.label.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q)
+    );
+  }, [toolSearch]);
 
   const grantAccess = (userEmail: string) => {
     setEmail(userEmail);
@@ -261,6 +323,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
       if (data.active) {
         grantAccess(userEmail);
       } else {
+        // Not a paid subscriber — check if they have an active trial
+        try {
+          const trialRes  = await fetch(`${API_BASE}/api/auth/trial-status?email=${encodeURIComponent(userEmail)}`);
+          const trialData = await trialRes.json();
+          if (trialData.trialActive) {
+            setTrialDaysLeft(trialData.trialDaysLeft ?? TRIAL_DAYS);
+            grantAccess(userEmail);
+            return;
+          }
+        } catch { /* non-fatal */ }
         setStep("pricing");
         loadPlans();
       }
@@ -396,6 +468,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
       if (data.isAdmin || data.active) {
         grantAccess(normalizedEmail);
+      } else if (data.trialActive) {
+        setTrialDaysLeft(data.trialDaysLeft ?? TRIAL_DAYS);
+        grantAccess(normalizedEmail);
       } else {
         setInputEmail(normalizedEmail);
         setStep("pricing");
@@ -517,6 +592,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
   if (step === "granted") {
     return (
       <AuthContext.Provider value={authValue}>
+        {trialDaysLeft > 0 && (
+          <div className="w-full bg-secondary/10 border-b border-secondary/20 px-4 py-2 flex items-center justify-center gap-2 text-xs text-secondary font-mono">
+            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              <strong>{TRIAL_DAYS}-day free trial active</strong> — {trialDaysLeft} day{trialDaysLeft !== 1 ? "s" : ""} remaining.
+              {" "}<a href="#" onClick={e => { e.preventDefault(); openBillingPortal?.(); }} className="underline hover:text-secondary/80 transition-colors">Upgrade to keep full access →</a>
+            </span>
+          </div>
+        )}
         {children}
       </AuthContext.Provider>
     );
@@ -865,6 +949,74 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 </p>
                 <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
               </div>
+            </div>
+
+            {/* ── Tool & Feature Discovery Search ── */}
+            <div className="mb-5 relative">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <input
+                  type="text"
+                  value={toolSearch}
+                  onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
+                  onFocus={() => setSearchOpen(true)}
+                  onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+                  placeholder="Search 130+ calculators, tools &amp; features…"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
+                />
+                {toolSearch && (
+                  <button type="button" onClick={() => { setToolSearch(""); setSearchOpen(false); }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Results dropdown */}
+              {searchOpen && toolSearch.length >= 2 && (
+                <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-card border border-border rounded-xl overflow-hidden shadow-xl">
+                  {searchResults.length > 0 ? searchResults.slice(0, 5).map((item, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onMouseDown={e => {
+                        e.preventDefault();
+                        setSearchOpen(false);
+                        if (item.tier === "free" && item.path) {
+                          window.open(`${window.location.origin}/kojie-tools${item.path}`, "_blank");
+                        }
+                      }}
+                      className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-primary/5 transition-colors text-left border-b border-border/40 last:border-0 group"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm text-foreground font-medium truncate">{item.label}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.cat}</p>
+                      </div>
+                      <span className={`shrink-0 ml-2 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${item.tier === "free" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
+                        {item.tier === "free" ? "Free" : "Pro"}
+                      </span>
+                    </button>
+                  )) : (
+                    <div className="px-4 py-3 text-sm text-muted-foreground">
+                      No results for &ldquo;{toolSearch}&rdquo; —{" "}
+                      <a className="text-primary hover:underline" href={`${window.location.origin}/kojie-tools`} target="_blank" rel="noopener">browse all</a>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Static hint when not searching */}
+              {!toolSearch && (
+                <a
+                  href={`${window.location.origin}/kojie-tools`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
+                >
+                  <FlaskConical className="w-3 h-3" />
+                  Browse 130+ free calculators — no account needed
+                </a>
+              )}
             </div>
 
             {/* #3 Social proof + #4 Urgency */}

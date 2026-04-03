@@ -202,6 +202,7 @@ export const leadsTable = pgTable("leads", {
   followupStage: text("followup_stage").notNull().default("new"),
   isQualified: boolean("is_qualified").notNull().default(false),
   magnetDownloaded: text("magnet_downloaded"),
+  trialStartedAt: timestamp("trial_started_at"),
 });
 
 export const insertLeadSchema = createInsertSchema(leadsTable).omit({ id: true, createdAt: true });

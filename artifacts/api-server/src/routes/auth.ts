@@ -6,6 +6,14 @@ import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 
 const router = Router();
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
+const TRIAL_DAYS = 14;
+
+function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean; trialDaysLeft: number } {
+  if (!trialStartedAt) return { trialActive: false, trialDaysLeft: 0 };
+  const daysElapsed = (Date.now() - trialStartedAt.getTime()) / (1000 * 60 * 60 * 24);
+  const trialDaysLeft = Math.max(0, Math.ceil(TRIAL_DAYS - daysElapsed));
+  return { trialActive: daysElapsed < TRIAL_DAYS, trialDaysLeft };
+}
 
 // ── In-memory OTP store ────────────────────────────────────────────────────
 interface OtpEntry { code: string; expiresAt: number; attempts: number; lastSent: number; }
@@ -87,20 +95,21 @@ router.post('/auth/signup', async (req, res) => {
   if (isFirstTime) {
     const score = computeLeadScore({ email: normalizedEmail, name: trimmedName, company, role, howFound, utmSource, message });
     await db.insert(leadsTable).values({
-      email:      normalizedEmail,
-      name:       trimmedName || null,
-      company:    company?.trim() || null,
-      role:       role?.trim() || null,
-      howFound:   howFound || null,
-      utmSource:  utmSource || null,
-      utmMedium:  utmMedium || null,
-      utmCampaign:utmCampaign || null,
-      referrer:   referrer || null,
-      message:    message?.trim() || null,
-      source:     'platform-signup',
-      leadScore:  score,
-      isQualified: score >= 30,
+      email:         normalizedEmail,
+      name:          trimmedName || null,
+      company:       company?.trim() || null,
+      role:          role?.trim() || null,
+      howFound:      howFound || null,
+      utmSource:     utmSource || null,
+      utmMedium:     utmMedium || null,
+      utmCampaign:   utmCampaign || null,
+      referrer:      referrer || null,
+      message:       message?.trim() || null,
+      source:        'platform-signup',
+      leadScore:     score,
+      isQualified:   score >= 30,
       followupStage: 'new',
+      trialStartedAt: new Date(),
     });
 
     sendWelcomeEmail(normalizedEmail, trimmedName || 'there').catch(err =>
@@ -108,9 +117,24 @@ router.post('/auth/signup', async (req, res) => {
     );
   }
 
+  const [lead] = await db.select({ trialStartedAt: leadsTable.trialStartedAt })
+    .from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
+  const trial = computeTrialStatus(lead?.trialStartedAt ?? null);
+
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
   logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
-  return res.json({ ...status, isAdmin: false, firstTime: isFirstTime });
+  return res.json({ ...status, ...trial, isAdmin: false, firstTime: isFirstTime });
+});
+
+// ── GET /auth/trial-status?email=xxx ─────────────────────────────────────
+router.get('/auth/trial-status', async (req, res) => {
+  const { email } = req.query as { email?: string };
+  if (!email || !email.includes('@')) return res.status(400).json({ trialActive: false, trialDaysLeft: 0 });
+  const normalizedEmail = (email as string).trim().toLowerCase();
+  if (ADMIN_EMAILS.includes(normalizedEmail)) return res.json({ trialActive: true, trialDaysLeft: TRIAL_DAYS });
+  const [lead] = await db.select({ trialStartedAt: leadsTable.trialStartedAt })
+    .from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
+  return res.json(computeTrialStatus(lead?.trialStartedAt ?? null));
 });
 
 // ── POST /auth/send-otp ───────────────────────────────────────────────────
