@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 type Lead = {
   id: number;
@@ -60,7 +61,7 @@ export default function Leads() {
   const { data: leads = [], isLoading, isError } = useQuery<Lead[]>({
     queryKey: ["/api/leads"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/leads`, {
+      const res = await fetch(`${API_BASE}/api/leads`, {
         headers: { "x-admin-key": ADMIN_KEY },
       });
       if (!res.ok) throw new Error("Failed to fetch leads");

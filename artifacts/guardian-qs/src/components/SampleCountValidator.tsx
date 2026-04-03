@@ -16,6 +16,7 @@ import { CheckCircle2, AlertTriangle, Clock, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // MARSSIM NUREG-1575 minimum sample counts
 const MIN_SAMPLES: Record<string, number> = {
@@ -40,8 +41,8 @@ interface Props {
 
 export default function SampleCountValidator({ projectId }: Props) {
   const { data: surveys = [], isLoading: surveysLoading } = useQuery<Survey[]>({
-    queryKey: [`${BASE_URL}/api/projects/${projectId}/marssim/surveys`],
-    queryFn: () => fetch(`${BASE_URL}/api/projects/${projectId}/marssim/surveys`).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/projects/${projectId}/marssim/surveys`],
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/marssim/surveys`).then(r => r.json()),
     staleTime: 30000,
     enabled: projectId > 0,
   });
@@ -50,8 +51,8 @@ export default function SampleCountValidator({ projectId }: Props) {
   const activeSurveyId = surveys.find(s => s.status !== "completed")?.id ?? surveys[0]?.id;
 
   const { data: units = [], isLoading: unitsLoading } = useQuery<SurveyUnit[]>({
-    queryKey: [`${BASE_URL}/api/marssim/surveys/${activeSurveyId}/units`],
-    queryFn: () => fetch(`${BASE_URL}/api/marssim/surveys/${activeSurveyId}/units`).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/marssim/surveys/${activeSurveyId}/units`],
+    queryFn: () => fetch(`${API_BASE}/api/marssim/surveys/${activeSurveyId}/units`).then(r => r.json()),
     staleTime: 30000,
     enabled: !!activeSurveyId,
   });

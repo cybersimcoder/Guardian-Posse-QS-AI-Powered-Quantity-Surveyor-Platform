@@ -12,6 +12,7 @@ import { GenerateClaimModal } from "@/components/GenerateClaimModal";
 import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // ── Real KUMC contract tranche structure (mirrors MARSSIM_CONTEXT in backend) ──
 const PAYMENT_TRANCHES = [
@@ -68,8 +69,8 @@ export default function ProgressClaims() {
     setFetchError(null);
 
     Promise.all([
-      fetch(`${BASE_URL}/api/projects/${projectId}`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : null),
-      fetch(`${BASE_URL}/api/projects/${projectId}/claims`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : []),
+      fetch(`${API_BASE}/api/projects/${projectId}`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : null),
+      fetch(`${API_BASE}/api/projects/${projectId}/claims`, { headers: apiHeaders() }).then(r => r.ok ? r.json() : []),
     ])
       .then(([proj, rawClaims]) => {
         if (proj) setProject(proj);

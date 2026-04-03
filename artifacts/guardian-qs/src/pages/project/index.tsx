@@ -430,7 +430,7 @@ export default function ProjectDetail() {
     queryKey: [`/api/projects/${id}`],
     queryFn: async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/projects/${id}`, { headers: apiHeaders() });
+        const res = await fetch(`${API_BASE()}/api/projects/${id}`, { headers: apiHeaders() });
         if (!res.ok) throw new Error();
         return await res.json();
       } catch {
@@ -444,7 +444,7 @@ export default function ProjectDetail() {
     queryKey: [`/api/projects/${id}/stats`],
     queryFn: async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/projects/${id}/stats`);
+        const res = await fetch(`${API_BASE()}/api/projects/${id}/stats`);
         if (!res.ok) throw new Error();
         return await res.json();
       } catch {
@@ -456,7 +456,7 @@ export default function ProjectDetail() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { name: string; address: string; clientName: string; status: string; overallCompletion: number }) => {
-      const res = await fetch(`${BASE_URL}/api/projects/${id}`, {
+      const res = await fetch(`${API_BASE()}/api/projects/${id}`, {
         method: "PUT",
         headers: apiHeaders(),
         body: JSON.stringify(data),
@@ -477,7 +477,7 @@ export default function ProjectDetail() {
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/projects/${id}`, { method: "DELETE", headers: apiHeaders() });
+      const res = await fetch(`${API_BASE()}/api/projects/${id}`, { method: "DELETE", headers: apiHeaders() });
       if (!res.ok) throw new Error("Delete failed");
       return res.json();
     },

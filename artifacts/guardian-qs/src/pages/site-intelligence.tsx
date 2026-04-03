@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck, FolderOpen, ChevronDown } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type AnswerSource = "default" | "document" | "manual";
@@ -207,7 +208,7 @@ export default function SiteIntelligenceBrief() {
   const { data: projects = [] } = useQuery<{ id: number; name: string }[]>({
     queryKey: ["projects-list"],
     queryFn: async () => {
-      const r = await fetch(`${BASE_URL}/api/projects`);
+      const r = await fetch(`${API_BASE}/api/projects`);
       return r.ok ? r.json() : [];
     },
     staleTime: 60_000,
@@ -218,8 +219,8 @@ export default function SiteIntelligenceBrief() {
     (async () => {
       try {
         const url = selectedProjectId != null
-          ? `${BASE_URL}/api/site-brief?projectId=${selectedProjectId}`
-          : `${BASE_URL}/api/site-brief`;
+          ? `${API_BASE}/api/site-brief?projectId=${selectedProjectId}`
+          : `${API_BASE}/api/site-brief`;
         const res = await fetch(url);
         if (!res.ok) return;
         // Reset to defaults before applying saved data so switching projects is clean
@@ -282,7 +283,7 @@ export default function SiteIntelligenceBrief() {
         documentSources: files.filter(f => f.status === "done").map(f => f.name),
       };
 
-      const res = await fetch(`${BASE_URL}/api/site-brief`, {
+      const res = await fetch(`${API_BASE}/api/site-brief`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -327,7 +328,7 @@ export default function SiteIntelligenceBrief() {
         reader.readAsText(file);
       });
 
-      const res = await fetch(`${BASE_URL}/api/intake/parse`, {
+      const res = await fetch(`${API_BASE}/api/intake/parse`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, filename: file.name }),

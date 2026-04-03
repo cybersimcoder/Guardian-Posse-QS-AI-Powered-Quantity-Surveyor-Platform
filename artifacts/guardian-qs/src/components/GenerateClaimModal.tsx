@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 interface AiAgent {
   agentName: string;
@@ -88,7 +89,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
     setError(null);
     setAnalysis(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/projects/${projectId}/claims/ai-assist`, {
+      const res = await fetch(`${API_BASE}/api/projects/${projectId}/claims/ai-assist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ periodStart, periodEnd }),
@@ -109,7 +110,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/projects/${projectId}/claims`, {
+      const res = await fetch(`${API_BASE}/api/projects/${projectId}/claims`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ periodStart, periodEnd }),

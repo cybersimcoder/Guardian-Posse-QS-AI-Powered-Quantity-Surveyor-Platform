@@ -25,6 +25,7 @@ interface AiAssistModalProps {
 }
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 const QUICK_QUESTIONS: Record<string, string[]> = {
   classification: [
@@ -85,7 +86,7 @@ export function AiAssistModal({
     if (q) setQuestion(q);
 
     try {
-      const res = await fetch(`${BASE_URL}/api/marssim/ai-assist`, {
+      const res = await fetch(`${API_BASE}/api/marssim/ai-assist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ context, question: finalQuestion, currentData }),

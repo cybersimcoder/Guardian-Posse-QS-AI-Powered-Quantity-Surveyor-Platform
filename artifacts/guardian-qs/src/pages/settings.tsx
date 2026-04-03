@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const AGENT_STORAGE_KEY = "kojie_agent_config";
 
 const ALL_AGENTS = [
@@ -81,7 +82,7 @@ export default function Settings() {
   const loadSettings = useCallback(async () => {
     if (!userEmail) return;
     try {
-      const res = await fetch(`${BASE_URL}/api/settings`, { headers: { "x-user-email": userEmail } });
+      const res = await fetch(`${API_BASE}/api/settings`, { headers: { "x-user-email": userEmail } });
       if (!res.ok) return;
       const data = await res.json() as Record<string, string | null>;
 
@@ -115,7 +116,7 @@ export default function Settings() {
     setPingState("pinging");
     const t0 = performance.now();
     try {
-      const res = await fetch(`${BASE_URL}/api/relay/status`, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${API_BASE}/api/relay/status`, { signal: AbortSignal.timeout(8000) });
       const ms  = Math.round(performance.now() - t0);
       setPingLatency(ms);
       setPingTime(new Date().toLocaleTimeString());
@@ -150,7 +151,7 @@ export default function Settings() {
     }
     setHexState("saving");
     try {
-      await fetch(`${BASE_URL}/api/settings/batch`, {
+      await fetch(`${API_BASE}/api/settings/batch`, {
         method: "POST",
         headers,
         body: JSON.stringify([
@@ -178,7 +179,7 @@ export default function Settings() {
     }
     setProcoreState("saving");
     try {
-      await fetch(`${BASE_URL}/api/settings/batch`, {
+      await fetch(`${API_BASE}/api/settings/batch`, {
         method: "POST",
         headers,
         body: JSON.stringify([

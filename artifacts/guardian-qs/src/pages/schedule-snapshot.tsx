@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string; dot: string }> = {
   TK_Complete:  { label: "Complete",     color: "text-green-400",  bg: "bg-green-400",   dot: "bg-green-400" },
@@ -482,7 +483,7 @@ export default function ScheduleSnapshot() {
       if (ext === "xer") {
         const text = await file.text();
         const res = await fetch(
-          `${BASE_URL}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`,
+          `${API_BASE}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`,
           { method: "POST", headers: { ...apiHeaders(), "Content-Type": "text/plain" }, body: text }
         );
         if (!res.ok) throw new Error(`Parse failed: ${res.status}`);
@@ -493,7 +494,7 @@ export default function ScheduleSnapshot() {
       } else {
         const fd = new FormData();
         fd.append("file", file);
-        const res = await fetch(`${BASE_URL}/api/documents/parse-universal`, {
+        const res = await fetch(`${API_BASE}/api/documents/parse-universal`, {
           method: "POST",
           headers: apiHeaders(),
           body: fd,

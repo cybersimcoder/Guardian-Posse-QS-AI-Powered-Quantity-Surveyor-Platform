@@ -27,6 +27,7 @@ import {
 } from "@/lib/analyticsEngine";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -573,7 +574,7 @@ export default function TemporalAnalysisWidget({ projectId }: { projectId: numbe
   const { data, isLoading, isError } = useQuery({
     queryKey: [`/api/projects/${projectId}/measurements/timeseries`],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/projects/${projectId}/measurements/timeseries`);
+      const res = await fetch(`${API_BASE}/api/projects/${projectId}/measurements/timeseries`);
       if (!res.ok) throw new Error("Failed to load timeseries");
       return res.json() as Promise<TimeseriesPayload>;
     },

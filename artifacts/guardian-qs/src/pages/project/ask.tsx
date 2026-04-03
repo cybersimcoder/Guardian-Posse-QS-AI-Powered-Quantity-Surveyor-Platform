@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConsensusPanel } from "@/components/ConsensusPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 interface Photo {
   id: number;
@@ -90,7 +91,7 @@ export default function AskQuestion() {
   // Load project photos
   useEffect(() => {
     if (!projectId) return;
-    fetch(`${BASE_URL}/api/projects/${projectId}/photos`)
+    fetch(`${API_BASE}/api/projects/${projectId}/photos`)
       .then(r => r.json())
       .then((data: any) => {
         const list: Photo[] = Array.isArray(data) ? data : (data.photos ?? []);
@@ -101,7 +102,7 @@ export default function AskQuestion() {
 
   // Load suggested questions
   useEffect(() => {
-    fetch(`${BASE_URL}/api/qs/suggested-questions`)
+    fetch(`${API_BASE}/api/qs/suggested-questions`)
       .then(r => r.json())
       .then((data: any) => setSuggestedQuestions(data.questions ?? []))
       .catch(() => {});
@@ -140,7 +141,7 @@ export default function AskQuestion() {
       if (photoUrls.length > 1) body.photo_urls = photoUrls;
       else if (photoUrl) body.photo_url = photoUrl;
 
-      const res = await fetch(`${BASE_URL}/api/qs/ask`, {
+      const res = await fetch(`${API_BASE}/api/qs/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

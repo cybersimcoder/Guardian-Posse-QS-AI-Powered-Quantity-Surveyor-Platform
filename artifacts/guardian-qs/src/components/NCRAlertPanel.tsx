@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 interface NcrEvent {
   id: number; projectId: number; surveyId: number; surveyUnitId: number; measurementId: number;
@@ -51,8 +52,8 @@ export default function NCRAlertPanel({ projectId, compact = false }: Props) {
   const [resolutionNote, setResolutionNote] = useState("");
 
   const { data: ncrs = [], isLoading } = useQuery<NcrEvent[]>({
-    queryKey: [`${BASE_URL}/api/projects/${projectId}/ncr-events`],
-    queryFn: () => fetch(`${BASE_URL}/api/projects/${projectId}/ncr-events`).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/projects/${projectId}/ncr-events`],
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/ncr-events`).then(r => r.json()),
     staleTime: 15000,
     enabled: projectId > 0,
     refetchInterval: 30000,  // Poll every 30 s for new auto-triggered NCRs
@@ -60,13 +61,13 @@ export default function NCRAlertPanel({ projectId, compact = false }: Props) {
 
   const { mutate: updateStatus, isPending } = useMutation({
     mutationFn: ({ id, status, acknowledgedBy, resolutionNotes }: { id: number; status: string; acknowledgedBy?: string; resolutionNotes?: string }) =>
-      fetch(`${BASE_URL}/api/ncr-events/${id}`, {
+      fetch(`${API_BASE}/api/ncr-events/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, acknowledgedBy, resolutionNotes }),
       }).then(r => r.json()),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [`${BASE_URL}/api/projects/${projectId}/ncr-events`] });
+      qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/ncr-events`] });
       setExpanded(null);
       setAckBy("");
       setResolutionNote("");

@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as d3 from "d3";
 import { useQuery } from "@tanstack/react-query";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   BarChart, Bar, RadarChart, Radar, PolarGrid, PolarAngleAxis,
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = getApiBase();
 
 // ── Colour palette ──────────────────────────────────────────────────────────
 const C = {
@@ -597,13 +599,20 @@ export default function KnowledgeGraph() {
   const [ready, setReady]               = useState(false);
 
   // ── Live data ──────────────────────────────────────────────────────────────
-  const { data: ncrEvents    = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/ncr-events`],      queryFn: () => fetch(`${BASE_URL}/api/projects/1/ncr-events`).then(r => r.json()),      staleTime: 30000 });
-  const { data: doseSummary       } = useQuery<any>({  queryKey: [`${BASE_URL}/api/projects/1/dose-summary`],     queryFn: () => fetch(`${BASE_URL}/api/projects/1/dose-summary`).then(r => r.json()),     staleTime: 30000 });
-  const { data: doseRecords  = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/dose-records`],    queryFn: () => fetch(`${BASE_URL}/api/projects/1/dose-records`).then(r => r.json()),    staleTime: 30000 });
-  const { data: photos       = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/photos`],           queryFn: () => fetch(`${BASE_URL}/api/projects/1/photos`).then(r => r.json()),           staleTime: 30000 });
-  const { data: measurements = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/measurements`],    queryFn: () => fetch(`${BASE_URL}/api/projects/1/measurements`).then(r => r.json()),    staleTime: 30000 });
-  const { data: surveys      = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/marssim/surveys`], queryFn: () => fetch(`${BASE_URL}/api/projects/1/marssim/surveys`).then(r => r.json()), staleTime: 30000 });
-  const { data: claims       = [] } = useQuery<any[]>({ queryKey: [`${BASE_URL}/api/projects/1/claims`],           queryFn: () => fetch(`${BASE_URL}/api/projects/1/claims`).then(r => r.json()),           staleTime: 30000 });
+  const { data: allProjects = [] } = useQuery<any[]>({
+    queryKey: ["kg-projects"],
+    queryFn: () => fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() }).then(r => r.json()),
+    staleTime: 60000,
+  });
+  const activeProjectId = (allProjects as any[])[0]?.id ?? null;
+
+  const { data: ncrEvents    = [] } = useQuery<any[]>({ queryKey: [`kg-ncr-events`,    activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/ncr-events`,      { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: doseSummary       } = useQuery<any>({  queryKey: [`kg-dose-summary`,   activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/dose-summary`,     { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: doseRecords  = [] } = useQuery<any[]>({ queryKey: [`kg-dose-records`,  activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/dose-records`,     { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: photos       = [] } = useQuery<any[]>({ queryKey: [`kg-photos`,        activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/photos`,           { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: measurements = [] } = useQuery<any[]>({ queryKey: [`kg-measurements`,  activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/measurements`,     { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: surveys      = [] } = useQuery<any[]>({ queryKey: [`kg-surveys`,       activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/marssim/surveys`, { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
+  const { data: claims       = [] } = useQuery<any[]>({ queryKey: [`kg-claims`,        activeProjectId], queryFn: () => fetch(`${API_BASE}/api/projects/${activeProjectId}/claims`,           { headers: apiHeaders() }).then(r => r.json()), staleTime: 30000, enabled: !!activeProjectId });
 
   const liveData = {
     ncrCount:        ncrEvents.length,

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 
@@ -984,7 +985,7 @@ function UploadHistoryPanel({ onLoadToBank }: { onLoadToBank?: (entry: HistoryEn
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/documents/history`, { headers: apiHeaders() });
+      const res = await fetch(`${API_BASE}/api/documents/history`, { headers: apiHeaders() });
       if (!res.ok) throw new Error("Failed to load history");
       const data = await res.json();
       setEntries(data.entries ?? []);
@@ -1257,7 +1258,7 @@ export default function Documents() {
   // Fix 2: Sync DB → Knowledge Bank on mount so history entries appear even after
   // clearing localStorage or opening on a new device.
   useEffect(() => {
-    fetch(`${BASE_URL}/api/documents/history`)
+    fetch(`${API_BASE}/api/documents/history`)
       .then(r => r.ok ? r.json() : null)
       .then((data: { entries: HistoryEntry[] } | null) => {
         if (!data?.entries?.length) return;
@@ -1312,7 +1313,7 @@ export default function Documents() {
 
         if (isXer) {
           const content = await file.text();
-          const res = await fetch(`${BASE_URL}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`, {
+          const res = await fetch(`${API_BASE}/api/documents/parse-xer?filename=${encodeURIComponent(file.name)}`, {
             method: "POST",
             headers: apiHeaders({ "Content-Type": "text/plain" }),
             body: content,
@@ -1343,7 +1344,7 @@ export default function Documents() {
             binary += String.fromCharCode(...uint8.subarray(off, off + chunkSize));
           }
           const base64 = btoa(binary);
-          const res = await fetch(`${BASE_URL}/api/documents/parse-universal`, {
+          const res = await fetch(`${API_BASE}/api/documents/parse-universal`, {
             method: "POST",
             headers: apiHeaders(),
             body: JSON.stringify({ filename: file.name, mimeType: file.type, content: base64 }),
@@ -1400,7 +1401,7 @@ export default function Documents() {
     clearLocalKnowledge();
     setActiveEntryId(null);
     setResults(prev => prev.filter(r => !r.entryId));
-    fetch(`${BASE_URL}/api/documents/knowledge`, { method: "DELETE" }).catch(() => {});
+    fetch(`${API_BASE}/api/documents/knowledge`, { method: "DELETE" }).catch(() => {});
   };
 
   const handleRemoveEntry = (id: string) => {
@@ -1414,7 +1415,7 @@ export default function Documents() {
       setActiveEntryId(null);
       setResults(prev => prev.filter(r => r.entryId !== id));
     }
-    fetch(`${BASE_URL}/api/documents/knowledge/${id}`, { method: "DELETE" }).catch(() => {});
+    fetch(`${API_BASE}/api/documents/knowledge/${id}`, { method: "DELETE" }).catch(() => {});
   };
 
   const handleFeedToProject = () => {

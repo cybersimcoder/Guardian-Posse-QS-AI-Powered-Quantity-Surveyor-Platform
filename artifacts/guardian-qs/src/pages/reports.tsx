@@ -20,6 +20,7 @@ import {
 } from "@/lib/export-reports";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 type ReportState = "idle" | "loading" | "done" | "error";
 type RawFormat = "csv" | "json";
@@ -171,7 +172,7 @@ function DataSourcesPanel() {
   const { data, isLoading } = useQuery({
     queryKey: ["/api/reports/weekly"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/reports/weekly`);
+      const res = await fetch(`${API_BASE}/api/reports/weekly`);
       if (!res.ok) throw new Error();
       return res.json() as Promise<DataSourcesPayload>;
     },
@@ -254,7 +255,7 @@ export default function Reports() {
   async function runReport(endpoint: string, setState: (s: ReportState) => void, onData: (data: any) => void) {
     setState("loading");
     try {
-      const res = await fetch(`${BASE_URL}/api/${endpoint}`);
+      const res = await fetch(`${API_BASE}/api/${endpoint}`);
       if (!res.ok) throw new Error();
       const data = await res.json();
       onData(data);

@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 export interface ComparePhoto {
@@ -149,7 +150,7 @@ export function PhotoCompareModal({ open, onClose, photoA, photoB }: PhotoCompar
     setAnalysing(true);
     setError(null);
     try {
-      const res = await fetch(`${BASE_URL}/api/photos/compare`, {
+      const res = await fetch(`${API_BASE}/api/photos/compare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ photoA, photoB }),

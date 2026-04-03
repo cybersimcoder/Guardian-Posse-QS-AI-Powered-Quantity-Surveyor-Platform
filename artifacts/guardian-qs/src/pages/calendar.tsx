@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -78,7 +79,7 @@ export default function ProjectCalendar() {
   const { data: projects } = useQuery<Project[]>({
     queryKey: ["projects-list"],
     queryFn: async () => {
-      const r = await fetch(`${BASE_URL}/api/projects`, { headers: apiHeaders() });
+      const r = await fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() });
       if (!r.ok) return [];
       return r.json();
     },
@@ -91,7 +92,7 @@ export default function ProjectCalendar() {
     queryFn: async () => {
       const params = new URLSearchParams({ year: String(year), month: String(month) });
       if (projectFilter) params.set("projectId", String(projectFilter));
-      const r = await fetch(`${BASE_URL}/api/calendar/events?${params}`);
+      const r = await fetch(`${API_BASE}/api/calendar/events?${params}`);
       if (!r.ok) throw new Error("Failed to load");
       return r.json();
     },
@@ -138,7 +139,7 @@ export default function ProjectCalendar() {
   // Create event mutation
   const createMutation = useMutation({
     mutationFn: async () => {
-      const r = await fetch(`${BASE_URL}/api/calendar/events`, {
+      const r = await fetch(`${API_BASE}/api/calendar/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -165,7 +166,7 @@ export default function ProjectCalendar() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const numId = id.replace("stored-", "");
-      const r = await fetch(`${BASE_URL}/api/calendar/events/${numId}`, { method: "DELETE" });
+      const r = await fetch(`${API_BASE}/api/calendar/events/${numId}`, { method: "DELETE" });
       if (!r.ok) throw new Error("Failed");
     },
     onSuccess: () => {
@@ -190,7 +191,7 @@ export default function ProjectCalendar() {
 
     setExtracting(true);
     try {
-      const r = await fetch(`${BASE_URL}/api/calendar/extract-document`, {
+      const r = await fetch(`${API_BASE}/api/calendar/extract-document`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 
 const CATEGORIES = [
@@ -132,7 +133,7 @@ function PostReplies({ postId }: { postId: string }) {
   const { data, isLoading } = useQuery({
     queryKey: [`/api/worldsocial/post/${postId}/replies`],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/post/${postId}/replies`);
+      const res = await fetch(`${API_BASE}/api/worldsocial/post/${postId}/replies`);
       if (!res.ok) throw new Error("Failed to load replies");
       return res.json() as Promise<{ replies: Reply[]; count: number }>;
     },
@@ -170,7 +171,7 @@ function ReplyComposer({ postId, identity, onPosted }: { postId: string; identit
 
   const replyMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/post/${postId}/reply`, {
+      const res = await fetch(`${API_BASE}/api/worldsocial/post/${postId}/reply`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: text.trim(), author_name: identity.name, author_email: identity.email }),
@@ -245,7 +246,7 @@ export default function Community() {
   const { data: connData, isLoading: connLoading } = useQuery({
     queryKey: ["/api/worldsocial/connection-test"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/connection-test`);
+      const res = await fetch(`${API_BASE}/api/worldsocial/connection-test`);
       return res.json() as Promise<{ status: string; post_count: number; app_id: string }>;
     },
     staleTime: 30000,
@@ -254,7 +255,7 @@ export default function Community() {
   const { data: feedData, isLoading: feedLoading, refetch: refetchFeed } = useQuery({
     queryKey: ["/api/worldsocial/feed"],
     queryFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/feed`);
+      const res = await fetch(`${API_BASE}/api/worldsocial/feed`);
       if (!res.ok) throw new Error("Feed unavailable");
       return res.json() as Promise<{ posts: FeedPost[]; count: number }>;
     },
@@ -263,7 +264,7 @@ export default function Community() {
 
   const postMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/post`, {
+      const res = await fetch(`${API_BASE}/api/worldsocial/post`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -286,7 +287,7 @@ export default function Community() {
 
   const generateMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/generate-tip`, {
+      const res = await fetch(`${API_BASE}/api/worldsocial/generate-tip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category, tone, author_email: identity?.email ?? "", post_to_community: postTip }),
@@ -308,7 +309,7 @@ export default function Community() {
 
   const deleteMutation = useMutation({
     mutationFn: async (postId: string) => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/post/${postId}`, {
+      const res = await fetch(`${API_BASE}/api/worldsocial/post/${postId}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author_email: identity?.email ?? "" }),
@@ -324,7 +325,7 @@ export default function Community() {
 
   const likeMutation = useMutation({
     mutationFn: async ({ postId, email }: { postId: string; email: string }) => {
-      const res = await fetch(`${BASE_URL}/api/worldsocial/post/${postId}/like`, {
+      const res = await fetch(`${API_BASE}/api/worldsocial/post/${postId}/like`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author_email: email }),

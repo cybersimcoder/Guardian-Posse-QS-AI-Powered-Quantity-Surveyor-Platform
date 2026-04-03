@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/authContext";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const ADMIN_KEY = "kojie-admin-2025";
 
 const ALLOWED_ADMIN = "kojie@kojie.works";
@@ -59,22 +60,22 @@ export default function AdminPanel() {
   const isAllowed = userEmail === ALLOWED_ADMIN;
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<any>({
-    queryKey: [`${BASE_URL}/api/admin/stats`],
-    queryFn: () => fetch(`${BASE_URL}/api/admin/stats`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/stats`],
+    queryFn: () => fetch(`${API_BASE}/api/admin/stats`, { headers: HEADERS }).then(r => r.json()),
     enabled: isAllowed,
     staleTime: 60000,
   });
 
   const { data: sessions = [], isLoading: sessionsLoading, refetch: refetchSessions } = useQuery<any[]>({
-    queryKey: [`${BASE_URL}/api/admin/sessions`],
-    queryFn: () => fetch(`${BASE_URL}/api/admin/sessions`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/sessions`],
+    queryFn: () => fetch(`${API_BASE}/api/admin/sessions`, { headers: HEADERS }).then(r => r.json()),
     enabled: isAllowed && tab === "sessions",
     staleTime: 30000,
   });
 
   const { data: leads = [], isLoading: leadsLoading, refetch: refetchLeads } = useQuery<any[]>({
-    queryKey: [`${BASE_URL}/api/admin/leads`],
-    queryFn: () => fetch(`${BASE_URL}/api/admin/leads`, { headers: HEADERS }).then(r => r.json()),
+    queryKey: [`${API_BASE}/api/admin/leads`],
+    queryFn: () => fetch(`${API_BASE}/api/admin/leads`, { headers: HEADERS }).then(r => r.json()),
     enabled: isAllowed && tab === "leads",
     staleTime: 30000,
   });

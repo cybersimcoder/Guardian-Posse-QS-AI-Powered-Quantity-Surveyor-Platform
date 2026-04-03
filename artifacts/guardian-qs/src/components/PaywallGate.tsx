@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
@@ -101,7 +102,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
       return;
     }
     try {
-      const res  = await fetch(`${BASE_URL}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
+      const res  = await fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
       const data = await res.json();
       if (data.active) {
         grantAccess(userEmail);
@@ -117,7 +118,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const loadPlans = async () => {
     try {
-      const res  = await fetch(`${BASE_URL}/api/stripe/plans`);
+      const res  = await fetch(`${API_BASE}/api/stripe/plans`);
       const data = await res.json();
       const rows = (data.plans ?? []) as any[];
       const mapped: Plan[] = rows.map((r) => {
@@ -170,7 +171,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   // #3 Social proof — fetch real lead count (public endpoint, no auth needed)
   useEffect(() => {
-    fetch(`${BASE_URL}/api/leads/count`)
+    fetch(`${API_BASE}/api/leads/count`)
       .then(r => r.json())
       .then((data: { count?: number }) => { if (typeof data.count === "number") setLeadCount(Math.max(data.count + 44, 47)); })
       .catch(() => {});
@@ -222,7 +223,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     }
 
     try {
-      const res  = await fetch(`${BASE_URL}/api/auth/signup`, {
+      const res  = await fetch(`${API_BASE}/api/auth/signup`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({
@@ -270,7 +271,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     try {
       const userEmail = inputEmail.trim().toLowerCase() || localStorage.getItem(SESSION_KEY) || "";
       if (!userEmail) { setStep("signup"); return; }
-      const res  = await fetch(`${BASE_URL}/api/stripe/checkout`, {
+      const res  = await fetch(`${API_BASE}/api/stripe/checkout`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ email: userEmail, priceId }),
@@ -299,7 +300,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const openBillingPortal = useCallback(async () => {
     try {
-      const res  = await fetch(`${BASE_URL}/api/stripe/customer-portal`, {
+      const res  = await fetch(`${API_BASE}/api/stripe/customer-portal`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ email }),
@@ -425,7 +426,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     if (!exitEmail.includes("@")) return;
                     setExitSubmitting(true);
                     try {
-                      await fetch(`${BASE_URL}/api/leads`, {
+                      await fetch(`${API_BASE}/api/leads`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
@@ -441,7 +442,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     } catch { /* non-fatal */ }
                     // Trigger download
                     const a = document.createElement("a");
-                    a.href = `${BASE_URL}/api/documents/marssim-checklist`;
+                    a.href = `${API_BASE}/api/documents/marssim-checklist`;
                     a.download = "MARSSIM-FSS-Checklist.docx";
                     document.body.appendChild(a);
                     a.click();

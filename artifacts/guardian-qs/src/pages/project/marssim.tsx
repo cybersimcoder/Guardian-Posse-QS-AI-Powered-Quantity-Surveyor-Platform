@@ -449,7 +449,7 @@ export default function MarssimSurvey() {
   const runIntelligence = async () => {
     setRunningIntelligence(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/marssim/decommission-intelligence`, {
+      const res = await fetch(`${API_BASE}/api/marssim/decommission-intelligence`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1891,7 +1891,7 @@ export default function MarssimSurvey() {
                   if (historyDownloading || historyDownloaded) return;
                   setHistoryDownloading(true);
                   try {
-                    const res = await fetch(`${BASE_URL}/api/reports/marssim-status`);
+                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`);
                     const apiData = res.ok ? await res.json() : {};
                     exportMarsSimStatusPDF({
                       ...apiData,
@@ -1977,7 +1977,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
   const runValidation = async () => {
     setValidating(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/marssim/decommission-intelligence`, {
+      const res = await fetch(`${API_BASE}/api/marssim/decommission-intelligence`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2301,7 +2301,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
                   if (reportDownloading || reportDownloaded) return;
                   setReportDownloading(true);
                   try {
-                    const res = await fetch(`${BASE_URL}/api/reports/marssim-status`);
+                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`);
                     const apiData = res.ok ? await res.json() : {};
                     exportMarsSimStatusPDF({
                       ...apiData,

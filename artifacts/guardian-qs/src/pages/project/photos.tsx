@@ -14,6 +14,7 @@ import { Progress } from "@/components/ui/progress";
 import { apiHeaders } from "@/lib/api";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
 
 interface UploadedPhoto {
   id: number;
@@ -64,7 +65,7 @@ export default function ProjectPhotos() {
   // Load real photos from DB on mount
   useEffect(() => {
     setLibraryLoading(true);
-    fetch(`${BASE_URL}/api/projects/${projectId}/photos`, {
+    fetch(`${API_BASE}/api/projects/${projectId}/photos`, {
       headers: apiHeaders(),
     })
       .then(r => r.json())
@@ -97,7 +98,7 @@ export default function ProjectPhotos() {
       setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, status: "uploading", progress: 10 } : f));
 
       // Step 1: Request presigned URL
-      const metaRes = await fetch(`${BASE_URL}/api/storage/uploads/request-url`, {
+      const metaRes = await fetch(`${API_BASE}/api/storage/uploads/request-url`, {
         method: "POST",
         headers: apiHeaders(),
         body: JSON.stringify({
@@ -124,7 +125,7 @@ export default function ProjectPhotos() {
       setUploadFiles(prev => prev.map((f, i) => i === index ? { ...f, progress: 80, objectPath } : f));
 
       // Step 3: Register in DB
-      const regRes = await fetch(`${BASE_URL}/api/photos/upload-metadata`, {
+      const regRes = await fetch(`${API_BASE}/api/photos/upload-metadata`, {
         method: "POST",
         headers: apiHeaders(),
         body: JSON.stringify({
@@ -161,7 +162,7 @@ export default function ProjectPhotos() {
       description: `${pending.length} photo${pending.length > 1 ? "s" : ""} uploaded and registered.`,
     });
     // Reload library from DB to include newly uploaded photos
-    fetch(`${BASE_URL}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
+    fetch(`${API_BASE}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
       .then(r => r.json())
       .then((data: any) => setLibraryPhotos(Array.isArray(data) ? data : (data.photos ?? [])))
       .catch(() => {});
@@ -177,7 +178,7 @@ export default function ProjectPhotos() {
     const photoIds = Array.from(selectedPhotos);
 
     try {
-      const res = await fetch(`${BASE_URL}/api/photos/${photoIds[0]}/stitch`, {
+      const res = await fetch(`${API_BASE}/api/photos/${photoIds[0]}/stitch`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ segmentPhotoIds: photoIds, method: "equirectangular" }),
@@ -194,7 +195,7 @@ export default function ProjectPhotos() {
   const pollStitchJob = (jobId: string) => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`${BASE_URL}/api/stitch/${jobId}`);
+        const res = await fetch(`${API_BASE}/api/stitch/${jobId}`);
         const job = await res.json();
         setStitchStatus(job.status);
         if (job.status === "complete" || job.status === "failed") {
