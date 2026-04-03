@@ -18,7 +18,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 
 const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
-const KOJIE_BASE = (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace("/guardian-qs", "/kojie-tools");
+const KOJIE_BASE = `${window.location.origin}/kojie-tools`;
 
 const DISCIPLINES = [
   { key: "nuclear",           label: "Nuclear D&D",         icon: Atom,        iconBg: "bg-primary/10",      iconColor: "text-primary",      tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
