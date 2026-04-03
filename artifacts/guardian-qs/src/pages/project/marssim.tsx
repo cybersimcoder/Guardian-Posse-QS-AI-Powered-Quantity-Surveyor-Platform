@@ -10,6 +10,7 @@ import {
   Scale, UploadCloud, Calculator, CheckSquare, ExternalLink,
   ClipboardList, CircleDot, Pencil, ShieldAlert, Loader2, Trash2,
 } from "lucide-react";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -698,6 +699,12 @@ export default function MarssimSurvey() {
           </div>
         ))}
       </div>
+
+      {/* Regulatory Context — MARSSIM survey backdrop */}
+      <RegContextPanel
+        pageContext="marssim"
+        title="MARSSIM Survey — Applicable Regulations"
+      />
 
       {/* ── Main tabs ──────────────────────────────────────────────────────── */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>

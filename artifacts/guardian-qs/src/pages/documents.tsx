@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { RegContextPanel } from "@/components/RegContextPanel";
 
 const API_BASE = getApiBase();
 
@@ -1468,6 +1469,12 @@ export default function Documents() {
           <p><span className="text-orange-400 font-bold">Nuclear Safety First.</span> Upload your survey plans, isotope reports, characterisation documents, and site photos here. Kojie will extract radiation data, DCGL values, hot zone classifications, and regulatory references — then automatically carry this intelligence into any new project you create. Your data drives your safety.</p>
         </div>
       </div>
+
+      {/* Regulatory Context — document retention & record-keeping requirements */}
+      <RegContextPanel
+        pageContext="documents"
+        title="Document Retention & Record-Keeping Regulations"
+      />
 
       {/* Upload zone */}
       <DropZone onFiles={processFiles} loading={loading} />

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { AiAssistModal } from "@/components/AiAssistModal";
 import { PhotoCompareModal, type ComparePhoto } from "@/components/PhotoCompareModal";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -259,6 +260,12 @@ export default function ProjectPhotos() {
           </div>
         ))}
       </div>
+
+      {/* Regulatory Context — always-on compliance backdrop */}
+      <RegContextPanel
+        pageContext="photos"
+        title="Photo Evidence — Regulatory Requirements"
+      />
 
       {/* View controls */}
       <div className="flex gap-4 items-center bg-card p-2 rounded-xl border border-border">
