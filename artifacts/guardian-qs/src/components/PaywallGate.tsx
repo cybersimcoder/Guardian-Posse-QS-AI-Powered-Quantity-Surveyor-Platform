@@ -566,10 +566,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
               Nuclear Decommissioning Platform
             </div>
 
-            <h2 className="text-4xl font-display font-black text-foreground leading-tight mb-4">
-              The D&amp;D Report<br />
+            <h2 className="text-4xl font-display font-black leading-tight mb-4">
+              <span style={{ color: "#d4a843" }}>The D&amp;D Report</span><br />
               <span className="text-primary">NRC Reviewers</span><br />
-              Accept First Time.
+              <span className="text-foreground">Accept First Time.</span>
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
               MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 124+ free calculators, no account needed.
@@ -588,15 +588,38 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="grid grid-cols-1 gap-4">
               {FEATURES.map(({ icon: Icon, text, sub }) => (
                 <div key={text} className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-3.5 h-3.5 text-primary" />
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(212,168,67,0.08)", border: "1px solid rgba(212,168,67,0.25)" }}>
+                    <Icon className="w-3.5 h-3.5" style={{ color: "#d4a843" }} />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-foreground leading-tight">{text}</p>
+                    <p className="text-sm font-bold leading-tight" style={{ color: "#d4a843" }}>{text}</p>
                     <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{sub}</p>
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* Free tools + GPCybersecurity crosslinks */}
+            <div className="mt-8 pt-6 border-t border-border/40 space-y-3">
+              <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Free access — no login required</p>
+              <a href="/kojie-tools" className="flex items-start gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors group">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                  <Zap className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">130+ Free Engineering Calculators</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Network · 14 domains. No account, no gate, ever.</p>
+                </div>
+              </a>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-3 rounded-xl border hover:bg-emerald-500/5 transition-colors group" style={{ borderColor: "rgba(0,200,160,0.2)" }}>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(0,200,160,0.08)", border: "1px solid rgba(0,200,160,0.25)" }}>
+                  <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-emerald-400 group-hover:underline leading-tight">GPCybersecurity.com</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Sovereign144 · NIST 800-171 · Red/Blue/Purple Team · CMMC Level 2 · Security Onion + Kali Purple — the full security engineering platform.</p>
+                </div>
+              </a>
             </div>
           </div>
 
@@ -772,11 +795,28 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <p className="mt-4 text-center text-xs text-muted-foreground leading-relaxed">
               <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing & plans →</button>
             </p>
-            <p className="mt-3 text-center">
-              <a href="/kojie-tools" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                Not ready? Browse 112+ free engineering tools →
-              </a>
-            </p>
+            {/* Free tools callout — bigger, more prominent */}
+            <div className="mt-5 rounded-xl border border-primary/15 bg-primary/5 p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                  <Zap className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-primary">130+ free calculators — no account needed</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Network Engineering, and 9 more domains. Free forever at kojie.works/kojie-tools.</p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <a href="/kojie-tools"
+                  className="flex-1 py-2.5 px-4 rounded-lg border border-primary/30 text-primary text-xs font-bold text-center hover:bg-primary/10 transition-colors">
+                  Browse Free Tools →
+                </a>
+                <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer"
+                  className="flex-1 py-2.5 px-4 rounded-lg border border-emerald-500/25 text-emerald-400 text-xs font-bold text-center hover:bg-emerald-500/5 transition-colors">
+                  GPCybersecurity.com ↗
+                </a>
+              </div>
+            </div>
             </>
             )}
           </div>
