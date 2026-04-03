@@ -249,6 +249,20 @@ const CALC_CATEGORIES = [
       { name: "Loop Scaling Calculator",   path: "/kojie-tools/loop-scaling-calculator",          icon: Activity },
     ],
   },
+  {
+    key: "cybersecurity",
+    label: "Cybersecurity",
+    tools: [
+      { name: "CVSS v3.1 Calculator",      path: "/kojie-tools/cvss-calculator",                  icon: Shield },
+      { name: "Password Entropy",          path: "/kojie-tools/password-entropy",                 icon: ShieldCheck },
+      { name: "NIST 800-171 Tracker",     path: "/kojie-tools/nist-800-171",                     icon: ShieldAlert },
+      { name: "JWT Decoder",               path: "/kojie-tools/jwt-decoder",                      icon: Code2 },
+      { name: "Hash Generator (SHA)",      path: "/kojie-tools/hash-generator",                   icon: Hash },
+      { name: "HTTP Security Headers",     path: "/kojie-tools/http-security-headers",            icon: Layers },
+      { name: "IP Address Classifier",     path: "/kojie-tools/ip-classifier",                    icon: Network },
+      { name: "Port Risk Reference",       path: "/kojie-tools/port-risk",                        icon: Database },
+    ],
+  },
 ];
 
 export function Sidebar({ projectId }: SidebarProps) {

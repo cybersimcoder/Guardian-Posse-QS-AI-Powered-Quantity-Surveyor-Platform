@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight,
@@ -497,6 +498,22 @@ export default function Home() {
     else setLoc(`/${slug}`);
   }
 
+  useEffect(() => {
+    const hash = window.location.hash?.replace("#", "");
+    if (!hash) return;
+    const tryScroll = (attempts = 0) => {
+      const el = document.getElementById(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.add("ring-2", "ring-primary/60", "ring-offset-2", "ring-offset-background");
+        setTimeout(() => el.classList.remove("ring-2", "ring-primary/60", "ring-offset-2", "ring-offset-background"), 2500);
+      } else if (attempts < 8) {
+        setTimeout(() => tryScroll(attempts + 1), 150);
+      }
+    };
+    setTimeout(() => tryScroll(), 300);
+  }, []);
+
   return (
     <>
       <SiteMeta
@@ -599,7 +616,7 @@ export default function Home() {
 
           <div className="space-y-6">
             {CATEGORY_META.map(cat => (
-              <div key={cat.key} className={`rounded-2xl border bg-card bg-gradient-to-br ${cat.glow} ${cat.border} overflow-hidden transition-all duration-300`}>
+              <div id={cat.key} key={cat.key} className={`rounded-2xl border bg-card bg-gradient-to-br ${cat.glow} ${cat.border} overflow-hidden transition-all duration-300`}>
                 {/* Category header */}
                 <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className={`p-2.5 rounded-xl ${cat.bg} ${cat.color} w-fit`}>{cat.icon}</div>

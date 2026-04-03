@@ -5,7 +5,7 @@ import {
   Plus, HardHat, Camera, CheckCircle2, ArrowRight, Trash2,
   AlertTriangle, Brain, FolderOpen, Upload, Wifi, Shield,
   Zap, FileText, Atom, Building2, Droplets, Code2, FactoryIcon,
-  Gauge, Cog, ExternalLink,
+  Gauge, Cog, ExternalLink, Server, Network, TrendingUp, Cpu, Rocket, Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,14 +21,20 @@ const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 const KOJIE_BASE = (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace("/guardian-qs", "/kojie-tools");
 
 const DISCIPLINES = [
-  { key: "nuclear",     label: "Nuclear D&D",       icon: Atom,        iconBg: "bg-primary/10",    iconColor: "text-primary",    tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
-  { key: "electrical",  label: "Electrical & I&C",  icon: Zap,         iconBg: "bg-yellow-400/10", iconColor: "text-yellow-400", tools: ["Arc Flash Calc", "Wire Sizing NEC 310", "4-20 mA Loop Budget"] },
-  { key: "civil",       label: "Civil & Structural", icon: Building2,   iconBg: "bg-blue-400/10",   iconColor: "text-blue-400",   tools: ["Beam Deflection", "Seismic Load Factor", "Retaining Wall"] },
-  { key: "oilgas",      label: "Oil & Gas",          icon: Droplets,    iconBg: "bg-orange-400/10", iconColor: "text-orange-400", tools: ["DP Flow Calculator", "PSV Sizing API 520", "API Gravity / Z-Factor"] },
-  { key: "software",    label: "Software & DevOps",  icon: Code2,       iconBg: "bg-violet-400/10", iconColor: "text-violet-400", tools: ["DORA Metrics", "SLA / Uptime Calculator", "Sprint Velocity"] },
-  { key: "industrial",  label: "Industrial Eng.",    icon: FactoryIcon, iconBg: "bg-lime-400/10",   iconColor: "text-lime-400",   tools: ["OEE Calculator", "Takt Time", "MTBF / MTTR"] },
-  { key: "scada",       label: "SCADA & Controls",   icon: Gauge,       iconBg: "bg-sky-400/10",    iconColor: "text-sky-400",    tools: ["PID Tuning (IMC/ZN)", "SCADA Tag Bandwidth", "Control Loop Response"] },
-  { key: "mechanical",  label: "Mechanical",         icon: Cog,         iconBg: "bg-slate-400/10",  iconColor: "text-slate-400",  tools: ["Pump Head & BHP", "Fan & Blower Sizing", "Heat Exchanger Log-Mean ΔT"] },
+  { key: "nuclear",           label: "Nuclear D&D",         icon: Atom,        iconBg: "bg-primary/10",      iconColor: "text-primary",      tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
+  { key: "electrical",        label: "Electrical & I&C",    icon: Zap,         iconBg: "bg-yellow-400/10",   iconColor: "text-yellow-400",   tools: ["Arc Flash Calc", "NEC Wire Sizing", "Motor Circuit"] },
+  { key: "civil",             label: "Civil & Structural",  icon: Building2,   iconBg: "bg-blue-400/10",     iconColor: "text-blue-400",     tools: ["Beam Deflection", "Seismic Load Factor", "Retaining Wall"] },
+  { key: "ogp",               label: "Oil, Gas & Process",  icon: Droplets,    iconBg: "bg-orange-400/10",   iconColor: "text-orange-400",   tools: ["DP Flow", "PSV Sizing API 520", "API Gravity / Z-Factor"] },
+  { key: "mechanical",        label: "Mechanical Eng.",     icon: Cog,         iconBg: "bg-slate-400/10",    iconColor: "text-slate-400",    tools: ["Pump Head & BHP", "Fan & Blower Sizing", "Heat Exchanger ΔT"] },
+  { key: "datacenter",        label: "Data Center",         icon: Server,      iconBg: "bg-cyan-400/10",     iconColor: "text-cyan-400",     tools: ["PUE Calculator", "UPS Runtime", "Cooling Load Calc"] },
+  { key: "project-controls",  label: "Project Controls",    icon: TrendingUp,  iconBg: "bg-blue-500/10",     iconColor: "text-blue-400",     tools: ["EVM / TCPI / EAC", "CPM Float", "S-Curve"] },
+  { key: "software",          label: "Software & DevOps",   icon: Code2,       iconBg: "bg-violet-400/10",   iconColor: "text-violet-400",   tools: ["DORA Metrics", "SLA / Uptime", "Sprint Velocity"] },
+  { key: "industrial-eng",    label: "Industrial Eng.",     icon: FactoryIcon, iconBg: "bg-lime-400/10",     iconColor: "text-lime-400",     tools: ["OEE Calculator", "Takt Time", "MTBF / MTTR"] },
+  { key: "scada-ctrl",        label: "SCADA & Controls",    icon: Gauge,       iconBg: "bg-sky-400/10",      iconColor: "text-sky-400",      tools: ["PID Tuning (IMC/ZN)", "SCADA Tag BW", "Control Loop"] },
+  { key: "automation",        label: "Automation",          icon: Cpu,         iconBg: "bg-amber-400/10",    iconColor: "text-amber-400",    tools: ["PLC I/O BOM", "4-20 mA Loop", "RTD · Thermocouple"] },
+  { key: "computer",          label: "Network & Electronics", icon: Network,   iconBg: "bg-indigo-400/10",   iconColor: "text-indigo-400",   tools: ["Subnet / VLSM", "TCP Throughput", "Wi-Fi Path Loss"] },
+  { key: "cybersecurity",     label: "Cybersecurity",       icon: Shield,      iconBg: "bg-emerald-500/10",  iconColor: "text-emerald-400",  tools: ["CVSS v3.1", "JWT Decoder", "NIST 800-171"] },
+  { key: "innovation-forge",  label: "Innovation Forge",    icon: Rocket,      iconBg: "bg-indigo-500/10",   iconColor: "text-indigo-400",   tools: ["Meta-Prompt Builder", "Tech Stack Advisor", "GPCybersecurity"] },
 ];
 
 export default function Dashboard() {
@@ -230,7 +236,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">112 free calculators across 12 disciplines — pick your field</p>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">130+ free calculators across 14 disciplines — click any card to open that category</p>
           </div>
           <a
             href={KOJIE_BASE}
@@ -239,11 +245,11 @@ export default function Dashboard() {
             All tools <ExternalLink className="w-3 h-3" />
           </a>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">
           {DISCIPLINES.map(d => (
             <a
               key={d.key}
-              href={KOJIE_BASE}
+              href={`${KOJIE_BASE}/#${d.key}`}
               className="group p-3 rounded-xl border border-border/50 hover:border-primary/30 bg-card hover:bg-primary/5 transition-all duration-200 flex flex-col gap-2"
             >
               <div className="flex items-center gap-2">
@@ -257,8 +263,8 @@ export default function Dashboard() {
                   <div key={t} className="text-[9px] text-muted-foreground/50 leading-snug truncate">{t}</div>
                 ))}
               </div>
-              <div className="text-[9px] text-primary/40 group-hover:text-primary font-mono transition-colors mt-auto">
-                Open →
+              <div className={`text-[9px] font-mono transition-colors mt-auto ${d.iconColor} opacity-50 group-hover:opacity-100`}>
+                Open tools →
               </div>
             </a>
           ))}
