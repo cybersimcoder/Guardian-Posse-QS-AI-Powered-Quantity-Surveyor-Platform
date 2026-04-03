@@ -231,6 +231,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [exitResource, setExitResource] = useState("marssim-checklist");
   const [exitSubmitting, setExitSubmitting] = useState(false);
   const [exitSuccess, setExitSuccess] = useState(false);
+  // OTP sign-in
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
   // #6 Real-time email validation
   const [emailTouched, setEmailTouched] = useState(false);
 
@@ -401,9 +405,51 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const handleSignin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signinEmail.trim()) return;
     setError("");
-    await checkExistingAccess(signinEmail.trim().toLowerCase());
+    const normalizedEmail = signinEmail.trim().toLowerCase();
+    if (!normalizedEmail) return;
+
+    if (ADMIN_EMAILS.includes(normalizedEmail)) {
+      await checkExistingAccess(normalizedEmail);
+      return;
+    }
+
+    if (!otpSent) {
+      setOtpSending(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: normalizedEmail }),
+        });
+        const data = await res.json();
+        if (!res.ok) { setError(data.error ?? "Failed to send code. Try again."); setOtpSending(false); return; }
+        setOtpSent(true);
+        setOtpCode("");
+      } catch { setError("Network error — please try again."); }
+      setOtpSending(false);
+      return;
+    }
+
+    if (!otpCode.trim()) { setError("Enter the 6-digit code from your email."); return; }
+    setOtpSending(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/verify-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail, code: otpCode.trim(), utmSource, utmMedium, utmCampaign, referrer }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Verification failed. Try again."); setOtpSending(false); return; }
+      if (data.active || data.isAdmin) {
+        grantAccess(normalizedEmail);
+      } else {
+        setError("");
+        setStep("pricing");
+        loadPlans();
+      }
+    } catch { setError("Network error — please try again."); }
+    setOtpSending(false);
   };
 
   const handleCheckout = async (priceId: string) => {
@@ -485,38 +531,96 @@ export function PaywallGate({ children }: PaywallGateProps) {
   if (step === "signin") {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <div className="w-full max-w-md space-y-8 text-center">
-          <div className="flex justify-center">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-              <Atom className="w-5 h-5 text-primary" />
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+                <Atom className="w-5 h-5 text-primary" />
+              </div>
             </div>
-          </div>
-          <div>
             <h1 className="text-3xl font-display font-black text-foreground">
               <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
             </h1>
-            <p className="text-muted-foreground text-sm mt-2">Sign in to your account</p>
+            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
           </div>
-          <form onSubmit={handleSignin} className="space-y-4 text-left">
-            <div className="space-y-1">
-              <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
-              <input
-                type="email"
-                required
-                value={signinEmail}
-                onChange={(e) => setSigninEmail(e.target.value)}
-                placeholder="you@yourfirm.com"
-                className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
-              />
-            </div>
-            {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
-            <button type="submit" className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
-              <Lock className="w-4 h-4" /> Sign In
-            </button>
-          </form>
-          <button onClick={() => { setError(""); setStep("signup"); }} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-            New here? Create an account →
-          </button>
+
+          {!otpSent ? (
+            <>
+              <div className="text-center">
+                <h2 className="text-xl font-display font-bold text-foreground">Welcome back</h2>
+                <p className="text-sm text-muted-foreground mt-1">Enter your email — we'll send you a secure sign-in code.</p>
+              </div>
+              <form onSubmit={handleSignin} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={signinEmail}
+                    onChange={(e) => setSigninEmail(e.target.value)}
+                    placeholder="you@yourfirm.com"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                  />
+                </div>
+                {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                <button type="submit" disabled={otpSending || !signinEmail.includes("@")}
+                  className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {otpSending
+                    ? <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" /> Sending code…</>
+                    : <><Lock className="w-4 h-4" /> Send Sign-In Code</>}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <div className="text-center">
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
+                  <Fingerprint className="w-7 h-7 text-primary" />
+                </div>
+                <h2 className="text-xl font-display font-bold text-foreground">Check your inbox</h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  We sent a 6-digit code to <span className="text-foreground font-medium">{signinEmail}</span>
+                </p>
+              </div>
+              <form onSubmit={handleSignin} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">6-Digit Code</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    required
+                    autoFocus
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000"
+                    className="w-full px-4 py-4 rounded-xl bg-card border border-border text-foreground text-center text-2xl font-mono tracking-[0.5em] placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/60 transition-colors"
+                  />
+                </div>
+                {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                <button type="submit" disabled={otpSending || otpCode.length !== 6}
+                  className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {otpSending
+                    ? <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" /> Verifying…</>
+                    : <><Lock className="w-4 h-4" /> Verify & Sign In</>}
+                </button>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <button type="button" onClick={() => { setOtpSent(false); setOtpCode(""); setError(""); }}
+                    className="hover:text-foreground transition-colors">← Use a different email</button>
+                  <button type="button" disabled={otpSending}
+                    onClick={() => { setOtpSent(false); setOtpCode(""); setError(""); handleSignin({ preventDefault: () => {} } as React.FormEvent); }}
+                    className="hover:text-foreground transition-colors disabled:opacity-50">Resend code</button>
+                </div>
+              </form>
+            </>
+          )}
+
+          <p className="text-center text-xs text-muted-foreground">
+            New here?{" "}
+            <button onClick={() => { setError(""); setOtpSent(false); setOtpCode(""); setStep("signup"); }}
+              className="text-primary hover:underline">Create an account →</button>
+          </p>
         </div>
       </div>
     );
@@ -846,14 +950,58 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <select value={inputRole} onChange={e => setInputRole(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
                       <option value="">Select your role…</option>
-                      <option>Health Physicist / RSO</option>
-                      <option>Quantity Surveyor / Estimator</option>
-                      <option>D&amp;D Project Manager</option>
-                      <option>NRC / Agreement State Consultant</option>
-                      <option>Radiation Protection Technician</option>
-                      <option>D&amp;D Contractor</option>
-                      <option>Federal Agency (DOE/NRC/Army)</option>
-                      <option>Other</option>
+                      <optgroup label="Nuclear &amp; Radiation">
+                        <option>Health Physicist / RSO</option>
+                        <option>Radiation Protection Technician</option>
+                        <option>D&amp;D Project Manager</option>
+                        <option>D&amp;D Contractor / Field Supervisor</option>
+                        <option>NRC / Agreement State Consultant</option>
+                        <option>Federal Agency (DOE / NRC / Army Corps)</option>
+                      </optgroup>
+                      <optgroup label="Electrical &amp; Power">
+                        <option>Electrical / Power Systems Engineer</option>
+                        <option>Arc Flash / NEC Safety Engineer</option>
+                      </optgroup>
+                      <optgroup label="Civil &amp; Mechanical">
+                        <option>Civil / Structural Engineer</option>
+                        <option>Mechanical / HVAC Engineer</option>
+                        <option>Quantity Surveyor / Cost Estimator</option>
+                      </optgroup>
+                      <optgroup label="Data Center &amp; Critical Facilities">
+                        <option>Data Center / Critical Facilities Engineer</option>
+                        <option>Uptime / Tier Compliance Engineer</option>
+                      </optgroup>
+                      <optgroup label="Controls, Automation &amp; SCADA">
+                        <option>SCADA / Control Systems Engineer</option>
+                        <option>Automation / Instrumentation Engineer</option>
+                        <option>PLC / DCS Programmer</option>
+                      </optgroup>
+                      <optgroup label="Cybersecurity">
+                        <option>Cybersecurity / InfoSec Analyst</option>
+                        <option>NIST 800-171 / CMMC Compliance Engineer</option>
+                        <option>OT / ICS Security Specialist</option>
+                      </optgroup>
+                      <optgroup label="Oil, Gas &amp; Pipeline">
+                        <option>Oil, Gas &amp; Pipeline Engineer</option>
+                        <option>Process Safety / HAZOP Engineer</option>
+                      </optgroup>
+                      <optgroup label="Software &amp; Computer">
+                        <option>Software / Systems Engineer</option>
+                        <option>Computer / Network Engineer</option>
+                      </optgroup>
+                      <optgroup label="Industrial &amp; Manufacturing">
+                        <option>Industrial / Manufacturing Engineer</option>
+                        <option>Safety / Reliability (SIL) Engineer</option>
+                      </optgroup>
+                      <optgroup label="Innovation &amp; R&amp;D">
+                        <option>R&amp;D / Innovation Engineer</option>
+                        <option>University / Research Institute</option>
+                      </optgroup>
+                      <optgroup label="Project &amp; Business">
+                        <option>Project Controls / Scheduler</option>
+                        <option>Executive / Principal Consultant</option>
+                        <option>Other</option>
+                      </optgroup>
                     </select>
                   </div>
                   <button type="submit"

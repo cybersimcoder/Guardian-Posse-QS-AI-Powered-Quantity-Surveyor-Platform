@@ -2,10 +2,21 @@ import { Router } from 'express';
 import { db, leadsTable, userSessionsTable } from '@workspace/db';
 import { eq, desc } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
-import { sendWelcomeEmail } from '../emailService';
+import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 
 const router = Router();
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
+
+// ── In-memory OTP store ────────────────────────────────────────────────────
+interface OtpEntry { code: string; expiresAt: number; attempts: number; lastSent: number; }
+const otpStore = new Map<string, OtpEntry>();
+const OTP_TTL_MS = 15 * 60 * 1000;
+const OTP_RATE_LIMIT_MS = 60 * 1000;
+const MAX_ATTEMPTS = 5;
+
+function generateOtp(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 function computeLeadScore(data: {
@@ -100,6 +111,73 @@ router.post('/auth/signup', async (req, res) => {
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
   logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
   return res.json({ ...status, isAdmin: false, firstTime: isFirstTime });
+});
+
+// ── POST /auth/send-otp ───────────────────────────────────────────────────
+router.post('/auth/send-otp', async (req, res) => {
+  const { email } = req.body as { email?: string };
+  if (!email || !email.includes('@')) return res.status(400).json({ error: 'A valid email is required' });
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const now = Date.now();
+  const existing = otpStore.get(normalizedEmail);
+
+  if (existing && now - existing.lastSent < OTP_RATE_LIMIT_MS) {
+    const wait = Math.ceil((OTP_RATE_LIMIT_MS - (now - existing.lastSent)) / 1000);
+    return res.status(429).json({ error: `Please wait ${wait}s before requesting another code.` });
+  }
+
+  const code = generateOtp();
+  otpStore.set(normalizedEmail, { code, expiresAt: now + OTP_TTL_MS, attempts: 0, lastSent: now });
+
+  try {
+    await sendOtpEmail(normalizedEmail, code);
+    return res.json({ sent: true });
+  } catch (err) {
+    console.error('OTP email failed:', err);
+    otpStore.delete(normalizedEmail);
+    return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
+  }
+});
+
+// ── POST /auth/verify-otp ─────────────────────────────────────────────────
+router.post('/auth/verify-otp', async (req, res) => {
+  const { email, code, utmSource, utmMedium, utmCampaign, referrer } =
+    req.body as Record<string, string | undefined>;
+
+  if (!email || !code) return res.status(400).json({ error: 'Email and code are required' });
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const isAdmin = ADMIN_EMAILS.includes(normalizedEmail);
+
+  if (isAdmin) {
+    logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req });
+    return res.json({ active: true, isAdmin: true });
+  }
+
+  const entry = otpStore.get(normalizedEmail);
+  if (!entry) return res.status(400).json({ error: 'No sign-in code found for this email. Please request a new one.' });
+
+  if (Date.now() > entry.expiresAt) {
+    otpStore.delete(normalizedEmail);
+    return res.status(400).json({ error: 'Your code has expired. Please request a new one.' });
+  }
+
+  entry.attempts++;
+  if (entry.attempts > MAX_ATTEMPTS) {
+    otpStore.delete(normalizedEmail);
+    return res.status(429).json({ error: 'Too many attempts. Please request a new code.' });
+  }
+
+  if (entry.code !== code.trim()) {
+    return res.status(400).json({ error: `Incorrect code. ${MAX_ATTEMPTS - entry.attempts + 1} attempt(s) remaining.` });
+  }
+
+  otpStore.delete(normalizedEmail);
+
+  const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
+  logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
+  return res.json({ ...status, isAdmin: false });
 });
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────

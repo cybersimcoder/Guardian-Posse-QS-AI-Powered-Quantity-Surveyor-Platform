@@ -1,6 +1,65 @@
 import { Resend } from 'resend';
 
 const FROM_ADDRESS = 'Kojie.works <kojie@kojie.works>';
+
+export async function sendOtpEmail(to: string, code: string): Promise<void> {
+  const resend = getResend();
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Kojie.works Sign-In Code</title>
+  <style>
+    body { margin:0; padding:0; background:#0a0f1c; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+    .wrapper { max-width:480px; margin:0 auto; background:#0a0f1c; }
+    .header { padding:36px 40px 28px; border-bottom:1px solid #1e293b; text-align:center; }
+    .logo { font-size:26px; font-weight:900; color:#fff; letter-spacing:2px; margin:0; }
+    .logo span { color:#00ffc8; }
+    .sub { color:#64748b; font-size:12px; margin:6px 0 0; font-family:monospace; text-transform:uppercase; letter-spacing:1px; }
+    .body { padding:40px; text-align:center; }
+    .label { font-size:12px; font-weight:700; color:#64748b; font-family:monospace; text-transform:uppercase; letter-spacing:2px; margin:0 0 20px; }
+    .code-box { display:inline-block; background:#111827; border:2px solid #00ffc820; border-radius:16px; padding:28px 48px; margin:0 0 24px; }
+    .code { font-size:44px; font-weight:900; letter-spacing:12px; color:#00ffc8; font-family:monospace; margin:0; }
+    .expiry { font-size:13px; color:#475569; margin:0 0 32px; }
+    .note { font-size:12px; color:#334155; line-height:1.7; }
+    .footer { padding:20px 40px; border-top:1px solid #1e293b; text-align:center; }
+    .footer-text { font-size:11px; color:#334155; margin:0; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <p class="logo">KOJIE<span>.</span>WORKS</p>
+    <p class="sub">Nuclear Decommissioning Platform &middot; Powered by Guardian Posse</p>
+  </div>
+  <div class="body">
+    <p class="label">Your sign-in code</p>
+    <div class="code-box">
+      <p class="code">${code}</p>
+    </div>
+    <p class="expiry">This code expires in <strong style="color:#e2e8f0">15 minutes</strong>. Do not share it.</p>
+    <p class="note">If you did not request this code, you can safely ignore this email.<br />Someone may have entered your address by mistake.</p>
+  </div>
+  <div class="footer">
+    <p class="footer-text">Kojie.works &middot; Guardian Posse, LLC &middot; Kansas City, KS</p>
+  </div>
+</div>
+</body>
+</html>`.trim();
+
+  const text = `Your Kojie.works sign-in code: ${code}\n\nThis code expires in 15 minutes. Do not share it.\n\nIf you did not request this, ignore this email.\n\nKojie.works · Guardian Posse, LLC · Kansas City, KS`;
+
+  const { error } = await resend.emails.send({
+    from: FROM_ADDRESS,
+    to: [to],
+    subject: `${code} — Your Kojie.works Sign-In Code`,
+    html,
+    text,
+  });
+
+  if (error) throw new Error(`Resend OTP error: ${error.message}`);
+}
 const PORTAL_LINK  = 'https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00';
 
 function getResend(): Resend {
