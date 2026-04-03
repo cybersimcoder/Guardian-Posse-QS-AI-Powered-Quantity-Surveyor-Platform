@@ -22,8 +22,8 @@ import {
   Tooltip as RechartsTooltip, ReferenceLine,
 } from "recharts";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders as buildApiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -229,20 +229,20 @@ export default function ALARADashboard() {
 
   const { data: summary, isLoading: summaryLoading } = useQuery<DoseSummary>({
     queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-summary`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-summary`, { headers: buildApiHeaders() }).then(r => r.json()),
     staleTime: 15000,
     enabled: projectId > 0,
   });
 
   const { data: records = [], isLoading: recordsLoading } = useQuery<DoseRecord[]>({
     queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-records`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/dose-records`, { headers: buildApiHeaders() }).then(r => r.json()),
     staleTime: 15000,
     enabled: projectId > 0,
   });
 
   const { mutate: deleteRecord } = useMutation({
-    mutationFn: (id: number) => fetch(`${API_BASE}/api/dose-records/${id}`, { method: "DELETE" }).then(r => r.json()),
+    mutationFn: (id: number) => fetch(`${API_BASE}/api/dose-records/${id}`, { method: "DELETE", headers: buildApiHeaders() }).then(r => r.json()),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`] });
       qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`] });

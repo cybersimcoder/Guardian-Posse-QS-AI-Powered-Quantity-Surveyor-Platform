@@ -13,8 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-const BASE_URL = import.meta.env.BASE_URL ?? "/guardian-qs/";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 const INSTRUMENT_TYPES = [
   "Temperature", "Pressure", "Flow", "Level", "Analytical", "Position", "Speed", "Current", "Voltage", "Other",

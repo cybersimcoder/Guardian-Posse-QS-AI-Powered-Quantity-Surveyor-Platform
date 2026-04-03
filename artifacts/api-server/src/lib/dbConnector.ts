@@ -131,8 +131,8 @@ async function runPg(cfg: ConnectionConfig, sql: string): Promise<QueryResult> {
     const t0 = Date.now();
     const res = await pool.query(`${sql.trimEnd().replace(/;$/, "")} LIMIT ${MAX_ROWS}`);
     const durationMs = Date.now() - t0;
-    const columns = res.fields.map((f: any) => f.name);
-    const rows = (res.rows as any[]).map(r => columns.map(c => r[c]));
+    const columns: string[] = res.fields.map((f: any) => f.name as string);
+    const rows = (res.rows as any[]).map(r => columns.map((c: string) => r[c]));
     return { columns, rows, rowCount: rows.length, durationMs };
   } finally {
     await pool.end();

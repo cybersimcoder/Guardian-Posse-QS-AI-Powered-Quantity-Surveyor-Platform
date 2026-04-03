@@ -16,8 +16,8 @@ import {
   ShieldAlert, Loader2, X,
 } from "lucide-react";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders as buildApiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 interface NcrEvent {
   id: number; projectId: number; surveyId: number; surveyUnitId: number; measurementId: number;
@@ -63,7 +63,7 @@ export default function NCRAlertPanel({ projectId, compact = false }: Props) {
     mutationFn: ({ id, status, acknowledgedBy, resolutionNotes }: { id: number; status: string; acknowledgedBy?: string; resolutionNotes?: string }) =>
       fetch(`${API_BASE}/api/ncr-events/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...buildApiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ status, acknowledgedBy, resolutionNotes }),
       }).then(r => r.json()),
     onSuccess: () => {

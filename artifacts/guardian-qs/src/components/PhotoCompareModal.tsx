@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 export interface ComparePhoto {
@@ -152,7 +152,7 @@ export function PhotoCompareModal({ open, onClose, photoA, photoB }: PhotoCompar
     try {
       const res = await fetch(`${API_BASE}/api/photos/compare`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ photoA, photoB }),
       });
       if (!res.ok) throw new Error();

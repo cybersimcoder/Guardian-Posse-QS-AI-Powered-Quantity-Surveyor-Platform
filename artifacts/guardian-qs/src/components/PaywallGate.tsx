@@ -6,8 +6,8 @@ import {
   Atom, BarChart3, FileCheck, Camera, Scale, Brain
 } from "lucide-react";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";

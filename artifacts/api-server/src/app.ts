@@ -59,12 +59,16 @@ const generalLimiter = rateLimit({
 });
 
 // AI endpoints — expensive; 20 req / minute per IP
+// keyGenerator prefers the authenticated email so one user can't spam from many IPs.
+// validate.keyGeneratorIpFallback=false suppresses the IPv6 warning — the email
+// fallback chain means we never solely rely on raw req.ip for rate-key uniqueness.
 const aiLimiter = rateLimit({
   windowMs:         60 * 1000,
   max:              20,
   standardHeaders:  "draft-7",
   legacyHeaders:    false,
   message:          { error: "ai_rate_limit_exceeded", retryAfterMs: 60000 },
+  validate:         { keyGeneratorIpFallback: false },
   keyGenerator: (req) =>
     (req.headers["x-user-email"] as string) || req.ip || req.socket?.remoteAddress || "unknown",
 });

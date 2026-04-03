@@ -2,10 +2,9 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, AlertTriangle, FileText, Camera, BarChart3, ChevronRight, X, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 interface TimelineData {
   project: {

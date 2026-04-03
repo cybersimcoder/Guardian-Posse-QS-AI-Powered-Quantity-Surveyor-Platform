@@ -75,8 +75,8 @@ function cellColor(p: number, i: number) {
   return "bg-green-500/15 border-green-500/30 hover:bg-green-500/30";
 }
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 const EMPTY_FORM: Omit<Risk, "id" | "createdAt"> = {
   title: "", category: "schedule", description: "",

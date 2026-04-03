@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   Database, Eye, Shield, TrendingUp, Activity, GitBranch, Calendar,
@@ -11,8 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 
@@ -1421,7 +1420,7 @@ export default function Documents() {
   const handleFeedToProject = () => {
     if (!knowledgeBank) return;
     localStorage.setItem("kojie_knowledge_bank", JSON.stringify(knowledgeBank));
-    window.location.href = `${BASE_URL || "/"}`; // Navigate to dashboard to create project
+    window.location.href = `${import.meta.env.BASE_URL || "/"}`; // Navigate to dashboard to create project
   };
 
   const handleRestoreResult = (entry: KnowledgeEntry) => {

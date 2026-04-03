@@ -455,7 +455,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         surveyPhase,
       },
       isotopeProfiles: Object.fromEntries(
-        isotopes.map(iso => [iso, nuclideInfo[iso] ?? { halfLife: "—", dcglW: "Facility-specific", instrument: "Per RP plan", notes: "" }])
+        isotopes.map((iso: string) => [iso, nuclideInfo[iso] ?? { halfLife: "—", dcglW: "Facility-specific", instrument: "Per RP plan", notes: "" }])
       ),
       gridPlanning: {
         totalGridCentres: gridPointsRequired,

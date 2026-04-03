@@ -14,12 +14,11 @@ import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { NewProjectModal } from "@/components/NewProjectModal";
 import { useAuth } from "@/lib/authContext";
-import { apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
-const KOJIE_BASE = BASE_URL.replace("/guardian-qs", "/kojie-tools");
+const KOJIE_BASE = (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace("/guardian-qs", "/kojie-tools");
 
 const DISCIPLINES = [
   { key: "nuclear",     label: "Nuclear D&D",       icon: Atom,        iconBg: "bg-primary/10",    iconColor: "text-primary",    tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },

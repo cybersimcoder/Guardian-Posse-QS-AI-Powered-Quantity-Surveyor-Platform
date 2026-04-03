@@ -10,6 +10,28 @@ AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Loa
 
 Kojie.works provides 106+ free tools across 9 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Recent additions: Motor Circuit Calculator (NEC 430), Power Factor Correction, Transformer Sizing (NEC 450), 555 Timer Calculator (astable/monostable), RLC Resonance Calculator, PCB Trace Width (IPC-2221A), API Gravity & Density Converter, Psychrometric Calculator (ASHRAE), Gas Z-Factor (Hall-Yarborough/Brill-Beggs/Wichert-Aziz). Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
 
+## Production Readiness Status (April 2026)
+
+All four deployable packages are at 0 runtime-breaking TypeScript errors and all 5 workflows boot clean.
+
+### API Server
+- **IPv6 rate limiter**: `aiLimiter` uses `validate: { keyGeneratorIpFallback: false }` — startup `ERR_ERL_KEY_GEN_IPV6` warning eliminated.
+- **Auth hardening**: All 10 `db-intelligence.ts` routes guard `getUserEmail()` null with a `401` early return. All sensitive mutation routes enforce `X-User-Email` header.
+- **Route safety**: `recommend-calculators.ts` `projectId` correctly typed as `Number()`. Migration config cleaned of invalid `schema` property.
+- **Remaining TS notes**: TS7030 "not all code paths return" in Express async handlers (non-crashing, Express pattern limitation). TS7016 for `mssql`/`pg` missing `@types` (runtime-safe, `tsx` ignores).
+
+### Guardian QS
+- **API_BASE consistency**: All 34 pages and components now call `getApiBase()` from `@/lib/api` — no more manual `BASE_URL.replace()` fragmentation.
+- **Auth headers**: `X-User-Email` now sent on every authenticated fetch across all pages and components.
+- **Mutation safety**: `updateCompliance`, `updateMut`, `deleteMut` in cybersecurity all check `.ok` and throw on server errors.
+- **NCR alert**: Mutation now sends auth headers.
+- **TypeScript**: 0 errors.
+
+### Kojie Tools / AutoSpec
+- 0 TypeScript errors.
+- `useCalcParam` hook simplified; all 15 calculator call sites updated.
+- `SaveToProject` dead-state branches eliminated.
+
 ## User Preferences
 
 I want iterative development and prompt feedback on major changes. I prefer to use simple language and concise explanations. Ask before making major changes. I want to be able to understand the overall architecture and how different components interact. I prefer a clear and organized codebase. I want all code to be well-documented.

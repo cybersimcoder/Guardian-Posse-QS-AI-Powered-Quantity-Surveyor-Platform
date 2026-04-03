@@ -15,8 +15,8 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, AlertTriangle, Clock, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 // MARSSIM NUREG-1575 minimum sample counts
 const MIN_SAMPLES: Record<string, number> = {

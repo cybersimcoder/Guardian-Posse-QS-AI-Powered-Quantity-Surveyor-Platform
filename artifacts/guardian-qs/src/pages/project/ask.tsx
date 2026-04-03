@@ -8,8 +8,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { ConsensusPanel } from "@/components/ConsensusPanel";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 interface Photo {
   id: number;
@@ -143,7 +143,7 @@ export default function AskQuestion() {
 
       const res = await fetch(`${API_BASE}/api/qs/ask`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
 

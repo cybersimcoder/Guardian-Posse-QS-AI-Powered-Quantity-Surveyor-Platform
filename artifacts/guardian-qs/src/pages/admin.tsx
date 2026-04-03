@@ -16,8 +16,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/authContext";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 const ADMIN_KEY = "kojie-admin-2025";
 
 const ALLOWED_ADMIN = "kojie@kojie.works";

@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 interface AiAgent {
   agentName: string;
@@ -91,7 +91,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/claims/ai-assist`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ periodStart, periodEnd }),
       });
       if (!res.ok) throw new Error("AI analysis failed");
@@ -112,7 +112,7 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/claims`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ periodStart, periodEnd }),
       });
       if (!res.ok) throw new Error("Failed to create claim");

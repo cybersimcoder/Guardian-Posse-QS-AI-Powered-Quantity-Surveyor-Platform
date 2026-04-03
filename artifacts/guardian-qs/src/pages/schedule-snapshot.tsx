@@ -8,10 +8,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string; dot: string }> = {
   TK_Complete:  { label: "Complete",     color: "text-green-400",  bg: "bg-green-400",   dot: "bg-green-400" },

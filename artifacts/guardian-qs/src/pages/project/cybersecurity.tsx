@@ -160,13 +160,15 @@ export default function Cybersecurity() {
 
   const updateCompliance = useMutation({
     mutationFn: async ({ framework, controlId, status }: { framework: string; controlId: string; status: string }) => {
-      await fetch(`${API_BASE}/api/projects/${projectId}/compliance-checks`, {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/compliance-checks`, {
         method: "PUT",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ framework, controlId, status }),
       });
+      if (!r.ok) throw new Error(await r.text());
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["compliance-checks", projectId] }),
+    onError:   () => qc.invalidateQueries({ queryKey: ["compliance-checks", projectId] }),
   });
 
   // ── Finding mutations ────────────────────────────────────────────────────────
@@ -185,15 +187,19 @@ export default function Cybersecurity() {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/cyber-findings/${id}`, {
         method: "PATCH", headers: { ...apiHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(data),
       });
+      if (!r.ok) throw new Error(await r.text());
       return r.json();
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["cyber-findings", projectId] }); setShowModal(false); setForm({ ...EMPTY_FORM }); setEditId(null); },
+    onError:   () => qc.invalidateQueries({ queryKey: ["cyber-findings", projectId] }),
   });
   const deleteMut = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(`${API_BASE}/api/projects/${projectId}/cyber-findings/${id}`, { method: "DELETE", headers: apiHeaders() });
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/cyber-findings/${id}`, { method: "DELETE", headers: apiHeaders() });
+      if (!r.ok) throw new Error(await r.text());
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cyber-findings", projectId] }),
+    onError:   () => qc.invalidateQueries({ queryKey: ["cyber-findings", projectId] }),
   });
 
   const openAdd = () => { setEditId(null); setForm({ ...EMPTY_FORM }); setShowModal(true); };

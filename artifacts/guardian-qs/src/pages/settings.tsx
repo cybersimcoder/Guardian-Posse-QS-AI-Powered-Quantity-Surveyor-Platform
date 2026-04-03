@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 const AGENT_STORAGE_KEY = "kojie_agent_config";
 
 const ALL_AGENTS = [

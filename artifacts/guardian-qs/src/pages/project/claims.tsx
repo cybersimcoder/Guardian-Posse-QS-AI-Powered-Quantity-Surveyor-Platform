@@ -9,10 +9,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { exportClaimPDF } from "@/lib/export-pdf";
 import { GenerateClaimModal } from "@/components/GenerateClaimModal";
-import { apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+const API_BASE = getApiBase();
 
 // ── Real KUMC contract tranche structure (mirrors MARSSIM_CONTEXT in backend) ──
 const PAYMENT_TRANCHES = [

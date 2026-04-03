@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface AgentConfig {
@@ -178,10 +178,10 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
           }
         : undefined;
 
-      const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+      const API_BASE = getApiBase();
       const res = await fetch(`${API_BASE}/api/projects/ai-assist`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ name, address, clientName, projectType, buildingCount: Number(buildingCount), knowledgeContext }),
       });
       if (!res.ok) throw new Error();
@@ -202,8 +202,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
     setSubmitting(true);
     setError(null);
     try {
-      const API_BASE2 = BASE_URL.replace("/guardian-qs", "/api-server");
-      const { apiHeaders } = await import("@/lib/api");
+      const API_BASE2 = getApiBase();
       const res = await fetch(`${API_BASE2}/api/projects`, {
         method: "POST",
         headers: apiHeaders(),

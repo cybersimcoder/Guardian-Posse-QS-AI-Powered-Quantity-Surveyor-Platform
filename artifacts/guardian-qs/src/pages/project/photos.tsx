@@ -11,10 +11,8 @@ import { AiAssistModal } from "@/components/AiAssistModal";
 import { PhotoCompareModal, type ComparePhoto } from "@/components/PhotoCompareModal";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
-import { apiHeaders } from "@/lib/api";
-
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase, apiHeaders } from "@/lib/api";
+const API_BASE = getApiBase();
 
 interface UploadedPhoto {
   id: number;

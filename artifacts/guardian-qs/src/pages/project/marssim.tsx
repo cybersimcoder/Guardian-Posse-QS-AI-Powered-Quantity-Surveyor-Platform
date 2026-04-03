@@ -25,8 +25,8 @@ import { exportMarsSimStatusPDF } from "@/lib/export-reports";
 import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const BUILDINGS = ["Smith-East Lab"];

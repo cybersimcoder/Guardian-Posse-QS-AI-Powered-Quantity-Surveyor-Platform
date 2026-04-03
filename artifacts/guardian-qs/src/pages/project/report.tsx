@@ -2,8 +2,8 @@ import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Printer, ArrowLeft, FileText, CheckCircle2, XCircle, BarChart2, Zap, ShieldAlert, Activity, TrendingUp } from "lucide-react";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 interface Project { id: number; name: string; description?: string; location?: string; status?: string; }
 interface CalcSession {
@@ -190,7 +190,7 @@ export default function ProjectReport() {
       <div className="report-page">
         {/* Action bar — hidden on print */}
         <div className="actions-bar no-print">
-          <a href={`${BASE_URL}/projects/${id}`} className="btn-back">
+          <a href={`${(import.meta.env.BASE_URL ?? "").replace(/\/$/, "")}/projects/${id}`} className="btn-back">
             <ArrowLeft style={{ width: "0.9rem", height: "0.9rem" }} />
             Back to Project
           </a>

@@ -19,8 +19,8 @@ import {
   exportMarsSimStatusPDF,
 } from "@/lib/export-reports";
 
-const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 type ReportState = "idle" | "loading" | "done" | "error";
 type RawFormat = "csv" | "json";

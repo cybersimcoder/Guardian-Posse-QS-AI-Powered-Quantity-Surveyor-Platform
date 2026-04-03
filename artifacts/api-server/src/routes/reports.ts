@@ -424,7 +424,7 @@ router.get("/reports/marssim-status", async (req, res) => {
 
   // Survey unit status derived from measurements
   const surveyUnitStatus = ctx.surveyClasses.flatMap((cls: any) =>
-    cls.units.map((unit, i) => {
+    cls.units.map((unit: any, i: number) => {
       const relevantMeasurements = measurements.filter((_, mi) => mi % cls.units.length === i);
       const flagged = relevantMeasurements.filter(m => m.flaggedForReview).length;
       const verified = relevantMeasurements.filter(m => m.verified).length;

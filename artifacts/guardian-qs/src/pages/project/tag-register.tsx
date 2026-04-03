@@ -10,8 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-const BASE_URL = import.meta.env.BASE_URL ?? "/guardian-qs/";
-const API_BASE = BASE_URL.replace("/guardian-qs", "/api-server");
+import { getApiBase } from "@/lib/api";
+const API_BASE = getApiBase();
 
 const DATA_TYPES = ["REAL", "INT", "DINT", "BOOL", "STRING", "WORD", "DWORD", "FLOAT", "DOUBLE"];
 const PROTOCOLS = ["Modbus TCP", "Modbus RTU", "EtherNet/IP", "Profibus DP", "OPC-UA", "DNP3", "IEC-61850", "BACnet", "Serial ASCII", "Internal"];
