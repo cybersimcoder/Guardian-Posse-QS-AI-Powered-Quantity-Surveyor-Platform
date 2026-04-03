@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Camera, MessageSquare, LineChart, FileText, Settings,
   ShieldCheck, HardHat, FileSpreadsheet, Shield, Scale, FileCode2, Mail,
-  BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network,
+  BookOpen, Users, Brain, Zap, LogOut, CreditCard, UserCircle2, Network, Sparkles,
   Atom, Lock, CalendarDays, Radiation, BarChart3, Hash, CheckSquare, Trash2,
   Timer, FlaskConical, Ruler, Activity, Grid3x3, Flame, Database,
   ExternalLink, Wind, Sigma, Droplets, CalendarClock, Gauge, Thermometer,
@@ -265,6 +265,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Document Intelligence",  path: "/documents",            icon: FileCode2 },
     { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
     { name: "Database Intelligence",  path: "/database-intelligence",icon: Database,        highlight: "teal" },
+    { name: "Regulatory Intelligence", path: "/reg-assist",           icon: Sparkles,    highlight: "teal" },
     { name: "Blog",                   path: "/blogs",                icon: BookOpen },
     { name: "Community Hub",          path: "/community",            icon: Users },
     ...(isAdminUser ? [

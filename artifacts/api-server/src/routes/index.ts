@@ -51,6 +51,7 @@ import monteCarloRouter from "./monte-carlo";
 import fredRouter from "./fred";
 import radnetRouter from "./radnet";
 import envirofactsRouter from "./envirofacts";
+import regAssistRouter from "./reg-assist";
 
 const router: IRouter = Router();
 
@@ -106,5 +107,6 @@ router.use(monteCarloRouter);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
+router.use(regAssistRouter);
 
 export default router;

@@ -40,6 +40,7 @@ import ProjectControls from "@/pages/project/controls";
 import Cybersecurity from "@/pages/project/cybersecurity";
 import MonteCarloAnalysis from "@/pages/project/monte-carlo";
 import ProgramDashboard from "@/pages/program-dashboard";
+import RegAssist from "@/pages/RegAssist";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -100,6 +101,7 @@ function Router() {
         <Route path="/knowledge-graph" component={KnowledgeGraph} />
         <Route path="/database-intelligence" component={DatabaseIntelligence} />
         <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
+        <Route path="/reg-assist" component={RegAssist} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />
