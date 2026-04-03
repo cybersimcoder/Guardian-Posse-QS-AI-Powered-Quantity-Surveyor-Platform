@@ -50,19 +50,34 @@ interface HistoryEntry {
 
 const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
   { label: "10 CFR 20.1402", q: "What does 10 CFR 20.1402 require for unrestricted release, and how does the platform support compliance?", category: "NRC" },
+  { label: "10 CFR 20.1201 Dose Limits", q: "What are the occupational dose limits under 10 CFR 20.1201 and how does ALARA apply?", category: "NRC" },
+  { label: "NRC RG 1.86", q: "What are the NRC Regulatory Guide 1.86 residual radioactivity limits and how do they relate to MARSSIM FSS criteria?", category: "NRC" },
+  { label: "NRC RG 8.8 ALARA", q: "What does NRC Regulatory Guide 8.8 require for ALARA implementation and how does the platform support it?", category: "NRC" },
   { label: "MARSSIM WRS Test", q: "When is the Wilcoxon Rank Sum test required under MARSSIM and what are the statistical criteria?", category: "MARSSIM" },
   { label: "MARSSIM Sign Test", q: "When is the Sign Test used instead of the WRS test under MARSSIM, and what does the platform provide?", category: "MARSSIM" },
   { label: "EMC — Hotspot Rule", q: "What is the Elevated Measurement Comparison rule in MARSSIM and when does it trigger a non-conformance?", category: "MARSSIM" },
   { label: "MARSSIM Class 1 Scan", q: "What are the 100% scan coverage requirements for Class 1 areas under MARSSIM?", category: "MARSSIM" },
-  { label: "NUREG-1757 H-3", q: "What does NUREG-1757 require for tritium (H-3) measurement methods during decommissioning?", category: "NUREG" },
+  { label: "NUREG-1757 H-3 LSC", q: "What does NUREG-1757 require for tritium (H-3) measurement methods during decommissioning?", category: "NUREG" },
   { label: "NUREG-1757 Instrument Cal", q: "What are the calibration record requirements for survey instruments under NUREG-1757?", category: "NUREG" },
+  { label: "NUREG/CR-5512 DCF Tables", q: "When should NUREG/CR-5512 be used instead of NUREG-1757 for dose conversion factor selection?", category: "NUREG" },
+  { label: "10 CFR 61.55 LLW Class", q: "How does 10 CFR 61.55 classify low-level radioactive waste and what does the platform's LLW calculator provide?", category: "LLW" },
+  { label: "DOT 49 CFR 172 — RAM Labels", q: "What does 49 CFR 172 require for radioactive material shipping labels (White-I, Yellow-II, Yellow-III) and Transport Index?", category: "Transport" },
+  { label: "DOT 49 CFR 173 — A1/A2 Limits", q: "What are the DOT A1 and A2 activity limits for radioactive material packages and how are they used for Type A vs Type B packages?", category: "Transport" },
   { label: "Kansas KDHE K.A.R. 28-35", q: "How does Kansas Agreement State K.A.R. 28-35 differ from NRC requirements for decommissioning?", category: "Kansas" },
   { label: "DOE-STD-1098 Air Sampling", q: "What does DOE-STD-1098-2008 require for air sample field count reports and DAC-hour tracking?", category: "DOE" },
+  { label: "ANSI N13.1 Air Sampling", q: "What does ANSI N13.1-2011 require for airborne radioactivity sampling at nuclear facilities?", category: "DOE" },
+  { label: "40 CFR 61 Subpart H NESHAP", q: "What does 40 CFR Part 61 Subpart H require for airborne radionuclide emissions from NRC-licensed facilities?", category: "EPA" },
+  { label: "OSHA HAZWOPER 1910.120", q: "What does OSHA 29 CFR 1910.120 HAZWOPER require for workers at nuclear D&D sites and what are the training requirements?", category: "OSHA" },
+  { label: "OSHA Respiratory 1910.134", q: "When is respiratory protection required under OSHA 1910.134 and how does air concentration data trigger it?", category: "OSHA" },
+  { label: "NFPA 70E Arc Flash", q: "What does NFPA 70E require for arc flash hazard analysis and PPE selection before working on energized electrical equipment?", category: "Electrical" },
   { label: "NEC 430 Motor Circuits", q: "What does NEC 430 require for motor branch circuit conductor sizing and overcurrent protection?", category: "Electrical" },
   { label: "IEEE 519 Harmonics", q: "What are the IEEE 519 harmonic distortion limits at the point of common coupling?", category: "Electrical" },
+  { label: "API 520 Relief Valve Sizing", q: "How does API 520 Part I specify relief valve orifice sizing and what correction factors apply for back-pressure service?", category: "Process" },
   { label: "ASCE 7-22 Seismic", q: "How does ASCE 7-22 define seismic design categories and what are the key parameters needed?", category: "Structural" },
+  { label: "IEC 62443 ICS Cybersecurity", q: "What does IEC 62443 require for cybersecurity of industrial control systems at nuclear facilities and what does Guardian QS provide?", category: "Cyber" },
+  { label: "NCRP 147 Shielding", q: "How does NCRP Report 147 define primary and secondary barrier thickness calculations for medical X-ray facilities?", category: "Shielding" },
+  { label: "NCRP 160 Background Dose", q: "What does NCRP Report 160 say about average US background dose and how does the platform use this data?", category: "Shielding" },
   { label: "10 CFR 35.75 Patient Release", q: "What are the patient release criteria under 10 CFR 35.75 and what does the platform provide?", category: "Medical" },
-  { label: "10 CFR 20.1201 Dose Limits", q: "What are the occupational dose limits under 10 CFR 20.1201 and how does ALARA apply?", category: "NRC" },
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -71,8 +86,15 @@ const CATEGORY_COLORS: Record<string, string> = {
   NUREG:      "bg-purple-900/40 text-purple-300 border-purple-700/40 hover:bg-purple-800/50",
   Kansas:     "bg-amber-900/40 text-amber-300 border-amber-700/40 hover:bg-amber-800/50",
   DOE:        "bg-orange-900/40 text-orange-300 border-orange-700/40 hover:bg-orange-800/50",
+  EPA:        "bg-green-900/40 text-green-300 border-green-700/40 hover:bg-green-800/50",
+  OSHA:       "bg-red-900/40 text-red-300 border-red-700/40 hover:bg-red-800/50",
+  LLW:        "bg-cyan-900/40 text-cyan-300 border-cyan-700/40 hover:bg-cyan-800/50",
+  Transport:  "bg-indigo-900/40 text-indigo-300 border-indigo-700/40 hover:bg-indigo-800/50",
   Electrical: "bg-yellow-900/40 text-yellow-300 border-yellow-700/40 hover:bg-yellow-800/50",
+  Process:    "bg-lime-900/40 text-lime-300 border-lime-700/40 hover:bg-lime-800/50",
   Structural: "bg-stone-700/40 text-stone-300 border-stone-600/40 hover:bg-stone-700/50",
+  Cyber:      "bg-violet-900/40 text-violet-300 border-violet-700/40 hover:bg-violet-800/50",
+  Shielding:  "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700/40 hover:bg-fuchsia-800/50",
   Medical:    "bg-rose-900/40 text-rose-300 border-rose-700/40 hover:bg-rose-800/50",
 };
 
@@ -88,7 +110,7 @@ const COVERAGE_CONFIG = {
   gap:      { icon: <XCircle className="w-3.5 h-3.5" />,       label: "Gap",    color: "text-red-400 border-red-400/30 bg-red-400/10" },
 };
 
-const CATEGORY_FILTER = ["All", "NRC", "MARSSIM", "NUREG", "Kansas", "DOE", "Electrical", "Structural", "Medical"];
+const CATEGORY_FILTER = ["All", "NRC", "MARSSIM", "NUREG", "LLW", "Transport", "DOE", "EPA", "OSHA", "Electrical", "Process", "Structural", "Cyber", "Shielding", "Medical", "Kansas"];
 
 export default function RegAssist() {
   const [question, setQuestion]   = useState("");
