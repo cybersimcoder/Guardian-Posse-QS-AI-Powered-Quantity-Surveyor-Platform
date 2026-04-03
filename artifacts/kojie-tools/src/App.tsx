@@ -156,6 +156,11 @@ import MTBFCalculator from "@/pages/MTBFCalculator";
 import EOQCalculator from "@/pages/EOQCalculator";
 import QueuingCalculator from "@/pages/QueuingCalculator";
 import LineBalancing from "@/pages/LineBalancing";
+import MachinistTapDrill from "@/pages/MachinistTapDrill";
+import MachinistFeedsAndSpeeds from "@/pages/MachinistFeedsAndSpeeds";
+import MachinistTaperCalculator from "@/pages/MachinistTaperCalculator";
+import MachinistGCodeTranslator from "@/pages/MachinistGCodeTranslator";
+import MachinistKnurling from "@/pages/MachinistKnurling";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -315,6 +320,11 @@ function Router() {
           <Route path="/eoq-calculator" component={EOQCalculator} />
           <Route path="/queuing-calculator" component={QueuingCalculator} />
           <Route path="/line-balancing" component={LineBalancing} />
+          <Route path="/machinist-tap-drill" component={MachinistTapDrill} />
+          <Route path="/machinist-feeds-speeds" component={MachinistFeedsAndSpeeds} />
+          <Route path="/machinist-taper-calculator" component={MachinistTaperCalculator} />
+          <Route path="/machinist-gcode-translator" component={MachinistGCodeTranslator} />
+          <Route path="/machinist-knurling" component={MachinistKnurling} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />

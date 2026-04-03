@@ -9,7 +9,7 @@ import {
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
-  RefreshCcw, Users, Radio, Wifi,
+  RefreshCcw, Users, Radio, Wifi, Wrench, Crosshair,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -197,6 +197,14 @@ const CYBERSECURITY_TOOLS: ToolDef[] = [
   { slug: "port-risk",              label: "Firewall Port Risk Reference",      desc: "26 critical ports with risk level (Critical–Low), exploit history, and block/allow recommendation — RDP, SMB, Redis, MongoDB, Docker API, Elasticsearch. NIST 800-171 mapped.", icon: <Layers className="w-5 h-5" /> },
 ];
 
+const MACHINE_SHOP_TOOLS: ToolDef[] = [
+  { slug: "machinist-tap-drill",       label: "Tap & Drill Master",           desc: "Complete UNC/UNF/Metric tap drill chart — 75% and 50% thread engagement, number/letter drill decimal equivalents, fraction↔decimal↔mm converter. The definitive at-the-vise reference.", icon: <Grid3x3 className="w-5 h-5" />, hot: true },
+  { slug: "machinist-feeds-speeds",    label: "Feeds & Speeds Calculator",    desc: "24 materials × HSS and carbide — SFM tables, RPM, feed rate, chip load with visual gauge output. Operations: end mill, slot, face mill, drill, ream, tap, OD turning, boring.", icon: <Gauge className="w-5 h-5" />, hot: true },
+  { slug: "machinist-taper-calculator",label: "Taper Reference & Calculator", desc: "Morse MT0–MT6, CAT/BT 30/40/50, HSK, R8, 5C, Jacobs, Brown & Sharpe — TPI, TPF, included angle, and dimensions for every standard. Custom taper angle calculator + ball/pin gauge offset for CMM.", icon: <Crosshair className="w-5 h-5" />, hot: true },
+  { slug: "machinist-gcode-translator",label: "Plain English → G-Code",       desc: "Describe your cut in plain English and get G-code, step-by-step conversational setup instructions, and Mazatrol-style output for Mazak milling centers. Drilling, tapping, milling, turning, reaming.", icon: <Code2 className="w-5 h-5" />, hot: true },
+  { slug: "machinist-knurling",        label: "Knurling Tracker Calculator",  desc: "Eliminate the drunken knurl. Find the exact workpiece diameter where your knurl pitch tracks cleanly — (n × pitch) / π for integer n. 6 pitch standards, visual groove preview, clean-tracking table.", icon: <RefreshCcw className="w-5 h-5" />, hot: true },
+];
+
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [
   { slug: "idea-engineering",    label: "Idea Engineering",      desc: "Two-part forge tool: structure any raw engineering idea into a scoping brief (Canvas), then map your engineering mindset to one of 5 innovation archetypes (DNA Profiler) — AES-256-GCM encrypted, device-local, zero PII transmitted", icon: <Rocket className="w-5 h-5" />, hot: true },
   { slug: "meta-prompt-builder", label: "Meta-Prompt Builder",   desc: "Describe your idea → fully structured AI meta-prompt: stack, database, agent orchestra (12 roles), compliance, deploy targets — Claude Code / GPT-4 / Agent Orchestra ready", icon: <Rocket className="w-5 h-5" />, hot: true },
@@ -372,6 +380,19 @@ const CATEGORY_META = [
     headline: "CVSS v3.1 · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
+  },
+  {
+    key: "machine-shop",
+    label: "Machine Shop & Precision Machining",
+    color: "text-amber-400",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/20 hover:border-amber-500/50",
+    glow: "from-amber-500/10 to-transparent",
+    badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    icon: <Wrench className="w-6 h-6" />,
+    headline: "Tap & Drill · Feeds & Speeds · Tapers · Plain English → G-Code · Knurling",
+    desc: "Precision machining tools from a machinist's perspective — built in the shop, idea engineered for Mazak milling centers and beyond. Complete UNC/UNF/metric tap drill chart, 24-material feeds & speeds calculator with visual RPM gauge, every major taper standard with ball gauge offset, a knurling tracker that eliminates the drunken knurl, and a plain English → G-code translator with Mazatrol conversational output.",
+    tools: MACHINE_SHOP_TOOLS,
   },
   {
     key: "innovation-forge",

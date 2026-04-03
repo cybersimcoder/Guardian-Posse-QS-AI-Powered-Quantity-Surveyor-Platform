@@ -243,6 +243,19 @@ const CATEGORIES = [
       { label: "Loop Scaling Calculator",    path: "/loop-scaling-calculator",                                desc: "4-20mA ↔ engineering units · LRV/URV full-span table" },
     ],
   },
+  {
+    key: "machine-shop",
+    label: "MACHINE SHOP",
+    fullLabel: "Machine Shop & Precision Machining",
+    twoCol: false,
+    tools: [
+      { label: "Tap & Drill Master",          path: "/machinist-tap-drill",          desc: "UNC/UNF/Metric chart · 75%/50% engagement · fraction↔decimal↔mm" },
+      { label: "Feeds & Speeds Calculator",   path: "/machinist-feeds-speeds",       desc: "24 materials · HSS & carbide · RPM/feed/chip load gauges" },
+      { label: "Taper Reference & Calc",      path: "/machinist-taper-calculator",   desc: "Morse/CAT/BT/HSK/R8/5C/Jacobs · ball gauge offset · custom angle" },
+      { label: "Plain English → G-Code",      path: "/machinist-gcode-translator",   desc: "Natural language → G-code + conversational steps + Mazatrol" },
+      { label: "Knurling Tracker Calculator", path: "/machinist-knurling",           desc: "Clean-tracking diameter · eliminate drunken knurl · 6 pitch standards" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [
