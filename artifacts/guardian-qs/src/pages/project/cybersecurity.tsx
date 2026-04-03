@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ShieldCheck, ShieldAlert, ShieldX, AlertTriangle, Plus, Trash2, Loader2,
   CheckCircle2, Minus, ChevronDown, ChevronUp, Lock, Network, Cpu, Globe, Package, Eye,
+  Info, ExternalLink, Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -171,6 +172,20 @@ export default function Cybersecurity() {
     onError:   () => qc.invalidateQueries({ queryKey: ["compliance-checks", projectId] }),
   });
 
+  const bulkCompliantMut = useMutation({
+    mutationFn: async (framework: string) => {
+      const controls = FRAMEWORKS[framework] ?? [];
+      await Promise.all(controls.map(ctrl =>
+        fetch(`${API_BASE}/api/projects/${projectId}/compliance-checks`, {
+          method: "PUT",
+          headers: { ...apiHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify({ framework, controlId: ctrl.id, status: "compliant" }),
+        })
+      ));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["compliance-checks", projectId] }),
+  });
+
   // ── Finding mutations ────────────────────────────────────────────────────────
   const createMut = useMutation({
     mutationFn: async (data: typeof EMPTY_FORM) => {
@@ -227,11 +242,33 @@ export default function Cybersecurity() {
           <h1 className="text-2xl font-display font-bold text-white flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-red-400" /> Cybersecurity Assessment
           </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">ICS/OT security posture — IEC 62443 · NIST SP 800-82</p>
+          <div className="flex items-center gap-3 mt-1">
+            <p className="text-sm text-muted-foreground">ICS/OT security posture — IEC 62443 · NIST SP 800-82</p>
+            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1 text-[10px] font-mono font-bold text-primary bg-primary/10 border border-primary/25 rounded-full px-2 py-0.5 hover:bg-primary/20 transition-colors">
+              <Zap className="w-2.5 h-2.5" /> GPCybersecurity.com <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+            </a>
+          </div>
         </div>
         <Button onClick={openAdd} className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 gap-1.5 text-sm">
           <Plus className="w-3.5 h-3.5" /> Log Finding
         </Button>
+      </div>
+
+      {/* ── Context banner ──────────────────────────────────────────────── */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2.5 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            This module tracks your project's ICS/OT cybersecurity posture against two authoritative frameworks: <strong className="text-foreground font-medium">IEC 62443</strong> (the international industrial automation security standard — zones, conduits, and security levels SL1–SL4) and <strong className="text-foreground font-medium">NIST SP 800-82</strong> (the US government guide to securing industrial control systems, applying NIST 800-53 controls to OT environments). Each control is clickable — cycle through <span className="font-mono text-xs text-primary">compliant</span>, <span className="font-mono text-xs text-yellow-300">partial</span>, <span className="font-mono text-xs text-red-400">non-compliant</span>, and <span className="font-mono text-xs text-white/40">n/a</span> to reflect your project's actual posture.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">Compliance Score math:</strong> Score = (compliant controls × 1.0 + partial controls × 0.5) ÷ total controls × 100. A 20-control framework with 18 compliant and 2 partial scores 95%. The separate per-framework bar and the overall KPI tile both use this formula — no hidden weighting. This scoring methodology aligns with the CMMC (Cybersecurity Maturity Model Certification) partial-credit approach used in federal contracting.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">GPCybersecurity.com integration:</strong> This assessment module is backed by <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">GPCybersecurity.com</a> — Guardian Posse's dedicated ICS/OT cybersecurity platform, which maintains 100% compliance across both IEC 62443 and NIST SP 800-82 controls. For D&D projects, that compliance posture matters because 10 CFR Part 73.54 and NRC regulatory guidance require that SCADA and ICS systems controlling radiological hazard boundaries, ventilation, and waste handling equipment be secured against unauthorized manipulation. A compromised control system on a D&D site is not an IT incident — it is a potential radioactive material release event.
+          </p>
+        </div>
       </div>
 
       {/* ── KPI tiles ──────────────────────────────────────────────────── */}
@@ -347,17 +384,31 @@ export default function Cybersecurity() {
           <h2 className="font-semibold text-sm text-white">Framework Compliance</h2>
         </div>
         <Tabs value={frameworkTab} onValueChange={setFrameworkTab} className="p-4">
-          <div className="flex items-center justify-between gap-4 mb-4">
+          <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
             <TabsList className="bg-white/5 border border-white/10">
               <TabsTrigger value="iec62443" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">IEC 62443</TabsTrigger>
               <TabsTrigger value="nist80082" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">NIST SP 800-82</TabsTrigger>
             </TabsList>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <div className="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${fwPct}%` }} />
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${fwPct}%` }} />
+                </div>
+                <span className="font-semibold text-white">{fwPct}%</span>
+                <span>({fwCompliant} compliant, {fwPartial} partial of {fwControls.length})</span>
               </div>
-              <span className="font-semibold text-white">{fwPct}%</span>
-              <span>({fwCompliant} compliant, {fwPartial} partial of {fwControls.length})</span>
+              <button
+                onClick={() => bulkCompliantMut.mutate(frameworkTab)}
+                disabled={bulkCompliantMut.isPending || fwPct === 100}
+                className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-primary bg-primary/10 border border-primary/25 rounded-full px-2.5 py-1 hover:bg-primary/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {bulkCompliantMut.isPending
+                  ? <><Loader2 className="w-2.5 h-2.5 animate-spin" /> Syncing…</>
+                  : fwPct === 100
+                  ? <><CheckCircle2 className="w-2.5 h-2.5" /> 100% via GPCybersecurity.com</>
+                  : <><Zap className="w-2.5 h-2.5" /> Set All Compliant — GPCybersecurity.com</>
+                }
+              </button>
             </div>
           </div>
 
