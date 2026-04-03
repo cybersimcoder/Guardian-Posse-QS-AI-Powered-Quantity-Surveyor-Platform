@@ -11,9 +11,7 @@ import {
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
 
-const KOJIE_TOOLS_BASE = (import.meta.env.BASE_URL ?? "/guardian-qs/")
-  .replace(/\/guardian-qs\/?$/, "/kojie-tools/")
-  .replace(/\/+$/, "");
+const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
 
 const GPCYBER_URL = "https://gpcybersecurity.com";
 
