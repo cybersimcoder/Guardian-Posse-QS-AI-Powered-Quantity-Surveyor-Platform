@@ -185,6 +185,17 @@ const INDUSTRIAL_AUTOMATION_TOOLS: ToolDef[] = [
   { slug: "loop-scaling-calculator",  label: "Loop Scaling Calculator",      desc: "4-20 mA → engineering units with LRV/URV span table and PLC register scaling formula — ISA-5.1; catches zero-suppressed and elevated-zero spans", icon: <Gauge className="w-5 h-5" /> },
 ];
 
+const CYBERSECURITY_TOOLS: ToolDef[] = [
+  { slug: "cvss-calculator",    label: "CVSS v3.1 Score Calculator",    desc: "Full NVD base score — AV, AC, PR, UI, Scope, CIA impact → severity (None/Low/Medium/High/Critical), CVSS vector string for Tenable/Qualys/Rapid7", icon: <Shield className="w-5 h-5" />, hot: true },
+  { slug: "password-entropy",   label: "Password Entropy Calculator",   desc: "Shannon entropy in bits, character set analysis, crack time at GPU hash rates (bcrypt, NTLM, MD5, SHA-256) — NIST SP 800-63B compliance check", icon: <ShieldCheck className="w-5 h-5" />, hot: true },
+  { slug: "nist-800-171",       label: "NIST 800-171 Self-Assessment",  desc: "All 14 control families, 110 requirements, Met/Partial/Not Met status — compliance score, CMMC Level 2 readiness, Sovereign144 / GPCybersecurity integration", icon: <ShieldAlert className="w-5 h-5" />, hot: true },
+];
+
+const INNOVATION_FORGE_TOOLS: ToolDef[] = [
+  { slug: "meta-prompt-builder", label: "Meta-Prompt Builder",   desc: "Describe your idea → fully structured AI meta-prompt: stack, database, agent orchestra (12 roles), compliance, deploy targets — Claude Code / GPT-4 / Agent Orchestra ready", icon: <Rocket className="w-5 h-5" />, hot: true },
+  { slug: "tech-stack-advisor",  label: "Tech Stack Advisor",    desc: "8 questions → ranked stack recommendation with trade-off analysis — Next.js, FastAPI, Go, Flutter, React Native, Django — deploy targets and reasoning included", icon: <Code2 className="w-5 h-5" />, hot: true },
+];
+
 const CATEGORY_META = [
   {
     key: "nuclear",
@@ -341,6 +352,32 @@ const CATEGORY_META = [
     headline: "PLC I/O BOM · DP Flow (ISO 5167) · 4-20 mA Loop · RTD · Thermocouple · VFD → AutoSpec",
     desc: "From the panel to the field junction box. Brand-agnostic I&C tools that automation engineers search for and can't find free: PLC rack count & power budget (ISA-5.4 spare %), orifice plate DP flow (ISO 5167-2), 4-20 mA loop compliance voltage (ISA-5.1 + HART), PT100/PT1000 Callendar–Van Dusen, IEC 60584 thermocouple mV↔°C with CJC, and loop scaling formulas for PLC commissioning. VFD sizing, servo inertia ratio, harmonic THD (IEEE 519), braking resistors, and motion profiles live in AutoSpec.",
     tools: INDUSTRIAL_AUTOMATION_TOOLS,
+  },
+  {
+    key: "cybersecurity",
+    label: "Cybersecurity Engineering",
+    color: "text-emerald-400",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/20 hover:border-emerald-500/50",
+    glow: "from-emerald-500/10 to-transparent",
+    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    icon: <Shield className="w-6 h-6" />,
+    headline: "CVSS v3.1 · Password Entropy · NIST 800-171 · Sovereign144 · GPCybersecurity",
+    desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
+    tools: CYBERSECURITY_TOOLS,
+  },
+  {
+    key: "innovation-forge",
+    label: "Innovation Forge",
+    color: "text-indigo-400",
+    bg: "bg-indigo-500/10",
+    border: "border-indigo-500/20 hover:border-indigo-500/50",
+    glow: "from-indigo-500/10 to-transparent",
+    badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
+    icon: <Rocket className="w-6 h-6" />,
+    headline: "Meta-Prompt Builder · Tech Stack Advisor · Agent Orchestra · Claude Code Handoff",
+    desc: "Where ideas become production code. The Innovation Forge starts with a plain English idea and builds a complete AI meta-prompt through 5 forge stages: Analyze → Architect → Generate → Package → Deploy. The Symphony Conductor assigns 12 specialized AI agents (Security, Testing, DevOps, Docs, Compliance, and more). One-click Claude Code handoff with full context transfer. Tech Stack Advisor maps project requirements to battle-tested stacks with trade-off analysis across React, Next.js, FastAPI, Go, Flutter, and more.",
+    tools: INNOVATION_FORGE_TOOLS,
   },
 ];
 

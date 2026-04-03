@@ -65,6 +65,11 @@ import FastenerTorqueCalculator from "@/pages/FastenerTorqueCalculator";
 import SubnetCalculator from "@/pages/SubnetCalculator";
 import VLSMPlanner from "@/pages/VLSMPlanner";
 import TCPThroughputCalculator from "@/pages/TCPThroughputCalculator";
+import CVSSCalculator from "@/pages/CVSSCalculator";
+import PasswordEntropyCalculator from "@/pages/PasswordEntropyCalculator";
+import NIST171Tracker from "@/pages/NIST171Tracker";
+import MetaPromptBuilder from "@/pages/MetaPromptBuilder";
+import TechStackAdvisor from "@/pages/TechStackAdvisor";
 import WiFiPathLossCalculator from "@/pages/WiFiPathLossCalculator";
 import VoIPBandwidthCalculator from "@/pages/VoIPBandwidthCalculator";
 import NetworkPPSCalculator from "@/pages/NetworkPPSCalculator";
@@ -261,6 +266,11 @@ function Router() {
           <Route path="/wifi-path-loss" component={WiFiPathLossCalculator} />
           <Route path="/voip-bandwidth" component={VoIPBandwidthCalculator} />
           <Route path="/network-pps" component={NetworkPPSCalculator} />
+          <Route path="/cvss-calculator" component={CVSSCalculator} />
+          <Route path="/password-entropy" component={PasswordEntropyCalculator} />
+          <Route path="/nist-800-171" component={NIST171Tracker} />
+          <Route path="/meta-prompt-builder" component={MetaPromptBuilder} />
+          <Route path="/tech-stack-advisor" component={TechStackAdvisor} />
           <Route path="/base-converter" component={BaseConverter} />
           <Route path="/data-transfer-time" component={DataTransferTime} />
           <Route path="/raid-calculator" component={RaidCalculator} />
