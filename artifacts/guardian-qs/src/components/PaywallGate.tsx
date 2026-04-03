@@ -888,7 +888,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 </div>
               ))}
               <span className="text-xs text-muted-foreground ml-2 font-mono">
-                {signupStep === 1 ? "Your Details" : signupStep === 2 ? "Your Organisation" : "Last Question"}
+                {signupStep === 1 ? "Your Details" : signupStep === 2 ? "Your Organization" : "Last Question"}
               </span>
             </div>
 
@@ -925,7 +925,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <label className="flex items-start gap-3 cursor-pointer group">
                     <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer" />
                     <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
-                      I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organisation.
+                      I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organization.
                     </span>
                   </label>
                   {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
@@ -941,12 +941,12 @@ export function PaywallGate({ children }: PaywallGateProps) {
             {signupStep === 2 && (
               <>
                 <div className="mb-6">
-                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Your Organisation</h1>
-                  <p className="text-sm text-muted-foreground">Helps us personalise your onboarding. Optional but recommended.</p>
+                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Your Organization</h1>
+                  <p className="text-sm text-muted-foreground">Helps us personalize your onboarding. Optional but recommended.</p>
                 </div>
                 <form onSubmit={handleStep2} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organisation</label>
+                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organization</label>
                     <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Collins Federal Services"
                       className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
                   </div>
