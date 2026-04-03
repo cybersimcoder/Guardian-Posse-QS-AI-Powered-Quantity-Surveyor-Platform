@@ -46,6 +46,10 @@ const PAGE_LABELS: Record<string, string> = {
   oee:               "OEE Dashboard",
   controls:          "Project Controls / EVM",
   cyber:             "Cybersecurity Assessment",
+  alara:             "ALARA Dose Tracking",
+  claims:            "Progress Claims",
+  measurements:      "Measurements & BOQ",
+  "monte-carlo":     "Monte Carlo Schedule Risk",
 };
 
 // ── Severity styling ──────────────────────────────────────────────────────────

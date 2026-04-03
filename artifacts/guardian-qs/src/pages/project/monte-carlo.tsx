@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, BarChart, Bar, Cell, ReferenceLine, Legend,
@@ -799,6 +800,8 @@ export default function MonteCarloAnalysis() {
           ))}
         </div>
       )}
+
+      <AIInsightPanel projectId={projectId} page="monte-carlo" />
     </div>
   );
 }

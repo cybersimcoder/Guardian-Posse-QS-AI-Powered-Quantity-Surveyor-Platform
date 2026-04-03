@@ -3,8 +3,9 @@ import { useRoute } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Activity, ArrowUpRight, TrendingUp, AlertTriangle, ShieldCheck,
-  Loader2, Plus, X, PackageOpen,
+  Loader2, Plus, X, PackageOpen, Info,
 } from "lucide-react";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, Legend } from "recharts";
 
@@ -121,6 +123,22 @@ export default function MeasurementsDashboard() {
         <Button size="sm" onClick={() => setShowAdd(true)} className="shrink-0">
           <Plus className="w-4 h-4 mr-1" /> Add BOQ Item
         </Button>
+      </div>
+
+      {/* Context Banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2.5 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            The Bill of Quantities (BOQ) is the contractual link between physical work completed and payment entitlement — but for nuclear D&D it is also the link between survey coverage and NRC license termination. Each BOQ line item represents a defined scope of work in a specific area of the Smith-East Lab. When a BOQ item reaches 100% measured quantity, it means every square metre, linear metre, or unit count in that area has been physically surveyed or decontaminated and the measurement is captured in the AI consensus engine. <strong className="text-foreground font-medium">Incomplete BOQ coverage = incomplete survey area coverage = MARSSIM statistical tests will fail.</strong>
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">MARSSIM Survey Classes:</strong> Tag each BOQ item to its survey class — <span className="font-mono text-xs text-red-400">Class 1</span> areas are closest to the radioactive source (highest contamination potential, most scans per unit area required); <span className="font-mono text-xs text-yellow-300">Class 2</span> areas are less impacted but still require systematic survey; <span className="font-mono text-xs text-primary">Class 3</span> areas have no reasonable potential for contamination and require only confirmatory scans. NRC NUREG-1757 Vol. 1 §4.2 specifies the required scan coverage density for each class — a mis-classified area that receives Class 3 coverage instead of Class 1 will trigger a survey data audit by KDHE and potentially invalidate the final status survey.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">EVM connection:</strong> The BOQ planned quantities are the cost basis for the EVM earned value calculation in Project Controls. When measured quantity diverges from planned quantity by more than ±10%, the EVM schedule performance index (SPI) will flag the area as behind plan — which feeds directly into the Monte Carlo schedule risk model. Keeping BOQ current is keeping your schedule and payment claims current.
+          </p>
+        </div>
       </div>
 
       {isLoading ? (
@@ -326,8 +344,21 @@ export default function MeasurementsDashboard() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label>Trade</Label>
-              <Input placeholder="e.g. Civil, Mechanical, Electrical" value={form.trade} onChange={e => setForm(f => ({ ...f, trade: e.target.value }))} />
+              <Label>Survey Class / Trade</Label>
+              <Select value={form.trade} onValueChange={v => setForm(f => ({ ...f, trade: v }))}>
+                <SelectTrigger><SelectValue placeholder="Select class or trade" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Class 1 Survey">Class 1 — Highest contamination potential</SelectItem>
+                  <SelectItem value="Class 2 Survey">Class 2 — Moderate contamination potential</SelectItem>
+                  <SelectItem value="Class 3 Survey">Class 3 — Low / confirmatory survey</SelectItem>
+                  <SelectItem value="Civil / Structural">Civil / Structural</SelectItem>
+                  <SelectItem value="Mechanical">Mechanical</SelectItem>
+                  <SelectItem value="Electrical / I&C">Electrical / I&amp;C</SelectItem>
+                  <SelectItem value="Radiological Work">Radiological Work</SelectItem>
+                  <SelectItem value="Administrative">Administrative</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-[10px] text-muted-foreground mt-0.5">MARSSIM class determines required scan coverage density (NUREG-1757 Vol. 1 §4.2)</p>
             </div>
           </div>
           <DialogFooter>
@@ -339,6 +370,8 @@ export default function MeasurementsDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AIInsightPanel projectId={projectId} page="measurements" />
     </div>
   );
 }

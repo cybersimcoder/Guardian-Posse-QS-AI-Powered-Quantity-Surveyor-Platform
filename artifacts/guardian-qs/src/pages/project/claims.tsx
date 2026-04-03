@@ -2,8 +2,9 @@ import { useRoute } from "wouter";
 import { useEffect, useState } from "react";
 import {
   FileSpreadsheet, Plus, Download, CheckCircle2, AlertTriangle,
-  Clock, Radiation, DollarSign, BarChart3
+  Clock, Radiation, DollarSign, BarChart3, Info,
 } from "lucide-react";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -140,6 +141,22 @@ export default function ProgressClaims() {
           <Plus className="w-4 h-4 mr-2" />
           GENERATE CLAIM
         </Button>
+      </div>
+
+      {/* Context Banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2.5 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            This project's payment structure follows a <strong className="text-foreground font-medium">5-tranche milestone model</strong> tied directly to MARSSIM survey completion phases and KDHE regulatory acceptance: <span className="font-mono text-xs text-primary">Tranche 1</span> Mobilisation &amp; Characterisation Plan ($48,900 / 15%); <span className="font-mono text-xs text-primary">Tranche 2</span> Class 1 Survey Complete ($81,500 / 25%); <span className="font-mono text-xs text-primary">Tranche 3</span> Class 2 &amp; 3 Survey Complete ($97,800 / 30%); <span className="font-mono text-xs text-primary">Tranche 4</span> LSC Analysis &amp; Data Reduction ($65,200 / 20%); <span className="font-mono text-xs text-primary">Tranche 5</span> Final Report &amp; KDHE Submission ($32,600 / 10%). Total contract value: <span className="font-mono text-primary">$326,000</span>.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">Milestone acceptance risk:</strong> Each tranche triggers only after the corresponding milestone is formally accepted — a claim submitted before KDHE accepts the Class 1 survey results (Tranche 2) will be disputed by Collins Federal Services. The acceptance chain is: Guardian QS survey data → MARSSIM statistical test pass (Sign Test + WRS Test) → KDHE inspector sign-off → Collins contract acceptance → payment release. Any gap in survey coverage that causes a MARSSIM test failure delays the entire payment tranche downstream.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">Each generated claim is mathematically hashed</strong> (Sovereign 144 verification) — the hash is printed on the PDF and provides a tamper-evident record for contract dispute proceedings. If Collins disputes a claim value, the hash proves the amount was set at claim generation time and was not retroactively modified.
+          </p>
+        </div>
       </div>
 
       {/* Contract summary bar */}
@@ -310,6 +327,8 @@ export default function ProgressClaims() {
         projectId={projectId}
         onCreated={handleCreated}
       />
+
+      <AIInsightPanel projectId={projectId} page="claims" />
     </div>
   );
 }

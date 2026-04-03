@@ -14,6 +14,7 @@ import {
   Plus, Trash2, ChevronDown, ChevronUp, Clock, Zap, Info, Loader2,
   BarChart2, Users, ArrowRight, TrendingUp,
 } from "lucide-react";
+import AIInsightPanel from "@/components/AIInsightPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -171,9 +172,9 @@ function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onCl
           </div>
 
           {calcDose !== null && (
-            <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
+            <div className={`p-3 rounded-xl border ${calcDose > 100 ? "bg-orange-500/5 border-orange-500/30" : calcDose > 20 ? "bg-yellow-500/5 border-yellow-500/30" : "bg-primary/5 border-primary/20"}`}>
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-primary" />
+                <Zap className={`w-4 h-4 ${calcDose > 100 ? "text-orange-400" : calcDose > 20 ? "text-yellow-400" : "text-primary"}`} />
                 <span className="text-sm font-mono">
                   Effective dose: <span className={`font-black text-lg ${calcDose > 100 ? "text-orange-400" : calcDose > 20 ? "text-yellow-400" : "text-primary"}`}>{calcDose.toFixed(2)}</span> mrem
                 </span>
@@ -181,6 +182,24 @@ function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onCl
               <p className="text-[10px] text-muted-foreground mt-0.5 ml-6">
                 {fmt1(Number(form.doseRate))} mrem/hr × {form.timeInAreaMinutes} min / 60 × PPE {form.ppeFactor}
               </p>
+              <div className="mt-2 ml-6 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-mono">
+                <span className={calcDose / 500 * 100 > 20 ? "text-yellow-400" : "text-muted-foreground"}>
+                  {(calcDose / 500 * 100).toFixed(1)}% of 500 mrem ALARA review threshold
+                </span>
+                <span className={calcDose / 5000 * 100 > 5 ? "text-orange-400" : "text-muted-foreground"}>
+                  {(calcDose / 5000 * 100).toFixed(2)}% of 5,000 mrem annual limit
+                </span>
+              </div>
+              {calcDose > 100 && (
+                <p className="text-[11px] text-orange-300 mt-2 ml-6 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 shrink-0" /> High single-event dose — verify dose rate reading and time before logging. Consider ALARA review before continuing work in this area.
+                </p>
+              )}
+              {calcDose > 20 && calcDose <= 100 && (
+                <p className="text-[11px] text-yellow-300 mt-2 ml-6 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 shrink-0" /> Elevated dose — confirm PPE factor is correct and that shielding options have been evaluated per 10 CFR 20.1101.
+                </p>
+              )}
             </div>
           )}
 
@@ -287,15 +306,17 @@ export default function ALARADashboard() {
       </div>
 
       {/* Regulatory Context Banner */}
-      <div className="p-4 rounded-xl bg-card border border-primary/20 flex items-start gap-3">
-        <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-        <div className="text-sm space-y-0.5">
-          <p className="text-foreground font-semibold">ALARA (As Low As Reasonably Achievable) — 10 CFR 20.1101</p>
-          <p className="text-muted-foreground text-xs leading-relaxed">
-            Whole-body annual limit: <span className="text-foreground font-mono">5,000 mrem</span> (50 mSv).
-            Gestation period: <span className="text-foreground font-mono">500 mrem</span> total.
-            KUMC Smith-East Lab radionuclides: C-14 and H-3 — LSC measurement only.
-            Effective dose = Dose Rate × Time × PPE Factor.
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2.5 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">ALARA (As Low As Reasonably Achievable) — 10 CFR 20.1101</strong> is not a goal, it is a regulatory requirement. Every dose event logged here is a legally defensible record that the licensee (KUMC / Collins Federal Services) kept worker exposures as low as practicable. The annual whole-body occupational limit is <span className="font-mono text-primary">5,000 mrem</span> (50 mSv) per <strong className="text-foreground font-medium">10 CFR 20.1201</strong>. The internal ALARA review threshold for this project is <span className="font-mono text-yellow-300">500 mrem</span> cumulative — a worker reaching this level triggers a formal ALARA investigation to determine whether work methods, shielding, or task sequencing can further reduce exposure.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">Dose calculation:</strong> Effective Dose = Dose Rate (mrem/hr) × Time in Area (min) ÷ 60 × PPE Factor. The PPE factor applies attenuation credit for lead aprons, respirators, or remote tooling — a factor of 1.0 means no attenuation; 0.5 means the PPE halves the effective dose. KUMC Smith-East Lab radionuclides are <strong className="text-foreground font-medium">C-14</strong> and <strong className="text-foreground font-medium">H-3</strong> (tritium), both low-energy beta emitters — external dose rate from these is negligible; the primary ALARA concern is internal uptake during decon activities, which makes respirator use and the PPE factor critical inputs.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            <strong className="text-foreground font-medium">Connection to site data:</strong> Dose rates logged here should correspond to the area dose rates in the MARSSIM Survey Units. Class 1 survey areas (highest contamination potential) carry higher dose rates and require the shortest stay times before ALARA review. The MARSSIM survey completion status directly informs which areas workers are still entering — completing Class 1 surveys eliminates the highest-exposure tasks.
           </p>
         </div>
       </div>
@@ -484,6 +505,8 @@ export default function ALARADashboard() {
       {showAddModal && (
         <AddDoseModal projectId={projectId} onClose={() => setShowAddModal(false)} onSaved={handleSaved} />
       )}
+
+      <AIInsightPanel projectId={projectId} page="alara" />
     </div>
   );
 }
