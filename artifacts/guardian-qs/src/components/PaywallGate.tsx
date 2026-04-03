@@ -3,7 +3,9 @@ import { AuthContext } from "@/lib/authContext";
 import {
   Loader2, Shield, CheckCircle, Zap, Star, Users,
   HeadphonesIcon, Tag, AlertCircle, ArrowRight, Lock,
-  Atom, BarChart3, FileCheck, Camera, Scale, Brain
+  Atom, BarChart3, FileCheck, Camera, Scale, Brain,
+  TrendingUp, FileText, BookOpen, Microscope, Radiation,
+  ClipboardList, DollarSign, Fingerprint,
 } from "lucide-react";
 
 import { getApiBase } from "@/lib/api";
@@ -13,33 +15,105 @@ const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
 const FEATURES = [
-  { icon: Brain,     text: "4-agent AI consensus on every survey decision" },
-  { icon: Camera,    text: "Geotagged photos — AI reads anomalies, feeds claims" },
-  { icon: FileCheck, text: "MARSSIM Final Status Survey management" },
-  { icon: BarChart3, text: "Progress claims & payment tracking" },
-  { icon: Scale,     text: "Legal hub — NRC / KDHE compliance" },
-  { icon: Atom,      text: "Monte Carlo radiation simulation" },
+  {
+    icon: Brain,
+    text: "4-Agent AI Consensus",
+    sub: "Classifier, DCGL Engine, Remediation Advisor, and Release Agent debate every determination before it touches your report — no single-point-of-failure guidance",
+  },
+  {
+    icon: FileCheck,
+    text: "MARSSIM FSS — NRC Ready",
+    sub: "Auto-classified Class 1/2/3 scan sheets, WRS & Sign Test at α = 0.05, EMC flags, crypto-signed audit trail formatted for NUREG-1757 submission",
+  },
+  {
+    icon: Camera,
+    text: "GPS Photo Evidence Chain",
+    sub: "Every site photo geotagged, AI-analyzed for radiation anomalies, and automatically linked to its survey unit with full chain of custody maintained",
+  },
+  {
+    icon: BookOpen,
+    text: "60+ Regulations Always Present",
+    sub: "NRC, MARSSIM, KDHE, OSHA, DOT, NESHAPs mapped live to every page you're working on — compliance context without asking for it",
+  },
+  {
+    icon: TrendingUp,
+    text: "Monte Carlo Risk — P50 to P95",
+    sub: "10,000-iteration cost and schedule simulations produce defensible contingency budgets and completion date confidence intervals, not gut-feel estimates",
+  },
+  {
+    icon: DollarSign,
+    text: "Certified Payment Applications",
+    sub: "BOQ-driven progress claims with SPI/CPI/EAC indices — issuer-ready the same day the crew finishes, no separate Excel rebuild required",
+  },
 ];
 
 const HERO_STATS = [
-  { value: "112+",     label: "Free tools",    sub: "across 12 disciplines" },
-  { value: "4×",       label: "AI agents",     sub: "consensus per survey" },
-  { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant" },
+  { value: "124+",     label: "Free tools",    sub: "across 12 engineering disciplines" },
+  { value: "4×",       label: "AI agents",     sub: "consensus per survey decision" },
+  { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant billing" },
 ];
 
-const PLAN_FEATURES = [
-  "MARSSIM Final Status Survey management",
-  "4-agent AI consensus on every determination",
-  "Photo library with GPS & AI analysis",
-  "Progress claims & payment tracking",
-  "Legal hub with NRC / KDHE compliance",
-  "Document intelligence engine",
-  "Monte Carlo radiation simulation",
-  "Bill of Quantities & measurement tools",
-  "White Label Rights — brand it as your own",
-  "Community support forum",
-  "1-on-1 expert onboarding & setup",
-  "Ongoing specialist access for changes",
+const PLAN_FEATURES: { icon: React.ElementType; heading: string; detail: string }[] = [
+  {
+    icon: Microscope,
+    heading: "MARSSIM Final Status Survey",
+    detail: "Class 1/2/3 auto-classification, direct scan & smear sheets, WRS test and Sign Test at α = 0.05, EMC exceedance flagging — every record crypto-signed and ready for NUREG-1757 Vol. 1 submission",
+  },
+  {
+    icon: Brain,
+    heading: "4-Agent AI Consensus Engine",
+    detail: "Classifier, DCGL Engine, Remediation Advisor, and Release Agent run in parallel on every survey decision. No single-point guidance — four independent agents must agree before a determination is recorded",
+  },
+  {
+    icon: Camera,
+    heading: "GPS-Tagged Photo Library",
+    detail: "Upload field photos and the AI identifies radiation anomalies, labels surfaces, and links each image to its survey unit — building a defensible, timestamped photographic record as you go",
+  },
+  {
+    icon: FileText,
+    heading: "Document Intelligence Engine",
+    detail: "Upload your characterization reports, isotope summaries, or P6 XER files — Kojie extracts radionuclides, DCGL values, hot zone classifications, and pre-seeds your entire project automatically",
+  },
+  {
+    icon: BookOpen,
+    heading: "Regulatory Intelligence Assistant",
+    detail: "Ask any compliance question across 60+ regulations — NRC 10 CFR 20, MARSSIM, Kansas KDHE K.A.R. 28-35, OSHA 1910.120, DOT 49 CFR, 40 CFR Part 61 NESHAPs, NFPA 70E — and receive cited, field-specific guidance",
+  },
+  {
+    icon: Atom,
+    heading: "Monte Carlo Risk Analysis",
+    detail: "10,000-iteration simulations over your task durations and costs produce P50/P80/P90/P95 completion dates and budget bands — the kind of defensible contingency estimate NRC project reviewers expect",
+  },
+  {
+    icon: DollarSign,
+    heading: "Certified Payment Applications",
+    detail: "BOQ line-item progress entries feed directly into certified payment applications with SPI, CPI, EAC, and TCPI indices — issuer-ready the same day work is measured, no separate Excel required",
+  },
+  {
+    icon: ClipboardList,
+    heading: "Bill of Quantities & Measurements",
+    detail: "Room-level concrete removal, structural steel, surface decon, and waste packaging volumes — calculated from your MARSSIM survey data and updated automatically as fieldwork progresses",
+  },
+  {
+    icon: Radiation,
+    heading: "ALARA Dose & Air Sample Tracking",
+    detail: "Stay-time budgets, DAC-hours accumulation, dose rate projections, and NESHAPs air emission compliance — ALARA requirements met and documented before the work order is issued",
+  },
+  {
+    icon: Fingerprint,
+    heading: "Crypto-Signed Audit Trail",
+    detail: "Every calculation, entry, photo, and AI determination is cryptographically signed with surveyor attribution and timestamp — producing a tamper-evident record NRC reviewers can trace end-to-end",
+  },
+  {
+    icon: Star,
+    heading: "White Label Rights",
+    detail: "Present Guardian QS under your firm's own brand to your clients — your logo, your domain, your competitive advantage. Included with every subscription at no additional cost",
+  },
+  {
+    icon: HeadphonesIcon,
+    heading: "1-on-1 Onboarding + Ongoing Access",
+    detail: "Your first session is a hands-on setup aligned to your active project and license requirements — and the line stays open as your project evolves, scope changes, and NRC questions arise",
+  },
 ];
 
 interface Plan {
@@ -498,7 +572,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               Accept First Time.
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
-              MARSSIM-native. 4-agent AI. Crypto-signed. Every calculation, photo, and compliance note packaged for submission — while your whole team uses 112+ free engineering tools across 12 disciplines.
+              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 124+ free calculators, no account needed.
             </p>
 
             <div className="grid grid-cols-3 gap-2.5 mb-8">
@@ -511,13 +585,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              {FEATURES.map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <div className="grid grid-cols-1 gap-4">
+              {FEATURES.map(({ icon: Icon, text, sub }) => (
+                <div key={text} className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-3.5 h-3.5 text-primary" />
                   </div>
-                  <span className="text-sm text-foreground/80">{text}</span>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground leading-tight">{text}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{sub}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -786,11 +863,16 @@ export function PaywallGate({ children }: PaywallGateProps) {
               )}
             </div>
 
-            <div className="space-y-2.5">
-              {PLAN_FEATURES.map((f) => (
-                <div key={f} className="flex items-start gap-2.5">
-                  <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm text-foreground">{f}</span>
+            <div className="space-y-3">
+              {PLAN_FEATURES.map(({ icon: Icon, heading, detail }) => (
+                <div key={heading} className="flex items-start gap-2.5">
+                  <div className="w-6 h-6 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-3 h-3 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground leading-tight">{heading}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{detail}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -810,32 +892,42 @@ export function PaywallGate({ children }: PaywallGateProps) {
           </div>
 
           <div className="space-y-6">
-            <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-secondary" />
-                </div>
-                <div>
-                  <p className="font-semibold text-foreground text-sm">Community Support</p>
-                  <p className="text-xs text-muted-foreground">Forum · shared knowledge base · peer Q&amp;A</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">What comes with every subscription</p>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                   <HeadphonesIcon className="w-5 h-5 text-primary" />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground text-sm">1-on-1 Expert Onboarding</p>
-                  <p className="text-xs text-muted-foreground">Setup assistance personalised to your operations</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">Your first session is a hands-on setup aligned to your active project, current license status, and NRC reporting schedule — not a generic product demo</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center shrink-0">
+                  <Zap className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-sm">Ongoing Specialist Access</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">The line stays open as your project evolves — scope changes, NRC questions, KDHE notifications, and new survey units don't require a new support ticket</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
                   <Star className="w-5 h-5 text-accent" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-sm">White Label Rights</p>
-                  <p className="text-xs text-muted-foreground">Present Kojie as your firm's own platform</p>
+                  <p className="font-semibold text-foreground text-sm">White Label Rights — Included</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">Present Guardian QS under your firm's own brand. Your logo, your domain, your platform — no additional licensing fee, no revenue share</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-sm">Peer Community Forum</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">Connect with nuclear health physics professionals, D&D project managers, and HP engineers — shared knowledge base, peer Q&A, and field experience that textbooks don't cover</p>
                 </div>
               </div>
             </div>
@@ -843,9 +935,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="bg-card border border-border rounded-2xl p-6 space-y-3">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Why professionals choose Kojie</p>
               <blockquote className="text-sm text-foreground italic leading-relaxed border-l-2 border-primary/40 pl-4">
-                "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
+                "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission. The 4-agent AI consensus is the only thing I've seen that actually reduces the back-and-forth with NRC reviewers."
               </blockquote>
-              <p className="text-xs text-muted-foreground">— Robert Collins, Collins Federal Services</p>
+              <p className="text-xs text-muted-foreground">— Robert Collins, Collins Federal Services · Smith-East Lab, KUMC</p>
             </div>
 
             <div className="text-center">
