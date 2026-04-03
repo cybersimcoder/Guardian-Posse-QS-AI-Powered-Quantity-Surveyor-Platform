@@ -23,7 +23,7 @@ import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   FlaskConical, Wind, Printer, CheckCircle2, AlertTriangle,
-  Info, ChevronDown, Plus, Trash2,
+  Info, ChevronDown, Plus, Trash2, Activity, RefreshCw,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -124,6 +124,19 @@ const CE_OPTIONS = [
   { label: "High-Volume (HV) — CE 0.5",                ce: 0.5 },
 ];
 
+const RADNET_STATES = [
+  ["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],
+  ["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["FL","Florida"],["GA","Georgia"],
+  ["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],
+  ["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],
+  ["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],
+  ["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],
+  ["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],
+  ["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],
+  ["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],
+  ["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],
+];
+
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function AirSampleCalculator() {
 
@@ -145,6 +158,23 @@ export default function AirSampleCalculator() {
   const [alphaDacInput, setAlphaDacInput] = useState("");   // μCi/mL — e.g. 9e-12 for Am-241
   const [betaDacInput,  setBetaDacInput]  = useState("");   // μCi/mL
   const [showInfo,      setShowInfo]      = useState(false);
+
+  // ─ EPA RadNet reference panel ─
+  const [radnetState,   setRadnetState]   = useState("KS");
+  const [radnetData,    setRadnetData]    = useState<{ avgUremHr: number; mremPerYear: number; note: string } | null>(null);
+  const [radnetLoading, setRadnetLoading] = useState(false);
+  const [radnetError,   setRadnetError]   = useState("");
+
+  async function loadRadnet() {
+    setRadnetLoading(true); setRadnetError(""); setRadnetData(null);
+    try {
+      const r = await fetch(`${window.location.origin}/api-server/api/epa/radnet?state=${radnetState}`);
+      const j = await r.json();
+      if (!r.ok) { setRadnetError(j.error ?? "RadNet lookup failed"); return; }
+      setRadnetData(j.ambientGamma ?? null);
+    } catch { setRadnetError("Could not reach RadNet API — check network"); }
+    finally { setRadnetLoading(false); }
+  }
 
   // ─ Issuance ─
   const [issues, setIssues] = useState<Issue[]>([newIssue()]);
@@ -350,6 +380,43 @@ export default function AirSampleCalculator() {
               <p><strong className="text-foreground">DAC-Hours w/PF</strong> = DAC-Hours / PF — accounts for respirator protection (Full-face PF=50, PAM PF=50, SAR PF=1,000)</p>
             </div>
           )}
+
+          {/* ── EPA RadNet Ambient Background Reference ── */}
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 max-w-3xl">
+            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <div className="flex items-center gap-2">
+                <Activity size={13} className="text-primary" />
+                <p className="text-[10px] font-semibold text-primary tracking-widest">EPA RADNET — AMBIENT GAMMA BACKGROUND REFERENCE</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select value={radnetState} onChange={e => setRadnetState(e.target.value)}
+                  className="bg-background border border-border rounded-lg px-2 py-1 text-xs focus:outline-none focus:border-primary">
+                  {RADNET_STATES.map(([code, name]) => (
+                    <option key={code} value={code}>{name}</option>
+                  ))}
+                </select>
+                <button onClick={loadRadnet} disabled={radnetLoading}
+                  className="flex items-center gap-1.5 bg-primary text-black text-xs font-semibold py-1 px-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-60">
+                  {radnetLoading ? <RefreshCw size={11} className="animate-spin" /> : <RefreshCw size={11} />}
+                  {radnetLoading ? "Loading…" : "Load Background"}
+                </button>
+              </div>
+            </div>
+            {radnetData ? (
+              <div className="flex flex-wrap gap-4 items-center text-xs">
+                <span className="text-muted-foreground">
+                  Ambient gamma: <strong className="text-foreground">{radnetData.avgUremHr} µR/hr</strong>{" "}
+                  = <strong className="text-foreground">{radnetData.mremPerYear} mrem/yr</strong>
+                </span>
+                {radnetData.note && <span className="text-muted-foreground/60 italic text-[10px]">{radnetData.note}</span>}
+              </div>
+            ) : (
+              <p className="text-[10px] text-muted-foreground/70">
+                Select state and load to see NCRP-160 ambient gamma dose rate for site background context. Use for HP dosimetry narrative — not a direct input to count calculations.
+              </p>
+            )}
+            {radnetError && <p className="text-[10px] text-red-400 mt-1">{radnetError}</p>}
+          </div>
         </div>
 
         {/* ── TOP: Sample Identification ──────────────────────────────────── */}

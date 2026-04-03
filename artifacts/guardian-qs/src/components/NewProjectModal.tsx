@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import {
   Bot, Sparkles, CheckCircle2, AlertTriangle, ChevronRight, ChevronLeft,
   HardHat, Building2, MapPin, Users, Cpu, Eye, Database, Shield, TrendingUp,
-  Zap, Radiation, ArrowRight, Plus, X, Brain, Lightbulb, FileText
+  Zap, Radiation, ArrowRight, Plus, X, Brain, Lightbulb, FileText, Search, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -127,6 +127,18 @@ interface NewProjectModalProps {
   onCreated?: (project: { id: number; name: string }) => void;
 }
 
+type EpaFacility = {
+  epaId:   string | null;
+  name:    string;
+  address: string;
+  city:    string;
+  state:   string;
+  zip:     string;
+  programs: string[];
+  radInfo: boolean;
+  rcraHazWaste: boolean;
+};
+
 export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalProps) {
   const [, navigate] = useLocation();
   const [step, setStep] = useState(0); // 0=details, 1=type, 2=ai-analysis, 3=confirm, 4=done
@@ -140,6 +152,42 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [knowledgeBank, setKnowledgeBank] = useState<KnowledgeBank | null>(null);
+
+  const [epaFacilities, setEpaFacilities] = useState<EpaFacility[]>([]);
+  const [epaLoading,    setEpaLoading]    = useState(false);
+  const [epaError,      setEpaError]      = useState("");
+  const [epaSearched,   setEpaSearched]   = useState(false);
+
+  async function searchEpaFacilities() {
+    const query = address.trim() || name.trim();
+    if (!query) return;
+    setEpaLoading(true); setEpaError(""); setEpaSearched(false);
+    try {
+      const API_BASE = getApiBase();
+      const params = address.trim()
+        ? `address=${encodeURIComponent(address.trim())}`
+        : `name=${encodeURIComponent(name.trim())}`;
+      const r = await fetch(`${API_BASE}/api/epa/facility?${params}`, { headers: apiHeaders() });
+      if (!r.ok) throw new Error("EPA ENVIROFACTS unavailable");
+      const json = await r.json();
+      setEpaFacilities((json.facilities ?? []).slice(0, 8));
+      setEpaSearched(true);
+    } catch {
+      setEpaError("Could not reach EPA ENVIROFACTS — search manually.");
+    } finally {
+      setEpaLoading(false);
+    }
+  }
+
+  function applyEpaFacility(fac: EpaFacility) {
+    if (!name && fac.name) setName(fac.name);
+    const fullAddr = [fac.address, fac.city, fac.state, fac.zip].filter(Boolean).join(", ");
+    if (!address && fullAddr) setAddress(fullAddr);
+    if (!clientName && fac.name) setClientName(fac.name);
+    if (fac.radInfo) setProjectType("nuclear");
+    setEpaFacilities([]);
+    setEpaSearched(false);
+  }
 
   useEffect(() => {
     if (open) {
@@ -161,6 +209,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   const resetAndClose = () => {
     setStep(0); setName(""); setAddress(""); setClientName(""); setProjectType("");
     setBuildingCount("1"); setAnalysis(null); setError(null); setKnowledgeBank(null);
+    setEpaFacilities([]); setEpaError(""); setEpaSearched(false);
     onClose();
   };
 
@@ -306,8 +355,61 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                   <Input value={name} onChange={(v: string) => setName(v)} placeholder="e.g. Smith-East Lab Decommission Survey" />
                 </Field>
                 <Field label="Site Address">
-                  <Input value={address} onChange={(v: string) => setAddress(v)} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
+                  <div className="flex gap-2">
+                    <Input value={address} onChange={(v: string) => { setAddress(v); setEpaSearched(false); }} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
+                    <button
+                      type="button"
+                      onClick={searchEpaFacilities}
+                      disabled={epaLoading || (!address.trim() && !name.trim())}
+                      title="Search EPA ENVIROFACTS for facility records at this address"
+                      className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary/30 bg-primary/5 text-primary text-xs font-mono hover:bg-primary/15 transition-colors disabled:opacity-40"
+                    >
+                      {epaLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                      EPA
+                    </button>
+                  </div>
                 </Field>
+
+                {/* EPA ENVIROFACTS Results */}
+                {epaError && (
+                  <div className="flex items-start gap-2 text-[11px] text-muted-foreground px-1">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-yellow-400" />{epaError}
+                  </div>
+                )}
+                {epaSearched && epaFacilities.length === 0 && !epaError && (
+                  <p className="text-[11px] text-muted-foreground px-1">No EPA-registered facilities found near this address. You can still continue.</p>
+                )}
+                {epaFacilities.length > 0 && (
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
+                    <p className="text-[10px] font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                      <Radiation className="w-3 h-3" /> EPA ENVIROFACTS — {epaFacilities.length} facility record{epaFacilities.length !== 1 ? "s" : ""} found
+                    </p>
+                    <div className="space-y-1.5 max-h-44 overflow-y-auto">
+                      {epaFacilities.map((fac, i) => (
+                        <button
+                          key={fac.epaId ?? i}
+                          type="button"
+                          onClick={() => applyEpaFacility(fac)}
+                          className="w-full text-left p-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">{fac.name}</p>
+                              <p className="text-[10px] text-muted-foreground">{[fac.address, fac.city, fac.state].filter(Boolean).join(", ")}</p>
+                            </div>
+                            <div className="flex gap-1 shrink-0">
+                              {fac.radInfo && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20">RADINFO</span>}
+                              {fac.rcraHazWaste && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">RCRA</span>}
+                            </div>
+                          </div>
+                          {fac.epaId && <p className="text-[9px] font-mono text-muted-foreground mt-1">EPA ID: {fac.epaId}</p>}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[9px] text-muted-foreground">Click a facility to auto-fill project fields. Source: EPA ENVIROFACTS.</p>
+                  </div>
+                )}
+
                 <Field label="Client / Principal Contractor">
                   <Input value={clientName} onChange={(v: string) => setClientName(v)} placeholder="e.g. University of Kansas Medical Center" />
                 </Field>

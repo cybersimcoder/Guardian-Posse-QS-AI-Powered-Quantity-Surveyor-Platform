@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, DollarSign, Zap, Loader2 } from "lucide-react";
+import { AlertTriangle, Info, DollarSign, Zap, Loader2, TrendingUp } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}data-center-tco`;
@@ -36,6 +36,18 @@ export default function DataCenterTCO() {
   const [eiaLoading, setEiaLoading] = useState(false);
   const [eiaInfo,    setEiaInfo]    = useState<{ period: string; state: string; sector: string } | null>(null);
   const [eiaError,   setEiaError]   = useState("");
+
+  const [fredData, setFredData] = useState<{
+    ppi: { value: number; yoyChangePct: number; date: string } | null;
+    treasury10yr: { value: number; date: string } | null;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch(`${API()}/fred/indicators`)
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { if (j && !j.error) setFredData({ ppi: j.ppi ?? null, treasury10yr: j.treasury10yr ?? null }); })
+      .catch(() => {});
+  }, []);
 
   type YearRow = { yr: number; energy: number; maintenance: number; staff: number; depreciation: number; total: number };
   const [result, setResult] = useState<null | {
@@ -209,6 +221,39 @@ export default function DataCenterTCO() {
             environment variable (free registration).
           </p>
         </div>
+
+        {/* ── FRED Economic Context Banner ── */}
+        {fredData && (fredData.ppi || fredData.treasury10yr) && (
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 mb-1">
+            <div className="flex items-center gap-2 mb-1.5">
+              <TrendingUp size={12} className="text-amber-400" />
+              <p className="text-[10px] font-semibold text-amber-400 tracking-widest">FRED — COST ESCALATION CONTEXT</p>
+            </div>
+            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+              {fredData.ppi && (
+                <span>
+                  PPI (Producer Price Index):{" "}
+                  <strong className={fredData.ppi.yoyChangePct > 5 ? "text-red-400" : fredData.ppi.yoyChangePct > 2 ? "text-yellow-400" : "text-emerald-400"}>
+                    +{fredData.ppi.yoyChangePct.toFixed(1)}% YoY
+                  </strong>{" "}
+                  <span className="text-[10px] opacity-60">({fredData.ppi.date})</span>
+                </span>
+              )}
+              {fredData.treasury10yr && (
+                <span>
+                  10-yr Treasury:{" "}
+                  <strong className="text-foreground">{fredData.treasury10yr.value.toFixed(2)}%</strong>{" "}
+                  <span className="text-[10px] opacity-60">({fredData.treasury10yr.date})</span>
+                </span>
+              )}
+            </div>
+            {fredData.ppi && (
+              <p className="text-[10px] text-muted-foreground/70 mt-1.5">
+                Escalation context: At +{fredData.ppi.yoyChangePct.toFixed(1)}% PPI, hardware and maintenance costs are rising above typical budget assumptions — consider applying an annual escalation factor to maintenance % in multi-year projections.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

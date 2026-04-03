@@ -48,6 +48,9 @@ import autospecAiRouter from "./autospec-ai";
 import nuclearAiRouter from "./nuclear-ai";
 import blogAskRouter from "./blog-ask";
 import monteCarloRouter from "./monte-carlo";
+import fredRouter from "./fred";
+import radnetRouter from "./radnet";
+import envirofactsRouter from "./envirofacts";
 
 const router: IRouter = Router();
 
@@ -100,5 +103,8 @@ router.use(autospecAiRouter);
 router.use(nuclearAiRouter);
 router.use(blogAskRouter);
 router.use(monteCarloRouter);
+router.use(fredRouter);
+router.use(radnetRouter);
+router.use(envirofactsRouter);
 
 export default router;

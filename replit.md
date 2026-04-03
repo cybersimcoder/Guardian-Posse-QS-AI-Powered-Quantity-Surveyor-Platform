@@ -84,8 +84,14 @@ All proxied via `/api-server/api/` routes with CORS handling. No API keys requir
 | `/api/seismic/hazard?address=…` | USGS Seismic Hazard Design Services | ASCE 7-22/16/10: Ss, S1, SDS, SD1, SDC, spectrum |
 | `/api/nist/properties?fluid=water` | NIST Chemistry WebBook | Saturation/superheated tables for 11 fluids (IAPWS-IF97) |
 | `/api/soils/profile?address=…` | USDA NRCS SSURGO | Soil series, horizon texture, Ksat, pH, AWC, bulk density |
+| `/api/fred/indicators` | BLS Public API v2 + US Treasury Yield Curve + NY Fed | CPI (YoY%), PPI, 10-yr Treasury CMT rate, EFFR. Wired: LaborRateCalculator (live inflation banner), DataCenterTCO |
+| `/api/epa/radnet?state=KS` | NCRP Report No. 160 + EPA RadNet monitoring averages | Ambient gamma background by state (µR/hr, mrem/yr). Wired: AlaraCalculator (baseline entry), AirSampleCalculator |
+| `/api/epa/facility?zip=66160` | EPA ECHO (two-step QueryID + CSV download) | Facility list by zip/address/state: name, address, RCRA flag, TRI, NAICS/SIC. Wired: Guardian QS NewProjectModal (address EPA search button) |
+| `/api/epa/facility?state=KS&name=…` | EPA ECHO facility name search | Same as above via facility name search |
+| `/api/noaa/precipitation?address=…` | NOAA PFDS Atlas 14 | Precipitation frequency (inches) by duration + ARI (1-1000 yr) |
+| `/api/eia/electricity-rate?state=TX` | EIA API (requires `EIA_API_KEY` env var) | Commercial/industrial electricity rate by state |
 
-Geocoding uses Census Bureau Geocoder (no key required). EIA energy data (commodity prices) planned — requires free EIA API key (`EIA_API_KEY` env var).
+Geocoding uses Census Bureau Geocoder (no key required). EIA energy data requires free EIA API key (`EIA_API_KEY` env var).
 
 ## External Dependencies
 

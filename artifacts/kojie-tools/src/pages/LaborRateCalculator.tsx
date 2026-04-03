@@ -1,16 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, DollarSign } from "lucide-react";
+import { AlertTriangle, Info, DollarSign, TrendingUp, Loader2, RefreshCw } from "lucide-react";
 
-const BASE = import.meta.env.BASE_URL;
+const BASE    = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}labor-rate-calculator`;
+const API_BASE  = () => `${window.location.origin}/api-server/api`;
+
+type FredData = {
+  cpi?:    { value: number; yoyChangePct: number; date: string };
+  fedFunds?: { value: number; date: string };
+  treasury10yr?: { value: number; date: string };
+  ppi?:    { value: number; date: string };
+};
 
 export default function LaborRateCalculator() {
   const [wage,        setWage]        = useState("");
   const [ficaPct,     setFicaPct]     = useState("7.65");
+
+  const [fredData,    setFredData]    = useState<FredData | null>(null);
+  const [fredLoading, setFredLoading] = useState(false);
+  const [fredError,   setFredError]   = useState("");
+
+  useEffect(() => { loadFred(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function loadFred() {
+    setFredLoading(true); setFredError("");
+    try {
+      const r = await fetch(`${API_BASE()}/fred/indicators`);
+      if (!r.ok) throw new Error("FRED unavailable");
+      const json = await r.json();
+      setFredData({
+        cpi:          json.cpi ? { value: json.cpi.value, yoyChangePct: json.cpi.yoyChangePct, date: json.cpi.date } : undefined,
+        fedFunds:     json.fedFunds ? { value: json.fedFunds.value, date: json.fedFunds.date } : undefined,
+        treasury10yr: json.treasury10yr ? { value: json.treasury10yr.value, date: json.treasury10yr.date } : undefined,
+        ppi:          json.ppi ? { value: json.ppi.value, date: json.ppi.date } : undefined,
+      });
+    } catch {
+      setFredError("Live economic data unavailable — using default rates.");
+    } finally {
+      setFredLoading(false);
+    }
+  }
   const [fuiPct,      setFuiPct]      = useState("0.60");
   const [suiPct,      setSuiPct]      = useState("2.70");
   const [healthHr,    setHealthHr]    = useState("");
@@ -126,6 +159,60 @@ export default function LaborRateCalculator() {
             billing rate — with a breakdown of every component from FICA to profit margin.
           </p>
         </div>
+
+        {/* ── FRED Live Economic Banner ─────────────────────────────────────── */}
+        {(fredData || fredLoading || fredError) && (
+          <div className="rounded-xl border border-teal-400/20 bg-teal-400/5 px-4 py-3 mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-mono text-teal-400 uppercase tracking-widest flex items-center gap-1.5">
+                <TrendingUp className="w-3 h-3" /> Live Economic Data · FRED / St. Louis Fed
+              </span>
+              <button onClick={loadFred} className="text-muted-foreground hover:text-teal-400 transition-colors" title="Refresh FRED data">
+                {fredLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+            {fredError && <p className="text-xs text-muted-foreground">{fredError}</p>}
+            {fredData && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {fredData.cpi && (
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">CPI Inflation (YoY)</p>
+                    <p className={`text-lg font-bold ${fredData.cpi.yoyChangePct > 4 ? "text-orange-400" : fredData.cpi.yoyChangePct > 2 ? "text-yellow-400" : "text-teal-400"}`}>
+                      {fredData.cpi.yoyChangePct > 0 ? "+" : ""}{fredData.cpi.yoyChangePct.toFixed(1)}%
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">{fredData.cpi.date}</p>
+                  </div>
+                )}
+                {fredData.fedFunds && (
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Fed Funds Rate</p>
+                    <p className="text-lg font-bold text-foreground">{fredData.fedFunds.value.toFixed(2)}%</p>
+                    <p className="text-[10px] text-muted-foreground">{fredData.fedFunds.date}</p>
+                  </div>
+                )}
+                {fredData.treasury10yr && (
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">10-Yr Treasury</p>
+                    <p className="text-lg font-bold text-foreground">{fredData.treasury10yr.value.toFixed(2)}%</p>
+                    <p className="text-[10px] text-muted-foreground">{fredData.treasury10yr.date}</p>
+                  </div>
+                )}
+                {fredData.ppi && (
+                  <div className="text-center">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">PPI Index</p>
+                    <p className="text-lg font-bold text-foreground">{fredData.ppi.value.toFixed(1)}</p>
+                    <p className="text-[10px] text-muted-foreground">{fredData.ppi.date}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {fredData?.cpi && (
+              <p className="text-[10px] text-muted-foreground mt-2 border-t border-border/40 pt-2">
+                ℹ Inflation context: At {fredData.cpi.yoyChangePct.toFixed(1)}% CPI, a $35/hr wage from 2 years ago has lost ~${(35 * fredData.cpi.yoyChangePct / 100 * 2).toFixed(2)}/hr in real purchasing power. Consider escalating base wages to maintain competitive bids.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
           <div>

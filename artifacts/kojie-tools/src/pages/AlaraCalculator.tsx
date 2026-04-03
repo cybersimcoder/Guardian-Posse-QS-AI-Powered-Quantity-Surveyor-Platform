@@ -6,7 +6,7 @@
  * Supports multiple exposure locations / tasks for a cumulative dose summary.
  */
 import { useState, useMemo, useEffect } from "react";
-import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign } from "lucide-react";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { useCalcParams } from "@/lib/useCalcParams";
@@ -91,6 +91,26 @@ function DoseBar({ label, value, limit, color }: { label: string; value: number;
   );
 }
 
+const US_STATES = [
+  ["US","National Avg"],["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],
+  ["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["FL","Florida"],
+  ["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],
+  ["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],
+  ["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],
+  ["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],
+  ["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],
+  ["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],
+  ["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],
+  ["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],
+];
+
+type RadnetData = {
+  state: string;
+  ambientGamma: { avgUremHr: number; mremPerYear: number; note: string | null };
+};
+
+const API_BASE = () => `${window.location.origin}/api-server/api`;
+
 export default function AlaraCalculator() {
   const params = useCalcParams();
   const [personType, setPersonType] = useState<PersonType>(
@@ -99,7 +119,40 @@ export default function AlaraCalculator() {
   const [entries, setEntries] = useState<DoseEntry[]>([newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })]);
   const [nextId, setNextId] = useState(2);
 
+  const [radnetState,   setRadnetState]   = useState("KS");
+  const [radnetData,    setRadnetData]    = useState<RadnetData | null>(null);
+  const [radnetLoading, setRadnetLoading] = useState(false);
+  const [radnetError,   setRadnetError]   = useState("");
+
   useEffect(() => { trackCalcUse("alara"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function loadRadnet(state = radnetState) {
+    setRadnetLoading(true); setRadnetError("");
+    try {
+      const r = await fetch(`${API_BASE()}/epa/radnet?state=${state}`);
+      if (!r.ok) throw new Error("RadNet unavailable");
+      const json: RadnetData = await r.json();
+      setRadnetData(json);
+    } catch {
+      setRadnetError("Could not load EPA ambient background data.");
+    } finally {
+      setRadnetLoading(false);
+    }
+  }
+
+  function addBackgroundEntry() {
+    if (!radnetData) return;
+    const rateUremHr  = radnetData.ambientGamma.avgUremHr;
+    const rateMremHr  = rateUremHr * 0.001; // 1 µR/hr = 0.001 mrem/hr
+    const newE = newEntry(nextId, {
+      name:         `Ambient background (${radnetData.state})`,
+      doseRateMremHr: rateMremHr.toFixed(4),
+      hoursPerWeek:  "40",
+      weeksPerYear:  "50",
+    });
+    setEntries(e => [...e, newE]);
+    setNextId(n => n + 1);
+  }
 
   const limits = LIMITS[personType];
 
@@ -208,6 +261,69 @@ export default function AlaraCalculator() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* ── EPA RadNet Ambient Background Reference ───────────────────────── */}
+        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <Radiation className="w-4 h-4 text-rose-400" />
+              <h2 className="font-display font-bold text-sm text-rose-400 uppercase tracking-widest">EPA RadNet — Ambient Background Reference</h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                value={radnetState}
+                onChange={e => { setRadnetState(e.target.value); setRadnetData(null); }}
+                className="rounded-lg border border-border bg-background/50 px-3 py-1.5 text-sm text-foreground focus:outline-none focus:border-primary/60"
+              >
+                {US_STATES.map(([code, label]) => (
+                  <option key={code} value={code}>{label}</option>
+                ))}
+              </select>
+              <button
+                onClick={() => loadRadnet(radnetState)}
+                disabled={radnetLoading}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono hover:bg-rose-500/20 transition-colors disabled:opacity-50"
+              >
+                {radnetLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                Load Background
+              </button>
+            </div>
+          </div>
+
+          {radnetError && <p className="text-xs text-muted-foreground mb-3">{radnetError}</p>}
+
+          {!radnetData && !radnetLoading && !radnetError && (
+            <p className="text-xs text-muted-foreground">
+              Select a state and click Load Background to fetch NCRP-160 ambient gamma dose rates from EPA RadNet.
+              Use as a baseline reference to determine net occupational dose above natural background.
+            </p>
+          )}
+
+          {radnetData && (
+            <div className="flex flex-wrap items-start gap-6">
+              <div className="space-y-1">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Avg Ambient Gamma</p>
+                <p className="text-3xl font-bold text-foreground">{radnetData.ambientGamma.avgUremHr} <span className="text-lg font-normal text-muted-foreground">µR/hr</span></p>
+                <p className="text-xs text-muted-foreground">{(radnetData.ambientGamma.avgUremHr * 0.001).toFixed(4)} mrem/hr · {radnetData.ambientGamma.mremPerYear} mrem/yr</p>
+              </div>
+              <div className="flex-1 min-w-0">
+                {radnetData.ambientGamma.note && (
+                  <p className="text-xs text-muted-foreground mb-2">{radnetData.ambientGamma.note}</p>
+                )}
+                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                  Source: NCRP Report No. 160 + EPA RadNet monitoring averages.
+                  External gamma only — excludes radon/internal dose. Site-specific measurements always govern per 10 CFR 835.101.
+                </p>
+                <button
+                  onClick={addBackgroundEntry}
+                  className="mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background/50 border border-border text-xs text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add as exposure entry
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Person type */}
         <div className="rounded-2xl border border-border bg-card p-6">
