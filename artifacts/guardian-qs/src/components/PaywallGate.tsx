@@ -10,6 +10,16 @@ import {
 
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+const firePixel = (event: string, params?: Record<string, unknown>) => {
+  try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
+};
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
@@ -51,6 +61,66 @@ const HERO_STATS = [
   { value: "124+",     label: "Free tools",    sub: "across 12 engineering disciplines" },
   { value: "4×",       label: "AI agents",     sub: "consensus per survey decision" },
   { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant billing" },
+];
+
+interface ExitResource {
+  value: string;
+  emoji: string;
+  label: string;
+  sub: string;
+  apiPath: string | null;
+  filename: string | null;
+  pixelName: string;
+  link?: string;
+}
+
+const EXIT_RESOURCES: ExitResource[] = [
+  {
+    value: "marssim-checklist",
+    emoji: "📋",
+    label: "MARSSIM FSS Field Checklist",
+    sub: "Print-and-go NRC Final Status Survey reference",
+    apiPath: "/api/documents/marssim-checklist",
+    filename: "MARSSIM-FSS-Checklist.docx",
+    pixelName: "MARSSIM Checklist",
+  },
+  {
+    value: "dcgl-calculator-guide",
+    emoji: "☢️",
+    label: "DCGL & WRS Calculator Guide",
+    sub: "Step-by-step for soil, concrete, and metal surfaces",
+    apiPath: "/api/documents/dcgl-calculator-guide",
+    filename: "DCGL-WRS-Calculator-Guide.pdf",
+    pixelName: "DCGL Calculator Guide",
+  },
+  {
+    value: "nist-800-171-template",
+    emoji: "🔐",
+    label: "NIST 800-171 Self-Assessment Template",
+    sub: "CMMC Level 2 readiness — all 110 practices mapped",
+    apiPath: "/api/documents/nist-800-171-template",
+    filename: "NIST-800-171-Assessment.xlsx",
+    pixelName: "NIST 800-171 Template",
+  },
+  {
+    value: "arc-flash-reference",
+    emoji: "⚡",
+    label: "Arc Flash Quick Reference Card",
+    sub: "NEC 110.16 / NFPA 70E PPE categories at a glance",
+    apiPath: "/api/documents/arc-flash-reference",
+    filename: "Arc-Flash-Quick-Reference.pdf",
+    pixelName: "Arc Flash Reference",
+  },
+  {
+    value: "free-calculators",
+    emoji: "🔢",
+    label: "All 130+ Free Calculators — No Account",
+    sub: "Nuclear · Electrical · Civil · Cyber · 14 domains",
+    apiPath: null,
+    link: "/kojie-tools",
+    filename: null,
+    pixelName: "Free Calculators Access",
+  },
 ];
 
 const PLAN_FEATURES: { icon: React.ElementType; heading: string; detail: string }[] = [
@@ -153,11 +223,12 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const [utmCampaign, setUtmCampaign] = useState("");
   const [referrer, setReferrer] = useState("");
   // #3 Social proof
-  const [leadCount, setLeadCount] = useState(47);
+  const [leadCount, setLeadCount] = useState(0);
   // #10 Exit intent
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [exitIntentShown, setExitIntentShown] = useState(false);
   const [exitEmail, setExitEmail] = useState("");
+  const [exitResource, setExitResource] = useState("marssim-checklist");
   const [exitSubmitting, setExitSubmitting] = useState(false);
   const [exitSuccess, setExitSuccess] = useState(false);
   // #6 Real-time email validation
@@ -461,83 +532,123 @@ export function PaywallGate({ children }: PaywallGateProps) {
       {showExitIntent && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="w-full max-w-md bg-[#0a0f1c] border border-primary/30 rounded-2xl p-8 text-center shadow-[0_0_60px_rgba(0,255,200,0.15)] mx-4">
-            {exitSuccess ? (
-              <>
-                <div className="text-4xl mb-3">✅</div>
-                <h2 className="text-xl font-display font-black text-foreground mb-2">Your checklist is downloading!</h2>
-                <p className="text-muted-foreground text-sm mb-5">
-                  Check your downloads folder for the <span className="text-primary font-semibold">MARSSIM FSS Checklist</span>. We'll be in touch.
-                </p>
-                <button
-                  onClick={() => { setShowExitIntent(false); setExitSuccess(false); }}
-                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
-                >
-                  Continue to site →
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="text-4xl mb-3">📋</div>
-                <h2 className="text-xl font-display font-black text-foreground mb-2">Before you go…</h2>
-                <p className="text-muted-foreground text-sm mb-5">
-                  Download our free <span className="text-primary font-semibold">NRC MARSSIM FSS Checklist</span> — 47 surveyors use it every week to prepare Final Status Survey reports.
-                </p>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={exitEmail}
-                  onChange={e => setExitEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground"
-                  onKeyDown={async e => {
-                    if (e.key === "Enter" && exitEmail.includes("@")) {
-                      e.currentTarget.blur();
+            {(() => {
+              const selectedRes = EXIT_RESOURCES.find(r => r.value === exitResource) ?? EXIT_RESOURCES[0];
+              return exitSuccess ? (
+                <>
+                  <div className="text-4xl mb-3">✅</div>
+                  <h2 className="text-xl font-display font-black text-foreground mb-2">
+                    {selectedRes.value === "free-calculators" ? "Opening your calculators…" : "On its way!"}
+                  </h2>
+                  <p className="text-muted-foreground text-sm mb-5">
+                    {selectedRes.value === "free-calculators"
+                      ? <>Your <span className="text-primary font-semibold">130+ free calculators</span> are just a click away — no account, no gate, ever.</>
+                      : <>Your <span className="text-primary font-semibold">{selectedRes.label}</span> is downloading. Check your downloads folder.</>
                     }
-                  }}
-                />
-                <button
-                  disabled={!exitEmail.includes("@") || exitSubmitting}
-                  onClick={async () => {
-                    if (!exitEmail.includes("@")) return;
-                    setExitSubmitting(true);
-                    try {
-                      await fetch(`${API_BASE}/api/leads`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          email: exitEmail,
-                          source: "exit_intent_checklist",
-                          magnetDownloaded: "marssim-checklist",
-                          utmSource,
-                          utmMedium,
-                          utmCampaign,
-                          referrer,
-                        }),
-                      });
-                    } catch { /* non-fatal */ }
-                    // Trigger download
-                    const a = document.createElement("a");
-                    a.href = `${API_BASE}/api/documents/marssim-checklist`;
-                    a.download = "MARSSIM-FSS-Checklist.docx";
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    setExitSubmitting(false);
-                    setExitSuccess(true);
-                    setLeadCount(n => n + 1);
-                  }}
-                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {exitSubmitting ? (
-                    <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin inline-block" /> Generating…</>
-                  ) : (
-                    "Download Free Checklist →"
+                  </p>
+                  <button
+                    onClick={() => { setShowExitIntent(false); setExitSuccess(false); }}
+                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
+                  >
+                    Continue to site →
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="text-3xl mb-3">{selectedRes.emoji}</div>
+                  <h2 className="text-xl font-display font-black mb-1" style={{ color: "#d4a843" }}>Before you go…</h2>
+                  <p className="text-muted-foreground text-sm mb-5 leading-relaxed">
+                    Engineers from <span className="text-foreground font-medium">DOE sites, federal contractors, and university labs</span> grab these every week. Pick what helps you most right now — it's yours free.
+                  </p>
+
+                  {/* Resource dropdown */}
+                  <div className="mb-3 text-left">
+                    <label className="block text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1.5">What would you like?</label>
+                    <select
+                      value={exitResource}
+                      onChange={e => {
+                        setExitResource(e.target.value);
+                        const res = EXIT_RESOURCES.find(r => r.value === e.target.value);
+                        if (res) firePixel("ViewContent", { content_name: res.pixelName, content_category: "exit_intent_resource" });
+                      }}
+                      className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
+                      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300cca0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 12px center" }}
+                    >
+                      {EXIT_RESOURCES.map(r => (
+                        <option key={r.value} value={r.value}>{r.emoji} {r.label}</option>
+                      ))}
+                    </select>
+                    {selectedRes.sub && (
+                      <p className="text-[11px] text-muted-foreground mt-1.5 pl-1">{selectedRes.sub}</p>
+                    )}
+                  </div>
+
+                  {/* Email field — hidden for "free-calculators" since no email needed */}
+                  {selectedRes.value !== "free-calculators" && (
+                    <input
+                      type="email"
+                      placeholder="your@email.com"
+                      value={exitEmail}
+                      onChange={e => setExitEmail(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground"
+                    />
                   )}
-                </button>
-                <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  No thanks, I'll skip it
-                </button>
-              </>
-            )}
+
+                  <button
+                    disabled={(selectedRes.value !== "free-calculators" && !exitEmail.includes("@")) || exitSubmitting}
+                    onClick={async () => {
+                      setExitSubmitting(true);
+                      firePixel("Lead", { content_name: selectedRes.pixelName, content_category: "exit_intent" });
+
+                      if (selectedRes.value === "free-calculators") {
+                        try {
+                          await fetch(`${API_BASE}/api/leads`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ source: "exit_intent_free_tools", magnetDownloaded: selectedRes.value, utmSource, utmMedium, utmCampaign, referrer }),
+                          });
+                        } catch { /* non-fatal */ }
+                        window.open("/kojie-tools", "_blank");
+                        setExitSubmitting(false);
+                        setExitSuccess(true);
+                        return;
+                      }
+
+                      if (!exitEmail.includes("@")) { setExitSubmitting(false); return; }
+                      try {
+                        await fetch(`${API_BASE}/api/leads`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ email: exitEmail, source: "exit_intent_resource", magnetDownloaded: selectedRes.value, utmSource, utmMedium, utmCampaign, referrer }),
+                        });
+                      } catch { /* non-fatal */ }
+                      if (selectedRes.apiPath) {
+                        const a = document.createElement("a");
+                        a.href = `${API_BASE}${selectedRes.apiPath}`;
+                        a.download = selectedRes.filename ?? selectedRes.value;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                      }
+                      setExitSubmitting(false);
+                      setExitSuccess(true);
+                    }}
+                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm mb-3 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {exitSubmitting ? (
+                      <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin inline-block" /> Just a sec…</>
+                    ) : selectedRes.value === "free-calculators" ? (
+                      "Open Free Calculators →"
+                    ) : (
+                      `Get My ${selectedRes.label.split(" ").slice(0, 3).join(" ")} →`
+                    )}
+                  </button>
+                  <button onClick={() => setShowExitIntent(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                    No thanks, I'll come back later
+                  </button>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -651,7 +762,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="flex items-center gap-3 mb-6 flex-wrap">
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
                 <Users className="w-3 h-3" />
-                {leadCount} nuclear D&amp;D professionals
+                DOE contractors &amp; HP teams
               </div>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-xs text-secondary font-medium">
                 <Star className="w-3 h-3" />
