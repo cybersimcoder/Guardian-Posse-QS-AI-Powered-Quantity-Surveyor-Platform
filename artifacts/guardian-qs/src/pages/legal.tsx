@@ -14,8 +14,8 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "1 April 2026";
-const VERSION = "v4.2.0";
+const EFFECTIVE_DATE = "3 April 2026";
+const VERSION = "v4.3.0";
 const COMPANY = "cpwe.biz (Guardian Posse), LLC";
 const PLATFORM = "Kojie.works";
 
@@ -107,6 +107,7 @@ function PrivacyPolicy() {
             { label: "Project & Survey Unit Metadata", detail: "Survey unit IDs, floor and room designations, surface material classifications, scan team assignments, and radiological assessment records for the Client facility.", sensitive: false },
             { label: "AI Interaction Logs", detail: "Queries submitted to the 4-Agent Consensus Engine (SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude), agent responses, consensus calculations, confidence scores, and Sovereign 144 verification hashes. Retained for audit trail purposes per NRC decommissioning record requirements.", sensitive: false },
             { label: "Account & Usage Data", detail: "Authorised user name, work email, role, organisation, and session metadata (browser type, IP address anonymised after 90 days, pages visited, feature usage). Used for platform security, access control, and improvement only.", sensitive: false },
+            { label: "Project Site Address (EPA Facility Search)", detail: "When a Guardian QS user clicks the 'EPA Facility Search' button in the New Project modal, the address or ZIP code they have typed is transmitted to two external US government services: (1) the US Census Bureau Geocoder (geocoding.geo.census.gov) to resolve the address to a geographic coordinate, and (2) the EPA ECHO system (echo.epa.gov) to retrieve nearby regulated facility records. No personal identity information accompanies this lookup — only the location (address / ZIP) is transmitted. The facility results returned are displayed in the modal for the user's convenience and are not stored on platform servers unless the user proceeds to save the project. This lookup is initiated solely by the user clicking the EPA button and does not occur automatically.", sensitive: false },
           ].map(({ label, detail, sensitive }) => (
             <div key={label} className="bg-background/50 rounded-lg border border-border p-3">
               <div className="flex items-center gap-2 mb-1.5">
@@ -224,6 +225,7 @@ function TermsOfService() {
         <KeyPoint type="blue">Sovereign 144 verification provides cryptographic integrity proof for audit trail purposes — it is not a substitute for regulatory certification by a licensed RPS or Quantity Surveyor.</KeyPoint>
         <KeyPoint type="yellow">The Client retains full ownership of all project data, survey records, and decommissioning documentation. {COMPANY} does not claim any intellectual property rights over project data.</KeyPoint>
         <KeyPoint type="orange">All MARSSIM radiation survey data must be independently reviewed and certified by the Consultant of record before submission to the applicable Agreement State or to the NRC under 10 CFR 20.1402.</KeyPoint>
+        <KeyPoint type="blue">Live economic and regulatory data displayed in Kojie Tools (EIA electricity rates, BLS CPI/PPI, US Treasury yields, EPA RadNet ambient gamma) is sourced from US government public APIs and is provided for reference only. This data may lag real-world conditions by up to 60 days and should not be used as the sole basis for any financial or engineering decision.</KeyPoint>
       </div>
 
       <SectionBlock title="1. Acceptance of Terms" icon={<FileText className="w-4 h-4" />}>
@@ -461,6 +463,13 @@ function DataProcessingAgreement() {
                 { name: "Guardian Posse (gpcybersecurity.com)", purpose: "Local Agent Relay — task dispatch, orchestration, and Sovereign 144 verification hub. Receives consensus measurement results when relay tasks are dispatched by the Agent Guild. No raw photo data is transmitted — only derived measurement results, confidence scores, and sovereign hashes.", location: "US (cpwe.biz — same legal entity)" },
                 { name: "Neon PostgreSQL", purpose: "Relational database for project, survey, claims & platform settings data", location: "US (us-east-1)" },
                 { name: "Stripe", purpose: "Payment processing & subscription management", location: "US (PCI DSS Level 1)" },
+                { name: "US Bureau of Labor Statistics (BLS)", purpose: "Public API — CPI (Consumer Price Index) and PPI (Producer Price Index) data displayed in Labor Rate Calculator and Data Center TCO. No user data transmitted; only public economic series requested.", location: "US Government (bls.gov)" },
+                { name: "US Treasury FiscalData", purpose: "Public API — 10-year Constant Maturity Treasury (CMT) yield rate displayed in economic indicator banners. No user data transmitted.", location: "US Government (fiscaldata.treasury.gov)" },
+                { name: "NY Federal Reserve", purpose: "Public API — Effective Federal Funds Rate (EFFR) displayed in economic indicator banners. No user data transmitted.", location: "US Government (newyorkfed.org)" },
+                { name: "EPA RadNet / NCRP-160", purpose: "Public data — Ambient gamma background dose rates by US state, displayed in ALARA Estimator and Air Sample Calculator as radiation baseline reference. No user data transmitted; only state code requested.", location: "US Government (EPA RadNet)" },
+                { name: "EPA ECHO (Environmental Compliance History Online)", purpose: "Public API — Regulated facility lookup for the Guardian QS New Project modal. When the user clicks 'EPA Facility Search', their entered address or ZIP code is transmitted to retrieve nearby EPA-regulated facilities. See Privacy Policy §2 for full disclosure.", location: "US Government (echo.epa.gov)" },
+                { name: "US Census Bureau Geocoder", purpose: "Public API — Address-to-coordinate geocoding used to resolve user-entered project addresses before querying EPA ECHO. The address entered by the user is transmitted. Used only when 'EPA Facility Search' is triggered. No personal data stored.", location: "US Government (census.gov)" },
+                { name: "US Energy Information Administration (EIA)", purpose: "Public API (key required) — Commercial and industrial electricity rates by US state, displayed in Data Center TCO Calculator. No user data transmitted; only state and sector code requested.", location: "US Government (eia.gov)" },
               ].map(row => (
                 <tr key={row.name}>
                   <td className="py-2 pr-4 text-foreground font-medium">{row.name}</td>
