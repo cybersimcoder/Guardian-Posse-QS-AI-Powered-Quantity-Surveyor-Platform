@@ -186,9 +186,14 @@ const INDUSTRIAL_AUTOMATION_TOOLS: ToolDef[] = [
 ];
 
 const CYBERSECURITY_TOOLS: ToolDef[] = [
-  { slug: "cvss-calculator",    label: "CVSS v3.1 Score Calculator",    desc: "Full NVD base score — AV, AC, PR, UI, Scope, CIA impact → severity (None/Low/Medium/High/Critical), CVSS vector string for Tenable/Qualys/Rapid7", icon: <Shield className="w-5 h-5" />, hot: true },
-  { slug: "password-entropy",   label: "Password Entropy Calculator",   desc: "Shannon entropy in bits, character set analysis, crack time at GPU hash rates (bcrypt, NTLM, MD5, SHA-256) — NIST SP 800-63B compliance check", icon: <ShieldCheck className="w-5 h-5" />, hot: true },
-  { slug: "nist-800-171",       label: "NIST 800-171 Self-Assessment",  desc: "All 14 control families, 110 requirements, Met/Partial/Not Met status — compliance score, CMMC Level 2 readiness, Sovereign144 / GPCybersecurity integration", icon: <ShieldAlert className="w-5 h-5" />, hot: true },
+  { slug: "cvss-calculator",        label: "CVSS v3.1 Score Calculator",       desc: "Full NVD base score — AV, AC, PR, UI, Scope, CIA impact → severity (None/Low/Medium/High/Critical), CVSS vector string for Tenable/Qualys/Rapid7", icon: <Shield className="w-5 h-5" />, hot: true },
+  { slug: "password-entropy",       label: "Password Entropy Calculator",      desc: "Shannon entropy in bits, character set analysis, crack time at GPU hash rates (bcrypt, NTLM, MD5, SHA-256) — NIST SP 800-63B compliance check", icon: <ShieldCheck className="w-5 h-5" />, hot: true },
+  { slug: "nist-800-171",           label: "NIST 800-171 Self-Assessment",     desc: "All 14 control families, 110 requirements, Met/Partial/Not Met status — compliance score, CMMC Level 2 readiness, Sovereign144 / GPCybersecurity integration", icon: <ShieldAlert className="w-5 h-5" />, hot: true },
+  { slug: "jwt-decoder",            label: "JWT Decoder",                      desc: "Decode header & payload client-side — exp/iat/sub claims, expiry countdown, alg:none detection, missing expiry warning, lifetime check. Token never leaves your browser.", icon: <Code2 className="w-5 h-5" />, hot: true },
+  { slug: "hash-generator",         label: "Hash Generator",                   desc: "SHA-256, SHA-512, SHA-384, SHA-1 from text or files via Web Crypto API — hex + Base64 output, file integrity compare, FIPS 140-3 compliance note", icon: <Hash className="w-5 h-5" />, hot: true },
+  { slug: "http-security-headers",  label: "HTTP Security Headers Analyzer",   desc: "Paste response headers → OWASP grade (A–F), CSP analysis, HSTS check, X-Frame-Options, Referrer-Policy, Permissions-Policy — recommended value for every missing header", icon: <Eye className="w-5 h-5" />, hot: true },
+  { slug: "ip-classifier",          label: "IP Address Classifier",            desc: "Any IPv4 → RFC category (private/loopback/APIPA/CGNAT/multicast/documentation/public), binary+hex, reverse PTR, firewall recommendation — incident response ready", icon: <Network className="w-5 h-5" /> },
+  { slug: "port-risk",              label: "Firewall Port Risk Reference",      desc: "26 critical ports with risk level (Critical–Low), exploit history, and block/allow recommendation — RDP, SMB, Redis, MongoDB, Docker API, Elasticsearch. NIST 800-171 mapped.", icon: <Layers className="w-5 h-5" /> },
 ];
 
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [
@@ -362,7 +367,7 @@ const CATEGORY_META = [
     glow: "from-emerald-500/10 to-transparent",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Shield className="w-6 h-6" />,
-    headline: "CVSS v3.1 · Password Entropy · NIST 800-171 · Sovereign144 · GPCybersecurity",
+    headline: "CVSS v3.1 · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
   },
@@ -645,6 +650,44 @@ export default function Home() {
                       className="shrink-0 px-4 py-2 rounded-xl border border-amber-400/30 text-amber-400 text-xs font-mono font-bold hover:bg-amber-400/10 transition-colors whitespace-nowrap self-start sm:self-center"
                     >
                       Open AutoSpec ↗
+                    </a>
+                  </div>
+                )}
+
+                {/* Cybersecurity → GPCybersecurity.com crosslink */}
+                {cat.key === "cybersecurity" && (
+                  <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">THREAT INTEL · RED TEAM · PURPLE TEAM · SIEM · CMMC → GPCybersecurity.com</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        The full GPCybersecurity.com platform — advanced threat intelligence, red/blue/purple team operations, Security Onion + Kali Purple + BlackArch integration, CMMC Level 2 readiness, Sovereign144 math verification, and the complete NIST 800-171 / 800-53 / 800-172 compliance ecosystem.
+                      </p>
+                    </div>
+                    <a
+                      href="https://gpcybersecurity.com"
+                      target="_blank" rel="noopener noreferrer"
+                      className="shrink-0 px-4 py-2 rounded-xl border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold hover:bg-emerald-500/10 transition-colors whitespace-nowrap self-start sm:self-center"
+                    >
+                      GPCybersecurity.com ↗
+                    </a>
+                  </div>
+                )}
+
+                {/* Innovation Forge → GPCybersecurity.com crosslink */}
+                {cat.key === "innovation-forge" && (
+                  <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-indigo-400/25 bg-indigo-400/5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-mono font-bold text-indigo-400 uppercase tracking-widest">AI AGENT ORCHESTRA · SOVEREIGN MATH · INNOVATION LAB → GPCybersecurity.com</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        The full Innovation Forge lives on GPCybersecurity.com — AI agent orchestration, Sovereign144 verified mathematics, full-stack architecture advisory, and the engineering-grade AI toolchain powering Kojie.works. Meta-prompts here are the entry point; the forge is the destination.
+                      </p>
+                    </div>
+                    <a
+                      href="https://gpcybersecurity.com"
+                      target="_blank" rel="noopener noreferrer"
+                      className="shrink-0 px-4 py-2 rounded-xl border border-indigo-400/30 text-indigo-400 text-xs font-mono font-bold hover:bg-indigo-400/10 transition-colors whitespace-nowrap self-start sm:self-center"
+                    >
+                      Innovation Forge ↗
                     </a>
                   </div>
                 )}

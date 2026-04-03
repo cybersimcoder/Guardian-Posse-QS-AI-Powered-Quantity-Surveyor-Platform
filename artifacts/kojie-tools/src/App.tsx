@@ -66,6 +66,11 @@ import SubnetCalculator from "@/pages/SubnetCalculator";
 import VLSMPlanner from "@/pages/VLSMPlanner";
 import TCPThroughputCalculator from "@/pages/TCPThroughputCalculator";
 import CVSSCalculator from "@/pages/CVSSCalculator";
+import JWTDecoder from "@/pages/JWTDecoder";
+import HashGenerator from "@/pages/HashGenerator";
+import HTTPSecurityHeaders from "@/pages/HTTPSecurityHeaders";
+import IPClassifier from "@/pages/IPClassifier";
+import PortRiskReference from "@/pages/PortRiskReference";
 import PasswordEntropyCalculator from "@/pages/PasswordEntropyCalculator";
 import NIST171Tracker from "@/pages/NIST171Tracker";
 import MetaPromptBuilder from "@/pages/MetaPromptBuilder";
@@ -267,6 +272,11 @@ function Router() {
           <Route path="/voip-bandwidth" component={VoIPBandwidthCalculator} />
           <Route path="/network-pps" component={NetworkPPSCalculator} />
           <Route path="/cvss-calculator" component={CVSSCalculator} />
+          <Route path="/jwt-decoder" component={JWTDecoder} />
+          <Route path="/hash-generator" component={HashGenerator} />
+          <Route path="/http-security-headers" component={HTTPSecurityHeaders} />
+          <Route path="/ip-classifier" component={IPClassifier} />
+          <Route path="/port-risk" component={PortRiskReference} />
           <Route path="/password-entropy" component={PasswordEntropyCalculator} />
           <Route path="/nist-800-171" component={NIST171Tracker} />
           <Route path="/meta-prompt-builder" component={MetaPromptBuilder} />
