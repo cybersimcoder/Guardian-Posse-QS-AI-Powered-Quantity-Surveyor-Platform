@@ -11,6 +11,12 @@ import {
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
 
+const KOJIE_TOOLS_BASE = (import.meta.env.BASE_URL ?? "/guardian-qs/")
+  .replace(/\/guardian-qs\/?$/, "/kojie-tools/")
+  .replace(/\/+$/, "");
+
+const GPCYBER_URL = "https://gpcybersecurity.com";
+
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void;
@@ -117,7 +123,7 @@ const EXIT_RESOURCES: ExitResource[] = [
     label: "All 130+ Free Calculators — No Account",
     sub: "Nuclear · Electrical · Civil · Cyber · 14 domains",
     apiPath: null,
-    link: "/kojie-tools",
+    link: KOJIE_TOOLS_BASE,
     filename: null,
     pixelName: "Free Calculators Access",
   },
@@ -712,7 +718,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                             body: JSON.stringify({ source: "exit_intent_free_tools", magnetDownloaded: selectedRes.value, utmSource, utmMedium, utmCampaign, referrer }),
                           });
                         } catch { /* non-fatal */ }
-                        window.open("/kojie-tools", "_blank");
+                        window.open(KOJIE_TOOLS_BASE, "_blank");
                         setExitSubmitting(false);
                         setExitSuccess(true);
                         return;
@@ -817,7 +823,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             {/* Free tools + GPCybersecurity crosslinks */}
             <div className="mt-8 pt-6 border-t border-border/40 space-y-3">
               <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Free access — no login required</p>
-              <a href="/kojie-tools" className="flex items-start gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors group">
+              <a href={KOJIE_TOOLS_BASE} className="flex items-start gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors group">
                 <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
@@ -1066,7 +1072,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
-                <a href="/kojie-tools"
+                <a href={KOJIE_TOOLS_BASE}
                   className="flex-1 py-2.5 px-4 rounded-lg border border-primary/30 text-primary text-xs font-bold text-center hover:bg-primary/10 transition-colors">
                   Browse Free Tools →
                 </a>
