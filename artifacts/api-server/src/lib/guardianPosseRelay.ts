@@ -12,6 +12,9 @@
  */
 
 import { analyzeImageWithTriad } from "./visionAnalysis.js";
+import { db } from "@workspace/db";
+import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
+import { eq, and } from "drizzle-orm";
 
 const GP_BASE    = "https://gpcybersecurity.com";
 const SSO_SECRET = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
@@ -244,18 +247,98 @@ async function submitResult(
 export { handleInboundAgentResult, handleInboundReanalyze };
 
 async function handleInboundAgentResult(req: any, res: any): Promise<void> {
-  const { task_id, agent_id, results, confidence } = req.body ?? {};
-  if (!task_id) return res.status(400).json({ error: "task_id required" });
+  const { task_id, agent_id, results = {}, confidence } = req.body ?? {};
+  if (!task_id) { res.status(400).json({ error: "task_id required" }); return; }
   console.log(`[Relay] Inbound agent result: task=${task_id} agent=${agent_id} confidence=${confidence}`);
-  // TODO: persist to qs_measurements once QS measurement table is wired
-  res.json({ ok: true, received: task_id });
+
+  try {
+    // Look up the analysis job to resolve photoId + projectId
+    const [job] = await db.select().from(analysisJobsTable)
+      .where(eq(analysisJobsTable.jobId, task_id)).limit(1);
+
+    if (!job) {
+      console.warn(`[Relay] No job found for task_id=${task_id}`);
+      res.status(404).json({ error: "task_id not found" }); return;
+    }
+
+    let projectId: number | null = null;
+    if (job.photoId) {
+      const [photo] = await db.select({ projectId: photosTable.projectId })
+        .from(photosTable).where(eq(photosTable.id, job.photoId)).limit(1);
+      if (photo) projectId = photo.projectId;
+    }
+
+    if (!projectId) {
+      res.status(422).json({ error: "Cannot resolve projectId for this task" }); return;
+    }
+
+    const measuredValue = Number(results.measuredValue ?? results.value ?? 0);
+    const unit          = String(results.unit ?? "ea");
+    const category      = String(results.category ?? job.category ?? "general");
+    const itemType      = String(results.itemType ?? job.targetItem ?? "unknown");
+    const consensusConf = confidence != null ? Number(confidence) : null;
+
+    const [measurement] = await db.insert(measurementsTable).values({
+      projectId,
+      photoId:             job.photoId ?? null,
+      category,
+      itemType,
+      measuredValue,
+      unit,
+      consensusConfidence: consensusConf,
+      agentResults:        results.agentBreakdown ?? { agent_id, raw: results },
+      consensusMethod:     results.consensusMethod ?? "agent_consensus",
+      sovereign144Hash:    results.sovereign144Hash ?? null,
+      verified:            false,
+      flaggedForReview:    consensusConf != null && consensusConf < 0.7,
+    }).returning();
+
+    await db.update(analysisJobsTable)
+      .set({
+        status:          "completed",
+        agentResults:    results.agentBreakdown ?? { agent_id, raw: results },
+        consensusResult: { measuredValue, unit, confidence: consensusConf },
+        completedAt:     new Date(),
+      })
+      .where(eq(analysisJobsTable.jobId, task_id));
+
+    console.log(`[Relay] Measurement saved: id=${measurement.id} project=${projectId} value=${measuredValue} ${unit}`);
+    res.json({ ok: true, received: task_id, measurementId: measurement.id });
+  } catch (err: any) {
+    console.error("[Relay] agent-result persist error:", err?.message ?? err);
+    res.status(500).json({ error: "Internal error" });
+  }
 }
 
 async function handleInboundReanalyze(req: any, res: any): Promise<void> {
   const { measurement_id, reason, requested_by } = req.body ?? {};
-  if (!measurement_id) return res.status(400).json({ error: "measurement_id required" });
+  if (!measurement_id) { res.status(400).json({ error: "measurement_id required" }); return; }
   console.log(`[Relay] Re-analysis requested: measurement=${measurement_id} by=${requested_by} reason=${reason}`);
-  res.json({ ok: true, queued: measurement_id });
+
+  try {
+    const [m] = await db.select({ id: measurementsTable.id, photoId: measurementsTable.photoId })
+      .from(measurementsTable).where(eq(measurementsTable.id, Number(measurement_id))).limit(1);
+
+    if (!m) { res.status(404).json({ error: "measurement not found" }); return; }
+
+    if (m.photoId) {
+      await db.update(analysisJobsTable)
+        .set({ status: "queued", completedAt: null })
+        .where(and(
+          eq(analysisJobsTable.photoId, m.photoId),
+          eq(analysisJobsTable.status, "completed"),
+        ));
+    }
+
+    await db.update(measurementsTable)
+      .set({ flaggedForReview: true })
+      .where(eq(measurementsTable.id, Number(measurement_id)));
+
+    res.json({ ok: true, queued: measurement_id });
+  } catch (err: any) {
+    console.error("[Relay] reanalyze error:", err?.message ?? err);
+    res.status(500).json({ error: "Internal error" });
+  }
 }
 
 // ── Start the relay ───────────────────────────────────────────────────────────

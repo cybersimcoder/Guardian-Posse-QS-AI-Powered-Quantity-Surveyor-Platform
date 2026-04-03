@@ -2,18 +2,25 @@
  * Guardian Posse Relay — Inbound Callback Routes
  *
  * Endpoints that gpcybersecurity.com calls back on kojie.works:
- *   POST /api/qs/agent-result   — receive analysis results from platform agents
- *   POST /api/qs/reanalyze      — re-trigger analysis for a measurement
- *   GET  /api/qs/measurements   — pull measurements for Project Controls dashboard
+ *   POST /api/qs/agent-result   — receive analysis results from platform agents → persists to qs_measurements
+ *   POST /api/qs/reanalyze      — re-trigger analysis for a measurement → updates job status
+ *   GET  /api/qs/measurements   — pull measurements for Project Controls dashboard → real DB query
  *   GET  /api/relay/status      — current relay health (used by Settings page)
  */
 
 import { Router } from "express";
+import { db } from "@workspace/db";
+import {
+  measurementsTable,
+  analysisJobsTable,
+  photosTable,
+} from "@workspace/db/schema";
+import { eq, and, gte, desc } from "drizzle-orm";
 import { relayState } from "../lib/guardianPosseRelay.js";
 
 const router = Router();
 
-// Relay status — for the Settings / Kojie Core pane
+// ── Relay status — for the Settings / Kojie Core pane ────────────────────────
 router.get("/relay/status", (_req, res) => {
   res.json({
     online:      relayState.online,
@@ -34,47 +41,159 @@ router.get("/relay/status", (_req, res) => {
   });
 });
 
-// Inbound: gpcybersecurity.com → POST /api/qs/agent-result
+// ── Inbound: gpcybersecurity.com → POST /api/qs/agent-result ─────────────────
+// Expected body:
+//   task_id       — matches qs_analysis_jobs.job_id
+//   agent_id      — which remote agent sent this (informational)
+//   confidence    — overall consensus confidence 0–1
+//   results       — { measuredValue, unit, category, itemType,
+//                     consensusMethod, sovereign144Hash, agentBreakdown }
 router.post("/qs/agent-result", async (req, res) => {
   try {
-    const { task_id, agent_id, results, confidence } = req.body ?? {};
+    const { task_id, agent_id, results = {}, confidence } = req.body ?? {};
     if (!task_id) return res.status(400).json({ error: "task_id required" });
+
     console.log(`[Relay] Inbound agent result: task=${task_id} agent=${agent_id} confidence=${confidence}`);
-    // Future: persist to qs_measurements table
-    return res.json({ ok: true, received: task_id });
-  } catch (err) {
-    console.error("[Relay] agent-result error:", err);
+
+    // 1. Look up the analysis job to get photoId + projectId
+    const [job] = await db.select().from(analysisJobsTable)
+      .where(eq(analysisJobsTable.jobId, task_id))
+      .limit(1);
+
+    if (!job) {
+      console.warn(`[Relay] No analysis job found for task_id=${task_id}`);
+      return res.status(404).json({ error: "task_id not found", task_id });
+    }
+
+    // 2. Resolve projectId via the photo FK
+    let projectId: number | null = null;
+    if (job.photoId) {
+      const [photo] = await db.select({ projectId: photosTable.projectId })
+        .from(photosTable).where(eq(photosTable.id, job.photoId)).limit(1);
+      if (photo) projectId = photo.projectId;
+    }
+
+    if (!projectId) {
+      return res.status(422).json({ error: "Cannot resolve projectId for this task" });
+    }
+
+    // 3. Extract measurement fields — use sensible defaults so partial results still land
+    const measuredValue = Number(results.measuredValue ?? results.value ?? 0);
+    const unit          = String(results.unit ?? "ea");
+    const category      = String(results.category ?? job.category ?? "general");
+    const itemType      = String(results.itemType ?? job.targetItem ?? "unknown");
+    const consensusConf = confidence != null ? Number(confidence) : null;
+    const sovereign     = results.sovereign144Hash ?? null;
+    const method        = results.consensusMethod  ?? "agent_consensus";
+
+    // 4. Persist measurement
+    const [measurement] = await db.insert(measurementsTable).values({
+      projectId,
+      photoId:             job.photoId ?? null,
+      category,
+      itemType,
+      measuredValue,
+      unit,
+      consensusConfidence: consensusConf,
+      agentResults:        results.agentBreakdown ?? { agent_id, raw: results },
+      consensusMethod:     method,
+      sovereign144Hash:    sovereign,
+      verified:            false,
+      flaggedForReview:    consensusConf != null && consensusConf < 0.7,
+    }).returning();
+
+    // 5. Update job status → completed
+    await db.update(analysisJobsTable)
+      .set({
+        status:          "completed",
+        agentResults:    results.agentBreakdown ?? { agent_id, raw: results },
+        consensusResult: { measuredValue, unit, confidence: consensusConf, method },
+        completedAt:     new Date(),
+      })
+      .where(eq(analysisJobsTable.jobId, task_id));
+
+    console.log(`[Relay] Measurement saved: id=${measurement.id} project=${projectId} value=${measuredValue} ${unit}`);
+    return res.json({ ok: true, received: task_id, measurementId: measurement.id });
+
+  } catch (err: any) {
+    console.error("[Relay] agent-result error:", err?.message ?? err);
     return res.status(500).json({ error: "Internal error" });
   }
 });
 
-// Inbound: gpcybersecurity.com → POST /api/qs/reanalyze
+// ── Inbound: gpcybersecurity.com → POST /api/qs/reanalyze ────────────────────
 router.post("/qs/reanalyze", async (req, res) => {
   try {
     const { measurement_id, reason, requested_by } = req.body ?? {};
     if (!measurement_id) return res.status(400).json({ error: "measurement_id required" });
-    console.log(`[Relay] Re-analysis requested: measurement=${measurement_id} by=${requested_by} reason=${reason}`);
-    // Future: queue for re-analysis
+
+    // Look up the measurement to confirm it exists
+    const [m] = await db.select({ id: measurementsTable.id, photoId: measurementsTable.photoId })
+      .from(measurementsTable).where(eq(measurementsTable.id, Number(measurement_id))).limit(1);
+
+    if (!m) return res.status(404).json({ error: "measurement not found" });
+
+    // If there is a linked analysis job for this photo, reset it to queued
+    if (m.photoId) {
+      await db.update(analysisJobsTable)
+        .set({ status: "queued", completedAt: null })
+        .where(and(
+          eq(analysisJobsTable.photoId, m.photoId),
+          eq(analysisJobsTable.status, "completed"),
+        ));
+    }
+
+    // Flag the measurement for human review
+    await db.update(measurementsTable)
+      .set({ flaggedForReview: true })
+      .where(eq(measurementsTable.id, Number(measurement_id)));
+
+    console.log(`[Relay] Re-analysis queued: measurement=${measurement_id} by=${requested_by} reason=${reason}`);
     return res.json({ ok: true, queued: measurement_id });
-  } catch (err) {
-    console.error("[Relay] reanalyze error:", err);
+
+  } catch (err: any) {
+    console.error("[Relay] reanalyze error:", err?.message ?? err);
     return res.status(500).json({ error: "Internal error" });
   }
 });
 
-// Pull measurements — for Project Controls dashboard on gpcybersecurity.com
+// ── Pull measurements — for Project Controls dashboard on gpcybersecurity.com ─
+// Query params: project_id (required), since (ISO date string, optional)
 router.get("/qs/measurements", async (req, res) => {
   try {
     const { project_id, since } = req.query as { project_id?: string; since?: string };
-    // For now return stub — will be replaced with real DB query when qs_measurements table is created
+
+    if (!project_id) {
+      return res.status(400).json({ error: "project_id query param required" });
+    }
+
+    const projectId = Number(project_id);
+    if (isNaN(projectId)) return res.status(400).json({ error: "project_id must be numeric" });
+
+    const conditions: Parameters<typeof and>[0][] = [
+      eq(measurementsTable.projectId, projectId),
+    ];
+    if (since) {
+      const sinceDate = new Date(since);
+      if (!isNaN(sinceDate.getTime())) {
+        conditions.push(gte(measurementsTable.measuredAt, sinceDate));
+      }
+    }
+
+    const rows = await db.select().from(measurementsTable)
+      .where(and(...conditions))
+      .orderBy(desc(measurementsTable.measuredAt))
+      .limit(500);
+
     return res.json({
-      project_id: project_id ?? null,
+      project_id: projectId,
       since:      since ?? null,
-      measurements: [],
-      message: "QS measurements endpoint active — DB integration pending",
+      count:      rows.length,
+      measurements: rows,
     });
-  } catch (err) {
-    console.error("[Relay] measurements error:", err);
+
+  } catch (err: any) {
+    console.error("[Relay] measurements error:", err?.message ?? err);
     return res.status(500).json({ error: "Internal error" });
   }
 });
