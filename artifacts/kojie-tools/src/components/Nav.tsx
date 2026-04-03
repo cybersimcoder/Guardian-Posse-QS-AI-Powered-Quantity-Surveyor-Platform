@@ -342,14 +342,14 @@ export default function Nav() {
                               <a
                                 key={tool.path}
                                 href={tool.href}
-                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 text-foreground hover:bg-amber-400/10 group"
+                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 hover:bg-amber-400/10 group"
                               >
                                 <div className="flex-1 min-w-0">
-                                  <div className="text-xs font-medium leading-tight flex items-center gap-1.5">
+                                  <div className="text-xs font-semibold text-white leading-tight flex items-center gap-1.5">
                                     {tool.label}
                                     <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
                                   </div>
-                                  <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                                  <div className="text-[10px] text-primary mt-0.5 leading-tight">{tool.desc}</div>
                                 </div>
                               </a>
                             ) : (
@@ -358,12 +358,12 @@ export default function Nav() {
                                 onClick={() => navigate(tool.path)}
                                 className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
                                   isToolActive(tool.path)
-                                    ? "bg-primary/15 text-primary"
-                                    : "text-foreground hover:bg-muted/60"
+                                    ? "bg-primary/15"
+                                    : "hover:bg-muted/60"
                                 }`}
                               >
-                                <div className="text-xs font-medium leading-tight">{tool.label}</div>
-                                <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                                <div className={`text-xs font-semibold leading-tight ${isToolActive(tool.path) ? "text-primary" : "text-white"}`}>{tool.label}</div>
+                                <div className="text-[10px] text-primary mt-0.5 leading-tight opacity-75">{tool.desc}</div>
                               </button>
                             )
                           ))}
@@ -418,12 +418,12 @@ export default function Nav() {
                         onClick={() => navigate(tool.path)}
                         className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
                           isToolActive(tool.path)
-                            ? "bg-primary/15 text-primary"
-                            : "text-foreground hover:bg-primary/8"
+                            ? "bg-primary/15"
+                            : "hover:bg-primary/8"
                         }`}
                       >
-                        <div className="text-xs font-medium leading-tight">{tool.label}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{tool.desc}</div>
+                        <div className={`text-xs font-semibold leading-tight ${isToolActive(tool.path) ? "text-primary" : "text-white"}`}>{tool.label}</div>
+                        <div className="text-[10px] text-primary mt-0.5 leading-tight opacity-75">{tool.desc}</div>
                       </button>
                     ))}
                   </div>
