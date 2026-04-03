@@ -15,7 +15,7 @@ export async function getStripeSync(): Promise<StripeSync> {
     if (!stripeSecretKey) throw new Error('STRIPE_SECRET_KEY environment variable is not set');
     syncInstance = new StripeSync({
       stripeSecretKey,
-      databaseUrl: process.env.DATABASE_URL,
+      poolConfig: { connectionString: process.env.DATABASE_URL ?? "" },
     });
   }
   return syncInstance;

@@ -593,7 +593,7 @@ function factorial(n: number): number {
 function generateAiAssistResponse(context: string, question: string, currentData?: Record<string, unknown>) {
   const lq = question.toLowerCase();
 
-  const contextResponses: Record<string, () => typeof result> = {
+  const contextResponses: Record<string, () => Record<string, unknown>> = {
     classification: () => ({
       answer: classificationAdvice(lq, currentData),
       confidence: "high" as const,

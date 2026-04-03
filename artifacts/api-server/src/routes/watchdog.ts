@@ -93,11 +93,11 @@ router.post("/projects/:projectId/watchdog", async (req, res) => {
       { module: "Risk Register",          status: health(risks.length,3,8),   note: risks.length ? `${risks.length} risks, ${risks.filter(r=>r.prob*r.impact>=15).length} high-score` : "No risks logged", count: risks.length },
       { module: "Loop Datasheets",        status: health(datasheets.length,3,10), note: datasheets.length ? `${datasheets.length} instruments` : "No datasheets", count: datasheets.length },
       { module: "SCADA Tag Register",     status: health(tags.length,5,20),   note: tags.length ? `${tags.length} tags` : "No tags", count: tags.length },
-      { module: "Loop Performance",       status: health(loops.length,3,10),  note: loops.length ? `${loops.length} records, ${loops.filter(l=>l.overshootPct!==null&&(l.overshootPct??0)>15).length} high-overshoot` : "No performance records", count: loops.length },
+      { module: "Loop Performance",       status: health(loops.length,3,10),  note: loops.length ? `${loops.length} records, ${loops.filter(l=>l.overshoot!==null&&(l.overshoot??0)>15).length} high-overshoot` : "No performance records", count: loops.length },
       { module: "Motor & Drive Assets",   status: health(motors.length,3,8),  note: motors.length ? `${motors.length} assets, ${motors.filter(m=>m.starter==="VFD").length} VFDs` : "No motor assets", count: motors.length },
       { module: "OEE Dashboard",          status: health(oeeRows.length,5,15), note: oeeRows.length ? `${oeeRows.length} records, avg OEE ${(oeeRows.reduce((s,r)=>s+r.oee,0)/oeeRows.length).toFixed(1)}%` : "No OEE records", count: oeeRows.length },
       { module: "Project Controls (EVM)", status: health(snaps.length,1,3),   note: snaps.length ? `${snaps.length} period snapshots` : "No EVM snapshots", count: snaps.length },
-      { module: "Cybersecurity",          status: health(cyberFindings.length,1,5), note: cyberFindings.length ? `${cyberFindings.length} findings, ${cyberFindings.filter(f=>f.severity==="critical"||f.severity==="high").length} critical/high` : "No findings logged", count: cyberFindings.length },
+      { module: "Cybersecurity",          status: health(cyberFindings.length,1,5), note: cyberFindings.length ? `${cyberFindings.length} findings, ${cyberFindings.filter(f=>f.sev==="critical"||f.sev==="high").length} critical/high` : "No findings logged", count: cyberFindings.length },
     ];
 
     if (!OPENAI_KEY) {

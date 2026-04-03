@@ -83,15 +83,15 @@ router.post("/nuclear-ai", async (req, res) => {
     const [[brief], kbEntries] = await Promise.all([
       db.select().from(siteBriefTable).orderBy(desc(siteBriefTable.updatedAt)).limit(1),
       db.select({
-        title:         knowledgeBankTable.title,
-        category:      knowledgeBankTable.category,
+        title:         knowledgeBankTable.filename,
+        category:      knowledgeBankTable.documentCategory,
         extractedText: knowledgeBankTable.extractedText,
         keyFindings:   knowledgeBankTable.keyFindings,
       }).from(knowledgeBankTable)
         .where(or(
-          eq(knowledgeBankTable.category, "nuclear"),
-          eq(knowledgeBankTable.category, "radiation-survey"),
-          eq(knowledgeBankTable.category, "compliance"),
+          eq(knowledgeBankTable.documentCategory, "nuclear"),
+          eq(knowledgeBankTable.documentCategory, "radiation-survey"),
+          eq(knowledgeBankTable.documentCategory, "compliance"),
         ))
         .orderBy(desc(knowledgeBankTable.id))
         .limit(3),

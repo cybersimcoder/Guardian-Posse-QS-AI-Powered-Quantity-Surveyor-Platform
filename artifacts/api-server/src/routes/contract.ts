@@ -12,7 +12,7 @@ router.get("/contract/marssim", async (_req, res) => {
   const effectiveDate = "June 1, 2026";
   const agreementDate = today.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-  const h = (text: string, level: HeadingLevel = HeadingLevel.HEADING_2) =>
+  const h = (text: string, level: (typeof HeadingLevel)[keyof typeof HeadingLevel] = HeadingLevel.HEADING_2) =>
     new Paragraph({
       text,
       heading: level,

@@ -104,7 +104,7 @@ function extractOrg(text: string): string | null {
 }
 
 function extractPhase(text: string): string | null {
-  const phases = [
+  const phases: [RegExp, string][] = [
     [/final\s+status\s+surv/i, "Final Status Survey (FSS)"],
     [/remediat/i, "Decontamination & Remediation"],
     [/characteris/i, "Site Characterisation"],
@@ -112,7 +112,7 @@ function extractPhase(text: string): string | null {
     [/scoping/i, "Scoping Survey"],
   ];
   for (const [re, label] of phases) {
-    if ((re as RegExp).test(text)) return label;
+    if (re.test(text)) return label;
   }
   return null;
 }

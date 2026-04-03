@@ -97,7 +97,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Input({ value, onChange, placeholder, ...rest }: React.InputHTMLAttributes<HTMLInputElement> & { value: string; onChange: (v: string) => void }) {
+function Input({ value, onChange, placeholder, ...rest }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> & { value: string; onChange: (v: string) => void }) {
   return (
     <input
       {...rest}
@@ -304,13 +304,13 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
 
               <div className="grid grid-cols-1 gap-4">
                 <Field label="Project Name">
-                  <Input value={name} onChange={setName} placeholder="e.g. Smith-East Lab Decommission Survey" />
+                  <Input value={name} onChange={(v: string) => setName(v)} placeholder="e.g. Smith-East Lab Decommission Survey" />
                 </Field>
                 <Field label="Site Address">
-                  <Input value={address} onChange={setAddress} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
+                  <Input value={address} onChange={(v: string) => setAddress(v)} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
                 </Field>
                 <Field label="Client / Principal Contractor">
-                  <Input value={clientName} onChange={setClientName} placeholder="e.g. University of Kansas Medical Center" />
+                  <Input value={clientName} onChange={(v: string) => setClientName(v)} placeholder="e.g. University of Kansas Medical Center" />
                 </Field>
                 <Field label="Number of Buildings on Site">
                   <div className="flex gap-2">

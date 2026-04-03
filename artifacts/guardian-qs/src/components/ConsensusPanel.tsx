@@ -18,6 +18,7 @@ const getAgentColor = (name: string) => {
 };
 
 export function ConsensusPanel({ agents, stats, sovereignHash }: ConsensusPanelProps) {
+  if (!stats) return null;
   const isStrong = stats.agreementLevel === "STRONG" || stats.agreementLevel === "UNANIMOUS";
   const AgreementIcon = isStrong ? CheckCircle2 : (stats.agreementLevel === "MODERATE" ? AlertTriangle : AlertCircle);
   const agreementColor = isStrong ? "text-primary" : (stats.agreementLevel === "MODERATE" ? "text-secondary" : "text-destructive");

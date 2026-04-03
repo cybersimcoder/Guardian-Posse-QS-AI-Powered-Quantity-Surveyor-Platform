@@ -558,7 +558,7 @@ export function exportMonthlyCSV(data: any) {
       p.boqItems, p.avgCompletion, p.claims, p.totalClaimValue,
     ]),
   ];
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const csv = rows.map(r => r.map((v: unknown) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   download(csv, `Monthly_QS_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv");
 }
 
@@ -752,7 +752,7 @@ export function exportRawCSV(data: any) {
       m.sovereign144Hash ?? "", m.measuredAt,
     ]),
   ];
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const csv = rows.map(r => r.map((v: unknown) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   download(csv, `Raw_Export_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv");
 }
 

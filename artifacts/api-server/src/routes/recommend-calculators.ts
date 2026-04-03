@@ -303,7 +303,7 @@ Name: ${project.name}
 Address: ${project.address ?? "not set"}
 Client: ${project.clientName ?? "not set"}
 Status: ${project.status} | Completion: ${project.overallCompletion}%
-Photo count: ${project.photoCount ?? 0}
+Photo count: ${(project as any).photoCount ?? 0}
 Nuclear / radiological project: ${isNuclear ? "YES" : "NO"}
 BAC (from BOQ): $${Math.round(bac).toLocaleString()}
 Earned Value: $${Math.round(ev).toLocaleString()}

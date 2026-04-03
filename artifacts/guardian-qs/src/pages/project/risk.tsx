@@ -416,9 +416,9 @@ export default function RiskRegister() {
                         <span className="text-[10px] font-mono text-muted-foreground">
                           P{r.probability} × I{r.impact}
                         </span>
-                        {r.trend === "improving" && <TrendingDown className="w-3 h-3 text-green-400" title="Trend: Improving" />}
-                        {r.trend === "worsening" && <TrendingUp className="w-3 h-3 text-red-400" title="Trend: Worsening" />}
-                        {r.trend === "stable" && <Minus className="w-3 h-3 text-muted-foreground" title="Trend: Stable" />}
+                        {r.trend === "improving" && <TrendingDown className="w-3 h-3 text-green-400" aria-label="Trend: Improving" />}
+                        {r.trend === "worsening" && <TrendingUp className="w-3 h-3 text-red-400" aria-label="Trend: Worsening" />}
+                        {r.trend === "stable" && <Minus className="w-3 h-3 text-muted-foreground" aria-label="Trend: Stable" />}
                         {r.owner && <span className="text-[10px] text-muted-foreground">Owner: {r.owner}</span>}
                         {r.reviewDate && <span className="text-[10px] text-muted-foreground">Review: {new Date(r.reviewDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" })}</span>}
                       </div>

@@ -298,7 +298,7 @@ export default function Settings() {
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-foreground">Hexagon Multivista API Key</label>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-                  <StatusDot state={hexState === "idle" && hexSaved ? "ok" : hexState === "error" ? "error" : hexState} />
+                  <StatusDot state={hexState === "idle" && hexSaved ? "ok" : hexState === "error" ? "error" : hexState === "saved" ? "ok" : hexState as "idle" | "saving"} />
                   {hexSaved && hexState === "idle" ? "Configured" : hexState === "saving" ? "Saving…" : hexState === "saved" ? "Saved" : hexState === "error" ? "Error" : "Not configured"}
                   {hexLastSaved && hexState === "idle" && <span className="ml-1 opacity-60">· {new Date(hexLastSaved).toLocaleDateString()}</span>}
                 </div>

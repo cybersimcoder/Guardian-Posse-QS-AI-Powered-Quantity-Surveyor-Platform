@@ -276,8 +276,8 @@ router.post("/:projectId/triad", async (req, res) => {
     db.select().from(cyberFindingTable).where(eq(cyberFindingTable.projectId, parseInt(projectId))),
     db.select().from(complianceCheckTable).where(eq(complianceCheckTable.projectId, parseInt(projectId))),
     db.select({
-      title:         knowledgeBankTable.title,
-      category:      knowledgeBankTable.category,
+      title:         knowledgeBankTable.filename,
+      category:      knowledgeBankTable.documentCategory,
       extractedText: knowledgeBankTable.extractedText,
       keyFindings:   knowledgeBankTable.keyFindings,
     }).from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.id)).limit(5),

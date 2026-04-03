@@ -77,7 +77,7 @@ async function getLiveContext(projectId?: number | null) {
       sib = rows[0] ?? null;
     }
 
-    if (!sib) return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null };
+    if (!sib) return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null, dsarStatus: null as string | null, ncrCount: 0, confirmedHotRooms: [] as string[], documentSources: [] as string[], rpsName: null as string | null, licenseNumber: null as string | null, currentPhase: null as string | null };
 
     return {
       ...MARSSIM_CONTEXT,
@@ -116,7 +116,7 @@ async function getLiveContext(projectId?: number | null) {
     };
   } catch (err) {
     console.error("getLiveContext failed, falling back to static:", err);
-    return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null };
+    return { ...MARSSIM_CONTEXT, sibSaved: false, sibUpdatedAt: null, dsarStatus: null as string | null, ncrCount: 0, confirmedHotRooms: [] as string[], documentSources: [] as string[], rpsName: null as string | null, licenseNumber: null as string | null, currentPhase: null as string | null };
   }
 }
 
@@ -270,7 +270,7 @@ router.get("/reports/monthly", async (req, res) => {
     const pm = measurements.filter(m => m.projectId === p.id);
     const pb = boq.filter(b => b.projectId === p.id);
     const pc = claims.filter(c => c.projectId === p.id);
-    const totalClaimValue = pc.reduce((s, c) => s + (Number(c.claimedValue) || 0), 0);
+    const totalClaimValue = pc.reduce((s, c) => s + (Number(c.totalValue) || 0), 0);
     const avgCompletion = pb.length > 0 ? pb.reduce((s, b) => s + b.completionPct, 0) / pb.length : 0;
 
     return {
@@ -287,9 +287,9 @@ router.get("/reports/monthly", async (req, res) => {
     };
   });
 
-  const totalClaimValue = claims.reduce((s, c) => s + (Number(c.claimedValue) || 0), 0);
+  const totalClaimValue = claims.reduce((s, c) => s + (Number(c.totalValue) || 0), 0);
 
-  const claimsPaid = claims.filter(c => c.status === "approved").reduce((s, c) => s + (Number(c.claimedValue) || 0), 0);
+  const claimsPaid = claims.filter(c => c.status === "approved").reduce((s, c) => s + (Number(c.totalValue) || 0), 0);
   const contractRemaining = MARSSIM_CONTEXT.contractValue - claimsPaid;
 
   res.json({

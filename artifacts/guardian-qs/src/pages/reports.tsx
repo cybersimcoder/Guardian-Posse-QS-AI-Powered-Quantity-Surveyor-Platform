@@ -377,7 +377,7 @@ export default function Reports() {
         >
           <FormatPicker
             value={monthlyFmt}
-            onChange={setMonthlyFmt}
+            onChange={(v: string) => setMonthlyFmt(v as typeof monthlyFmt)}
             disabled={monthlyState === "loading"}
             options={[
               { value: "pdf", label: "PDF", icon: FileText },
@@ -429,7 +429,7 @@ export default function Reports() {
         >
           <FormatPicker
             value={rawFmt}
-            onChange={setRawFmt}
+            onChange={(v: string) => setRawFmt(v as typeof rawFmt)}
             disabled={rawState === "loading"}
             options={[
               { value: "csv", label: "CSV", icon: FileSpreadsheet },

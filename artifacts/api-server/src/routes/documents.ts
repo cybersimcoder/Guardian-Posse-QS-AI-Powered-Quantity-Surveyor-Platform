@@ -529,7 +529,7 @@ router.get("/documents/marssim-checklist", async (_req, res) => {
   try {
     const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-    const h = (text: string, level: HeadingLevel = HeadingLevel.HEADING_2) =>
+    const h = (text: string, level: (typeof HeadingLevel)[keyof typeof HeadingLevel] = HeadingLevel.HEADING_2) =>
       new Paragraph({
         text,
         heading: level,

@@ -2,7 +2,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import rateLimit from "express-rate-limit";
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
 
@@ -66,7 +66,7 @@ const aiLimiter = rateLimit({
   legacyHeaders:    false,
   message:          { error: "ai_rate_limit_exceeded", retryAfterMs: 60000 },
   keyGenerator: (req) =>
-    (req.headers["x-user-email"] as string) || ipKeyGenerator(req),
+    (req.headers["x-user-email"] as string) || req.ip || req.socket?.remoteAddress || "unknown",
 });
 
 app.use(generalLimiter);

@@ -49,7 +49,7 @@ router.get("/eia/electricity-rate", async (req, res) => {
       return res.status(502).json({ error: "EIA API error", detail: txt.slice(0, 300) });
     }
 
-    const json = await r.json();
+    const json = await r.json() as Record<string, any>;
     const rows: any[] = json?.response?.data ?? [];
 
     if (rows.length === 0) {

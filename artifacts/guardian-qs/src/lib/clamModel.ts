@@ -78,7 +78,7 @@ export class CLAMDetector {
       name: "clam_autoencoder",
     });
 
-    model.compile({
+    (model.compile as (args: any) => void)({
       optimizer: tf.train.adam(0.008),
       loss: ["meanSquaredError", null],
       lossWeights: [1, 0],

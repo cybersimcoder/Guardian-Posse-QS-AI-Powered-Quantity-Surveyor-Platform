@@ -109,7 +109,7 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
     // ── Derive BAC ─────────────────────────────────────────────────────────
     const boqBac = boqItems.reduce((s, b) =>
       s + b.plannedQuantity * (b.unitRate ?? 0), 0);
-    const BAC = boqBac > 0 ? boqBac : (project.contractValue ?? 0);
+    const BAC = boqBac > 0 ? boqBac : ((project as any).contractValue ?? 0);
 
     // ── Current EVM position ───────────────────────────────────────────────
     const latestPeriod = evmPeriods[0] ?? null;
@@ -124,7 +124,7 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
 
     // Remaining duration in days (if project has target date)
     const today = new Date();
-    const targetDate = project.targetDate ? new Date(project.targetDate) : null;
+    const targetDate = (project as any).targetDate ? new Date((project as any).targetDate) : null;
     const baselineDuration = targetDate
       ? Math.max(1, Math.round((targetDate.getTime() - today.getTime()) / 86400000) + (earnedPct / 100) * 365)
       : 365; // fallback assumption

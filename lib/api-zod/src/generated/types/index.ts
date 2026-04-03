@@ -40,8 +40,6 @@ export * from "./createSurveyUnitRequestClassification";
 export * from "./createSurveyUnitRequestUnitType";
 export * from "./errorEnvelope";
 export * from "./healthStatus";
-export * from "./listMeasurementsParams";
-export * from "./listPhotosParams";
 export * from "./marssimSurvey";
 export * from "./marssimSurveyRegulatoryFramework";
 export * from "./marssimSurveyReleaseScenario";

@@ -246,6 +246,14 @@ export default function ProjectControls() {
     { label: "AC", value: fmt$(ac), desc: "Actual Cost (ACWP)", icon: DollarSign, cls: "text-violet-400" },
   ];
 
+  type EvmIndex = { label: string; value: number | null; formatted?: string; desc: string; note: string; cls?: string };
+  const evmIndices: EvmIndex[] = [
+    { label: "SPI",  value: spi,  desc: "Schedule Performance Index", note: spi  != null ? (spi  >= 1 ? "Ahead / On Schedule" : "Behind Schedule") : "Needs PV data" },
+    { label: "CPI",  value: cpi,  desc: "Cost Performance Index",     note: cpi  != null ? (cpi  >= 1 ? "Under / On Budget"   : "Over Budget")     : "Needs AC data" },
+    { label: "EAC",  value: null, formatted: fmt$(eac), desc: "Estimate at Completion",    note: eac  != null ? `ETC: ${fmt$(etc)}`                            : "Needs CPI",  cls: "text-orange-400" },
+    { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",    note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery needed") : "Needs data" },
+  ];
+
   return (
     <div className="p-6 space-y-6 max-w-6xl">
 
@@ -312,12 +320,7 @@ export default function ProjectControls() {
 
           {/* Performance indices */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: "SPI", value: spi, desc: "Schedule Performance Index", note: spi != null ? (spi >= 1 ? "Ahead / On Schedule" : "Behind Schedule") : "Needs PV data" },
-              { label: "CPI", value: cpi, desc: "Cost Performance Index",     note: cpi != null ? (cpi >= 1 ? "Under / On Budget" : "Over Budget") : "Needs AC data" },
-              { label: "EAC", value: null, formatted: fmt$(eac), desc: "Estimate at Completion", note: eac != null ? `ETC: ${fmt$(etc)}` : "Needs CPI", cls: "text-orange-400" },
-              { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",  note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery needed") : "Needs data" },
-            ].map(k => (
+            {evmIndices.map(k => (
               <div key={k.label} className={cn("border rounded-xl p-4", k.value !== undefined ? spiCpiBg(k.value) : "bg-card border-border")}>
                 <div className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1">{k.label}</div>
                 <div className={cn("text-2xl font-bold font-mono", k.value !== undefined ? spiCpiColor(k.value) : (k.cls ?? "text-orange-400"))}>

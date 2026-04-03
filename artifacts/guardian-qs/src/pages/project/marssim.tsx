@@ -498,7 +498,7 @@ export default function MarssimSurvey() {
       surface: s.surface, instrument: s.instrument, serial: s.serial || "",
       surveyor: s.surveyor, calDate: s.calDate,
       bgCpm: String(s.bgCpm), readingCpm: String(s.readingCpm),
-      areaCovered: String(s.areaCovered), scanType: s.scanType,
+      areaCovered: String(s.areaCovered), scanType: s.scanType as "direct_scan" | "time_frisk",
       surveyClass: s.surveyClass || autoClassify(s.room, s.floor).surveyClass,
       unitType: s.unitType || autoClassify(s.room, s.floor).unitType,
       notes: s.notes,
@@ -1579,7 +1579,7 @@ export default function MarssimSurvey() {
                 onUnitTypeChange={v => setScanForm(p => ({ ...p, unitType: v }))}
               />
 
-              <LocationFields form={scanForm} setForm={f => {
+              <LocationFields form={scanForm} setForm={(f: any) => {
                 const updated = f as any;
                 if (updated.room !== scanForm.room || updated.floor !== scanForm.floor) {
                   const detected = autoClassify(updated.room || scanForm.room, updated.floor || scanForm.floor);
@@ -1674,7 +1674,7 @@ export default function MarssimSurvey() {
                 onUnitTypeChange={v => setSmearForm(p => ({ ...p, unitType: v }))}
               />
 
-              <LocationFields form={smearForm} setForm={f => {
+              <LocationFields form={smearForm} setForm={(f: any) => {
                 const updated = f as any;
                 if (updated.room !== smearForm.room || updated.floor !== smearForm.floor) {
                   const detected = autoClassify(updated.room || smearForm.room, updated.floor || smearForm.floor);

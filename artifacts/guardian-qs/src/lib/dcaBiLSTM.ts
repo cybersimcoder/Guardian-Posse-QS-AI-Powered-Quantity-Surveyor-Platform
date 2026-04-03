@@ -122,7 +122,7 @@ export class DCABiLSTMDetector {
       name: "dca_bilstm_autoencoder",
     });
 
-    model.compile({
+    (model.compile as (args: any) => void)({
       optimizer: tf.train.adam(0.005),
       loss: ["meanSquaredError", null],
       lossWeights: [1, 0],
