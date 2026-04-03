@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BarChart2, Plus, Trash2, Loader2, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { BarChart2, Plus, Trash2, Loader2, TrendingUp, TrendingDown, Minus, Info, Cog, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -138,6 +138,30 @@ export default function OeeDashboard() {
         <Button onClick={() => setShowForm(s => !s)} className="bg-primary text-black hover:bg-primary/90 gap-2">
           <Plus className="w-4 h-4" /> Log Shift
         </Button>
+      </div>
+
+      {/* Context banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            OEE = Availability × Performance × Quality — the industry metric for how effectively your equipment is doing useful work. World-class is ≥ 85%; most D&amp;D sites run 55–75% due to unplanned downtime and rework. This dashboard applies that metric to any repetitive process on site: debris packaging lines, waste drum processing stations, HEPA decontamination runs, or concrete demolition cycles. <strong className="text-foreground font-medium">Availability</strong> drops when motors in the Asset Register go to <span className="font-mono text-xs text-red-400">failed</span> or <span className="font-mono text-xs text-yellow-400">maintenance</span>. <strong className="text-foreground font-medium">Performance</strong> drops when control loops in the Loop Log are <span className="font-mono text-xs text-yellow-400">detuned</span>. The OEE Dashboard is where those equipment signals become a cost-and-schedule number you can show a client or NRC project manager.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Data pipeline:</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Cog className="w-3 h-3" /> Motor Assets
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Activity className="w-3 h-3" /> Loop Log
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-primary/10 text-primary border border-primary/25 rounded px-2 py-0.5">
+              <BarChart2 className="w-3 h-3" /> OEE Dashboard
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Average KPI gauges */}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Cog, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Cog, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Info, Activity, BarChart2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -102,6 +102,30 @@ export default function AssetRegister() {
         <Button onClick={() => setShowForm(s => !s)} className="bg-primary text-black hover:bg-primary/90 gap-2">
           <Plus className="w-4 h-4" /> Add Asset
         </Button>
+      </div>
+
+      {/* Context banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            Nameplate data for every motor, VFD, and drive controller on site — HP, voltage, frame, FLA, and rated RPM alongside drive make, model, and kVA. This is the equipment inventory your entire project health picture is built on. Asset status (<span className="font-mono text-xs text-foreground">active</span>, <span className="font-mono text-xs text-foreground">standby</span>, <span className="font-mono text-xs text-foreground">maintenance</span>, <span className="font-mono text-xs text-foreground">failed</span>) feeds directly into OEE availability calculations — equipment flagged <span className="font-mono text-xs text-red-400">failed</span> here shows up as lost uptime in the dashboard. During D&amp;D operations, this register also supports 10 CFR 50 Appendix B documentation that rotating equipment was properly characterized and disposition-tracked before final removal.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Data pipeline:</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-primary/10 text-primary border border-primary/25 rounded px-2 py-0.5">
+              <Cog className="w-3 h-3" /> Motor Assets
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Activity className="w-3 h-3" /> Loop Log
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <BarChart2 className="w-3 h-3" /> OEE Dashboard
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Summary KPIs */}

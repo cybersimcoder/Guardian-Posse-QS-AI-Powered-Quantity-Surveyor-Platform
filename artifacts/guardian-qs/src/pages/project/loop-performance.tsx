@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Activity, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Clock } from "lucide-react";
+import { Activity, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Clock, Info, Cog, BarChart2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,6 +90,30 @@ export default function LoopPerformance() {
         <Button onClick={() => setShowForm(s => !s)} className="bg-primary text-black hover:bg-primary/90 gap-2">
           <Plus className="w-4 h-4" /> Log Loop
         </Button>
+      </div>
+
+      {/* Context banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            A timestamped engineering record for every PID, PI, cascade, and feedforward control loop on site — gains (Kp, Ki, Kd), tuning method, overshoot %, and settle time per loop tag. During active D&amp;D operations, detuned or bypassed control loops are a direct pathway to process upsets that can trigger ALARA violations or contamination spread events. Loops logged here with status <span className="font-mono text-xs text-yellow-400">detuned</span> or <span className="font-mono text-xs text-red-400">failed</span> surface automatically as risk flags in your Risk Register and in Kojie AI analysis — linking control loop health directly to your project's regulatory standing.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Data pipeline:</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Cog className="w-3 h-3" /> Motor Assets
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-primary/10 text-primary border border-primary/25 rounded px-2 py-0.5">
+              <Activity className="w-3 h-3" /> Loop Log
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <BarChart2 className="w-3 h-3" /> OEE Dashboard
+            </span>
+          </div>
+        </div>
       </div>
 
       {showForm && (
