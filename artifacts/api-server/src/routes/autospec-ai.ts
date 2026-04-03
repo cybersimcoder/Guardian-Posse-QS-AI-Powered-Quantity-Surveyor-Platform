@@ -56,7 +56,7 @@ Return ONLY this JSON structure:
 }
 `.trim();
 
-router.post("/api/autospec-ai", async (req, res) => {
+router.post("/autospec-ai", async (req, res) => {
   const { calculator, inputs, outputs } = req.body as {
     calculator: string;
     inputs: Record<string, unknown>;

@@ -8,6 +8,10 @@ import { WebhookHandlers } from "./webhookHandlers";
 
 const app: Express = express();
 
+// Trust the Replit / reverse-proxy X-Forwarded-For header so that
+// express-rate-limit can correctly identify client IPs in production.
+app.set("trust proxy", 1);
+
 // ── Security headers ────────────────────────────────────────────────────────
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },

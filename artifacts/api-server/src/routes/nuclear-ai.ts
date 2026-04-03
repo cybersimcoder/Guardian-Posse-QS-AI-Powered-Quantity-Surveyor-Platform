@@ -63,7 +63,7 @@ Return ONLY this JSON structure:
 }
 `.trim();
 
-router.post("/api/nuclear-ai", async (req, res) => {
+router.post("/nuclear-ai", async (req, res) => {
   const { calculator, inputs, outputs } = req.body as {
     calculator: string;
     inputs: Record<string, unknown>;

@@ -34,7 +34,7 @@ Format your answer as clear paragraphs (no markdown headers, no bullet lists unl
 If the question is unrelated to engineering, nuclear D&D, or the post topic, politely redirect them to ask about engineering topics you can help with.
 `.trim();
 
-router.post("/api/blog-ask", async (req, res) => {
+router.post("/blog-ask", async (req, res) => {
   const { question, postTitle, postExcerpt, postTags, contentText } = req.body as {
     question: string;
     postTitle: string;
