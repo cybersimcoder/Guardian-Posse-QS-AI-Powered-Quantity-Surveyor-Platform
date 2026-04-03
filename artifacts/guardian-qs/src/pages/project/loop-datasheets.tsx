@@ -4,7 +4,7 @@ import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   FileCode2, Plus, Trash2, ChevronDown, ChevronUp, Loader2,
-  Tag, Cpu, Thermometer, Gauge, Zap,
+  Tag, Cpu, Thermometer, Gauge, Zap, Info, Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,6 +122,33 @@ export default function LoopDatasheets() {
         <Button onClick={() => setShowForm(s => !s)} className="bg-primary text-black hover:bg-primary/90 gap-2">
           <Plus className="w-4 h-4" /> New Datasheet
         </Button>
+      </div>
+
+      {/* Context banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            The instrument-level specification record for every sensor, transmitter, and final element on site — tag ID, measurement type, manufacturer, model, process fluid, calibrated range, engineering units, signal type (4–20 mA, HART, discrete), and fail-state. In ISA-5.1 terms, this is the formal datasheet that defines what each instrument <em>is</em> so it can be specified, ordered, configured, or replaced without returning to the P&amp;ID. During D&amp;D, calibration verification and fail-state documentation are required before any system isolation or energized electrical work — a sensor with fail-state <span className="font-mono text-xs text-orange-400">Fail-Open</span> on a radioactive liquid line carries different exposure risk than one set to <span className="font-mono text-xs text-primary">Fail-Safe</span>, and this register makes that distinction auditable.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            The instrument tags here (e.g. <span className="font-mono text-xs text-foreground">TIC-101</span>, <span className="font-mono text-xs text-foreground">FIC-202</span>) are the same tags you log in the Loop Performance record. The Datasheet tells you what the instrument is; the Loop Log tells you how the controller governing it is tuned. Together they form the complete ISA loop documentation package for NRC project review.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">I&amp;C documentation pipeline:</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-primary/10 text-primary border border-primary/25 rounded px-2 py-0.5">
+              <FileCode2 className="w-3 h-3" /> Loop Datasheets
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Activity className="w-3 h-3" /> Loop Performance Log
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Tag className="w-3 h-3" /> SCADA Tag Register
+            </span>
+          </div>
+        </div>
       </div>
 
       {showForm && (

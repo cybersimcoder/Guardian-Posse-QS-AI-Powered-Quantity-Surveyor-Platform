@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Tag, Plus, Trash2, Loader2, Filter } from "lucide-react";
+import { Tag, Plus, Trash2, Loader2, Filter, Info, FileCode2, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,6 +93,33 @@ export default function TagRegister() {
           <Button onClick={() => setShowForm(s => !s)} className="bg-primary text-black hover:bg-primary/90 gap-2">
             <Plus className="w-4 h-4" /> Add Tag
           </Button>
+        </div>
+      </div>
+
+      {/* Context banner */}
+      <div className="bg-card border border-primary/15 rounded-xl p-4 flex gap-3">
+        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-2 min-w-0">
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            The source-of-truth mapping table for every live process variable in your control system — from field sensor to PLC register to HMI display. Each tag entry records the register address, data type (<span className="font-mono text-xs text-foreground">REAL</span>, <span className="font-mono text-xs text-foreground">BOOL</span>, <span className="font-mono text-xs text-foreground">DINT</span>, etc.), engineering unit, communication protocol, and scan rate in milliseconds. Without this register, a PLC firmware update, network migration, or control system handover becomes a guessing game — "what address was that flow meter again?" is a question that has caused real D&amp;D schedule slippages when contract operators change mid-project.
+          </p>
+          <p className="text-sm text-foreground/90 leading-relaxed">
+            For D&amp;D projects, SCADA tag documentation is required by Operational Safety Requirements (OSR) and facility-specific Technical Specifications. The NRC expects that safety-significant process signals are correctly identified, address-verified, and scan-rate-appropriate before approving continued operations or a system layup. The update rate (ms) stored here also feeds directly into the SCADA Tag Bandwidth Calculator in Kojie Tools — you can validate that your OT network stays under 70% link utilization at these scan rates before a bandwidth overrun causes missed safety readings.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
+            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">I&amp;C documentation pipeline:</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <FileCode2 className="w-3 h-3" /> Loop Datasheets
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-muted/30 text-muted-foreground border border-border rounded px-2 py-0.5">
+              <Activity className="w-3 h-3" /> Loop Performance Log
+            </span>
+            <span className="text-muted-foreground text-xs">→</span>
+            <span className="flex items-center gap-1 text-[10px] font-mono bg-primary/10 text-primary border border-primary/25 rounded px-2 py-0.5">
+              <Tag className="w-3 h-3" /> SCADA Tag Register
+            </span>
+          </div>
         </div>
       </div>
 
