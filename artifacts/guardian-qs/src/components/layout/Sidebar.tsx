@@ -316,7 +316,12 @@ export function Sidebar({ projectId }: SidebarProps) {
           <h1 className="font-display font-black leading-none tracking-wider text-base">
             <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
           </h1>
-          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity" style={{ color: "#d4a843" }}>
+          <a
+            href="https://gpcybersecurity.com"
+            onClick={e => { e.preventDefault(); window.open("https://gpcybersecurity.com", "_blank", "noopener,noreferrer"); }}
+            className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap"
+            style={{ color: "#d4a843" }}
+          >
             Powered by Guardian Posse ↗
           </a>
         </div>
