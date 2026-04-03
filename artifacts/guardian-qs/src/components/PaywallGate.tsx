@@ -6,6 +6,7 @@ import {
   Atom, BarChart3, FileCheck, Camera, Scale, Brain,
   TrendingUp, FileText, BookOpen, Microscope, Radiation,
   ClipboardList, DollarSign, Fingerprint,
+  Building2, PhoneCall, Mail, Clock, BadgeCheck,
 } from "lucide-react";
 
 import { getApiBase } from "@/lib/api";
@@ -1248,6 +1249,187 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 Already have an account? Sign in →
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* ── Section III: Enterprise Transformation Partnership ── */}
+        <div className="relative rounded-3xl overflow-hidden border border-border bg-card">
+
+          {/* Gold header band */}
+          <div className="px-8 py-6" style={{ background: "linear-gradient(135deg, #1a1200 0%, #2a1e00 100%)", borderBottom: "1px solid rgba(212,168,67,0.6)" }}>
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(212,168,67,0.15)", border: "1px solid rgba(212,168,67,0.4)" }}>
+                  <Building2 className="w-5 h-5" style={{ color: "#d4a843" }} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(212,168,67,0.6)" }}>Section III · Enterprise</p>
+                  <h2 className="text-xl font-display font-black text-white leading-tight">Enterprise Transformation<br />Partnership Package</h2>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold font-mono uppercase tracking-wider self-start shrink-0"
+                style={{ background: "rgba(212,168,67,0.15)", border: "1px solid rgba(212,168,67,0.5)", color: "#d4a843" }}>
+                <Clock className="w-3 h-3" />
+                Q2 2026 · Only 3 Slots Left
+              </div>
+            </div>
+            <p className="text-sm mt-4 leading-relaxed max-w-2xl" style={{ color: "rgba(212,168,67,0.75)" }}>
+              You bring the team. I built the platform. The source code is mine — always. What you get is
+              all-access licensing at a founding-partner rate that locks in for life. Every calculation,
+              every discipline, every future feature — your team uses it all without a new invoice.
+            </p>
+          </div>
+
+          <div className="p-8 space-y-8">
+
+            {/* Urgency banner */}
+            <div className="flex items-start gap-3 px-5 py-4 rounded-xl" style={{ background: "rgba(212,168,67,0.05)", border: "1px solid rgba(212,168,67,0.2)" }}>
+              <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#d4a843" }} />
+              <p className="text-sm leading-relaxed" style={{ color: "rgba(212,168,67,0.85)" }}>
+                <strong className="text-white">Founding partner rates close end of Q2 2026.</strong> Lock your organisation in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
+                <strong className="text-white">$4,000 in HP consultant-equivalent time.</strong> Waiting costs more than signing.
+              </p>
+            </div>
+
+            {/* 3-column pricing tiers */}
+            <div className="grid md:grid-cols-3 gap-5">
+
+              {/* ── Small ── */}
+              <div className="relative bg-background rounded-2xl border border-border p-6 space-y-5">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">Small Team</p>
+                  <p className="text-xs text-muted-foreground mb-4">Up to 25 seats</p>
+                  <p className="text-xs text-muted-foreground line-through mb-1">$36,000 / year standard rate</p>
+                  <div className="flex items-end gap-1.5 mb-1">
+                    <span className="text-5xl font-display font-black text-foreground">$27K</span>
+                    <span className="text-muted-foreground mb-2 text-sm">/year</span>
+                  </div>
+                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $9,000</p>
+                </div>
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p>Or <strong className="text-foreground">$2,500/mo</strong> billed monthly</p>
+                  <p>Or <strong className="text-foreground">$7,000/qtr</strong> billed quarterly</p>
+                  <p>Or <strong className="text-foreground">$68,850 for 3 yrs</strong> — additional 15% off</p>
+                </div>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                  ROI in ≈ 3 consulting hours
+                </div>
+                <div className="text-xs space-y-1 text-muted-foreground pt-1">
+                  <p className="flex items-center gap-1.5"><TrendingUp className="w-3 h-3 shrink-0" /> $416K+ saved vs HP consultant billing</p>
+                  <p className="flex items-center gap-1.5"><Users className="w-3 h-3 shrink-0" /> $1,080 / seat / year</p>
+                </div>
+              </div>
+
+              {/* ── Medium (Best Value) ── */}
+              <div className="relative bg-background rounded-2xl p-6 space-y-5" style={{ border: "1px solid rgba(212,168,67,0.5)", boxShadow: "0 0 40px rgba(212,168,67,0.07)" }}>
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="px-3 py-1 text-[10px] font-bold rounded-full font-mono uppercase tracking-wider" style={{ background: "#d4a843", color: "#0d0d0d" }}>Best Value</span>
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">Medium Team</p>
+                  <p className="text-xs text-muted-foreground mb-4">Up to 100 seats</p>
+                  <p className="text-xs text-muted-foreground line-through mb-1">$72,000 / year standard rate</p>
+                  <div className="flex items-end gap-1.5 mb-1">
+                    <span className="text-5xl font-display font-black text-foreground">$54K</span>
+                    <span className="text-muted-foreground mb-2 text-sm">/year</span>
+                  </div>
+                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $18,000</p>
+                </div>
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p>Or <strong className="text-foreground">$5,000/mo</strong> billed monthly</p>
+                  <p>Or <strong className="text-foreground">$13,500/qtr</strong> billed quarterly</p>
+                  <p>Or <strong className="text-foreground">$137,700 for 3 yrs</strong> — additional 15% off</p>
+                </div>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                  ROI in ≈ 1.5 power-user days
+                </div>
+                <div className="text-xs space-y-1 text-muted-foreground pt-1">
+                  <p className="flex items-center gap-1.5"><TrendingUp className="w-3 h-3 shrink-0" /> $1.4M+ saved vs HP consultant billing</p>
+                  <p className="flex items-center gap-1.5"><Users className="w-3 h-3 shrink-0" /> $540 / seat / year</p>
+                </div>
+              </div>
+
+              {/* ── Large ── */}
+              <div className="relative bg-background rounded-2xl border border-border p-6 space-y-5">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">Large Enterprise</p>
+                  <p className="text-xs text-muted-foreground mb-4">Up to 250 seats</p>
+                  <p className="text-xs text-muted-foreground line-through mb-1">$144,000 / year standard rate</p>
+                  <div className="flex items-end gap-1.5 mb-1">
+                    <span className="text-5xl font-display font-black text-foreground">$108K</span>
+                    <span className="text-muted-foreground mb-2 text-sm">/year</span>
+                  </div>
+                  <p className="text-xs font-semibold" style={{ color: "#d4a843" }}>Founding rate — save $36,000</p>
+                </div>
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p>Or <strong className="text-foreground">$10,000/mo</strong> billed monthly</p>
+                  <p>Or <strong className="text-foreground">$27,000/qtr</strong> billed quarterly</p>
+                  <p>Or <strong className="text-foreground">$275,400 for 3 yrs</strong> — additional 15% off</p>
+                </div>
+                <div className="px-3 py-2.5 rounded-lg text-xs font-semibold text-center" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.2)", color: "#00cca0" }}>
+                  ROI before kickoff meeting ends
+                </div>
+                <div className="text-xs space-y-1 text-muted-foreground pt-1">
+                  <p className="flex items-center gap-1.5"><TrendingUp className="w-3 h-3 shrink-0" /> $4M+ saved vs HP consultant billing</p>
+                  <p className="flex items-center gap-1.5"><Users className="w-3 h-3 shrink-0" /> $432 / seat / year</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Everything included grid */}
+            <div className="border border-border rounded-2xl p-6">
+              <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
+              <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
+                {([
+                  ["Unlimited calculation runs across all 14 disciplines", "130+ calculators, every module — nothing gated behind a tier"],
+                  ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
+                  ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
+                  ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],
+                  ["White-label rights for all client deliverables", "Your logo, your brand on every report — no attribution fee"],
+                  ["Priority support — direct line to the founder", "Not a help desk queue. A direct conversation when it matters"],
+                  ["Every future feature and discipline at no additional cost", "AutoSpec, Innovation Forge, Cybersecurity module — all included"],
+                  ["99.9% uptime SLA with billing credits for downtime", "If we go down, your next invoice is reduced. Automatic."],
+                  ["Crypto-signed audit trail on all calculations and reports", "NRC-ready documentation from day one — eliminates rework"],
+                  ["Source code ownership stays with Kojie.works, always", "You license full access. The IP, architecture, and rights remain mine."],
+                ] as [string, string][]).map(([heading, detail]) => (
+                  <div key={heading} className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground leading-tight">{heading}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">{detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* CTA buttons */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <a
+                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q2%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
+                className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 transition-opacity hover:opacity-90 text-[15px]"
+                style={{ background: "#d4a843", color: "#0d0d0d" }}
+              >
+                <PhoneCall className="w-4 h-4" />
+                Book a 30-min Partnership Call
+              </a>
+              <a
+                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q2%202026"
+                className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 border border-border text-foreground hover:border-primary/40 transition-colors text-sm"
+              >
+                <Mail className="w-4 h-4" />
+                Email the Founder Directly
+              </a>
+            </div>
+
+            {/* ROI guarantee */}
+            <div className="flex items-start gap-4 px-5 py-4 rounded-xl" style={{ background: "rgba(0,204,160,0.05)", border: "1px solid rgba(0,204,160,0.15)" }}>
+              <BadgeCheck className="w-6 h-6 text-primary shrink-0 mt-0.5" />
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                <strong className="text-foreground">30-day ROI guarantee.</strong> If your team doesn't recover at least the cost of your plan in consultant-equivalent time within the first 30 days, we refund 100% — no questions asked. Your data is yours. Your IP is safe. Ours is on the line, so we're motivated to deliver.
+              </p>
+            </div>
+
           </div>
         </div>
 
