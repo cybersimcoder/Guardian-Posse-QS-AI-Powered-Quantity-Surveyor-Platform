@@ -105,7 +105,7 @@ router.post('/auth/signup', async (req, res) => {
 // ── GET /admin/sessions ───────────────────────────────────────────────────
 router.get('/admin/sessions', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
   const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
   return res.json(sessions);
 });
@@ -113,7 +113,7 @@ router.get('/admin/sessions', async (req, res) => {
 // ── GET /admin/leads ──────────────────────────────────────────────────────
 router.get('/admin/leads', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
   const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
   return res.json(leads);
 });
@@ -121,7 +121,7 @@ router.get('/admin/leads', async (req, res) => {
 // ── GET /admin/stats ──────────────────────────────────────────────────────
 router.get('/admin/stats', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== 'kojie-admin-2025') return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
   const [sessions, leads] = await Promise.all([
     db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
     db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),

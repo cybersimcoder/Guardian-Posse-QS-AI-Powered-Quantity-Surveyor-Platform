@@ -1922,6 +1922,214 @@ export default function MarssimSurvey() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ── DRILL-DOWN INTELLIGENCE PANEL ─────────────────────────────────── */}
+      {drillItem && drillType && (
+        <div className="fixed inset-0 z-50 flex">
+          <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={closeDrill} />
+          <div className="w-full max-w-xl bg-card border-l border-border flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right duration-300">
+            {/* Header */}
+            <div className={`p-5 border-b border-border flex items-start justify-between ${drillType === "scan" ? "bg-orange-500/5" : drillType === "smear" ? "bg-cyan-500/5" : "bg-red-500/5"}`}>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge className={`text-[9px] font-mono ${drillType === "scan" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : drillType === "smear" ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"}`}>
+                    {drillType === "scan" ? "SHEET 1 · DIRECT SCAN" : drillType === "smear" ? "SHEET 2 · SMEAR / LSC" : "SHEET 3 · HOT ZONE"}
+                  </Badge>
+                  <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20 font-mono">KOJIE INTELLIGENCE</Badge>
+                </div>
+                <h3 className="text-xl font-display font-bold text-foreground">{drillItem.surveyUnit}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{drillItem.room} · Level {drillItem.floor} · Smith-East Lab · KUMC</p>
+              </div>
+              <button onClick={closeDrill} className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-white/5 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {/* ── SCAN readings ── */}
+              {drillType === "scan" && (
+                <>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3 rounded-xl bg-background border border-border text-center">
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Background</p>
+                      <p className="text-2xl font-bold text-foreground">{drillItem.bgCpm}</p>
+                      <p className="text-[9px] text-muted-foreground">cpm</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-background border border-orange-500/30 text-center">
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Reading</p>
+                      <p className="text-2xl font-bold text-orange-400">{drillItem.readingCpm}</p>
+                      <p className="text-[9px] text-muted-foreground">cpm</p>
+                    </div>
+                    <div className={`p-3 rounded-xl bg-background border ${drillItem.elevated ? "border-red-500/40" : "border-green-500/30"} text-center`}>
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Net</p>
+                      <p className={`text-2xl font-bold ${drillItem.elevated ? "text-red-400" : "text-green-400"}`}>{drillItem.readingCpm - drillItem.bgCpm}</p>
+                      <p className="text-[9px] text-muted-foreground">cpm net</p>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-background border border-border">
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Instrument & Survey Details</p>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div><span className="text-muted-foreground">Instrument: </span><span className="text-foreground">{drillItem.instrument}</span></div>
+                      <div><span className="text-muted-foreground">Serial: </span><span className="font-mono text-primary">{drillItem.serial}</span></div>
+                      <div><span className="text-muted-foreground">Surveyor: </span><span className="text-foreground">{drillItem.surveyor}</span></div>
+                      <div><span className="text-muted-foreground">Cal Date: </span><span className="text-foreground">{drillItem.calDate}</span></div>
+                      <div><span className="text-muted-foreground">Surface: </span><span className="text-foreground">{drillItem.surface}</span></div>
+                      <div><span className="text-muted-foreground">Area: </span><span className="text-foreground">{drillItem.areaCovered} m²</span></div>
+                      <div><span className="text-muted-foreground">Type: </span><span className="text-foreground">{drillItem.scanType === "time_frisk" ? "Time Frisk (1-min static)" : "Direct Scan"}</span></div>
+                      <div><span className="text-muted-foreground">Status: </span><span className={drillItem.elevated ? "text-orange-400 font-bold" : "text-green-400"}>{drillItem.elevated ? "ELEVATED" : "NORMAL"}</span></div>
+                    </div>
+                    {drillItem.notes && <p className="text-xs text-amber-400 mt-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">📝 {drillItem.notes}</p>}
+                  </div>
+                  <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
+                    <p className="text-[10px] font-mono text-primary uppercase mb-2">C-14 DCGL_W Proximity</p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 bg-background rounded-lg h-3 relative overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 bg-orange-400 rounded-lg transition-all" style={{ width: `${Math.min(100, ((drillItem.readingCpm - drillItem.bgCpm) / 50) * 100)}%` }} />
+                        <div className="absolute top-0 bottom-0 w-0.5 bg-primary/70" style={{ left: "40%" }} />
+                      </div>
+                      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">DCGL_W ~40 cpm net</span>
+                    </div>
+                    <p className="text-[9px] text-muted-foreground mt-1">Estimated proxy — verify against NUREG-1575 App.H efficiency factor for Ludlum 44-9 pancake detector.</p>
+                  </div>
+                </>
+              )}
+
+              {/* ── SMEAR readings ── */}
+              {drillType === "smear" && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className={`p-4 rounded-xl border ${drillItem.c14Dpm > 5000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">C-14 (Smear)</p>
+                      <p className={`text-3xl font-bold ${drillItem.c14Dpm > 5000 ? "text-red-400" : "text-green-400"}`}>{drillItem.c14Dpm.toLocaleString()}</p>
+                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
+                      <p className={`text-[10px] mt-1 font-bold ${drillItem.c14Dpm > 5000 ? "text-red-400" : "text-green-400"}`}>{drillItem.c14Dpm > 5000 ? "⚠ EXCEEDS DCGL_W (5,000)" : "✓ BELOW DCGL_W"}</p>
+                    </div>
+                    <div className={`p-4 rounded-xl border ${drillItem.h3Dpm > 10000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">H-3 (LSC Only)</p>
+                      <p className={`text-3xl font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm.toLocaleString()}</p>
+                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
+                      <p className={`text-[10px] mt-1 font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm > 10000 ? "⚠ EXCEEDS DCGL_W (10,000–20,000)" : "✓ BELOW DCGL_W"}</p>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-background border border-border">
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">LSC / Survey Details</p>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div><span className="text-muted-foreground">Surveyor: </span><span className="text-foreground">{drillItem.surveyor}</span></div>
+                      <div><span className="text-muted-foreground">Cal Date: </span><span className="text-foreground">{drillItem.calDate}</span></div>
+                      <div><span className="text-muted-foreground">LSC Batch: </span><span className="font-mono text-cyan-400">{drillItem.lscBatch}</span></div>
+                      <div><span className="text-muted-foreground">Surface: </span><span className="text-foreground">{drillItem.surface}</span></div>
+                      <div><span className="text-muted-foreground">Background: </span><span className="text-foreground">{drillItem.bgDpm} dpm</span></div>
+                      <div><span className="text-muted-foreground">Beta Total: </span><span className="text-foreground">{drillItem.betaDpm?.toLocaleString()} dpm</span></div>
+                    </div>
+                    {drillItem.notes && <p className="text-xs text-amber-400 mt-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">📝 {drillItem.notes}</p>}
+                  </div>
+                  <div className="p-3 rounded-xl bg-cyan-500/5 border border-cyan-500/20 text-xs text-cyan-300">
+                    <p className="font-bold text-cyan-400 mb-1 text-[10px] font-mono uppercase">H-3 Protocol Note</p>
+                    H-3 (18.6 keV beta) is not detectable by GM detector — LSC analysis is mandatory per NUREG-1575 §5.5. Batch <span className="font-mono text-cyan-400">{drillItem.lscBatch}</span> is the only valid H-3 measurement for this grid location.
+                  </div>
+                </>
+              )}
+
+              {/* ── HOT ZONE readings ── */}
+              {drillType === "hotzone" && (
+                <div className="p-3 rounded-xl bg-red-500/5 border border-red-500/30 space-y-3">
+                  <div className="grid grid-cols-3 gap-3">
+                    {[["Scan cpm", drillItem.scanCpm, "text-orange-400"],["BG cpm", drillItem.bgCpm, "text-foreground"],["Net cpm", drillItem.netCpm, "text-red-400"]].map(([label, val, color]) => (
+                      <div key={label as string} className="text-center p-2 rounded-lg bg-background border border-border">
+                        <p className="text-[9px] text-muted-foreground uppercase mb-1">{label}</p>
+                        <p className={`text-xl font-bold ${color}`}>{val}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="text-center p-2 rounded-lg bg-background border border-red-500/30">
+                      <p className="text-[9px] text-muted-foreground uppercase mb-1">C-14 Smear</p>
+                      <p className="text-lg font-bold text-red-400">{drillItem.smearC14?.toLocaleString()}</p>
+                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
+                    </div>
+                    <div className="text-center p-2 rounded-lg bg-background border border-red-500/30">
+                      <p className="text-[9px] text-muted-foreground uppercase mb-1">H-3 LSC</p>
+                      <p className="text-lg font-bold text-red-400">{drillItem.smearH3?.toLocaleString()}</p>
+                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                    <p className="text-[10px] font-mono text-red-400 font-bold uppercase">DCGL Status</p>
+                    <p className="text-sm text-red-300 mt-1">{drillItem.dcglStatus}</p>
+                  </div>
+                  {drillItem.adjacent && (
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Adjacent Areas</p>
+                      <div className="flex flex-wrap gap-1">
+                        {drillItem.adjacent.map((a: string) => <Badge key={a} className="text-[9px] bg-amber-500/10 text-amber-400 border-amber-500/20">{a}</Badge>)}
+                      </div>
+                    </div>
+                  )}
+                  <div className="p-2 rounded-lg bg-orange-500/10 border border-orange-500/20">
+                    <p className="text-[10px] font-mono text-orange-400 font-bold uppercase">Required Action</p>
+                    <p className="text-xs text-orange-300 mt-1">{drillItem.action}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* ── 4-Agent Consensus ── */}
+              <div className="space-y-2">
+                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">4-Agent Consensus Intelligence</p>
+                {[
+                  {
+                    name: "SecuritySentinel", model: "Grok", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20",
+                    verdict: drillItem.elevated || drillItem.dcglStatus ? "ALERT" : "CLEAR",
+                    note: (drillItem.elevated || drillItem.dcglStatus)
+                      ? `Elevated signature confirmed at ${drillItem.surveyUnit}. Pattern is consistent with C-14/H-3 co-contamination profile matching Smith-East Lab historical radiochemistry use (Rm ${drillItem.room}). HP notification and area restriction protocol recommended.`
+                      : `Reading at ${drillItem.surveyUnit} within normal operational bounds. No security escalation warranted. Continue standard survey protocol per NUREG-1575.`,
+                  },
+                  {
+                    name: "AiOracle", model: "GPT-4o", color: "text-primary", bg: "bg-primary/10", border: "border-primary/20",
+                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "ACTION REQUIRED" : "NOMINAL",
+                    note: (drillItem.elevated || drillItem.dcglStatus)
+                      ? `Statistical analysis: measurement significantly exceeds DCGL_W threshold for this isotope/surface combination. Additional systematic scan of ${drillItem.surface || "contaminated area"} recommended to map contamination boundaries per NUREG-1575 §5.3.3.`
+                      : `Reading within 2σ of background baseline. No anomaly detected. Proceed to adjacent grid cells per characterization survey plan.`,
+                  },
+                  {
+                    name: "DataWizard", model: "Gemini", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20",
+                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "ELEVATED — VERIFY" : "PASS",
+                    note: (drillItem.elevated || drillItem.dcglStatus)
+                      ? `Cross-referenced with Smith-East Lab isotope history (C-14 + H-3 co-contamination; last documented use Rm 2007: 2007, Rm 3017: 2018, 2013 Cell: 2024). Decay-corrected residual consistent with documented operations. LSC confirmation mandatory for H-3 component.`
+                      : `Data cross-check complete. Measurement consistent with expectations for Class ${drillItem.surveyClass || "1"} area characterization. No anomaly pattern detected.`,
+                  },
+                  {
+                    name: "ComplianceChief", model: "Claude", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20",
+                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "NON-COMPLIANT" : "COMPLIANT",
+                    note: (drillItem.elevated || drillItem.dcglStatus)
+                      ? `NUREG-1757 Vol.2 §3.4 compliance: FAILED. Exceeds release criteria. Remedial action trigger applies. Required: (1) HP notification ≤24h, (2) formal remediation plan, (3) re-survey post-decontamination per NUREG-1575 §8.5.`
+                      : `NUREG-1575 §5.5 compliance: PASSED. Measurement supports final status survey readiness for this grid location. Record per 10 CFR 20.1402.`,
+                  },
+                ].map(agent => (
+                  <div key={agent.name} className={`p-3 rounded-xl border ${agent.border} ${agent.bg}`}>
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-bold ${agent.color}`}>{agent.name}</span>
+                        <span className="text-[9px] text-muted-foreground font-mono">/{agent.model}/</span>
+                      </div>
+                      <Badge className={`text-[8px] font-bold ${agent.bg} ${agent.color} ${agent.border}`}>{agent.verdict}</Badge>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">{agent.note}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* ── Sovereign 144 Seal ── */}
+              <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 flex items-center justify-between">
+                <div>
+                  <p className="text-[9px] font-mono text-primary uppercase">Sovereign 144 · SHA-256 Intelligence Seal</p>
+                  <p className="text-[9px] font-mono text-muted-foreground mt-0.5 truncate max-w-xs">{`${drillItem.surveyUnit}-${drillType}-${Date.now().toString(16)}`}</p>
+                </div>
+                <Shield className="w-5 h-5 text-primary opacity-60" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -2332,214 +2540,6 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* ── DRILL-DOWN INTELLIGENCE PANEL ─────────────────────────────────── */}
-      {drillItem && drillType && (
-        <div className="fixed inset-0 z-50 flex">
-          <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={closeDrill} />
-          <div className="w-full max-w-xl bg-card border-l border-border flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-right duration-300">
-            {/* Header */}
-            <div className={`p-5 border-b border-border flex items-start justify-between ${drillType === "scan" ? "bg-orange-500/5" : drillType === "smear" ? "bg-cyan-500/5" : "bg-red-500/5"}`}>
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <Badge className={`text-[9px] font-mono ${drillType === "scan" ? "bg-orange-500/20 text-orange-400 border-orange-500/30" : drillType === "smear" ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30" : "bg-red-500/20 text-red-400 border-red-500/30"}`}>
-                    {drillType === "scan" ? "SHEET 1 · DIRECT SCAN" : drillType === "smear" ? "SHEET 2 · SMEAR / LSC" : "SHEET 3 · HOT ZONE"}
-                  </Badge>
-                  <Badge className="text-[9px] bg-primary/10 text-primary border-primary/20 font-mono">KOJIE INTELLIGENCE</Badge>
-                </div>
-                <h3 className="text-xl font-display font-bold text-foreground">{drillItem.surveyUnit}</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">{drillItem.room} · Level {drillItem.floor} · Smith-East Lab · KUMC</p>
-              </div>
-              <button onClick={closeDrill} className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-white/5 transition-colors">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
-              {/* ── SCAN readings ── */}
-              {drillType === "scan" && (
-                <>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-background border border-border text-center">
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Background</p>
-                      <p className="text-2xl font-bold text-foreground">{drillItem.bgCpm}</p>
-                      <p className="text-[9px] text-muted-foreground">cpm</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-background border border-orange-500/30 text-center">
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Reading</p>
-                      <p className="text-2xl font-bold text-orange-400">{drillItem.readingCpm}</p>
-                      <p className="text-[9px] text-muted-foreground">cpm</p>
-                    </div>
-                    <div className={`p-3 rounded-xl bg-background border ${drillItem.elevated ? "border-red-500/40" : "border-green-500/30"} text-center`}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">Net</p>
-                      <p className={`text-2xl font-bold ${drillItem.elevated ? "text-red-400" : "text-green-400"}`}>{drillItem.readingCpm - drillItem.bgCpm}</p>
-                      <p className="text-[9px] text-muted-foreground">cpm net</p>
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-background border border-border">
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">Instrument & Survey Details</p>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div><span className="text-muted-foreground">Instrument: </span><span className="text-foreground">{drillItem.instrument}</span></div>
-                      <div><span className="text-muted-foreground">Serial: </span><span className="font-mono text-primary">{drillItem.serial}</span></div>
-                      <div><span className="text-muted-foreground">Surveyor: </span><span className="text-foreground">{drillItem.surveyor}</span></div>
-                      <div><span className="text-muted-foreground">Cal Date: </span><span className="text-foreground">{drillItem.calDate}</span></div>
-                      <div><span className="text-muted-foreground">Surface: </span><span className="text-foreground">{drillItem.surface}</span></div>
-                      <div><span className="text-muted-foreground">Area: </span><span className="text-foreground">{drillItem.areaCovered} m²</span></div>
-                      <div><span className="text-muted-foreground">Type: </span><span className="text-foreground">{drillItem.scanType === "time_frisk" ? "Time Frisk (1-min static)" : "Direct Scan"}</span></div>
-                      <div><span className="text-muted-foreground">Status: </span><span className={drillItem.elevated ? "text-orange-400 font-bold" : "text-green-400"}>{drillItem.elevated ? "ELEVATED" : "NORMAL"}</span></div>
-                    </div>
-                    {drillItem.notes && <p className="text-xs text-amber-400 mt-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">📝 {drillItem.notes}</p>}
-                  </div>
-                  <div className="p-3 rounded-xl bg-primary/5 border border-primary/20">
-                    <p className="text-[10px] font-mono text-primary uppercase mb-2">C-14 DCGL_W Proximity</p>
-                    <div className="flex items-center gap-3">
-                      <div className="flex-1 bg-background rounded-lg h-3 relative overflow-hidden">
-                        <div className="absolute inset-y-0 left-0 bg-orange-400 rounded-lg transition-all" style={{ width: `${Math.min(100, ((drillItem.readingCpm - drillItem.bgCpm) / 50) * 100)}%` }} />
-                        <div className="absolute top-0 bottom-0 w-0.5 bg-primary/70" style={{ left: "40%" }} />
-                      </div>
-                      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">DCGL_W ~40 cpm net</span>
-                    </div>
-                    <p className="text-[9px] text-muted-foreground mt-1">Estimated proxy — verify against NUREG-1575 App.H efficiency factor for Ludlum 44-9 pancake detector.</p>
-                  </div>
-                </>
-              )}
-
-              {/* ── SMEAR readings ── */}
-              {drillType === "smear" && (
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className={`p-4 rounded-xl border ${drillItem.c14Dpm > 5000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">C-14 (Smear)</p>
-                      <p className={`text-3xl font-bold ${drillItem.c14Dpm > 5000 ? "text-red-400" : "text-green-400"}`}>{drillItem.c14Dpm.toLocaleString()}</p>
-                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
-                      <p className={`text-[10px] mt-1 font-bold ${drillItem.c14Dpm > 5000 ? "text-red-400" : "text-green-400"}`}>{drillItem.c14Dpm > 5000 ? "⚠ EXCEEDS DCGL_W (5,000)" : "✓ BELOW DCGL_W"}</p>
-                    </div>
-                    <div className={`p-4 rounded-xl border ${drillItem.h3Dpm > 10000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">H-3 (LSC Only)</p>
-                      <p className={`text-3xl font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm.toLocaleString()}</p>
-                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
-                      <p className={`text-[10px] mt-1 font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm > 10000 ? "⚠ EXCEEDS DCGL_W (10,000–20,000)" : "✓ BELOW DCGL_W"}</p>
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-background border border-border">
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase mb-2">LSC / Survey Details</p>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div><span className="text-muted-foreground">Surveyor: </span><span className="text-foreground">{drillItem.surveyor}</span></div>
-                      <div><span className="text-muted-foreground">Cal Date: </span><span className="text-foreground">{drillItem.calDate}</span></div>
-                      <div><span className="text-muted-foreground">LSC Batch: </span><span className="font-mono text-cyan-400">{drillItem.lscBatch}</span></div>
-                      <div><span className="text-muted-foreground">Surface: </span><span className="text-foreground">{drillItem.surface}</span></div>
-                      <div><span className="text-muted-foreground">Background: </span><span className="text-foreground">{drillItem.bgDpm} dpm</span></div>
-                      <div><span className="text-muted-foreground">Beta Total: </span><span className="text-foreground">{drillItem.betaDpm?.toLocaleString()} dpm</span></div>
-                    </div>
-                    {drillItem.notes && <p className="text-xs text-amber-400 mt-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">📝 {drillItem.notes}</p>}
-                  </div>
-                  <div className="p-3 rounded-xl bg-cyan-500/5 border border-cyan-500/20 text-xs text-cyan-300">
-                    <p className="font-bold text-cyan-400 mb-1 text-[10px] font-mono uppercase">H-3 Protocol Note</p>
-                    H-3 (18.6 keV beta) is not detectable by GM detector — LSC analysis is mandatory per NUREG-1575 §5.5. Batch <span className="font-mono text-cyan-400">{drillItem.lscBatch}</span> is the only valid H-3 measurement for this grid location.
-                  </div>
-                </>
-              )}
-
-              {/* ── HOT ZONE readings ── */}
-              {drillType === "hotzone" && (
-                <div className="p-3 rounded-xl bg-red-500/5 border border-red-500/30 space-y-3">
-                  <div className="grid grid-cols-3 gap-3">
-                    {[["Scan cpm", drillItem.scanCpm, "text-orange-400"],["BG cpm", drillItem.bgCpm, "text-foreground"],["Net cpm", drillItem.netCpm, "text-red-400"]].map(([label, val, color]) => (
-                      <div key={label as string} className="text-center p-2 rounded-lg bg-background border border-border">
-                        <p className="text-[9px] text-muted-foreground uppercase mb-1">{label}</p>
-                        <p className={`text-xl font-bold ${color}`}>{val}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="text-center p-2 rounded-lg bg-background border border-red-500/30">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">C-14 Smear</p>
-                      <p className="text-lg font-bold text-red-400">{drillItem.smearC14?.toLocaleString()}</p>
-                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
-                    </div>
-                    <div className="text-center p-2 rounded-lg bg-background border border-red-500/30">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">H-3 LSC</p>
-                      <p className="text-lg font-bold text-red-400">{drillItem.smearH3?.toLocaleString()}</p>
-                      <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
-                    </div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30">
-                    <p className="text-[10px] font-mono text-red-400 font-bold uppercase">DCGL Status</p>
-                    <p className="text-sm text-red-300 mt-1">{drillItem.dcglStatus}</p>
-                  </div>
-                  {drillItem.adjacent && (
-                    <div>
-                      <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">Adjacent Areas</p>
-                      <div className="flex flex-wrap gap-1">
-                        {drillItem.adjacent.map((a: string) => <Badge key={a} className="text-[9px] bg-amber-500/10 text-amber-400 border-amber-500/20">{a}</Badge>)}
-                      </div>
-                    </div>
-                  )}
-                  <div className="p-2 rounded-lg bg-orange-500/10 border border-orange-500/20">
-                    <p className="text-[10px] font-mono text-orange-400 font-bold uppercase">Required Action</p>
-                    <p className="text-xs text-orange-300 mt-1">{drillItem.action}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* ── 4-Agent Consensus ── */}
-              <div className="space-y-2">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">4-Agent Consensus Intelligence</p>
-                {[
-                  {
-                    name: "SecuritySentinel", model: "Grok", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20",
-                    verdict: drillItem.elevated || drillItem.dcglStatus ? "ALERT" : "CLEAR",
-                    note: (drillItem.elevated || drillItem.dcglStatus)
-                      ? `Elevated signature confirmed at ${drillItem.surveyUnit}. Pattern is consistent with C-14/H-3 co-contamination profile matching Smith-East Lab historical radiochemistry use (Rm ${drillItem.room}). HP notification and area restriction protocol recommended.`
-                      : `Reading at ${drillItem.surveyUnit} within normal operational bounds. No security escalation warranted. Continue standard survey protocol per NUREG-1575.`,
-                  },
-                  {
-                    name: "AiOracle", model: "GPT-4o", color: "text-primary", bg: "bg-primary/10", border: "border-primary/20",
-                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "ACTION REQUIRED" : "NOMINAL",
-                    note: (drillItem.elevated || drillItem.dcglStatus)
-                      ? `Statistical analysis: measurement significantly exceeds DCGL_W threshold for this isotope/surface combination. Additional systematic scan of ${drillItem.surface || "contaminated area"} recommended to map contamination boundaries per NUREG-1575 §5.3.3.`
-                      : `Reading within 2σ of background baseline. No anomaly detected. Proceed to adjacent grid cells per characterization survey plan.`,
-                  },
-                  {
-                    name: "DataWizard", model: "Gemini", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20",
-                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "ELEVATED — VERIFY" : "PASS",
-                    note: (drillItem.elevated || drillItem.dcglStatus)
-                      ? `Cross-referenced with Smith-East Lab isotope history (C-14 + H-3 co-contamination; last documented use Rm 2007: 2007, Rm 3017: 2018, 2013 Cell: 2024). Decay-corrected residual consistent with documented operations. LSC confirmation mandatory for H-3 component.`
-                      : `Data cross-check complete. Measurement consistent with expectations for Class ${drillItem.surveyClass || "1"} area characterization. No anomaly pattern detected.`,
-                  },
-                  {
-                    name: "ComplianceChief", model: "Claude", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20",
-                    verdict: (drillItem.elevated || drillItem.dcglStatus) ? "NON-COMPLIANT" : "COMPLIANT",
-                    note: (drillItem.elevated || drillItem.dcglStatus)
-                      ? `NUREG-1757 Vol.2 §3.4 compliance: FAILED. Exceeds release criteria. Remedial action trigger applies. Required: (1) HP notification ≤24h, (2) formal remediation plan, (3) re-survey post-decontamination per NUREG-1575 §8.5.`
-                      : `NUREG-1575 §5.5 compliance: PASSED. Measurement supports final status survey readiness for this grid location. Record per 10 CFR 20.1402.`,
-                  },
-                ].map(agent => (
-                  <div key={agent.name} className={`p-3 rounded-xl border ${agent.border} ${agent.bg}`}>
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-2">
-                        <span className={`text-xs font-bold ${agent.color}`}>{agent.name}</span>
-                        <span className="text-[9px] text-muted-foreground font-mono">/{agent.model}/</span>
-                      </div>
-                      <Badge className={`text-[8px] font-bold ${agent.bg} ${agent.color} ${agent.border}`}>{agent.verdict}</Badge>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">{agent.note}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* ── Sovereign 144 Seal ── */}
-              <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 flex items-center justify-between">
-                <div>
-                  <p className="text-[9px] font-mono text-primary uppercase">Sovereign 144 · SHA-256 Intelligence Seal</p>
-                  <p className="text-[9px] font-mono text-muted-foreground mt-0.5 truncate max-w-xs">{`${drillItem.surveyUnit}-${drillType}-${Date.now().toString(16)}`}</p>
-                </div>
-                <Shield className="w-5 h-5 text-primary opacity-60" />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

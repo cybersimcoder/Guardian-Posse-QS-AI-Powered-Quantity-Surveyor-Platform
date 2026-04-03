@@ -89,6 +89,9 @@ router.post("/photos/upload-metadata", async (req, res) => {
 // Start a panorama stitch job
 router.post("/photos/:id/stitch", async (req, res) => {
   try {
+    if (!req.body || typeof req.body !== "object") {
+      return res.status(400).json({ error: "Request body with segmentPhotoIds required" });
+    }
     const { segmentPhotoIds, method } = req.body;
 
     if (!segmentPhotoIds?.length) {
