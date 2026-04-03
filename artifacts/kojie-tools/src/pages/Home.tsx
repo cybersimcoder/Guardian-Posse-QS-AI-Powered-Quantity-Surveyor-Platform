@@ -17,28 +17,37 @@ import { BLOG_POSTS } from "@/data/blogPosts";
 
 /* ─── Tool categories ───────────────────────────────────────────────────── */
 
-const NUCLEAR_TOOLS = [
-  { slug: "dcgl-calculator",               label: "DCGL Calculator",              desc: "C-14, H-3, Tc-99 residual activity clearance per 10 CFR 20.1402", icon: <Radiation className="w-5 h-5" />, hot: true },
-  { slug: "wrs-calculator",                label: "WRS / Sign Test",              desc: "MARSSIM Wilcoxon Rank Sum & Sign Test — pass/fail for FSS", icon: <BarChart2 className="w-5 h-5" />, hot: true },
-  { slug: "sample-size-calculator",        label: "Sample Size Calculator",       desc: "MARSSIM-compliant minimum sample count from survey unit area and DCGL", icon: <Hash className="w-5 h-5" /> },
-  { slug: "alara-calculator",              label: "ALARA Dose Estimator",         desc: "Annual dose projection per worker — 10 CFR 20 regulatory limit check", icon: <Activity className="w-5 h-5" /> },
+type ToolDef = {
+  slug: string;
+  label: string;
+  desc: string;
+  icon: React.ReactElement;
+  hot?: boolean;
+  onlyFree?: boolean;
+};
+
+const NUCLEAR_TOOLS: ToolDef[] = [
+  { slug: "dcgl-calculator",               label: "DCGL Calculator",              desc: "C-14, H-3, Tc-99 residual activity clearance per 10 CFR 20.1402", icon: <Radiation className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "wrs-calculator",                label: "WRS / Sign Test",              desc: "MARSSIM Wilcoxon Rank Sum & Sign Test — pass/fail for FSS", icon: <BarChart2 className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "sample-size-calculator",        label: "Sample Size Calculator",       desc: "MARSSIM-compliant minimum sample count from survey unit area and DCGL", icon: <Hash className="w-5 h-5" />, onlyFree: true },
+  { slug: "alara-calculator",              label: "ALARA Dose Estimator",         desc: "Annual dose projection per worker — 10 CFR 20 regulatory limit check", icon: <Activity className="w-5 h-5" />, onlyFree: true },
   { slug: "smear-converter",               label: "Smear Converter",              desc: "dpm → µCi, Bq, pCi and removable contamination fraction", icon: <FlaskConical className="w-5 h-5" /> },
   { slug: "radioactive-decay-calculator",  label: "Radioactive Decay Calc",       desc: "Activity at time T, half-life lookup, decay series for 40+ nuclides", icon: <Radiation className="w-5 h-5" /> },
-  { slug: "mda-calculator",                label: "MDA / MDC Calculator",         desc: "Minimum detectable activity — Currie method, ANSI N13.30 compliant", icon: <Activity className="w-5 h-5" /> },
-  { slug: "dac-calculator",                label: "DAC Calculator",               desc: "Airborne derived air concentration & inhalation dose per 10 CFR 20 App. B", icon: <Wind className="w-5 h-5" /> },
-  { slug: "sum-of-fractions",              label: "Sum of Fractions",             desc: "Multi-isotope mixture release criterion for complex contamination scenarios", icon: <Sigma className="w-5 h-5" /> },
-  { slug: "waste-classification",          label: "Waste Classification (10 CFR 61)", desc: "LLW Class A/B/C determination by nuclide concentration", icon: <Trash2 className="w-5 h-5" /> },
+  { slug: "mda-calculator",                label: "MDA / MDC Calculator",         desc: "Minimum detectable activity — Currie method, ANSI N13.30 compliant", icon: <Activity className="w-5 h-5" />, onlyFree: true },
+  { slug: "dac-calculator",                label: "DAC Calculator",               desc: "Airborne derived air concentration & inhalation dose per 10 CFR 20 App. B", icon: <Wind className="w-5 h-5" />, onlyFree: true },
+  { slug: "sum-of-fractions",              label: "Sum of Fractions",             desc: "Multi-isotope mixture release criterion for complex contamination scenarios", icon: <Sigma className="w-5 h-5" />, onlyFree: true },
+  { slug: "waste-classification",          label: "Waste Classification (10 CFR 61)", desc: "LLW Class A/B/C determination by nuclide concentration", icon: <Trash2 className="w-5 h-5" />, onlyFree: true },
   { slug: "radiation-unit-converter",      label: "Radiation Unit Converter",     desc: "Sv ↔ rem ↔ R ↔ Gy · mSv/hr, µSv/hr, mrem/hr, Bq, Ci, dpm, pCi", icon: <ArrowRightLeft className="w-5 h-5" /> },
   { slug: "specific-activity-calculator",  label: "Specific Activity Calc",       desc: "µCi/g, Bq/g, dpm/g from nuclide and mass — all MARSSIM isotopes", icon: <Radiation className="w-5 h-5" /> },
   { slug: "shielding-calculator",          label: "Shielding Calculator",         desc: "Lead, concrete, steel HVL/TVL thickness for Co-60, Cs-137, I-131, Ir-192", icon: <ShieldCheck className="w-5 h-5" /> },
-  { slug: "hotspot-evaluator",             label: "Hot Spot Evaluator",           desc: "MARSSIM EMC — elevated measurement comparison Z-score and remediation trigger", icon: <Flame className="w-5 h-5" /> },
-  { slug: "scan-planner",                  label: "Scan Grid Planner",            desc: "Survey scan spacing from scan sensitivity and required coverage fraction", icon: <Grid3x3 className="w-5 h-5" /> },
-  { slug: "decay-storage",                 label: "Radioactive Storage",          desc: "Decay-in-storage date for 10 half-lives — NRC exempt release tracking", icon: <Timer className="w-5 h-5" /> },
-  { slug: "data-normalizer",               label: "Data Normalizer",              desc: "Gross counts → net dpm, MDC-subtract, background-corrected survey values", icon: <Database className="w-5 h-5" /> },
+  { slug: "hotspot-evaluator",             label: "Hot Spot Evaluator",           desc: "MARSSIM EMC — elevated measurement comparison Z-score and remediation trigger", icon: <Flame className="w-5 h-5" />, onlyFree: true },
+  { slug: "scan-planner",                  label: "Scan Grid Planner",            desc: "Survey scan spacing from scan sensitivity and required coverage fraction", icon: <Grid3x3 className="w-5 h-5" />, onlyFree: true },
+  { slug: "decay-storage",                 label: "Radioactive Storage",          desc: "Decay-in-storage date for 10 half-lives — NRC exempt release tracking", icon: <Timer className="w-5 h-5" />, onlyFree: true },
+  { slug: "data-normalizer",               label: "Data Normalizer",              desc: "Gross counts → net dpm, MDC-subtract, background-corrected survey values", icon: <Database className="w-5 h-5" />, onlyFree: true },
   { slug: "radiation-shielding-calculator",label: "Radiation Shielding",          desc: "Buildup factor shielding — point source, slab geometry, mixed energies", icon: <ShieldCheck className="w-5 h-5" /> },
 ];
 
-const ELECTRICAL_TOOLS = [
+const ELECTRICAL_TOOLS: ToolDef[] = [
   { slug: "arc-flash-calculator",          label: "Arc Flash Calculator",          desc: "NFPA 70E incident energy, working distance, PPE category (cal/cm²)", icon: <Zap className="w-5 h-5" />, hot: true },
   { slug: "fault-current-calculator",      label: "Fault Current Calculator",      desc: "Available short-circuit kA at transformer secondary — NEC 110.9 compliance", icon: <Cable className="w-5 h-5" />, hot: true },
   { slug: "wire-sizing-calculator",        label: "Wire Sizing (NEC 310)",          desc: "Minimum AWG/kcmil from NEC 310.15(B)(16) with temp and conduit derating", icon: <Cable className="w-5 h-5" />, hot: true },
@@ -56,7 +65,7 @@ const ELECTRICAL_TOOLS = [
   { slug: "transformer-sizing",           label: "Transformer Sizing (NEC 450)",  desc: "Next standard kVA, primary/secondary OCP per NEC 450.3(B), available fault kA at LV bus", icon: <Cable className="w-5 h-5" />, hot: true },
 ];
 
-const DATACENTER_TOOLS = [
+const DATACENTER_TOOLS: ToolDef[] = [
   { slug: "pue-calculator",                label: "PUE Calculator",                desc: "Power usage effectiveness, annual waste energy cost, cooling efficiency ratio", icon: <Gauge className="w-5 h-5" />, hot: true },
   { slug: "dc-cooling-calculator",         label: "Cooling Load Calculator",       desc: "BTU/hr and tons of cooling from kW IT load — CRAC/CRAH sizing with 15% margin", icon: <Thermometer className="w-5 h-5" />, hot: true },
   { slug: "ups-runtime-calculator",        label: "UPS Runtime Calculator",        desc: "Battery runtime (min) from load kW, Ah capacity, voltage string, efficiency", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
@@ -65,18 +74,18 @@ const DATACENTER_TOOLS = [
   { slug: "data-center-tco",              label: "Data Center TCO Calc",          desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
 ];
 
-const PROJECT_CONTROLS_TOOLS = [
+const PROJECT_CONTROLS_TOOLS: ToolDef[] = [
   { slug: "evm-calculator",              label: "EVM Calculator",               desc: "SPI, CPI, EAC, ETC, TCPI — full earned value metrics with RAG status", icon: <TrendingUp className="w-5 h-5" />, hot: true },
   { slug: "tcpi-calculator",             label: "TCPI Calculator",              desc: "To-Complete Performance Index — achievability analysis for BAC and revised EAC targets", icon: <TrendingUp className="w-5 h-5" />, hot: true },
-  { slug: "eac-calculator",              label: "EAC Method Selector",          desc: "All four EAC forecasting methods compared: CPI, remaining at budget, CPI×SPI composite", icon: <BarChart3 className="w-5 h-5" />, hot: true },
-  { slug: "float-burn-rate",             label: "Float Burn Rate Calc",         desc: "Schedule float consumption rate, projected float at completion, days to zero float", icon: <Clock className="w-5 h-5" /> },
-  { slug: "schedule-compression",        label: "Schedule Compression",         desc: "Crashing cost vs fast-tracking rework trade-off — days saved, additional cost, net gain", icon: <Zap className="w-5 h-5" /> },
+  { slug: "eac-calculator",              label: "EAC Method Selector",          desc: "All four EAC forecasting methods compared: CPI, remaining at budget, CPI×SPI composite", icon: <BarChart3 className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "float-burn-rate",             label: "Float Burn Rate Calc",         desc: "Schedule float consumption rate, projected float at completion, days to zero float", icon: <Clock className="w-5 h-5" />, onlyFree: true },
+  { slug: "schedule-compression",        label: "Schedule Compression",         desc: "Crashing cost vs fast-tracking rework trade-off — days saved, additional cost, net gain", icon: <Zap className="w-5 h-5" />, onlyFree: true },
   { slug: "s-curve-generator",           label: "S-Curve Generator",            desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
   { slug: "labor-rate-calculator",       label: "Labor Rate / Burden Calc",     desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
   { slug: "timeline-estimator",          label: "Timeline Estimator",           desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
 ];
 
-const OGP_TOOLS = [
+const OGP_TOOLS: ToolDef[] = [
   { slug: "pipeline-pressure-drop",      label: "Pipeline Pressure Drop",       desc: "Darcy-Weisbach ΔP for liquids, gases, crude oil, natural gas, steam — Churchill friction factor", icon: <Waves className="w-5 h-5" />, hot: true },
   { slug: "pump-calculator",             label: "Pump BHP / Motor HP Calc",     desc: "Centrifugal pump brake horsepower, motor HP, shaft kW, specific speed and pump type recommendation", icon: <Activity className="w-5 h-5" />, hot: true },
   { slug: "compressor-calculator",       label: "Compressor Power Calc",        desc: "Adiabatic compression BHP, shaft kW, stage count, discharge temperature for natural gas, CO₂, air", icon: <Wind className="w-5 h-5" />, hot: true },
@@ -88,7 +97,7 @@ const OGP_TOOLS = [
   { slug: "gas-z-factor",               label: "Gas Z-Factor (Hall-Y)",         desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ correction · Bg", icon: <Wind className="w-5 h-5" />, hot: true },
 ];
 
-const CIVIL_TOOLS = [
+const CIVIL_TOOLS: ToolDef[] = [
   { slug: "concrete-mix-design",         label: "Concrete Mix Design",          desc: "ACI 211.1 mix proportions/yd³ + Abrams' law 28-day f'c from w/c ratio", icon: <Building2 className="w-5 h-5" />, hot: true },
   { slug: "beam-calculator",             label: "Beam Load & Deflection",       desc: "Reactions, M_max, V_max, δ for simple, cantilever, and fixed-fixed beams — UDL + point load", icon: <Building2 className="w-5 h-5" />, hot: true },
   { slug: "retaining-wall",              label: "Retaining Wall Stability",     desc: "Rankine Ka — overturning, sliding, bearing FS and kern check for cantilever walls", icon: <Building2 className="w-5 h-5" />, hot: true },
@@ -99,7 +108,7 @@ const CIVIL_TOOLS = [
   { slug: "steel-section-properties",   label: "Steel Section Properties",     desc: "Ix, Sx, rx — 19 AISC W-shapes + custom HSS and solid sections (AISC 360-22)", icon: <Activity className="w-5 h-5" /> },
 ];
 
-const MECH_TOOLS = [
+const MECH_TOOLS: ToolDef[] = [
   { slug: "gear-drive-calculator",         label: "Gear & Belt Drive",              desc: "Speed ratio, output RPM, input/output torque — spur gears, chain drives, V-belt pulleys (AGMA 97%)", icon: <Settings className="w-5 h-5" />, hot: true },
   { slug: "bearing-life-calculator",       label: "Bearing Life (L10)",             desc: "ISO 281 L10 life hours for ball and roller bearings from C, P, RPM, and reliability factor a₁", icon: <Activity className="w-5 h-5" />, hot: true },
   { slug: "shaft-key-calculator",          label: "Shaft Torsion & Key Sizing",     desc: "Minimum shaft diameter from torsional shear stress with ANSI B17.1 standard key lookup", icon: <Settings className="w-5 h-5" /> },
@@ -111,7 +120,7 @@ const MECH_TOOLS = [
   { slug: "psychrometric-calculator",     label: "Psychrometric Calculator",       desc: "Moist air state: humidity ratio, enthalpy BTU/kJ, density — RH/wet bulb/dew point input, ASHRAE 55 comfort", icon: <Thermometer className="w-5 h-5" />, hot: true },
 ];
 
-const COMP_TOOLS = [
+const COMP_TOOLS: ToolDef[] = [
   { slug: "subnet-calculator",             label: "IP Subnet / CIDR Calculator",   desc: "Network address, broadcast, host range, usable hosts, subnet mask from IP + CIDR prefix", icon: <Network className="w-5 h-5" />, hot: true },
   { slug: "base-converter",               label: "Number Base Converter",          desc: "Binary ↔ Hex ↔ Decimal ↔ Octal + ASCII, bit grouping, bit length — PLC register reading", icon: <Binary className="w-5 h-5" />, hot: true },
   { slug: "data-transfer-time",           label: "Data Transfer Time",             desc: "Transfer time from file size and bandwidth — bits to TB, bps to Gbps, configurable overhead", icon: <Activity className="w-5 h-5" /> },
@@ -125,7 +134,7 @@ const COMP_TOOLS = [
   { slug: "pcb-trace-width",            label: "PCB Trace Width (IPC-2221A)",     desc: "Min trace width for DC current — external/internal layers, resistance, voltage drop, power", icon: <Cpu className="w-5 h-5" />, hot: true },
 ];
 
-const SOFTWARE_TOOLS = [
+const SOFTWARE_TOOLS: ToolDef[] = [
   { slug: "sla-uptime",            label: "SLA & Uptime Calculator",   desc: "Convert any SLA% to downtime per day/week/month/year · multi-service compounding · error budget", icon: <Shield className="w-5 h-5" />, hot: true },
   { slug: "cron-builder",          label: "Cron Expression Builder",   desc: "Human-readable description + next 10 runs + 12 common presets — Unix, Kubernetes, GitHub Actions", icon: <Clock className="w-5 h-5" />, hot: true },
   { slug: "k8s-resource-planner",  label: "K8s Resource Planner",      desc: "CPU/memory requests & limits → node count, OOMKill risk, namespace budget, copy-ready YAML", icon: <Server className="w-5 h-5" />, hot: true },
@@ -140,7 +149,7 @@ const SOFTWARE_TOOLS = [
   { slug: "jenkinsfile-generator", label: "Jenkinsfile Generator",      desc: "Guided form → production-ready declarative Jenkins pipeline with parallel stages, env vars, and notifications", icon: <Code2 className="w-5 h-5" /> },
 ];
 
-const INDUSTRIAL_ENGINEERING_TOOLS = [
+const INDUSTRIAL_ENGINEERING_TOOLS: ToolDef[] = [
   { slug: "oee-calculator",           label: "OEE Calculator",                  desc: "Overall Equipment Effectiveness = Availability × Performance × Quality — six big losses breakdown, world-class 85% benchmark, shift-level input", icon: <BarChart2 className="w-5 h-5" />, hot: true },
   { slug: "takt-time-calculator",     label: "Takt Time & Cycle Time",          desc: "Takt time = available production time ÷ customer demand — line balancing efficiency, minimum station count, demand vs cycle time gap analysis", icon: <Clock className="w-5 h-5" /> },
   { slug: "process-capability",       label: "Process Capability",              desc: "Cp, Cpk, Ppk, Cpm, sigma level and DPMO from summary stats or raw data — AIAG SPC Manual, six sigma benchmarks, one-sided and two-sided specs", icon: <Sigma className="w-5 h-5" />, hot: true },
@@ -151,18 +160,18 @@ const INDUSTRIAL_ENGINEERING_TOOLS = [
   { slug: "line-balancing",           label: "Line Balancing",                  desc: "Assembly line efficiency, minimum workstations, idle time per station, and task assignments using Largest Task Rule — inputs: task times + takt", icon: <Layers className="w-5 h-5" /> },
 ];
 
-const SCADA_TOOLS = [
+const SCADA_TOOLS: ToolDef[] = [
   { slug: "pid-tuning",           label: "PID Tuning Calculator",        desc: "Kp, Ki, Kd from FOPDT process model — Ziegler-Nichols open/closed loop, IMC-PID, and Cohen-Coon tuning methods side by side; parallel ISA form output", icon: <Settings className="w-5 h-5" />, hot: true },
   { slug: "modbus-rtu-timing",    label: "Modbus RTU Timing",            desc: "Baud rate + register count + station count → message time (µs), max polling frequency (Hz), total scan cycle — per Modbus App Protocol §2.5 inter-frame gap rules", icon: <Binary className="w-5 h-5" /> },
   { slug: "rs485-bus-design",     label: "RS-485 Bus Design",            desc: "TIA/EIA-485 termination resistor, max cable length vs. baud rate, 32-node standard UL limit, capacitive load check, propagation delay — Modbus RTU wiring", icon: <Cable className="w-5 h-5" /> },
   { slug: "fiber-link-budget",    label: "Fiber Optic Link Budget",      desc: "Tx power + Rx sensitivity + fiber attenuation + connector/splice losses → dB margin, received power, max distance — SM 9/125 OS2 and MM 50/125 OM3/OM4", icon: <Radio className="w-5 h-5" /> },
   { slug: "poe-budget",           label: "PoE Switch Budget",            desc: "IEEE 802.3af/at/bt Class 1–8 mix → port draw, PSU headroom, over-budget warning — IP cameras, wireless APs, VoIP, I/O gateways at industrial sites", icon: <Zap className="w-5 h-5" /> },
   { slug: "control-loop-response",label: "Control Loop Step Response",   desc: "Second-order closed-loop: rise time (10–90%), peak time, % overshoot, settling time (±2%/±5%) from damping ratio ζ and natural frequency ωn — ISA-5.9", icon: <Activity className="w-5 h-5" /> },
-  { slug: "scada-tag-bandwidth",  label: "SCADA Tag Bandwidth",          desc: "OPC-UA, Modbus TCP, DNP3, EtherNet/IP: tag count × update rate × frame overhead → Mbps, link utilization, max tags at 70% — OT network planning", icon: <Wifi className="w-5 h-5" /> },
-  { slug: "industrial-ethernet",  label: "Industrial Ethernet Calc",     desc: "EtherNet/IP (ODVA), PROFINET RT/IRT (IEC 61158), EtherCAT, Modbus TCP, POWERLINK: cycle time, bandwidth utilization, max nodes at requested scan rate", icon: <Network className="w-5 h-5" /> },
+  { slug: "scada-tag-bandwidth",  label: "SCADA Tag Bandwidth",          desc: "OPC-UA, Modbus TCP, DNP3, EtherNet/IP: tag count × update rate × frame overhead → Mbps, link utilization, max tags at 70% — OT network planning", icon: <Wifi className="w-5 h-5" />, onlyFree: true },
+  { slug: "industrial-ethernet",  label: "Industrial Ethernet Calc",     desc: "EtherNet/IP (ODVA), PROFINET RT/IRT (IEC 61158), EtherCAT, Modbus TCP, POWERLINK: cycle time, bandwidth utilization, max nodes at requested scan rate", icon: <Network className="w-5 h-5" />, onlyFree: true },
 ];
 
-const INDUSTRIAL_AUTOMATION_TOOLS = [
+const INDUSTRIAL_AUTOMATION_TOOLS: ToolDef[] = [
   { slug: "plc-io-sizing",            label: "PLC I/O Sizing & BOM",        desc: "Rack count, card BOM, and 24 VDC power budget from any ISA-5.4 I/O list — brand-agnostic, configurable spare %, CPU slot accounting, hot-spare option", icon: <Cpu className="w-5 h-5" />, hot: true },
   { slug: "dp-flow-calculator",       label: "DP Flow Calculator",           desc: "Orifice plate differential pressure → volumetric flow with gas compressibility, discharge coefficient Cd correction — ISO 5167-2 liquids and gases", icon: <Droplets className="w-5 h-5" /> },
   { slug: "loop-power-budget",        label: "4-20 mA Loop Budget",          desc: "Max cable distance from PSU voltage and transmitter burden resistance at 20 mA — ISA-5.1; validates HART headroom at 4 mA; includes AWG lookup", icon: <Activity className="w-5 h-5" /> },
@@ -569,6 +578,9 @@ export default function Home() {
                           <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
                           {tool.hot && (
                             <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
+                          )}
+                          {tool.onlyFree && (
+                            <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
