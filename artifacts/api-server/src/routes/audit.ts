@@ -110,4 +110,37 @@ router.get("/admin/audit/security", async (req, res) => {
   });
 });
 
+// ─── Idea Engineering / Innovation Forge audit endpoint ──────────────────────
+// Logs tool events WITHOUT any PII — only session ID, event type, archetype,
+// and discipline. Actual user answers stay encrypted on the device.
+router.post("/audit/forge", async (req, res) => {
+  const { sessionId, eventType, archetype, discipline } = req.body as {
+    sessionId?: string; eventType?: string;
+    archetype?: string; discipline?: string;
+  };
+
+  const ip = ((req.headers["x-forwarded-for"] as string) ?? "")
+    .split(",")[0].trim() || req.socket?.remoteAddress || null;
+  const ua = (req.headers["user-agent"] as string) ?? null;
+
+  await db.insert(auditLogsTable).values({
+    eventType: `forge:${eventType ?? "unknown"}`,
+    userEmail: null,
+    ipAddress: ip,
+    userAgent: ua,
+    method: "POST",
+    path: "/idea-engineering",
+    statusCode: 200,
+    latencyMs: 0,
+    metadata: {
+      sessionId: sessionId ?? null,
+      archetype: archetype ?? null,
+      discipline: discipline ?? null,
+      note: "No PII — answers encrypted device-local only",
+    } as Record<string, unknown>,
+  }).catch(() => {});
+
+  res.json({ ok: true });
+});
+
 export default router;

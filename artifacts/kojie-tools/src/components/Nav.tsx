@@ -251,6 +251,9 @@ const TOP_LINKS = [
 ];
 
 const PRO_TOOLS = [
+  { label: "Idea Engineering",      path: "/idea-engineering",    desc: "Canvas → brief · DNA Profiler → archetype · AES-256 encrypted · forge your next breakthrough" },
+  { label: "Meta-Prompt Builder",   path: "/meta-prompt-builder", desc: "Plain-English idea → full AI meta-prompt · 12-agent orchestra · Claude Code handoff" },
+  { label: "Tech Stack Advisor",    path: "/tech-stack-advisor",  desc: "8 questions → ranked stack recommendation with trade-off analysis" },
   { label: "Report Builder",        path: "/report-builder",      desc: "Multi-calc engineering report · print-to-PDF" },
   { label: "Scenario Comparator",   path: "/scenario-comparator", desc: "2–4 side-by-side design scenarios" },
   { label: "Compliance Checker",    path: "/compliance-checker",  desc: "PASS/FAIL vs NEC, NFPA 70E, API 520, B31.3 …" },

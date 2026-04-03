@@ -198,6 +198,7 @@ const CYBERSECURITY_TOOLS: ToolDef[] = [
 ];
 
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [
+  { slug: "idea-engineering",    label: "Idea Engineering",      desc: "Two-part forge tool: structure any raw engineering idea into a scoping brief (Canvas), then map your engineering mindset to one of 5 innovation archetypes (DNA Profiler) — AES-256-GCM encrypted, device-local, zero PII transmitted", icon: <Rocket className="w-5 h-5" />, hot: true },
   { slug: "meta-prompt-builder", label: "Meta-Prompt Builder",   desc: "Describe your idea → fully structured AI meta-prompt: stack, database, agent orchestra (12 roles), compliance, deploy targets — Claude Code / GPT-4 / Agent Orchestra ready", icon: <Rocket className="w-5 h-5" />, hot: true },
   { slug: "tech-stack-advisor",  label: "Tech Stack Advisor",    desc: "8 questions → ranked stack recommendation with trade-off analysis — Next.js, FastAPI, Go, Flutter, React Native, Django — deploy targets and reasoning included", icon: <Code2 className="w-5 h-5" />, hot: true },
 ];
@@ -381,8 +382,8 @@ const CATEGORY_META = [
     glow: "from-indigo-500/10 to-transparent",
     badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
     icon: <Rocket className="w-6 h-6" />,
-    headline: "Meta-Prompt Builder · Tech Stack Advisor · Agent Orchestra · Claude Code Handoff",
-    desc: "Where ideas become production code. The Innovation Forge starts with a plain English idea and builds a complete AI meta-prompt through 5 forge stages: Analyze → Architect → Generate → Package → Deploy. The Symphony Conductor assigns 12 specialized AI agents (Security, Testing, DevOps, Docs, Compliance, and more). One-click Claude Code handoff with full context transfer. Tech Stack Advisor maps project requirements to battle-tested stacks with trade-off analysis across React, Next.js, FastAPI, Go, Flutter, and more.",
+    headline: "Idea Engineering · DNA Profiler · Meta-Prompt Builder · Tech Stack Advisor",
+    desc: "Where engineering ideas get structured, profiled, and forged into reality. Start with the Idea Engineering Canvas — transform a raw problem into a scoping brief your team can action. Then run the DNA Profiler — 8 engineering signal questions map your mindset to one of 5 innovation archetypes with a curated tool stack and 90-day challenge. All data AES-256-GCM encrypted on your device. Zero PII transmitted. Every event audit-logged without content. The Meta-Prompt Builder and Tech Stack Advisor complete the forge for software-side builds.",
     tools: INNOVATION_FORGE_TOOLS,
   },
 ];

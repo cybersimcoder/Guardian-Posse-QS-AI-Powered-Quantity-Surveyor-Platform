@@ -75,6 +75,7 @@ import PasswordEntropyCalculator from "@/pages/PasswordEntropyCalculator";
 import NIST171Tracker from "@/pages/NIST171Tracker";
 import MetaPromptBuilder from "@/pages/MetaPromptBuilder";
 import TechStackAdvisor from "@/pages/TechStackAdvisor";
+import IdeaEngineering from "@/pages/IdeaEngineering";
 import WiFiPathLossCalculator from "@/pages/WiFiPathLossCalculator";
 import VoIPBandwidthCalculator from "@/pages/VoIPBandwidthCalculator";
 import NetworkPPSCalculator from "@/pages/NetworkPPSCalculator";
@@ -279,6 +280,7 @@ function Router() {
           <Route path="/port-risk" component={PortRiskReference} />
           <Route path="/password-entropy" component={PasswordEntropyCalculator} />
           <Route path="/nist-800-171" component={NIST171Tracker} />
+          <Route path="/idea-engineering" component={IdeaEngineering} />
           <Route path="/meta-prompt-builder" component={MetaPromptBuilder} />
           <Route path="/tech-stack-advisor" component={TechStackAdvisor} />
           <Route path="/base-converter" component={BaseConverter} />
