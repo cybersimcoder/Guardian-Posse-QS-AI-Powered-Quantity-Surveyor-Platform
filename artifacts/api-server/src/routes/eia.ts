@@ -35,7 +35,7 @@ router.get("/eia/electricity-rate", async (req, res) => {
       frequency: "monthly",
       "data[0]": "price",
       "facets[stateid][]": state,
-      "facets[sectorName][]": sectorCode,
+      "facets[sectorid][]": sectorCode,
       "sort[0][column]": "period",
       "sort[0][direction]": "desc",
       length: "1",
