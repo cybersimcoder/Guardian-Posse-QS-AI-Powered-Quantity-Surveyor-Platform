@@ -18,13 +18,13 @@ const RAID_INFO: Record<RaidLevel, { name: string; minDrives: number; faultToler
 export default function RaidCalculator() {
   const [drives, setDrives] = useCalcParam("drives", "4");
   const [driveSize, setDriveSize] = useCalcParam("driveSize", "4");
-  const [raidLevel, setRaidLevel] = useCalcParam<RaidLevel>("raidLevel", "5");
+  const [raidLevel, setRaidLevel] = useCalcParam("raidLevel", "5");
   const [showRef, setShowRef] = useState(false);
 
   const r = useMemo(() => {
     const n = parseInt(drives) || 0;
     const sz = parseFloat(driveSize) || 0;
-    const info = RAID_INFO[raidLevel];
+    const info = RAID_INFO[raidLevel as RaidLevel];
     if (!n || !sz || n < info.minDrives) return null;
     let usable = 0;
     if (raidLevel === "0") usable = n * sz;
@@ -62,8 +62,8 @@ export default function RaidCalculator() {
 
         {raidLevel && (
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground leading-relaxed">
-            <strong className="text-foreground">{RAID_INFO[raidLevel].name}.</strong> {RAID_INFO[raidLevel].desc}
-            <span className="ml-2 text-xs">Min drives: <strong className="text-foreground">{RAID_INFO[raidLevel].minDrives}</strong></span>
+            <strong className="text-foreground">{RAID_INFO[raidLevel as RaidLevel].name}.</strong> {RAID_INFO[raidLevel as RaidLevel].desc}
+            <span className="ml-2 text-xs">Min drives: <strong className="text-foreground">{RAID_INFO[raidLevel as RaidLevel].minDrives}</strong></span>
           </div>
         )}
 
@@ -104,7 +104,7 @@ export default function RaidCalculator() {
             </div>
           </div>
         ) : (
-          r === null && <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/5 px-5 py-3 text-sm text-yellow-400">RAID {raidLevel} requires at least {RAID_INFO[raidLevel].minDrives} drives.</div>
+          r === null && <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/5 px-5 py-3 text-sm text-yellow-400">RAID {raidLevel} requires at least {RAID_INFO[raidLevel as RaidLevel].minDrives} drives.</div>
         )}
 
         <div className="rounded-2xl border border-border bg-card overflow-hidden">

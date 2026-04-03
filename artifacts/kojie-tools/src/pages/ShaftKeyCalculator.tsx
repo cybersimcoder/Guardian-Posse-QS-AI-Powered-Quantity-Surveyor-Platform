@@ -22,7 +22,7 @@ const KEY_TABLE: Record<string, [number, number]> = {
 };
 
 export default function ShaftKeyCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [units, setUnits] = useCalcParam("units", "US");
   const [power, setPower] = useCalcParam("power", "10");
   const [rpm, setRpm] = useCalcParam("rpm", "1750");
   const [matIdx, setMatIdx] = useCalcParam("matIdx", "1");

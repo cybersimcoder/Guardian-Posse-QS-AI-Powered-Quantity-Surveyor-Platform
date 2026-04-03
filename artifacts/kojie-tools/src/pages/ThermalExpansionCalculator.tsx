@@ -20,7 +20,7 @@ const MATERIALS = [
 ];
 
 export default function ThermalExpansionCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [units, setUnits] = useCalcParam("units", "US");
   const [matIdx, setMatIdx] = useCalcParam("matIdx", "0");
   const [L0, setL0] = useCalcParam("L0", "100");
   const [T1, setT1] = useCalcParam("T1", "70");

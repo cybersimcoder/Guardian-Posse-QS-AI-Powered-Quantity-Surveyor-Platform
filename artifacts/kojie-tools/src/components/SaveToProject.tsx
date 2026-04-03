@@ -75,6 +75,15 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
     );
   }
 
+  if (state === "saving") {
+    return (
+      <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/20 bg-primary/5 text-primary text-sm font-mono">
+        <Loader2 className="w-4 h-4 animate-spin" />
+        Saving…
+      </div>
+    );
+  }
+
   if (state === "open") {
     return (
       <div className="rounded-xl border border-primary/30 bg-card p-5 space-y-4">
@@ -137,11 +146,10 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
 
         <button
           onClick={handleSave}
-          disabled={state === "saving"}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-background text-sm font-bold hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-background text-sm font-bold hover:bg-primary/90 transition-colors"
         >
-          {state === "saving" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {state === "saving" ? "Saving…" : "Save Calculation"}
+          <Save className="w-4 h-4" />
+          Save Calculation
         </button>
       </div>
     );

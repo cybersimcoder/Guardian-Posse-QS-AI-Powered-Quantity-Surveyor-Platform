@@ -8,7 +8,7 @@ const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 type Config = "inverting" | "noninverting" | "follower" | "differential";
 
 export default function OpAmpGain() {
-  const [config, setConfig] = useCalcParam<Config>("config", "noninverting");
+  const [config, setConfig] = useCalcParam("config", "noninverting");
   const [R1, setR1] = useCalcParam("R1", "10");
   const [R2, setR2] = useCalcParam("R2", "100");
   const [GBP, setGBP] = useCalcParam("GBP", "1");

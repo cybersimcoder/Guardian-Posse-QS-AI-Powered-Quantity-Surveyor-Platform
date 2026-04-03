@@ -221,7 +221,7 @@ router.post("/projects/:projectId/recommend-calculators", async (req, res) => {
       outputs: calcSessionsTable.outputs,
     })
       .from(calcSessionsTable)
-      .where(eq(calcSessionsTable.projectId, String(projectId)))
+      .where(eq(calcSessionsTable.projectId, Number(projectId)))
       .orderBy(desc(calcSessionsTable.createdAt))
       .limit(10);
 

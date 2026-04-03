@@ -33,7 +33,7 @@ function fmtOhms(v: number): string {
 }
 
 export default function ResistorColorCode() {
-  const [bands, setBands] = useCalcParam<"4" | "5">("bands", "4");
+  const [bands, setBands] = useCalcParam("bands", "4");
   const [b1, setB1] = useCalcParam("b1", "2");
   const [b2, setB2] = useCalcParam("b2", "2");
   const [b3, setB3] = useCalcParam("b3", "2");

@@ -33,7 +33,7 @@ const BOLT_SIZES: Record<string, { At: number; pitch: number }> = {
 };
 
 export default function FastenerTorqueCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [units, setUnits] = useCalcParam("units", "US");
   const [sizeKey, setSizeKey] = useCalcParam("sizeKey", "1/2-13");
   const [gradeIdx, setGradeIdx] = useCalcParam("gradeIdx", "1");
   const [mu, setMu] = useCalcParam("mu", "0.15");

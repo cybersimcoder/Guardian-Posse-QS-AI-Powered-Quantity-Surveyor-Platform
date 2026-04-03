@@ -31,6 +31,7 @@ function safeRow(row: typeof dbConnectionsTable.$inferSelect) {
 router.get("/db-connections", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const rows = await db
       .select()
       .from(dbConnectionsTable)
@@ -46,6 +47,7 @@ router.get("/db-connections", async (req, res) => {
 router.post("/db-connections", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const { name, dbType, host, port, databaseName, username, password, options, notes } = req.body;
     if (!name || !dbType || !host || !port || !databaseName || !username || !password) {
       return res.status(400).json({ error: "Missing required fields" });
@@ -65,6 +67,7 @@ router.post("/db-connections", async (req, res) => {
 router.patch("/db-connections/:id", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const id = Number(req.params.id);
     const { name, dbType, host, port, databaseName, username, password, options, notes } = req.body;
 
@@ -95,6 +98,7 @@ router.patch("/db-connections/:id", async (req, res) => {
 router.delete("/db-connections/:id", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const id = Number(req.params.id);
     const existing = await db.select().from(dbConnectionsTable)
       .where(and(eq(dbConnectionsTable.id, id), eq(dbConnectionsTable.ownerEmail, email)));
@@ -110,6 +114,7 @@ router.delete("/db-connections/:id", async (req, res) => {
 router.post("/db-connections/:id/test", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const id = Number(req.params.id);
     const [row] = await db.select().from(dbConnectionsTable)
       .where(and(eq(dbConnectionsTable.id, id), eq(dbConnectionsTable.ownerEmail, email)));
@@ -126,6 +131,7 @@ router.post("/db-connections/:id/test", async (req, res) => {
 router.get("/db-connections/:id/schema", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const id = Number(req.params.id);
     const [row] = await db.select().from(dbConnectionsTable)
       .where(and(eq(dbConnectionsTable.id, id), eq(dbConnectionsTable.ownerEmail, email)));
@@ -141,6 +147,7 @@ router.get("/db-connections/:id/schema", async (req, res) => {
 router.post("/db-connections/:id/query", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const id = Number(req.params.id);
     const { sql } = req.body;
     if (!sql?.trim()) return res.status(400).json({ error: "No SQL provided" });
@@ -160,6 +167,7 @@ router.post("/db-connections/:id/query", async (req, res) => {
 router.get("/db-connections/:id/saved-queries", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const connId = Number(req.params.id);
     const [conn] = await db.select().from(dbConnectionsTable)
       .where(and(eq(dbConnectionsTable.id, connId), eq(dbConnectionsTable.ownerEmail, email)));
@@ -176,6 +184,7 @@ router.get("/db-connections/:id/saved-queries", async (req, res) => {
 router.post("/db-connections/:id/saved-queries", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const connId = Number(req.params.id);
     const { name, sql, description } = req.body;
     if (!name || !sql) return res.status(400).json({ error: "name and sql required" });
@@ -194,6 +203,7 @@ router.post("/db-connections/:id/saved-queries", async (req, res) => {
 router.delete("/db-connections/:connId/saved-queries/:queryId", async (req, res) => {
   try {
     const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "Unauthorized" });
     const connId = Number(req.params.connId);
     const queryId = Number(req.params.queryId);
     const [conn] = await db.select().from(dbConnectionsTable)

@@ -348,7 +348,7 @@ export default function AlaraCalculator() {
             <SaveToProject
               tool="alara-calculator"
               toolLabel="ALARA Dose Estimator"
-              inputs={{ personType, entries: entries.map(e => ({ location: e.name, doseRate_mremHr: e.doseRate, hoursPerWeek: e.hoursPerWeek, weeksPerYear: e.weeksPerYear })) }}
+              inputs={{ personType, entries: entries.map(e => ({ location: e.name, doseRate_mremHr: e.doseRateMremHr, hoursPerWeek: e.hoursPerWeek, weeksPerYear: e.weeksPerYear })) }}
               outputs={{ totalAnnual_mrem: +totalAnnual.toFixed(1), totalQuarterly_mrem: +totalQuarterly.toFixed(1), pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(1), limitType: limits.reg }}
               resultSummary={`${totalAnnual.toFixed(0)} mrem/yr — ${((totalAnnual / limits.annual) * 100).toFixed(1)}% of ${limits.reg} limit`}
             />

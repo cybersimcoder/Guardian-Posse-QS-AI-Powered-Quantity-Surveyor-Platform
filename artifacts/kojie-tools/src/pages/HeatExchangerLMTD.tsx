@@ -7,8 +7,8 @@ import SaveToProject from "@/components/SaveToProject";
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function HeatExchangerLMTD() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
-  const [flowArrangement, setFlowArrangement] = useCalcParam<"counter" | "parallel">("flow", "counter");
+  const [units, setUnits] = useCalcParam("units", "US");
+  const [flowArrangement, setFlowArrangement] = useCalcParam("flow", "counter");
   const [Th1, setTh1] = useCalcParam("Th1", "250");
   const [Th2, setTh2] = useCalcParam("Th2", "150");
   const [Tc1, setTc1] = useCalcParam("Tc1", "60");

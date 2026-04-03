@@ -23,15 +23,15 @@ export function useCalcParams(): Record<string, string> {
  *
  *   const [drives, setDrives] = useCalcParam("drives", "4");
  */
-export function useCalcParam<T extends string>(key: string, defaultValue: T): [T, (v: T) => void] {
+export function useCalcParam(key: string, defaultValue: string): [string, (v: string) => void] {
   const initial = (() => {
     try {
-      return (new URLSearchParams(window.location.search).get(key) as T | null) ?? defaultValue;
+      return new URLSearchParams(window.location.search).get(key) ?? defaultValue;
     } catch {
       return defaultValue;
     }
   })();
-  return useState<T>(initial);
+  return useState<string>(initial);
 }
 
 /** Convenience: get a single param with an optional fallback. No React state. */

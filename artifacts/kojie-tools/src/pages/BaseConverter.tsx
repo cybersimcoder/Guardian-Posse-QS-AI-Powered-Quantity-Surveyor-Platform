@@ -8,7 +8,7 @@ const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 type InputBase = "dec" | "bin" | "hex" | "oct";
 
 export default function BaseConverter() {
-  const [inputBase, setInputBase] = useCalcParam<InputBase>("base", "dec");
+  const [inputBase, setInputBase] = useCalcParam("base", "dec");
   const [value, setValue] = useCalcParam("value", "255");
   const [showRef, setShowRef] = useState(false);
 

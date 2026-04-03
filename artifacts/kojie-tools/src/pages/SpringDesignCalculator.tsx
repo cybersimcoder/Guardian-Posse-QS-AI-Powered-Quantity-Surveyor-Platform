@@ -15,7 +15,7 @@ const MATERIALS_SPRING = [
 ];
 
 export default function SpringDesignCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [units, setUnits] = useCalcParam("units", "US");
   const [d, setD] = useCalcParam("d", "0.125");
   const [D, setDo] = useCalcParam("D", "1.0");
   const [Na, setNa] = useCalcParam("Na", "10");

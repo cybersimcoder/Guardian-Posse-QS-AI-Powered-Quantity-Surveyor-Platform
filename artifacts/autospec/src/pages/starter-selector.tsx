@@ -161,7 +161,7 @@ export default function SoftStarterSelector() {
               </CardContent>
             </Card>
 
-            {results.isCentrifugal && results.energySavings && (
+            {results.isCentrifugal && energySavings && (
               <Card className="border-primary/50 shadow-[0_0_15px_rgba(var(--primary),0.1)]">
                 <CardHeader className="pb-2">
                   <CardTitle className="font-mono text-sm text-primary">Est. VFD Energy Savings</CardTitle>
@@ -173,7 +173,7 @@ export default function SoftStarterSelector() {
               </Card>
             )}
 
-            {results.isCentrifugal && results.energySavings && results.payback > 0 && (
+            {results.isCentrifugal && energySavings && results.payback > 0 && (
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="font-mono text-sm text-muted-foreground">VFD Simple Payback</CardTitle>

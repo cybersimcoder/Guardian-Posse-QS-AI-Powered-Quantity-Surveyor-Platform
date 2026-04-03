@@ -7,7 +7,7 @@ import SaveToProject from "@/components/SaveToProject";
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function HydraulicCylinderCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
+  const [units, setUnits] = useCalcParam("units", "US");
   const [bore, setBore] = useCalcParam("bore", "4");
   const [rod, setRod] = useCalcParam("rod", "2");
   const [pressure, setPressure] = useCalcParam("pressure", "2000");

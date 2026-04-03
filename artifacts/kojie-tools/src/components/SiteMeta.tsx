@@ -7,15 +7,20 @@ interface SiteMetaProps {
   title: string;
   description: string;
   canonical?: string;
+  url?: string;
   ogImage?: string;
   keywords?: string;
   jsonLd?: object | object[];
+  type?: string;
+  breadcrumbs?: unknown;
+  faqs?: unknown;
 }
 
 export default function SiteMeta({
   title,
   description,
   canonical,
+  url,
   ogImage,
   keywords,
   jsonLd,
@@ -37,7 +42,7 @@ export default function SiteMeta({
     };
 
     const image = ogImage ?? DEFAULT_IMAGE;
-    const url = canonical ?? `${BASE}/`;
+    const resolvedUrl = canonical ?? url ?? `${BASE}/`;
 
     // Primary meta
     setMeta("description", description);
@@ -47,7 +52,7 @@ export default function SiteMeta({
     setMeta("og:title", title, true);
     setMeta("og:description", description, true);
     setMeta("og:type", "website", true);
-    setMeta("og:url", url, true);
+    setMeta("og:url", resolvedUrl, true);
     setMeta("og:image", image, true);
     setMeta("og:image:alt", title, true);
     setMeta("og:site_name", "Kojie.works — Nuclear Decommissioning Tools", true);
@@ -68,7 +73,7 @@ export default function SiteMeta({
       linkEl.rel = "canonical";
       document.head.appendChild(linkEl);
     }
-    linkEl.href = url;
+    linkEl.href = resolvedUrl;
 
     // JSON-LD injection — remove scripts injected by previous render
     scriptIds.current.forEach(id => {

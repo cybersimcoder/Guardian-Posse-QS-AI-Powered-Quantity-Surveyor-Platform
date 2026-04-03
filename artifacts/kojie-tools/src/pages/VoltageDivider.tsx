@@ -8,7 +8,7 @@ const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 type SolveFor = "Vout" | "R2" | "Vin";
 
 export default function VoltageDivider() {
-  const [solveFor, setSolveFor] = useCalcParam<SolveFor>("solveFor", "Vout");
+  const [solveFor, setSolveFor] = useCalcParam("solveFor", "Vout");
   const [Vin, setVin] = useCalcParam("Vin", "12");
   const [R1, setR1] = useCalcParam("R1", "10");
   const [R2, setR2] = useCalcParam("R2", "4.7");

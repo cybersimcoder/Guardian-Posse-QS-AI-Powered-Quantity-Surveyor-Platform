@@ -7,8 +7,8 @@ import SaveToProject from "@/components/SaveToProject";
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export default function BearingLifeCalculator() {
-  const [units, setUnits] = useCalcParam<"US" | "SI">("units", "US");
-  const [bearingType, setBearingType] = useCalcParam<"ball" | "roller">("bearingType", "ball");
+  const [units, setUnits] = useCalcParam("units", "US");
+  const [bearingType, setBearingType] = useCalcParam("bearingType", "ball");
   const [C, setC] = useCalcParam("C", "12000");
   const [P, setP] = useCalcParam("P", "3500");
   const [rpm, setRpm] = useCalcParam("rpm", "1750");

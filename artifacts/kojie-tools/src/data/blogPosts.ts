@@ -1,13 +1,14 @@
 export interface BlogPostType {
   slug: string;
   title: string;
-  category: string;
+  category?: string;
   readTime: string;
   excerpt: string;
   tags: string[];
   content: string;
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
+  date?: string;
   toolCta?: { label: string; text: string; path: string };
 }
 
