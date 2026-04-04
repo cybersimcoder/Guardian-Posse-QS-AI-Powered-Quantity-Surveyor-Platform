@@ -8,7 +8,14 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides 130+ free tools across 9 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Recent additions: Motor Circuit Calculator (NEC 430), Power Factor Correction, Transformer Sizing (NEC 450), 555 Timer Calculator (astable/monostable), RLC Resonance Calculator, PCB Trace Width (IPC-2221A), API Gravity & Density Converter, Psychrometric Calculator (ASHRAE), Gas Z-Factor (Hall-Yarborough/Brill-Beggs/Wichert-Aziz). Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides **142 free tools across 16 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+**Carpentry & Construction Math** (16th domain, added April 2026, yellow-400 color scheme):
+- Stair Calculator (`/carpenter-stair-calculator`): Riser count, height, tread, stringer length, plumb/seat cut, IRC 2021 code check, Blondel's formula, step layout table
+- Rafter Calculator (`/carpenter-rafter-calculator`): Common, hip, valley, jack rafter lengths via unit-length method, ridge deduction, plumb/seat cut angles
+- Crown Molding Angles (`/carpenter-crown-molding`): Compound miter+bevel for any corner/spring angle — flat-on-table and nested methods; formula: M=atan(sin(S)/tan(H)), B=asin(cos(S)×sin(H))
+- Board Feet Calculator (`/carpenter-board-feet`): BF per piece, total BF, waste factor, cost estimate, nominal-to-actual size chart
+- Post Footing Calculator (`/carpenter-post-footing`): Tributary area, total load, required footing area, Sonotube size, frost depth, concrete bags
 
 Machine Shop cross-connection tools (each bridges Machine Shop with another domain):
 - ALARA Machining Risk Calculator (`/machinist-alara`): Machine Shop × Nuclear D&D — 9 radionuclides, 7 operations, 5 control levels, 10 CFR 20 DAC.

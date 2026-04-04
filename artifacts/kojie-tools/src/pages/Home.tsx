@@ -197,6 +197,14 @@ const CYBERSECURITY_TOOLS: ToolDef[] = [
   { slug: "port-risk",              label: "Firewall Port Risk Reference",      desc: "26 critical ports with risk level (Critical–Low), exploit history, and block/allow recommendation — RDP, SMB, Redis, MongoDB, Docker API, Elasticsearch. NIST 800-171 mapped.", icon: <Layers className="w-5 h-5" /> },
 ];
 
+const CARPENTER_TOOLS: ToolDef[] = [
+  { slug: "carpenter-stair-calculator",   label: "Stair Calculator",              desc: "Riser count, riser height, tread depth, stringer length, plumb and seat cut angles — IRC 2021 7¾\" / 10\" code check, Blondel's comfort formula, step layout table", icon: <TrendingUp className="w-5 h-5" />, hot: true },
+  { slug: "carpenter-rafter-calculator",  label: "Rafter Calculator",             desc: "Common, hip, valley, and jack rafter lengths from pitch and span — unit-length method (√(rise² + 12²)), ridge deduction, overhang, plumb cut and seat cut angles", icon: <Crosshair className="w-5 h-5" />, hot: true },
+  { slug: "carpenter-crown-molding",      label: "Crown Molding Angles",          desc: "Compound miter and bevel angles for any corner angle and spring angle — flat-on-table and nested saw methods. 38°/45°/52° spring. Quick-reference matrix for 90°/120°/135° corners", icon: <Ruler className="w-5 h-5" />, hot: true },
+  { slug: "carpenter-board-feet",         label: "Board Feet Calculator",         desc: "Board foot estimator: BF per piece, total BF, waste factor, cost estimate — nominal-to-actual size chart for 15 common sizes, 80-lb bag count for concrete", icon: <Layers className="w-5 h-5" />, hot: true },
+  { slug: "carpenter-post-footing",       label: "Post Footing Calculator",       desc: "Deck and structural post footing: tributary area, total load (dead + live × safety factor), required footing area, round tube form size, frost depth, concrete volume in bags", icon: <Building2 className="w-5 h-5" />, hot: true },
+];
+
 const MACHINE_SHOP_TOOLS: ToolDef[] = [
   { slug: "machinist-tap-drill",       label: "Tap & Drill Master",           desc: "Complete UNC/UNF/Metric tap drill chart — 75% and 50% thread engagement, number/letter drill decimal equivalents, fraction↔decimal↔mm converter. The definitive at-the-vise reference.", icon: <Grid3x3 className="w-5 h-5" />, hot: true },
   { slug: "machinist-feeds-speeds",    label: "Feeds & Speeds Calculator",    desc: "24 materials × HSS and carbide — SFM tables, RPM, feed rate, chip load with visual gauge output. Operations: end mill, slot, face mill, drill, ream, tap, OD turning, boring.", icon: <Gauge className="w-5 h-5" />, hot: true },
@@ -384,6 +392,19 @@ const CATEGORY_META = [
     headline: "CVSS v3.1 · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
+  },
+  {
+    key: "carpentry",
+    label: "Carpentry & Construction Math",
+    color: "text-yellow-400",
+    bg: "bg-yellow-500/10",
+    border: "border-yellow-500/20 hover:border-yellow-500/50",
+    glow: "from-yellow-500/10 to-transparent",
+    badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+    icon: <Ruler className="w-6 h-6" />,
+    headline: "Stair Layout · Rafter Lengths · Crown Molding Angles · Board Feet · Post Footings",
+    desc: "5 free tools built from the job site up — the math carpenters actually do on every project. Stair calculator (IRC riser/tread code check, Blondel's comfort rule, full step layout table), rafter calculator (common, hip, valley, and jack by unit-length method), crown molding compound miter and bevel angles (flat-on-table and nested, any spring angle, any corner angle), board feet estimator with waste factor, and post footing sizing (tributary area, soil bearing, frost depth, tube form diameter, concrete bag count).",
+    tools: CARPENTER_TOOLS,
   },
   {
     key: "machine-shop",

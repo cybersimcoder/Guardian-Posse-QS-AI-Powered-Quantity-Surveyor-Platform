@@ -244,6 +244,19 @@ const CATEGORIES = [
     ],
   },
   {
+    key: "carpentry",
+    label: "CARPENTRY",
+    fullLabel: "Carpentry & Construction Math",
+    twoCol: false,
+    tools: [
+      { label: "Stair Calculator",          path: "/carpenter-stair-calculator",   desc: "Riser count · height · tread · stringer length · IRC 7¾\"/10\" code check" },
+      { label: "Rafter Calculator",         path: "/carpenter-rafter-calculator",  desc: "Common · hip · valley · jack lengths · unit-length method · plumb & seat cut" },
+      { label: "Crown Molding Angles",      path: "/carpenter-crown-molding",      desc: "Compound miter + bevel — flat-on-table & nested · 38°/45°/52° spring · any corner" },
+      { label: "Board Feet Calculator",     path: "/carpenter-board-feet",         desc: "BF per piece · total BF · waste factor · cost estimate · nominal-to-actual table" },
+      { label: "Post Footing Calculator",   path: "/carpenter-post-footing",       desc: "Tributary area · total load · soil bearing · tube form size · frost depth · bags" },
+    ],
+  },
+  {
     key: "machine-shop",
     label: "MACHINE SHOP",
     fullLabel: "Machine Shop & Precision Machining",
