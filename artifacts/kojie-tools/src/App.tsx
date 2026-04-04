@@ -181,8 +181,14 @@ import MachinistPipeThreading from "@/pages/MachinistPipeThreading";
 import MachinistThreadRepair from "@/pages/MachinistThreadRepair";
 import CarpenterJoistBoring from "@/pages/CarpenterJoistBoring";
 import CarpenterFastenerTorque from "@/pages/CarpenterFastenerTorque";
+import CarpenterPaintCalculator from "@/pages/CarpenterPaintCalculator";
 import PipefitterDrainRoughIn from "@/pages/PipefitterDrainRoughIn";
 import PipefitterHangerSpacing from "@/pages/PipefitterHangerSpacing";
+import HVACDuctSizing from "@/pages/HVACDuctSizing";
+import HVACBendAllowance from "@/pages/HVACBendAllowance";
+import HVACCFMCalculator from "@/pages/HVACCFMCalculator";
+import HVACDuctPressureDrop from "@/pages/HVACDuctPressureDrop";
+import HVACRefrigerantSaturation from "@/pages/HVACRefrigerantSaturation";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -367,8 +373,14 @@ function Router() {
           <Route path="/machinist-thread-repair" component={MachinistThreadRepair} />
           <Route path="/carpenter-joist-boring" component={CarpenterJoistBoring} />
           <Route path="/carpenter-fastener-torque" component={CarpenterFastenerTorque} />
+          <Route path="/carpenter-paint-calculator" component={CarpenterPaintCalculator} />
           <Route path="/pipefitter-drain-roughin" component={PipefitterDrainRoughIn} />
           <Route path="/pipefitter-hanger-spacing" component={PipefitterHangerSpacing} />
+          <Route path="/hvac-duct-sizing" component={HVACDuctSizing} />
+          <Route path="/hvac-bend-allowance" component={HVACBendAllowance} />
+          <Route path="/hvac-cfm-calculator" component={HVACCFMCalculator} />
+          <Route path="/hvac-duct-pressure-drop" component={HVACDuctPressureDrop} />
+          <Route path="/hvac-refrigerant-saturation" component={HVACRefrigerantSaturation} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />

@@ -256,6 +256,7 @@ const CATEGORIES = [
       { label: "Post Footing Calculator",   path: "/carpenter-post-footing",       desc: "Tributary area · total load · soil bearing · tube form size · frost depth · bags" },
       { label: "Joist Notching & Boring",   path: "/carpenter-joist-boring",       desc: "Carpentry × Pipefitters · max hole dia · notch zones · pipe clearance check · IRC 2021 §R502.8" },
       { label: "Structural Fastener Torque",path: "/carpenter-fastener-torque",    desc: "Carpentry × Machine Shop · lag screw withdrawal (NDS 2018) · pre-drill · structural bolt torque (AISC)" },
+      { label: "Paint & Primer Calculator", path: "/carpenter-paint-calculator",   desc: "Gallons of paint or Kilz from room measurements · wall/ceiling area · deduct doors/windows · coats · waste" },
     ],
   },
   {
@@ -292,6 +293,19 @@ const CATEGORIES = [
       { label: "CNC Router — Wood & Composites",path: "/machinist-router-wood",         desc: "Machine Shop × Carpentry · chip load · feed rate IPM · plunge · DOC · O-flute/compression/straight" },
       { label: "Lathe Pipe Threading (NPT)",    path: "/machinist-pipe-threading",     desc: "Machine Shop × Pipefitters · thread depth · pass table · taper setup · RPM · ASME B1.20.1" },
       { label: "Thread Repair / Helicoil",      path: "/machinist-thread-repair",      desc: "Machine Shop × Pipefitters · STI tap drill · insert length 1D–3D · UNC/UNF/metric · product guide" },
+    ],
+  },
+  {
+    key: "hvac",
+    label: "HVAC",
+    fullLabel: "Sheet Metal & HVAC",
+    twoCol: false,
+    tools: [
+      { label: "Duct Sizing — Equal Friction",   path: "/hvac-duct-sizing",             desc: "Round duct diameter · velocity · rect equivalent from CFM + friction rate — ASHRAE · SMACNA" },
+      { label: "Sheet Metal Bend Allowance",     path: "/hvac-bend-allowance",          desc: "BA · BD · flat pattern length · K-factor by material & gauge · galvanized/SS/alum/copper · SMACNA" },
+      { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",          desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation equation" },
+      { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",      desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure — ACCA Manual D" },
+      { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation",  desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B · EPA 608" },
     ],
   },
 ];

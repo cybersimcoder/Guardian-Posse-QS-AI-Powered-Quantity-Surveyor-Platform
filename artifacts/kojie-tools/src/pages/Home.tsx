@@ -205,6 +205,7 @@ const CARPENTER_TOOLS: ToolDef[] = [
   { slug: "carpenter-post-footing",       label: "Post Footing Calculator",       desc: "Deck and structural post footing: tributary area, total load (dead + live × safety factor), required footing area, round tube form size, frost depth, concrete volume in bags", icon: <Building2 className="w-5 h-5" />, hot: true },
   { slug: "carpenter-joist-boring",       label: "Joist Notching & Boring",       desc: "Carpentry × Pipefitters. Max hole diameter (1/3 joist depth), notch limits by zone, pipe clearance check — IRC 2021 §R502.8. Bored hole and notch rules for running pipes through wood floor framing.", icon: <Ruler className="w-5 h-5" />, hot: true },
   { slug: "carpenter-fastener-torque",    label: "Structural Fastener Torque",    desc: "Carpentry × Machine Shop. Lag screw withdrawal capacity (NDS 2018 Eq. 11.2-1): W = 1,800 × G^(3/2) × D^(3/4). Pre-drill sizing by species G. Structural bolt torque (AISC/RCSC A325/A490).", icon: <Wrench className="w-5 h-5" />, hot: true },
+  { slug: "carpenter-paint-calculator",   label: "Paint & Primer Calculator",     desc: "Gallons of construction-grade paint or Kilz primer from room measurements. Wall/ceiling area, deduct doors/windows, number of coats, waste factor — Kilz Original/Premium/2/Max, Zinsser BIN, 13 products with coverage rates.", icon: <Layers className="w-5 h-5" />, hot: true },
 ];
 
 const PIPEFITTER_TOOLS: ToolDef[] = [
@@ -231,6 +232,14 @@ const MACHINE_SHOP_TOOLS: ToolDef[] = [
   { slug: "machinist-router-wood",     label: "CNC Router — Wood & Composites",   desc: "Machine Shop × Carpentry. Chip load, feed rate (IPM), plunge rate, and depth of cut for MDF, plywood, hardwood, softwood, melamine, acrylic, foam, and HDU. O-flute, compression, and straight bits. Based on Onsrud/Whiteside data.", icon: <Settings className="w-5 h-5" />, hot: true },
   { slug: "machinist-pipe-threading",  label: "Lathe Pipe Threading (NPT)",       desc: "Machine Shop × Pipefitters. Thread depth, pass schedule, taper setup (3/4\"/ft), recommended RPM, compound rest at 29° — all 12 NPT sizes from 1/8\" to 4\". ASME B1.20.1. Material-specific speed and cutting fluid guidance.", icon: <Wrench className="w-5 h-5" />, hot: true },
   { slug: "machinist-thread-repair",   label: "Thread Repair / Helicoil Insert",  desc: "Machine Shop × Pipefitters. Helicoil STI tap drill, insert length (1D–3D), and product selection (Helicoil vs TimeSert vs E-Z Lok) for stripped threads in aluminum, cast iron, steel, and wood. UNC, UNF, and metric.", icon: <Wrench className="w-5 h-5" />, hot: true },
+];
+
+const HVAC_TOOLS: ToolDef[] = [
+  { slug: "hvac-duct-sizing",           label: "Duct Sizing — Equal Friction",  desc: "Round duct diameter, velocity, and rectangular equivalents from CFM and friction rate — ASHRAE Fundamentals equal friction method. Standard duct sizes, aspect ratio check, SMACNA velocity guidelines.", icon: <Gauge className="w-5 h-5" />, hot: true },
+  { slug: "hvac-bend-allowance",        label: "Sheet Metal Bend Allowance",    desc: "Bend allowance, bend deduction, and flat pattern length for sheet metal HVAC duct fabrication. K-factor by material (galvanized steel, stainless, aluminum, copper). Gauge thickness tables. SMACNA.", icon: <Ruler className="w-5 h-5" />, hot: true },
+  { slug: "hvac-cfm-calculator",        label: "CFM & Air Changes per Hour",    desc: "ACH ↔ CFM conversion, room type ACH targets by application type (ASHRAE 62.1/62.2/170), and ASHRAE 62.2-2022 whole-house mechanical ventilation sizing equation: Q = 0.01×Afloor + 7.5×(Nbr+1).", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "hvac-duct-pressure-drop",    label: "Duct Static Pressure Loss",     desc: "Friction loss for straight duct runs plus SMACNA fitting equivalent lengths — 90° elbows, tees, register boots, flexible connectors, dampers. Total static pressure budget. ACCA Manual D method.", icon: <TrendingDown className="w-5 h-5" />, hot: true },
+  { slug: "hvac-refrigerant-saturation",label: "Refrigerant Saturation Chart",  desc: "Saturation temperature-pressure lookup and superheat/subcooling calculator for R-410A, R-22, R-32, R-134a, and R-454B (Puron Advance). Field diagnostics tool for HVAC technicians. EPA 608 compliance reference.", icon: <Thermometer className="w-5 h-5" />, hot: true },
 ];
 
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [
@@ -418,8 +427,8 @@ const CATEGORY_META = [
     glow: "from-yellow-500/10 to-transparent",
     badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
     icon: <Ruler className="w-6 h-6" />,
-    headline: "Stair Layout · Rafter Lengths · Crown Molding Angles · Board Feet · Post Footings",
-    desc: "5 free tools built from the job site up — the math carpenters actually do on every project. Stair calculator (IRC riser/tread code check, Blondel's comfort rule, full step layout table), rafter calculator (common, hip, valley, and jack by unit-length method), crown molding compound miter and bevel angles (flat-on-table and nested, any spring angle, any corner angle), board feet estimator with waste factor, and post footing sizing (tributary area, soil bearing, frost depth, tube form diameter, concrete bag count).",
+    headline: "Stair Layout · Rafter Lengths · Crown Molding · Board Feet · Post Footings · Joist Boring · Fastener Torque · Paint Calculator",
+    desc: "8 free tools built from the job site up. Core tools: stair calculator (IRC riser/tread, Blondel's comfort rule), rafter calculator (common/hip/valley/jack by unit-length method), crown molding compound miter and bevel angles, board feet estimator, post footing sizing. Cross-trade tools: Joist Notching & Boring (IRC 2021 §R502.8 pipe hole limits), Structural Fastener Torque (NDS 2018 lag withdrawal, AISC bolt torque), and Paint & Primer Calculator (gallons of construction latex or Kilz from room measurements).",
     tools: CARPENTER_TOOLS,
   },
   {
@@ -447,6 +456,19 @@ const CATEGORY_META = [
     headline: "Tap & Drill · Feeds & Speeds · Tapers · G-Code · Knurling · ALARA · Security · VFD · Engine Builder",
     desc: "9 tools built from the machinist's perspective — the vise, the lathe, and every domain it touches. Core shop tools: tap/drill chart, 24-material feeds & speeds, taper reference, plain English → G-code (Mazatrol), and knurling tracker. Cross-platform tools: ALARA machining risk (Nuclear), G-Code Security Scanner (Cybersecurity), Spindle Power & VFD Sizing (AutoSpec), and Moto Engine Builder (Motorsport).",
     tools: MACHINE_SHOP_TOOLS,
+  },
+  {
+    key: "hvac",
+    label: "Sheet Metal & HVAC",
+    color: "text-orange-400",
+    bg: "bg-orange-500/10",
+    border: "border-orange-500/20 hover:border-orange-500/50",
+    glow: "from-orange-500/10 to-transparent",
+    badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    icon: <Wind className="w-6 h-6" />,
+    headline: "Duct Sizing · Sheet Metal Bend · CFM & ACH · Static Pressure · Refrigerant Chart",
+    desc: "5 free tools for HVAC technicians and sheet metal workers — the field calculations that matter. Duct sizing by the ASHRAE equal friction method (round diameter + rectangular equivalents), sheet metal bend allowance and flat pattern (K-factor by material and gauge, SMACNA), CFM and air changes per hour (ASHRAE 62.2 whole-house), duct static pressure loss with SMACNA fitting equivalent lengths, and refrigerant saturation chart with superheat/subcooling calculator for R-410A, R-22, R-32, R-134a, and R-454B.",
+    tools: HVAC_TOOLS,
   },
   {
     key: "innovation-forge",

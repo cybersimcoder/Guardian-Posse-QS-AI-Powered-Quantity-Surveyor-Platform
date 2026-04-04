@@ -8,7 +8,17 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides **155 free tools across 17 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides **161 free tools across 18 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+**Sheet Metal & HVAC** (18th domain, added April 2026, orange-400 color scheme):
+- Duct Sizing — Equal Friction (`/hvac-duct-sizing`): Round diameter, velocity, rectangular equivalents from CFM and friction rate — ASHRAE Fundamentals. Standard duct sizes, SMACNA velocity guidelines.
+- Sheet Metal Bend Allowance (`/hvac-bend-allowance`): BA/BD/flat pattern, K-factor by material/gauge (galvanized/SS/aluminum/copper/mild steel), gauge thickness tables, SMACNA. JSX text `"` uses `{'"'}` syntax.
+- CFM & Air Changes per Hour (`/hvac-cfm-calculator`): ACH↔CFM, room type targets (ASHRAE 62.1/62.2/170), ASHRAE 62.2-2022 whole-house ventilation sizing.
+- Duct Static Pressure Loss (`/hvac-duct-pressure-drop`): Friction loss + SMACNA fitting equivalent lengths, 8 fitting types, ACCA Manual D.
+- Refrigerant Saturation Chart (`/hvac-refrigerant-saturation`): R-410A/R-22/R-32/R-134a/R-454B; superheat/subcooling calculator; EPA 608 reference.
+
+**Paint & Primer Calculator** (`/carpenter-paint-calculator`, Carpentry domain, added April 2026):
+- Wall/ceiling area from room measurements, deduct doors/windows, 13 products (Kilz Original/Premium/2/Max, Zinsser BIN, latex paints), coats, waste factor, gallon/quart container split.
 
 **Cross-connection tools added April 2026** (8 tools, 147 → 155 total, Machine Shop × Carpentry × Pipefitters):
 - `machinist-wood-lathe` — Wood Lathe Speed (Machine Shop × Carpentry): AAW RPM chart, safe max = 6000/D, wood type factors, faceplate vs between-centers, SFPM
