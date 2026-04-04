@@ -1,14 +1,55 @@
-import { useState, useCallback } from "react";
-import { Lock, Download, Printer, Star, FileText, Shield, ArrowRight, X, Loader2, CheckCircle2 } from "lucide-react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2 } from "lucide-react";
 
-const BASE       = import.meta.env.BASE_URL ?? "/kojie-tools/";
-const API_BASE   = BASE.replace(/\/kojie-tools\/?$/, "/api-server");
-const SESSION_KEY = "kojie_user_email";
+const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
+const API_BASE    = BASE.replace(/\/kojie-tools\/?$/, "/api-server");
+const SESSION_KEY  = "kojie_user_email";
+const INTENT_KEY   = "dl_gate_intent";
+const INTENT_TTL   = 30 * 60 * 1000; // 30 min
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
-const GQS_URL    = BASE.replace(/\/kojie-tools\/?$/, "/guardian-qs");
-const CALENDLY   = "https://calendly.com/cpwe";
+const GQS_URL      = BASE.replace(/\/kojie-tools\/?$/, "/guardian-qs");
+const CALENDLY     = "https://calendly.com/cpwe";
 
 type Status = "idle" | "checking" | "allowed" | "blocked";
+
+interface Intent {
+  returnUrl: string;
+  label: string;
+  savedAt: number;
+}
+
+function saveIntent(label: string) {
+  try {
+    const intent: Intent = { returnUrl: window.location.href, label, savedAt: Date.now() };
+    localStorage.setItem(INTENT_KEY, JSON.stringify(intent));
+  } catch { /* non-fatal */ }
+}
+
+function clearIntent() {
+  try { localStorage.removeItem(INTENT_KEY); } catch { /* non-fatal */ }
+}
+
+function loadIntent(): Intent | null {
+  try {
+    const raw = localStorage.getItem(INTENT_KEY);
+    if (!raw) return null;
+    const intent: Intent = JSON.parse(raw);
+    if (Date.now() - intent.savedAt > INTENT_TTL) { clearIntent(); return null; }
+    return intent;
+  } catch { return null; }
+}
+
+async function checkSubscription(email: string): Promise<boolean> {
+  if (ADMIN_EMAILS.includes(email.toLowerCase())) return true;
+  try {
+    const [subRes, trialRes] = await Promise.all([
+      fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`),
+      fetch(`${API_BASE}/api/auth/trial-status?email=${encodeURIComponent(email)}`),
+    ]);
+    const [subData, trialData] = await Promise.all([subRes.json(), trialRes.json()]);
+    return !!(subData.active || trialData.trialActive);
+  } catch { return false; }
+}
 
 interface DownloadGateProps {
   onProceed: () => void;
@@ -18,55 +59,81 @@ interface DownloadGateProps {
 }
 
 export function DownloadGate({ onProceed, children, className, label = "Print / Export PDF" }: DownloadGateProps) {
-  const [status, setStatus]   = useState<Status>("idle");
+  const [status, setStatus]     = useState<Status>("idle");
   const [showModal, setShowModal] = useState(false);
+  const [autoTriggered, setAutoTriggered] = useState(false);
+  const onProceedRef = useRef(onProceed);
+  onProceedRef.current = onProceed;
+
+  // On mount: check if the user just returned from Guardian QS signup
+  // with a pending download intent that matches this page
+  useEffect(() => {
+    const intent = loadIntent();
+    if (!intent) return;
+    if (intent.returnUrl !== window.location.href) return; // wrong page
+
+    const email = (() => { try { return localStorage.getItem(SESSION_KEY) ?? ""; } catch { return ""; } })();
+    if (!email) return;
+
+    // Silently check subscription and auto-trigger if valid
+    setStatus("checking");
+    setAutoTriggered(true);
+    checkSubscription(email).then(valid => {
+      if (valid) {
+        clearIntent();
+        setStatus("allowed");
+        // Small delay so the page is fully rendered before printing/downloading
+        setTimeout(() => onProceedRef.current(), 600);
+      } else {
+        setStatus("blocked");
+        setAutoTriggered(false);
+      }
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const checkAndProceed = useCallback(async () => {
     const email = (() => { try { return localStorage.getItem(SESSION_KEY) ?? ""; } catch { return ""; } })();
 
     if (!email) {
+      saveIntent(label);
       setShowModal(true);
-      return;
-    }
-
-    if (ADMIN_EMAILS.includes(email.toLowerCase())) {
-      onProceed();
       return;
     }
 
     setStatus("checking");
-    try {
-      const [subRes, trialRes] = await Promise.all([
-        fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`),
-        fetch(`${API_BASE}/api/auth/trial-status?email=${encodeURIComponent(email)}`),
-      ]);
-      const [subData, trialData] = await Promise.all([subRes.json(), trialRes.json()]);
-
-      if (subData.active || trialData.trialActive) {
-        setStatus("allowed");
-        onProceed();
-      } else {
-        setStatus("blocked");
-        setShowModal(true);
-      }
-    } catch {
+    const valid = await checkSubscription(email);
+    if (valid) {
+      setStatus("allowed");
+      onProceed();
+    } else {
       setStatus("blocked");
+      saveIntent(label);
       setShowModal(true);
     }
-  }, [onProceed]);
+  }, [onProceed, label]);
+
+  // Auto-trigger banner: brief "Resuming your download…" message
+  if (autoTriggered && status === "checking") {
+    return (
+      <div className="flex items-center gap-2 text-sm text-orange-300/80">
+        <Loader2 className="w-4 h-4 animate-spin text-orange-400" />
+        <span>Resuming your download…</span>
+      </div>
+    );
+  }
 
   return (
     <>
       <button onClick={checkAndProceed} className={className} disabled={status === "checking"}>
         {status === "checking"
-          ? <><Loader2 className="w-4 h-4 animate-spin" /> Checking…</>
+          ? <><Loader2 className="w-4 h-4 animate-spin" />&nbsp;Checking…</>
           : children}
       </button>
 
       {showModal && (
         <DownloadGateModal
-          onClose={() => { setShowModal(false); setStatus("idle"); }}
           label={label}
+          onClose={() => { setShowModal(false); setStatus("idle"); }}
         />
       )}
     </>
@@ -76,10 +143,14 @@ export function DownloadGate({ onProceed, children, className, label = "Print / 
 function DownloadGateModal({ onClose, label }: { onClose: () => void; label: string }) {
   const isReport = label.toLowerCase().includes("print") || label.toLowerCase().includes("report");
 
+  // Build the GQS signup URL with returnTo so the user lands back here after signup
+  const returnTo  = encodeURIComponent(window.location.href);
+  const signupUrl = `${GQS_URL}?returnTo=${returnTo}`;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)" }}
+      style={{ background: "rgba(0,0,0,0.78)", backdropFilter: "blur(4px)" }}
     >
       <div className="relative bg-[#0f1117] border border-orange-500/20 rounded-2xl shadow-2xl max-w-md w-full p-7">
 
@@ -97,31 +168,38 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
             {isReport ? <Printer className="w-5 h-5 text-orange-400" /> : <Download className="w-5 h-5 text-orange-400" />}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400/70 bg-orange-500/10 border border-orange-500/20 rounded px-2 py-0.5">
-                Subscription Feature
-              </span>
-            </div>
-            <h2 className="text-base font-bold text-white mt-0.5">
-              {isReport ? "Download & Print Requires a Subscription" : "Export Requires a Subscription"}
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400/70 bg-orange-500/10 border border-orange-500/20 rounded px-2 py-0.5">
+              Subscription Feature
+            </span>
+            <h2 className="text-base font-bold text-white mt-1">
+              {isReport ? "Print & Export Requires a Subscription" : "Export Requires a Subscription"}
             </h2>
           </div>
         </div>
 
         {/* Body */}
         <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
-          You can view and calculate everything for free. Downloading, printing, and exporting
-          reports is reserved for subscribers so every document has a verified owner and
-          full data lineage — a hard requirement for NRC and DOE submittals.
+          You can use all 161 calculators for free. Downloading and printing requires a
+          subscription so every exported document has a verified owner and full data lineage —
+          a hard requirement for NRC and DOE submittals.
         </p>
 
+        {/* Return hint */}
+        <div className="bg-orange-500/5 border border-orange-500/15 rounded-xl px-4 py-3 mb-5 flex items-start gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-orange-200/80 leading-relaxed">
+            <strong>Your progress is saved.</strong> After you sign up, we'll send you straight
+            back to this page and your download will start automatically.
+          </p>
+        </div>
+
         {/* Feature bullets */}
-        <ul className="space-y-2.5 mb-6">
+        <ul className="space-y-2 mb-6">
           {[
             { icon: FileText, text: "Print-ready PDF reports with PE stamp block" },
             { icon: Shield,   text: "Crypto-signed audit trail on every exported file" },
-            { icon: Star,     text: "Full Guardian QS project suite included" },
-          ].map(({ icon: Icon, text }) => (
+            { icon: Star,     text: "Full Guardian QS project suite — 14-day free trial" },
+          ].map(({ text }) => (
             <li key={text} className="flex items-center gap-2.5 text-sm text-zinc-300">
               <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0" />
               {text}
@@ -129,15 +207,13 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
           ))}
         </ul>
 
-        {/* CTAs */}
+        {/* Primary CTA — same tab so returnTo redirect works */}
         <div className="space-y-2.5">
           <a
-            href={`${GQS_URL}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={signupUrl}
             className="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-400 text-black font-bold py-3 rounded-xl transition-colors text-sm"
           >
-            Start free trial — unlock downloads
+            Start free trial — download automatically after
             <ArrowRight className="w-4 h-4" />
           </a>
           <a
@@ -152,11 +228,9 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
 
         {/* Already subscribed */}
         <p className="text-center text-xs text-zinc-600 mt-4">
-          Already subscribed?{" "}
+          Already have an account?{" "}
           <a
-            href={`${GQS_URL}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={signupUrl}
             className="text-orange-400/70 hover:text-orange-300 underline transition-colors"
           >
             Sign in at guardian-qs

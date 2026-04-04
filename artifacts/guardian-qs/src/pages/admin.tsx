@@ -187,7 +187,7 @@ export default function AdminPanel() {
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie data={stats.eventBreakdown} dataKey="count" nameKey="event" cx="50%" cy="50%" outerRadius={70} label={({ event, percent }) => `${event} ${(percent * 100).toFixed(0)}%`}>
-                    {stats.eventBreakdown.map((_: any, i: number) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                    {(stats.eventBreakdown ?? []).map((_: any, i: number) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8 }} />
                 </PieChart>

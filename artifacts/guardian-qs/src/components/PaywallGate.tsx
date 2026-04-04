@@ -260,6 +260,7 @@ interface PaywallGateProps {
 
 export function PaywallGate({ children }: PaywallGateProps) {
   const [step, setStep] = useState<"checking" | "signup" | "signin" | "pricing" | "loading" | "granted">("checking");
+  const [returnTo, setReturnTo] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [inputEmail, setInputEmail] = useState("");
   const [inputName, setInputName]   = useState("");
@@ -378,6 +379,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
     const params         = new URLSearchParams(window.location.search);
     const checkoutStatus = params.get("checkout");
     const emailParam     = params.get("email");
+    const returnToParam  = params.get("returnTo");
+
+    if (returnToParam) {
+      setReturnTo(returnToParam);
+    }
 
     if (checkoutStatus === "success" && emailParam) {
       window.history.replaceState({}, "", window.location.pathname);
@@ -392,6 +398,21 @@ export function PaywallGate({ children }: PaywallGateProps) {
       setStep("signup");
     }
   }, [checkExistingAccess]);
+
+  // After access is granted, redirect back to the originating tool page
+  // (set when the user came from a DownloadGate on Kojie Tools)
+  useEffect(() => {
+    if (step !== "granted" || !returnTo) return;
+    // Validate the returnTo URL is within our own origin to prevent open redirects
+    try {
+      const url = new URL(returnTo);
+      if (url.origin !== window.location.origin) return;
+      const timer = setTimeout(() => {
+        window.location.href = returnTo;
+      }, 800);
+      return () => clearTimeout(timer);
+    } catch { /* invalid URL — ignore */ }
+  }, [step, returnTo]);
 
   // #5 UTM tracking — capture on mount
   useEffect(() => {
@@ -601,7 +622,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
   if (step === "granted") {
     return (
       <AuthContext.Provider value={authValue}>
-        {trialDaysLeft > 0 && (
+        {returnTo && (
+          <div className="w-full bg-orange-500/10 border-b border-orange-500/20 px-4 py-2 flex items-center justify-center gap-2 text-xs text-orange-300 font-mono">
+            <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
+            <span>Welcome! Taking you back to your download…</span>
+          </div>
+        )}
+        {!returnTo && trialDaysLeft > 0 && (
           <div className="w-full bg-secondary/10 border-b border-secondary/20 px-4 py-2 flex items-center justify-center gap-2 text-xs text-secondary font-mono">
             <FlaskConical className="w-3.5 h-3.5 shrink-0" />
             <span>
