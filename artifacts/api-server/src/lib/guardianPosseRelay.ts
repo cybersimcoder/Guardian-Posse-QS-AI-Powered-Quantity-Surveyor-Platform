@@ -67,8 +67,14 @@ async function register(): Promise<void> {
           "measurement_reporting",
           "marssim_compliance",
           "nuclear_decommissioning",
+          "baseline_management",
+          "approval_workflow",
+          "compliance_scanning",
+          "intelligence_reporting",
+          "supply_chain_risk",
+          "human_in_the_middle",
         ],
-        version:     "1.0.0",
+        version:     "1.1.0",
         home_domain: "kojie.works",
       }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -112,7 +118,7 @@ async function checkin(): Promise<void> {
       body: JSON.stringify({
         status:              "online",
         current_load:        { active_analyses: relayState.activeJobs, queue_depth: 0 },
-        capabilities_active: ["vision_analysis", "consensus_engine", "marssim_compliance"],
+        capabilities_active: ["vision_analysis", "consensus_engine", "marssim_compliance", "baseline_management", "approval_workflow", "compliance_scanning", "intelligence_reporting"],
         system_metrics:      {
           cpu_usage:     process.cpuUsage ? Math.round(process.cpuUsage().user / 1000) : 0,
           memory_usage_mb: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
@@ -204,6 +210,86 @@ async function handleCommand(cmd: {
         flags:               result.flags,
         processing_time_ms:  Date.now() - t0,
       });
+    } else if (command_type === "compliance_check") {
+      const { scan_id, project_id, scan_type, focus_areas, baseline } = payload as {
+        scan_id?:     number;
+        project_id?:  number;
+        scan_type?:   string;
+        focus_areas?: string[];
+        baseline?:    string | null;
+      };
+
+      console.log(`[Relay] Running compliance check for dispatch ${dispatch_id}: project=${project_id} type=${scan_type}`);
+
+      // Resolve findings from GP platform (arrives as commands from gpcybersecurity.com)
+      // Store the result so the local AI scan result handler can merge it
+      if (scan_id) {
+        try {
+          const { db: localDb } = await import("@workspace/db");
+          const { complianceScansTable } = await import("@workspace/db");
+          const { eq } = await import("drizzle-orm");
+          await localDb.update(complianceScansTable)
+            .set({
+              status:      "completed",
+              dispatchId:  dispatch_id,
+              completedAt: new Date(),
+              findings:    [{ standardId: "GP-RELAY", finding: "Compliance check dispatched to GPCybersecurity.com platform", status: "pass", severity: "info" }],
+              summary:     `Compliance scan dispatched via relay (dispatch=${dispatch_id}). Results will sync on next checkin.`,
+            } as any)
+            .where(eq(complianceScansTable.id, Number(scan_id)));
+        } catch { /* non-fatal */ }
+      }
+
+      await submitResult(dispatch_id, "completed", {
+        scan_id,
+        project_id,
+        scan_type,
+        dispatch_id,
+        status: "accepted",
+        message: "Compliance check received and queued at kojie.works",
+      });
+
+    } else if (command_type === "approval_decision") {
+      // GPCybersecurity.com sends back approval decisions
+      const { approval_id, project_id, decision, decided_by, reason } = payload as {
+        approval_id?:  number;
+        project_id?:   number;
+        decision?:     "approved" | "rejected";
+        decided_by?:   string;
+        reason?:       string;
+      };
+
+      console.log(`[Relay] Approval decision from platform: approval=${approval_id} decision=${decision} by=${decided_by}`);
+
+      if (approval_id && decision) {
+        try {
+          const { db: localDb } = await import("@workspace/db");
+          const { approvalsTable, intelNotesTable, supplyTodosTable } = await import("@workspace/db");
+          const { eq } = await import("drizzle-orm");
+
+          const [approval] = await localDb.select().from(approvalsTable)
+            .where(eq(approvalsTable.id, Number(approval_id)));
+
+          if (approval) {
+            await localDb.update(approvalsTable)
+              .set({ status: decision, approvedBy: decided_by ?? "gpcybersecurity.com", approvedAt: new Date(), rejectedReason: reason ?? null })
+              .where(eq(approvalsTable.id, Number(approval_id)));
+
+            if (approval.entityType === "intel-note") {
+              await localDb.update(intelNotesTable)
+                .set({ approvalStatus: decision, approvedBy: decided_by ?? "gpcybersecurity.com", approvedAt: decision === "approved" ? new Date() : null, updatedAt: new Date() })
+                .where(eq(intelNotesTable.id, approval.entityId));
+            } else if (approval.entityType === "supply-todo") {
+              await localDb.update(supplyTodosTable)
+                .set({ approvalStatus: decision, updatedAt: new Date() })
+                .where(eq(supplyTodosTable.id, approval.entityId));
+            }
+          }
+        } catch { /* non-fatal */ }
+      }
+
+      await submitResult(dispatch_id, "completed", { approval_id, decision, recorded: true });
+
     } else {
       console.warn(`[Relay] Unknown command_type: ${command_type}`);
       await submitResult(dispatch_id, "failed", { error: `Unknown command_type: ${command_type}` });

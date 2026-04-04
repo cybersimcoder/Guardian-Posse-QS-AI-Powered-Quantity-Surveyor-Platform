@@ -573,38 +573,117 @@ export const vendorContactsTable = pgTable("qs_vendor_contacts", {
 export type VendorContact = typeof vendorContactsTable.$inferSelect;
 
 export const supplyTodosTable = pgTable("qs_supply_todos", {
-  id:              serial("id").primaryKey(),
-  projectId:       integer("project_id").notNull().references(() => projectsTable.id),
-  vendorId:        integer("vendor_id"),
-  title:           text("title").notNull(),
-  description:     text("description"),
-  dueDate:         date("due_date"),
-  status:          text("status").notNull().default("open"),
-  priority:        text("priority").notNull().default("medium"),
-  calendarEventId: integer("calendar_event_id"),
-  assignedTo:      text("assigned_to"),
-  gap:             text("gap"),
-  createdAt:       timestamp("created_at").defaultNow().notNull(),
-  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
+  id:                    serial("id").primaryKey(),
+  projectId:             integer("project_id").notNull().references(() => projectsTable.id),
+  vendorId:              integer("vendor_id"),
+  baselineId:            integer("baseline_id"),
+  title:                 text("title").notNull(),
+  description:           text("description"),
+  rationale:             text("rationale"),              // WHY this action is required
+  predictedImpact:       text("predicted_impact"),       // what happens if not done
+  dueDate:               date("due_date"),
+  status:                text("status").notNull().default("open"),
+  priority:              text("priority").notNull().default("medium"),
+  calendarEventId:       integer("calendar_event_id"),
+  approvalStatus:        text("approval_status").notNull().default("none"), // none | pending | approved | rejected
+  approvalCalendarEventId: integer("approval_calendar_event_id"),
+  assignedTo:            text("assigned_to"),
+  gap:                   text("gap"),
+  createdAt:             timestamp("created_at").defaultNow().notNull(),
+  updatedAt:             timestamp("updated_at").defaultNow().notNull(),
 });
 export type SupplyTodo = typeof supplyTodosTable.$inferSelect;
 
 // ── Intelligence Notebook (Intel Notes) ──────────────────────────────────────
 
 export const intelNotesTable = pgTable("qs_intel_notes", {
-  id:            serial("id").primaryKey(),
-  projectId:     integer("project_id").notNull().references(() => projectsTable.id),
-  userEmail:     text("user_email"),
-  title:         text("title").notNull(),
-  body:          text("body").notNull(),
-  noteType:      text("note_type").notNull().default("observation"),
-  industry:      text("industry").default("nuclear-dd"),
-  tags:          jsonb("tags").default([]),
-  linkedVendors: jsonb("linked_vendors").default([]),
-  linkedDocs:    jsonb("linked_docs").default([]),
-  pinned:        boolean("pinned").notNull().default(false),
-  isPrivate:     boolean("is_private").notNull().default(false),
-  createdAt:     timestamp("created_at").defaultNow().notNull(),
-  updatedAt:     timestamp("updated_at").defaultNow().notNull(),
+  id:                      serial("id").primaryKey(),
+  projectId:               integer("project_id").notNull().references(() => projectsTable.id),
+  baselineId:              integer("baseline_id"),
+  userEmail:               text("user_email"),
+  title:                   text("title").notNull(),
+  body:                    text("body").notNull(),
+  noteType:                text("note_type").notNull().default("observation"),
+  industry:                text("industry").default("nuclear-dd"),
+  tags:                    jsonb("tags").default([]),
+  linkedVendors:           jsonb("linked_vendors").default([]),
+  linkedDocs:              jsonb("linked_docs").default([]),
+  pinned:                  boolean("pinned").notNull().default(false),
+  isPrivate:               boolean("is_private").notNull().default(false),
+  // Reasoning & confidence — the "why"
+  rationale:               text("rationale"),                   // why this note matters / was created
+  confidence:              text("confidence").default("medium"), // high | medium | low
+  predictedImpact:         text("predicted_impact"),            // future prediction / consequence
+  dataSource:              text("data_source"),                 // which docs/photos this came from
+  // Approval workflow
+  approvalStatus:          text("approval_status").notNull().default("none"), // none | pending | approved | rejected
+  approvalCalendarEventId: integer("approval_calendar_event_id"),
+  approvedBy:              text("approved_by"),
+  approvedAt:              timestamp("approved_at"),
+  rejectedReason:          text("rejected_reason"),
+  createdAt:               timestamp("created_at").defaultNow().notNull(),
+  updatedAt:               timestamp("updated_at").defaultNow().notNull(),
 });
 export type IntelNote = typeof intelNotesTable.$inferSelect;
+
+// ── Baselines (per-project schedule versions B0, B1, B2…) ────────────────────
+
+export const baselinesTable = pgTable("qs_baselines", {
+  id:          serial("id").primaryKey(),
+  projectId:   integer("project_id").notNull().references(() => projectsTable.id),
+  code:        text("code").notNull().default("B0"),           // B0, B1, B2 …
+  name:        text("name").notNull(),                         // "Original Contract", "Owner Change #1"
+  description: text("description"),
+  status:      text("status").notNull().default("active"),     // draft | active | locked | superseded
+  lockedAt:    timestamp("locked_at"),
+  lockedBy:    text("locked_by"),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
+});
+export type Baseline = typeof baselinesTable.$inferSelect;
+
+// ── Human-in-the-Middle Approvals ────────────────────────────────────────────
+
+export const approvalsTable = pgTable("qs_approvals", {
+  id:                  serial("id").primaryKey(),
+  projectId:           integer("project_id").notNull().references(() => projectsTable.id),
+  entityType:          text("entity_type").notNull(),  // intel-note | supply-vendor | supply-todo | compliance-finding
+  entityId:            integer("entity_id").notNull(),
+  baselineId:          integer("baseline_id"),
+  title:               text("title").notNull(),
+  summary:             text("summary"),
+  rationale:           text("rationale"),              // WHY approval is required
+  riskIfNotApproved:   text("risk_if_not_approved"),
+  status:              text("status").notNull().default("pending"), // pending | approved | rejected | expired
+  requestedBy:         text("requested_by"),
+  requestedAt:         timestamp("requested_at").defaultNow().notNull(),
+  approvedBy:          text("approved_by"),
+  approvedAt:          timestamp("approved_at"),
+  rejectedReason:      text("rejected_reason"),
+  calendarEventId:     integer("calendar_event_id"),
+  dueDate:             date("due_date"),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+});
+export type Approval = typeof approvalsTable.$inferSelect;
+
+// ── Compliance Scans (relay-dispatched, cybersecurity & regulatory) ───────────
+
+export const complianceScansTable = pgTable("qs_compliance_scans", {
+  id:             serial("id").primaryKey(),
+  projectId:      integer("project_id").notNull().references(() => projectsTable.id),
+  scanType:       text("scan_type").notNull().default("gp-cyber"), // gp-cyber | nrc | osha | custom
+  baselineId:     integer("baseline_id"),
+  status:         text("status").notNull().default("pending"),      // pending | running | completed | failed
+  dispatchId:     text("dispatch_id"),                              // relay dispatch_id
+  requestedBy:    text("requested_by"),
+  findings:       jsonb("findings").default([]),
+  riskScore:      integer("risk_score"),                            // 0–100
+  passCount:      integer("pass_count").default(0),
+  failCount:      integer("fail_count").default(0),
+  warnCount:      integer("warn_count").default(0),
+  summary:        text("summary"),
+  relayResponse:  jsonb("relay_response"),
+  completedAt:    timestamp("completed_at"),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+export type ComplianceScan = typeof complianceScansTable.$inferSelect;

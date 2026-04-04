@@ -54,6 +54,7 @@ import envirofactsRouter from "./envirofacts";
 import regAssistRouter from "./reg-assist";
 import supplyChainRouter from "./supply-chain";
 import intelNotesRouter from "./intel-notes";
+import baselinesRouter from "./baselines";
 
 const router: IRouter = Router();
 
@@ -112,5 +113,6 @@ router.use(envirofactsRouter);
 router.use(regAssistRouter);
 router.use(supplyChainRouter);
 router.use(intelNotesRouter);
+router.use(baselinesRouter);
 
 export default router;

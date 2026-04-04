@@ -6,7 +6,8 @@ import {
   Sparkles, FileText, Tag, Building2, Filter, Search,
   ChevronDown, BarChart2, Camera, Truck, Network,
   CalendarDays, BookOpen, CheckCircle2, AlertTriangle,
-  ClipboardList, Send, RotateCcw, Download,
+  ClipboardList, Send, RotateCcw, Download, Layers,
+  ClipboardCheck, Clock, ShieldAlert, TrendingUp,
 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -42,7 +43,34 @@ interface IntelNote {
   industry: string; tags: string[]; linkedVendors: number[];
   linkedDocs: string[]; pinned: boolean; isPrivate: boolean;
   userEmail?: string; createdAt: string; updatedAt: string;
+  // Baseline & reasoning
+  baselineId?: number | null;
+  rationale?: string | null;
+  confidence?: string | null;
+  predictedImpact?: string | null;
+  dataSource?: string | null;
+  // Approval
+  approvalStatus?: string;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  rejectedReason?: string | null;
 }
+
+interface Baseline {
+  id: number; code: string; name: string; status: string;
+}
+
+const APPROVAL_BADGE: Record<string, { color: string; icon: any }> = {
+  pending:  { color: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10", icon: Clock },
+  approved: { color: "text-green-400 border-green-400/30 bg-green-400/10",   icon: CheckCircle2 },
+  rejected: { color: "text-red-400 border-red-400/30 bg-red-400/10",         icon: XCircle },
+};
+
+const CONFIDENCE_COLORS: Record<string, string> = {
+  high:   "text-green-400 border-green-400/30 bg-green-400/10",
+  medium: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10",
+  low:    "text-red-400 border-red-400/30 bg-red-400/10",
+};
 
 function getNoteTypeConfig(type: string) {
   return NOTE_TYPES.find(t => t.value === type) ?? NOTE_TYPES[0];
@@ -53,10 +81,12 @@ export default function IntelNotesPage() {
 
   const [metrics, setMetrics]         = useState<Metrics | null>(null);
   const [notes, setNotes]             = useState<IntelNote[]>([]);
+  const [baselines, setBaselines]     = useState<Baseline[]>([]);
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState<string | null>(null);
   const [search, setSearch]           = useState("");
   const [typeFilter, setTypeFilter]   = useState("all");
+  const [baselineFilter, setBaselineFilter] = useState<string>("all");
   const [showEditor, setShowEditor]   = useState(false);
   const [saving, setSaving]           = useState(false);
 
@@ -66,7 +96,16 @@ export default function IntelNotesPage() {
   const [noteType, setNoteType]       = useState("observation");
   const [noteIndustry, setNoteIndustry] = useState("nuclear-dd");
   const [noteTags, setNoteTags]       = useState("");
+  const [noteRationale, setNoteRationale]   = useState("");
+  const [noteConfidence, setNoteConfidence] = useState("medium");
+  const [notePredictedImpact, setNotePredictedImpact] = useState("");
+  const [noteDataSource, setNoteDataSource]   = useState("");
+  const [noteBaselineId, setNoteBaselineId]   = useState<string>("");
   const [editingNote, setEditingNote] = useState<IntelNote | null>(null);
+
+  // Approval request state
+  const [requestingApprovalFor, setRequestingApprovalFor] = useState<number | null>(null);
+  const [approvalRequesting, setApprovalRequesting]       = useState(false);
 
   // Report builder
   const [showReport, setShowReport]   = useState(false);
@@ -80,14 +119,39 @@ export default function IntelNotesPage() {
   async function load() {
     setLoading(true); setError(null);
     try {
-      const [notesRes, metricsRes] = await Promise.all([
+      const [notesRes, metricsRes, blRes] = await Promise.all([
         fetch(`${API_BASE}/api/projects/${projectId}/intel-notes`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/projects/${projectId}/intel-notes/metrics`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/projects/${projectId}/baselines`, { headers: apiHeaders() }),
       ]);
       if (notesRes.ok) setNotes(await notesRes.json());
       if (metricsRes.ok) setMetrics(await metricsRes.json());
+      if (blRes.ok) setBaselines(await blRes.json());
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
+  }
+
+  async function requestApproval(note: IntelNote) {
+    setApprovalRequesting(true);
+    try {
+      await fetch(`${API_BASE}/api/projects/${projectId}/approvals`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entityType:        "intel-note",
+          entityId:          note.id,
+          baselineId:        note.baselineId ?? undefined,
+          title:             `Approve: ${note.title}`,
+          summary:           note.body.slice(0, 300),
+          rationale:         note.rationale ?? "This intelligence note contains a finding that requires human review before proceeding.",
+          riskIfNotApproved: note.predictedImpact ?? "Decision may proceed without required sign-off.",
+          requestedBy:       note.userEmail ?? "project-team",
+        }),
+      });
+      setRequestingApprovalFor(null);
+      await load();
+    } catch (e: any) { setError(e.message); }
+    finally { setApprovalRequesting(false); }
   }
 
   useEffect(() => { load(); }, [projectId]);
@@ -103,6 +167,8 @@ export default function IntelNotesPage() {
   function resetEditor() {
     setNoteTitle(""); setNoteBody(""); setNoteType("observation");
     setNoteIndustry("nuclear-dd"); setNoteTags(""); setEditingNote(null);
+    setNoteRationale(""); setNoteConfidence("medium");
+    setNotePredictedImpact(""); setNoteDataSource(""); setNoteBaselineId("");
   }
 
   function startEdit(note: IntelNote) {
@@ -112,6 +178,11 @@ export default function IntelNotesPage() {
     setNoteType(note.noteType);
     setNoteIndustry(note.industry ?? "nuclear-dd");
     setNoteTags((note.tags ?? []).join(", "));
+    setNoteRationale(note.rationale ?? "");
+    setNoteConfidence(note.confidence ?? "medium");
+    setNotePredictedImpact(note.predictedImpact ?? "");
+    setNoteDataSource(note.dataSource ?? "");
+    setNoteBaselineId(note.baselineId ? String(note.baselineId) : "");
     setShowEditor(true);
     setTimeout(() => bodyRef.current?.focus(), 100);
   }
@@ -124,6 +195,11 @@ export default function IntelNotesPage() {
       const payload = {
         title: noteTitle.trim(), body: noteBody.trim(),
         noteType, industry: noteIndustry, tags,
+        rationale:       noteRationale.trim() || null,
+        confidence:      noteConfidence,
+        predictedImpact: notePredictedImpact.trim() || null,
+        dataSource:      noteDataSource.trim() || null,
+        baselineId:      noteBaselineId ? Number(noteBaselineId) : null,
       };
 
       let res;
@@ -179,9 +255,10 @@ export default function IntelNotesPage() {
   }
 
   const filteredNotes = notes.filter(n => {
-    const matchType = typeFilter === "all" || n.noteType === typeFilter;
-    const matchSearch = !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase()) || (n.tags ?? []).some(t => t.toLowerCase().includes(search.toLowerCase()));
-    return matchType && matchSearch;
+    const matchType     = typeFilter === "all" || n.noteType === typeFilter;
+    const matchBaseline = baselineFilter === "all" || String(n.baselineId ?? "") === baselineFilter || (baselineFilter === "none" && !n.baselineId);
+    const matchSearch   = !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase()) || (n.tags ?? []).some(t => t.toLowerCase().includes(search.toLowerCase()));
+    return matchType && matchSearch && matchBaseline;
   });
 
   if (loading) return (
@@ -391,6 +468,55 @@ export default function IntelNotesPage() {
               <p className="text-[10px] text-muted-foreground/50 text-right">{noteBody.length.toLocaleString()} chars</p>
             </div>
 
+            {/* Rationale — the WHY */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <TrendingUp className="w-3 h-3 text-primary" /> Why This Note Matters (Rationale)
+              </label>
+              <textarea value={noteRationale} onChange={e => setNoteRationale(e.target.value)} rows={2}
+                placeholder="Explain WHY — what data or observation supports this finding, and why it is significant to the project…"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 resize-none" />
+            </div>
+
+            {/* Confidence + Predicted Impact row */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Confidence Level</label>
+                <select value={noteConfidence} onChange={e => setNoteConfidence(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-xs text-foreground focus:outline-none focus:border-primary/50">
+                  <option value="high">High — Well-evidenced</option>
+                  <option value="medium">Medium — Likely but uncertain</option>
+                  <option value="low">Low — Preliminary / speculative</option>
+                </select>
+              </div>
+              {baselines.length > 0 && (
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1"><Layers className="w-3 h-3" /> Baseline</label>
+                  <select value={noteBaselineId} onChange={e => setNoteBaselineId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-xs text-foreground focus:outline-none focus:border-primary/50">
+                    <option value="">No baseline</option>
+                    {baselines.map(b => <option key={b.id} value={b.id}>{b.code} — {b.name}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <ShieldAlert className="w-3 h-3 text-orange-400" /> Predicted Impact / Future Risk
+              </label>
+              <input value={notePredictedImpact} onChange={e => setNotePredictedImpact(e.target.value)}
+                placeholder="What happens if this is not addressed? What are the downstream consequences?"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Data Source</label>
+              <input value={noteDataSource} onChange={e => setNoteDataSource(e.target.value)}
+                placeholder="e.g. Site survey photos, MARSSIM FSS report, vendor proposal dated 2025-11-03…"
+                className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
+            </div>
+
             {/* Tags */}
             <div className="space-y-1">
               <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Tags (comma-separated)</label>
@@ -416,8 +542,8 @@ export default function IntelNotesPage() {
         {/* ── Notes List ─────────────────────────────────────────────────── */}
         <div className="space-y-3">
           {/* Search + filter */}
-          <div className="flex gap-2">
-            <div className="relative flex-1">
+          <div className="flex gap-2 flex-wrap">
+            <div className="relative flex-1 min-w-40">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <input value={search} onChange={e => setSearch(e.target.value)}
                 placeholder="Search notes, tags…"
@@ -428,6 +554,14 @@ export default function IntelNotesPage() {
               <option value="all">All Types</option>
               {NOTE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
+            {baselines.length > 0 && (
+              <select value={baselineFilter} onChange={e => setBaselineFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-card border border-border/50 text-xs text-foreground focus:outline-none flex items-center gap-1">
+                <option value="all">All Baselines</option>
+                <option value="none">No Baseline</option>
+                {baselines.map(b => <option key={b.id} value={String(b.id)}>{b.code} — {b.name}</option>)}
+              </select>
+            )}
           </div>
 
           {filteredNotes.length === 0 ? (
@@ -474,13 +608,69 @@ export default function IntelNotesPage() {
                       </div>
                     </div>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap line-clamp-4">{note.body}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap line-clamp-3">{note.body}</p>
 
-                    <div className="flex items-center gap-3 mt-3 flex-wrap">
+                    {/* Rationale — WHY */}
+                    {note.rationale && (
+                      <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-primary/5 border border-primary/15">
+                        <TrendingUp className="w-3 h-3 text-primary mt-0.5 flex-shrink-0" />
+                        <p className="text-[11px] text-primary/80 leading-relaxed italic">{note.rationale}</p>
+                      </div>
+                    )}
+
+                    {/* Predicted impact */}
+                    {note.predictedImpact && (
+                      <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-orange-500/5 border border-orange-500/15">
+                        <ShieldAlert className="w-3 h-3 text-orange-400 mt-0.5 flex-shrink-0" />
+                        <p className="text-[11px] text-orange-300/80 leading-relaxed">{note.predictedImpact}</p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
+                      {/* Confidence */}
+                      {note.confidence && (
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border capitalize ${CONFIDENCE_COLORS[note.confidence] ?? ""}`}>
+                          {note.confidence} confidence
+                        </span>
+                      )}
+                      {/* Baseline tag */}
+                      {note.baselineId && (
+                        <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] border text-primary/80 border-primary/20 bg-primary/5">
+                          <Layers className="w-3 h-3" />
+                          {baselines.find(b => b.id === note.baselineId)?.code ?? `B${note.baselineId}`}
+                        </span>
+                      )}
+                      {/* Approval status */}
+                      {note.approvalStatus && note.approvalStatus !== "none" && (() => {
+                        const apvCfg = APPROVAL_BADGE[note.approvalStatus];
+                        if (!apvCfg) return null;
+                        const ApvIcon = apvCfg.icon;
+                        return (
+                          <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border capitalize ${apvCfg.color}`}>
+                            <ApvIcon className="w-3 h-3" /> {note.approvalStatus}
+                          </span>
+                        );
+                      })()}
+                      {/* Request approval button for risk/compliance/action notes */}
+                      {(!note.approvalStatus || note.approvalStatus === "none") && ["risk", "compliance", "action"].includes(note.noteType) && (
+                        <button onClick={() => requestApproval(note)} disabled={approvalRequesting}
+                          className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] border border-yellow-400/30 text-yellow-400/80 hover:bg-yellow-400/10 transition-colors">
+                          {approvalRequesting && requestingApprovalFor === note.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <ClipboardCheck className="w-3 h-3" />}
+                          Request Approval
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3 mt-1 flex-wrap">
                       {note.industry && (
-                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
+                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground/50">
                           <BookOpen className="w-3 h-3" />
                           {INDUSTRIES.find(i => i.value === note.industry)?.label ?? note.industry}
+                        </span>
+                      )}
+                      {note.dataSource && (
+                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground/40 truncate max-w-48">
+                          <FileText className="w-3 h-3 flex-shrink-0" /> {note.dataSource}
                         </span>
                       )}
                       {Array.isArray(note.tags) && note.tags.length > 0 && (

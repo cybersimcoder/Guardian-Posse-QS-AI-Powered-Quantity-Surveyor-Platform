@@ -310,6 +310,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,   highlight: "teal" },
     { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`,     icon: Network,      highlight: "orange" },
     { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,  highlight: "orange" },
+    { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,       highlight: "orange" },
     { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,  highlight: "orange" },
   ] : [];
 

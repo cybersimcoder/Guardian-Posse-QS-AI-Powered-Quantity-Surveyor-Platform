@@ -132,9 +132,21 @@ const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
   { label: "NIST CSF 2.0", q: "What are the six core functions of the NIST Cybersecurity Framework 2.0 and how do they apply to OT/ICS environments?", category: "Cyber" },
   { label: "NCRP 147 Shielding", q: "How does NCRP Report 147 define primary and secondary barrier thickness calculations for medical X-ray facilities?", category: "Shielding" },
   { label: "NCRP 160 Background Dose", q: "What does NCRP Report 160 say about average US background dose and how does the platform use this data?", category: "Shielding" },
+  // ── GP Guardian Posse Internal Standards ─────────────────────────────────
+  { label: "GP-CYBER-001: Relay Auth & SSO", q: "What does GP-CYBER-001 require for cross-platform relay authentication? Explain the CROSS_PLATFORM_SSO_SECRET protocol, relay registration flow, and how Guardian QS implements it.", category: "GP-Cyber" },
+  { label: "GP-CYBER-002: Encryption at Rest & Transit", q: "What encryption requirements does GP-CYBER-002 impose for data at rest and in transit? Cover database encryption, TLS enforcement, key management, and platform-specific implementations.", category: "GP-Cyber" },
+  { label: "GP-CYBER-003: Nuclear Doc Classification", q: "What document classification controls does GP-CYBER-003 require for nuclear D&D records? Cover sensitivity tiers, access controls, audit trails, and how Guardian QS enforces classification.", category: "GP-Cyber" },
+  { label: "GP-CYBER-004: Multi-Agent Consensus Integrity", q: "What does GP-CYBER-004 require to protect the integrity of multi-agent AI consensus decisions? Explain Sovereign-144 hash chains, tamper detection, and why each agent vote is cryptographically anchored.", category: "GP-Cyber" },
+  { label: "GP-CYBER-005: Audit Trail Requirements", q: "What does GP-CYBER-005 specify for immutable audit logging? Cover required fields, log coverage, tamper prevention, retention, and how the qs_audit_logs table meets this standard.", category: "GP-Cyber" },
+  { label: "GP-CYBER-006: Access Control for RAM Data", q: "How does GP-CYBER-006 govern access control for radioactive material data? Explain role-based access, PaywallGate enforcement, session validation, and principle of least privilege.", category: "GP-Cyber" },
+  { label: "GP-CYBER-007: API Rate Limiting & DDoS", q: "What does GP-CYBER-007 require for API rate limiting and DDoS protection? Cover per-endpoint limits, IP-based throttling, burst controls, and how the platform implements these.", category: "GP-Cyber" },
+  { label: "GP-CYBER-008: Baseline Version Integrity", q: "What does GP-CYBER-008 require to protect the integrity of locked project baselines? Explain tamper detection for frozen baseline records, what it means to lock a baseline, and why this matters for NRC audit readiness.", category: "GP-Cyber" },
+  { label: "GP-CYBER-009: Approval Chain Documentation", q: "What does GP-CYBER-009 specify for human-in-the-middle approval workflows? Cover required rationale fields, calendar-event linkage, who can approve, and how rejected decisions are handled and documented.", category: "GP-Cyber" },
+  { label: "GP-CYBER-010: Cross-Platform Data Integrity", q: "What does GP-CYBER-010 require for relay result verification when data crosses platforms between kojie.works and gpcybersecurity.com? Explain dispatch IDs, result reconciliation, and integrity checking.", category: "GP-Cyber" },
 ];
 
 const INDUSTRY_GROUPS: { label: string; categories: string[]; color: string; desc: string }[] = [
+  { label: "GP Internal Standards",  categories: ["GP-Cyber"],                       color: "text-primary",     desc: "GP-CYBER-001-010: Relay Auth, Encryption, Audit, Access Control, Baseline Integrity, Approvals" },
   { label: "Nuclear & Radiation",   categories: ["NRC", "MARSSIM", "NUREG", "LLW", "Transport", "DOE", "EPA", "Kansas", "Shielding"], color: "text-teal-400",    desc: "10 CFR 20, MARSSIM, NUREGs, LLW, Transport, DOE-STD" },
   { label: "Safety & OSHA",         categories: ["OSHA"],                      color: "text-red-400",     desc: "HAZWOPER, LOTO, Fall Protection, PSM, Confined Space, Noise" },
   { label: "Electrical & Controls", categories: ["Electrical", "Cyber"],        color: "text-yellow-400",  desc: "NEC, NFPA 70E, IEEE 519, UL 508A, IEC 62443, NIST CSF" },
@@ -158,6 +170,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Electrical:    "bg-yellow-900/40 text-yellow-300 border-yellow-700/40 hover:bg-yellow-800/50",
   Process:       "bg-lime-900/40 text-lime-300 border-lime-700/40 hover:bg-lime-800/50",
   Structural:    "bg-stone-700/40 text-stone-300 border-stone-600/40 hover:bg-stone-700/50",
+  "GP-Cyber":    "bg-orange-900/40 text-orange-300 border-orange-700/40 hover:bg-orange-800/50",
   Cyber:         "bg-violet-900/40 text-violet-300 border-violet-700/40 hover:bg-violet-800/50",
   Shielding:     "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700/40 hover:bg-fuchsia-800/50",
   HVAC:          "bg-sky-900/40 text-sky-300 border-sky-700/40 hover:bg-sky-800/50",
