@@ -15,12 +15,12 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
     .wrapper { max-width:480px; margin:0 auto; background:#0a0f1c; }
     .header { padding:36px 40px 28px; border-bottom:1px solid #1e293b; text-align:center; }
     .logo { font-size:26px; font-weight:900; color:#fff; letter-spacing:2px; margin:0; }
-    .logo span { color:#00ffc8; }
+    .logo span { color:#f97316; }
     .sub { color:#64748b; font-size:12px; margin:6px 0 0; font-family:monospace; text-transform:uppercase; letter-spacing:1px; }
     .body { padding:40px; text-align:center; }
     .label { font-size:12px; font-weight:700; color:#64748b; font-family:monospace; text-transform:uppercase; letter-spacing:2px; margin:0 0 20px; }
-    .code-box { display:inline-block; background:#111827; border:2px solid #00ffc820; border-radius:16px; padding:28px 48px; margin:0 0 24px; }
-    .code { font-size:44px; font-weight:900; letter-spacing:12px; color:#00ffc8; font-family:monospace; margin:0; }
+    .code-box { display:inline-block; background:#111827; border:2px solid #f9731620; border-radius:16px; padding:28px 48px; margin:0 0 24px; }
+    .code { font-size:44px; font-weight:900; letter-spacing:12px; color:#f97316; font-family:monospace; margin:0; }
     .expiry { font-size:13px; color:#475569; margin:0 0 32px; }
     .note { font-size:12px; color:#334155; line-height:1.7; }
     .footer { padding:20px 40px; border-top:1px solid #1e293b; text-align:center; }
@@ -98,28 +98,33 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     .wrapper { max-width: 620px; margin: 0 auto; background: #0a0f1c; }
     .header { padding: 40px 40px 32px; border-bottom: 1px solid #1e293b; text-align: center; }
     .logo-text { font-size: 28px; font-weight: 900; color: #ffffff; letter-spacing: 2px; margin: 0; }
-    .logo-dot { color: #00ffc8; }
+    .logo-dot { color: #f97316; }
     .tagline { color: #64748b; font-size: 13px; margin: 6px 0 0; letter-spacing: 0.5px; }
     .body { padding: 40px; }
     .greeting { font-size: 18px; font-weight: 700; color: #f1f5f9; margin: 0 0 16px; }
     .intro { color: #94a3b8; font-size: 15px; line-height: 1.75; margin: 0 0 12px; }
     .intro-p { color: #94a3b8; font-size: 15px; line-height: 1.75; margin: 0 0 28px; }
-    .section-label { font-size: 11px; font-weight: 700; color: #00ffc8; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px; font-family: monospace; }
+    .section-label { font-size: 11px; font-weight: 700; color: #f97316; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px; font-family: monospace; }
     .tool-card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px 24px; margin: 0 0 12px; display: block; text-decoration: none; }
     .tool-icon { font-size: 22px; margin: 0 0 8px; display: block; }
     .tool-name { font-size: 15px; font-weight: 700; color: #f1f5f9; margin: 0 0 4px; }
     .tool-desc { font-size: 13px; color: #64748b; margin: 0; line-height: 1.55; }
-    .tool-link { font-size: 12px; color: #00ffc8; font-weight: 600; margin: 10px 0 0; display: block; font-family: monospace; }
+    .tool-link { font-size: 12px; color: #f97316; font-weight: 600; margin: 10px 0 0; display: block; font-family: monospace; }
     .divider { border: none; border-top: 1px solid #1e293b; margin: 32px 0; }
     .blog-item { padding: 14px 0; border-bottom: 1px solid #1e293b; }
     .blog-item:last-child { border-bottom: none; }
     .blog-cat { font-size: 10px; font-weight: 700; color: #d4a843; letter-spacing: 1.5px; text-transform: uppercase; font-family: monospace; margin: 0 0 4px; }
     .blog-title { font-size: 14px; font-weight: 600; color: #e2e8f0; margin: 0 0 6px; line-height: 1.4; }
-    .blog-link { font-size: 12px; color: #00ffc8; text-decoration: none; font-family: monospace; }
-    .cta-block { background: #0d1829; border: 1px solid #00ffc830; border-radius: 16px; padding: 32px; text-align: center; margin: 36px 0; }
+    .blog-link { font-size: 12px; color: #f97316; text-decoration: none; font-family: monospace; }
+    .cta-block { background: #0d1829; border: 1px solid #f9731630; border-radius: 16px; padding: 32px; text-align: center; margin: 36px 0; }
     .cta-title { font-size: 18px; font-weight: 800; color: #f1f5f9; margin: 0 0 8px; }
     .cta-sub { font-size: 13px; color: #64748b; margin: 0 0 24px; line-height: 1.65; }
-    .cta-btn { display: inline-block; background: #00ffc8; color: #0a0f1c; font-size: 14px; font-weight: 800; padding: 14px 32px; border-radius: 10px; text-decoration: none; letter-spacing: 0.5px; }
+    .cta-btn { display: inline-block; background: #f97316; color: #ffffff; font-size: 14px; font-weight: 800; padding: 14px 32px; border-radius: 10px; text-decoration: none; letter-spacing: 0.5px; }
+    .cal-block { background: #111827; border: 1px solid #1e293b; border-radius: 14px; padding: 24px 28px; display: flex; align-items: center; gap: 20px; margin: 0 0 36px; }
+    .cal-text { flex: 1; text-align: left; }
+    .cal-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin: 0 0 4px; }
+    .cal-sub { font-size: 12px; color: #64748b; margin: 0; }
+    .cal-btn { display: inline-block; background: transparent; border: 1.5px solid #f97316; color: #f97316; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 9px; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
     .sig { color: #94a3b8; font-size: 14px; line-height: 1.75; margin: 0; }
     .sig-name { color: #f1f5f9; font-weight: 700; font-size: 15px; }
     .sig-title { color: #64748b; font-size: 13px; }
@@ -209,6 +214,14 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
       <a href="${platformUrl}" class="cta-btn">Access the Platform</a>
     </div>
 
+    <div class="cal-block">
+      <div class="cal-text">
+        <p class="cal-title">Prefer to talk through it first?</p>
+        <p class="cal-sub">15 minutes with Kojie — no pitch, just straight answers about your project.</p>
+      </div>
+      <a href="https://calendly.com/cpwe" class="cal-btn">Schedule a Call &#8594;</a>
+    </div>
+
     <p class="sig">
       If you have questions about whether Kojie.works is the right fit for your project, please reply directly to this message.<br /><br />
       Regards,<br /><br />
@@ -221,7 +234,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
   <div class="footer">
     <p class="footer-text">
       Kojie.works &middot; Guardian Posse, LLC &middot; Kansas City, KS<br />
-      <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#00ffc8;">kojie@kojie.works</a>
+      <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">Free Tools</a>
       &nbsp;&middot;&nbsp;

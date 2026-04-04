@@ -270,6 +270,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
   // #2 Extended fields (company, role, howFound)
   const [inputCompany, setInputCompany] = useState("");
   const [inputRole, setInputRole] = useState("");
+  const [inputBusinessName, setInputBusinessName] = useState("");
   const [howFound, setHowFound] = useState("");
   // #5 UTM tracking
   const [utmSource, setUtmSource] = useState("");
@@ -455,7 +456,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
         body:    JSON.stringify({
           name:        inputName.trim(),
           email:       normalizedEmail,
-          company:     inputCompany.trim(),
+          company:     inputRole === "Business Owner / Entrepreneur" && inputBusinessName.trim()
+                         ? inputBusinessName.trim()
+                         : inputCompany.trim(),
           role:        inputRole.trim(),
           howFound,
           utmSource,
@@ -1092,7 +1095,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             {/* ── Step 2: Company + Role ── */}
             {signupStep === 2 && (
               <>
-                <div className="mb-6">
+                <div className="mb-5">
                   <h1 className="text-2xl font-display font-black text-foreground mb-1">Your Organization</h1>
                   <p className="text-sm text-muted-foreground">Helps us personalize your onboarding. Optional but recommended.</p>
                 </div>
@@ -1107,6 +1110,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <select value={inputRole} onChange={e => setInputRole(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
                       <option value="">Select your role…</option>
+                      <optgroup label="Business Owner">
+                        <option>Business Owner / Entrepreneur</option>
+                      </optgroup>
                       <optgroup label="Nuclear &amp; Radiation">
                         <option>Health Physicist / RSO</option>
                         <option>Radiation Protection Technician</option>
@@ -1114,6 +1120,20 @@ export function PaywallGate({ children }: PaywallGateProps) {
                         <option>D&amp;D Contractor / Field Supervisor</option>
                         <option>NRC / Agreement State Consultant</option>
                         <option>Federal Agency (DOE / NRC / Army Corps)</option>
+                      </optgroup>
+                      <optgroup label="Skilled Trades">
+                        <option>Machinist / CNC Operator</option>
+                        <option>Pipefitter / Steamfitter</option>
+                        <option>Carpenter / Finish Carpenter</option>
+                        <option>HVAC Technician / Refrigeration Mechanic</option>
+                        <option>Sheet Metal Worker / Ductwork Fabricator</option>
+                        <option>Plumber / Pipefitter Apprentice</option>
+                        <option>Electrician (Journeyman / Master)</option>
+                        <option>Welder / Boilermaker</option>
+                        <option>Iron Worker / Structural Steel</option>
+                        <option>Millwright / Industrial Mechanic</option>
+                        <option>Operating Engineer / Heavy Equipment</option>
+                        <option>Insulator / Asbestos / Abatement Worker</option>
                       </optgroup>
                       <optgroup label="Electrical &amp; Power">
                         <option>Electrical / Power Systems Engineer</option>
@@ -1142,13 +1162,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
                         <option>Oil, Gas &amp; Pipeline Engineer</option>
                         <option>Process Safety / HAZOP Engineer</option>
                       </optgroup>
-                      <optgroup label="Software &amp; Computer">
-                        <option>Software / Systems Engineer</option>
-                        <option>Computer / Network Engineer</option>
-                      </optgroup>
                       <optgroup label="Industrial &amp; Manufacturing">
                         <option>Industrial / Manufacturing Engineer</option>
                         <option>Safety / Reliability (SIL) Engineer</option>
+                        <option>Quality Control / Metrology Technician</option>
+                      </optgroup>
+                      <optgroup label="Software &amp; Computer">
+                        <option>Software / Systems Engineer</option>
+                        <option>Computer / Network Engineer</option>
                       </optgroup>
                       <optgroup label="Innovation &amp; R&amp;D">
                         <option>R&amp;D / Innovation Engineer</option>
@@ -1161,12 +1182,46 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       </optgroup>
                     </select>
                   </div>
+
+                  {/* Business name field — shown only when Business Owner is selected */}
+                  {inputRole === "Business Owner / Entrepreneur" && (
+                    <div className="space-y-1 animate-in fade-in duration-200">
+                      <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Business Name</label>
+                      <input
+                        type="text"
+                        value={inputBusinessName}
+                        onChange={e => setInputBusinessName(e.target.value)}
+                        placeholder="e.g. Collins Federal Services"
+                        className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                      />
+                    </div>
+                  )}
+
                   <button type="submit"
                     className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
                     Continue <ArrowRight className="w-4 h-4" />
                   </button>
                   <button type="button" onClick={() => setSignupStep(1)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
                 </form>
+
+                {/* Calendly CTA */}
+                <div className="mt-5 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                    <PhoneCall className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-foreground">Prefer to talk first?</p>
+                    <p className="text-xs text-muted-foreground">15-min call with Kojie — no pitch, just answers.</p>
+                  </div>
+                  <a
+                    href="https://calendly.com/cpwe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
+                  >
+                    Schedule a Call
+                  </a>
+                </div>
               </>
             )}
 

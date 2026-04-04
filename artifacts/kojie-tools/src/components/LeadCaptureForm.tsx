@@ -11,31 +11,59 @@ interface LeadCaptureFormProps {
 }
 
 const JOB_ROLES = [
-  { group: "Radiological Engineering", options: [
+  { group: "Business Owner", options: [
+    "Business Owner / Entrepreneur",
+  ]},
+  { group: "Nuclear & Radiation", options: [
     "Radiological Engineer",
     "Senior Radiological Engineer",
     "Principal Radiological Engineer",
     "Radiation Protection (RP) Engineer",
-    "RP / Radiological Engineer III",
-  ]},
-  { group: "Health Physics", options: [
     "Health Physicist (HP)",
     "Senior Health Physicist",
     "Chief Health Physicist / RSO",
     "Health Physics Technician (HP Tech)",
-    "RP Supervisor / RP Manager",
-  ]},
-  { group: "Project / Management", options: [
     "D&D Project Manager",
     "Decommissioning Manager",
-    "Site / Facility Manager",
     "Nuclear Project Engineer",
-  ]},
-  { group: "Other Technical", options: [
-    "Nuclear Engineer",
-    "Environmental Engineer / Scientist",
     "NRC / DOE Regulator",
     "Decommissioning Contractor",
+  ]},
+  { group: "Skilled Trades", options: [
+    "Machinist / CNC Operator",
+    "Pipefitter / Steamfitter",
+    "Carpenter / Finish Carpenter",
+    "HVAC Technician / Refrigeration Mechanic",
+    "Sheet Metal Worker / Ductwork Fabricator",
+    "Plumber / Pipefitter Apprentice",
+    "Electrician (Journeyman / Master)",
+    "Welder / Boilermaker",
+    "Iron Worker / Structural Steel",
+    "Millwright / Industrial Mechanic",
+    "Operating Engineer / Heavy Equipment",
+    "Insulator / Asbestos / Abatement Worker",
+  ]},
+  { group: "Engineering", options: [
+    "Electrical / Power Systems Engineer",
+    "Arc Flash / NEC Safety Engineer",
+    "Civil / Structural Engineer",
+    "Mechanical / HVAC Engineer",
+    "Industrial / Manufacturing Engineer",
+    "Process Safety / HAZOP Engineer",
+    "Environmental Engineer / Scientist",
+    "Quantity Surveyor / Cost Estimator",
+    "SCADA / Control Systems Engineer",
+    "Automation / Instrumentation Engineer",
+    "Cybersecurity / InfoSec Analyst",
+    "Software / Systems Engineer",
+    "R&D / Innovation Engineer",
+  ]},
+  { group: "Project & Business", options: [
+    "Project Controls / Scheduler",
+    "Site / Facility Manager",
+    "Executive / Principal Consultant",
+    "Federal Agency (DOE / NRC / Army Corps)",
+    "University / Research Institute",
     "Other",
   ]},
 ];
