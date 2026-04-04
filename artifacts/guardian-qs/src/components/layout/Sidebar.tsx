@@ -10,7 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
-  FolderOpen, Star, CalendarCheck, Briefcase,
+  FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState } from "react";
@@ -307,8 +307,10 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Motor & Drive Assets",    path: `/projects/${projectId}/asset-register`,  icon: Cog,        highlight: "teal" },
     { name: "OEE Dashboard",           path: `/projects/${projectId}/oee-dashboard`,   icon: BarChart2,  highlight: "teal" },
     { name: "Project Controls / EVM",  path: `/projects/${projectId}/controls`,        icon: Briefcase,  highlight: "teal" },
-    { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp, highlight: "teal" },
-    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck, highlight: "orange" },
+    { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,   highlight: "teal" },
+    { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`,     icon: Network,      highlight: "orange" },
+    { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,  highlight: "orange" },
+    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,  highlight: "orange" },
   ] : [];
 
   const toggleCalc = (key: string) =>

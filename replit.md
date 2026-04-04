@@ -10,6 +10,14 @@ AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Loa
 
 Kojie.works provides **161 free tools across 18 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
 
+**Guardian QS — Supply Chain Intelligence & Intelligence Notebook (added April 2026)**:
+- `qs_vendor_contacts` table: vendor name, category, risk level (critical/high/medium/low), status, contact info, risk reasons, source document
+- `qs_supply_todos` table: action items with priority, due date, regulatory gap field, optional calendar event link
+- `qs_intel_notes` table: sanitized intelligence notes with type (observation/recommendation/risk/action/vendor-note/compliance/report), industry context, tags, pin/unpin
+- API routes: `supply-chain.ts` (vendors CRUD + AI document parse), `intel-notes.ts` (notes CRUD, pin, metrics, AI report builder)
+- Frontend pages: `supply-chain.tsx` (3 tabs: Vendors | Action Items | Gaps), `intel-notes.tsx` (metrics dashboard + note editor + report builder)
+- Both pages added to Sidebar under project nav (orange highlight) and App.tsx routes
+
 **Sheet Metal & HVAC** (18th domain, added April 2026, orange-400 color scheme):
 - Duct Sizing — Equal Friction (`/hvac-duct-sizing`): Round diameter, velocity, rectangular equivalents from CFM and friction rate — ASHRAE Fundamentals. Standard duct sizes, SMACNA velocity guidelines.
 - Sheet Metal Bend Allowance (`/hvac-bend-allowance`): BA/BD/flat pattern, K-factor by material/gauge (galvanized/SS/aluminum/copper/mild steel), gauge thickness tables, SMACNA. JSX text `"` uses `{'"'}` syntax.

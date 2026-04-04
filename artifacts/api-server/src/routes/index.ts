@@ -52,6 +52,8 @@ import fredRouter from "./fred";
 import radnetRouter from "./radnet";
 import envirofactsRouter from "./envirofacts";
 import regAssistRouter from "./reg-assist";
+import supplyChainRouter from "./supply-chain";
+import intelNotesRouter from "./intel-notes";
 
 const router: IRouter = Router();
 
@@ -108,5 +110,7 @@ router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
 router.use(regAssistRouter);
+router.use(supplyChainRouter);
+router.use(intelNotesRouter);
 
 export default router;

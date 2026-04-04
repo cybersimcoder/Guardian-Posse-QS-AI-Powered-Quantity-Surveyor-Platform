@@ -551,3 +551,60 @@ export const oeeRecordTable = pgTable("qs_oee_records", {
   createdAt:         timestamp("created_at").defaultNow().notNull(),
 });
 export type OeeRecord = typeof oeeRecordTable.$inferSelect;
+
+// ── Supply Chain / Vendor Intelligence ───────────────────────────────────────
+
+export const vendorContactsTable = pgTable("qs_vendor_contacts", {
+  id:             serial("id").primaryKey(),
+  projectId:      integer("project_id").notNull().references(() => projectsTable.id),
+  name:           text("name").notNull(),
+  category:       text("category").notNull().default("other"),
+  riskLevel:      text("risk_level").notNull().default("medium"),
+  riskReasons:    jsonb("risk_reasons").default([]),
+  status:         text("status").notNull().default("active"),
+  contactName:    text("contact_name"),
+  contactEmail:   text("contact_email"),
+  contactPhone:   text("contact_phone"),
+  notes:          text("notes"),
+  sourceDocument: text("source_document"),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+  updatedAt:      timestamp("updated_at").defaultNow().notNull(),
+});
+export type VendorContact = typeof vendorContactsTable.$inferSelect;
+
+export const supplyTodosTable = pgTable("qs_supply_todos", {
+  id:              serial("id").primaryKey(),
+  projectId:       integer("project_id").notNull().references(() => projectsTable.id),
+  vendorId:        integer("vendor_id"),
+  title:           text("title").notNull(),
+  description:     text("description"),
+  dueDate:         date("due_date"),
+  status:          text("status").notNull().default("open"),
+  priority:        text("priority").notNull().default("medium"),
+  calendarEventId: integer("calendar_event_id"),
+  assignedTo:      text("assigned_to"),
+  gap:             text("gap"),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
+});
+export type SupplyTodo = typeof supplyTodosTable.$inferSelect;
+
+// ── Intelligence Notebook (Intel Notes) ──────────────────────────────────────
+
+export const intelNotesTable = pgTable("qs_intel_notes", {
+  id:            serial("id").primaryKey(),
+  projectId:     integer("project_id").notNull().references(() => projectsTable.id),
+  userEmail:     text("user_email"),
+  title:         text("title").notNull(),
+  body:          text("body").notNull(),
+  noteType:      text("note_type").notNull().default("observation"),
+  industry:      text("industry").default("nuclear-dd"),
+  tags:          jsonb("tags").default([]),
+  linkedVendors: jsonb("linked_vendors").default([]),
+  linkedDocs:    jsonb("linked_docs").default([]),
+  pinned:        boolean("pinned").notNull().default(false),
+  isPrivate:     boolean("is_private").notNull().default(false),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+  updatedAt:     timestamp("updated_at").defaultNow().notNull(),
+});
+export type IntelNote = typeof intelNotesTable.$inferSelect;

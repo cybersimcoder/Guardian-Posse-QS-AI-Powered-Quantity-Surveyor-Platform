@@ -39,6 +39,8 @@ import ScheduleSnapshot from "@/pages/schedule-snapshot";
 import ProjectControls from "@/pages/project/controls";
 import Cybersecurity from "@/pages/project/cybersecurity";
 import MonteCarloAnalysis from "@/pages/project/monte-carlo";
+import SupplyChain from "@/pages/project/supply-chain";
+import IntelNotes from "@/pages/project/intel-notes";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import NotFound from "@/pages/not-found";
@@ -86,6 +88,8 @@ function Router() {
         <Route path="/projects/:id/controls" component={ProjectControls} />
         <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
         <Route path="/projects/:id/monte-carlo" component={MonteCarloAnalysis} />
+        <Route path="/projects/:id/supply-chain" component={SupplyChain} />
+        <Route path="/projects/:id/intel-notes" component={IntelNotes} />
 
         {/* Global Routes */}
         <Route path="/program" component={ProgramDashboard} />
