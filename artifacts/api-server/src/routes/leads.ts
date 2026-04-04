@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db, leadsTable, insertLeadSchema } from "@workspace/db";
 import { desc, eq, count } from "drizzle-orm";
-import { sendWelcomeEmail } from "../emailService";
+import { sendWelcomeEmail, sendLeadMagnetEmail } from "../emailService";
 
 const router = Router();
 
@@ -70,11 +70,18 @@ router.post("/leads", async (req, res) => {
       .values({ ...parsed.data, email: normalizedEmail })
       .returning();
 
-    // Send a nurture email for any new lead (e.g. exit intent checklist download)
+    // Send the right email based on what the lead grabbed
     const name = parsed.data.name?.trim() || "there";
-    sendWelcomeEmail(normalizedEmail, name).catch(err =>
-      console.error("Lead nurture email failed (non-fatal):", err)
-    );
+    const magnet = parsed.data.magnetDownloaded;
+    if (magnet && magnet !== "free-calculators") {
+      sendLeadMagnetEmail(normalizedEmail, name, magnet).catch(err =>
+        console.error("Lead magnet email failed (non-fatal):", err)
+      );
+    } else {
+      sendWelcomeEmail(normalizedEmail, name).catch(err =>
+        console.error("Lead welcome email failed (non-fatal):", err)
+      );
+    }
 
     return res.status(201).json(lead);
   } catch (err) {

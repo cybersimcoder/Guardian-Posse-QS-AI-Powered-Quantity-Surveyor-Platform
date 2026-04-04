@@ -797,4 +797,462 @@ router.post("/documents/parse-xer", (req, res) => {
   }
 });
 
+// ── DCGL & WRS Calculator Guide ───────────────────────────────────────────────
+router.get("/documents/dcgl-calculator-guide", async (_req, res) => {
+  try {
+    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const h1 = (text: string) => new Paragraph({ text, heading: HeadingLevel.HEADING_1, spacing: { before: 360, after: 120 } });
+    const h2 = (text: string) => new Paragraph({ text, heading: HeadingLevel.HEADING_2, spacing: { before: 240, after: 80 } });
+    const p = (text: string, opts?: { bold?: boolean; italic?: boolean }) =>
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        spacing: { after: 100 },
+        children: [new TextRun({ text, bold: opts?.bold, italics: opts?.italic, size: 22, font: "Calibri" })],
+      });
+    const blank = () => new Paragraph({ text: "", spacing: { after: 60 } });
+    const bullet = (text: string, sub = false) =>
+      new Paragraph({
+        spacing: { after: 80 },
+        indent: { left: sub ? 720 : 360 },
+        bullet: { level: sub ? 1 : 0 },
+        children: [new TextRun({ text, size: 22, font: "Calibri" })],
+      });
+    const formula = (text: string) =>
+      new Paragraph({
+        spacing: { after: 100, before: 100 },
+        indent: { left: 720 },
+        children: [new TextRun({ text, size: 22, font: "Courier New", bold: true })],
+      });
+
+    const doc = new Document({
+      styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },
+      sections: [{
+        properties: {},
+        children: [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 400, after: 80 },
+            children: [new TextRun({ text: "KOJIE.WORKS  ·  powered by Guardian Posse", size: 18, font: "Calibri", color: "888888" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: "DCGL & WRS Calculator", size: 40, font: "Calibri", bold: true, color: "00A88A" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: "Step-by-Step User Guide", size: 36, font: "Calibri", bold: true })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: `Regulatory basis: 10 CFR 20.1402 · MARSSIM Rev.1 / NUREG-1575  ·  Generated: ${today}`, size: 18, font: "Calibri", italics: true, color: "888888" })],
+          }),
+          blank(),
+
+          h1("1.  What This Calculator Does"),
+          p("The DCGL (Derived Concentration Guideline Level) calculator derives the maximum permissible residual radioactivity concentration on a survey unit surface or in soil that will allow unrestricted release under 10 CFR 20.1402. It then performs the Wilcoxon Rank Sum (WRS) test — the primary statistical test required by MARSSIM for Class 1 survey units — to determine whether the survey unit passes or fails final status survey clearance."),
+          blank(),
+
+          h1("2.  Required Inputs"),
+          h2("2.1  Survey Unit Classification"),
+          p("Select Class 1, 2, or 3:"),
+          bullet("Class 1 — Areas where radioactive materials were used or stored and contamination is known or likely above release criteria. Requires the most rigorous sampling (N_min from Table 5-4)."),
+          bullet("Class 2 — Areas where radioactive materials were used but contamination above release criteria is unlikely. Reduced sampling."),
+          bullet("Class 3 — Areas where radioactive materials were never used or contamination is highly unlikely. Minimal sampling."),
+          blank(),
+
+          h2("2.2  Radionuclide Selection"),
+          p("Select the isotope of concern. The calculator contains Γ constants, dose conversion factors (DCF), and dose-per-unit-concentration values for 40+ nuclides including C-14, H-3, Cs-137, Co-60, Tc-99, U-238, Ra-226, and Pu-239."),
+          p("For multi-isotope sites: run the Sum of Fractions calculator after deriving individual DCGLs. MARSSIM requires that the sum of (residual concentration / DCGL) across all isotopes must be ≤ 1.0.", { italic: true }),
+          blank(),
+
+          h2("2.3  Surface Type"),
+          bullet("Soil — Use for ground surface, unpaved areas, excavation sidewalls. Units: pCi/g."),
+          bullet("Concrete / Structural — Use for building surfaces, floors, walls. Units: dpm/100 cm²."),
+          bullet("Metal — Use for equipment, piping, tanks, structural steel. Units: dpm/100 cm²."),
+          blank(),
+
+          h2("2.4  DCGL_W Derivation"),
+          p("The DCGL_W (whole-unit guideline) is the concentration that produces an annual dose of 25 mrem/yr (0.25 mSv/yr) to the maximally exposed individual (MEI) via the critical exposure pathway."),
+          formula("DCGL_W = 25 mrem/yr  ÷  DCF (mrem/yr per pCi/g or dpm/100cm²)"),
+          p("The calculator uses NRC-approved DCFs from NUREG/CR-5512 and MARSSIM Rev.1 Appendix G. You do not need to enter the DCF — select the nuclide and surface type and the calculator derives DCGL_W automatically."),
+          blank(),
+
+          h2("2.5  DCGL_EMC (Elevated Measurement Comparison)"),
+          p("The DCGL_EMC is an elevated limit applied to individual point measurements. A single elevated reading above DCGL_EMC cannot be averaged into the survey unit — it requires an EMC investigation per MARSSIM §8.5."),
+          formula("DCGL_EMC = DCGL_W × Area Factor (from NUREG/CR-5512 Table B-5)"),
+          p("The Area Factor depends on the fraction of the survey unit that the elevated area represents. For areas less than 1 m², the area factor is typically 1.0 (DCGL_EMC = DCGL_W). For small hot spots the area factor can exceed 10×."),
+          blank(),
+
+          h1("3.  Wilcoxon Rank Sum (WRS) Test — Step by Step"),
+          p("The WRS test is a non-parametric statistical hypothesis test used to compare survey unit measurements against reference area measurements. MARSSIM requires it for all Class 1 and most Class 2 survey units."),
+          blank(),
+
+          h2("3.1  Collect Your Data"),
+          bullet("Survey Unit measurements: N_s values (net counts, dpm/100cm², or pCi/g after background subtraction)"),
+          bullet("Reference Area measurements: N_r values — from an unimpacted area with the same surface type, ideally collected concurrently"),
+          p("Minimum sample counts from MARSSIM Table 5-4. For Class 1 areas with Type I error α = 0.05 and Type II error β = 0.10: typically N_min = 16–20 per unit.", { italic: true }),
+          blank(),
+
+          h2("3.2  Compute Z-Scores"),
+          p("For each survey unit measurement x_i, and reference measurement y_j, compute:"),
+          formula("Z_ij = (x_i − y_j) − DCGL_W"),
+          p("This shifts the comparison so that the null hypothesis (H₀: survey unit ≤ reference + DCGL_W) maps to a median Z ≤ 0."),
+          blank(),
+
+          h2("3.3  Rank All Z-Scores"),
+          p("Pool all N_s + N_r Z-scores and rank them 1 through N (1 = smallest). Assign average ranks to ties."),
+          blank(),
+
+          h2("3.4  Compute the WRS Statistic (W_s)"),
+          formula("W_s = Sum of ranks from survey unit measurements only"),
+          blank(),
+
+          h2("3.5  Compare to Critical Value"),
+          p("The calculator looks up the critical value W_α from MARSSIM Table B-4 (or computes it via normal approximation for large N). If W_s ≤ W_α, the survey unit passes. If W_s > W_α, the survey unit fails — additional investigation or decontamination is required before resampling."),
+          blank(),
+
+          h1("4.  Common Mistakes to Avoid"),
+          bullet("Using gross counts instead of net counts — always subtract background before entering survey unit data."),
+          bullet("Mixing surface types — concrete DCGL does not apply to soil measurements in the same survey unit."),
+          bullet("Failing EMC investigation — a single measurement above DCGL_EMC cannot be averaged; it must be treated as a potential hot spot per MARSSIM §8.5."),
+          bullet("Using wrong N_min — sample size must come from Table 5-4 using the correct alpha/beta error rates for your RSP."),
+          bullet("Comparing to the wrong reference area — the reference area must reflect expected background for the survey unit, not a convenient nearby clean area."),
+          blank(),
+
+          h1("5.  Interpreting Results"),
+          bullet("PASS — W_s ≤ W_α AND no individual measurement exceeds DCGL_EMC. Survey unit is eligible for release."),
+          bullet("FAIL — W_s > W_α. Survey unit requires additional characterisation, decontamination, or expanded sampling."),
+          bullet("ELEVATED MEASUREMENT FLAG — One or more measurements exceed DCGL_EMC. EMC investigation required before the WRS pass is valid."),
+          blank(),
+
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 400, after: 80 },
+            children: [new TextRun({ text: "Kojie.works  ·  kojie@kojie.works  ·  https://kojie.works  ·  Guardian Posse, LLC, Kansas City KS", size: 18, font: "Calibri", color: "888888", italics: true })],
+          }),
+        ],
+      }],
+    });
+
+    const buffer = await Packer.toBuffer(doc);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.setHeader("Content-Disposition", `attachment; filename="DCGL-WRS-Calculator-Guide.docx"`);
+    res.send(buffer);
+  } catch (err: any) {
+    console.error("[documents] dcgl-calculator-guide error:", err);
+    res.status(500).json({ error: "Failed to generate DCGL guide" });
+  }
+});
+
+// ── NIST 800-171 Self-Assessment Template ─────────────────────────────────────
+router.get("/documents/nist-800-171-template", async (_req, res) => {
+  try {
+    const wb = XLSX.utils.book_new();
+
+    const headerRow = [
+      "Practice #", "Family", "Practice Description", "Implementation Status",
+      "Responsible Party", "Evidence / Artifacts", "POA&M Items", "Target Date", "Notes"
+    ];
+
+    const practices: string[][] = [
+      ["3.1.1","Access Control","Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).","","","","","",""],
+      ["3.1.2","Access Control","Limit system access to the types of transactions and functions that authorized users are permitted to execute.","","","","","",""],
+      ["3.1.3","Access Control","Control the flow of CUI in accordance with approved authorizations.","","","","","",""],
+      ["3.1.4","Access Control","Separate the duties of individuals to reduce the risk of malevolent activity without collusion.","","","","","",""],
+      ["3.1.5","Access Control","Employ the principle of least privilege, including for specific security functions and privileged accounts.","","","","","",""],
+      ["3.1.6","Access Control","Use non-privileged accounts or roles when accessing non-security functions.","","","","","",""],
+      ["3.1.7","Access Control","Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.","","","","","",""],
+      ["3.1.8","Access Control","Limit unsuccessful logon attempts.","","","","","",""],
+      ["3.1.9","Access Control","Provide privacy and security notices consistent with CUI rules.","","","","","",""],
+      ["3.1.10","Access Control","Use session lock with pattern-hiding displays after period of inactivity.","","","","","",""],
+      ["3.1.11","Access Control","Terminate (automatically) a user session after a defined condition.","","","","","",""],
+      ["3.1.12","Access Control","Monitor and control remote access sessions.","","","","","",""],
+      ["3.1.13","Access Control","Employ cryptographic mechanisms to protect the confidentiality of remote access sessions.","","","","","",""],
+      ["3.1.14","Access Control","Route remote access via managed access control points.","","","","","",""],
+      ["3.1.15","Access Control","Authorize remote execution of privileged commands and access to security-relevant information via remote access only for documented operational needs.","","","","","",""],
+      ["3.1.16","Access Control","Authorize wireless access prior to allowing such connections.","","","","","",""],
+      ["3.1.17","Access Control","Protect wireless access using authentication and encryption.","","","","","",""],
+      ["3.1.18","Access Control","Control connection of mobile devices.","","","","","",""],
+      ["3.1.19","Access Control","Encrypt CUI on mobile devices and mobile computing platforms.","","","","","",""],
+      ["3.1.20","Access Control","Verify and control/limit connections to external systems.","","","","","",""],
+      ["3.1.21","Access Control","Limit use of portable storage devices on external systems.","","","","","",""],
+      ["3.1.22","Access Control","Control CUI posted or processed on publicly accessible systems.","","","","","",""],
+      ["3.2.1","Awareness & Training","Ensure personnel are aware of the security risks associated with their activities.","","","","","",""],
+      ["3.2.2","Awareness & Training","Ensure personnel are trained to carry out their assigned security responsibilities.","","","","","",""],
+      ["3.2.3","Awareness & Training","Provide security awareness training on recognizing and reporting potential threats.","","","","","",""],
+      ["3.3.1","Audit & Accountability","Create and retain system audit logs to enable monitoring, analysis, investigation, and reporting.","","","","","",""],
+      ["3.3.2","Audit & Accountability","Ensure actions of individual system users can be traced to those users.","","","","","",""],
+      ["3.3.3","Audit & Accountability","Review and update logged events.","","","","","",""],
+      ["3.3.4","Audit & Accountability","Alert in the event of an audit logging process failure.","","","","","",""],
+      ["3.3.5","Audit & Accountability","Correlate audit record review, analysis, and reporting processes.","","","","","",""],
+      ["3.3.6","Audit & Accountability","Provide audit record reduction and report generation to support analysis.","","","","","",""],
+      ["3.3.7","Audit & Accountability","Provide a system capability that compares and synchronizes internal clocks.","","","","","",""],
+      ["3.3.8","Audit & Accountability","Protect audit information and tools from unauthorized access, modification, and deletion.","","","","","",""],
+      ["3.3.9","Audit & Accountability","Limit management of audit logging to a subset of privileged users.","","","","","",""],
+      ["3.4.1","Configuration Management","Establish and maintain baseline configurations and inventories of organizational systems.","","","","","",""],
+      ["3.4.2","Configuration Management","Establish and enforce security configuration settings.","","","","","",""],
+      ["3.4.3","Configuration Management","Track, review, approve, and log changes to systems.","","","","","",""],
+      ["3.4.4","Configuration Management","Analyze the security impact of changes prior to implementation.","","","","","",""],
+      ["3.4.5","Configuration Management","Define, document, approve, and enforce physical and logical access restrictions.","","","","","",""],
+      ["3.4.6","Configuration Management","Employ the principle of least functionality.","","","","","",""],
+      ["3.4.7","Configuration Management","Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services.","","","","","",""],
+      ["3.4.8","Configuration Management","Apply deny-by-exception policy to prevent use of unauthorized software.","","","","","",""],
+      ["3.4.9","Configuration Management","Control and monitor user-installed software.","","","","","",""],
+      ["3.5.1","Identification & Authentication","Identify system users, processes, and devices.","","","","","",""],
+      ["3.5.2","Identification & Authentication","Authenticate (or verify) the identities of users, processes, or devices before allowing access.","","","","","",""],
+      ["3.5.3","Identification & Authentication","Use multifactor authentication for local and network access to privileged accounts.","","","","","",""],
+      ["3.5.4","Identification & Authentication","Employ replay-resistant authentication mechanisms.","","","","","",""],
+      ["3.5.5","Identification & Authentication","Employ identifier management.","","","","","",""],
+      ["3.5.6","Identification & Authentication","Employ authenticator management.","","","","","",""],
+      ["3.5.7","Identification & Authentication","Enforce minimum password complexity and change requirements.","","","","","",""],
+      ["3.5.8","Identification & Authentication","Prohibit password reuse for a specified number of generations.","","","","","",""],
+      ["3.5.9","Identification & Authentication","Allow temporary password use with an immediate change requirement.","","","","","",""],
+      ["3.5.10","Identification & Authentication","Store and transmit only cryptographically-protected passwords.","","","","","",""],
+      ["3.5.11","Identification & Authentication","Obscure feedback of authentication information.","","","","","",""],
+      ["3.6.1","Incident Response","Establish an operational incident-handling capability that includes preparation, detection, analysis, containment, recovery, and user activities.","","","","","",""],
+      ["3.6.2","Incident Response","Track, document, and report incidents to appropriate officials.","","","","","",""],
+      ["3.6.3","Incident Response","Test the organizational incident response capability.","","","","","",""],
+      ["3.7.1","Maintenance","Perform maintenance on organizational systems.","","","","","",""],
+      ["3.7.2","Maintenance","Provide controls on tools, techniques, mechanisms, and personnel for maintenance.","","","","","",""],
+      ["3.7.3","Maintenance","Ensure equipment removed for maintenance is sanitized.","","","","","",""],
+      ["3.7.4","Maintenance","Check media containing diagnostic programs for malicious code.","","","","","",""],
+      ["3.7.5","Maintenance","Require MFA for remote maintenance sessions; terminate after use.","","","","","",""],
+      ["3.7.6","Maintenance","Supervise maintenance activities of personnel without required access authorization.","","","","","",""],
+      ["3.8.1","Media Protection","Protect system media containing CUI, both paper and digital.","","","","","",""],
+      ["3.8.2","Media Protection","Limit access to CUI on system media to authorized users.","","","","","",""],
+      ["3.8.3","Media Protection","Sanitize or destroy system media before disposal or reuse.","","","","","",""],
+      ["3.8.4","Media Protection","Mark media with necessary CUI markings and distribution limitations.","","","","","",""],
+      ["3.8.5","Media Protection","Control access to media containing CUI during transport.","","","","","",""],
+      ["3.8.6","Media Protection","Implement cryptographic mechanisms to protect CUI during transport.","","","","","",""],
+      ["3.8.7","Media Protection","Control the use of removable media on system components.","","","","","",""],
+      ["3.8.8","Media Protection","Prohibit the use of portable storage without identifiable owner.","","","","","",""],
+      ["3.8.9","Media Protection","Protect the confidentiality of backup CUI at storage locations.","","","","","",""],
+      ["3.9.1","Personnel Security","Screen individuals prior to authorizing access to systems containing CUI.","","","","","",""],
+      ["3.9.2","Personnel Security","Ensure CUI is protected during and after personnel actions such as terminations and transfers.","","","","","",""],
+      ["3.10.1","Physical Protection","Limit physical access to systems to authorized individuals.","","","","","",""],
+      ["3.10.2","Physical Protection","Protect and monitor the physical facility and support infrastructure.","","","","","",""],
+      ["3.10.3","Physical Protection","Escort visitors and monitor visitor activity.","","","","","",""],
+      ["3.10.4","Physical Protection","Maintain audit logs of physical access.","","","","","",""],
+      ["3.10.5","Physical Protection","Control and manage physical access devices.","","","","","",""],
+      ["3.10.6","Physical Protection","Enforce safeguarding measures for CUI at alternate work sites.","","","","","",""],
+      ["3.11.1","Risk Assessment","Periodically assess the risk to operations, assets, and individuals.","","","","","",""],
+      ["3.11.2","Risk Assessment","Scan for vulnerabilities in systems periodically and remediate.","","","","","",""],
+      ["3.11.3","Risk Assessment","Remediate vulnerabilities in accordance with risk assessments.","","","","","",""],
+      ["3.12.1","Security Assessment","Periodically assess security controls to determine effectiveness.","","","","","",""],
+      ["3.12.2","Security Assessment","Develop and implement plans of action to correct deficiencies.","","","","","",""],
+      ["3.12.3","Security Assessment","Monitor security controls on an ongoing basis.","","","","","",""],
+      ["3.12.4","Security Assessment","Develop, document, and periodically update system security plans.","","","","","",""],
+      ["3.13.1","System & Communications","Monitor, control, and protect communications at external boundaries and key internal boundaries.","","","","","",""],
+      ["3.13.2","System & Communications","Employ architectural designs, software development techniques, and systems engineering principles promoting security.","","","","","",""],
+      ["3.13.3","System & Communications","Separate user functionality from system management functionality.","","","","","",""],
+      ["3.13.4","System & Communications","Prevent unauthorized and unintended information transfer via shared system resources.","","","","","",""],
+      ["3.13.5","System & Communications","Implement subnetworks for publicly accessible system components.","","","","","",""],
+      ["3.13.6","System & Communications","Deny network communications traffic by default; allow by exception.","","","","","",""],
+      ["3.13.7","System & Communications","Prevent remote devices from simultaneously using remote access and other resources.","","","","","",""],
+      ["3.13.8","System & Communications","Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission.","","","","","",""],
+      ["3.13.9","System & Communications","Terminate network connections after a defined period of inactivity.","","","","","",""],
+      ["3.13.10","System & Communications","Establish and manage cryptographic keys for cryptography in systems.","","","","","",""],
+      ["3.13.11","System & Communications","Employ FIPS-validated cryptography when used to protect CUI.","","","","","",""],
+      ["3.13.12","System & Communications","Prohibit remote activation of collaborative computing devices and provide indication of use.","","","","","",""],
+      ["3.13.13","System & Communications","Control and monitor the use of mobile code.","","","","","",""],
+      ["3.13.14","System & Communications","Control and monitor the use of VoIP technologies.","","","","","",""],
+      ["3.13.15","System & Communications","Protect the authenticity of communications sessions.","","","","","",""],
+      ["3.13.16","System & Communications","Protect CUI at rest.","","","","","",""],
+      ["3.14.1","System & Information Integrity","Identify, report, and correct information and system flaws in a timely manner.","","","","","",""],
+      ["3.14.2","System & Information Integrity","Provide protection from malicious code at appropriate locations.","","","","","",""],
+      ["3.14.3","System & Information Integrity","Monitor system security alerts and advisories.","","","","","",""],
+      ["3.14.4","System & Information Integrity","Update malicious code protection mechanisms.","","","","","",""],
+      ["3.14.5","System & Information Integrity","Perform periodic scans of the system and real-time scans of files.","","","","","",""],
+      ["3.14.6","System & Information Integrity","Monitor systems to detect attacks and indicators of potential attacks.","","","","","",""],
+      ["3.14.7","System & Information Integrity","Identify unauthorized use of systems.","","","","","",""],
+    ];
+
+    const statusOptions = ["Not Implemented", "Partially Implemented", "Implemented", "N/A"];
+    const rows = [headerRow, ...practices];
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+
+    ws["!cols"] = [
+      { wch: 12 }, { wch: 22 }, { wch: 80 }, { wch: 22 },
+      { wch: 20 }, { wch: 30 }, { wch: 30 }, { wch: 14 }, { wch: 30 },
+    ];
+
+    const instructionsData = [
+      ["NIST SP 800-171 Rev 2 — Self-Assessment Template"],
+      ["Generated by Kojie.works | Guardian Posse, LLC | kojie@kojie.works"],
+      [""],
+      ["PURPOSE", "Use this spreadsheet to track implementation status of all 110 CUI security practices required for CMMC Level 2 compliance and DoD contract performance."],
+      [""],
+      ["IMPLEMENTATION STATUS", "Select one of:"],
+      ["", "  • Not Implemented — Practice not yet addressed"],
+      ["", "  • Partially Implemented — Some controls in place but gaps remain; document POA&M"],
+      ["", "  • Implemented — Practice is fully implemented with supporting evidence"],
+      ["", "  • N/A — Practice not applicable to your environment (document rationale)"],
+      [""],
+      ["POA&M ITEMS", "For any practice that is Not Implemented or Partially Implemented, the DFARS 252.204-7012 clause and CMMC require a Plan of Action & Milestones (POA&M). Document the gap, corrective action, responsible party, and target completion date."],
+      [""],
+      ["SCORING", "NIST SP 800-171 DoD Assessment Methodology assigns a maximum score of 110. Each Not Implemented practice deducts 1, 3, or 5 points depending on criticality. A score below 110 must be self-reported to the Supplier Performance Risk System (SPRS)."],
+      [""],
+      ["DISCLAIMER", "This template is provided for informational and planning purposes only. It does not constitute a formal assessment. Engage a C3PAO for official CMMC certification assessment."],
+    ];
+
+    const wsInstr = XLSX.utils.aoa_to_sheet(instructionsData);
+    wsInstr["!cols"] = [{ wch: 25 }, { wch: 100 }];
+
+    XLSX.utils.book_append_sheet(wb, wsInstr, "Instructions");
+    XLSX.utils.book_append_sheet(wb, ws, "Assessment (110 Practices)");
+
+    const validationData = [
+      ["Status Values (Do Not Delete — Used for Validation)"],
+      ...statusOptions.map(s => [s]),
+    ];
+    const wsVal = XLSX.utils.aoa_to_sheet(validationData);
+    XLSX.utils.book_append_sheet(wb, wsVal, "_Validation");
+
+    const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="NIST-800-171-Assessment.xlsx"`);
+    res.send(buf);
+  } catch (err: any) {
+    console.error("[documents] nist-800-171-template error:", err);
+    res.status(500).json({ error: "Failed to generate NIST template" });
+  }
+});
+
+// ── Arc Flash Quick Reference Card ────────────────────────────────────────────
+router.get("/documents/arc-flash-reference", async (_req, res) => {
+  try {
+    const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const h1 = (text: string) => new Paragraph({ text, heading: HeadingLevel.HEADING_1, spacing: { before: 300, after: 100 } });
+    const h2 = (text: string) => new Paragraph({ text, heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 80 } });
+    const p = (text: string, opts?: { bold?: boolean; italic?: boolean }) =>
+      new Paragraph({
+        spacing: { after: 100 },
+        children: [new TextRun({ text, bold: opts?.bold, italics: opts?.italic, size: 22, font: "Calibri" })],
+      });
+    const blank = () => new Paragraph({ text: "", spacing: { after: 60 } });
+    const row = (col1: string, col2: string, col3: string, col4: string, bold = false) =>
+      new Paragraph({
+        spacing: { after: 80 },
+        children: [
+          new TextRun({ text: col1.padEnd(10), bold, size: 20, font: "Courier New" }),
+          new TextRun({ text: col2.padEnd(18), bold, size: 20, font: "Courier New" }),
+          new TextRun({ text: col3.padEnd(30), bold, size: 20, font: "Courier New" }),
+          new TextRun({ text: col4, bold, size: 20, font: "Courier New" }),
+        ],
+      });
+
+    const doc = new Document({
+      styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },
+      sections: [{
+        properties: {},
+        children: [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 400, after: 80 },
+            children: [new TextRun({ text: "KOJIE.WORKS  ·  powered by Guardian Posse", size: 18, font: "Calibri", color: "888888" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 60 },
+            children: [new TextRun({ text: "ARC FLASH", size: 44, font: "Calibri", bold: true, color: "CC3300" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 60 },
+            children: [new TextRun({ text: "Quick Reference Card", size: 34, font: "Calibri", bold: true })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: `Regulatory basis: NFPA 70E-2024 · NEC 110.16 · OSHA 29 CFR 1910.333  ·  Generated: ${today}`, size: 18, font: "Calibri", italics: true, color: "888888" })],
+          }),
+          blank(),
+
+          h1("1.  PPE Category Table — NFPA 70E Table 130.7(C)(15)(a)"),
+          p("Select PPE category based on incident energy at the working distance calculated from arc flash hazard analysis.", { italic: true }),
+          blank(),
+          row("Cat", "Inc. Energy", "Minimum PPE Required", "Cal/cm² Rating", true),
+          row("───────", "──────────────", "──────────────────────────────", "───────────────"),
+          row("Cat 0", "< 1.2 cal/cm²", "Arc-rated shirt & pants or coverall", "Min 1.2 cal/cm²"),
+          row("Cat 1", "1.2–4 cal/cm²", "Cat 0 + arc-rated face shield (4 cal)", "Min 4 cal/cm²"),
+          row("Cat 2", "4–8 cal/cm²", "Cat 1 + arc flash suit (8 cal)", "Min 8 cal/cm²"),
+          row("Cat 3", "8–25 cal/cm²", "Cat 2 + arc flash suit (25 cal)", "Min 25 cal/cm²"),
+          row("Cat 4", "25–40 cal/cm²", "Cat 3 + arc flash suit (40 cal)", "Min 40 cal/cm²"),
+          row("> 40", "> 40 cal/cm²", "DO NOT WORK — de-energize only", "No PPE sufficient"),
+          blank(),
+
+          h1("2.  Approach Boundaries (NFPA 70E Table 130.4(E)(a))"),
+          p("All boundaries apply to exposed energized conductors or circuit parts."),
+          blank(),
+          row("Voltage", "Limited Appr.", "Restricted Appr.", "Arc Flash Boundary", true),
+          row("──────", "──────────────", "──────────────────", "────────────────────"),
+          row("< 50V", "Not req.", "Not req.", "Per analysis"),
+          row("50–150V", "3.0 ft", "Avoid contact", "Per analysis"),
+          row("151–750V", "3.5 ft", "1.0 ft", "Per analysis"),
+          row("0.751–15kV", "5.0 ft", "2.2 ft", "Per analysis"),
+          row("15.1–36kV", "6.0 ft", "2.8 ft", "Per analysis"),
+          row("36.1–46kV", "8.0 ft", "4.0 ft", "Per analysis"),
+          row("46.1–72.5kV", "8.0 ft", "5.0 ft", "Per analysis"),
+          p("Arc Flash Boundary: distance at which incident energy = 1.2 cal/cm² (onset of second-degree burn). Must be calculated by arc flash study.", { italic: true }),
+          blank(),
+
+          h1("3.  Incident Energy Calculation — Lee / IEEE 1584"),
+          h2("3.1  Lee Method (for voltages > 15 kV or when IEEE 1584 is inapplicable)"),
+          p("E = 793 × F × V² × t  ×  (1 / D²)"),
+          p("Where: F = bolted fault current (kA) · V = line-to-line voltage (kV) · t = arcing time (s) · D = working distance (mm)"),
+          blank(),
+          h2("3.2  IEEE 1584-2018 Method (< 15 kV, < 106 kA, use for most distribution systems)"),
+          p("Requires: system voltage, bolted fault current, working distance, conductor gap, electrode configuration (VCB/VCBB/HCB/HOA), and grounding."),
+          p("Use Kojie.works Arc Flash Calculator for automated IEEE 1584-2018 computation with NEC 110.16 compliance check.", { italic: true }),
+          blank(),
+
+          h1("4.  Required Documentation — NEC 110.16 & NFPA 70E §130.5"),
+          p("Every piece of electrical equipment likely to require examination, adjustment, servicing, or maintenance while energized must be field-marked with:"),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Nominal voltage", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Arc flash boundary distance", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Incident energy in cal/cm² at the working distance specified", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  PPE category or required cal/cm² rating", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Date of arc flash study", size: 22, font: "Calibri" })] }),
+          blank(),
+
+          h1("5.  Before You Energize — Pre-Task Checklist"),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Arc flash label present and current (study ≤ 5 years old)", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  PPE matches or exceeds label category", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Working distance ≥ restricted approach boundary", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Energized work permit signed (if > 50V and justification is documented)", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Unqualified personnel outside limited approach boundary", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Barricades and warning signs posted", size: 22, font: "Calibri" })] }),
+          new Paragraph({ spacing: { after: 80 }, indent: { left: 360 }, children: [new TextRun({ text: "☐  Emergency response plan and first aid trained person on site", size: 22, font: "Calibri" })] }),
+          blank(),
+
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 400, after: 40 },
+            children: [new TextRun({ text: "This reference card is for field use only. It does not replace a site-specific arc flash hazard analysis per IEEE 1584-2018.", size: 18, font: "Calibri", italics: true, color: "888888" })],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 80 },
+            children: [new TextRun({ text: "Kojie.works  ·  kojie@kojie.works  ·  https://kojie.works  ·  Guardian Posse, LLC, Kansas City KS", size: 18, font: "Calibri", color: "888888", italics: true })],
+          }),
+        ],
+      }],
+    });
+
+    const buffer = await Packer.toBuffer(doc);
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.setHeader("Content-Disposition", `attachment; filename="Arc-Flash-Quick-Reference.docx"`);
+    res.send(buffer);
+  } catch (err: any) {
+    console.error("[documents] arc-flash-reference error:", err);
+    res.status(500).json({ error: "Failed to generate arc flash reference" });
+  }
+});
+
 export default router;

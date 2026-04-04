@@ -324,3 +324,220 @@ To unsubscribe, reply with "unsubscribe" in the subject line.`.trim();
 
   if (error) throw new Error(`Resend error: ${error.message}`);
 }
+
+const MAGNET_META: Record<string, { label: string; apiSlug: string; ext: string; tagline: string }> = {
+  "marssim-checklist": {
+    label: "MARSSIM FSS Field Checklist",
+    apiSlug: "marssim-checklist",
+    ext: "docx",
+    tagline: "Your print-and-go NRC Final Status Survey reference is attached below.",
+  },
+  "dcgl-calculator-guide": {
+    label: "DCGL & WRS Calculator Guide",
+    apiSlug: "dcgl-calculator-guide",
+    ext: "docx",
+    tagline: "Step-by-step for soil, concrete, and metal surfaces — includes WRS test walkthrough and common mistakes.",
+  },
+  "nist-800-171-template": {
+    label: "NIST 800-171 Self-Assessment Template",
+    apiSlug: "nist-800-171-template",
+    ext: "xlsx",
+    tagline: "All 110 CUI security practices mapped with Implementation Status, POA&M, and Evidence columns ready to fill.",
+  },
+  "arc-flash-reference": {
+    label: "Arc Flash Quick Reference Card",
+    apiSlug: "arc-flash-reference",
+    ext: "docx",
+    tagline: "NFPA 70E PPE categories, approach boundaries, pre-task checklist, and incident energy formulas — field-ready.",
+  },
+};
+
+function getApiBaseUrl(): string {
+  const domain = process.env.REPLIT_DOMAINS?.split(',')[0];
+  if (domain) return `https://${domain}/api-server`;
+  return 'https://kojie.works/api-server';
+}
+
+export async function sendLeadMagnetEmail(to: string, name: string, magnetValue: string): Promise<void> {
+  const meta = MAGNET_META[magnetValue];
+  if (!meta) return sendWelcomeEmail(to, name);
+
+  const firstName   = name?.split(' ')[0]?.trim() || 'there';
+  const toolsBase   = getToolsBaseUrl();
+  const platformUrl = getPlatformUrl();
+  const apiBase     = getApiBaseUrl();
+  const downloadUrl = `${apiBase}/api/documents/${meta.apiSlug}`;
+  const resend      = getResend();
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your ${meta.label} — Kojie.works</title>
+  <style>
+    body { margin: 0; padding: 0; background: #0a0f1c; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .wrapper { max-width: 600px; margin: 0 auto; background: #0a0f1c; }
+    .header { padding: 36px 40px 28px; border-bottom: 1px solid #1e293b; text-align: center; }
+    .logo-text { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 2px; margin: 0; }
+    .logo-dot { color: #f97316; }
+    .tagline { color: #64748b; font-size: 12px; margin: 6px 0 0; letter-spacing: 0.5px; }
+    .body { padding: 40px; }
+    .greeting { font-size: 17px; font-weight: 700; color: #f1f5f9; margin: 0 0 14px; }
+    .intro { color: #94a3b8; font-size: 15px; line-height: 1.75; margin: 0 0 28px; }
+    .resource-card { background: #0d1829; border: 1px solid #f9731640; border-radius: 16px; padding: 28px 32px; text-align: center; margin: 0 0 32px; }
+    .resource-icon { font-size: 40px; margin: 0 0 12px; }
+    .resource-name { font-size: 18px; font-weight: 800; color: #f1f5f9; margin: 0 0 8px; }
+    .resource-sub { font-size: 13px; color: #64748b; line-height: 1.65; margin: 0 0 22px; }
+    .dl-btn { display: inline-block; background: #f97316; color: #fff; font-size: 15px; font-weight: 800; padding: 15px 36px; border-radius: 10px; text-decoration: none; letter-spacing: 0.5px; }
+    .divider { border: none; border-top: 1px solid #1e293b; margin: 32px 0; }
+    .section-label { font-size: 11px; font-weight: 700; color: #f97316; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px; font-family: monospace; }
+    .tool-card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px 20px; margin: 0 0 10px; display: block; text-decoration: none; }
+    .tool-name { font-size: 14px; font-weight: 700; color: #f1f5f9; margin: 0 0 3px; }
+    .tool-desc { font-size: 12px; color: #64748b; margin: 0; }
+    .tool-link { font-size: 11px; color: #f97316; font-weight: 600; margin: 8px 0 0; display: block; font-family: monospace; }
+    .cta-block { background: #0d1829; border: 1px solid #f9731630; border-radius: 14px; padding: 28px; text-align: center; margin: 32px 0; }
+    .cta-title { font-size: 17px; font-weight: 800; color: #f1f5f9; margin: 0 0 8px; }
+    .cta-sub { font-size: 13px; color: #64748b; margin: 0 0 20px; line-height: 1.65; }
+    .cta-btn { display: inline-block; background: #f97316; color: #fff; font-size: 13px; font-weight: 800; padding: 12px 28px; border-radius: 9px; text-decoration: none; }
+    .cal-block { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 20px 24px; display: block; text-decoration: none; margin: 0 0 32px; }
+    .cal-title { font-size: 14px; font-weight: 700; color: #f1f5f9; margin: 0 0 3px; }
+    .cal-sub { font-size: 12px; color: #64748b; margin: 0 0 10px; }
+    .cal-link { font-size: 12px; color: #f97316; font-weight: 700; font-family: monospace; }
+    .sig { color: #94a3b8; font-size: 14px; line-height: 1.75; }
+    .sig-name { color: #f1f5f9; font-weight: 700; }
+    .footer { padding: 20px 40px; border-top: 1px solid #1e293b; text-align: center; }
+    .footer-text { font-size: 11px; color: #334155; line-height: 1.8; margin: 0; }
+    .footer-link { color: #475569; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <p class="logo-text">KOJIE<span class="logo-dot">.</span>WORKS</p>
+    <p class="tagline">Nuclear Decommissioning Platform &middot; Powered by Guardian Posse</p>
+  </div>
+  <div class="body">
+    <p class="greeting">Here's your resource, ${firstName}.</p>
+    <p class="intro">${meta.tagline}</p>
+
+    <div class="resource-card">
+      <div class="resource-icon">📄</div>
+      <p class="resource-name">${meta.label}</p>
+      <p class="resource-sub">Click the button below to download your file. If the button doesn't work, copy and paste the link into your browser.</p>
+      <a href="${downloadUrl}" class="dl-btn">Download ${meta.label} &rarr;</a>
+    </div>
+
+    <p style="font-size:12px;color:#334155;text-align:center;margin:-16px 0 28px;">
+      Direct link: <a href="${downloadUrl}" style="color:#475569;">${downloadUrl}</a>
+    </p>
+
+    <hr class="divider" />
+    <p class="section-label">While you have it open — free tools, no account</p>
+
+    <a href="${toolsBase}/dcgl-calculator" class="tool-card">
+      <p class="tool-name">&#9762; DCGL Calculator</p>
+      <p class="tool-desc">Derive DCGL_W and DCGL_EMC for C-14 and H-3. 10 CFR 20.1402 unrestricted release criteria.</p>
+      <span class="tool-link">Open DCGL Calculator &rarr;</span>
+    </a>
+    <a href="${toolsBase}/wrs-calculator" class="tool-card">
+      <p class="tool-name">&#x2211; WRS / Sign Test</p>
+      <p class="tool-desc">MARSSIM Wilcoxon Rank Sum clearance — Class 1, 2 & 3 survey units.</p>
+      <span class="tool-link">Open WRS Calculator &rarr;</span>
+    </a>
+    <a href="${toolsBase}/arc-flash-calculator" class="tool-card">
+      <p class="tool-name">&#9889; Arc Flash Calculator</p>
+      <p class="tool-desc">NFPA 70E incident energy &amp; PPE category. Lee method + NEC 110.16 compliance check.</p>
+      <span class="tool-link">Open Arc Flash Calculator &rarr;</span>
+    </a>
+
+    <hr class="divider" />
+
+    <div class="cta-block">
+      <p class="cta-title">Kojie.works — Full Platform Access</p>
+      <p class="cta-sub">4-agent AI consensus · MARSSIM survey management · ALARA documentation · Monte Carlo dose modelling · progress claims · white-label NRC reports — complete D&amp;D lifecycle.</p>
+      <a href="${platformUrl}" class="cta-btn">Access the Platform</a>
+    </div>
+
+    <a href="https://calendly.com/cpwe" class="cal-block">
+      <p class="cal-title">Prefer to talk through it first?</p>
+      <p class="cal-sub">15 minutes with Kojie — no pitch, straight answers about your project.</p>
+      <span class="cal-link">Schedule a Call &rarr;</span>
+    </a>
+
+    <p class="sig">
+      Reply to this email with any questions about the resource or the platform.<br /><br />
+      Regards,<br /><br />
+      <span class="sig-name">Robert A. Collins</span><br />
+      <span style="color:#64748b;font-size:13px;">Principal Consultant — Radiological Engineering<br />
+      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@kojie.works</span>
+    </p>
+  </div>
+  <div class="footer">
+    <p class="footer-text">
+      Kojie.works &middot; Guardian Posse, LLC &middot; Kansas City, KS<br />
+      <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
+      &nbsp;&middot;&nbsp;
+      <a href="${toolsBase}" class="footer-link">166 Free Tools</a>
+      &nbsp;&middot;&nbsp;
+      <a href="${PORTAL_LINK}" class="footer-link">Manage Billing</a>
+      <br /><br />
+      <span style="color:#334155;">You received this because you requested a resource from Kojie.works. Reply with "unsubscribe" to opt out.</span>
+    </p>
+  </div>
+</div>
+</body>
+</html>`.trim();
+
+  const text = `Here's your resource, ${firstName}.
+
+${meta.tagline}
+
+DOWNLOAD LINK
+${downloadUrl}
+
+────────────────────────────────────────
+FREE TOOLS — NO ACCOUNT REQUIRED
+────────────────────────────────────────
+
+DCGL Calculator
+${toolsBase}/dcgl-calculator
+
+WRS / Sign Test
+${toolsBase}/wrs-calculator
+
+Arc Flash Calculator
+${toolsBase}/arc-flash-calculator
+
+────────────────────────────────────────
+FULL PLATFORM ACCESS
+────────────────────────────────────────
+
+4-agent AI consensus · MARSSIM survey management · ALARA documentation · Monte Carlo dose modelling · progress claims · white-label NRC reports.
+
+${platformUrl}
+
+Schedule a call: https://calendly.com/cpwe
+
+────────────────────────────────────────
+
+Reply to this email with any questions.
+
+Robert A. Collins
+Principal Consultant — Radiological Engineering
+Guardian Posse, LLC · kojie@kojie.works
+
+Kojie.works · Guardian Posse, LLC · Kansas City, KS
+You received this because you requested a resource from Kojie.works.`.trim();
+
+  const { error } = await resend.emails.send({
+    from: FROM_ADDRESS,
+    to:   [to],
+    subject: `Your ${meta.label} — Kojie.works`,
+    html,
+    text,
+  });
+
+  if (error) throw new Error(`Resend magnet email error: ${error.message}`);
+}
