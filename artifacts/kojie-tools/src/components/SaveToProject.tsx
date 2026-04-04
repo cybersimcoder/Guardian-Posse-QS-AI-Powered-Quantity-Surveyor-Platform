@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save, CheckCircle2, Loader2, X, FolderOpen } from "lucide-react";
+import { Save, CheckCircle2, Loader2, X, FolderOpen, ExternalLink, FileText } from "lucide-react";
 import { saveCalcSession, CalcSessionPayload } from "@/lib/calcSessions";
 import { useCalcParams } from "@/lib/useCalcParams";
 
@@ -13,6 +13,11 @@ interface SaveToProjectProps {
 }
 
 type State = "idle" | "open" | "saving" | "saved" | "error";
+
+function reportUrl(projId: string) {
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  return `${origin}/guardian-qs/projects/${projId}/report`;
+}
 
 export default function SaveToProject({ tool, toolLabel, inputs, outputs, resultSummary }: SaveToProjectProps) {
   const params      = useCalcParams();
@@ -50,7 +55,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
         try { localStorage.setItem("kojie_user_email", email.trim()); } catch {}
       }
       setState("saved");
-      setTimeout(() => setState("idle"), 3000);
+      setTimeout(() => setState("idle"), 8000);
     } else {
       setState("error");
       setTimeout(() => setState("idle"), 3000);
@@ -59,9 +64,21 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
 
   if (state === "saved") {
     return (
-      <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 text-sm font-mono">
-        <CheckCircle2 className="w-4 h-4" />
-        Saved to project #{projId}
+      <div className="rounded-xl border border-green-500/30 bg-green-500/5 p-4 space-y-3">
+        <div className="flex items-center gap-2 text-green-400 text-sm font-mono">
+          <CheckCircle2 className="w-4 h-4" />
+          Saved to Calculation Report — Project #{projId}
+        </div>
+        <a
+          href={reportUrl(projId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 w-full justify-center px-4 py-2 rounded-lg border border-green-500/40 bg-green-500/10 text-green-300 text-sm font-bold hover:bg-green-500/20 transition-colors"
+        >
+          <FileText className="w-4 h-4" />
+          View &amp; Print Report
+          <ExternalLink className="w-3 h-3 opacity-60" />
+        </a>
       </div>
     );
   }
@@ -79,7 +96,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
     return (
       <div className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/20 bg-primary/5 text-primary text-sm font-mono">
         <Loader2 className="w-4 h-4 animate-spin" />
-        Saving…
+        Saving to report…
       </div>
     );
   }
@@ -88,7 +105,10 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
     return (
       <div className="rounded-xl border border-primary/30 bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-mono tracking-widest text-primary uppercase">Save to Project</span>
+          <div className="space-y-0.5">
+            <span className="text-sm font-mono tracking-widest text-primary uppercase">Save to Calculation Report</span>
+            <p className="text-[10px] text-muted-foreground">Builds a printable professional engineering report in Guardian QS.</p>
+          </div>
           <button onClick={() => setState("idle")} className="text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />
           </button>
@@ -122,7 +142,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
           )}
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">Label</label>
+            <label className="block text-xs text-muted-foreground mb-1">Entry Label</label>
             <input
               type="text"
               value={label}
@@ -133,7 +153,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
           </div>
 
           <div>
-            <label className="block text-xs text-muted-foreground mb-1">Your Email (optional)</label>
+            <label className="block text-xs text-muted-foreground mb-1">Your Email (optional — shown as analyst on report)</label>
             <input
               type="email"
               value={email}
@@ -149,7 +169,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
           className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-background text-sm font-bold hover:bg-primary/90 transition-colors"
         >
           <Save className="w-4 h-4" />
-          Save Calculation
+          Add to Report
         </button>
       </div>
     );
@@ -160,10 +180,10 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
       onClick={() => setState("open")}
       className="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 bg-primary/5 text-primary text-sm font-mono hover:bg-primary/10 transition-colors"
     >
-      <Save className="w-4 h-4" />
+      <FileText className="w-4 h-4" />
       {isLinked
-        ? `Save to ${linkedProjName || `Project #${linkedProjId}`}`
-        : "Save to Project"}
+        ? `Add to Report — ${linkedProjName || `Project #${linkedProjId}`}`
+        : "Save to Calculation Report"}
     </button>
   );
 }

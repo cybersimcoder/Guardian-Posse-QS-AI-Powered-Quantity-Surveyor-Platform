@@ -312,6 +312,7 @@ export function Sidebar({ projectId }: SidebarProps) {
     { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,  highlight: "orange" },
     { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,       highlight: "orange" },
     { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,  highlight: "orange" },
+    { name: "Calculation Report",      path: `/projects/${projectId}/report`,           icon: FileText,     highlight: "orange" },
   ] : [];
 
   const toggleCalc = (key: string) =>

@@ -62,6 +62,16 @@ export default function DcglCalculator() {
   const pass = hasResult && measuredVal <= scaledDcgl;
   const ratio = hasResult ? (measuredVal / scaledDcgl * 100).toFixed(1) : null;
 
+  const dcglEngNote = hasResult && ratio ? (
+    !pass
+      ? `FAIL at ${ratio}% of DCGL_W — measured ${measuredVal.toLocaleString()} dpm exceeds the ${scaledDcgl.toLocaleString()} dpm clearance threshold for ${isotopeId}. Under MARSSIM NUREG-1575 and 10 CFR 20.1402, this survey unit cannot be released for unrestricted use. Required: (1) targeted decontamination at this location; (2) re-survey after decontamination with same or augmented sample size; (3) resubmit to the WRS statistical test. Document in a Non-Conformance Report per NUREG-1757 §3.7. Residual dose at current level: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr vs. 25 mrem/yr NRC limit.`
+    : Number(ratio) > 90
+      ? `Marginal PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is within the limit (${scaledDcgl.toLocaleString()} dpm) but within 10% of exceedance. A single-point PASS does not constitute survey unit clearance — the governing decision is the WRS or Sign Test at unit level per NUREG-1575 Ch.9. Confirm sample size meets Table 4.1 minimums. Flag as an elevated data point in your Final Status Survey data package. Residual dose estimate: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr.`
+    : Number(ratio) > 50
+      ? `PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is below the ${scaledDcgl.toLocaleString()} dpm clearance threshold. Record in your MARSSIM Data Summary Report. Run WRS or Sign Test at survey unit level to confirm unrestricted release eligibility. Residual dose estimate: ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr above background.`
+      : `Clear PASS at ${ratio}% of DCGL_W for ${isotopeId}. Measurement (${measuredVal.toLocaleString()} dpm) is well below the clearance threshold. Residual dose estimated at ${((measuredVal / scaledDcgl) * 25).toFixed(1)} mrem/yr — well within the 25 mrem/yr NRC limit. Include in your Final Status Survey Summary for survey unit classification.`
+  ) : undefined;
+
   useEffect(() => {
     if (hasResult) trackCalcUse("dcgl", { isotope: isotopeId, pass, ratio: ratio ?? undefined });
   }, [hasResult]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -316,7 +326,7 @@ export default function DcglCalculator() {
                 tool="dcgl-calculator"
                 toolLabel="DCGL Calculator"
                 inputs={{ isotope: isotopeId, dcglW, measured, method, area: areaInput }}
-                outputs={{ pass, ratio, scaledDcgl, measuredVal }}
+                outputs={{ pass, ratio, scaledDcgl, measuredVal, ...(dcglEngNote ? { engineeringNote: dcglEngNote } : {}) }}
                 resultSummary={`${isotopeId} ${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL_W`}
               />
             )}

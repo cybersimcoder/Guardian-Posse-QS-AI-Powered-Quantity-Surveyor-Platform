@@ -197,6 +197,15 @@ export default function AlaraCalculator() {
   const daysToLimit = dailyDose > 0 ? (limits.annual - totalAnnual) / dailyDose : Infinity;
   const daysToAction = dailyDose > 0 ? (limits.alara_act - totalAnnual) / dailyDose : Infinity;
 
+  // Engineering note for report
+  const alaraEngNote = (() => {
+    const pct = limits.annual > 0 ? (totalAnnual / limits.annual) * 100 : 0;
+    if (totalAnnual > limits.annual)    return `CRITICAL: Projected dose of ${totalAnnual.toFixed(0)} mrem/yr exceeds the ${limits.annual.toLocaleString()} mrem/yr ${limits.reg} annual limit (${pct.toFixed(1)}% of limit). An administrative dose hold is required immediately. No further dose-accumulating work should proceed without RSO and Consultant sign-off. If the limit is actually reached, submit a written report to NRC within 30 days per 10 CFR 20.2203.`;
+    if (totalAnnual > limits.alara_act) return `ALARA Action Level — projected dose of ${totalAnnual.toFixed(0)} mrem/yr (${pct.toFixed(1)}% of the ${limits.annual.toLocaleString()} mrem/yr ${limits.reg} limit) requires a Corrective Action Plan per 10 CFR 20.1101. Actions: task-by-task dose rate review, reduce time in high-dose areas, evaluate engineering controls (shielding, remote operations), re-optimize work sequencing.`;
+    if (totalAnnual > limits.alara_inv) return `ALARA Investigation Level — projected dose of ${totalAnnual.toFixed(0)} mrem/yr (${pct.toFixed(1)}% of limit) exceeds the investigation threshold of ${limits.alara_inv.toLocaleString()} mrem/yr. A formal Dose Review Record is required per 10 CFR 20.1101. Review all dose-contributing tasks with the Radiation Protection Supervisor and document corrective action items in writing.`;
+    return `Within ALARA limits — projected dose of ${totalAnnual.toFixed(0)} mrem/yr is ${pct.toFixed(1)}% of the ${limits.annual.toLocaleString()} mrem/yr ${limits.reg} limit, below the investigation threshold of ${limits.alara_inv.toLocaleString()} mrem/yr. Document in your Dosimetry Tracking Log and review time, distance, and shielding controls at your next quarterly RP meeting per 10 CFR 20.1101.`;
+  })();
+
   // Chart data
   const barData = computed.filter(e => e.annual > 0).map((e, i) => ({
     name: e.name.length > 14 ? e.name.slice(0, 12) + "…" : e.name,
@@ -465,7 +474,7 @@ export default function AlaraCalculator() {
               tool="alara-calculator"
               toolLabel="ALARA Dose Estimator"
               inputs={{ personType, entries: entries.map(e => ({ location: e.name, doseRate_mremHr: e.doseRateMremHr, hoursPerWeek: e.hoursPerWeek, weeksPerYear: e.weeksPerYear })) }}
-              outputs={{ totalAnnual_mrem: +totalAnnual.toFixed(1), totalQuarterly_mrem: +totalQuarterly.toFixed(1), pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(1), limitType: limits.reg }}
+              outputs={{ totalAnnual_mrem: +totalAnnual.toFixed(1), totalQuarterly_mrem: +totalQuarterly.toFixed(1), pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(1), limitType: limits.reg, alaraZone: alaraStatus, engineeringNote: alaraEngNote }}
               resultSummary={`${totalAnnual.toFixed(0)} mrem/yr — ${((totalAnnual / limits.annual) * 100).toFixed(1)}% of ${limits.reg} limit`}
             />
 

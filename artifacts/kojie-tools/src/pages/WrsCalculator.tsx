@@ -135,6 +135,21 @@ export default function WrsCalculator() {
   const signDcglW = Number(signDcglRaw) || 0;
   const signResult = signMeas.length >= 4 && signDcglW > 0 ? signTest(signMeas, signDcglW) : null;
 
+  // Engineering interpretation notes for report
+  const wrsEngNote = wrsResult ? (
+    !wrsResult.pass
+      ? `WRS FAIL — W_s (${wrsResult.W_s.toFixed(1)}) exceeds W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings (α=0.05). The survey unit is statistically elevated above background and cannot be released for unrestricted use per MARSSIM NUREG-1575 Ch.9. Required: (1) identify and remediate elevated sub-areas using individual measurement data; (2) re-survey with same or augmented sample size after remediation; (3) resubmit to WRS test. Document in a Corrective Action Report per NUREG-1757 §3.7. Do not proceed to Final Status Survey submission until this test passes.`
+    : wrsResult.W_s / wrsResult.W_critical > 0.9
+      ? `Marginal WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) but within 10% of the critical value. Statistically acceptable under NUREG-1575, but a marginal result increases the risk that additional measurements could reverse the outcome. Consider augmented sampling to strengthen statistical confidence before finalizing the Final Status Survey. Include the W_s/W_critical ratio in your Survey Unit Summary Report.`
+      : `WRS PASS — W_s (${wrsResult.W_s.toFixed(1)}) ≤ W_critical (${wrsResult.W_critical.toFixed(1)}) at n=${wrsResult.n} background, m=${wrsResult.m} survey readings. Survey unit meets the MARSSIM clearance criterion for Class 1 areas. Document in your Survey Unit Summary Report as the governing statistical test per NUREG-1575 §9.3.3. Combine with individual DCGL_EMC checks before submitting the FSS data package.`
+  ) : undefined;
+
+  const signEngNote = signResult ? (
+    !signResult.pass
+      ? `Sign Test FAIL — S− (${signResult.sMinus}) exceeds the critical value at n=${signResult.n} measurements (p=${signResult.pValue.toFixed(4)}). The survey unit has statistically more below-DCGL readings than required for clearance. Required: targeted decontamination and re-survey. For Class 2/3 areas, the Sign Test is the governing statistical decision per NUREG-1575 §9.3.4.`
+      : `Sign Test PASS — S− (${signResult.sMinus}), p=${signResult.pValue.toFixed(4)} at n=${signResult.n} measurements. Survey unit meets MARSSIM clearance criterion for Class 2/3 areas per NUREG-1575 §9.3.4. Document in your Survey Unit Summary Report. Verify no individual measurements exceed DCGL_EMC (3× DCGL_W = ${(signDcglW * 3).toLocaleString()} dpm/100cm²).`
+  ) : undefined;
+
   useEffect(() => {
     if (wrsResult) trackCalcUse("wrs", { pass: wrsResult.pass });
   }, [!!wrsResult]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -377,7 +392,7 @@ export default function WrsCalculator() {
                     tool="wrs-calculator"
                     toolLabel="WRS Test Calculator"
                     inputs={{ bg: bgRaw.trim(), sv: svRaw.trim() }}
-                    outputs={{ pass: wrsResult.pass, Ws: wrsResult.W_s, Wcrit: wrsResult.W_critical, pValue: wrsResult.pValue, n: wrsResult.n, m: wrsResult.m }}
+                    outputs={{ pass: wrsResult.pass, Ws: wrsResult.W_s, Wcrit: wrsResult.W_critical, pValue: wrsResult.pValue, n: wrsResult.n, m: wrsResult.m, ...(wrsEngNote ? { engineeringNote: wrsEngNote } : {}) }}
                     resultSummary={`WRS ${wrsResult.pass ? "PASS" : "FAIL"} — p=${wrsResult.pValue.toFixed(4)}`}
                   />
                 )}
@@ -643,7 +658,7 @@ export default function WrsCalculator() {
                     tool="sign-test-calculator"
                     toolLabel="Sign Test Calculator"
                     inputs={{ measurements: signMeasRaw.trim(), dcglW: signDcglRaw }}
-                    outputs={{ pass: signResult.pass, sMinus: signResult.sMinus, sPlus: signResult.sPlus, pValue: signResult.pValue, n: signResult.n }}
+                    outputs={{ pass: signResult.pass, sMinus: signResult.sMinus, sPlus: signResult.sPlus, pValue: signResult.pValue, n: signResult.n, ...(signEngNote ? { engineeringNote: signEngNote } : {}) }}
                     resultSummary={`Sign Test ${signResult.pass ? "PASS" : "FAIL"} — p=${signResult.pValue.toFixed(4)}`}
                   />
                 )}

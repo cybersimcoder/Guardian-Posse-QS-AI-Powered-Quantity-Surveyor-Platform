@@ -1,6 +1,6 @@
 import { useRoute } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { Printer, ArrowLeft, FileText, CheckCircle2, XCircle, BarChart2, Zap, ShieldAlert, Activity, TrendingUp } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Printer, ArrowLeft, FileText, CheckCircle2, XCircle, BarChart2, Zap, ShieldAlert, Activity, TrendingUp, Trash2, Info } from "lucide-react";
 
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -44,24 +44,45 @@ function PassBadge({ pass }: { pass: boolean | undefined }) {
     : <span className="report-fail"><XCircle className="rp-icon" /> FAIL</span>;
 }
 
-function SessionCard({ s }: { s: CalcSession }) {
+function SessionCard({ s, onDelete }: { s: CalcSession; onDelete: (id: number) => void }) {
   const meta = SECTION_MAP[s.tool];
   const pass = s.outputs.pass as boolean | undefined;
+  const note = s.outputs.engineeringNote as string | undefined;
   const date = new Date(s.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 
-  const inputPairs = Object.entries(s.inputs).filter(([, v]) => v !== null && v !== undefined && !Array.isArray(v) && typeof v !== "object");
-  const outputPairs = Object.entries(s.outputs).filter(([k, v]) => k !== "pass" && v !== null && v !== undefined && !Array.isArray(v) && typeof v !== "object");
+  const inputPairs  = Object.entries(s.inputs).filter(([, v]) => v !== null && v !== undefined && !Array.isArray(v) && typeof v !== "object");
+  const outputPairs = Object.entries(s.outputs).filter(([k, v]) => k !== "pass" && k !== "engineeringNote" && v !== null && v !== undefined && !Array.isArray(v) && typeof v !== "object");
 
   return (
     <div className="session-card">
       <div className="session-card-header">
-        <div>
+        <div style={{ flex: 1 }}>
           <div className="session-tool">{s.toolLabel ?? meta?.label ?? s.tool}</div>
           {s.sessionLabel && <div className="session-label">{s.sessionLabel}</div>}
           <div className="session-meta">{date}{s.userEmail ? ` · ${s.userEmail}` : ""}</div>
         </div>
-        {pass !== undefined && <PassBadge pass={pass} />}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          {pass !== undefined && <PassBadge pass={pass} />}
+          <button
+            onClick={() => onDelete(s.id)}
+            title="Remove from report"
+            className="no-print"
+            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-foreground)", padding: "0.2rem", borderRadius: "0.25rem", lineHeight: 1, opacity: 0.5 }}
+            onMouseEnter={e => (e.currentTarget.style.opacity = "1")}
+            onMouseLeave={e => (e.currentTarget.style.opacity = "0.5")}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
       </div>
+
+      {note && (
+        <div style={{ margin: "0.5rem 0 0.75rem", padding: "0.6rem 0.75rem", borderRadius: "0.5rem", background: "rgba(0,255,200,0.04)", borderLeft: "2px solid rgba(0,255,200,0.35)", fontSize: "0.68rem", lineHeight: 1.6, color: "var(--muted-foreground)" }}>
+          <span style={{ fontWeight: 700, color: "#00ffc8", fontSize: "0.6rem", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "0.25rem" }}>Engineering Interpretation</span>
+          {note}
+        </div>
+      )}
+
       <div className="session-tables">
         {inputPairs.length > 0 && (
           <table className="data-table">
@@ -91,6 +112,7 @@ function SessionCard({ s }: { s: CalcSession }) {
 export default function ProjectReport() {
   const [, params] = useRoute("/projects/:id/report");
   const id = params?.id ?? "";
+  const qc = useQueryClient();
 
   const { data: project } = useQuery<Project>({
     queryKey: [`project-${id}`],
@@ -103,6 +125,12 @@ export default function ProjectReport() {
     queryFn: () => fetch(`${API_BASE}/api/calc-sessions?projectId=${id}`).then(r => r.json()),
     enabled: !!id,
   });
+
+  async function handleDelete(sessionId: number) {
+    if (!confirm("Remove this entry from the report?")) return;
+    await fetch(`${API_BASE}/api/calc-sessions/${sessionId}?projectId=${id}`, { method: "DELETE" });
+    qc.invalidateQueries({ queryKey: [`report-sessions-${id}`] });
+  }
 
   const grouped = Object.fromEntries(
     sessions.reduce((acc, s) => {
@@ -276,7 +304,7 @@ export default function ProjectReport() {
                 {group.title}
                 <span className="section-cite">{group.cite}</span>
               </div>
-              {groupSessions.map(s => <SessionCard key={s.id} s={s} />)}
+              {groupSessions.map(s => <SessionCard key={s.id} s={s} onDelete={handleDelete} />)}
             </div>
           );
         })}
@@ -289,7 +317,7 @@ export default function ProjectReport() {
           return (
             <div className="section-group report-section">
               <div className="section-title">Other Calculations</div>
-              {others.map(s => <SessionCard key={s.id} s={s} />)}
+              {others.map(s => <SessionCard key={s.id} s={s} onDelete={handleDelete} />)}
             </div>
           );
         })()}
