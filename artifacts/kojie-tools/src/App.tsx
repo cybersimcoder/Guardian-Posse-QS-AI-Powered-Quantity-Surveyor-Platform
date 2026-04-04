@@ -170,6 +170,11 @@ import CarpenterRafterCalculator from "@/pages/CarpenterRafterCalculator";
 import CarpenterCrownMolding from "@/pages/CarpenterCrownMolding";
 import CarpenterBoardFeet from "@/pages/CarpenterBoardFeet";
 import CarpenterPostFooting from "@/pages/CarpenterPostFooting";
+import PipefitterRollingOffset from "@/pages/PipefitterRollingOffset";
+import PipefitterPipeSlope from "@/pages/PipefitterPipeSlope";
+import PipefitterFittingMakeup from "@/pages/PipefitterFittingMakeup";
+import PipefitterPipeSizing from "@/pages/PipefitterPipeSizing";
+import PipefitterPipeOffset from "@/pages/PipefitterPipeOffset";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -343,6 +348,11 @@ function Router() {
           <Route path="/carpenter-crown-molding" component={CarpenterCrownMolding} />
           <Route path="/carpenter-board-feet" component={CarpenterBoardFeet} />
           <Route path="/carpenter-post-footing" component={CarpenterPostFooting} />
+          <Route path="/pipefitter-rolling-offset" component={PipefitterRollingOffset} />
+          <Route path="/pipefitter-pipe-slope" component={PipefitterPipeSlope} />
+          <Route path="/pipefitter-fitting-makeup" component={PipefitterFittingMakeup} />
+          <Route path="/pipefitter-pipe-sizing" component={PipefitterPipeSizing} />
+          <Route path="/pipefitter-pipe-offset" component={PipefitterPipeOffset} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />

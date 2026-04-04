@@ -8,7 +8,14 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides **142 free tools across 16 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides **147 free tools across 17 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+**Pipefitters & Plumbers** (17th domain, added April 2026, blue-400 color scheme):
+- Rolling Offset Calculator (`/pipefitter-rolling-offset`): True offset = √(rise²+spread²), travel & run for 22½°/30°/45°/60° fittings — all-angle comparison table
+- Pipe Slope/Grade Calculator (`/pipefitter-pipe-slope`): Slope in/ft, grade %, ratio, total drop — IPC 2021 §708.1 min-slope code check, Manning's half-full velocity (n=0.013)
+- Fitting Makeup & Spool Length (`/pipefitter-fitting-makeup`): NPT thread engagement per ASME B1.20.1 for 14 sizes, C-to-F for 90°/45°/tee, multi-leg spool cut-length calculator
+- Water Supply Pipe Sizing (`/pipefitter-pipe-sizing`): Hunter's method — fixture count → WSFUs → GPM → Hazen-Williams copper Type L sizing (velocity + hf limits)
+- Pipe Offset Calculator (`/pipefitter-pipe-offset`): Standard (1-plane) and rolling (2-plane) offset, travel & run for any fitting angle, all-angle table
 
 **Carpentry & Construction Math** (16th domain, added April 2026, yellow-400 color scheme):
 - Stair Calculator (`/carpenter-stair-calculator`): Riser count, height, tread, stringer length, plumb/seat cut, IRC 2021 code check, Blondel's formula, step layout table

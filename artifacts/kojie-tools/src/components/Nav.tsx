@@ -257,6 +257,19 @@ const CATEGORIES = [
     ],
   },
   {
+    key: "pipefitters",
+    label: "PIPEFITTERS",
+    fullLabel: "Pipefitters & Plumbers",
+    twoCol: false,
+    tools: [
+      { label: "Rolling Offset Calculator",    path: "/pipefitter-rolling-offset",   desc: "True offset · travel · run for 22½°/30°/45°/60° fittings — rise + spread to pipe cut length" },
+      { label: "Pipe Slope / Grade",           path: "/pipefitter-pipe-slope",       desc: "Total drop · slope % · ratio · IPC minimum slope code check · Manning's half-full velocity" },
+      { label: "Fitting Makeup & Spool Length",path: "/pipefitter-fitting-makeup",   desc: "NPT thread engagement · center-to-face dimensions · cut pipe length from C-to-C measurements" },
+      { label: "Water Supply Pipe Sizing",     path: "/pipefitter-pipe-sizing",      desc: "Hunter's method: fixture units → design GPM → copper type L pipe size (velocity + head loss)" },
+      { label: "Pipe Offset Calculator",       path: "/pipefitter-pipe-offset",      desc: "Standard and rolling offsets — travel & run for any fitting angle, with all-angle comparison table" },
+    ],
+  },
+  {
     key: "machine-shop",
     label: "MACHINE SHOP",
     fullLabel: "Machine Shop & Precision Machining",

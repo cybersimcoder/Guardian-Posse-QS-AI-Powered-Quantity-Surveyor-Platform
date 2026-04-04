@@ -205,6 +205,14 @@ const CARPENTER_TOOLS: ToolDef[] = [
   { slug: "carpenter-post-footing",       label: "Post Footing Calculator",       desc: "Deck and structural post footing: tributary area, total load (dead + live × safety factor), required footing area, round tube form size, frost depth, concrete volume in bags", icon: <Building2 className="w-5 h-5" />, hot: true },
 ];
 
+const PIPEFITTER_TOOLS: ToolDef[] = [
+  { slug: "pipefitter-rolling-offset",  label: "Rolling Offset Calculator",    desc: "True offset from rise and spread, then travel and run for 22½°, 30°, 45°, and 60° fittings — the most searched pipefitter field calculation. All-fitting comparison table.", icon: <Crosshair className="w-5 h-5" />, hot: true },
+  { slug: "pipefitter-pipe-slope",      label: "Pipe Slope / Grade",           desc: "Drainage slope calculator: slope in/ft, grade %, slope ratio, total drop over any run length — IPC 2021 §708.1 minimum slope code check, Manning's half-full velocity for self-cleaning verification.", icon: <TrendingDown className="w-5 h-5" />, hot: true },
+  { slug: "pipefitter-fitting-makeup",  label: "Fitting Makeup & Spool Length",desc: "NPT thread engagement (makeup) per ASME B1.20.1 for 14 pipe sizes — center-to-face dimensions for 90° elbows, 45° elbows, and tees. Cut pipe length from C-to-C measurements. Multi-leg spool calculator.", icon: <Ruler className="w-5 h-5" />, hot: true },
+  { slug: "pipefitter-pipe-sizing",     label: "Water Supply Pipe Sizing",     desc: "Hunter's method: count fixtures → total WSFUs → design GPM from Hunter's curve — then Hazen-Williams velocity and head loss for every copper Type L size. Recommends smallest pipe that stays within velocity and head loss limits.", icon: <Gauge className="w-5 h-5" />, hot: true },
+  { slug: "pipefitter-pipe-offset",     label: "Pipe Offset Calculator",       desc: "Standard single-plane offset and rolling offset: travel and run (advance) for any fitting angle. All-angle comparison table. Switch between standard and rolling mode — combines with Rolling Offset for complete field layout.", icon: <ArrowRightLeft className="w-5 h-5" />, hot: true },
+];
+
 const MACHINE_SHOP_TOOLS: ToolDef[] = [
   { slug: "machinist-tap-drill",       label: "Tap & Drill Master",           desc: "Complete UNC/UNF/Metric tap drill chart — 75% and 50% thread engagement, number/letter drill decimal equivalents, fraction↔decimal↔mm converter. The definitive at-the-vise reference.", icon: <Grid3x3 className="w-5 h-5" />, hot: true },
   { slug: "machinist-feeds-speeds",    label: "Feeds & Speeds Calculator",    desc: "24 materials × HSS and carbide — SFM tables, RPM, feed rate, chip load with visual gauge output. Operations: end mill, slot, face mill, drill, ream, tap, OD turning, boring.", icon: <Gauge className="w-5 h-5" />, hot: true },
@@ -405,6 +413,19 @@ const CATEGORY_META = [
     headline: "Stair Layout · Rafter Lengths · Crown Molding Angles · Board Feet · Post Footings",
     desc: "5 free tools built from the job site up — the math carpenters actually do on every project. Stair calculator (IRC riser/tread code check, Blondel's comfort rule, full step layout table), rafter calculator (common, hip, valley, and jack by unit-length method), crown molding compound miter and bevel angles (flat-on-table and nested, any spring angle, any corner angle), board feet estimator with waste factor, and post footing sizing (tributary area, soil bearing, frost depth, tube form diameter, concrete bag count).",
     tools: CARPENTER_TOOLS,
+  },
+  {
+    key: "pipefitters",
+    label: "Pipefitters & Plumbers",
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/20 hover:border-blue-500/50",
+    glow: "from-blue-500/10 to-transparent",
+    badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    icon: <Droplets className="w-6 h-6" />,
+    headline: "Rolling Offset · Pipe Slope · Fitting Makeup · Hunter's Sizing · Pipe Offset",
+    desc: "5 free field-ready tools for pipefitters and plumbers — the calculations you actually run on every job. Rolling offset calculator (true offset from rise + spread, travel and run for all standard fitting angles), pipe slope and grade (total drop, IPC minimum slope code check, Manning's self-cleaning velocity), fitting makeup and spool cut length (NPT thread engagement per ASME B1.20.1, center-to-face, multi-leg spool calculator), water supply pipe sizing (Hunter's method: fixture units → GPM → Hazen-Williams copper Type L sizing), and pipe offset calculator (standard single-plane and rolling mode).",
+    tools: PIPEFITTER_TOOLS,
   },
   {
     key: "machine-shop",
