@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Info, Activity } from "lucide-react";
+import { bridgeMda } from "@/lib/calcDataBridge";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}mda-calculator`;
@@ -23,28 +26,35 @@ export default function MDACalculator() {
   const [result, setResult] = useState<null | Result>(null);
   const [error,  setError]  = useState("");
 
+  const [dcglBridge, setDcglBridge] = useState<null | { isotope: string; dcglW: number; unit: string }>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("kojie_bridge_dcgl");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setDcglBridge(parsed);
+      }
+    } catch {}
+  }, []);
+
   function calculate() {
     setError(""); setResult(null);
-    const Rb  = parseFloat(background); // cpm
-    const t   = parseFloat(countTime);  // minutes
+    const Rb  = parseFloat(background);
+    const t   = parseFloat(countTime);
     const E   = parseFloat(efficiency) / 100;
     const Y   = parseFloat(yield_);
-    const n   = parseInt(blanks) || 1;  // # of blank measurements for background estimate
+    const n   = parseInt(blanks) || 1;
 
     if (!Rb || Rb < 0)  { setError("Enter a non-negative background count rate."); return; }
     if (!t  || t <= 0)  { setError("Enter a positive counting time."); return; }
     if (!E  || E <= 0 || E > 1) { setError("Detector efficiency must be between 0 and 100%."); return; }
     if (!Y  || Y <= 0 || Y > 1) { setError("Radiation yield must be between 0.01 and 1.0."); return; }
 
-    const Nb = Rb * t;                       // background counts during count time
-
-    // Currie (1968) / ANSI N13.30 / MARLAP formulas
-    // Decision threshold (Lc) — net signal above which detection is claimed (α = 0.05)
+    const Nb = Rb * t;
     const Lc = 2.33 * Math.sqrt(Nb * (1 + 1/n));
-    // MDA (Ld) — signal level that would yield detection with 95% probability (β = 0.05)
     const Ld = 4.65 * Math.sqrt(Nb * (1 + 1/n)) + 2.71;
 
-    // Convert to activity units
     const MDA_cpm = Ld / t;
     const MDA_dpm = MDA_cpm / (E * Y);
     const MDA_Bq  = MDA_dpm / 60;
@@ -53,7 +63,10 @@ export default function MDACalculator() {
     const decisCpm = Lc / t;
     const decisDpm = decisCpm / (E * Y);
 
-    setResult({ Nb, Ld, Lc, MDA_cpm, MDA_dpm, MDA_Bq, MDA_pCi, decisCpm, decisDpm });
+    const r = { Nb, Ld, Lc, MDA_cpm, MDA_dpm, MDA_Bq, MDA_pCi, decisCpm, decisDpm };
+    setResult(r);
+
+    bridgeMda.save({ mdaDpm: MDA_dpm, lcDpm: decisDpm, efficiency: E, yieldFraction: Y });
   }
 
   const jsonLd = {
@@ -97,6 +110,11 @@ export default function MDACalculator() {
         jsonLd={jsonLd}
       />
 
+      <NuclearAIPanel
+        toolName="MDA Calculator"
+        context="Currie (1968) / ANSI N13.30 / MARLAP Minimum Detectable Activity formula. Key concepts: background count rate (Rb), counting time (t), detector efficiency (E), radiation yield (Y). Lc = 2.33√Nb; Ld = 4.65√Nb + 2.71. MDA (dpm) = Ld/t / (E×Y). Regulatory refs: MARLAP Chapter 20, ANSI N13.30, NUREG-1575 §6.6. After calculating MDA, compare it to DCGL_W — if MDA > DCGL_W/3 your instrument may be too insensitive for MARSSIM clearance surveys."
+      />
+
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
@@ -111,6 +129,15 @@ export default function MDACalculator() {
             and efficiency to calculate MDA and decision threshold (Lc) in dpm, Bq, and pCi.
           </p>
         </div>
+
+        {dcglBridge && (
+          <CrossCalcBanner
+            tool="DCGL Calculator"
+            detail={`${dcglBridge.isotope} DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit} — compare your MDA against this clearance limit`}
+            storageKey="mda_dcgl_banner"
+            onLoad={() => {}}
+          />
+        )}
 
         <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -188,6 +215,19 @@ export default function MDACalculator() {
               <Row label="MDA count signal (Ld)"            value={`4.65 × √(${result.Nb.toFixed(1)}) + 2.71 = ${result.Ld.toFixed(2)} counts`} />
               <Row label="MDA net count rate"               value={`${result.Ld.toFixed(2)} ÷ ${countTime} min = ${result.MDA_cpm.toFixed(3)} cpm`} />
               <Row label="MDA activity"                     value={`${result.MDA_cpm.toFixed(3)} ÷ (E=${parseFloat(efficiency)/100} × Y=${yield_}) = ${result.MDA_dpm.toFixed(2)} dpm`} highlight />
+            </div>
+
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold text-foreground">Compare MDA to your site DCGL_W</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">NUREG-1575 §6.6 requires MDA ≤ DCGL_W / 3 for MARSSIM clearance surveys. Use the DCGL Calculator to determine your site-specific limit.</p>
+              </div>
+              <a
+                href={`${BASE}dcgl-calculator`}
+                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap"
+              >
+                DCGL Calculator →
+              </a>
             </div>
 
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">

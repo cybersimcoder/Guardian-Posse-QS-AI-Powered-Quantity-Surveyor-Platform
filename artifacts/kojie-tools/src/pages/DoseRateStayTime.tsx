@@ -21,10 +21,13 @@ import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   AlertTriangle, CheckCircle2, Printer, Info,
-  Plus, Trash2, ShieldAlert, Clock, Activity,
+  Plus, Trash2, ShieldAlert, Clock, Activity, ArrowRight,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import { bridgeDoseRate } from "@/lib/calcDataBridge";
+
+const BASE = import.meta.env.BASE_URL as string;
 
 // ── Posting Thresholds — 10 CFR 835.603 ──────────────────────────────────────
 // All thresholds at 30 cm from source / accessible surface, in mrem/hr
@@ -252,6 +255,18 @@ export default function DoseRateStayTime() {
   // ── Helpers ───────────────────────────────────────────────────────────────
   const hasResult = netMeasRate > 0;
   const fieldCls  = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
+
+  // Save to bridge for ALARA Calculator cross-link
+  useEffect(() => {
+    if (!hasResult || totalPlannedDose <= 0) return;
+    const firstLoc = locResults[0];
+    bridgeDoseRate.save({
+      locationName: (firstLoc as any)?.name || "Survey Location",
+      doseRateMremHr: rateAt30cm,
+      stayTimeMin: stayTimes[0]?.budget * 60 || 0,
+      doseMrem: totalPlannedDose,
+    });
+  }, [hasResult, totalPlannedDose, rateAt30cm]);
   const labelCls  = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function UnitSelect({ options, value, onChange }: { options: { label: string }[]; value: number; onChange: (v: number) => void }) {
@@ -630,6 +645,25 @@ export default function DoseRateStayTime() {
             </div>
           )}
         </div>
+
+        {/* ALARA next step prompt */}
+        {hasResult && (
+          <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 flex items-center gap-4 flex-wrap">
+            <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center shrink-0">
+              <ArrowRight className="w-4 h-4 text-secondary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold text-foreground">Track this dose event against a worker's annual limit</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Use the ALARA Calculator to log this job's dose, compare against the 5,000 mrem/yr 10 CFR 835.202 limit, and track cumulative exposure over the year.</p>
+            </div>
+            <a
+              href={`${BASE}alara-calculator`}
+              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap"
+            >
+              ALARA Calculator →
+            </a>
+          </div>
+        )}
 
         {/* ── FORMAL REPORT ─────────────────────────────────────────────────── */}
         <div className="bg-card border border-border rounded-2xl overflow-hidden">

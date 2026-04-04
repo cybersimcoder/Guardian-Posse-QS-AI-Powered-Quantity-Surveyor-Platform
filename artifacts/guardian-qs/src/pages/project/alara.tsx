@@ -506,6 +506,25 @@ export default function ALARADashboard() {
         <AddDoseModal projectId={projectId} onClose={() => setShowAddModal(false)} onSaved={handleSaved} />
       )}
 
+      {/* Kojie Tools cross-link */}
+      <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-4 flex items-center gap-4 mt-2">
+        <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center shrink-0">
+          <ArrowRight className="w-4 h-4 text-secondary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-bold text-foreground">Need to estimate a dose for a new task?</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Use the free ALARA Dose Estimator on Kojie Tools — calculate stay time, dose rate at distance, and 10 CFR 835 area posting before a worker enters.</p>
+        </div>
+        <a
+          href={`${window.location.origin}/kojie-tools/alara-calculator`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap"
+        >
+          ALARA Calculator →
+        </a>
+      </div>
+
       <AIInsightPanel projectId={projectId} page="alara" />
     </div>
   );

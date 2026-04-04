@@ -103,3 +103,33 @@ export const bridgeFaultCurrent = {
   load: () => load<FaultCurrentBridgeData>(K_FAULT),
   clear: () => { try { localStorage.removeItem(K_FAULT); } catch {} },
 };
+
+export interface DoseRateBridgeData {
+  locationName: string;
+  doseRateMremHr: number;
+  stayTimeMin: number;
+  doseMrem: number;
+}
+
+const K_DOSE_RATE = "kojie_bridge_dose_rate";
+
+export const bridgeDoseRate = {
+  save: (data: DoseRateBridgeData) => save(K_DOSE_RATE, data),
+  load: () => load<DoseRateBridgeData>(K_DOSE_RATE),
+  clear: () => { try { localStorage.removeItem(K_DOSE_RATE); } catch {} },
+};
+
+export interface MdaBridgeData {
+  mdaDpm: number;
+  lcDpm: number;
+  efficiency: number;
+  yieldFraction: number;
+}
+
+const K_MDA = "kojie_bridge_mda";
+
+export const bridgeMda = {
+  save: (data: MdaBridgeData) => save(K_MDA, data),
+  load: () => load<MdaBridgeData>(K_MDA),
+  clear: () => { try { localStorage.removeItem(K_MDA); } catch {} },
+};

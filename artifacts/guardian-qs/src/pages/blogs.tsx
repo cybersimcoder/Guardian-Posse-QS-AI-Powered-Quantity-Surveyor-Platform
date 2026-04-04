@@ -1,23 +1,31 @@
-import { BookOpen, ExternalLink, Clock, Tag } from "lucide-react";
+import { BookOpen, ExternalLink, Clock, Tag, Calculator } from "lucide-react";
 
-const POSTS = [
+interface Post {
+  slug: string;
+  title: string;
+  category: string;
+  readTime: string;
+  relatedTool?: { label: string; path: string };
+}
+
+const POSTS: Post[] = [
   { slug: "kojie-works-platform-integration-autospec-guardian-qs", title: "One Project, Three Tools: How Kojie.works Connects AutoSpec, Kojie Tools, and Guardian QS", category: "Software", readTime: "6 min read" },
   { slug: "marssim-software-2026",                       title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026",                              category: "Software",           readTime: "8 min read" },
-  { slug: "dcgl-calculator-guide",                       title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained",                   category: "Nuclear — Technical", readTime: "10 min read" },
+  { slug: "dcgl-calculator-guide",                       title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained",                   category: "Nuclear — Technical", readTime: "10 min read", relatedTool: { label: "DCGL Calculator", path: "dcgl-calculator" } },
   { slug: "nuclear-decommissioning-quantity-surveyor",   title: "Why Nuclear Decommissioning Projects Fail: The Missing Quantity Surveyor",                        category: "Industry Analysis",   readTime: "7 min read" },
-  { slug: "marssim-wilcoxon-rank-sum-test",              title: "MARSSIM Wilcoxon Rank Sum Test: Step-by-Step Guide + Free Calculator",                           category: "Nuclear — Technical", readTime: "12 min read" },
-  { slug: "nrc-license-termination-checklist",           title: "NRC License Termination: The 14-Step Checklist (10 CFR 20.1402)",                                category: "Regulatory",          readTime: "9 min read" },
-  { slug: "marssim-survey-unit-classification",          title: "MARSSIM Survey Unit Classification: How to Get Class 1, 2, and 3 Right",                         category: "Nuclear — Technical", readTime: "9 min read" },
+  { slug: "marssim-wilcoxon-rank-sum-test",              title: "MARSSIM Wilcoxon Rank Sum Test: Step-by-Step Guide + Free Calculator",                           category: "Nuclear — Technical", readTime: "12 min read", relatedTool: { label: "WRS Calculator", path: "wrs-calculator" } },
+  { slug: "nrc-license-termination-checklist",           title: "NRC License Termination: The 14-Step Checklist (10 CFR 20.1402)",                                category: "Regulatory",          readTime: "9 min read",  relatedTool: { label: "WRS Calculator", path: "wrs-calculator" } },
+  { slug: "marssim-survey-unit-classification",          title: "MARSSIM Survey Unit Classification: How to Get Class 1, 2, and 3 Right",                         category: "Nuclear — Technical", readTime: "9 min read",  relatedTool: { label: "Sample Size Calculator", path: "sample-size-calculator" } },
   { slug: "nuclear-decommissioning-contract-structure",  title: "Nuclear Decommissioning Contracts: Payment Milestones, Scope, and Avoiding Costly Disputes",      category: "Contract & Legal",    readTime: "8 min read" },
-  { slug: "alara-nuclear-decommissioning",               title: "ALARA in Nuclear Decommissioning: What the NRC Actually Requires You to Document",                category: "Regulatory",          readTime: "7 min read" },
+  { slug: "alara-nuclear-decommissioning",               title: "ALARA in Nuclear Decommissioning: What the NRC Actually Requires You to Document",                category: "Regulatory",          readTime: "7 min read",  relatedTool: { label: "ALARA Calculator", path: "alara-calculator" } },
   { slug: "nuclear-decommissioning-project-delays",      title: "Why Nuclear Decommissioning Projects Are Always Late: 7 Root Causes (And How to Prevent Them)",  category: "Project Management",  readTime: "8 min read" },
-  { slug: "minimum-detectable-concentration-nuclear",    title: "Minimum Detectable Concentration (MDC) in Nuclear Decommissioning: Calculation Guide",            category: "Nuclear — Technical", readTime: "10 min read" },
+  { slug: "minimum-detectable-concentration-nuclear",    title: "Minimum Detectable Concentration (MDC) in Nuclear Decommissioning: Calculation Guide",            category: "Nuclear — Technical", readTime: "10 min read", relatedTool: { label: "MDA Calculator", path: "mda-calculator" } },
   { slug: "photographic-evidence-nuclear-decommissioning", title: "Photographic Evidence in Nuclear Decommissioning: What NRC Expects and How AI Vision Quantifies Progress", category: "Documentation",   readTime: "9 min read" },
-  { slug: "instrument-calibration-chain-of-custody-marssim", title: "Radiation Instrument Calibration and Chain of Custody for MARSSIM Final Status Surveys",    category: "Instrumentation",     readTime: "8 min read" },
-  { slug: "gamma-shielding-hvl-nuclear-dd",              title: "Gamma Shielding for Nuclear D&D: The HVL Method Explained",                                       category: "Nuclear — Technical", readTime: "7 min read" },
-  { slug: "marssim-scan-survey-grid-planning",           title: "MARSSIM Scan Survey Grid Planning: Spacing, Coverage, and Time Estimation",                       category: "Nuclear — Technical", readTime: "8 min read" },
-  { slug: "10-cfr-61-waste-classification-nuclear-dd",   title: "10 CFR 61 Waste Classification: How to Classify Your Nuclear D&D Waste",                         category: "Regulatory",          readTime: "9 min read" },
-  { slug: "decay-in-storage-nuclear-dd-cost-strategy",   title: "Decay-in-Storage: The Nuclear D&D Cost Strategy Most Projects Ignore",                            category: "Project Management",  readTime: "7 min read" },
+  { slug: "instrument-calibration-chain-of-custody-marssim", title: "Radiation Instrument Calibration and Chain of Custody for MARSSIM Final Status Surveys",    category: "Instrumentation",     readTime: "8 min read",  relatedTool: { label: "MDA Calculator", path: "mda-calculator" } },
+  { slug: "gamma-shielding-hvl-nuclear-dd",              title: "Gamma Shielding for Nuclear D&D: The HVL Method Explained",                                       category: "Nuclear — Technical", readTime: "7 min read",  relatedTool: { label: "Shielding Calculator", path: "shielding-calculator" } },
+  { slug: "marssim-scan-survey-grid-planning",           title: "MARSSIM Scan Survey Grid Planning: Spacing, Coverage, and Time Estimation",                       category: "Nuclear — Technical", readTime: "8 min read",  relatedTool: { label: "Scan Planner", path: "scan-planner" } },
+  { slug: "10-cfr-61-waste-classification-nuclear-dd",   title: "10 CFR 61 Waste Classification: How to Classify Your Nuclear D&D Waste",                         category: "Regulatory",          readTime: "9 min read",  relatedTool: { label: "Waste Class Calculator", path: "waste-classification" } },
+  { slug: "decay-in-storage-nuclear-dd-cost-strategy",   title: "Decay-in-Storage: The Nuclear D&D Cost Strategy Most Projects Ignore",                            category: "Project Management",  readTime: "7 min read",  relatedTool: { label: "Decay Storage Calculator", path: "decay-storage" } },
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -58,7 +66,7 @@ export default function Blogs() {
       </div>
 
       <div className="grid gap-3">
-        {POSTS.map((post, i) => (
+        {POSTS.map((post) => (
           <a
             key={post.slug}
             href={`${BASE_SITE}/blog/${post.slug}`}
@@ -79,6 +87,18 @@ export default function Blogs() {
                   <Clock className="w-2.5 h-2.5" />
                   {post.readTime}
                 </span>
+                {post.relatedTool && (
+                  <a
+                    href={`${BASE_SITE}/${post.relatedTool.path}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border bg-orange-500/10 text-orange-400 border-orange-500/20 hover:bg-orange-500/20 transition-colors"
+                  >
+                    <Calculator className="w-2.5 h-2.5" />
+                    {post.relatedTool.label} →
+                  </a>
+                )}
               </div>
               <h3 className="text-sm font-semibold text-foreground leading-snug group-hover:text-primary transition-colors">
                 {post.title}

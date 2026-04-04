@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck, FolderOpen, ChevronDown } from "lucide-react";
+import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck, FolderOpen, ChevronDown, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -743,6 +744,23 @@ Collins Federal Services retains responsibility for all regulatory submissions.
             })}
           </div>
         </div>
+      </div>
+
+      {/* Workflow next step */}
+      <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-4 flex items-center gap-4">
+        <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center shrink-0">
+          <ArrowRight className="w-4 h-4 text-orange-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-bold text-foreground">Next step: Schedule Snapshot</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">After documenting your site's regulatory context, capture a live schedule status to measure earned value and track project progress.</p>
+        </div>
+        <Link
+          href="/schedule-snapshot"
+          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold hover:bg-orange-500/20 transition-colors whitespace-nowrap"
+        >
+          Schedule Snapshot →
+        </Link>
       </div>
 
       {/* Footer CTA */}

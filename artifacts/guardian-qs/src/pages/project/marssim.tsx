@@ -706,6 +706,29 @@ export default function MarssimSurvey() {
         title="MARSSIM Survey — Applicable Regulations"
       />
 
+      {/* ── Kojie Tools Quick Calcs ───────────────────────────────────────── */}
+      <div className="rounded-xl border border-border/60 bg-card/50 px-4 py-2.5 flex items-center gap-3 flex-wrap">
+        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">Quick Calcs:</span>
+        {[
+          { label: "DCGL Calculator", path: "dcgl-calculator" },
+          { label: "WRS Test",         path: "wrs-calculator" },
+          { label: "Sample Size",      path: "sample-size-calculator" },
+          { label: "MDA Calculator",   path: "mda-calculator" },
+          { label: "Scan Planner",     path: "scan-planner" },
+        ].map(c => (
+          <a
+            key={c.path}
+            href={`${window.location.origin}/kojie-tools/${c.path}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-border text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
+          >
+            <Calculator className="w-3 h-3" />
+            {c.label}
+          </a>
+        ))}
+      </div>
+
       {/* ── Main tabs ──────────────────────────────────────────────────────── */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="bg-card border border-border w-full justify-start gap-1 p-1 h-auto flex-wrap">
