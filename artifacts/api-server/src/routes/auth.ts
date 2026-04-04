@@ -7,6 +7,10 @@ import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 const router = Router();
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
 const TRIAL_DAYS = 14;
+const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
+  console.warn('[auth] WARNING: ADMIN_KEY env var is not set — using insecure default. Set ADMIN_KEY in production.');
+  return 'kojie-admin-2025';
+})();
 
 function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean; trialDaysLeft: number } {
   if (!trialStartedAt) return { trialActive: false, trialDaysLeft: 0 };
@@ -21,6 +25,14 @@ const otpStore = new Map<string, OtpEntry>();
 const OTP_TTL_MS = 15 * 60 * 1000;
 const OTP_RATE_LIMIT_MS = 60 * 1000;
 const MAX_ATTEMPTS = 5;
+
+// Purge expired OTP entries every 5 minutes to prevent unbounded memory growth
+setInterval(() => {
+  const now = Date.now();
+  for (const [email, entry] of otpStore.entries()) {
+    if (now > entry.expiresAt) otpStore.delete(email);
+  }
+}, 5 * 60 * 1000).unref();
 
 function generateOtp(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -207,7 +219,7 @@ router.post('/auth/verify-otp', async (req, res) => {
 // ── GET /admin/sessions ───────────────────────────────────────────────────
 router.get('/admin/sessions', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
   return res.json(sessions);
 });
@@ -215,7 +227,7 @@ router.get('/admin/sessions', async (req, res) => {
 // ── GET /admin/leads ──────────────────────────────────────────────────────
 router.get('/admin/leads', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
   return res.json(leads);
 });
@@ -223,7 +235,7 @@ router.get('/admin/leads', async (req, res) => {
 // ── GET /admin/stats ──────────────────────────────────────────────────────
 router.get('/admin/stats', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== (process.env.ADMIN_KEY ?? 'kojie-admin-2025')) return res.status(403).json({ error: 'Forbidden' });
+  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const [sessions, leads] = await Promise.all([
     db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
     db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),

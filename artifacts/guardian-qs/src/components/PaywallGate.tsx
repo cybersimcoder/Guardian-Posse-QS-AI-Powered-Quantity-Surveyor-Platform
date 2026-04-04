@@ -1480,9 +1480,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     week: "Weeks 3–4",
                     phase: "Compliance Jumpstart",
                     icon: "✅",
-                    color: "rgba(129,140,248,0.08)",
-                    border: "rgba(129,140,248,0.25)",
-                    accent: "#818cf8",
+                    color: "rgba(56,189,248,0.08)",
+                    border: "rgba(56,189,248,0.25)",
+                    accent: "#38bdf8",
                     items: [
                       "First FSS cycle run with full NRC-ready audit trail",
                       "10 CFR 20.1402 DCGL_W documents generated and reviewed",
@@ -1513,13 +1513,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             {/* ── Initial Compliance Support ── */}
-            <div className="rounded-2xl p-6 space-y-4" style={{ background: "rgba(129,140,248,0.05)", border: "1px solid rgba(129,140,248,0.2)" }}>
+            <div className="rounded-2xl p-6 space-y-4" style={{ background: "rgba(56,189,248,0.05)", border: "1px solid rgba(56,189,248,0.2)" }}>
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(129,140,248,0.12)", border: "1px solid rgba(129,140,248,0.3)" }}>
-                  <BadgeCheck className="w-4 h-4" style={{ color: "#818cf8" }} />
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(56,189,248,0.12)", border: "1px solid rgba(56,189,248,0.3)" }}>
+                  <BadgeCheck className="w-4 h-4" style={{ color: "#38bdf8" }} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(129,140,248,0.7)" }}>Included in every tier</p>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(56,189,248,0.7)" }}>Included in every tier</p>
                   <p className="text-sm font-bold text-foreground">Initial Compliance Support Package</p>
                 </div>
               </div>
@@ -1536,7 +1536,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   ["Audit-ready calculation archive from day one", "Every calculation run, every AI consensus result, every report is crypto-signed and timestamped — ready for NRC inspector or DCAS auditor review."],
                 ] as [string, string][]).map(([heading, detail]) => (
                   <div key={heading} className="flex items-start gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "#818cf8" }} />
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "#38bdf8" }} />
                     <div>
                       <p className="text-xs font-semibold text-foreground leading-tight">{heading}</p>
                       <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">{detail}</p>

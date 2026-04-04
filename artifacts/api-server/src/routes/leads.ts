@@ -5,7 +5,10 @@ import { sendWelcomeEmail } from "../emailService";
 
 const router = Router();
 
-const ADMIN_KEY = process.env.ADMIN_KEY ?? "kojie-admin-2025";
+const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
+  console.warn('[leads] WARNING: ADMIN_KEY env var is not set — using insecure default. Set ADMIN_KEY in production.');
+  return 'kojie-admin-2025';
+})();
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"] as string | undefined;
