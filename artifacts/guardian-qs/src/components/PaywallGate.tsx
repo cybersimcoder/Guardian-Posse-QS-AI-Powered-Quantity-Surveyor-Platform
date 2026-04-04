@@ -1443,6 +1443,109 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </p>
             </div>
 
+            {/* ── Discovery Process ── */}
+            <div className="space-y-4">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">How it works — from signature to signed-off</p>
+              <div className="grid sm:grid-cols-3 gap-3">
+                {([
+                  {
+                    week: "Week 0",
+                    phase: "Discovery Call",
+                    icon: "🔍",
+                    color: "rgba(212,168,67,0.12)",
+                    border: "rgba(212,168,67,0.3)",
+                    accent: "#d4a843",
+                    items: [
+                      "Map your active sites, isotope set, and NRC/DOE schedule",
+                      "Audit your current tooling — what's manual, what's at risk",
+                      "Identify your #1 compliance gap and the cost of leaving it open",
+                      "Agree on success criteria before anything is signed",
+                    ],
+                  },
+                  {
+                    week: "Weeks 1–2",
+                    phase: "Platform Configuration",
+                    icon: "⚙️",
+                    color: "rgba(0,204,160,0.08)",
+                    border: "rgba(0,204,160,0.25)",
+                    accent: "#00cca0",
+                    items: [
+                      "Guardian QS configured for your specific project — site zones, survey unit boundaries, isotope DCGLs",
+                      "MARSSIM survey design loaded: scan MDAs, instrument efficiencies, survey classification",
+                      "Team accounts provisioned, role-based access set, audit trail activated",
+                      "First live calculation run validated against your existing HP data",
+                    ],
+                  },
+                  {
+                    week: "Weeks 3–4",
+                    phase: "Compliance Jumpstart",
+                    icon: "✅",
+                    color: "rgba(129,140,248,0.08)",
+                    border: "rgba(129,140,248,0.25)",
+                    accent: "#818cf8",
+                    items: [
+                      "First FSS cycle run with full NRC-ready audit trail",
+                      "10 CFR 20.1402 DCGL_W documents generated and reviewed",
+                      "MARSSIM WRS and Sign test outputs validated against your survey data",
+                      "Team signed off — every power user confident and independently productive",
+                    ],
+                  },
+                ] as const).map((step, i) => (
+                  <div key={i} className="rounded-xl p-4 space-y-3" style={{ background: step.color, border: `1px solid ${step.border}` }}>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{step.icon}</span>
+                      <div>
+                        <p className="text-[9px] font-mono uppercase tracking-widest" style={{ color: step.accent }}>{step.week}</p>
+                        <p className="text-sm font-bold text-foreground leading-tight">{step.phase}</p>
+                      </div>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {step.items.map((item, j) => (
+                        <li key={j} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                          <span className="shrink-0 mt-0.5" style={{ color: step.accent }}>▸</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── Initial Compliance Support ── */}
+            <div className="rounded-2xl p-6 space-y-4" style={{ background: "rgba(129,140,248,0.05)", border: "1px solid rgba(129,140,248,0.2)" }}>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: "rgba(129,140,248,0.12)", border: "1px solid rgba(129,140,248,0.3)" }}>
+                  <BadgeCheck className="w-4 h-4" style={{ color: "#818cf8" }} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: "rgba(129,140,248,0.7)" }}>Included in every tier</p>
+                  <p className="text-sm font-bold text-foreground">Initial Compliance Support Package</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Signing a license isn't enough — your first regulatory deliverable is the real test. Every Enterprise Transformation package includes a structured compliance support period so your team exits onboarding with documents, not questions.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {([
+                  ["NRC License Termination Plan (LTP) alignment", "We map your platform outputs to your LTP structure — DCGL tables, FSS design, and release criteria formatted for NRC review."],
+                  ["MARSSIM Final Status Survey design review", "Survey unit boundaries, scan frequencies, instrument MDAs, and classification table reviewed against your specific site conditions."],
+                  ["10 CFR 20.1402 DCGL_W documentation", "Derived Concentration Guideline Level calculations for your isotope mix — multi-pathway TEDE, dose conversion factors, and area factors applied."],
+                  ["CMMC Level 2 / NIST 800-171 gap assessment", "For defense contractors (Collins Federal Services, DOE contractors) — 110-control gap analysis with a prioritized remediation plan for your audit window."],
+                  ["30-day direct access compliance window", "Not a help desk ticket. A direct line to the founder for any compliance question during your first 30 days — email, call, or async video review."],
+                  ["Audit-ready calculation archive from day one", "Every calculation run, every AI consensus result, every report is crypto-signed and timestamped — ready for NRC inspector or DCAS auditor review."],
+                ] as [string, string][]).map(([heading, detail]) => (
+                  <div key={heading} className="flex items-start gap-2">
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "#818cf8" }} />
+                    <div>
+                      <p className="text-xs font-semibold text-foreground leading-tight">{heading}</p>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">{detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* 3-column pricing tiers */}
             <div className="grid md:grid-cols-3 gap-5">
 
