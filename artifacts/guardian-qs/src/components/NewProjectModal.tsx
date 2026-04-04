@@ -610,7 +610,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
 
                 {/* Photo structure */}
                 <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Photo Organisation Structure</p>
+                  <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Photo Organization Structure</p>
                   <div className="space-y-2">
                     {analysis.photoStructure.map((ps, i) => (
                       <div key={i} className="flex items-start gap-3">

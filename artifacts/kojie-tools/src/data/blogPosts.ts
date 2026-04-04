@@ -746,7 +746,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     content: `
 <h2>Why Photography is Regulatory Evidence, Not Just Record-Keeping</h2>
 <p>In most construction projects, photographs are a convenience — a way to settle disputes about progress or quality. In nuclear decommissioning, photographs are regulatory evidence. The NRC's <strong>NUREG-1757, Volume 1 (Consolidated NMSS Decommissioning Guidance)</strong> explicitly states that photographic documentation should support the Final Status Survey (FSS) report by providing visual confirmation that decontamination was performed, that contaminated components were removed, and that surfaces are accessible for measurement.</p>
-<p>Licensees who treat the photo library as a passive archive — thousands of images with no systematic organisation — consistently face NRC information requests asking for specific photographic evidence of decon in particular areas. If you can't retrieve "before and after photos for Level 3 Cell 3017" within minutes of an NRC request, you have a documentation problem regardless of how thorough your radiation survey data is.</p>
+<p>Licensees who treat the photo library as a passive archive — thousands of images with no systematic organization — consistently face NRC information requests asking for specific photographic evidence of decon in particular areas. If you can't retrieve "before and after photos for Level 3 Cell 3017" within minutes of an NRC request, you have a documentation problem regardless of how thorough your radiation survey data is.</p>
 
 <h2>The NUREG-1757 Photographic Requirements</h2>
 <p>NUREG-1757, Volume 1, Section 4.3 and related guidance sets out what photographic documentation is expected to cover during decommissioning:</p>
@@ -759,8 +759,8 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 </ul>
 <p>For Smith-East Laboratory at KUMC — a four-level, 32,600 sq ft facility — this translates to a substantial photo library that must be searchable by survey unit, date range, activity type, and room designation.</p>
 
-<h2>Organising Photos by Survey Unit, Not by Date</h2>
-<p>The most common photo documentation failure in nuclear decommissioning is organising the photo library chronologically. Date-ordered photo archives are nearly impossible to review during NRC inspections. The correct organisation is <strong>by survey unit</strong>, with date and activity as secondary fields.</p>
+<h2>Organizing Photos by Survey Unit, Not by Date</h2>
+<p>The most common photo documentation failure in nuclear decommissioning is organizing the photo library chronologically. Date-ordered photo archives are nearly impossible to review during NRC inspections. The correct organization is <strong>by survey unit</strong>, with date and activity as secondary fields.</p>
 <p>Each survey unit in your MARSSIM framework — whether a structure surface unit, a separate area, or an impacted land zone — should have its own photo folder or tag. Every photo associated with that unit must carry the survey unit identifier, the activity type (pre-decon, post-decon, removal, re-survey), and the date. This allows an NRC reviewer to pull up survey unit "L3-SU-07 (Level 3 East Wing)" and see the complete visual history of that unit in chronological order.</p>
 
 <h2>How AI Vision Quantifies Physical Progress from Photos</h2>

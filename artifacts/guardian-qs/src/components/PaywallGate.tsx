@@ -1438,7 +1438,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="flex items-start gap-3 px-5 py-4 rounded-xl" style={{ background: "rgba(212,168,67,0.05)", border: "1px solid rgba(212,168,67,0.2)" }}>
               <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#d4a843" }} />
               <p className="text-sm leading-relaxed" style={{ color: "rgba(212,168,67,0.85)" }}>
-                <strong className="text-white">Founding partner rates close end of Q2 2026.</strong> Lock your organisation in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
+                <strong className="text-white">Founding partner rates close end of Q2 2026.</strong> Lock your organization in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
                 <strong className="text-white">$4,000 in HP consultant-equivalent time.</strong> Waiting costs more than signing.
               </p>
             </div>

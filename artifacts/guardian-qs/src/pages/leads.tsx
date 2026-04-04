@@ -142,7 +142,7 @@ export default function Leads() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    {["Contact", "Organisation", "Source", "Message", "Date"].map((h) => (
+                    {["Contact", "Organization", "Source", "Message", "Date"].map((h) => (
                       <th key={h} className="px-6 py-3 text-left text-xs font-mono text-muted-foreground uppercase tracking-wider">
                         {h}
                       </th>

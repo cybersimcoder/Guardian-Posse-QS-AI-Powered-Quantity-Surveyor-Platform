@@ -286,7 +286,7 @@ export function exportLegalPDF(tab: string) {
       "Guardian Posse LLC (Kojie) is the Data Processor — processing Smith-East Lab data per contractual instructions from Collins Federal Services.",
       "Vision AI providers (Google, OpenAI, Anthropic, xAI) are Sub-processors under written agreements prohibiting training on customer data.",
     ], pageW, tab);
-    y = addSection(doc, y, "Technical & Organisational Security Measures", [
+    y = addSection(doc, y, "Technical & Organizational Security Measures", [
       "• AES-256 encryption at rest for all photos, MARSSIM data (C-14/H-3), BOQ records, and AI analysis results",
       "• TLS 1.3 minimum in transit — HSTS enforced on all web endpoints",
       "• FIPS 140-2 Level 3 compliant HSM for encryption key management",

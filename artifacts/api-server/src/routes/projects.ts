@@ -197,7 +197,7 @@ router.post("/projects/ai-assist", async (req, res) => {
         { step: "Verify C-14 and H-3 isotope DCGLs against site characterisation report", required: true },
         { step: "Confirm hot zone classifications (Class 1/2/3 survey units)", required: true },
       ] : []),
-      { step: "Set up photo organisation structure (buildings, wings, floors)", required: false },
+      { step: "Set up photo organization structure (buildings, wings, floors)", required: false },
       { step: "Invite team members and assign roles", required: false },
       { step: "Run first AI analysis batch", required: false },
     ],
