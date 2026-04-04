@@ -138,8 +138,8 @@ export default function PipefitterPipeSizing() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">IPC Table 604.3 · Hunter's Method</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">IPC Table 604.3 · Hunter's Method</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Water Supply Pipe Sizing</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -151,14 +151,14 @@ export default function PipefitterPipeSizing() {
           {/* Fixture counter */}
           <div className="bg-card border border-border rounded-xl p-5 space-y-3">
             <h2 className="font-semibold text-sm uppercase tracking-widest text-blue-400">Fixture Count</h2>
-            <p className="text-xs text-zinc-500">Click +/− to count fixtures. WSFUs per IPC Table 604.4.</p>
+            <p className="text-xs text-zinc-400">Click +/− to count fixtures. WSFUs per IPC Table 604.4.</p>
 
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {FIXTURES.map(f => (
                 <div key={f.name} className="flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-zinc-300 truncate">{f.name}</p>
-                    <p className="text-xs text-zinc-600">{f.wsfuTotal} WSFU each</p>
+                    <p className="text-xs text-zinc-500">{f.wsfuTotal} WSFU each</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button onClick={() => updateCount(f.name, -1)}
@@ -175,11 +175,11 @@ export default function PipefitterPipeSizing() {
 
             <div className="border-t border-border pt-3 grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Total Fixtures</p>
+                <p className="text-xs text-zinc-400">Total Fixtures</p>
                 <p className="text-base font-mono font-bold text-foreground">{totalFixtures()}</p>
               </div>
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Total WSFUs</p>
+                <p className="text-xs text-zinc-400">Total WSFUs</p>
                 <p className="text-base font-mono font-bold text-blue-200">{totalWSFU.toFixed(2)}</p>
               </div>
             </div>
@@ -195,10 +195,10 @@ export default function PipefitterPipeSizing() {
             <h2 className="font-semibold text-sm uppercase tracking-widest text-blue-400">
               Pipe Sizing — Copper Type L
             </h2>
-            <p className="text-xs text-zinc-500">Velocity 0.5–8.0 ft/s · Head loss ≤ 10 ft/100ft (H-W C=140)</p>
+            <p className="text-xs text-zinc-400">Velocity 0.5–8.0 ft/s · Head loss ≤ 10 ft/100ft (H-W C=140)</p>
 
             {totalWSFU === 0 ? (
-              <p className="text-sm text-zinc-500 italic">Add fixtures above to calculate pipe sizing</p>
+              <p className="text-sm text-zinc-400 italic">Add fixtures above to calculate pipe sizing</p>
             ) : (
               <>
                 {recommended && (
@@ -242,7 +242,7 @@ export default function PipefitterPipeSizing() {
                               : !p.velOk && p.vel > 8
                                 ? <span className="text-red-400">Too fast</span>
                                 : !p.velOk && p.vel < 0.5
-                                  ? <span className="text-zinc-500">Too slow</span>
+                                  ? <span className="text-zinc-400">Too slow</span>
                                   : !p.hfOk
                                     ? <span className="text-orange-400">High hf</span>
                                     : "—"
@@ -258,8 +258,8 @@ export default function PipefitterPipeSizing() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Method:</strong> Hunter's method per IPC 2021 Table 604.3 / ASPE PEDH Vol. 1</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Method:</strong> Hunter's method per IPC 2021 Table 604.3 / ASPE PEDH Vol. 1</p>
           <p>Hazen-Williams: C = 140 (copper/brass). Velocity limits: min 0.5 ft/s (sedimentation), max 8.0 ft/s (erosion, noise — IPC §604.3).</p>
           <p>For long runs, account for pressure losses — available static pressure and equivalent length of fittings must be verified separately.</p>
         </div>

@@ -98,7 +98,7 @@ export default function HVACDuctSizing() {
               <input type="number" min={10} max={50000} step={10} value={cfm}
                 onChange={e => setCfm(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-500 mt-1">CFM = cubic feet per minute</p>
+              <p className="text-xs text-zinc-400 mt-1">CFM = cubic feet per minute</p>
             </div>
 
             <div>
@@ -112,7 +112,7 @@ export default function HVACDuctSizing() {
                         : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
                     }`}>
                     <span className="font-semibold font-mono">{p.label}</span>
-                    <span className="float-right text-zinc-500 font-normal">{p.desc}</span>
+                    <span className="float-right text-zinc-400 font-normal">{p.desc}</span>
                   </button>
                 ))}
               </div>
@@ -161,7 +161,7 @@ export default function HVACDuctSizing() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-orange-400">
             Standard Rectangular Duct Equivalents
           </h2>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-zinc-400">
             ASHRAE formula: De = 1.3 × (a×b)^0.625 / (a+b)^0.25 — these rectangular sizes carry the same CFM at the same friction rate as the {result.D.toFixed(1)}{'"'} round duct.
           </p>
           <div className="overflow-x-auto">
@@ -194,7 +194,7 @@ export default function HVACDuctSizing() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-zinc-500">Keep aspect ratio ≤ 4:1 (SMACNA). Higher ratios increase friction and cost.</p>
+          <p className="text-xs text-zinc-400">Keep aspect ratio ≤ 4:1 (SMACNA). Higher ratios increase friction and cost.</p>
         </div>
 
         {/* Velocity guidelines */}
@@ -225,8 +225,8 @@ export default function HVACDuctSizing() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> ASHRAE Fundamentals 2021 Chapter 21 · SMACNA HVAC Duct Design Manual · ACCA Manual D</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Fundamentals 2021 Chapter 21 · SMACNA HVAC Duct Design Manual · ACCA Manual D</p>
           <p>Formula: ΔP/100ft = 0.109136 × Q^1.852 / D^4.973 · Standard air at 70°F, sea level (0.075 lb/ft³). Correct for elevation and temperature.</p>
           <p>Equal friction method assumes uniform friction rate throughout system. Use longest path (index circuit) as design basis.</p>
         </div>
@@ -240,7 +240,7 @@ function StatBox({ label, value, highlight, ok }: { label: string; value: string
     <div className={`rounded-lg px-3 py-2 border ${
       highlight ? "bg-orange-500/10 border-orange-500/30" : "bg-background/50 border-border/50"
     }`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${
         ok === false ? "text-red-400" : highlight ? "text-orange-200" : "text-foreground"
       }`}>{value}</p>

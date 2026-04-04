@@ -116,7 +116,7 @@ export default function CarpenterFastenerTorque() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpentry</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">Machine Shop</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Structural Fastener Torque</h1>
@@ -163,7 +163,7 @@ export default function CarpenterFastenerTorque() {
                       className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
                         i === woodIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
                       }`}>
-                      {w.name} <span className="float-right text-zinc-500">G = {w.G}</span>
+                      {w.name} <span className="float-right text-zinc-400">G = {w.G}</span>
                     </button>
                   ))}
                 </div>
@@ -174,7 +174,7 @@ export default function CarpenterFastenerTorque() {
                 <input type="number" min={0.5} max={12} step={0.25} value={penetIn}
                   onChange={e => setPenetIn(Number(e.target.value))}
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-500 mt-1">Penetration = screw length minus side member thickness</p>
+                <p className="text-xs text-zinc-400 mt-1">Penetration = screw length minus side member thickness</p>
               </div>
             </div>
 
@@ -228,7 +228,7 @@ export default function CarpenterFastenerTorque() {
                       }`}>{g}</button>
                   ))}
                 </div>
-                <p className="text-xs text-zinc-500 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   A325: Fy=92ksi, Fu=120ksi · A490: Fy=130ksi, Fu=150ksi (ASTM F3125)
                 </p>
               </div>
@@ -322,9 +322,9 @@ export default function CarpenterFastenerTorque() {
           </div>
         )}
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Lag reference:</strong> NDS 2018 National Design Specification for Wood Construction, Table 11.2 / Eq. 11.2-1</p>
-          <p><strong className="text-zinc-500">Bolt reference:</strong> AISC Steel Construction Manual 16th Ed · RCSC Specification for Structural Joints Using High-Strength Bolts, 9th Ed</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Lag reference:</strong> NDS 2018 National Design Specification for Wood Construction, Table 11.2 / Eq. 11.2-1</p>
+          <p><strong className="text-zinc-400">Bolt reference:</strong> AISC Steel Construction Manual 16th Ed · RCSC Specification for Structural Joints Using High-Strength Bolts, 9th Ed</p>
           <p>All values are reference design values. Apply applicable adjustment factors (CD, CM, Ct, Cg, Δ, etc.) for final design. Structural design requires licensed engineer review.</p>
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function CarpenterFastenerTorque() {
 function InfoCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-yellow-500/10 border-yellow-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-yellow-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

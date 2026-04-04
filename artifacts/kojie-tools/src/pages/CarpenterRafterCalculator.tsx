@@ -109,8 +109,8 @@ export default function CarpenterRafterCalculator() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">Unit-Length Method</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">Unit-Length Method</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Rafter Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -148,7 +148,7 @@ export default function CarpenterRafterCalculator() {
               <input type="range" min={1} max={24} step={0.5} value={pitchRise}
                 onChange={e => setPitchRise(Number(e.target.value))}
                 className="w-full accent-yellow-400" />
-              <p className="text-xs text-zinc-500 mt-1">Pitch: {pitchRise}/12 = {(pitchRise/12*100).toFixed(1)}%  grade</p>
+              <p className="text-xs text-zinc-400 mt-1">Pitch: {pitchRise}/12 = {(pitchRise/12*100).toFixed(1)}%  grade</p>
             </div>
 
             <Inp label="Overhang (in)" note="Horizontal projection beyond top plate">
@@ -243,8 +243,8 @@ export default function CarpenterRafterCalculator() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Method:</strong> Unit-length method per Carpentry & Building Construction (Feirer/Hutchings)</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Method:</strong> Unit-length method per Carpentry & Building Construction (Feirer/Hutchings)</p>
           <p>Common unit length = √(rise² + 12²) | Hip/valley unit length = √(rise² + 288) | Ridge deduction = ½ ridge thickness × (unit length / 12)</p>
         </div>
       </div>
@@ -257,14 +257,14 @@ function Inp({ label, note, children }: { label: string; note?: string; children
     <div>
       <label className="block text-xs text-muted-foreground mb-1">{label}</label>
       {children}
-      {note && <p className="text-xs text-zinc-500 mt-1">{note}</p>}
+      {note && <p className="text-xs text-zinc-400 mt-1">{note}</p>}
     </div>
   );
 }
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1.5">{title}</p>
+      <p className="text-xs text-zinc-400 uppercase tracking-wider mb-1.5">{title}</p>
       <div className="grid grid-cols-2 gap-2">{children}</div>
     </div>
   );
@@ -272,7 +272,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className="text-sm font-mono font-semibold text-foreground">{value}</p>
     </div>
   );

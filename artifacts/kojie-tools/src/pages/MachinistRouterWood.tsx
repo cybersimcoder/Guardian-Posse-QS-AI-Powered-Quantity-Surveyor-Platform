@@ -93,7 +93,7 @@ export default function MachinistRouterWood() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">Machine Shop</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpentry</span>
           </div>
           <h1 className="text-3xl font-bold font-display">CNC Router — Wood & Composite Feeds & Speeds</h1>
@@ -134,7 +134,7 @@ export default function MachinistRouterWood() {
                         : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
                     }`}>
                     <p className="font-semibold">{b.label}</p>
-                    <p className="text-zinc-500 mt-0.5">{b.desc}</p>
+                    <p className="text-zinc-400 mt-0.5">{b.desc}</p>
                   </button>
                 ))}
               </div>
@@ -186,7 +186,7 @@ export default function MachinistRouterWood() {
             <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400">Results</h2>
 
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-lg p-3">
-              <p className="text-xs text-zinc-500 mb-1">{mat.notes}</p>
+              <p className="text-xs text-zinc-400 mb-1">{mat.notes}</p>
               {bit === "compression" && mat.compress === null && (
                 <p className="text-xs text-orange-300">⚠ Compression not recommended for {mat.name}. Using O-flute values.</p>
               )}
@@ -203,11 +203,11 @@ export default function MachinistRouterWood() {
               <p className="text-xs text-zinc-400 uppercase tracking-wider">Max Depth of Cut</p>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-xs text-zinc-500">Full slot</p>
+                  <p className="text-xs text-zinc-400">Full slot</p>
                   <p className="text-sm font-mono text-foreground">{r.docSlot.toFixed(4)}" (0.5×D)</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-500">Profile / periphery</p>
+                  <p className="text-xs text-zinc-400">Profile / periphery</p>
                   <p className="text-sm font-mono text-foreground">{r.docProfile.toFixed(4)}" (1×D)</p>
                 </div>
               </div>
@@ -254,8 +254,8 @@ export default function MachinistRouterWood() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Formula:</strong> Feed (IPM) = Chip Load × Flutes × RPM · Plunge = 30–50% of feed rate</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Formula:</strong> Feed (IPM) = Chip Load × Flutes × RPM · Plunge = 30–50% of feed rate</p>
           <p>Chip load data from Onsrud / Whiteside / Amana manufacturer recommendations. Always run a test pass and adjust ±20% based on results.</p>
           <p>DOC: Full slot = 0.5×D · Profile = 1×D · Adaptive/Trochoidal = 2–3×D at 10–15% stepover</p>
         </div>
@@ -267,9 +267,9 @@ export default function MachinistRouterWood() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 border ${highlight ? "bg-amber-500/10 border-amber-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-base font-mono font-bold ${highlight ? "text-amber-200" : "text-foreground"}`}>{value}</p>
-      <p className="text-xs text-zinc-500 mt-0.5">{sub}</p>
+      <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>
     </div>
   );
 }

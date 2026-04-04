@@ -93,7 +93,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm rounded-full shadow-lg transition-all hover:shadow-teal-500/25 hover:shadow-xl"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm rounded-full shadow-lg transition-all hover:shadow-orange-500/25 hover:shadow-xl"
           aria-label="Ask a question about this article"
         >
           <MessageCircle className="w-4 h-4" />
@@ -106,8 +106,8 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
         <div className="fixed bottom-6 right-6 z-50 w-[380px] max-w-[calc(100vw-24px)] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           style={{ maxHeight: "520px" }}>
           {/* Header */}
-          <div className="flex items-center gap-2 px-4 py-3 bg-teal-900/40 border-b border-border shrink-0">
-            <Atom className="w-4 h-4 text-teal-400 shrink-0" />
+          <div className="flex items-center gap-2 px-4 py-3 bg-orange-900/40 border-b border-border shrink-0">
+            <Atom className="w-4 h-4 text-orange-400 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground">Ask Kojie AI</p>
               <p className="text-[10px] text-muted-foreground truncate">{postTitle}</p>
@@ -136,7 +136,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
                     <button
                       key={suggestion}
                       onClick={() => { setInput(suggestion); textareaRef.current?.focus(); }}
-                      className="text-[11px] px-2.5 py-1 bg-teal-500/10 hover:bg-teal-500/20 text-teal-400 border border-teal-500/30 rounded-full transition-colors"
+                      className="text-[11px] px-2.5 py-1 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full transition-colors"
                     >
                       {suggestion}
                     </button>
@@ -149,7 +149,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
               <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-teal-600 text-white"
+                    ? "bg-orange-600 text-white"
                     : "bg-muted text-foreground"
                 }`}>
                   {msg.text}
@@ -160,7 +160,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
             {loading && (
               <div className="flex justify-start">
                 <div className="bg-muted rounded-xl px-3 py-2 flex items-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 text-teal-400 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 text-orange-400 animate-spin" />
                   <span className="text-xs text-muted-foreground">Thinking…</span>
                 </div>
               </div>
@@ -182,14 +182,14 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
               onKeyDown={handleKeyDown}
               placeholder="Ask about this article…"
               rows={1}
-              className="flex-1 resize-none bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-teal-500 transition-colors"
+              className="flex-1 resize-none bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500 transition-colors"
               style={{ minHeight: "36px", maxHeight: "80px" }}
               disabled={loading}
             />
             <button
               onClick={handleAsk}
               disabled={!input.trim() || loading}
-              className="shrink-0 p-2 bg-teal-600 hover:bg-teal-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+              className="shrink-0 p-2 bg-orange-600 hover:bg-orange-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
             >
               <Send className="w-4 h-4" />
             </button>

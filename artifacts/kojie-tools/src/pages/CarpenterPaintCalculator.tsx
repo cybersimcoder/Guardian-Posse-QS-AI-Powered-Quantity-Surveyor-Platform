@@ -149,13 +149,13 @@ export default function CarpenterPaintCalculator() {
                       className="w-full bg-background border border-border rounded px-2 py-1 text-xs text-zinc-300" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">Length</label>
+                    <label className="block text-[10px] text-zinc-400 mb-0.5">Length</label>
                     <input type="number" min={0.5} step={0.5} value={w.length}
                       onChange={e => updateWall(w.id, "length", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-500 mb-0.5">Height</label>
+                    <label className="block text-[10px] text-zinc-400 mb-0.5">Height</label>
                     <input type="number" min={0.5} step={0.5} value={w.height}
                       onChange={e => updateWall(w.id, "height", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />
@@ -181,12 +181,12 @@ export default function CarpenterPaintCalculator() {
               {ceiling && (
                 <div className="flex gap-3 mt-2">
                   <div>
-                    <label className="block text-xs text-zinc-500 mb-0.5">Length (ft)</label>
+                    <label className="block text-xs text-zinc-400 mb-0.5">Length (ft)</label>
                     <input type="number" min={1} step={0.5} value={ceilL} onChange={e => setCeilL(Number(e.target.value))}
                       className="w-20 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-500 mb-0.5">Width (ft)</label>
+                    <label className="block text-xs text-zinc-400 mb-0.5">Width (ft)</label>
                     <input type="number" min={1} step={0.5} value={ceilW} onChange={e => setCeilW(Number(e.target.value))}
                       className="w-20 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
                   </div>
@@ -203,7 +203,7 @@ export default function CarpenterPaintCalculator() {
                     <input type="number" min={0} max={20} value={o.count}
                       onChange={e => updateOpening(o.type, Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
-                    <span className="text-xs text-zinc-500">× {o.sqFtEa} ft² each</span>
+                    <span className="text-xs text-zinc-400">× {o.sqFtEa} ft² each</span>
                   </div>
                 ))}
               </div>
@@ -233,7 +233,7 @@ export default function CarpenterPaintCalculator() {
                   <option key={i} value={PRODUCTS.indexOf(p)}>{p.name} ({p.coverageSF} ft²/gal)</option>
                 ))}
               </select>
-              <p className="text-xs text-zinc-500 mt-0.5">{paint.notes}</p>
+              <p className="text-xs text-zinc-400 mt-0.5">{paint.notes}</p>
             </div>
 
             <div>
@@ -262,7 +262,7 @@ export default function CarpenterPaintCalculator() {
                       <option key={i} value={PRODUCTS.indexOf(p)}>{p.name} ({p.coverageSF} ft²/gal)</option>
                     ))}
                   </select>
-                  <p className="text-xs text-zinc-500 mb-2">{primer.notes}</p>
+                  <p className="text-xs text-zinc-400 mb-2">{primer.notes}</p>
                   <div className="flex gap-2">
                     <span className="text-xs text-zinc-400 self-center">Primer coats:</span>
                     {[1,2].map(n => (
@@ -319,7 +319,7 @@ export default function CarpenterPaintCalculator() {
               { cat: "PRIMERS / KILZ", items: PRODUCTS.filter(p => p.type === "primer") },
             ].map(({ cat, items }) => (
               <div key={cat}>
-                <p className="text-xs text-zinc-500 font-semibold mb-2">{cat}</p>
+                <p className="text-xs text-zinc-400 font-semibold mb-2">{cat}</p>
                 <table className="text-xs font-mono w-full">
                   <tbody>
                     {items.map((p, i) => (
@@ -335,7 +335,7 @@ export default function CarpenterPaintCalculator() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
           <p>Coverage rates vary by surface texture, porosity, and application method. Rough/porous surfaces (masonry, new drywall, raw wood) reduce coverage 20–30%.</p>
           <p>Always buy 5–10% extra for touch-ups and color matching. Leftover paint seals tight for years if stored correctly.</p>
           <p>New drywall always requires primer before paint. Kilz Original (oil-based) is the industry standard for smoke, water, and heavy stain blocking.</p>
@@ -353,7 +353,7 @@ function ResultRow({ label, gallons, split, color }: { label: string; gallons: n
     <div>
       <p className="text-xs text-zinc-400">{label}</p>
       <p className={`text-xl font-bold font-mono ${color}`}>{gallons.toFixed(2)} gal</p>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-zinc-400">
         Buy: {split.gallons > 0 ? `${split.gallons} gal` : ""}{split.quarts > 0 && split.gallons > 0 ? " + " : ""}{split.quarts > 0 ? `${split.quarts} qt` : ""}
         {split.gallons === 0 && split.quarts === 0 ? "< 1 qt" : ""}
       </p>

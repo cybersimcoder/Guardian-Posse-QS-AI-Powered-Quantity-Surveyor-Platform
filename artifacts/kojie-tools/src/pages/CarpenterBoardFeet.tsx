@@ -93,8 +93,8 @@ export default function CarpenterBoardFeet() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">Board Measure</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">Board Measure</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Board Feet Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -140,7 +140,7 @@ export default function CarpenterBoardFeet() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 Actual dimensions: {thickIn}" thick × {widthIn}" wide
               </p>
             )}
@@ -192,7 +192,7 @@ export default function CarpenterBoardFeet() {
                   className="flex-1 accent-yellow-400" />
                 <span className="text-sm font-mono w-10 text-right text-yellow-300">{wastePct}%</span>
               </div>
-              <p className="text-xs text-zinc-500 mt-1">Typical: 10–15% framing · 15–20% hardwood · 20–25% flooring</p>
+              <p className="text-xs text-zinc-400 mt-1">Typical: 10–15% framing · 15–20% hardwood · 20–25% flooring</p>
             </div>
 
             {/* Price */}
@@ -231,7 +231,7 @@ export default function CarpenterBoardFeet() {
               )}
             </div>
 
-            <p className="text-xs text-zinc-600 pt-1">
+            <p className="text-xs text-zinc-500 pt-1">
               Board foot = a piece 1" thick × 12" wide × 12" long (144 cubic inches).
               Dimensional lumber is sold by the board foot or lineal foot depending on region and species.
             </p>
@@ -270,8 +270,8 @@ export default function CarpenterBoardFeet() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Formula:</strong> Board Feet = (Thickness" × Width" × Length') ÷ 12</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Formula:</strong> Board Feet = (Thickness" × Width" × Length') ÷ 12</p>
           <p>Lumber pricing varies by species, grade, and market conditions — contact your local yard for current prices.</p>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function CarpenterBoardFeet() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-yellow-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-yellow-200" : "text-sm"}`}>{value}</p>
     </div>
   );

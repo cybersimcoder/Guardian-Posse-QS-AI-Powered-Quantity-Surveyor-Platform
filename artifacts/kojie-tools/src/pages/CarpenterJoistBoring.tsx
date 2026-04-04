@@ -112,7 +112,7 @@ export default function CarpenterJoistBoring() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpentry</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Joist Notching & Boring Rules</h1>
@@ -165,7 +165,7 @@ export default function CarpenterJoistBoring() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Actual depth: <span className="font-mono text-zinc-300">{joist.depth}"</span> · Width: <span className="font-mono text-zinc-300">{joist.width}"</span>
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function CarpenterJoistBoring() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Pipe OD: <span className="font-mono text-zinc-300">{pipe.od}"</span>
               </p>
             </div>
@@ -254,7 +254,7 @@ export default function CarpenterJoistBoring() {
                 <p className="text-zinc-300">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
               </div>
             </div>
-            <p className="text-zinc-500 text-xs">
+            <p className="text-zinc-400 text-xs">
               * Outer zone (between end and middle): max notch = {results.outerNotchMax.toFixed(2)}" — applies to zones between the end zone and prohibited middle zone.
             </p>
           </div>
@@ -291,8 +291,8 @@ export default function CarpenterJoistBoring() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> IRC 2021 §R502.8 · IBC §2308.7.11 · AHJ may have stricter local amendments</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> IRC 2021 §R502.8 · IBC §2308.7.11 · AHJ may have stricter local amendments</p>
           <p>Holes must also maintain min 2" from any notch. Reinforcement (blocking, LVL, flitch plates) required when rules cannot be met.</p>
           <p>Always verify with local building official. Structural engineer required for engineered floor systems (I-joists, TJI).</p>
         </div>
@@ -304,9 +304,9 @@ export default function CarpenterJoistBoring() {
 function StatBox({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-red-500/10 border-red-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-red-300" : "text-foreground"}`}>{value}</p>
-      <p className="text-xs text-zinc-600 mt-0.5">{sub}</p>
+      <p className="text-xs text-zinc-500 mt-0.5">{sub}</p>
     </div>
   );
 }

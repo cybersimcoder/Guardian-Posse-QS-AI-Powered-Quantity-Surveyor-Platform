@@ -32,7 +32,7 @@ interface Props {
 }
 
 const SEVERITY_CONFIG = {
-  info:     { icon: Info,          label: "NOTE",     border: "border-teal-500/30",  bg: "bg-teal-500/5",    text: "text-teal-400",    badge: "bg-teal-500/10 text-teal-400 border-teal-500/30" },
+  info:     { icon: Info,          label: "NOTE",     border: "border-orange-500/30",  bg: "bg-orange-500/5",    text: "text-orange-400",    badge: "bg-orange-500/10 text-orange-400 border-orange-500/30" },
   warning:  { icon: AlertTriangle, label: "WARNING",  border: "border-yellow-500/40", bg: "bg-yellow-500/5", text: "text-yellow-400",   badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30" },
   critical: { icon: XCircle,       label: "CRITICAL", border: "border-red-500/40",   bg: "bg-red-500/5",     text: "text-red-400",     badge: "bg-red-500/10 text-red-400 border-red-500/30" },
 };
@@ -67,7 +67,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
 
   const hasCritical = result?.findings.some(f => f.severity === "critical");
   const hasWarning  = result?.findings.some(f => f.severity === "warning");
-  const headerColor = hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : result ? "text-teal-400" : "text-muted-foreground";
+  const headerColor = hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : result ? "text-orange-400" : "text-muted-foreground";
 
   return (
     <div className="border border-border rounded-md bg-card overflow-hidden">
@@ -96,7 +96,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
               </p>
               <button
                 onClick={runReview}
-                className="shrink-0 px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm transition-colors rounded"
+                className="shrink-0 px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm transition-colors rounded"
               >
                 Interpret Result →
               </button>
@@ -105,7 +105,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
 
           {loading && (
             <div className="flex items-center gap-3 py-2">
-              <div className="w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full animate-spin shrink-0" />
+              <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin shrink-0" />
               <span className="text-sm text-muted-foreground">Interpreting result against NUREG-1757, 10 CFR 20, MARSSIM…</span>
             </div>
           )}
@@ -114,13 +114,13 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
             <div className="flex items-center gap-2 text-sm text-red-400">
               <XCircle className="w-4 h-4 shrink-0" />
               {error}
-              <button onClick={runReview} className="ml-auto text-teal-400 hover:underline text-sm">Retry</button>
+              <button onClick={runReview} className="ml-auto text-orange-400 hover:underline text-sm">Retry</button>
             </div>
           )}
 
           {result && (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground border-l-2 border-teal-500/50 pl-3 italic leading-relaxed">
+              <p className="text-sm text-muted-foreground border-l-2 border-orange-500/50 pl-3 italic leading-relaxed">
                 {result.summary}
               </p>
 
@@ -143,7 +143,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
                           {f.relatedTool && (
                             <Link
                               href={f.relatedTool}
-                              className="inline-flex items-center gap-1 mt-1.5 text-xs text-teal-400 hover:underline"
+                              className="inline-flex items-center gap-1 mt-1.5 text-xs text-orange-400 hover:underline"
                             >
                               <ExternalLink className="w-3 h-3" />
                               Run {f.relatedTool.replace("/", "").replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase())} →

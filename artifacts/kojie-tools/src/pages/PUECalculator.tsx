@@ -10,7 +10,7 @@ const canonical = `https://kojie.works${BASE}pue-calculator`;
 
 const RATINGS = [
   { max: 1.2,  label: "Excellent",  color: "text-emerald-400", bg: "bg-emerald-400/10 border-emerald-400/30", Icon: CheckCircle,   note: "World-class efficiency — Google/Meta hyperscale tier." },
-  { max: 1.5,  label: "Good",       color: "text-teal-400",    bg: "bg-teal-400/10 border-teal-400/30",       Icon: CheckCircle,   note: "Above average. Modern well-run enterprise data center." },
+  { max: 1.5,  label: "Good",       color: "text-orange-400",    bg: "bg-orange-400/10 border-orange-400/30",       Icon: CheckCircle,   note: "Above average. Modern well-run enterprise data center." },
   { max: 2.0,  label: "Average",    color: "text-yellow-400",  bg: "bg-yellow-400/10 border-yellow-400/30",   Icon: AlertTriangle, note: "Industry average. Significant improvement is achievable." },
   { max: Infinity, label: "Poor",   color: "text-red-400",     bg: "bg-red-400/10 border-red-400/30",         Icon: XCircle,       note: "High overhead. Cooling or UPS inefficiency is likely the root cause." },
 ];

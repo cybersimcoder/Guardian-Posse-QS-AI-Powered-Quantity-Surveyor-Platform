@@ -106,7 +106,7 @@ export default function HVACCFMCalculator() {
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   Volume: <span className="font-mono text-zinc-300">{volume.toLocaleString()} ft³</span>
                 </p>
 
@@ -246,7 +246,7 @@ export default function HVACCFMCalculator() {
                     <td className="py-1.5 pr-6">{r.name}</td>
                     <td className="py-1.5 pr-4 text-right">{r.acMin}</td>
                     <td className="py-1.5 pr-4 text-right">{r.acMax}</td>
-                    <td className="py-1.5 text-right text-zinc-500">{r.note}</td>
+                    <td className="py-1.5 text-right text-zinc-400">{r.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -254,8 +254,8 @@ export default function HVACCFMCalculator() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> ASHRAE Standard 62.2-2022 (Residential) · ASHRAE Standard 62.1-2022 (Commercial) · ASHRAE Standard 170 (Healthcare)</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Standard 62.2-2022 (Residential) · ASHRAE Standard 62.1-2022 (Commercial) · ASHRAE Standard 170 (Healthcare)</p>
           <p>ACH includes both supply and exhaust. Infiltration/exfiltration is separate from mechanical ventilation. Energy recovery recommended where ΔT &gt; 15°F.</p>
         </div>
       </div>

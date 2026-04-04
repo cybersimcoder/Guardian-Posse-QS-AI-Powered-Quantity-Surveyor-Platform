@@ -81,8 +81,8 @@ export default function PipefitterHangerSpacing() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">IPC 2021 · MSS SP-58</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">IPC 2021 · MSS SP-58</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Pipe Hanger & Support Spacing</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -106,7 +106,7 @@ export default function PipefitterHangerSpacing() {
                         : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
                     }`}>
                     <span className="font-semibold">{m.name}</span>
-                    <span className="float-right text-zinc-500">{m.code}</span>
+                    <span className="float-right text-zinc-400">{m.code}</span>
                   </button>
                 ))}
               </div>
@@ -150,11 +150,11 @@ export default function PipefitterHangerSpacing() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Vertical Max Span</p>
+                <p className="text-xs text-zinc-400">Vertical Max Span</p>
                 <p className="text-base font-mono font-semibold text-foreground">{mat.verticalFt} ft</p>
               </div>
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Hangers for {runFt}' run</p>
+                <p className="text-xs text-zinc-400">Hangers for {runFt}' run</p>
                 <p className="text-base font-mono font-semibold text-blue-200">{numHangers} intermediate</p>
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function PipefitterHangerSpacing() {
             {HANGER_TYPES.map(h => (
               <div key={h.type} className="border border-border rounded-lg p-3">
                 <p className="text-xs font-semibold text-blue-300">{h.type}</p>
-                <p className="text-xs text-zinc-500 mt-0.5">{h.use}</p>
+                <p className="text-xs text-zinc-400 mt-0.5">{h.use}</p>
               </div>
             ))}
           </div>
@@ -228,8 +228,8 @@ export default function PipefitterHangerSpacing() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> IPC 2021 Table 308.5 · MSS SP-58 (Types, Materials, Finishes) · MSS SP-69 (Pipe Hanger Selection) · ASME B31.1 / B31.3</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> IPC 2021 Table 308.5 · MSS SP-58 (Types, Materials, Finishes) · MSS SP-69 (Pipe Hanger Selection) · ASME B31.1 / B31.3</p>
           <p>Insulated pipe: hanger spacing based on uninsulated pipe table, but use insulation protection shields (MSS SP-58 Type 40/41) at hanger points.</p>
           <p>For process piping: verify thermal expansion, vibration isolation, and seismic requirements with structural engineer.</p>
         </div>

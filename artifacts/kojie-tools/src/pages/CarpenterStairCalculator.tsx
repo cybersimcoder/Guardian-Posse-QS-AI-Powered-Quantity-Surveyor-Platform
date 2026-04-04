@@ -116,8 +116,8 @@ export default function CarpenterStairCalculator() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">IRC 2021 R311</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">IRC 2021 R311</span>
           </div>
           <h1 className="text-3xl font-bold font-display text-foreground">Stair Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -142,7 +142,7 @@ export default function CarpenterStairCalculator() {
                   className="w-20 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
                 <span className="text-xs text-muted-foreground">in</span>
               </div>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Floor surface to floor surface — {fmtIn(riseWholeFt * 12 + riseIn, 3)} total
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function CarpenterStairCalculator() {
               <input type="number" min={6} max={20} step={0.125} value={treadIn}
                 onChange={e => setTreadIn(Number(e.target.value))}
                 className="w-28 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-500 mt-1">Nose to nose. IRC min 10"</p>
+              <p className="text-xs text-zinc-400 mt-1">Nose to nose. IRC min 10"</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export default function CarpenterStairCalculator() {
                     className="w-20 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
                   <span className="text-xs text-muted-foreground">in</span>
                 </div>
-                <p className="text-xs text-zinc-500 mt-1">IRC min 6'-8" (80")</p>
+                <p className="text-xs text-zinc-400 mt-1">IRC min 6'-8" (80")</p>
               </div>
             )}
           </div>
@@ -222,7 +222,7 @@ export default function CarpenterStairCalculator() {
                 &nbsp;{(2 * result.riserHeight + result.treadDepth) >= 24 && (2 * result.riserHeight + result.treadDepth) <= 25
                   ? "✓ Ideal (24–25\")" : "⚠ Outside comfort zone 24–25\""}
               </p>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 Blondel's formula: 2 × riser + tread should fall between 24" and 25" for comfortable climbing
               </p>
             </div>
@@ -257,7 +257,7 @@ export default function CarpenterStairCalculator() {
         {/* Stringer layout table */}
         <div className="bg-card border border-border rounded-xl p-5">
           <h2 className="font-semibold text-sm uppercase tracking-widest text-yellow-400 mb-3">Stringer Step Layout</h2>
-          <p className="text-xs text-zinc-500 mb-3">
+          <p className="text-xs text-zinc-400 mb-3">
             Cumulative rise and run measurements from the base of the stringer — for laying out with framing square
           </p>
           <div className="overflow-x-auto">
@@ -290,8 +290,8 @@ export default function CarpenterStairCalculator() {
         </div>
 
         {/* Reference */}
-        <div className="text-xs text-zinc-600 space-y-1 border-t border-border pt-4">
-          <p><strong className="text-zinc-500">Reference:</strong> IRC 2021 §R311.7 — Stairways</p>
+        <div className="text-xs text-zinc-500 space-y-1 border-t border-border pt-4">
+          <p><strong className="text-zinc-400">Reference:</strong> IRC 2021 §R311.7 — Stairways</p>
           <p>R311.7.5.1: Max riser 7¾" · R311.7.5.2: Min tread 10" (nose to nose) · R311.7.2: Min headroom 6'-8"</p>
           <p>Blondel's formula: 2R + T = 24"–25" (comfort design rule, not code)</p>
         </div>
@@ -303,7 +303,7 @@ export default function CarpenterStairCalculator() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className="text-sm font-mono font-semibold text-foreground">{value}</p>
     </div>
   );

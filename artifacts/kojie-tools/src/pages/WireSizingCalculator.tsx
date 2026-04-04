@@ -232,9 +232,9 @@ export default function WireSizingCalculator() {
                 <p className="text-3xl font-bold text-primary">{result.minAwg}</p>
                 <p className="text-xs text-muted-foreground mt-1">Adj. ampacity: {result.minAmpacity.toFixed(1)} A</p>
               </div>
-              <div className="rounded-2xl border border-teal-400/30 bg-teal-400/10 px-5 py-4">
-                <p className="text-xs font-mono text-teal-400 uppercase tracking-widest mb-1">Recommended Size</p>
-                <p className="text-3xl font-bold text-teal-400">{result.recAwg}</p>
+              <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-5 py-4">
+                <p className="text-xs font-mono text-orange-400 uppercase tracking-widest mb-1">Recommended Size</p>
+                <p className="text-3xl font-bold text-orange-400">{result.recAwg}</p>
                 <p className="text-xs text-muted-foreground mt-1">Adj. ampacity: {result.recAmpacity.toFixed(1)} A</p>
               </div>
             </div>

@@ -235,15 +235,15 @@ export default function HVACRefrigerantSaturation() {
         {/* Refrigerant info */}
         <div className="bg-card border border-border rounded-xl p-4 grid md:grid-cols-3 gap-3 text-xs">
           <div>
-            <p className="text-zinc-500">Type</p>
+            <p className="text-zinc-400">Type</p>
             <p className="text-zinc-200 font-semibold">{ref.type}</p>
           </div>
           <div>
-            <p className="text-zinc-500">Safety class / GWP</p>
+            <p className="text-zinc-400">Safety class / GWP</p>
             <p className="text-zinc-200 font-semibold">{ref.ashrae} · GWP {ref.gwp.toLocaleString()}</p>
           </div>
           <div>
-            <p className="text-zinc-500">Status</p>
+            <p className="text-zinc-400">Status</p>
             <p className="text-orange-300 font-semibold">{ref.phaseOut}</p>
           </div>
         </div>
@@ -373,8 +373,8 @@ export default function HVACRefrigerantSaturation() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> ASHRAE Refrigerant Handbook · NIST REFPROP · AHRI Standard 700 · EPA 608 regulations</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Refrigerant Handbook · NIST REFPROP · AHRI Standard 700 · EPA 608 regulations</p>
           <p>Saturation data is approximate (interpolated). Use manufacturer datasheets and certified refrigerant gauges for precision field work.</p>
           <p>EPA Section 608 certification required to purchase and work with regulated refrigerants. R-22 purchase restricted to certified technicians.</p>
         </div>

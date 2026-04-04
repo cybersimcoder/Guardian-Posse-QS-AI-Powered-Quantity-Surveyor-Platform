@@ -162,12 +162,12 @@ export default function LaborRateCalculator() {
 
         {/* ── FRED Live Economic Banner ─────────────────────────────────────── */}
         {(fredData || fredLoading || fredError) && (
-          <div className="rounded-xl border border-teal-400/20 bg-teal-400/5 px-4 py-3 mb-4">
+          <div className="rounded-xl border border-orange-400/20 bg-orange-400/5 px-4 py-3 mb-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono text-teal-400 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="text-xs font-mono text-orange-400 uppercase tracking-widest flex items-center gap-1.5">
                 <TrendingUp className="w-3 h-3" /> Live Economic Data · FRED / St. Louis Fed
               </span>
-              <button onClick={loadFred} className="text-muted-foreground hover:text-teal-400 transition-colors" title="Refresh FRED data">
+              <button onClick={loadFred} className="text-muted-foreground hover:text-orange-400 transition-colors" title="Refresh FRED data">
                 {fredLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               </button>
             </div>
@@ -177,7 +177,7 @@ export default function LaborRateCalculator() {
                 {fredData.cpi && (
                   <div className="text-center">
                     <p className="text-[10px] text-muted-foreground uppercase tracking-wider">CPI Inflation (YoY)</p>
-                    <p className={`text-lg font-bold ${fredData.cpi.yoyChangePct > 4 ? "text-orange-400" : fredData.cpi.yoyChangePct > 2 ? "text-yellow-400" : "text-teal-400"}`}>
+                    <p className={`text-lg font-bold ${fredData.cpi.yoyChangePct > 4 ? "text-orange-400" : fredData.cpi.yoyChangePct > 2 ? "text-yellow-400" : "text-orange-400"}`}>
                       {fredData.cpi.yoyChangePct > 0 ? "+" : ""}{fredData.cpi.yoyChangePct.toFixed(1)}%
                     </p>
                     <p className="text-[10px] text-muted-foreground">{fredData.cpi.date}</p>
@@ -312,9 +312,9 @@ export default function LaborRateCalculator() {
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Base Wage</p>
                 <p className="text-xl font-bold text-foreground">{fmt(result.wage)}</p>
               </div>
-              <div className="rounded-2xl border border-teal-400/30 bg-teal-400/10 px-4 py-4 text-center">
-                <p className="text-[10px] text-teal-400 uppercase tracking-wider mb-1">Burdened Rate</p>
-                <p className="text-xl font-bold text-teal-400">{fmt(result.burdenedRate)}</p>
+              <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-4 py-4 text-center">
+                <p className="text-[10px] text-orange-400 uppercase tracking-wider mb-1">Burdened Rate</p>
+                <p className="text-xl font-bold text-orange-400">{fmt(result.burdenedRate)}</p>
                 <p className="text-[10px] text-muted-foreground">+{result.burdenPct.toFixed(1)}% burden</p>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-primary/10 px-4 py-4 text-center">

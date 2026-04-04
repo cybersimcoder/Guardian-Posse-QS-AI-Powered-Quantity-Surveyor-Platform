@@ -168,8 +168,8 @@ export default function DCCoolingCalculator() {
 
         {result && (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-teal-400/30 bg-teal-400/10 px-6 py-5">
-              <p className="text-xs font-mono text-teal-400 uppercase tracking-widest mb-2">Total Heat Load</p>
+            <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-6 py-5">
+              <p className="text-xs font-mono text-orange-400 uppercase tracking-widest mb-2">Total Heat Load</p>
               <div className="flex flex-wrap gap-6">
                 <Stat label="BTU/hr" value={result.totalBtu.toLocaleString("en-US", { maximumFractionDigits: 0 })} />
                 <Stat label="Tons of cooling" value={result.totalTons.toFixed(1)} />

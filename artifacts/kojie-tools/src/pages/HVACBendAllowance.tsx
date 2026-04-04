@@ -171,7 +171,7 @@ export default function HVACBendAllowance() {
                         ? "bg-orange-500/20 border-orange-500/50 text-orange-200"
                         : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
                     }`}>
-                    {m.name} <span className="float-right text-zinc-500">K={m.K}</span>
+                    {m.name} <span className="float-right text-zinc-400">K={m.K}</span>
                   </button>
                 ))}
               </div>
@@ -185,7 +185,7 @@ export default function HVACBendAllowance() {
                     className={`text-xs px-2 py-1 rounded border font-mono transition-colors ${
                       i === gaugeIdx ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-zinc-400"
                     }`}>
-                    {g.gauge}ga<br/><span className="text-zinc-500 text-[10px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
+                    {g.gauge}ga<br/><span className="text-zinc-400 text-[10px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
                   </button>
                 ))}
               </div>
@@ -211,7 +211,7 @@ export default function HVACBendAllowance() {
                 <input type="number" min={0} max={5} step={0.0625} value={radius}
                   onChange={e => setRadius(Number(e.target.value))}
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-500 mt-0.5">Min rec: {minR.toFixed(3)}{'"'} ({mat.minR}×T)</p>
+                <p className="text-xs text-zinc-400 mt-0.5">Min rec: {minR.toFixed(3)}{'"'} ({mat.minR}×T)</p>
               </div>
             </div>
 
@@ -275,8 +275,8 @@ export default function HVACBendAllowance() {
                 <p className="text-xs text-zinc-400 mt-0.5">= {legs.map(l => `${l.length}"`).join(" + ")} + {(legs.length - 1)} × BA ({bend.BA.toFixed(4)}{'"'})</p>
               </div>
               <div className="border-t border-orange-500/20 pt-2 text-center">
-                <p className="text-xs text-zinc-500">Deduction method check: {flatDeduct.toFixed(4)}{'"'}</p>
-                <p className="text-xs text-zinc-600">(total legs) − {(legs.length - 1)} × BD ({bend.BD.toFixed(4)}{'"'})</p>
+                <p className="text-xs text-zinc-400">Deduction method check: {flatDeduct.toFixed(4)}{'"'}</p>
+                <p className="text-xs text-zinc-500">(total legs) − {(legs.length - 1)} × BD ({bend.BD.toFixed(4)}{'"'})</p>
               </div>
             </div>
 
@@ -320,7 +320,7 @@ export default function HVACBendAllowance() {
                     <td className="py-1.5 pr-4 text-right">{g.thicknessIn.toFixed(4)}{'"'}</td>
                     <td className="py-1.5 pr-4 text-right">{(g.thicknessIn * 25.4).toFixed(2)} mm</td>
                     <td className="py-1.5 pr-4 text-right">{(mat.minR * g.thicknessIn).toFixed(3)}{'"'}</td>
-                    <td className="py-1.5 text-right text-zinc-500">
+                    <td className="py-1.5 text-right text-zinc-400">
                       {g.gauge <= 22 && g.gauge >= 26 ? "duct liner" :
                        g.gauge === 24 ? "residential" :
                        g.gauge === 22 ? "light commercial" :
@@ -335,8 +335,8 @@ export default function HVACBendAllowance() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Formula:</strong> BA = θ(°) × π/180 × (R + K×T) · OSSB = tan(θ/2) × (R+T) · BD = 2×OSSB − BA</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Formula:</strong> BA = θ(°) × π/180 × (R + K×T) · OSSB = tan(θ/2) × (R+T) · BD = 2×OSSB − BA</p>
           <p>K-factor: 0.33 (very tight), 0.38–0.41 (standard galv/alum), 0.42 (mild steel), 0.47–0.50 (stainless). Empirical verification recommended.</p>
           <p>Reference: SMACNA Sheet Metal Manual 5th Ed · AWS D9.1 Sheet Metal Welding Code · Machinery's Handbook 32nd Ed</p>
         </div>
@@ -348,9 +348,9 @@ export default function HVACBendAllowance() {
 function BigNum({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 border ${highlight ? "bg-orange-500/10 border-orange-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-base font-mono font-bold ${highlight ? "text-orange-200" : "text-foreground"}`}>{value}</p>
-      <p className="text-xs text-zinc-500 mt-0.5">{sub}</p>
+      <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>
     </div>
   );
 }

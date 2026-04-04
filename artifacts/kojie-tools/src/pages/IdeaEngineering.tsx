@@ -96,7 +96,7 @@ const ARCHETYPES: Record<ArchetypeKey, {
     name: "The Regulatory Pioneer",
     tagline: "You find the innovation nobody else looks for — inside the constraint.",
     description: "Where most engineers see a regulation as a wall, you see it as a coordinate system. You know the exact boundary of what's allowed — and you build right up to it with precision that earns NRC sign-offs others can't get. Your innovation isn't about breaking rules. It's about knowing the rules better than the rulemakers.",
-    color: "#00cca0", accent: "rgba(0,204,160,0.12)", badge: "🔬",
+    color: "#f97316", accent: "rgba(0,204,160,0.12)", badge: "🔬",
     tools: [
       { label: "DCGL Calculator", path: "/dcgl-calculator" },
       { label: "Compliance Checker", path: "/compliance-checker" },
@@ -219,9 +219,9 @@ function SecurityBanner({ keyReady }: { keyReady: boolean }) {
       >
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: keyReady ? "rgba(0,204,160,0.15)" : "rgba(255,100,100,0.15)" }}>
-            {keyReady ? <Lock className="w-3.5 h-3.5" style={{ color: "#00cca0" }} /> : <AlertTriangle className="w-3.5 h-3.5 text-red-400" />}
+            {keyReady ? <Lock className="w-3.5 h-3.5" style={{ color: "#f97316" }} /> : <AlertTriangle className="w-3.5 h-3.5 text-red-400" />}
           </div>
-          <span className="text-xs font-mono font-semibold" style={{ color: "#00cca0" }}>
+          <span className="text-xs font-mono font-semibold" style={{ color: "#f97316" }}>
             {keyReady ? "AES-256-GCM ENCRYPTED · DEVICE-LOCAL ONLY" : "INITIALISING ENCRYPTION…"}
           </span>
         </div>
@@ -235,10 +235,10 @@ function SecurityBanner({ keyReady }: { keyReady: boolean }) {
         <div className="px-4 pb-4 border-t space-y-3" style={{ borderColor: "rgba(0,204,160,0.15)" }}>
           <div className="grid sm:grid-cols-2 gap-3 pt-3">
             <div className="rounded-lg p-3 space-y-1" style={{ background: "rgba(0,204,160,0.06)" }}>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#00cca0" }}>What stays on this device</p>
+              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#f97316" }}>What stays on this device</p>
               {["Your canvas answers", "Your profiler responses", "Sensitive IP and ideas", "Personal challenge narratives"].map(t => (
                 <div key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Lock className="w-2.5 h-2.5 shrink-0" style={{ color: "#00cca0" }} /> {t}
+                  <Lock className="w-2.5 h-2.5 shrink-0" style={{ color: "#f97316" }} /> {t}
                 </div>
               ))}
             </div>
@@ -395,7 +395,7 @@ Encrypted on device · Not transmitted to any server
       <div className="flex gap-3">
         <button onClick={generateBrief}
           className="flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
-          style={{ background: "#00cca0", color: "#0d0d0d" }}>
+          style={{ background: "#f97316", color: "#0d0d0d" }}>
           <ClipboardList className="w-4 h-4" /> Generate Engineering Brief
         </button>
         <button onClick={clearAll} className="px-4 py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground transition-colors">
@@ -547,7 +547,7 @@ function ArchetypeCard({ archetypeKey, discipline, onNavigate }: { archetypeKey:
         </div>
 
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
-          <Lock className="w-3 h-3" style={{ color: "#00cca0" }} />
+          <Lock className="w-3 h-3" style={{ color: "#f97316" }} />
           Your responses are encrypted on this device. Only your archetype result was audit-logged.
         </div>
       </div>
@@ -636,7 +636,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
           <span className="text-xs font-mono text-muted-foreground">{step + 1} / {totalSteps}</span>
         </div>
         <div className="w-full h-1 rounded-full bg-border overflow-hidden">
-          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${((step + 1) / totalSteps) * 100}%`, background: "#00cca0" }} />
+          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${((step + 1) / totalSteps) * 100}%`, background: "#f97316" }} />
         </div>
       </div>
 
@@ -691,7 +691,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
         )}
         <button onClick={goNext} disabled={!canProceed}
           className="flex-1 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-          style={{ background: canProceed ? "#00cca0" : undefined, color: canProceed ? "#0d0d0d" : undefined, border: canProceed ? "none" : "1px solid rgba(255,255,255,0.15)" }}>
+          style={{ background: canProceed ? "#f97316" : undefined, color: canProceed ? "#0d0d0d" : undefined, border: canProceed ? "none" : "1px solid rgba(255,255,255,0.15)" }}>
           {step === totalSteps - 1 ? <><Rocket className="w-4 h-4" /> Generate My Engineering DNA</> : <>{step === 0 && !canProceed ? "Select a discipline to continue" : "Continue"} <ChevronRight className="w-4 h-4" /></>}
         </button>
       </div>

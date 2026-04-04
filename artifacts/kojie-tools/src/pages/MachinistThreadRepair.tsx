@@ -87,7 +87,7 @@ export default function MachinistThreadRepair() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">Machine Shop</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Thread Repair — Helicoil / TimeSert / E-Z Lok</h1>
@@ -116,7 +116,7 @@ export default function MachinistThreadRepair() {
                         : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
                     }`}>
                     <span className="font-semibold">{t.thread}</span>
-                    <span className="float-right text-zinc-500">Drill: {t.drillIn}</span>
+                    <span className="float-right text-zinc-400">Drill: {t.drillIn}</span>
                   </button>
                 );
               })}
@@ -134,7 +134,7 @@ export default function MachinistThreadRepair() {
                     }`}>{l}</button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-400 mt-1">
                 1D = light duty · 1.5D = standard · 2D = heavy/vibration · 3D = critical
               </p>
             </div>
@@ -149,26 +149,26 @@ export default function MachinistThreadRepair() {
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-zinc-500">Helicoil STI Tap</p>
+                  <p className="text-xs text-zinc-400">Helicoil STI Tap</p>
                   <p className="text-base font-mono font-bold text-amber-200">{sel.stiTap}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-500">Tap Drill</p>
+                  <p className="text-xs text-zinc-400">Tap Drill</p>
                   <p className="text-base font-mono font-bold text-amber-200">{sel.drillIn}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-500">Drill Decimal</p>
+                  <p className="text-xs text-zinc-400">Drill Decimal</p>
                   <p className="text-sm font-mono text-zinc-200">{sel.drillDecimal.toFixed(4)}"</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-500">Drill (metric)</p>
+                  <p className="text-xs text-zinc-400">Drill (metric)</p>
                   <p className="text-sm font-mono text-zinc-200">{sel.drillMM}</p>
                 </div>
               </div>
               <div className="border-t border-amber-500/20 pt-3">
-                <p className="text-xs text-zinc-500">Insert Length ({insertLen})</p>
+                <p className="text-xs text-zinc-400">Insert Length ({insertLen})</p>
                 <p className="text-xl font-mono font-bold text-amber-100">{insertLenIn.toFixed(3)}" ({insertLenIn.toFixed(2)}")</p>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   D = {sel.major.toFixed(4)}" × {lenFactor} = {insertLenIn.toFixed(4)}"
                 </p>
               </div>
@@ -190,14 +190,14 @@ export default function MachinistThreadRepair() {
               <div key={p.product} className="border border-border rounded-lg p-4">
                 <p className={`text-sm font-semibold ${p.color}`}>{p.product}</p>
                 <p className="text-xs text-zinc-400 mt-1 font-semibold">{p.materials}</p>
-                <p className="text-xs text-zinc-500 mt-1">{p.notes}</p>
+                <p className="text-xs text-zinc-400 mt-1">{p.notes}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Process:</strong> Drill → Tap with STI tap → Install insert flush → Break tang → Run original fastener</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Process:</strong> Drill → Tap with STI tap → Install insert flush → Break tang → Run original fastener</p>
           <p>Helicoil STI tap drill = one size larger than original thread (same TPI). Installed ID matches original thread specification.</p>
           <p>Reference: Helicoil Product Catalog · TimeSert Engineering Data · E-Z Lok installation instructions</p>
         </div>

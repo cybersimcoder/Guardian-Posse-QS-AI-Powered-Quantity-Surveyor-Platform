@@ -69,8 +69,8 @@ export default function PipefitterRollingOffset() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">Field Pipe Layout</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">Field Pipe Layout</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Rolling Offset Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -86,7 +86,7 @@ export default function PipefitterRollingOffset() {
             at the same time. Standard offset math only works in one plane — a rolling offset requires combining both offsets
             into a single true offset, then applying the fitting multiplier to find travel and run.
           </p>
-          <p className="text-xs text-zinc-500 mt-2 font-mono">
+          <p className="text-xs text-zinc-400 mt-2 font-mono">
             True Offset = √(Rise² + Spread²) &nbsp;·&nbsp; Travel = T.O. × (1/sin θ) &nbsp;·&nbsp; Run = T.O. × (1/tan θ)
           </p>
         </div>
@@ -101,7 +101,7 @@ export default function PipefitterRollingOffset() {
               <input type="number" min={0} step={0.125} value={riseIn}
                 onChange={e => setRiseIn(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-500 mt-1">Vertical distance the pipe must travel up or down</p>
+              <p className="text-xs text-zinc-400 mt-1">Vertical distance the pipe must travel up or down</p>
             </div>
 
             <div>
@@ -109,7 +109,7 @@ export default function PipefitterRollingOffset() {
               <input type="number" min={0} step={0.125} value={spreadIn}
                 onChange={e => setSpreadIn(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-500 mt-1">Horizontal distance the pipe must travel left or right</p>
+              <p className="text-xs text-zinc-400 mt-1">Horizontal distance the pipe must travel left or right</p>
             </div>
 
             <div>
@@ -124,7 +124,7 @@ export default function PipefitterRollingOffset() {
                     }`}>
                     <span className="font-mono font-semibold">{f.label}</span>
                     <br />
-                    <span className="text-zinc-500 text-xs">×{f.travelMult.toFixed(4)}</span>
+                    <span className="text-zinc-400 text-xs">×{f.travelMult.toFixed(4)}</span>
                   </button>
                 ))}
               </div>
@@ -150,7 +150,7 @@ export default function PipefitterRollingOffset() {
               <BigStat label="Run (advance along pipe)" value={fmtIn(active.run)} sub={ftIn(active.run)} />
             </div>
 
-            <p className="text-xs text-zinc-600 pt-1">
+            <p className="text-xs text-zinc-500 pt-1">
               Travel = face-to-face distance of offset pipe between the two fitting centerlines.
               Deduct fitting makeup allowances for your connection type (threaded, grooved, weld).
             </p>
@@ -162,7 +162,7 @@ export default function PipefitterRollingOffset() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-blue-400 mb-3">
             All Fitting Angles — Same Offset
           </h2>
-          <p className="text-xs text-zinc-500 mb-3">
+          <p className="text-xs text-zinc-400 mb-3">
             Rise: {fmtIn(riseIn, 3)} · Spread: {fmtIn(spreadIn, 3)} · True Offset: {fmtIn(results[0].trueOffset)}
           </p>
           <div className="overflow-x-auto">
@@ -220,7 +220,7 @@ export default function PipefitterRollingOffset() {
                       <td className="py-1.5 pr-4 font-semibold">{a}°</td>
                       <td className="py-1.5 pr-4 text-right">{(1/Math.sin(rad)).toFixed(4)}</td>
                       <td className="py-1.5 pr-4 text-right">{(1/Math.tan(rad)).toFixed(4)}</td>
-                      <td className="py-1.5 text-right text-zinc-500">{note}</td>
+                      <td className="py-1.5 text-right text-zinc-400">{note}</td>
                     </tr>
                   );
                 })}
@@ -229,8 +229,8 @@ export default function PipefitterRollingOffset() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Method:</strong> True Offset = √(Rise² + Spread²) · Travel = T.O. / sin(θ) · Run = T.O. / tan(θ)</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Method:</strong> True Offset = √(Rise² + Spread²) · Travel = T.O. / sin(θ) · Run = T.O. / tan(θ)</p>
           <p>Deduct fitting end-to-center dimensions and makeup allowances from Travel to get cut pipe length.</p>
           <p>Reference: ASPE Plumbing Engineering Design Handbook · PHCC Pipefitter's Handbook</p>
         </div>
@@ -242,9 +242,9 @@ export default function PipefitterRollingOffset() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-4 py-3 border ${highlight ? "bg-blue-500/10 border-blue-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-xl font-mono font-bold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
-      {sub !== value && <p className="text-xs text-zinc-500 font-mono mt-0.5">{sub}</p>}
+      {sub !== value && <p className="text-xs text-zinc-400 font-mono mt-0.5">{sub}</p>}
     </div>
   );
 }

@@ -89,7 +89,7 @@ export default function MachinistPipeThreading() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">Machine Shop</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Lathe Pipe Threading — NPT</h1>
@@ -107,9 +107,9 @@ export default function MachinistPipeThreading() {
             { label: "Feed direction",   value: "→ headstock", sub: "right-hand thread" },
           ].map(c => (
             <div key={c.label} className="bg-card border border-border rounded-xl p-3 text-center">
-              <p className="text-xs text-zinc-500">{c.label}</p>
+              <p className="text-xs text-zinc-400">{c.label}</p>
               <p className="text-base font-mono font-bold text-amber-200">{c.value}</p>
-              <p className="text-xs text-zinc-500 mt-0.5">{c.sub}</p>
+              <p className="text-xs text-zinc-400 mt-0.5">{c.sub}</p>
             </div>
           ))}
         </div>
@@ -146,7 +146,7 @@ export default function MachinistPipeThreading() {
                         : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
                     }`}>
                     <p className="font-semibold">{m.name}</p>
-                    <p className="text-zinc-500 mt-0.5">{m.notes}</p>
+                    <p className="text-zinc-400 mt-0.5">{m.notes}</p>
                   </button>
                 ))}
               </div>
@@ -185,7 +185,7 @@ export default function MachinistPipeThreading() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400 mb-3">
             Threading Pass Schedule — {size.nps} NPT on {mat.name.split(" (")[0]}
           </h2>
-          <p className="text-xs text-zinc-500 mb-3">
+          <p className="text-xs text-zinc-400 mb-3">
             Total thread depth: {(size.depth * 1000).toFixed(1)} thou · Compound rest at 29° — use infeed per compound, not cross-slide
           </p>
           <div className="overflow-x-auto">
@@ -217,7 +217,7 @@ export default function MachinistPipeThreading() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-zinc-500 mt-2">
+          <p className="text-xs text-zinc-400 mt-2">
             Spring pass: do not advance compound — take another pass at same setting. This removes tool spring and spring deflection.
           </p>
         </div>
@@ -253,8 +253,8 @@ export default function MachinistPipeThreading() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> ASME B1.20.1 Pipe Threads, General Purpose (Inch)</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> ASME B1.20.1 Pipe Threads, General Purpose (Inch)</p>
           <p>Thread depth = 0.8/TPI · NPT taper = 3/4" per foot (1°47′24″) · Compound rest at 29° off perpendicular</p>
           <p>Always verify with NPT ring gauge. Taper creates self-sealing — do not bottom out against fitting shoulder.</p>
         </div>
@@ -266,7 +266,7 @@ export default function MachinistPipeThreading() {
 function InfoCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-amber-500/10 border-amber-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-amber-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

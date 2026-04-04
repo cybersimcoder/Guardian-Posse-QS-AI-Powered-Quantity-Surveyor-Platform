@@ -70,7 +70,7 @@ const TC_TYPES: Record<string, TCType> = {
   },
   N: {
     name: "N", fullName: "Type N — Nicrosil / Nisil",
-    color: "text-teal-400", iecColor: "Pink / Orange",
+    color: "text-orange-400", iecColor: "Pink / Orange",
     minC: -270, maxC: 1300,
     applications: "Modern high-stability alternative to Type K. Better resistance to Green Rot oxidation. Preferred for long-term installations at ORNL process systems.",
     ranges: [

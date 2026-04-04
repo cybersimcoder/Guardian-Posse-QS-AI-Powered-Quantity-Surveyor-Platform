@@ -18,7 +18,7 @@ const CONFIGURATIONS = [
 
 function ratingLabel(minutes: number) {
   if (minutes >= 60)  return { label: "Excellent", color: "text-emerald-400", desc: "Sufficient for graceful shutdown + extended generator start sequencing." };
-  if (minutes >= 15)  return { label: "Good",       color: "text-teal-400",   desc: "Standard tier-3 bridge time. Adequate for generator transfer if generator is on-site." };
+  if (minutes >= 15)  return { label: "Good",       color: "text-orange-400",   desc: "Standard tier-3 bridge time. Adequate for generator transfer if generator is on-site." };
   if (minutes >= 5)   return { label: "Marginal",   color: "text-yellow-400", desc: "Minimal bridge time. Generator must start and transfer within this window." };
   return { label: "Insufficient", color: "text-red-400", desc: "Under 5 minutes. High risk of ungraceful shutdown before generator transfer. Increase battery capacity." };
 }
@@ -172,7 +172,7 @@ export default function UPSRuntimeCalculator() {
           <div className="mt-6 space-y-4">
             <div className={`rounded-2xl border px-6 py-5 ${
               rating.label === "Excellent" ? "border-emerald-400/30 bg-emerald-400/10" :
-              rating.label === "Good"      ? "border-teal-400/30 bg-teal-400/10" :
+              rating.label === "Good"      ? "border-orange-400/30 bg-orange-400/10" :
               rating.label === "Marginal"  ? "border-yellow-400/30 bg-yellow-400/10" :
                                              "border-red-400/30 bg-red-400/10"
             }`}>

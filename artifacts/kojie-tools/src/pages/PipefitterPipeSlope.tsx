@@ -104,8 +104,8 @@ export default function PipefitterPipeSlope() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">IPC 2021 §708</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">IPC 2021 §708</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Pipe Slope / Grade Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -192,7 +192,7 @@ export default function PipefitterPipeSlope() {
 
             {/* IPC Code compliance */}
             <div className="border border-border rounded-lg p-3 space-y-2">
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">IPC 2021 §708.1 Code Check</p>
+              <p className="text-xs text-zinc-400 uppercase tracking-wider">IPC 2021 §708.1 Code Check</p>
               <div className="flex flex-wrap gap-2">
                 <span className={`text-xs px-3 py-1 rounded-full border font-mono ${badgeCls(r.meetsMin)}`}>
                   Min slope {r.minSlopeInPerFt === 0.25 ? '1/4"/ft' : '1/8"/ft'} (≤3" / ≥4" pipe) — {r.meetsMin ? "PASS ✓" : "FAIL ✗"}
@@ -258,8 +258,8 @@ export default function PipefitterPipeSlope() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Code reference:</strong> IPC 2021 §708.1 · IRC 2021 §P3005.4</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Code reference:</strong> IPC 2021 §708.1 · IRC 2021 §P3005.4</p>
           <p>Minimum slope: 1/4"/ft for pipe ≤3" · 1/8"/ft for pipe ≥4" · Exceptions apply for building sewers with specific velocities per IPC §708.1 exception</p>
           <p>Manning's equation: V = (1.486/n) × R^(2/3) × S^(1/2) · n=0.013 (PVC/ABS/cast iron) · Half-full hydraulic radius R = D/4</p>
         </div>
@@ -271,7 +271,7 @@ export default function PipefitterPipeSlope() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-blue-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-blue-200" : "text-sm"}`}>{value}</p>
     </div>
   );

@@ -138,20 +138,20 @@ export default function HVACDuctPressureDrop() {
 
             <div className="grid grid-cols-2 gap-2 text-xs bg-zinc-800/30 border border-border rounded-lg p-3">
               <div>
-                <p className="text-zinc-500">Friction rate</p>
+                <p className="text-zinc-400">Friction rate</p>
                 <p className="font-mono text-orange-300">{frictionRate.toFixed(4)} in/100 ft</p>
               </div>
               <div>
-                <p className="text-zinc-500">Velocity</p>
+                <p className="text-zinc-400">Velocity</p>
                 <p className="font-mono text-foreground">{velFPM.toFixed(0)} FPM</p>
               </div>
               <div>
-                <p className="text-zinc-500">Velocity pressure</p>
+                <p className="text-zinc-400">Velocity pressure</p>
                 <p className="font-mono text-foreground">{VP.toFixed(4)} in. w.g.</p>
               </div>
               <div>
-                <p className="text-zinc-500">VP formula</p>
-                <p className="font-mono text-zinc-500">(V/4005)²</p>
+                <p className="text-zinc-400">VP formula</p>
+                <p className="font-mono text-zinc-400">(V/4005)²</p>
               </div>
             </div>
           </div>
@@ -168,29 +168,29 @@ export default function HVACDuctPressureDrop() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Straight duct SP</p>
+                <p className="text-xs text-zinc-400">Straight duct SP</p>
                 <p className="text-sm font-mono font-semibold">{straightSP.toFixed(3)}" w.g.</p>
-                <p className="text-xs text-zinc-600">{runFt} ft at {frictionRate.toFixed(4)}/100</p>
+                <p className="text-xs text-zinc-500">{runFt} ft at {frictionRate.toFixed(4)}/100</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Fitting losses SP</p>
+                <p className="text-xs text-zinc-400">Fitting losses SP</p>
                 <p className="text-sm font-mono font-semibold">{fittingSP.toFixed(3)}" w.g.</p>
-                <p className="text-xs text-zinc-600">{totalEqLen} ft equiv. length</p>
+                <p className="text-xs text-zinc-500">{totalEqLen} ft equiv. length</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Total equiv. length</p>
+                <p className="text-xs text-zinc-400">Total equiv. length</p>
                 <p className="text-sm font-mono font-semibold">{totalLen} ft</p>
-                <p className="text-xs text-zinc-600">{runFt} straight + {totalEqLen} fittings</p>
+                <p className="text-xs text-zinc-500">{runFt} straight + {totalEqLen} fittings</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Fittings % of total</p>
+                <p className="text-xs text-zinc-400">Fittings % of total</p>
                 <p className={`text-sm font-mono font-semibold ${totalEqLen / totalLen > 0.5 ? "text-orange-400" : ""}`}>
                   {((totalEqLen / totalLen) * 100).toFixed(0)}%
                 </p>
               </div>
             </div>
 
-            <div className="text-xs text-zinc-500 bg-zinc-800/30 border border-border rounded-lg p-2">
+            <div className="text-xs text-zinc-400 bg-zinc-800/30 border border-border rounded-lg p-2">
               ΔP = {frictionRate.toFixed(4)} × {totalLen} / 100 = {totalSP.toFixed(4)} in. w.g.
             </div>
           </div>
@@ -260,8 +260,8 @@ export default function HVACDuctPressureDrop() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> SMACNA HVAC Duct Design Manual Table 4-5 · ACCA Manual D, 3rd Ed. · ASHRAE Fundamentals 2021 Chapter 21</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> SMACNA HVAC Duct Design Manual Table 4-5 · ACCA Manual D, 3rd Ed. · ASHRAE Fundamentals 2021 Chapter 21</p>
           <p>Velocity pressure: VP = (V/4005)² in. w.g. (standard air 0.075 lb/ft³). Total SP includes only friction — add component SP (coils, filters) separately.</p>
           <p>Rule of thumb: fittings typically 50–70% of total SP in residential systems. If &gt;75%, reroute or use long-radius elbows.</p>
         </div>

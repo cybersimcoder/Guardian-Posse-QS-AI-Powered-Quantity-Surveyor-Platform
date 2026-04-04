@@ -172,11 +172,11 @@ export default function MDACalculator() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-teal-400/30 bg-teal-400/10 px-6 py-4">
-              <p className="text-xs font-mono text-teal-400 uppercase tracking-widest mb-3">Decision Threshold (Lc)</p>
+            <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-6 py-4">
+              <p className="text-xs font-mono text-orange-400 uppercase tracking-widest mb-3">Decision Threshold (Lc)</p>
               <div className="flex flex-wrap gap-6">
-                <Stat label="Lc (dpm)"  value={result.decisDpm.toFixed(1)} color="text-teal-400" />
-                <Stat label="Lc (cpm net)" value={result.decisCpm.toFixed(2)} color="text-teal-400" />
+                <Stat label="Lc (dpm)"  value={result.decisDpm.toFixed(1)} color="text-orange-400" />
+                <Stat label="Lc (cpm net)" value={result.decisCpm.toFixed(2)} color="text-orange-400" />
               </div>
               <p className="text-xs text-muted-foreground mt-2">Any net count rate above Lc triggers a positive detection declaration (α = 5%).</p>
             </div>

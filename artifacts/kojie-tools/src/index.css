@@ -39,19 +39,19 @@
   --card-foreground: 0 0% 100%;
   --popover: 222 47% 11%;
   --popover-foreground: 0 0% 100%;
-  --primary: 167 100% 40%;
+  --primary: 25 95% 53%;
   --primary-foreground: 223 48% 7%;
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
   --muted: 217 32% 17%;
-  --muted-foreground: 215 15% 76%;
+  --muted-foreground: 215 15% 86%;
   --accent: 25 100% 50%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
   --border: 217 32% 17%;
   --input: 217 32% 17%;
-  --ring: 167 100% 50%;
+  --ring: 25 95% 53%;
   --radius: 0.75rem;
 }
 
@@ -68,14 +68,14 @@
 }
 
 .teal-glow {
-  box-shadow: 0 0 40px rgba(0, 204, 160, 0.08);
+  box-shadow: 0 0 40px rgba(249, 115, 22, 0.10);
 }
 
 .gold-text { color: #d4a843; }
-.teal-text { color: #00cca0; }
+.teal-text { color: #f97316; }
 
 .prose-custom {
-  color: hsl(215 15% 82%);
+  color: hsl(215 15% 88%);
   line-height: 1.8;
 }
 .prose-custom h2 {
@@ -87,7 +87,7 @@
   border-bottom: 1px solid hsl(217 32% 17%);
 }
 .prose-custom h3 {
-  color: #00cca0;
+  color: #f97316;
   font-size: 1.1rem;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -100,7 +100,7 @@
 }
 .prose-custom ul li::before {
   content: "→ ";
-  color: #00cca0;
+  color: #f97316;
   font-weight: bold;
 }
 .prose-custom strong { color: hsl(0 0% 100%); }
@@ -109,12 +109,12 @@
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
   font-size: 0.85em;
-  color: #00cca0;
+  color: #f97316;
 }
 .prose-custom blockquote {
   border-left: 3px solid #d4a843;
   padding-left: 1rem;
-  color: hsl(215 15% 72%);
+  color: hsl(215 15% 78%);
   font-style: italic;
   margin: 1.5rem 0;
 }

@@ -87,8 +87,8 @@ export default function PipefitterPipeOffset() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">Field Layout</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">Field Layout</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Pipe Offset Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -124,7 +124,7 @@ export default function PipefitterPipeOffset() {
                 <input type="number" min={0} step={0.125} value={offsetIn}
                   onChange={e => setOffsetIn(Number(e.target.value))}
                   className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-500 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   Distance pipe must move perpendicular to its current direction
                 </p>
               </div>
@@ -227,9 +227,9 @@ export default function PipefitterPipeOffset() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Standard offset:</strong> Travel = Offset / sin(θ) · Run = Offset / tan(θ)</p>
-          <p><strong className="text-zinc-500">Rolling offset:</strong> True Offset = √(Rise² + Spread²) · then apply same multipliers</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Standard offset:</strong> Travel = Offset / sin(θ) · Run = Offset / tan(θ)</p>
+          <p><strong className="text-zinc-400">Rolling offset:</strong> True Offset = √(Rise² + Spread²) · then apply same multipliers</p>
           <p>Travel is face-to-face pipe length between fitting centers — deduct fitting makeup allowances for cut pipe length.</p>
         </div>
       </div>
@@ -240,9 +240,9 @@ export default function PipefitterPipeOffset() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-4 py-3 border ${highlight ? "bg-blue-500/10 border-blue-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-xl font-mono font-bold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
-      {sub !== value && <p className="text-xs text-zinc-500 font-mono mt-0.5">{sub}</p>}
+      {sub !== value && <p className="text-xs text-zinc-400 font-mono mt-0.5">{sub}</p>}
     </div>
   );
 }

@@ -88,7 +88,7 @@ export default function MachinistWoodLathe() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">Machine Shop</span>
-            <span className="text-zinc-600">×</span>
+            <span className="text-zinc-500">×</span>
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpentry</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Wood Lathe Speed Calculator</h1>
@@ -119,7 +119,7 @@ export default function MachinistWoodLathe() {
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
                         : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
                     }`}>
-                    {w.name} <span className="float-right text-zinc-500">×{w.speedFactor.toFixed(2)}</span>
+                    {w.name} <span className="float-right text-zinc-400">×{w.speedFactor.toFixed(2)}</span>
                   </button>
                 ))}
               </div>
@@ -139,7 +139,7 @@ export default function MachinistWoodLathe() {
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
                         : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
                     }`}>
-                    {o.l} <span className="float-right text-zinc-500">{o.m}</span>
+                    {o.l} <span className="float-right text-zinc-400">{o.m}</span>
                   </button>
                 ))}
               </div>
@@ -176,11 +176,11 @@ export default function MachinistWoodLathe() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">Safe Maximum</p>
+                <p className="text-xs text-zinc-400">Safe Maximum</p>
                 <p className="text-base font-mono font-semibold text-orange-400">{safeMax} RPM</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-500">6000/D Rule</p>
+                <p className="text-xs text-zinc-400">6000/D Rule</p>
                 <p className="text-base font-mono font-semibold text-zinc-300">{Math.round(6000/diaIn / 50) * 50} RPM</p>
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function MachinistWoodLathe() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400 mb-3">
             AAW Speed Chart — Between-Centers, Balanced Softwood
           </h2>
-          <p className="text-xs text-zinc-500 mb-3">Base values before wood-type and mount adjustments. All speeds in RPM.</p>
+          <p className="text-xs text-zinc-400 mb-3">Base values before wood-type and mount adjustments. All speeds in RPM.</p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
@@ -255,8 +255,8 @@ export default function MachinistWoodLathe() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Reference:</strong> American Association of Woodturners (AAW) recommended speed guidelines</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Reference:</strong> American Association of Woodturners (AAW) recommended speed guidelines</p>
           <p>SFPM = π × D(in) × RPM / 12 · Safe max ≈ 6,000 / D (conservative rule of thumb)</p>
           <p>Faceplate/bowl turning: reduce by 25% for balanced work, 50% for large/unbalanced blanks. Always inspect for checks, cracks, and inclusions before turning.</p>
         </div>

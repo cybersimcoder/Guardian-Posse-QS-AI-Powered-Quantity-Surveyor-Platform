@@ -208,9 +208,9 @@ export default function LoopScalingCalculator() {
                 <p className="text-[10px] text-primary uppercase tracking-wider mb-1">Loop Current</p>
                 <p className="text-3xl font-bold text-primary">{result.ma.toFixed(4)} mA</p>
               </div>
-              <div className="rounded-2xl border border-teal-400/30 bg-teal-400/10 px-5 py-4">
-                <p className="text-[10px] text-teal-400 uppercase tracking-wider mb-1">Process Variable</p>
-                <p className="text-3xl font-bold text-teal-400">{result.pv.toFixed(4)} {units}</p>
+              <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-5 py-4">
+                <p className="text-[10px] text-orange-400 uppercase tracking-wider mb-1">Process Variable</p>
+                <p className="text-3xl font-bold text-orange-400">{result.pv.toFixed(4)} {units}</p>
               </div>
             </div>
 

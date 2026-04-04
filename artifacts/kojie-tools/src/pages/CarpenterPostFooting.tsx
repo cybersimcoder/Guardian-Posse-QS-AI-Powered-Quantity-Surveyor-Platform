@@ -124,8 +124,8 @@ export default function CarpenterPostFooting() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">IRC / Structural</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">IRC / Structural</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Post Footing Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -144,14 +144,14 @@ export default function CarpenterPostFooting() {
                 <input type="number" min={2} max={60} step={0.5} value={spanFt}
                   onChange={e => setSpanFt(Number(e.target.value))}
                   className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-600 mt-0.5">Beam length between posts</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Beam length between posts</p>
               </div>
               <div>
                 <label className="block text-xs text-muted-foreground mb-1">Bay Depth (ft)</label>
                 <input type="number" min={2} max={60} step={0.5} value={bayFt}
                   onChange={e => setBayFt(Number(e.target.value))}
                   className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-600 mt-0.5">Joist span / deck depth</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Joist span / deck depth</p>
               </div>
             </div>
 
@@ -161,14 +161,14 @@ export default function CarpenterPostFooting() {
                 <input type="number" min={0} max={200} step={1} value={deadPsf}
                   onChange={e => setDeadPsf(Number(e.target.value))}
                   className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-600 mt-0.5">Deck ~15 psf</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Deck ~15 psf</p>
               </div>
               <div>
                 <label className="block text-xs text-muted-foreground mb-1">Live Load (psf)</label>
                 <input type="number" min={0} max={300} step={5} value={livePsf}
                   onChange={e => setLivePsf(Number(e.target.value))}
                   className="w-full bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-600 mt-0.5">Deck 40 psf (IRC)</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Deck 40 psf (IRC)</p>
               </div>
             </div>
 
@@ -247,7 +247,7 @@ export default function CarpenterPostFooting() {
               <Stat label="Bags (80-lb)"      value={`${r.concreteInBags} bags`} />
             </div>
 
-            <p className="text-xs text-zinc-600 pt-1">
+            <p className="text-xs text-zinc-500 pt-1">
               Footing bottom: {effectiveFrost}" frost depth + 6" = {r.footingDepth}" below grade min.
               Concrete: {r.roundDiaNom}" round × {r.footingDepth}" deep.
             </p>
@@ -276,7 +276,7 @@ export default function CarpenterPostFooting() {
                     }`}>
                     <td className="py-1 pr-6">{s.label}</td>
                     <td className="py-1 pr-4 text-right">{s.val.toLocaleString()}</td>
-                    <td className="py-1 text-right text-zinc-500">
+                    <td className="py-1 text-right text-zinc-400">
                       {s.val < 1000 ? "Suspect — geotech required" :
                        s.val < 1500 ? "Poor" :
                        s.val < 2000 ? "Fair" :
@@ -289,8 +289,8 @@ export default function CarpenterPostFooting() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Disclaimer:</strong> This calculator is for preliminary sizing and design reference only.</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Disclaimer:</strong> This calculator is for preliminary sizing and design reference only.</p>
           <p>For structural calculations on permitted projects, always have a licensed structural engineer review the design. Soil bearing capacity should be verified by a geotechnical investigation for loads above residential deck applications.</p>
           <p>Reference: IRC 2021 §R507 (Decks), Table R401.4.1 (Soil Bearing Capacity)</p>
         </div>
@@ -302,7 +302,7 @@ export default function CarpenterPostFooting() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-yellow-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-yellow-200" : "text-sm"}`}>{value}</p>
     </div>
   );

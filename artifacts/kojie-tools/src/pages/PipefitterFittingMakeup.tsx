@@ -129,8 +129,8 @@ export default function PipefitterFittingMakeup() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
-            <span className="text-zinc-600">·</span>
-            <span className="text-xs text-zinc-500">ASME B1.20.1 NPT</span>
+            <span className="text-zinc-500">·</span>
+            <span className="text-xs text-zinc-400">ASME B1.20.1 NPT</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Fitting Makeup & Spool Length</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -187,7 +187,7 @@ export default function PipefitterFittingMakeup() {
                 <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Leg {idx + 1}</p>
                 {legs.length > 1 && (
                   <button onClick={() => removeLeg(leg.id)}
-                    className="text-xs text-zinc-500 hover:text-red-400 transition-colors">✕ Remove</button>
+                    className="text-xs text-zinc-400 hover:text-red-400 transition-colors">✕ Remove</button>
                 )}
               </div>
 
@@ -234,25 +234,25 @@ export default function PipefitterFittingMakeup() {
               <div className="bg-blue-500/8 border border-blue-500/20 rounded-lg p-3">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <p className="text-xs text-zinc-500">C-to-F End 1</p>
+                    <p className="text-xs text-zinc-400">C-to-F End 1</p>
                     <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.cf1)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-500">C-to-F End 2</p>
+                    <p className="text-xs text-zinc-400">C-to-F End 2</p>
                     <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.cf2)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-500">Makeup (each end)</p>
+                    <p className="text-xs text-zinc-400">Makeup (each end)</p>
                     <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.mu)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-500">Cut Length</p>
+                    <p className="text-xs text-zinc-400">Cut Length</p>
                     <p className={`text-base font-mono font-bold ${leg.cutLength > 0 ? "text-blue-200" : "text-red-400"}`}>
                       {leg.cutLength > 0 ? fmtIn(leg.cutLength) : "Negative — check dims"}
                     </p>
                   </div>
                 </div>
-                <p className="text-xs text-zinc-500 mt-2 font-mono">
+                <p className="text-xs text-zinc-400 mt-2 font-mono">
                   {leg.ctcIn}" − ({fmtIn(leg.cf1)} + {fmtIn(leg.cf2)}) + (2 × {fmtIn(leg.mu)}) = {fmtIn(leg.cutLength)}
                 </p>
               </div>
@@ -294,8 +294,8 @@ export default function PipefitterFittingMakeup() {
           </div>
         </div>
 
-        <div className="text-xs text-zinc-600 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-500">Disclaimer:</strong> Center-to-face dimensions are approximate manufacturer averages for Sch 40 fittings.</p>
+        <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
+          <p><strong className="text-zinc-400">Disclaimer:</strong> Center-to-face dimensions are approximate manufacturer averages for Sch 40 fittings.</p>
           <p>Always verify against the specific manufacturer's data sheet for precision spool fabrication. Thread engagement per ASME B1.20.1.</p>
         </div>
       </div>
@@ -306,7 +306,7 @@ export default function PipefitterFittingMakeup() {
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${highlight ? "border-blue-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-500 mb-0.5">{label}</p>
+      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

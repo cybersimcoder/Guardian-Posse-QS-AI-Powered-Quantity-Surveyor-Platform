@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "x3Q5CYSar4MDMiCsmpKkg"
@@ -312,3 +311,9 @@ id = "N9KDGjm-SxiGNdgIlMt3L"
 uri = "file://artifacts/kojie-tools/public/blog-gas-z-factor.png"
 type = "image"
 title = "natural gas compressor station pipeline"
+
+[[outputs]]
+id = "4ZbGlFAvrDV0xRBmd7ig8"
+uri = "file://exports/linkedin-post.md"
+type = "text"
+title = "Kojie.works LinkedIn Post — 3 Variations + Posting Tips"
