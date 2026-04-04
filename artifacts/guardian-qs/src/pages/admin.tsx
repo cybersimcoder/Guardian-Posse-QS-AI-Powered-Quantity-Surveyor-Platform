@@ -20,7 +20,11 @@ import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
 const ADMIN_KEY = "kojie-admin-2025";
 
-const ALLOWED_ADMIN = "kojie@kojie.works";
+const ALLOWED_ADMINS = new Set([
+  "kojie@kojie.works",
+  "racollins@gmail.com",
+  "cpweaeo@gmail.com",
+]);
 
 const HEADERS = { "x-admin-key": ADMIN_KEY };
 
@@ -57,7 +61,7 @@ export default function AdminPanel() {
   const [sessionFilter, setSessionFilter] = useState("");
   const [leadFilter, setLeadFilter] = useState("");
 
-  const isAllowed = userEmail === ALLOWED_ADMIN;
+  const isAllowed = !!userEmail && ALLOWED_ADMINS.has(userEmail);
 
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<any>({
     queryKey: [`${API_BASE}/api/admin/stats`],

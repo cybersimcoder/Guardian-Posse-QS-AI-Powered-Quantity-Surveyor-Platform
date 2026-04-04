@@ -54,8 +54,8 @@
   --popover-foreground: 0 0% 100%;
   --popover-border: 217 32% 17%;
 
-  --primary: 167 100% 40%;       /* #00cca0 (Soft Teal) */
-  --primary-foreground: 223 48% 7%;
+  --primary: 25 95% 53%;         /* #f97316 (Brand Orange) */
+  --primary-foreground: 0 0% 100%;
   
   --secondary: 42 63% 55%;       /* #d4a843 (Gold) */
   --secondary-foreground: 223 48% 7%;
@@ -71,9 +71,9 @@
 
   --border: 217 32% 17%;
   --input: 217 32% 17%;
-  --ring: 167 100% 50%;
+  --ring: 25 95% 53%;
 
-  --chart-1: 167 100% 50%; /* Teal */
+  --chart-1: 25 95% 53%; /* Orange */
   --chart-2: 186 100% 50%; /* Cyan */
   --chart-3: 42 63% 55%;   /* Gold */
   --chart-4: 25 100% 50%;  /* Orange */

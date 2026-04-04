@@ -270,7 +270,8 @@ export function Sidebar({ projectId }: SidebarProps) {
   const { userEmail, signOut, openBillingPortal } = useAuth();
   const [expandedCalc, setExpandedCalc] = useState<string | null>(null);
 
-  const isAdminUser = userEmail === "kojie@kojie.works";
+  const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@gmail.com", "cpweaeo@gmail.com"]);
+  const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
 
   const globalNav = [
     { name: "All Projects",           path: "/",                     icon: LayoutDashboard },
@@ -364,14 +365,14 @@ export function Sidebar({ projectId }: SidebarProps) {
                         ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
                         : isOrange
                         ? "text-red-400 hover:bg-red-500/5 hover:text-orange-400"
-                        : "text-primary hover:bg-primary/10 hover:text-white"
+                        : "text-zinc-400 hover:bg-primary/10 hover:text-white"
                     )}
                   >
                     <item.icon className={cn(
                       "w-4 h-4",
                       isActive ? "text-orange-400"
                       : isOrange ? "text-red-400 group-hover:text-orange-400"
-                      : "text-primary group-hover:text-white"
+                      : "text-zinc-500 group-hover:text-white"
                     )} />
                     {item.name}
                   </Link>
@@ -396,13 +397,13 @@ export function Sidebar({ projectId }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                     isActive
-                      ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(0,255,200,0.05)]"
-                      : "text-primary hover:bg-primary/10 hover:text-white"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-zinc-400 hover:bg-primary/10 hover:text-white"
                   )}
                 >
                   <item.icon className={cn(
                     "w-4 h-4",
-                    isActive ? "text-primary" : "text-primary group-hover:text-white"
+                    isActive ? "text-primary" : "text-zinc-500 group-hover:text-white"
                   )} />
                   {item.name}
                 </Link>

@@ -25,6 +25,9 @@ const ALLOWED_ORIGINS = [
   /\.replit\.app$/,
   /localhost/,
   /127\.0\.0\.1/,
+  /^https?:\/\/(www\.)?kojie\.works$/,
+  /^https?:\/\/(www\.)?guardianposse\.com$/,
+  /^https?:\/\/(www\.)?gpcybersecurity\.com$/,
 ];
 app.use(cors({
   origin: (origin, cb) => {
