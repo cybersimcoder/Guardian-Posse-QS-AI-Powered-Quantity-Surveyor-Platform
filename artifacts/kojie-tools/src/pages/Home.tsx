@@ -394,8 +394,8 @@ const CATEGORY_META = [
     glow: "from-amber-500/10 to-transparent",
     badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     icon: <Wrench className="w-6 h-6" />,
-    headline: "Tap & Drill · Feeds & Speeds · Tapers · Plain English → G-Code · Knurling",
-    desc: "Precision machining tools from a machinist's perspective — built in the shop, idea engineered for Mazak milling centers and beyond. Complete UNC/UNF/metric tap drill chart, 24-material feeds & speeds calculator with visual RPM gauge, every major taper standard with ball gauge offset, a knurling tracker that eliminates the drunken knurl, and a plain English → G-code translator with Mazatrol conversational output.",
+    headline: "Tap & Drill · Feeds & Speeds · Tapers · G-Code · Knurling · ALARA · Security · VFD · Engine Builder",
+    desc: "9 tools built from the machinist's perspective — the vise, the lathe, and every domain it touches. Core shop tools: tap/drill chart, 24-material feeds & speeds, taper reference, plain English → G-code (Mazatrol), and knurling tracker. Cross-platform tools: ALARA machining risk (Nuclear), G-Code Security Scanner (Cybersecurity), Spindle Power & VFD Sizing (AutoSpec), and Moto Engine Builder (Motorsport).",
     tools: MACHINE_SHOP_TOOLS,
   },
   {
