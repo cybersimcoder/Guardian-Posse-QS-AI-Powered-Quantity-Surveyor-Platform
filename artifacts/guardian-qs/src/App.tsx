@@ -44,6 +44,7 @@ import IntelNotes from "@/pages/project/intel-notes";
 import BaselinesPage from "@/pages/project/baselines";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
+import CommandLog from "@/pages/command-log";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -108,6 +109,7 @@ function Router() {
         <Route path="/database-intelligence" component={DatabaseIntelligence} />
         <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
         <Route path="/reg-assist" component={RegAssist} />
+        <Route path="/command-log" component={CommandLog} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />

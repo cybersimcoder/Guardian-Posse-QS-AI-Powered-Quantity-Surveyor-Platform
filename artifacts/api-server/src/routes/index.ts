@@ -55,6 +55,7 @@ import regAssistRouter from "./reg-assist";
 import supplyChainRouter from "./supply-chain";
 import intelNotesRouter from "./intel-notes";
 import baselinesRouter from "./baselines";
+import commandLogRouter from "./command-log";
 
 const router: IRouter = Router();
 
@@ -114,5 +115,6 @@ router.use(regAssistRouter);
 router.use(supplyChainRouter);
 router.use(intelNotesRouter);
 router.use(baselinesRouter);
+router.use(commandLogRouter);
 
 export default router;

@@ -10,6 +10,14 @@ AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Loa
 
 Kojie.works provides **161 free tools across 18 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
 
+**Command Log — Notepad ↔ Calendar ↔ Agent Communication Hub (added April 2026)**:
+- `command_log` table: id, projectId (optional), authorEmail, direction (outbound|inbound), entryType (note|task|agent-task|system-alert|webhook), content, status (draft|active|scheduled|completed|acknowledged), priority, scheduledFor, calendarEventId, agentResponse, agentRespondedAt, webhookSource, webhookSignatureOk, metadata
+- API routes in `command-log.ts`: GET/POST `/command-log`, PATCH/DELETE `/command-log/:id`, POST `/command-log/:id/schedule` (creates qs_calendar_event), POST `/command-log/:id/ask-agent` (calls KOJIE via OpenAI), GET `/command-log/webhook-info`, POST `/webhooks/command` (HMAC-secured inbound webhook)
+- Frontend page: `/command-log` — compose panel (type selector: Note/Task/Ask KOJIE, priority, Ctrl+Enter shortcut), stats row, tabbed feed (All/Tasks/KOJIE/Scheduled/Incoming), entry cards with inline agent responses, schedule-to-calendar modal, "Acknowledge/Done" status flow, delete
+- Admin-only Webhook panel: displays endpoint URL + HMAC token derived from CROSS_PLATFORM_SSO_SECRET; accepts `X-Command-Token` or `X-Signature-256` auth; payload logged as direction=inbound
+- Added to globalNav in Sidebar.tsx (orange highlight, after Project Calendar)
+- Route path pattern: routes declared WITHOUT `/api` prefix since mounted at `app.use("/api", router)` in app.ts
+
 **Guardian QS — Supply Chain Intelligence & Intelligence Notebook (added April 2026)**:
 - `qs_vendor_contacts` table: vendor name, category, risk level (critical/high/medium/low), status, contact info, risk reasons, source document
 - `qs_supply_todos` table: action items with priority, due date, regulatory gap field, optional calendar event link

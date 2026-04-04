@@ -687,3 +687,26 @@ export const complianceScansTable = pgTable("qs_compliance_scans", {
   createdAt:      timestamp("created_at").defaultNow().notNull(),
 });
 export type ComplianceScan = typeof complianceScansTable.$inferSelect;
+
+// ── Command Log (Notepad ↔ Calendar ↔ Agent communication hub) ───────────────
+
+export const commandLogTable = pgTable("command_log", {
+  id:                 serial("id").primaryKey(),
+  projectId:          integer("project_id").references(() => projectsTable.id),
+  authorEmail:        text("author_email").notNull().default("system"),
+  direction:          text("direction").notNull().default("outbound"),  // outbound | inbound
+  entryType:          text("entry_type").notNull().default("note"),     // note | task | agent-task | system-alert | webhook
+  content:            text("content").notNull(),
+  status:             text("status").notNull().default("active"),       // draft | active | scheduled | completed | acknowledged
+  priority:           text("priority").default("normal"),               // low | normal | high | urgent
+  scheduledFor:       timestamp("scheduled_for"),
+  calendarEventId:    integer("calendar_event_id"),
+  agentResponse:      text("agent_response"),
+  agentRespondedAt:   timestamp("agent_responded_at"),
+  webhookSource:      text("webhook_source"),
+  webhookSignatureOk: boolean("webhook_signature_ok"),
+  metadata:           jsonb("metadata").default({}),
+  createdAt:          timestamp("created_at").defaultNow().notNull(),
+  updatedAt:          timestamp("updated_at").defaultNow().notNull(),
+});
+export type CommandLogEntry = typeof commandLogTable.$inferSelect;
