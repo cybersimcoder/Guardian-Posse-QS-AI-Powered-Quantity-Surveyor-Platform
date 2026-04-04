@@ -175,6 +175,14 @@ import PipefitterPipeSlope from "@/pages/PipefitterPipeSlope";
 import PipefitterFittingMakeup from "@/pages/PipefitterFittingMakeup";
 import PipefitterPipeSizing from "@/pages/PipefitterPipeSizing";
 import PipefitterPipeOffset from "@/pages/PipefitterPipeOffset";
+import MachinistWoodLathe from "@/pages/MachinistWoodLathe";
+import MachinistRouterWood from "@/pages/MachinistRouterWood";
+import MachinistPipeThreading from "@/pages/MachinistPipeThreading";
+import MachinistThreadRepair from "@/pages/MachinistThreadRepair";
+import CarpenterJoistBoring from "@/pages/CarpenterJoistBoring";
+import CarpenterFastenerTorque from "@/pages/CarpenterFastenerTorque";
+import PipefitterDrainRoughIn from "@/pages/PipefitterDrainRoughIn";
+import PipefitterHangerSpacing from "@/pages/PipefitterHangerSpacing";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -353,6 +361,14 @@ function Router() {
           <Route path="/pipefitter-fitting-makeup" component={PipefitterFittingMakeup} />
           <Route path="/pipefitter-pipe-sizing" component={PipefitterPipeSizing} />
           <Route path="/pipefitter-pipe-offset" component={PipefitterPipeOffset} />
+          <Route path="/machinist-wood-lathe" component={MachinistWoodLathe} />
+          <Route path="/machinist-router-wood" component={MachinistRouterWood} />
+          <Route path="/machinist-pipe-threading" component={MachinistPipeThreading} />
+          <Route path="/machinist-thread-repair" component={MachinistThreadRepair} />
+          <Route path="/carpenter-joist-boring" component={CarpenterJoistBoring} />
+          <Route path="/carpenter-fastener-torque" component={CarpenterFastenerTorque} />
+          <Route path="/pipefitter-drain-roughin" component={PipefitterDrainRoughIn} />
+          <Route path="/pipefitter-hanger-spacing" component={PipefitterHangerSpacing} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />

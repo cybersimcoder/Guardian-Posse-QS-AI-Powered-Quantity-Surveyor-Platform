@@ -8,7 +8,17 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides **147 free tools across 17 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides **155 free tools across 17 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+**Cross-connection tools added April 2026** (8 tools, 147 → 155 total, Machine Shop × Carpentry × Pipefitters):
+- `machinist-wood-lathe` — Wood Lathe Speed (Machine Shop × Carpentry): AAW RPM chart, safe max = 6000/D, wood type factors, faceplate vs between-centers, SFPM
+- `machinist-router-wood` — CNC Router Feeds & Speeds (Machine Shop × Carpentry): chip load, IPM, plunge rate, DOC; MDF/plywood/hardwood/acrylic/foam; O-flute/compression/straight (Onsrud/Whiteside data)
+- `machinist-pipe-threading` — Lathe NPT Pipe Threading (Machine Shop × Pipefitters): thread depth (0.8/TPI), pass schedule, taper 3/4"/ft, compound rest 29°, all 12 NPT sizes; ASME B1.20.1
+- `machinist-thread-repair` — Thread Repair/Helicoil (Machine Shop × Pipefitters): STI tap drill, insert length 1D–3D, Helicoil vs TimeSert vs E-Z Lok; UNC/UNF/metric 26 sizes
+- `carpenter-joist-boring` — Joist Notching & Boring (Carpentry × Pipefitters): IRC 2021 §R502.8 max hole = d/3, notch zones by span, pipe clearance check, zone map
+- `carpenter-fastener-torque` — Structural Fastener Torque (Carpentry × Machine Shop): NDS 2018 lag withdrawal W=1800×G^(3/2)×D^(3/4), pre-drill by species G, structural bolt torque (AISC/RCSC A325/A490)
+- `pipefitter-drain-roughin` — Drain Rough-In Dimensions (Pipefitters × Carpentry): toilet/lav/sink/tub/shower/washer/utility standard rough-in heights; IPC 2021 Table 906.1 trap arm limits
+- `pipefitter-hanger-spacing` — Pipe Hanger Spacing (Pipefitters): IPC 2021 Table 308.5 by material; MSS SP-58 hanger types; structural attachment reference (wood/steel/concrete)
 
 **Pipefitters & Plumbers** (17th domain, added April 2026, blue-400 color scheme):
 - Rolling Offset Calculator (`/pipefitter-rolling-offset`): True offset = √(rise²+spread²), travel & run for 22½°/30°/45°/60° fittings — all-angle comparison table

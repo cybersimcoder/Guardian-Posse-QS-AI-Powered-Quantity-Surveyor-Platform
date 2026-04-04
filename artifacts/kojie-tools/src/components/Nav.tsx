@@ -254,6 +254,8 @@ const CATEGORIES = [
       { label: "Crown Molding Angles",      path: "/carpenter-crown-molding",      desc: "Compound miter + bevel — flat-on-table & nested · 38°/45°/52° spring · any corner" },
       { label: "Board Feet Calculator",     path: "/carpenter-board-feet",         desc: "BF per piece · total BF · waste factor · cost estimate · nominal-to-actual table" },
       { label: "Post Footing Calculator",   path: "/carpenter-post-footing",       desc: "Tributary area · total load · soil bearing · tube form size · frost depth · bags" },
+      { label: "Joist Notching & Boring",   path: "/carpenter-joist-boring",       desc: "Carpentry × Pipefitters · max hole dia · notch zones · pipe clearance check · IRC 2021 §R502.8" },
+      { label: "Structural Fastener Torque",path: "/carpenter-fastener-torque",    desc: "Carpentry × Machine Shop · lag screw withdrawal (NDS 2018) · pre-drill · structural bolt torque (AISC)" },
     ],
   },
   {
@@ -267,6 +269,8 @@ const CATEGORIES = [
       { label: "Fitting Makeup & Spool Length",path: "/pipefitter-fitting-makeup",   desc: "NPT thread engagement · center-to-face dimensions · cut pipe length from C-to-C measurements" },
       { label: "Water Supply Pipe Sizing",     path: "/pipefitter-pipe-sizing",      desc: "Hunter's method: fixture units → design GPM → copper type L pipe size (velocity + head loss)" },
       { label: "Pipe Offset Calculator",       path: "/pipefitter-pipe-offset",      desc: "Standard and rolling offsets — travel & run for any fitting angle, with all-angle comparison table" },
+      { label: "Drain Rough-In Dimensions",    path: "/pipefitter-drain-roughin",    desc: "Pipefitters × Carpentry · toilet/lav/sink/tub rough-in heights · trap arm limits · IPC 2021" },
+      { label: "Pipe Hanger Spacing",          path: "/pipefitter-hanger-spacing",   desc: "Max span by material · IPC Table 308.5 · MSS SP-58 hanger types · structural attachment guide" },
     ],
   },
   {
@@ -284,6 +288,10 @@ const CATEGORIES = [
       { label: "G-Code Security Scanner",      path: "/machinist-gcode-scanner",      desc: "Machine Shop × Cybersecurity · 17 checks · file upload · 100% in-browser" },
       { label: "Spindle Power & VFD Sizing",   path: "/machinist-spindle-power",      desc: "Machine Shop × AutoSpec · cutting HP/kW · MRR · torque · VFD frequency" },
       { label: "Moto Engine Builder",          path: "/machinist-engine-builder",     desc: "Machine Shop × Motorsport · CR · 2-stroke port timing · gearing & chain" },
+      { label: "Wood Lathe Speed Calc",         path: "/machinist-wood-lathe",         desc: "Machine Shop × Carpentry · AAW RPM chart · safe max by diameter · operation · wood type · SFPM" },
+      { label: "CNC Router — Wood & Composites",path: "/machinist-router-wood",         desc: "Machine Shop × Carpentry · chip load · feed rate IPM · plunge · DOC · O-flute/compression/straight" },
+      { label: "Lathe Pipe Threading (NPT)",    path: "/machinist-pipe-threading",     desc: "Machine Shop × Pipefitters · thread depth · pass table · taper setup · RPM · ASME B1.20.1" },
+      { label: "Thread Repair / Helicoil",      path: "/machinist-thread-repair",      desc: "Machine Shop × Pipefitters · STI tap drill · insert length 1D–3D · UNC/UNF/metric · product guide" },
     ],
   },
 ];
