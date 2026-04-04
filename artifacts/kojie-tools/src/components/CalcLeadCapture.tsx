@@ -54,7 +54,7 @@ export default function CalcLeadCapture({ hasResult, source }: Props) {
         <CheckCircle className="w-5 h-5 text-primary shrink-0" />
         <div>
           <p className="text-sm font-bold text-foreground">You're on the list.</p>
-          <p className="text-xs text-muted-foreground">We'll be in touch with MARSSIM updates and platform news.</p>
+          <p className="text-xs text-muted-foreground">We'll be in touch with platform news, new tools, and engineering updates.</p>
         </div>
       </div>
     );
@@ -69,7 +69,7 @@ export default function CalcLeadCapture({ hasResult, source }: Props) {
             Want to save this result?
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Get expert MARSSIM updates and early access to the full platform — free.
+            Get early access to the full platform, new calculators, and engineering updates — free.
           </p>
         </div>
         <button

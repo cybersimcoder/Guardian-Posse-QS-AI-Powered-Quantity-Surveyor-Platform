@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/authContext";
 
 import { getApiBase } from "@/lib/api";
 const API_BASE = getApiBase();
-const ADMIN_KEY = "kojie-admin-2025";
+const ADMIN_KEY = "collinsfederalservices";
 
 const ALLOWED_ADMINS = new Set([
   "kojie@kojie.works",

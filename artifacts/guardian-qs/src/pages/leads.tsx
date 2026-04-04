@@ -55,7 +55,7 @@ function exportCsv(leads: Lead[]) {
   URL.revokeObjectURL(url);
 }
 
-const ADMIN_KEY = "kojie-admin-2025";
+const ADMIN_KEY = "collinsfederalservices";
 
 export default function Leads() {
   const { data: leads = [], isLoading, isError } = useQuery<Lead[]>({
