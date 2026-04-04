@@ -387,7 +387,7 @@ export default function Nav() {
                     className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-medium rounded-lg transition-all duration-150 ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-primary hover:text-white hover:bg-primary/10"
+                        : "text-white hover:text-primary hover:bg-primary/10"
                     }`}
                   >
                     {cat.label}
