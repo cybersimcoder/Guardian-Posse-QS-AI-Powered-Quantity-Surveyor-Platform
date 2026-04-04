@@ -20,6 +20,7 @@
  */
 import { useState, useMemo } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { DownloadGate } from "@/components/DownloadGate";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   FlaskConical, Wind, Printer, CheckCircle2, AlertTriangle,
@@ -736,10 +737,13 @@ export default function AirSampleCalculator() {
               <Wind className="w-5 h-5 text-primary" />
               <h2 className="text-lg font-bold text-foreground">Radiological Airborne Radioactivity Field Count Report</h2>
             </div>
-            <button onClick={() => window.print()}
-              className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 transition-colors">
+            <DownloadGate
+              onProceed={() => window.print()}
+              label="Print / Save PDF"
+              className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
+            >
               <Printer className="w-3.5 h-3.5" /> Print / Save PDF
-            </button>
+            </DownloadGate>
           </div>
 
           <div className="p-6 space-y-0">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FileText, Plus, Trash2, Printer, ChevronDown, ChevronUp, ArrowRight, CheckCircle2, Info, Zap, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { DownloadGate } from "@/components/DownloadGate";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}report-builder`;
@@ -596,14 +597,15 @@ export default function ReportBuilder() {
           {/* ── Step 3: Print Preview ── */}
           {step === 3 && (
             <div>
-              <div className="flex gap-3 mb-6 print:hidden">
+              <div className="flex gap-3 mb-6 print:hidden items-center">
                 <button onClick={() => setStep(2)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Back to Calculations</button>
-                <button
-                  onClick={() => window.print()}
-                  className="flex items-center gap-2 bg-primary text-background font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors text-sm ml-auto"
+                <DownloadGate
+                  onProceed={() => window.print()}
+                  label="Print / Export PDF"
+                  className="flex items-center gap-2 bg-primary text-background font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors text-sm ml-auto disabled:opacity-60"
                 >
                   <Printer className="w-4 h-4" /> Print / Export PDF
-                </button>
+                </DownloadGate>
               </div>
 
               {/* PRINTABLE REPORT */}

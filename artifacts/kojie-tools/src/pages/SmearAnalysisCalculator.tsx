@@ -22,6 +22,7 @@
  */
 import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { DownloadGate } from "@/components/DownloadGate";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeSmearInput } from "@/lib/calcDataBridge";
 import {
@@ -622,10 +623,13 @@ export default function SmearAnalysisCalculator() {
               <h2 className="text-lg font-bold text-foreground">Surface Contamination Release Survey</h2>
               <p className="text-xs text-muted-foreground">Per 10 CFR 835 Appendix D · {group.short}</p>
             </div>
-            <button onClick={() => window.print()}
-              className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90">
+            <DownloadGate
+              onProceed={() => window.print()}
+              label="Print / Save PDF"
+              className="flex items-center gap-2 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold hover:bg-primary/90 disabled:opacity-60"
+            >
               <Printer className="w-3.5 h-3.5" /> Print / Save PDF
-            </button>
+            </DownloadGate>
           </div>
 
           <div className="p-6 space-y-0">

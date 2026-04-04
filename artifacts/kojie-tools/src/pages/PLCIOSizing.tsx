@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Cpu, Plus, Trash2, ChevronDown, ChevronUp, Download, AlertTriangle, CheckCircle2 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { DownloadGate } from "@/components/DownloadGate";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}plc-io-sizing`;
@@ -448,12 +449,13 @@ export default function PLCIOSizing() {
 
           {/* Print */}
           <div className="flex justify-end">
-            <button
-              onClick={handlePrint}
-              className="flex items-center gap-2 bg-primary text-background font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors text-sm print:hidden"
+            <DownloadGate
+              onProceed={handlePrint}
+              label="Export / Print BOM"
+              className="flex items-center gap-2 bg-primary text-background font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-colors text-sm print:hidden disabled:opacity-60"
             >
               <Download className="w-4 h-4" /> Export / Print BOM
-            </button>
+            </DownloadGate>
           </div>
 
         </div>

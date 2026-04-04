@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import { DownloadGate } from "@/components/DownloadGate";
 import { useLocation } from "wouter";
 import {
   Upload, Zap, Download, ChevronDown, ChevronRight, AlertTriangle,
@@ -750,12 +751,13 @@ export default function NuclearDataNormalizer() {
             <div className="rounded-2xl border border-border overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 bg-card border-b border-border">
                 <h3 className="font-bold text-sm text-foreground">Normalized Results</h3>
-                <button
-                  onClick={downloadCSV}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+                <DownloadGate
+                  onProceed={downloadCSV}
+                  label="Download CSV"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60"
                 >
                   <Download className="w-3.5 h-3.5" /> Download CSV
-                </button>
+                </DownloadGate>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs font-mono">
