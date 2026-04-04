@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, Plus, Trash2, Printer, ChevronDown, ChevronUp, ArrowRight, CheckCircle2 } from "lucide-react";
+import { FileText, Plus, Trash2, Printer, ChevronDown, ChevronUp, ArrowRight, CheckCircle2, Info, Zap, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
 const BASE = import.meta.env.BASE_URL;
@@ -14,6 +14,8 @@ type CalcDef = {
   label: string;
   discipline: string;
   standard: string;
+  description: string;
+  why: string;
   fields: Field[];
   compute: (v: Record<string, number>) => OutputRow[];
 };
@@ -24,6 +26,8 @@ const CALCS: CalcDef[] = [
     label: "Voltage Drop (NEC 310)",
     discipline: "Electrical",
     standard: "NEC 2023 §210.19 / §215.2",
+    description: "Calculates conductor voltage drop for feeders and branch circuits. Enter your system voltage, load current, one-way run length, and conductor resistance. The tool checks against the NEC 3% recommendation for branch circuits and 5% total for feeders.",
+    why: "Excessive voltage drop degrades equipment performance, trips sensitive controls, and violates NEC recommendations. Nuclear D&D instrumentation and safety-related loads are especially sensitive — a 480V motor receiving 460V may still run, but a 24V signal at 23V may not trip a relay correctly.",
     fields: [
       { id: "v", label: "System Voltage", unit: "V", defaultVal: 480, min: 100, max: 15000, step: 1 },
       { id: "i", label: "Load Current",   unit: "A", defaultVal: 30,  min: 0.1, max: 5000, step: 0.1 },
@@ -49,6 +53,8 @@ const CALCS: CalcDef[] = [
     label: "Wire Sizing (NEC 430.22 / 310.15)",
     discipline: "Electrical",
     standard: "NEC 2023 §430.22, §310.15(B)(16)",
+    description: "Determines the minimum conductor ampacity and cable size for motor branch circuits. Enter the motor Full Load Amps (FLA) and the demand factor — typically 1.25× for motors per NEC §430.22. Returns the AWG or kcmil size from NEC Table 310.15(B)(16) (75°C copper).",
+    why: "Undersized wire is a fire hazard and a code violation. For D&D sites, motor circuits running contamination ventilation, pumping, or transfer systems must be sized correctly to survive the full project duration without re-work.",
     fields: [
       { id: "fla", label: "Motor FLA", unit: "A", defaultVal: 21.0, min: 0.1, max: 1500, step: 0.1 },
       { id: "demand_factor", label: "Demand Factor (e.g. 1.25 for motor)", unit: "×", defaultVal: 1.25, min: 1.0, max: 2.0, step: 0.01 },
@@ -72,6 +78,8 @@ const CALCS: CalcDef[] = [
     label: "Motor Circuit — NEC 430",
     discipline: "Electrical",
     standard: "NEC 2023 §430.22 / §430.52 / §430.32",
+    description: "Full motor branch circuit sizing from a single HP and voltage entry. Looks up FLA from NEC Table 430.250, then calculates minimum conductor ampacity (125%), maximum inverse-time circuit breaker (250%), and overload relay setting (115%). All three outputs are required for a code-compliant motor circuit package.",
+    why: "NEC Article 430 requires three separate protection layers for every motor circuit — conductor, short-circuit/ground-fault, and overload. Specifying only the breaker is a common error that fails inspection. This calc produces all three for the calculation package.",
     fields: [
       { id: "hp", label: "Motor HP", unit: "hp", defaultVal: 10, min: 0.5, max: 500, step: 0.5 },
       { id: "voltage", label: "Voltage", unit: "V", defaultVal: 460, min: 100, max: 600, step: 1 },
@@ -102,6 +110,8 @@ const CALCS: CalcDef[] = [
     label: "Arc Flash — Incident Energy",
     discipline: "Electrical",
     standard: "NFPA 70E-2021 / IEEE 1584-2018",
+    description: "Estimates arc flash incident energy and the required PPE category at a working distance. Uses the IEEE 1584-2018 empirical model. Enter bolted fault current (from a short circuit study), protective device clearing time, bus gap, working distance, and system voltage.",
+    why: "NFPA 70E and OSHA 1910.132 require arc flash hazard analysis before energized work. For nuclear D&D, radiologically contaminated electrical work requires both radiological and arc flash PPE — this calculation determines the minimum arc rating for the electrical component.",
     fields: [
       { id: "ibf", label: "Bolted Fault Current", unit: "kA", defaultVal: 20, min: 0.5, max: 85, step: 0.1 },
       { id: "t_ms", label: "Arcing Time", unit: "ms", defaultVal: 83, min: 1, max: 2000, step: 1 },
@@ -130,6 +140,8 @@ const CALCS: CalcDef[] = [
     label: "PUE — Data Center Efficiency",
     discipline: "Data Center",
     standard: "The Green Grid / ASHRAE TC9.9",
+    description: "Calculates Power Usage Effectiveness (PUE = Total Facility Power ÷ IT Equipment Power) and quantifies the overhead energy cost in dollars per year. A PUE of 1.0 is theoretically perfect — any value above that represents cooling, lighting, and power distribution overhead.",
+    why: "Data center operators, cloud infrastructure managers, and DOE facilities use PUE to benchmark and justify cooling upgrades. Lower PUE = direct OpEx savings. This calculation produces documentation suitable for an energy audit or capital project justification.",
     fields: [
       { id: "total_kw", label: "Total Facility Power", unit: "kW", defaultVal: 2500, min: 1, max: 500000, step: 10 },
       { id: "it_kw",    label: "IT Equipment Power",    unit: "kW", defaultVal: 1800, min: 1, max: 400000, step: 10 },
@@ -155,6 +167,8 @@ const CALCS: CalcDef[] = [
     label: "Pump BHP & Motor HP",
     discipline: "Mechanical / O&G",
     standard: "Hydraulic Institute Standards / API 610",
+    description: "Calculates pump brake horsepower (BHP) from flow rate, total dynamic head (TDH), fluid specific gravity, and pump efficiency. Then selects the next standard NEMA motor HP using the 115% service factor rule — the minimum motor size that can safely drive the pump.",
+    why: "Selecting the wrong motor HP is one of the most common pump system errors. Too small and the motor burns out; too large wastes energy and increases capital cost. This calculation produces the basis for motor spec sheets, VFD sizing, and procurement.",
     fields: [
       { id: "q_gpm",  label: "Flow Rate", unit: "GPM", defaultVal: 500, min: 1, max: 100000, step: 1 },
       { id: "h_ft",   label: "Total Dynamic Head", unit: "ft", defaultVal: 120, min: 1, max: 10000, step: 1 },
@@ -178,6 +192,8 @@ const CALCS: CalcDef[] = [
     label: "Pipeline Pressure Drop (Darcy-Weisbach)",
     discipline: "Oil & Gas / Process",
     standard: "Darcy-Weisbach / Churchill (1977)",
+    description: "Computes frictional pressure drop through a straight pipe run using the Darcy-Weisbach equation with the Churchill (1977) friction factor correlation — valid for both laminar and turbulent flow at any Reynolds number. Enter flow rate, pipe geometry, fluid properties, and pipe roughness.",
+    why: "Pressure drop drives pump sizing, pipe schedule selection, and system operability. On process and D&D sites, radioactive liquid transfer systems must be sized to ensure flow under worst-case conditions — this calculation provides the documented engineering basis.",
     fields: [
       { id: "q_gpm",  label: "Flow Rate", unit: "GPM", defaultVal: 200, min: 0.1, max: 500000, step: 1 },
       { id: "d_in",   label: "Pipe ID", unit: "in", defaultVal: 4.026, min: 0.1, max: 120, step: 0.001 },
@@ -217,6 +233,8 @@ const CALCS: CalcDef[] = [
     label: "Transformer Sizing — NEC 450",
     discipline: "Electrical",
     standard: "NEC 2023 §450.3(B) / ANSI C57.12",
+    description: "Sizes a dry-type distribution transformer from connected kVA load, demand factor, and power factor. Selects the next standard kVA from the ANSI C57.12 rating table (3–3000 kVA) and calculates the full-load secondary current and maximum secondary overcurrent protection.",
+    why: "Transformer sizing affects both capital cost and long-term reliability. An undersized transformer runs hot and fails prematurely; an oversized one wastes capital. The secondary OCP calculation is required by NEC §450.3(B) to be documented in the calculation package.",
     fields: [
       { id: "load_kva",   label: "Connected Load",     unit: "kVA", defaultVal: 75, min: 1, max: 10000, step: 1 },
       { id: "demand_f",   label: "Demand Factor", unit: "", defaultVal: 0.85, min: 0.1, max: 1.0, step: 0.01 },
@@ -241,6 +259,8 @@ const CALCS: CalcDef[] = [
     label: "UPS Battery Runtime",
     discipline: "Data Center",
     standard: "IEEE 1184 / Manufacturer standards",
+    description: "Calculates UPS battery runtime from load, battery capacity (Ah), string voltage, UPS efficiency, and depth of discharge (DoD). Accounts for inverter losses and usable capacity at the selected DoD — the two most common sources of runtime over-estimation.",
+    why: "A UPS that appears oversized on paper may provide only a fraction of expected runtime when DoD limits and efficiency losses are factored in. For nuclear facilities and data centers, the runtime analysis must appear in the design calculation package to satisfy IEEE 1184 and AHJ requirements.",
     fields: [
       { id: "load_kw", label: "UPS Load", unit: "kW", defaultVal: 80, min: 0.1, max: 10000, step: 0.1 },
       { id: "ah",      label: "Battery Ah Capacity", unit: "Ah", defaultVal: 100, min: 1, max: 10000, step: 1 },
@@ -266,6 +286,8 @@ const CALCS: CalcDef[] = [
     label: "Conduit Fill (NEC Ch. 9)",
     discipline: "Electrical",
     standard: "NEC 2023 Chapter 9, Table 1 / Annex C",
+    description: "Calculates the percentage of conduit internal area occupied by conductors and checks against NEC Chapter 9 Table 1 fill limits: 53% for one conductor, 31% for two, 40% for three or more. Enter the number of conductors, their outside diameter, and the conduit internal diameter.",
+    why: "Conduit overfill prevents proper heat dissipation and makes pulling cables impossible without damaging insulation. This is one of the most frequently cited electrical inspection failures. The calculation creates the required documentation for design review and field inspection.",
     fields: [
       { id: "n_wires", label: "Number of Conductors", unit: "", defaultVal: 4, min: 1, max: 40, step: 1 },
       { id: "wire_od", label: "Conductor OD (THHN)", unit: "in", defaultVal: 0.306, min: 0.05, max: 2.5, step: 0.001 },
@@ -422,6 +444,20 @@ export default function ReportBuilder() {
           {/* ── Step 2: Calc Blocks ── */}
           {step === 2 && (
             <div className="space-y-4">
+
+              {/* Guidance banner */}
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex gap-3">
+                <Zap className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-sm">
+                  <span className="font-semibold text-foreground">Add one or more calculation blocks below.</span>
+                  <span className="text-muted-foreground"> Select a calculator from the dropdown, enter your values, then click <strong>Calculate</strong>. When all blocks are computed, proceed to Preview to generate a print-ready report with your project header and PE stamp line.</span>
+                  <div className="mt-1.5 text-xs text-muted-foreground/80">
+                    <BookOpen className="w-3 h-3 inline mr-1" />
+                    Each calculator shows a <strong>Why this matters</strong> note explaining the code basis and when it applies — especially useful for nuclear D&D and DOE project deliverables.
+                  </div>
+                </div>
+              </div>
+
               {blocks.map((block, idx) => {
                 const def = CALCS.find(c => c.id === block.calcId)!;
                 return (
@@ -456,6 +492,25 @@ export default function ReportBuilder() {
 
                     {!block.collapsed && (
                       <div className="p-5">
+
+                        {/* Calculator description + why */}
+                        <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="bg-muted/10 border border-border/60 rounded-lg p-3 text-xs text-muted-foreground leading-relaxed">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <Info className="w-3 h-3 text-muted-foreground/70 shrink-0" />
+                              <span className="font-semibold text-foreground/80 uppercase tracking-wide text-[10px]">What this calculates</span>
+                            </div>
+                            {def.description}
+                          </div>
+                          <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-muted-foreground leading-relaxed">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <Zap className="w-3 h-3 text-primary shrink-0" />
+                              <span className="font-semibold text-primary uppercase tracking-wide text-[10px]">Why this matters</span>
+                            </div>
+                            {def.why}
+                          </div>
+                        </div>
+
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
                           {def.fields.map(f => (
                             <div key={f.id}>

@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   TrendingUp, TrendingDown, Minus, BarChart3, AlertTriangle,
   CheckCircle2, AlertCircle, DollarSign, Loader2, ExternalLink,
-  Radiation, ShieldAlert,
+  Radiation, ShieldAlert, Info, ChevronDown, ChevronUp,
+  ArrowRight, BookOpen, CalendarDays, Layers, FileBarChart2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -61,6 +62,176 @@ function IndexPill({ value }: { value: number | null }) {
   return <span className={cn("font-mono font-bold text-sm", color)}>{fmtIdx(value)}</span>;
 }
 
+const METRIC_INFO: Record<string, { title: string; source: string; action: string }> = {
+  onTrack: {
+    title: "On Track (SPI & CPI ≥ 1.0)",
+    source: "Counts projects where both Schedule and Cost Performance Indexes are ≥ 1.0. Populated when you enter an EVM Snapshot via Project Controls.",
+    action: "Open any project → Controls → EVM Snapshots to enter a period.",
+  },
+  watch: {
+    title: "Watch (0.85–1.0)",
+    source: "Projects where at least one performance index is between 0.85 and 1.0. A yellow flag — monitor closely and investigate root causes.",
+    action: "Click a project row → Controls to see the breakdown and add notes.",
+  },
+  atRisk: {
+    title: "At Risk (< 0.85)",
+    source: "Projects where at least one index is below 0.85. Requires corrective action and a recovery plan.",
+    action: "Open the project → Risk Register or Change Log to document the corrective action.",
+  },
+  pendingChanges: {
+    title: "Pending Change Orders",
+    source: "Sum of all change log entries with status 'Pending' across the portfolio. Each entry has a cost and schedule impact.",
+    action: "Open a project → Controls → Change Log to review and approve pending changes.",
+  },
+  fssUnits: {
+    title: "FSS Units Passing",
+    source: "Radiological survey units that have passed Final Status Survey (MARSSIM). Drawn from the MARSSIM survey module within each project.",
+    action: "Open a project → MARSSIM Surveys to enter survey results and track unit clearance.",
+  },
+  openRisks: {
+    title: "Open Risk Items",
+    source: "Count of risk register entries with status 'open' across all projects. Each risk has a probability, impact, and mitigation plan.",
+    action: "Open a project → Risk Register to log, score, and manage risks.",
+  },
+};
+
+function MetricTooltip({ metricKey, children }: { metricKey: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const info = METRIC_INFO[metricKey];
+  return (
+    <div className="relative">
+      {children}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="absolute top-3 right-3 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+        title="How does this populate?"
+      >
+        <Info className="w-3.5 h-3.5" />
+      </button>
+      {open && (
+        <div className="absolute z-20 top-9 right-0 w-64 bg-popover border border-border rounded-xl shadow-xl p-3 text-xs">
+          <p className="font-semibold text-foreground mb-1">{info.title}</p>
+          <p className="text-muted-foreground mb-2">{info.source}</p>
+          <p className="text-primary font-medium">→ {info.action}</p>
+          <button onClick={() => setOpen(false)} className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+            <Minus className="w-3 h-3" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const PIPELINE_STEPS = [
+  {
+    icon: BookOpen,
+    label: "Site Intelligence Brief",
+    desc: "Upload your project's license, isotopes, DCGLs, and regulatory context.",
+    href: "/site-intelligence",
+    step: 1,
+  },
+  {
+    icon: CalendarDays,
+    label: "Schedule Snapshot",
+    desc: "Upload your XER, CSV, or MS Project file to score schedule health and identify the critical path.",
+    href: "/schedule-snapshot",
+    step: 2,
+  },
+  {
+    icon: Layers,
+    label: "Project Controls → EVM",
+    desc: "Enter a period snapshot (planned %, actual cost) — this is what populates SPI, CPI, and the health colors above.",
+    href: null,
+    step: 3,
+  },
+  {
+    icon: FileBarChart2,
+    label: "Program Dashboard",
+    desc: "All metrics update automatically. Track your whole portfolio in one view.",
+    href: "/program-dashboard",
+    step: 4,
+  },
+];
+
+function GettingStartedPanel({ hasAnyData }: { hasAnyData: boolean }) {
+  const [collapsed, setCollapsed] = useState(hasAnyData);
+  return (
+    <div className={cn(
+      "rounded-xl border p-4 transition-colors",
+      hasAnyData
+        ? "border-border bg-card/50"
+        : "border-primary/30 bg-primary/5"
+    )}>
+      <button
+        onClick={() => setCollapsed(c => !c)}
+        className="w-full flex items-center justify-between text-left"
+      >
+        <div className="flex items-center gap-2">
+          <Info className={cn("w-4 h-4", hasAnyData ? "text-muted-foreground" : "text-primary")} />
+          <span className={cn("font-semibold text-sm", hasAnyData ? "text-muted-foreground" : "text-foreground")}>
+            {hasAnyData ? "How the Dashboard Populates" : "Getting Started — How to Populate This Dashboard"}
+          </span>
+          {!hasAnyData && (
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase">
+              Start here
+            </span>
+          )}
+        </div>
+        {collapsed ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronUp className="w-4 h-4 text-muted-foreground" />}
+      </button>
+
+      {!collapsed && (
+        <div className="mt-4">
+          <p className="text-sm text-muted-foreground mb-4">
+            The metrics above all read from live project data. Follow this pipeline to start seeing real numbers:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            {PIPELINE_STEPS.map((s, i) => {
+              const Icon = s.icon;
+              const isLast = i === PIPELINE_STEPS.length - 1;
+              return (
+                <div key={s.step} className="flex sm:flex-col items-start sm:items-center gap-3 sm:gap-2 sm:text-center">
+                  <div className="flex items-center gap-2 sm:flex-col sm:gap-2">
+                    <div className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border shrink-0",
+                      isLast
+                        ? "bg-primary/20 border-primary/40 text-primary"
+                        : "bg-muted/20 border-border text-muted-foreground"
+                    )}>
+                      {s.step}
+                    </div>
+                    {i < PIPELINE_STEPS.length - 1 && (
+                      <ArrowRight className="w-3 h-3 text-muted-foreground shrink-0 hidden sm:block" />
+                    )}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5 sm:justify-center mb-0.5">
+                      <Icon className="w-3.5 h-3.5 text-primary" />
+                      {s.href ? (
+                        <Link href={s.href} className="text-xs font-semibold text-primary hover:underline">
+                          {s.label}
+                        </Link>
+                      ) : (
+                        <span className="text-xs font-semibold text-foreground">{s.label}</span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-snug">{s.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-muted-foreground">
+            <div><span className="font-semibold text-foreground">SPI / CPI</span> — calculated from EVM Snapshot (PV%, AC) vs. BOQ-derived EV and BAC</div>
+            <div><span className="font-semibold text-foreground">FSS Units</span> — updated from the MARSSIM Surveys module when survey results are entered</div>
+            <div><span className="font-semibold text-foreground">Pending Δ</span> — count of unapproved Change Log entries across all active projects</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProgramDashboard() {
   const summaryQ = useQuery<ProjectSummary[]>({
     queryKey: ["program-evm"],
@@ -91,6 +262,8 @@ export default function ProgramDashboard() {
     };
   }, [summaries]);
 
+  const hasAnyEvm = summaries.some(s => s.spi != null || s.cpi != null);
+
   return (
     <div className="p-6 space-y-6 max-w-7xl">
 
@@ -100,78 +273,107 @@ export default function ProgramDashboard() {
           Program <span className="text-primary">Dashboard</span>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Portfolio-level EVM health across all active projects
+          Portfolio-level EVM health across all active projects — auto-refreshes every 60 seconds
         </p>
       </div>
 
+      {/* Getting Started / Pipeline Guide */}
+      {!summaryQ.isLoading && (
+        <GettingStartedPanel hasAnyData={hasAnyEvm} />
+      )}
+
       {/* Portfolio KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckCircle2 className="w-4 h-4 text-green-400" />
-            <span className="text-xs font-mono text-green-400 uppercase tracking-wider">On Track</span>
+        <MetricTooltip metricKey="onTrack">
+          <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4 pr-8">
+            <div className="flex items-center gap-2 mb-1">
+              <CheckCircle2 className="w-4 h-4 text-green-400" />
+              <span className="text-xs font-mono text-green-400 uppercase tracking-wider">On Track</span>
+            </div>
+            <div className="text-3xl font-bold text-green-400">{stats.onTrack}</div>
+            <div className="text-xs text-muted-foreground">SPI & CPI ≥ 1.0</div>
           </div>
-          <div className="text-3xl font-bold text-green-400">{stats.onTrack}</div>
-          <div className="text-xs text-muted-foreground">SPI & CPI ≥ 1.0</div>
-        </div>
-        <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <AlertCircle className="w-4 h-4 text-yellow-400" />
-            <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Watch</span>
+        </MetricTooltip>
+        <MetricTooltip metricKey="watch">
+          <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-xl p-4 pr-8">
+            <div className="flex items-center gap-2 mb-1">
+              <AlertCircle className="w-4 h-4 text-yellow-400" />
+              <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Watch</span>
+            </div>
+            <div className="text-3xl font-bold text-yellow-400">{stats.watch}</div>
+            <div className="text-xs text-muted-foreground">SPI or CPI 0.85–1.0</div>
           </div>
-          <div className="text-3xl font-bold text-yellow-400">{stats.watch}</div>
-          <div className="text-xs text-muted-foreground">SPI or CPI 0.85–1.0</div>
-        </div>
-        <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle className="w-4 h-4 text-red-400" />
-            <span className="text-xs font-mono text-red-400 uppercase tracking-wider">At Risk</span>
+        </MetricTooltip>
+        <MetricTooltip metricKey="atRisk">
+          <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 pr-8">
+            <div className="flex items-center gap-2 mb-1">
+              <AlertTriangle className="w-4 h-4 text-red-400" />
+              <span className="text-xs font-mono text-red-400 uppercase tracking-wider">At Risk</span>
+            </div>
+            <div className="text-3xl font-bold text-red-400">{stats.atRisk}</div>
+            <div className="text-xs text-muted-foreground">SPI or CPI {'<'} 0.85</div>
           </div>
-          <div className="text-3xl font-bold text-red-400">{stats.atRisk}</div>
-          <div className="text-xs text-muted-foreground">SPI or CPI &lt; 0.85</div>
-        </div>
-        <div className="bg-card border border-border rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-1">
-            <AlertCircle className="w-4 h-4 text-yellow-400" />
-            <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Pending Δ</span>
+        </MetricTooltip>
+        <MetricTooltip metricKey="pendingChanges">
+          <div className="bg-card border border-border rounded-xl p-4 pr-8">
+            <div className="flex items-center gap-2 mb-1">
+              <AlertCircle className="w-4 h-4 text-yellow-400" />
+              <span className="text-xs font-mono text-yellow-400 uppercase tracking-wider">Pending Δ</span>
+            </div>
+            <div className="text-3xl font-bold text-yellow-400">{stats.pendingChanges}</div>
+            <div className="text-xs text-muted-foreground">Change orders</div>
           </div>
-          <div className="text-3xl font-bold text-yellow-400">{stats.pendingChanges}</div>
-          <div className="text-xs text-muted-foreground">Change orders</div>
-        </div>
-        <div className={cn("border rounded-xl p-4", stats.fssPassingUnits > 0 && stats.fssPassingUnits === stats.fssTotalUnits ? "bg-primary/5 border-primary/20" : "bg-card border-border")}>
-          <div className="flex items-center gap-2 mb-1">
-            <Radiation className="w-4 h-4 text-primary" />
-            <span className="text-xs font-mono text-primary uppercase tracking-wider">FSS Units</span>
+        </MetricTooltip>
+        <MetricTooltip metricKey="fssUnits">
+          <div className={cn("border rounded-xl p-4 pr-8", stats.fssPassingUnits > 0 && stats.fssPassingUnits === stats.fssTotalUnits ? "bg-primary/5 border-primary/20" : "bg-card border-border")}>
+            <div className="flex items-center gap-2 mb-1">
+              <Radiation className="w-4 h-4 text-primary" />
+              <span className="text-xs font-mono text-primary uppercase tracking-wider">FSS Units</span>
+            </div>
+            <div className="text-3xl font-bold text-primary">
+              {stats.fssPassingUnits}<span className="text-base text-muted-foreground">/{stats.fssTotalUnits}</span>
+            </div>
+            <div className="text-xs text-muted-foreground">Survey units passing</div>
           </div>
-          <div className="text-3xl font-bold text-primary">
-            {stats.fssPassingUnits}<span className="text-base text-muted-foreground">/{stats.fssTotalUnits}</span>
+        </MetricTooltip>
+        <MetricTooltip metricKey="openRisks">
+          <div className={cn("border rounded-xl p-4 pr-8", stats.openRisksTotal > 0 ? "bg-red-500/5 border-red-500/20" : "bg-green-500/5 border-green-500/20")}>
+            <div className="flex items-center gap-2 mb-1">
+              <ShieldAlert className={cn("w-4 h-4", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")} />
+              <span className={cn("text-xs font-mono uppercase tracking-wider", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>Open Risks</span>
+            </div>
+            <div className={cn("text-3xl font-bold", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>{stats.openRisksTotal}</div>
+            <div className="text-xs text-muted-foreground">Across portfolio</div>
           </div>
-          <div className="text-xs text-muted-foreground">Survey units passing</div>
-        </div>
-        <div className={cn("border rounded-xl p-4", stats.openRisksTotal > 0 ? "bg-red-500/5 border-red-500/20" : "bg-green-500/5 border-green-500/20")}>
-          <div className="flex items-center gap-2 mb-1">
-            <ShieldAlert className={cn("w-4 h-4", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")} />
-            <span className={cn("text-xs font-mono uppercase tracking-wider", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>Open Risks</span>
-          </div>
-          <div className={cn("text-3xl font-bold", stats.openRisksTotal > 0 ? "text-red-400" : "text-green-400")}>{stats.openRisksTotal}</div>
-          <div className="text-xs text-muted-foreground">Across portfolio</div>
-        </div>
+        </MetricTooltip>
       </div>
 
       {/* Portfolio financials */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Portfolio BAC", value: stats.totalBac, icon: DollarSign, cls: "text-primary" },
-          { label: "Cumulative EV",  value: stats.totalEv,  icon: TrendingUp, cls: "text-teal-400" },
-          { label: "Cumulative AC",  value: stats.totalAc,  icon: DollarSign, cls: "text-violet-400" },
+          {
+            label: "Portfolio BAC", value: stats.totalBac, icon: DollarSign, cls: "text-primary",
+            tip: "Budget At Completion — sum of all BOQ item values across active projects. Set per line item in Project Controls → Bill of Quantities.",
+          },
+          {
+            label: "Cumulative EV", value: stats.totalEv, icon: TrendingUp, cls: "text-teal-400",
+            tip: "Earned Value — what you've actually accomplished in dollar terms (completion % × BAC per item). Updates as you mark BOQ items complete.",
+          },
+          {
+            label: "Cumulative AC", value: stats.totalAc, icon: DollarSign, cls: "text-violet-400",
+            tip: "Actual Cost — money spent to date. Entered in the EVM Snapshot (period entry) under Project Controls. Enables CPI = EV / AC.",
+          },
         ].map(k => (
-          <div key={k.label} className="bg-card border border-border rounded-xl p-4 flex items-center gap-4">
+          <div key={k.label} className="bg-card border border-border rounded-xl p-4 flex items-center gap-4 group relative">
             <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center bg-primary/5 shrink-0")}>
               <k.icon className={cn("w-5 h-5", k.cls)} />
             </div>
-            <div>
+            <div className="flex-1 min-w-0">
               <div className="text-xs text-muted-foreground font-mono uppercase tracking-wider">{k.label}</div>
               <div className="text-xl font-bold font-mono mt-0.5">{fmt$(k.value || null)}</div>
+            </div>
+            <div className="absolute bottom-full right-0 mb-2 w-56 bg-popover border border-border rounded-xl shadow-xl p-3 text-[11px] text-muted-foreground opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10">
+              {k.tip}
             </div>
           </div>
         ))}
@@ -192,8 +394,11 @@ export default function ProgramDashboard() {
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : summaries.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground text-sm">
-            No projects yet. Create a project to start tracking EVM.
+          <div className="text-center py-16 space-y-3">
+            <p className="text-muted-foreground text-sm">No projects yet. Create a project to start tracking EVM.</p>
+            <Link href="/projects/new" className="inline-flex items-center gap-1.5 text-primary text-sm font-medium hover:underline">
+              <ArrowRight className="w-3.5 h-3.5" /> Create your first project
+            </Link>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -238,6 +443,11 @@ export default function ProgramDashboard() {
                           <HIcon className="w-3 h-3" />
                           {hm.label}
                         </div>
+                        {h === "no-data" && (
+                          <div className="text-[9px] text-muted-foreground/60 mt-0.5 max-w-[120px] leading-tight">
+                            Add an EVM Snapshot in Controls
+                          </div>
+                        )}
                       </td>
                       <td className="text-right px-3 py-3 font-mono text-xs">{p.overallCompletion}%</td>
                       <td className="text-right px-3 py-3 font-mono text-xs">{fmt$(p.bac)}</td>
@@ -256,7 +466,14 @@ export default function ProgramDashboard() {
                       <td className="text-right px-3 py-3 text-xs text-muted-foreground">
                         {p.latestPeriod ? (
                           <span>{p.latestPeriod}<br /><span className="text-[10px]">{p.latestDate}</span></span>
-                        ) : "No snapshots"}
+                        ) : (
+                          <Link
+                            href={`/projects/${p.projectId}/controls`}
+                            className="text-primary/70 hover:text-primary text-[10px] underline underline-offset-2 transition-colors"
+                          >
+                            + Add first snapshot
+                          </Link>
+                        )}
                       </td>
                       <td className="text-right px-3 py-3">
                         {p.pendingChanges > 0 ? (
@@ -280,7 +497,13 @@ export default function ProgramDashboard() {
                             {p.fssPassing}/{p.fssTotal} pass
                           </span>
                         ) : (
-                          <span className="text-muted-foreground text-xs">no surveys</span>
+                          <Link
+                            href={`/projects/${p.projectId}/marssim`}
+                            className="text-muted-foreground/50 hover:text-primary text-[10px] transition-colors"
+                            title="Go to MARSSIM Surveys"
+                          >
+                            no surveys
+                          </Link>
                         )}
                       </td>
                       <td className="text-right px-3 py-3">
@@ -314,8 +537,8 @@ export default function ProgramDashboard() {
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-green-500 inline-block" /> SPI & CPI ≥ 1.0 — On Schedule & Budget</div>
         <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-yellow-500 inline-block" /> Either index 0.85–1.0 — Watch & Monitor</div>
-        <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-red-500 inline-block" /> Either index &lt; 0.85 — Corrective Action Required</div>
-        <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-muted inline-block" /> No EVM period snapshots entered yet</div>
+        <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-red-500 inline-block" /> Either index {'<'} 0.85 — Corrective Action Required</div>
+        <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-muted inline-block" /> No EVM period snapshots entered yet — click "Add first snapshot" to begin</div>
       </div>
     </div>
   );

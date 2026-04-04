@@ -593,6 +593,22 @@ export default function ScheduleSnapshot() {
         </p>
       </div>
 
+      {/* Pipeline context */}
+      <div className="flex flex-wrap gap-2 items-center text-xs">
+        <div className="flex items-center gap-1.5 bg-muted/20 border border-border rounded-full px-3 py-1.5 text-muted-foreground">
+          <Info className="w-3 h-3" />
+          <span>This feeds</span>
+        </div>
+        <span className="text-muted-foreground/50">→</span>
+        <a href="/program-dashboard" className="flex items-center gap-1.5 bg-primary/10 border border-primary/30 rounded-full px-3 py-1.5 text-primary font-medium hover:bg-primary/20 transition-colors">
+          <BarChart3 className="w-3 h-3" />
+          Program Dashboard SPI/CPI
+        </a>
+        <span className="text-muted-foreground/30 text-[10px] ml-1 hidden sm:inline">
+          The health score from this snapshot is used alongside EVM period entries to calculate your project's schedule performance index.
+        </span>
+      </div>
+
       {!result && (
         <label
           className={`block w-full border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all duration-300 ${
