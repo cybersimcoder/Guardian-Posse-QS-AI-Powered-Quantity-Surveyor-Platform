@@ -366,23 +366,48 @@ export type DbConnection = typeof dbConnectionsTable.$inferSelect;
 export type DbSavedQuery = typeof dbSavedQueriesTable.$inferSelect;
 
 export const riskRegisterTable = pgTable("qs_risk_register", {
-  id:          serial("id").primaryKey(),
-  projectId:   integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
-  title:       text("title").notNull(),
-  category:    text("category").notNull().default("schedule"),
-  description: text("description").notNull().default(""),
-  probability: integer("probability").notNull().default(3),
-  impact:      integer("impact").notNull().default(3),
-  owner:       text("owner").notNull().default(""),
-  reviewDate:  text("review_date").notNull().default(""),
-  status:      text("status").notNull().default("open"),
-  trend:       text("trend").notNull().default("stable"),
-  mitigation:  text("mitigation").notNull().default(""),
-  createdAt:   timestamp("created_at").defaultNow().notNull(),
-  updatedAt:   timestamp("updated_at").defaultNow().notNull(),
+  id:                 serial("id").primaryKey(),
+  projectId:          integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  title:              text("title").notNull(),
+  category:           text("category").notNull().default("schedule"),
+  description:        text("description").notNull().default(""),
+  probability:        integer("probability").notNull().default(3),
+  impact:             integer("impact").notNull().default(3),
+  residualProbability: integer("residual_probability"),
+  residualImpact:     integer("residual_impact"),
+  costImpact:         doublePrecision("cost_impact"),
+  scheduleImpact:     integer("schedule_impact"),
+  actions:            jsonb("actions").$type<Array<{ text: string; done: boolean; owner: string; dueDate: string }>>().default([]),
+  owner:              text("owner").notNull().default(""),
+  reviewDate:         text("review_date").notNull().default(""),
+  status:             text("status").notNull().default("open"),
+  trend:              text("trend").notNull().default("stable"),
+  mitigation:         text("mitigation").notNull().default(""),
+  createdAt:          timestamp("created_at").defaultNow().notNull(),
+  updatedAt:          timestamp("updated_at").defaultNow().notNull(),
 });
 
 export type RiskItem = typeof riskRegisterTable.$inferSelect;
+
+export const projectPhasesTable = pgTable("qs_project_phases", {
+  id:            serial("id").primaryKey(),
+  projectId:     integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  phaseName:     text("phase_name").notNull(),
+  phaseType:     text("phase_type").notNull().default("custom"),
+  color:         text("color").notNull().default("#f97316"),
+  plannedStart:  date("planned_start").notNull(),
+  plannedEnd:    date("planned_end").notNull(),
+  actualStart:   date("actual_start"),
+  actualEnd:     date("actual_end"),
+  completionPct: integer("completion_pct").notNull().default(0),
+  owner:         text("owner").notNull().default(""),
+  description:   text("description").notNull().default(""),
+  sortOrder:     integer("sort_order").notNull().default(0),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+  updatedAt:     timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type ProjectPhase = typeof projectPhasesTable.$inferSelect;
 
 // ── Instrument Loop Datasheets ─────────────────────────────────────────────
 export const loopDatasheetTable = pgTable("qs_loop_datasheets", {

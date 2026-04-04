@@ -10,6 +10,7 @@ import {
   progressClaimsTable,
   analysisJobsTable,
   riskRegisterTable,
+  projectPhasesTable,
 } from "@workspace/db";
 import {
   marssimSurveysTable,
@@ -996,37 +997,56 @@ router.get("/projects/:projectId/risks", async (req, res) => {
   })));
 });
 
+function serializeRisk(r: typeof riskRegisterTable.$inferSelect) {
+  return {
+    ...r,
+    id: String(r.id),
+    actions: (r.actions as any) ?? [],
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  };
+}
+
 router.post("/projects/:projectId/risks", async (req, res) => {
   const projectId = Number(req.params.projectId);
-  const { title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation } = req.body;
+  const {
+    title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation,
+    residualProbability, residualImpact, costImpact, scheduleImpact, actions,
+  } = req.body;
   const [risk] = await db
     .insert(riskRegisterTable)
-    .values({ projectId, title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation })
+    .values({ projectId, title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation,
+      residualProbability: residualProbability ?? null,
+      residualImpact: residualImpact ?? null,
+      costImpact: costImpact ?? null,
+      scheduleImpact: scheduleImpact ?? null,
+      actions: actions ?? [],
+    })
     .returning();
-  res.status(201).json({
-    ...risk,
-    id: String(risk.id),
-    createdAt: risk.createdAt.toISOString(),
-    updatedAt: risk.updatedAt.toISOString(),
-  });
+  res.status(201).json(serializeRisk(risk));
 });
 
 router.patch("/projects/:projectId/risks/:riskId", async (req, res) => {
   const projectId = Number(req.params.projectId);
   const riskId = Number(req.params.riskId);
-  const { title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation } = req.body;
+  const {
+    title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation,
+    residualProbability, residualImpact, costImpact, scheduleImpact, actions,
+  } = req.body;
   const [risk] = await db
     .update(riskRegisterTable)
-    .set({ title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation, updatedAt: new Date() })
+    .set({ title, category, description, probability, impact, owner, reviewDate, status, trend, mitigation,
+      residualProbability: residualProbability ?? null,
+      residualImpact: residualImpact ?? null,
+      costImpact: costImpact ?? null,
+      scheduleImpact: scheduleImpact ?? null,
+      actions: actions ?? [],
+      updatedAt: new Date(),
+    })
     .where(and(eq(riskRegisterTable.id, riskId), eq(riskRegisterTable.projectId, projectId)))
     .returning();
   if (!risk) return res.status(404).json({ error: "not_found" });
-  res.json({
-    ...risk,
-    id: String(risk.id),
-    createdAt: risk.createdAt.toISOString(),
-    updatedAt: risk.updatedAt.toISOString(),
-  });
+  res.json(serializeRisk(risk));
 });
 
 router.delete("/projects/:projectId/risks/:riskId", async (req, res) => {
@@ -1036,6 +1056,91 @@ router.delete("/projects/:projectId/risks/:riskId", async (req, res) => {
     .delete(riskRegisterTable)
     .where(and(eq(riskRegisterTable.id, riskId), eq(riskRegisterTable.projectId, projectId)));
   res.status(204).end();
+});
+
+// ─── Project Phases ───────────────────────────────────────────────────────────
+
+function serializePhase(p: typeof projectPhasesTable.$inferSelect) {
+  return {
+    ...p,
+    id: String(p.id),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  };
+}
+
+router.get("/projects/:projectId/phases", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const phases = await db
+    .select()
+    .from(projectPhasesTable)
+    .where(eq(projectPhasesTable.projectId, projectId))
+    .orderBy(projectPhasesTable.sortOrder, projectPhasesTable.plannedStart);
+  res.json(phases.map(serializePhase));
+});
+
+router.post("/projects/:projectId/phases", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { phaseName, phaseType, color, plannedStart, plannedEnd, actualStart, actualEnd, completionPct, owner, description, sortOrder } = req.body;
+  const [p] = await db
+    .insert(projectPhasesTable)
+    .values({ projectId, phaseName, phaseType: phaseType ?? "custom", color: color ?? "#f97316",
+      plannedStart, plannedEnd, actualStart: actualStart ?? null, actualEnd: actualEnd ?? null,
+      completionPct: completionPct ?? 0, owner: owner ?? "", description: description ?? "",
+      sortOrder: sortOrder ?? 0 })
+    .returning();
+  res.status(201).json(serializePhase(p));
+});
+
+router.patch("/projects/:projectId/phases/:phaseId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const phaseId = Number(req.params.phaseId);
+  const { phaseName, phaseType, color, plannedStart, plannedEnd, actualStart, actualEnd, completionPct, owner, description, sortOrder } = req.body;
+  const [p] = await db
+    .update(projectPhasesTable)
+    .set({ phaseName, phaseType, color, plannedStart, plannedEnd,
+      actualStart: actualStart ?? null, actualEnd: actualEnd ?? null,
+      completionPct, owner, description, sortOrder, updatedAt: new Date() })
+    .where(and(eq(projectPhasesTable.id, phaseId), eq(projectPhasesTable.projectId, projectId)))
+    .returning();
+  if (!p) return res.status(404).json({ error: "not_found" });
+  res.json(serializePhase(p));
+});
+
+router.delete("/projects/:projectId/phases/:phaseId", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const phaseId = Number(req.params.phaseId);
+  await db
+    .delete(projectPhasesTable)
+    .where(and(eq(projectPhasesTable.id, phaseId), eq(projectPhasesTable.projectId, projectId)));
+  res.status(204).end();
+});
+
+router.post("/projects/:projectId/phases/load-template", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const { startDate } = req.body;
+  const base = startDate ? new Date(startDate) : new Date();
+  base.setDate(1);
+  const addMonths = (d: Date, n: number) => {
+    const nd = new Date(d);
+    nd.setMonth(nd.getMonth() + n);
+    return nd.toISOString().split("T")[0];
+  };
+  const s = base.toISOString().split("T")[0];
+  const templates = [
+    { phaseName: "Site Characterization", phaseType: "characterization", color: "#8b5cf6", plannedStart: s, plannedEnd: addMonths(base, 6), completionPct: 0, sortOrder: 1, description: "Radiological survey, dose rate mapping, isotope identification, DCGL development" },
+    { phaseName: "PSDAR / SDMP Filing", phaseType: "regulatory", color: "#f59e0b", plannedStart: addMonths(base, 4), plannedEnd: addMonths(base, 7), completionPct: 0, sortOrder: 2, description: "Post-Shutdown Decommissioning Activities Report and Site Decommissioning Management Plan submitted to NRC" },
+    { phaseName: "Decontamination", phaseType: "decontamination", color: "#ef4444", plannedStart: addMonths(base, 6), plannedEnd: addMonths(base, 24), completionPct: 0, sortOrder: 3, description: "Bulk decontamination of structures, systems, and components (SS&C)" },
+    { phaseName: "MARSSIM Final Status Survey", phaseType: "fss", color: "#00ffc8", plannedStart: addMonths(base, 22), plannedEnd: addMonths(base, 30), completionPct: 0, sortOrder: 4, description: "Final radiological survey per NUREG/CR-5849 and EPA 402-R-20-001 protocols" },
+    { phaseName: "NRC License Review", phaseType: "regulatory", color: "#f97316", plannedStart: addMonths(base, 29), plannedEnd: addMonths(base, 38), completionPct: 0, sortOrder: 5, description: "NRC review of Final Status Survey Report; independent verification survey coordination" },
+    { phaseName: "License Termination", phaseType: "license_termination", color: "#10b981", plannedStart: addMonths(base, 37), plannedEnd: addMonths(base, 40), completionPct: 0, sortOrder: 6, description: "NRC license termination; site unrestricted or restricted release" },
+  ];
+  await db.delete(projectPhasesTable).where(eq(projectPhasesTable.projectId, projectId));
+  const inserted = await db
+    .insert(projectPhasesTable)
+    .values(templates.map(t => ({ projectId, ...t, owner: "", actualStart: null, actualEnd: null })))
+    .returning();
+  res.json(inserted.map(serializePhase));
 });
 
 // ─── MARSSIM Field Scans ──────────────────────────────────────────────────────
