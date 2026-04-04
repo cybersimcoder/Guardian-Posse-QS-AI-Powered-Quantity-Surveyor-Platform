@@ -393,6 +393,12 @@ router.get("/projects/:projectId/photos", async (req, res) => {
 
 router.get("/projects/:projectId/measurements", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project's measurements" });
+  }
   const { category, itemType } = req.query;
   const conditions = [eq(measurementsTable.projectId, projectId)];
   if (category) conditions.push(eq(measurementsTable.category, String(category)));
@@ -414,6 +420,12 @@ router.get("/projects/:projectId/measurements", async (req, res) => {
 
 router.get("/projects/:projectId/questions", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project" });
+  }
   const questions = await db
     .select()
     .from(questionsTable)
@@ -430,6 +442,12 @@ router.get("/projects/:projectId/questions", async (req, res) => {
 
 router.post("/projects/:projectId/questions", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project" });
+  }
   const { questionText, building, wing, photoSetIds } = req.body;
 
   const [q] = await db
@@ -456,12 +474,24 @@ router.get("/questions/:id", async (req, res) => {
 
 router.get("/projects/:projectId/boq", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project's BOQ" });
+  }
   const items = await db.select().from(boqItemsTable).where(eq(boqItemsTable.projectId, projectId));
   res.json(items);
 });
 
 router.post("/projects/:projectId/boq", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project's BOQ" });
+  }
   const { itemCode, description, unit, plannedQuantity, unitRate, trade } = req.body;
   const [item] = await db
     .insert(boqItemsTable)
@@ -956,6 +986,12 @@ router.get("/projects/:id/timeline", async (req, res) => {
 // ─── BOQ Item Update / Delete ─────────────────────────────────────────────
 router.patch("/projects/:projectId/boq/:itemId", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project's BOQ" });
+  }
   const itemId = Number(req.params.itemId);
   const { measuredQuantity, approvedQuantity, completionPct, variance } = req.body;
   const update: Record<string, unknown> = {};
@@ -974,6 +1010,12 @@ router.patch("/projects/:projectId/boq/:itemId", async (req, res) => {
 
 router.delete("/projects/:projectId/boq/:itemId", async (req, res) => {
   const projectId = Number(req.params.projectId);
+  const access = await checkProjectAccess(projectId, req);
+  if (!access) {
+    const email = getUserEmail(req);
+    if (!email) return res.status(401).json({ error: "auth_required" });
+    return res.status(403).json({ error: "forbidden", message: "You do not have access to this project's BOQ" });
+  }
   const itemId = Number(req.params.itemId);
   await db
     .delete(boqItemsTable)
