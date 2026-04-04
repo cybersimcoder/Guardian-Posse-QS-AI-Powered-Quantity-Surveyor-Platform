@@ -8,7 +8,13 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides 106+ free tools across 9 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Recent additions: Motor Circuit Calculator (NEC 430), Power Factor Correction, Transformer Sizing (NEC 450), 555 Timer Calculator (astable/monostable), RLC Resonance Calculator, PCB Trace Width (IPC-2221A), API Gravity & Density Converter, Psychrometric Calculator (ASHRAE), Gas Z-Factor (Hall-Yarborough/Brill-Beggs/Wichert-Aziz). Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides 130+ free tools across 9 engineering domains, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Recent additions: Motor Circuit Calculator (NEC 430), Power Factor Correction, Transformer Sizing (NEC 450), 555 Timer Calculator (astable/monostable), RLC Resonance Calculator, PCB Trace Width (IPC-2221A), API Gravity & Density Converter, Psychrometric Calculator (ASHRAE), Gas Z-Factor (Hall-Yarborough/Brill-Beggs/Wichert-Aziz). Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+Machine Shop cross-connection tools (each bridges Machine Shop with another domain):
+- ALARA Machining Risk Calculator (`/machinist-alara`): Machine Shop × Nuclear D&D — 9 radionuclides, 7 operations, 5 control levels, 10 CFR 20 DAC.
+- G-Code Security Scanner (`/machinist-gcode-scanner`): Machine Shop × Cybersecurity — 17 integrity checks, file upload, work envelope, runs 100% in-browser.
+- Spindle Power & VFD Sizing (`/machinist-spindle-power`): Machine Shop × AutoSpec — net cutting HP/kW from kc method, MRR, spindle torque, VFD output frequency, motor adequacy.
+- Moto Engine Builder (`/machinist-engine-builder`): Machine Shop × Motorsport — 3 tabs: compression ratio (geometric from measured head cc/deck/gasket), 2-stroke port timing (exact geometric crank model), gearing/speed/chain calculator.
 
 ## Production Readiness Status (April 2026)
 
