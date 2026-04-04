@@ -329,12 +329,12 @@ export function Sidebar({ projectId }: SidebarProps) {
     <aside className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex">
       {/* Logo */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
-        <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-          <Atom className="w-4 h-4 text-primary" />
+        <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center shrink-0">
+          <Atom className="w-4 h-4 text-orange-400" />
         </div>
         <div>
           <h1 className="font-display font-black leading-none tracking-wider text-base">
-            <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
+            <span className="text-orange-400">KOJIE</span><span className="text-foreground">.WORKS</span>
           </h1>
           <a
             href="https://gpcybersecurity.com"
@@ -352,7 +352,7 @@ export function Sidebar({ projectId }: SidebarProps) {
         {/* Project Tools */}
         {projectId && (
           <div>
-            <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2">
+            <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
               Project Tools
             </h2>
             <nav className="space-y-0.5">
@@ -360,6 +360,7 @@ export function Sidebar({ projectId }: SidebarProps) {
                 const isActive = location === item.path ||
                   (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
                 const isOrange = item.highlight === "orange";
+                const isTeal = item.highlight === "teal";
                 return (
                   <Link
                     key={item.path}
@@ -369,15 +370,18 @@ export function Sidebar({ projectId }: SidebarProps) {
                       isActive
                         ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
                         : isOrange
-                        ? "text-red-400 hover:bg-red-500/5 hover:text-orange-400"
-                        : "text-zinc-400 hover:bg-primary/10 hover:text-white"
+                        ? "text-orange-400/70 hover:bg-orange-500/10 hover:text-orange-300"
+                        : isTeal
+                        ? "text-zinc-300/80 hover:bg-orange-500/5 hover:text-orange-200"
+                        : "text-zinc-400 hover:bg-orange-500/5 hover:text-orange-200"
                     )}
                   >
                     <item.icon className={cn(
-                      "w-4 h-4",
+                      "w-4 h-4 shrink-0",
                       isActive ? "text-orange-400"
-                      : isOrange ? "text-red-400 group-hover:text-orange-400"
-                      : "text-zinc-500 group-hover:text-white"
+                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
+                      : isTeal ? "text-zinc-500 group-hover:text-orange-300"
+                      : "text-zinc-500 group-hover:text-orange-300"
                     )} />
                     {item.name}
                   </Link>
@@ -389,12 +393,13 @@ export function Sidebar({ projectId }: SidebarProps) {
 
         {/* Global Nav */}
         <div>
-          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
             Global
           </h2>
           <nav className="space-y-0.5">
             {globalNav.map((item) => {
               const isActive = location === item.path;
+              const isOrange = (item as any).highlight === "orange";
               return (
                 <Link
                   key={item.path}
@@ -402,13 +407,17 @@ export function Sidebar({ projectId }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                     isActive
-                      ? "bg-primary/10 text-primary border border-primary/20"
-                      : "text-zinc-400 hover:bg-primary/10 hover:text-white"
+                      ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
+                      : isOrange
+                      ? "text-orange-400/80 hover:bg-orange-500/10 hover:text-orange-300"
+                      : "text-zinc-300/70 hover:bg-orange-500/5 hover:text-orange-200"
                   )}
                 >
                   <item.icon className={cn(
-                    "w-4 h-4",
-                    isActive ? "text-primary" : "text-zinc-500 group-hover:text-white"
+                    "w-4 h-4 shrink-0",
+                    isActive ? "text-orange-400"
+                    : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
+                    : "text-zinc-500 group-hover:text-orange-300"
                   )} />
                   {item.name}
                 </Link>
@@ -419,8 +428,8 @@ export function Sidebar({ projectId }: SidebarProps) {
 
         {/* Pro Tools */}
         <div>
-          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2 flex items-center gap-1.5">
-            <Star className="w-3 h-3 text-amber-400" />
+          <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5">
+            <Star className="w-3 h-3 text-orange-400/70" />
             Pro Tools
           </h2>
           <nav className="space-y-0.5">
@@ -433,12 +442,12 @@ export function Sidebar({ projectId }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group",
                     isActive
-                      ? "bg-primary/10 text-primary border border-primary/20"
-                      : "text-primary/70 hover:bg-primary/10 hover:text-primary"
+                      ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
+                      : "text-orange-300/70 hover:bg-orange-500/10 hover:text-orange-300"
                   )}
                   title={item.desc}
                 >
-                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-primary" : "text-primary/50 group-hover:text-primary")} />
+                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-orange-400" : "text-orange-400/50 group-hover:text-orange-300")} />
                   <span className="flex-1 truncate">{item.name}</span>
                 </Link>
               );
@@ -450,10 +459,10 @@ export function Sidebar({ projectId }: SidebarProps) {
                 href={item.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-amber-400/70 hover:bg-amber-500/10 hover:text-amber-300"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-orange-300/60 hover:bg-orange-500/10 hover:text-orange-300"
                 title={item.desc}
               >
-                <item.icon className="w-3.5 h-3.5 shrink-0 text-amber-400/50 group-hover:text-amber-300" />
+                <item.icon className="w-3.5 h-3.5 shrink-0 text-orange-400/40 group-hover:text-orange-300" />
                 <span className="flex-1 truncate">{item.name}</span>
                 <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
               </a>
@@ -463,7 +472,7 @@ export function Sidebar({ projectId }: SidebarProps) {
 
         {/* Categorized Calculators */}
         <div>
-          <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
             Calculators
           </h2>
           <div className="space-y-1">
@@ -479,15 +488,15 @@ export function Sidebar({ projectId }: SidebarProps) {
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
-                        ? "text-primary bg-primary/10"
-                        : "text-primary hover:text-white hover:bg-primary/10"
+                        ? "text-orange-400 bg-orange-500/10"
+                        : "text-orange-400/60 hover:text-orange-300 hover:bg-orange-500/5"
                     )}
                   >
                     <span>{cat.label}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-primary/60" : "text-primary/40"
+                        isCatActive ? "text-orange-400/60" : "text-orange-400/30"
                       )}>
                         {cat.tools.length}
                       </span>
@@ -512,13 +521,13 @@ export function Sidebar({ projectId }: SidebarProps) {
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-primary/10 text-primary"
-                                : "text-primary hover:bg-primary/10 hover:text-white"
+                                ? "bg-orange-500/10 text-orange-400"
+                                : "text-zinc-300/60 hover:bg-orange-500/5 hover:text-orange-200"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-primary" : "text-primary group-hover:text-white"
+                              isActive ? "text-orange-400" : "text-zinc-500 group-hover:text-orange-300"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
