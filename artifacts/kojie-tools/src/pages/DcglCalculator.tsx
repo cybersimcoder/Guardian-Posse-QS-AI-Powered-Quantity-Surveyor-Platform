@@ -378,6 +378,83 @@ export default function DcglCalculator() {
               </div>
             )}
 
+            {/* ── Professional Action Chain ─────────────────────────────────────── */}
+            {hasResult && (() => {
+              const ratioNum = Number(ratio);
+              const emcThreshold = dcglW * 3;
+              const measuredNum = Number(measured);
+              const isEmc = measuredNum >= emcThreshold;
+
+              // Determine where this result sits in the FSS decision tree
+              const zone = ratioNum <= 50  ? "clear"
+                         : ratioNum <= 80  ? "margin"
+                         : ratioNum <= 100 ? "boundary"
+                         :                   "exceed";
+
+              const zoneMessages: Record<string, { title: string; color: string; body: string }> = {
+                clear: {
+                  title: "Well Below DCGL_W — High-Confidence Clearance",
+                  color: "text-primary",
+                  body: `At ${ratioNum}% of DCGL_W, this surface has strong statistical headroom for unrestricted release. The residual dose projects at ≤${((measuredNum / scaledDcgl) * 25).toFixed(1)} mrem/yr above background — well within the 10 CFR 20.1402 criterion of 25 mrem/yr. For your Final Status Survey, this result supports documenting this survey unit as Class 2 or Class 3 if no elevated measurements exist elsewhere. No further remediation is indicated. Ensure this measurement is included in your Survey Unit Summary Report with its WRS or Sign Test statistical context.`,
+                },
+                margin: {
+                  title: "Acceptable — Monitor Statistical Distribution",
+                  color: "text-primary",
+                  body: `At ${ratioNum}% of DCGL_W, this location passes but is worth watching at the survey unit level. A single measurement here is not sufficient for FSS clearance — the WRS test (Class 1) or Sign Test (Class 2/3) evaluates the full distribution of measurements across the survey unit. If other measurements in this unit trend toward DCGL_W, recalculate the test statistic. Verify that your scan sensitivity meets the SMDC (Scanning Minimum Detectable Concentration) for this isotope before closing this unit.`,
+                },
+                boundary: {
+                  title: "Near-DCGL_W — Statistical Clearance Test Governs",
+                  color: "text-yellow-400",
+                  body: `At ${ratioNum}% of DCGL_W, this measurement is in the MARSSIM critical zone. A single data point cannot determine clearance — the survey unit level statistical test (WRS for Class 1; Sign Test for Class 2/3) is the governing decision. If the unit-level test fails, two options are available: (1) additional decontamination followed by re-survey, or (2) augmented sample collection to improve statistical power. Review your DQO (Data Quality Objectives) to confirm your sample size was sufficient. Check NUREG-1575 Table 4.1 for minimum sample sizes at this background ratio.`,
+                },
+                exceed: {
+                  title: "Exceeds DCGL_W — Remediation Required",
+                  color: "text-red-400",
+                  body: `At ${ratioNum}% of DCGL_W, this measurement exceeds the unrestricted release criterion and projects a residual dose of ${((measuredNum / scaledDcgl) * 25).toFixed(1)} mrem/yr — above the 25 mrem/yr limit under 10 CFR 20.1402. Remediation is required before this area can proceed to Final Status Survey. Document the location, measurement method, and surveyor in your Remediation Record. After decontamination, re-survey the area and resubmit measurements to the WRS or Sign Test for the survey unit. The Consultant of record must sign off on the remediation adequacy before re-survey.`,
+                },
+              };
+
+              const msg = zoneMessages[zone];
+
+              return (
+                <div className={`p-5 border rounded-xl space-y-3 ${
+                  pass ? "bg-primary/5 border-primary/20" : "bg-red-500/5 border-red-500/20"
+                }`}>
+                  <p className={`text-xs font-bold ${msg.color} flex items-center gap-2`}>
+                    <Info className="w-4 h-4" />
+                    {msg.title}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">{msg.body}</p>
+
+                  {isEmc && (
+                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-[10px] font-bold text-red-400">EMC Exceedance — Individual Investigation Required</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          {measuredNum.toLocaleString()} dpm exceeds the Elevated Measurement Comparison threshold ({emcThreshold.toLocaleString()} dpm = 3 × DCGL_W). Per MARSSIM and NUREG-1757 Vol. 2 §4.5, this measurement triggers a mandatory individual investigation, independent of the survey unit statistical test result. An NCR (Non-Conformance Report) must be raised and resolved before the FSS is declared complete.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
+                    {[
+                      { label: "Next step", value: pass ? "Include in WRS/Sign Test dataset" : "Decontaminate and re-survey" },
+                      { label: "Governing standard", value: "10 CFR 20.1402 + NUREG-1575" },
+                      { label: "Required document", value: pass ? "Survey Unit Summary Report" : "Remediation Record + NCR" },
+                      { label: "Approval needed", value: pass ? "Consultant of record sign-off" : "RP Supervisor + Consultant" },
+                    ].map(r => (
+                      <div key={r.label} className="space-y-0.5">
+                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                        <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* CTA */}
             <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
               <p className="text-xs text-muted-foreground">Need to manage hundreds of survey units?</p>

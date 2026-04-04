@@ -6,7 +6,7 @@
  * Supports multiple exposure locations / tasks for a cumulative dose summary.
  */
 import { useState, useMemo, useEffect } from "react";
-import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw } from "lucide-react";
+import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw, Info } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { useCalcParams } from "@/lib/useCalcParams";
@@ -468,6 +468,80 @@ export default function AlaraCalculator() {
               outputs={{ totalAnnual_mrem: +totalAnnual.toFixed(1), totalQuarterly_mrem: +totalQuarterly.toFixed(1), pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(1), limitType: limits.reg }}
               resultSummary={`${totalAnnual.toFixed(0)} mrem/yr — ${((totalAnnual / limits.annual) * 100).toFixed(1)}% of ${limits.reg} limit`}
             />
+
+            {/* ── Professional Action Chain ─────────────────────────────────── */}
+            {(() => {
+              const pct = (totalAnnual / limits.annual) * 100;
+              const aboveInv = totalAnnual > limits.alara_inv;
+              const aboveAct = totalAnnual > limits.alara_act;
+              const aboveLim = totalAnnual > limits.annual;
+              const aboveQtr = totalQuarterly > limits.quarterly;
+
+              // Which zone: OK → investigation → action → over limit
+              const zone = aboveLim ? "over"
+                         : aboveAct ? "action"
+                         : aboveInv ? "investigate"
+                         :            "alara";
+
+              const messages: Record<string, { title: string; color: string; body: string }> = {
+                alara: {
+                  title: "Below ALARA Investigation Level — Maintain Exposure Records",
+                  color: "text-primary border-primary/20 bg-primary/5",
+                  body: `Projected annual dose of ${totalAnnual.toFixed(0)} mrem/yr is ${pct.toFixed(1)}% of the ${limits.annual.toLocaleString()} mrem/yr ${limits.reg} limit — well within the ALARA investigation threshold of ${limits.alara_inv.toLocaleString()} mrem/yr. The NRC ALARA principle (10 CFR 20.1101) requires keeping exposures as low as reasonably achievable — not just below limits. Document this dose estimate in your radiation worker training records and Dosimetry Tracking Log. Review time, distance, and shielding controls at your next quarterly RP meeting. If actual TLD badge readings track above this projection, investigate the discrepancy immediately.`,
+                },
+                investigate: {
+                  title: "Above ALARA Investigation Level — Formal Dose Review Required",
+                  color: "text-yellow-400 border-yellow-500/20 bg-yellow-500/5",
+                  body: `At ${totalAnnual.toFixed(0)} mrem/yr (${pct.toFixed(1)}% of limit), you have exceeded the NRC ALARA investigation level of ${limits.alara_inv.toLocaleString()} mrem/yr — the point at which 10 CFR 20.1101 requires formal attention. Required actions: (1) Formally review all dose-contributing tasks with the Radiation Protection Supervisor; (2) Document the review in writing with corrective action items; (3) Consider rotation of workers across high-dose tasks; (4) Verify TLD dosimetry is calibrated and worn correctly. Exposure must be tracked quarterly. At current rate, you reach the investigation level with ${daysToAction <= 0 ? "no time remaining" : `~${Math.floor(daysToAction)} days remaining`} this monitoring period.`,
+                },
+                action: {
+                  title: "Above ALARA Action Level — Corrective Action Plan Required Now",
+                  color: "text-orange-400 border-orange-500/20 bg-orange-500/5",
+                  body: `At ${totalAnnual.toFixed(0)} mrem/yr (${pct.toFixed(1)}% of the ${limits.annual.toLocaleString()} mrem/yr limit), you are in the ALARA Action zone. A Corrective Action Plan (CAP) must be developed and implemented per 10 CFR 20.1101 and your facility's Radiation Protection Program. Required actions: (1) Immediate task-by-task dose rate review; (2) Reduce work time in each area — use the time formula: T_allowed = (limit_remaining) / dose_rate; (3) Evaluate engineering controls (shielding, tooling, remote operations); (4) Re-optimize work sequencing. Do not wait for the annual limit to drive action — NRC considers action-level exceedances a leading indicator of program weakness.`,
+                },
+                over: {
+                  title: "Projected Dose Exceeds Annual Limit — Administrative Stop Required",
+                  color: "text-red-400 border-red-500/20 bg-red-500/5",
+                  body: `Projected dose of ${totalAnnual.toFixed(0)} mrem/yr exceeds the ${limits.annual.toLocaleString()} mrem/yr ${limits.reg} annual limit. Under 10 CFR 20.1201/1301/1208, this is a regulatory violation if it occurs. Required actions: (1) Impose an administrative dose hold on further work in this area until a dose reduction plan is approved; (2) Contact your Radiation Safety Officer immediately; (3) No further dose-accumulating work should proceed without RSO and Consultant sign-off; (4) Evaluate whether a dose variance under 10 CFR 20.1201(c) is applicable. Submit a written report to NRC within 30 days if the limit is actually reached.`,
+                },
+              };
+
+              const msg = messages[zone];
+
+              return (
+                <div className={`p-5 border rounded-xl space-y-3 ${msg.color}`}>
+                  <p className={`text-xs font-bold flex items-center gap-2 ${msg.color.split(" ")[0]}`}>
+                    <Info className="w-4 h-4" />
+                    {msg.title}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">{msg.body}</p>
+
+                  {aboveQtr && (
+                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                      <p className="text-[10px] text-muted-foreground">
+                        <span className="font-bold text-red-400">Quarterly Limit Warning: </span>
+                        Projected quarterly dose ({totalQuarterly.toFixed(0)} mrem) exceeds the {limits.quarterly.toLocaleString()} mrem quarterly limit. NRC requires quarterly monitoring under 10 CFR 20.2106. This must be addressed before the end of the current quarter — do not wait for the annual review.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
+                    {[
+                      { label: "Regulation", value: limits.reg },
+                      { label: "ALARA investigation level", value: `${limits.alara_inv.toLocaleString()} mrem/yr` },
+                      { label: "Required document", value: aboveAct ? "Corrective Action Plan" : aboveInv ? "Dose Review Record" : "Dosimetry Tracking Log" },
+                      { label: "Review authority", value: "Radiation Safety Officer" },
+                    ].map(r => (
+                      <div key={r.label} className="space-y-0.5">
+                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                        <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Charts */}
             {computed.filter(e => e.annual > 0).length > 1 && (

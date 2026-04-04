@@ -382,6 +382,68 @@ export default function WrsCalculator() {
                   />
                 )}
 
+                {/* ── WRS Professional Action Chain ──────────────────────────── */}
+                {wrsResult && (() => {
+                  // Classify the result quality — not just pass/fail but HOW the test passed
+                  const margin = wrsResult.W_critical - wrsResult.W_s;
+                  const marginPct = (margin / wrsResult.W_critical) * 100;
+                  const lowN = wrsResult.n < 7 || wrsResult.m < 7;
+                  const conventionalFail = !wrsResult.pass;
+                  const marginalPass = wrsResult.pass && marginPct < 10;
+
+                  const summary = conventionalFail
+                    ? {
+                        title: "Survey Unit Does Not Clear — Remediation + Re-Survey Required",
+                        color: "text-red-400 border-red-500/20 bg-red-500/5",
+                        body: `W_s (${wrsResult.W_s.toFixed(1)}) exceeds W_critical (${wrsResult.W_critical.toFixed(1)}), meaning the survey unit's measurements are statistically elevated above background at α = 0.05. This is the governing MARSSIM clearance criterion under NUREG-1575 Chapter 9 — the area cannot be released for unrestricted use in its current state. Required actions: (1) Identify and remediate elevated areas using the individual measurement data to target hot zones; (2) Re-survey after remediation with the same or augmented sample size; (3) Resubmit to the WRS test. Document all remediation actions in your Corrective Action Report per NUREG-1757 §3.7.`,
+                      }
+                    : marginalPass
+                    ? {
+                        title: "Marginal PASS — Verify EMC and Review Sample Size Before Finalizing",
+                        color: "text-yellow-400 border-yellow-500/20 bg-yellow-500/5",
+                        body: `The test passes at α = 0.05, but W_s is within ${marginPct.toFixed(1)}% of the critical value — a narrow margin. Before closing this survey unit: (1) Verify that no individual measurement exceeds the DCGL_EMC (= 3 × DCGL_W) — an EMC exceedance triggers a separate NCR independent of this result; (2) Confirm your sample size meets the MARSSIM DQO minimum for your background ratio; (3) Cross-check that the background reference area is from a truly unaffected portion of the facility and is representative of the survey unit's surface materials. A marginal pass should prompt additional documentation of surveyor rationale in the Survey Unit Summary Report.`,
+                      }
+                    : {
+                        title: "PASS — Survey Unit Statistically Clears Background",
+                        color: "text-primary border-primary/20 bg-primary/5",
+                        body: `W_s (${wrsResult.W_s.toFixed(1)}) is comfortably below W_critical (${wrsResult.W_critical.toFixed(1)}) — the survey unit's activity distribution is statistically indistinguishable from background at α = 0.05. This is the primary statistical evidence needed for FSS Final Status Report sign-off under NUREG-1575. Next steps: (1) Check all individual measurements against DCGL_EMC (= 3 × DCGL_W) — if any single result exceeds this, an NCR is required regardless of this test result; (2) Confirm scan coverage met the SMDC (Scanning Minimum Detectable Concentration) for this isotope and survey class; (3) Include this WRS result, the W_s and W_critical values, and your background reference area ID in the Survey Unit Summary Report submitted to your Consultant of record.`,
+                      };
+
+                  return (
+                    <div className={`p-5 border rounded-xl space-y-3 ${summary.color}`}>
+                      <p className={`text-xs font-bold flex items-center gap-2 ${summary.color.split(" ")[0]}`}>
+                        <Info className="w-4 h-4" />
+                        {summary.title}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">{summary.body}</p>
+
+                      {lowN && (
+                        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-orange-500/10 border border-orange-500/25">
+                          <AlertTriangle className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
+                          <p className="text-[10px] text-muted-foreground">
+                            <span className="font-bold text-orange-400">Sample Size Warning: </span>
+                            MARSSIM Table 5.3 requires n ≥ 7 measurements for Class 1 survey units at typical α = 0.05, β = 0.10 criteria. With {Math.min(wrsResult.n, wrsResult.m)} measurements in the smaller group, statistical power may be insufficient to detect contamination near DCGL_W. Consider augmenting your dataset before finalizing.
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
+                        {[
+                          { label: "Survey class", value: "Class 1 (WRS governs)" },
+                          { label: "Governing standard", value: "NUREG-1575 Chapter 9" },
+                          { label: "Required document", value: wrsResult.pass ? "Survey Unit Summary Report" : "Corrective Action Report" },
+                          { label: "Approval needed", value: "Consultant of record + NRC/KDHE" },
+                        ].map(r => (
+                          <div key={r.label} className="space-y-0.5">
+                            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                            <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <div className="p-4 bg-card border border-border/60 rounded-xl text-center space-y-2">
                   <p className="text-xs text-muted-foreground">Manage survey units, run WRS tests automatically, and generate NRC-ready reports</p>
                   <a href={PLATFORM_URL} className="inline-block px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-primary text-xs font-bold hover:bg-primary/20 transition-colors">
