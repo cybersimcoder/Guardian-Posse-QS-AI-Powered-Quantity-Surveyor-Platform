@@ -235,7 +235,6 @@ const CATEGORIES = [
       { label: "Harmonic THD (IEEE 519)",    path: "/harmonic-thd",      href: "/autospec/harmonic-thd",      desc: "VFD harmonic current distortion · TDD vs IEEE 519 limits" },
       { label: "Acceleration Time",          path: "/accel-time",        href: "/autospec/accel-time",        desc: "Motor run-up time from WK² · breakdown torque · load torque curve" },
       { label: "Panel Heat Dissipation",     path: "/panel-heat",        href: "/autospec/panel-heat",        desc: "NEMA 12 enclosure Qgen → ΔT rise · fan or A/C sizing (Hoffman method)" },
-      { label: "PLC I/O Sizing & BOM",      path: "/plc-io-sizing",                                          desc: "Rack count · card BOM · PS sizing · ISA-5.4 spare % · brand-agnostic" },
       { label: "DP Flow Calculator",         path: "/dp-flow-calculator",                                     desc: "ΔP → flow rate · orifice sizing · ISO 5167 · liquids & gases" },
       { label: "4-20 mA Loop Budget",        path: "/loop-power-budget",                                      desc: "Compliance voltage at 4/20 mA · max cable distance by AWG" },
       { label: "RTD Calculator",             path: "/rtd-calculator",                                         desc: "PT100/PT1000 · Callendar–Van Dusen · resistance ↔ temperature" },
@@ -254,6 +253,9 @@ const CATEGORIES = [
       { label: "Loop Performance Log", path: "/loop-performance-log", desc: "PID loop checks · SP vs PV · IAE · oscillation flag · tuning audit trail" },
       { label: "Motor & Drive Assets", path: "/motor-drive-assets",   desc: "Motor asset register · nameplate, FLA, efficiency, VFD, PM schedule" },
       { label: "OEE Dashboard",        path: "/oee-dashboard",        desc: "Availability × Performance × Quality · world-class 85% · shift trend chart" },
+      { label: "Project Workspace",    path: "/project-workspace",    desc: "Save calc runs · organize by project · export" },
+      { label: "Scenario Comparator",  path: "/scenario-comparator",  desc: "2–4 side-by-side design scenarios" },
+      { label: "PLC I/O Sizing & BOM", path: "/plc-io-sizing",        desc: "Rack count · card BOM · PS sizing · ISA-5.4 spare % · brand-agnostic" },
     ],
   },
   {
@@ -333,10 +335,7 @@ const PRO_TOOLS = [
   { label: "Meta-Prompt Builder",   path: "/meta-prompt-builder", desc: "Plain-English idea → full AI meta-prompt · 12-agent orchestra · Claude Code handoff" },
   { label: "Tech Stack Advisor",    path: "/tech-stack-advisor",  desc: "8 questions → ranked stack recommendation with trade-off analysis" },
   { label: "Report Builder",        path: "/report-builder",      desc: "Multi-calc engineering report · print-to-PDF" },
-  { label: "Scenario Comparator",   path: "/scenario-comparator", desc: "2–4 side-by-side design scenarios" },
   { label: "Compliance Checker",    path: "/compliance-checker",  desc: "PASS/FAIL vs NEC, NFPA 70E, API 520, B31.3 …" },
-  { label: "Project Workspace",     path: "/project-workspace",   desc: "Save calc runs · organize by project · export" },
-  { label: "PLC I/O Sizing & BOM",  path: "/plc-io-sizing",       desc: "Rack count · card BOM · power supply sizing" },
 ];
 
 export default function Nav() {
