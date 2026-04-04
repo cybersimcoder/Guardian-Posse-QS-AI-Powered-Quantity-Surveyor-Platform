@@ -61,12 +61,18 @@ const FEATURES = [
     text: "Certified Payment Applications",
     sub: "BOQ-driven progress claims with SPI/CPI/EAC indices — issuer-ready the same day the crew finishes, no separate Excel rebuild required",
   },
+  {
+    icon: FileText,
+    text: "Print-Ready Calculation Reports",
+    sub: "Save any DCGL, WRS, or ALARA result to a professional report with engineering interpretation, regulatory basis, inputs, outputs, and a certification sign-off block — no Word doc, no Excel rebuild",
+  },
 ];
 
 const HERO_STATS = [
-  { value: "155",      label: "Free tools",    sub: "across 17 engineering domains" },
-  { value: "4×",       label: "AI agents",     sub: "consensus per survey decision" },
-  { value: "$150–300", label: "per hr saved",  sub: "vs. HP consultant billing" },
+  { value: "161",  label: "Free calculators", sub: "across 18 engineering domains" },
+  { value: "4×",   label: "AI agents",         sub: "consensus per survey decision" },
+  { value: "60+",  label: "regulations live",  sub: "NRC · MARSSIM · KDHE · OSHA · DOT" },
+  { value: "0",    label: "Word docs needed",  sub: "print-ready NRC reports in minutes" },
 ];
 
 interface ExitResource {
@@ -120,7 +126,7 @@ const EXIT_RESOURCES: ExitResource[] = [
   {
     value: "free-calculators",
     emoji: "🔢",
-    label: "All 155 Free Calculators — No Account",
+    label: "All 161 Free Calculators — No Account",
     sub: "Nuclear · Electrical · Civil · Cyber · 18 domains",
     apiPath: null,
     link: KOJIE_TOOLS_BASE,
@@ -882,7 +888,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 161 free calculators, no account needed.
             </p>
 
-            <div className="grid grid-cols-3 gap-2.5 mb-8">
+            <div className="grid grid-cols-2 gap-2.5 mb-8">
               {HERO_STATS.map(({ value, label, sub }) => (
                 <div key={label} className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center">
                   <p className="text-primary font-display font-black text-lg leading-none">{value}</p>
@@ -914,7 +920,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">155 Free Engineering Calculators</p>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">161 Free Engineering Calculators</p>
                   <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Machine Shop · Carpentry · Pipefitters · 18 domains. No account, no gate, ever.</p>
                 </div>
               </a>

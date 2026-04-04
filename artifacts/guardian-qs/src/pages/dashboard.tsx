@@ -236,7 +236,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">161 free calculators across 17 engineering domains — click any card to open that category</p>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">161 free calculators across 18 engineering domains — click any card to open that category</p>
           </div>
           <a
             href={KOJIE_BASE}
