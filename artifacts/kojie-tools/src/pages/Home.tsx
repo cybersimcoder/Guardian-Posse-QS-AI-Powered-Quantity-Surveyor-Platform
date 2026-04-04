@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import {
   Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight,
   Radiation, FileText, Eye, Grid3x3, ScanLine, ArrowRightLeft,
-  CheckCircle2, AlertTriangle, Hash, Activity, FlaskConical,
+  CheckCircle2, AlertTriangle, Hash, Activity, FlaskConical, Atom,
   Server, Thermometer, BatteryCharging, TrendingUp, Cable, Layers,
   Cpu, Gauge, DollarSign, Sigma, Wind, Trash2, Timer, Ruler,
   ShieldCheck, Flame, Database, Droplets, CalendarClock,
@@ -203,6 +203,7 @@ const MACHINE_SHOP_TOOLS: ToolDef[] = [
   { slug: "machinist-taper-calculator",label: "Taper Reference & Calculator", desc: "Morse MT0–MT6, CAT/BT 30/40/50, HSK, R8, 5C, Jacobs, Brown & Sharpe — TPI, TPF, included angle, and dimensions for every standard. Custom taper angle calculator + ball/pin gauge offset for CMM.", icon: <Crosshair className="w-5 h-5" />, hot: true },
   { slug: "machinist-gcode-translator",label: "Plain English → G-Code",       desc: "Describe your cut in plain English and get G-code, step-by-step conversational setup instructions, and Mazatrol-style output for Mazak milling centers. Drilling, tapping, milling, turning, reaming.", icon: <Code2 className="w-5 h-5" />, hot: true },
   { slug: "machinist-knurling",        label: "Knurling Tracker Calculator",  desc: "Eliminate the drunken knurl. Find the exact workpiece diameter where your knurl pitch tracks cleanly — (n × pitch) / π for integer n. 6 pitch standards, visual groove preview, clean-tracking table.", icon: <RefreshCcw className="w-5 h-5" />, hot: true },
+  { slug: "machinist-alara",           label: "ALARA Machining Risk Calculator", desc: "Machine Shop meets Nuclear D&D. External dose (gamma), airborne DAC-hours, and TEDE estimate for machining radioactively contaminated components. 9 radionuclides, 7 operations, 5 control levels — 10 CFR 20 compliant.", icon: <Atom className="w-5 h-5" />, hot: true },
 ];
 
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [

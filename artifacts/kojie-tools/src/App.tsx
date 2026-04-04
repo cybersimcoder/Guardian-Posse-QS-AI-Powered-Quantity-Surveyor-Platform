@@ -161,6 +161,7 @@ import MachinistFeedsAndSpeeds from "@/pages/MachinistFeedsAndSpeeds";
 import MachinistTaperCalculator from "@/pages/MachinistTaperCalculator";
 import MachinistGCodeTranslator from "@/pages/MachinistGCodeTranslator";
 import MachinistKnurling from "@/pages/MachinistKnurling";
+import MachinistAlaraCalculator from "@/pages/MachinistAlaraCalculator";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -325,6 +326,7 @@ function Router() {
           <Route path="/machinist-taper-calculator" component={MachinistTaperCalculator} />
           <Route path="/machinist-gcode-translator" component={MachinistGCodeTranslator} />
           <Route path="/machinist-knurling" component={MachinistKnurling} />
+          <Route path="/machinist-alara" component={MachinistAlaraCalculator} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />
