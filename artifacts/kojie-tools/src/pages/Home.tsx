@@ -186,6 +186,14 @@ const INDUSTRIAL_AUTOMATION_TOOLS: ToolDef[] = [
   { slug: "loop-scaling-calculator",  label: "Loop Scaling Calculator",      desc: "4-20 mA → engineering units with LRV/URV span table and PLC register scaling formula — ISA-5.1; catches zero-suppressed and elevated-zero spans", icon: <Gauge className="w-5 h-5" /> },
 ];
 
+const INDUSTRIAL_MAINTENANCE_TOOLS: ToolDef[] = [
+  { slug: "loop-datasheets",      label: "Loop Datasheets",      desc: "ISA 5.1 instrument loop documentation — tag number, service description, LRV/URV, calibration data, and printable loop sheets for field technicians", icon: <FileText className="w-5 h-5" />, hot: true },
+  { slug: "scada-tag-register",   label: "SCADA Tag Register",   desc: "Central instrument tag database — track every I/O point with tag name, service, I/O address, protocol (HART/Modbus/OPC-UA), engineering range, and fault status", icon: <Wifi className="w-5 h-5" />, hot: true },
+  { slug: "loop-performance-log", label: "Loop Performance Log", desc: "PID loop performance tracking — log setpoint vs PV, output, IAE error metric, oscillation flag, and technician tuning audit trail for every loop in the plant", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "motor-drive-assets",   label: "Motor & Drive Assets", desc: "Motor and VFD asset register — nameplate data (HP, RPM, FLA, frame), efficiency rating, VFD assignment, next PM date, and real-time operating status", icon: <Settings className="w-5 h-5" />, hot: true },
+  { slug: "oee-dashboard",        label: "OEE Dashboard",        desc: "Overall Equipment Effectiveness dashboard — Availability × Performance × Quality, world-class 85% benchmark, six big losses breakdown, and 10-shift trend chart", icon: <BarChart2 className="w-5 h-5" />, hot: true },
+];
+
 const CYBERSECURITY_TOOLS: ToolDef[] = [
   { slug: "cvss-calculator",        label: "CVSS v3.1 Score Calculator",       desc: "Full NVD base score — AV, AC, PR, UI, Scope, CIA impact → severity (None/Low/Medium/High/Critical), CVSS vector string for Tenable/Qualys/Rapid7", icon: <Shield className="w-5 h-5" />, hot: true },
   { slug: "password-entropy",       label: "Password Entropy Calculator",      desc: "Shannon entropy in bits, character set analysis, crack time at GPU hash rates (bcrypt, NTLM, MD5, SHA-256) — NIST SP 800-63B compliance check", icon: <ShieldCheck className="w-5 h-5" />, hot: true },
@@ -404,6 +412,19 @@ const CATEGORY_META = [
     headline: "PLC I/O BOM · DP Flow (ISO 5167) · 4-20 mA Loop · RTD · Thermocouple · VFD → AutoSpec",
     desc: "From the panel to the field junction box. Brand-agnostic I&C tools that automation engineers search for and can't find free: PLC rack count & power budget (ISA-5.4 spare %), orifice plate DP flow (ISO 5167-2), 4-20 mA loop compliance voltage (ISA-5.1 + HART), PT100/PT1000 Callendar–Van Dusen, IEC 60584 thermocouple mV↔°C with CJC, and loop scaling formulas for PLC commissioning. VFD sizing, servo inertia ratio, harmonic THD (IEEE 519), braking resistors, and motion profiles live in AutoSpec.",
     tools: INDUSTRIAL_AUTOMATION_TOOLS,
+  },
+  {
+    key: "industrial-maintenance",
+    label: "Industrial Maintenance",
+    color: "text-orange-400",
+    bg: "bg-orange-500/10",
+    border: "border-orange-500/20 hover:border-orange-500/50",
+    glow: "from-orange-500/10 to-transparent",
+    badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    icon: <Wrench className="w-6 h-6" />,
+    headline: "Loop Datasheets · SCADA Tag Register · Loop Performance Log · Motor & Drive Assets · OEE Dashboard",
+    desc: "Five tools built specifically for the plant maintenance technician and I&C engineer — because the maintenance man deserves the same quality toolkit as the nuclear engineer. ISA 5.1 loop documentation, SCADA tag register with I/O addressing, PID loop performance logs with IAE tracking, motor asset register with VFD and PM data, and a full OEE dashboard with shift-level Availability × Performance × Quality breakdown. Phase 2 tools: full database + import, OPC-UA browse, and historian trend integration.",
+    tools: INDUSTRIAL_MAINTENANCE_TOOLS,
   },
   {
     key: "cybersecurity",

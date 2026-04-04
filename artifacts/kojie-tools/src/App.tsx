@@ -149,6 +149,11 @@ import ControlLoopResponse from "@/pages/ControlLoopResponse";
 import SCADATagBandwidth from "@/pages/SCADATagBandwidth";
 import IndustrialEthernet from "@/pages/IndustrialEthernet";
 import OEECalculator from "@/pages/OEECalculator";
+import LoopDatasheets from "@/pages/LoopDatasheets";
+import SCADATagRegister from "@/pages/SCADATagRegister";
+import LoopPerformanceLog from "@/pages/LoopPerformanceLog";
+import MotorDriveAssets from "@/pages/MotorDriveAssets";
+import OEEDashboard from "@/pages/OEEDashboard";
 import TaktTimeCalculator from "@/pages/TaktTimeCalculator";
 import ProcessCapability from "@/pages/ProcessCapability";
 import NIOSHLifting from "@/pages/NIOSHLifting";
@@ -341,6 +346,11 @@ function Router() {
           <Route path="/project-workspace" component={ProjectWorkspace} />
           <Route path="/compliance-checker" component={ComplianceChecker} />
           <Route path="/oee-calculator" component={OEECalculator} />
+          <Route path="/loop-datasheets" component={LoopDatasheets} />
+          <Route path="/scada-tag-register" component={SCADATagRegister} />
+          <Route path="/loop-performance-log" component={LoopPerformanceLog} />
+          <Route path="/motor-drive-assets" component={MotorDriveAssets} />
+          <Route path="/oee-dashboard" component={OEEDashboard} />
           <Route path="/takt-time-calculator" component={TaktTimeCalculator} />
           <Route path="/process-capability" component={ProcessCapability} />
           <Route path="/niosh-lifting-equation" component={NIOSHLifting} />

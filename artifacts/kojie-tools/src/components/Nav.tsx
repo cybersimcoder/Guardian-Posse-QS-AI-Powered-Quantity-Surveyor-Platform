@@ -244,6 +244,19 @@ const CATEGORIES = [
     ],
   },
   {
+    key: "industrial-maintenance",
+    label: "MAINTENANCE",
+    fullLabel: "Industrial Maintenance",
+    twoCol: false,
+    tools: [
+      { label: "Loop Datasheets",      path: "/loop-datasheets",      desc: "ISA 5.1 instrument loop documentation · tag number, service, range, calibration" },
+      { label: "SCADA Tag Register",   path: "/scada-tag-register",   desc: "Instrument tag database · I/O address, protocol, engineering range, status" },
+      { label: "Loop Performance Log", path: "/loop-performance-log", desc: "PID loop checks · SP vs PV · IAE · oscillation flag · tuning audit trail" },
+      { label: "Motor & Drive Assets", path: "/motor-drive-assets",   desc: "Motor asset register · nameplate, FLA, efficiency, VFD, PM schedule" },
+      { label: "OEE Dashboard",        path: "/oee-dashboard",        desc: "Availability × Performance × Quality · world-class 85% · shift trend chart" },
+    ],
+  },
+  {
     key: "carpentry",
     label: "CARPENTRY",
     fullLabel: "Carpentry & Construction Math",
