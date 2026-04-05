@@ -10,6 +10,7 @@ import {
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
   RefreshCcw, Users, Radio, Wifi, Wrench, Crosshair,
+  Camera, MessageSquare,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -1088,6 +1089,83 @@ export default function Home() {
             <a href={PLATFORM_URL} className="shrink-0 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap">
               Try It Free →
             </a>
+          </div>
+        </section>
+
+        {/* ── Free Account Benefits ────────────────────────────────────────── */}
+        <section className="space-y-8">
+          <div className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest">
+              <Zap className="w-3 h-3" />
+              Free Account — Unlock Everything
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+              166 Calculators Are <span className="text-primary">Just the Start</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed text-sm sm:text-base">
+              No credit card. No paywall. Just your email — and you unlock the full Guardian Posse nuclear
+              D&D project management platform on top of every free calculator you already use.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-5">
+            {/* No account column */}
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-2 h-2 rounded-full bg-muted-foreground/60" />
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">No Account Needed</span>
+              </div>
+              <ul className="space-y-2.5">
+                {[
+                  "166 free engineering calculators",
+                  "18 engineering domains — Nuclear, Electrical, SCADA, Mechanical, Civil, Software & more",
+                  "Live API data — USGS, IAEA NuDat, EIA, NIST",
+                  "Peer-reviewed formulas built by licensed engineers",
+                  "Zero login · Zero paywall · Zero credit card",
+                ].map(item => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                    <CheckCircle2 className="w-4 h-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Free account column */}
+            <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-2 h-2 rounded-full bg-primary" />
+                <span className="text-xs font-bold text-primary uppercase tracking-widest">Free Account — Everything Above, Plus:</span>
+              </div>
+              <ul className="space-y-2.5">
+                {[
+                  { icon: <Camera className="w-4 h-4" />, text: "AI photo analysis — tiled 4-agent vision, 95%+ item recall from any site photo" },
+                  { icon: <TrendingUp className="w-4 h-4" />, text: "Advanced project management — D&D phases, timelines, milestones & baselines" },
+                  { icon: <Shield className="w-4 h-4" />, text: "MARSSIM survey management — FSS field records formatted for NRC submission" },
+                  { icon: <Zap className="w-4 h-4" />, text: "ALARA dose tracking — worker exposure records per 10 CFR 20" },
+                  { icon: <Activity className="w-4 h-4" />, text: "Measurement & Bill of Quantities — field takeoffs directly linked to progress claims" },
+                  { icon: <ShieldAlert className="w-4 h-4" />, text: "Risk Register & Monte Carlo — cost & schedule exposure with residual heat map" },
+                  { icon: <Network className="w-4 h-4" />, text: "Supply Chain Intelligence — vendor tracking & procurement visibility" },
+                  { icon: <FileText className="w-4 h-4" />, text: "Progress Claims — NRC-admissible, Sovereign 144 crypto-signed at every step" },
+                  { icon: <MessageSquare className="w-4 h-4" />, text: "Ask Agent Focus Group — 4-AI consensus answers scoped to your project data" },
+                ].map(item => (
+                  <li key={item.text} className="flex items-start gap-2.5 text-sm text-foreground">
+                    <span className="text-primary shrink-0 mt-0.5">{item.icon}</span>
+                    {item.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-center space-y-2">
+            <a
+              href={PLATFORM_URL}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity text-sm sm:text-base"
+            >
+              Create Your Free Account →
+            </a>
+            <p className="text-xs text-muted-foreground">Takes 60 seconds · No credit card · Cancel anytime</p>
           </div>
         </section>
 
