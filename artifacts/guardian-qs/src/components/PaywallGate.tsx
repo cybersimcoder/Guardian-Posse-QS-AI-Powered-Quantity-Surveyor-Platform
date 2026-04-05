@@ -69,7 +69,7 @@ const FEATURES = [
 ];
 
 const HERO_STATS = [
-  { value: "161",  label: "Free calculators", sub: "across 18 engineering domains" },
+  { value: "166",  label: "Free calculators", sub: "across 18 engineering domains" },
   { value: "4×",   label: "AI agents",         sub: "consensus per survey decision" },
   { value: "60+",  label: "regulations live",  sub: "NRC · MARSSIM · KDHE · OSHA · DOT" },
   { value: "0",    label: "Word docs needed",  sub: "print-ready NRC reports in minutes" },
@@ -126,7 +126,7 @@ const EXIT_RESOURCES: ExitResource[] = [
   {
     value: "free-calculators",
     emoji: "🔢",
-    label: "All 161 Free Calculators — No Account",
+    label: "All 166 Free Calculators — No Account",
     sub: "Nuclear · Electrical · Civil · Cyber · 18 domains",
     apiPath: null,
     link: KOJIE_TOOLS_BASE,
@@ -771,7 +771,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   </h2>
                   <p className="text-muted-foreground text-sm mb-5">
                     {selectedRes.value === "free-calculators"
-                      ? <>Your <span className="text-primary font-semibold">161 free calculators</span> are just a click away — no account, no gate, ever.</>
+                      ? <>Your <span className="text-primary font-semibold">166 free calculators</span> are just a click away — no account, no gate, ever.</>
                       : <>Your <span className="text-primary font-semibold">{selectedRes.label}</span> is downloading. Check your downloads folder.</>
                     }
                   </p>
@@ -912,7 +912,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <span className="text-foreground">Accept First Time.</span>
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
-              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 161 free calculators, no account needed.
+              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 166 free calculators, no account needed.
             </p>
 
             <div className="grid grid-cols-2 gap-2.5 mb-8">
@@ -947,7 +947,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">161 Free Engineering Calculators</p>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">166 Free Engineering Calculators</p>
                   <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Machine Shop · Carpentry · Pipefitters · 18 domains. No account, no gate, ever.</p>
                 </div>
               </a>
@@ -997,7 +997,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
                   onFocus={() => setSearchOpen(true)}
                   onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                  placeholder="Search 161 calculators, tools &amp; features…"
+                  placeholder="Search 166 calculators, tools &amp; features…"
                   className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
                 />
                 {toolSearch && (
@@ -1050,7 +1050,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
                 >
                   <FlaskConical className="w-3 h-3" />
-                  Browse 161 free calculators — no account needed
+                  Browse 166 free calculators — no account needed
                 </a>
               )}
             </div>
@@ -1306,7 +1306,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary">161 free calculators — no account needed</p>
+                  <p className="text-sm font-bold text-primary">166 free calculators — no account needed</p>
                   <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Network Engineering, and 9 more domains. Free forever at kojie.works/kojie-tools.</p>
                 </div>
               </div>
@@ -1724,7 +1724,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
                 {([
-                  ["Unlimited calculation runs across all 18 domains", "161 calculators, every module — nothing gated behind a tier"],
+                  ["Unlimited calculation runs across all 18 domains", "166 calculators, every module — nothing gated behind a tier"],
                   ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
                   ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
                   ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],
