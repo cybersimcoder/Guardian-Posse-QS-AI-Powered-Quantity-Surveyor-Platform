@@ -299,7 +299,7 @@ const CATEGORY_META = [
     glow: "from-secondary/10 to-transparent",
     badge: "bg-secondary/10 text-secondary border-secondary/20",
     icon: <Server className="w-6 h-6" />,
-    headline: "PUE · UPS Runtime · Cooling · TCO",
+    headline: "PUE · Cooling · UPS Runtime · TCO · Load Bank · ITIC/CBEMA · Commissioning · N+1/2N · MTBF",
     desc: "11 tools covering the full data center design and commissioning lifecycle — PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, NFPA 110 load bank testing, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
     tools: DATACENTER_TOOLS,
   },
