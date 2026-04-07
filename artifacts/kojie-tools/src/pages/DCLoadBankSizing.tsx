@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, Zap, CheckCircle, XCircle } from "lucide-react";
+import { AlertTriangle, Info, Zap, CheckCircle, XCircle, Award } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}dc-load-bank-sizing`;
@@ -263,6 +263,10 @@ export default function DCLoadBankSizing() {
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               Fuel estimated at 35% thermal efficiency for diesel ({KWH_PER_GAL.toFixed(2)} kWh/gal). kVAR calculated at bank PF = {parseFloat(pf).toFixed(2)}. NFPA 110 Level 1 minimum: 2 hr at ≥30% rated load with documented step-load sequence. Verify fuel delivery logistics for extended testing.
+            </div>
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
+              <Award className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
+              <span>Process flow methodology contributed by <span className="text-foreground font-semibold">Amir Olajuwon</span>, CPMP · LEED CIPP US — Integrated Infrastructure &amp; Data Center Systems SME.</span>
             </div>
           </div>
         )}

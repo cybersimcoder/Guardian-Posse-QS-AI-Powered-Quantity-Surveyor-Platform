@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, Activity, CheckCircle, AlertCircle } from "lucide-react";
+import { AlertTriangle, Info, Activity, CheckCircle, AlertCircle, Award } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}dc-commissioning-planner`;
@@ -266,6 +266,10 @@ export default function DCCommissioningPlanner() {
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               Thermal time constant τ based on facility type classification. Hold time = 3τ × multiplier (95% of thermal equilibrium). Cooling headroom {'<'} 15% triggers a WARN; {'<'} 0% is a FAIL. Uptime Institute Cx protocol requires steady-state temperature measurements before each step increment. Reference: ASHRAE TC9.9 Data Center Commissioning Guidelines.
+            </div>
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
+              <Award className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
+              <span>Process flow methodology contributed by <span className="text-foreground font-semibold">Amir Olajuwon</span>, CPMP · LEED CIPP US — Integrated Infrastructure &amp; Data Center Systems SME.</span>
             </div>
           </div>
         )}

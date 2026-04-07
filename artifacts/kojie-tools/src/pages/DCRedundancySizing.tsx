@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, Server, CheckCircle } from "lucide-react";
+import { AlertTriangle, Info, Server, CheckCircle, Award } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}dc-redundancy-sizing`;
@@ -251,6 +251,10 @@ export default function DCRedundancySizing() {
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               N = ⌈load ÷ unit_capacity⌉. N+1 adds one unit; 2N doubles the entire system. Tier III concurrent maintainability requires N+1 with dual distribution paths (not just extra units). Uptime Institute Tier Standard (2022). Cooling conversion: 1 ton = 3.517 kW. Annual overhead assumes idle units still consume standby power — estimated at unit capacity × 8,760 hrs.
+            </div>
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
+              <Award className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
+              <span>Process flow methodology contributed by <span className="text-foreground font-semibold">Amir Olajuwon</span>, CPMP · LEED CIPP US — Integrated Infrastructure &amp; Data Center Systems SME.</span>
             </div>
           </div>
         )}

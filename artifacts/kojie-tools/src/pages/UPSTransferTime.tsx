@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, BatteryCharging, CheckCircle, XCircle } from "lucide-react";
+import { AlertTriangle, Info, BatteryCharging, CheckCircle, XCircle, Award } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}ups-transfer-time`;
@@ -252,6 +252,10 @@ export default function UPSTransferTime() {
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               ITIC curve compliance per IEEE 1346-1998 / CBEMA. Transfer times from IEC 62040-3. Battery runtime formula: t(min) = (Ah × V × η) ÷ (kW × 1000) × 60. Verify PSU hold-up time from server manufacturer spec sheet — most enterprise PSUs: 16–20 ms at full load.
+            </div>
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
+              <Award className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
+              <span>Process flow methodology contributed by <span className="text-foreground font-semibold">Amir Olajuwon</span>, CPMP · LEED CIPP US — Integrated Infrastructure &amp; Data Center Systems SME.</span>
             </div>
           </div>
         )}

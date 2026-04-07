@@ -3,7 +3,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, BarChart2, TrendingUp } from "lucide-react";
+import { AlertTriangle, Info, BarChart2, TrendingUp, Award } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}dc-availability-mtbf`;
@@ -279,6 +279,10 @@ export default function DCAvailabilityMTBF() {
             <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               A_component = MTBF ÷ (MTBF + MTTR). Series: A_sys = ∏ Aᵢ. Parallel (N+1): A_sub = 1 − (1−A)². Annual downtime = (1 − A_sys) × 8,760 hr. Uptime Institute Tier benchmarks (2022). MTBF values are industry reference figures — use actual manufacturer MTBF from component specifications for final analysis.
+            </div>
+            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
+              <Award className="w-3.5 h-3.5 mt-0.5 shrink-0 text-secondary" />
+              <span>Process flow methodology contributed by <span className="text-foreground font-semibold">Amir Olajuwon</span>, CPMP · LEED CIPP US — Integrated Infrastructure &amp; Data Center Systems SME.</span>
             </div>
           </div>
         )}
