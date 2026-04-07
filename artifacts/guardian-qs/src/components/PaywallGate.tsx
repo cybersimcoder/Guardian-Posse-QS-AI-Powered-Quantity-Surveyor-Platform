@@ -1306,8 +1306,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary">166 free calculators — no account needed</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Network Engineering, and 9 more domains. Free forever at kojie.works/kojie-tools.</p>
+                  <p className="text-sm font-bold text-primary">172 free calculators — no account needed</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Construction, Network Engineering, and more — 19 domains. Free forever at kojie.works/kojie-tools.</p>
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -1724,7 +1724,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
                 {([
-                  ["Unlimited calculation runs across all 18 domains", "166 calculators, every module — nothing gated behind a tier"],
+                  ["Unlimited calculation runs across all 19 domains", "172 calculators, every module — nothing gated behind a tier"],
                   ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
                   ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
                   ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],
