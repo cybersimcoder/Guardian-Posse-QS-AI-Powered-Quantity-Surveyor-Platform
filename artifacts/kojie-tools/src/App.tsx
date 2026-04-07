@@ -21,6 +21,8 @@ import GeneratorSizingCalculator from "@/pages/GeneratorSizingCalculator";
 import RackCapacityPlanner from "@/pages/RackCapacityPlanner";
 import DataCenterTCO from "@/pages/DataCenterTCO";
 import DCLoadBankSizing from "@/pages/DCLoadBankSizing";
+import ConstructionFeasibility from "@/pages/ConstructionFeasibility";
+import ConstructionManagement from "@/pages/ConstructionManagement";
 import UPSTransferTime from "@/pages/UPSTransferTime";
 import DCCommissioningPlanner from "@/pages/DCCommissioningPlanner";
 import DCRedundancySizing from "@/pages/DCRedundancySizing";
@@ -253,6 +255,8 @@ function Router() {
           <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
           <Route path="/data-center-tco" component={DataCenterTCO} />
           <Route path="/dc-load-bank-sizing" component={DCLoadBankSizing} />
+          <Route path="/construction-feasibility" component={ConstructionFeasibility} />
+          <Route path="/construction-management" component={ConstructionManagement} />
           <Route path="/ups-transfer-time" component={UPSTransferTime} />
           <Route path="/dc-commissioning-planner" component={DCCommissioningPlanner} />
           <Route path="/dc-redundancy-sizing" component={DCRedundancySizing} />

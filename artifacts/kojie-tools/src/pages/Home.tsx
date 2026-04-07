@@ -220,6 +220,7 @@ const CARPENTER_TOOLS: ToolDef[] = [
   { slug: "carpenter-joist-boring",       label: "Joist Notching & Boring",       desc: "Carpentry × Pipefitters. Max hole diameter (1/3 joist depth), notch limits by zone, pipe clearance check — IRC 2021 §R502.8. Bored hole and notch rules for running pipes through wood floor framing.", icon: <Ruler className="w-5 h-5" />, hot: true },
   { slug: "carpenter-fastener-torque",    label: "Structural Fastener Torque",    desc: "Carpentry × Machine Shop. Lag screw withdrawal capacity (NDS 2018 Eq. 11.2-1): W = 1,800 × G^(3/2) × D^(3/4). Pre-drill sizing by species G. Structural bolt torque (AISC/RCSC A325/A490).", icon: <Wrench className="w-5 h-5" />, hot: true },
   { slug: "carpenter-paint-calculator",   label: "Paint & Primer Calculator",     desc: "Gallons of construction-grade paint or Kilz primer from room measurements. Wall/ceiling area, deduct doors/windows, number of coats, waste factor — Kilz Original/Premium/2/Max, Zinsser BIN, 13 products with coverage rates.", icon: <Layers className="w-5 h-5" />, hot: true },
+  { slug: "construction-feasibility",     label: "Construction Feasibility Estimator", desc: "C-suite initial design tool — project type (11 categories), area, quality tier, location factor → budget range low/mid/high, cost/SF, contingency, soft costs, financing carry, construction schedule, and phase milestone plan. RSMeans-based. Board-ready.", icon: <Building2 className="w-5 h-5" />, hot: true },
 ];
 
 const PIPEFITTER_TOOLS: ToolDef[] = [
@@ -299,7 +300,7 @@ const CATEGORY_META = [
     badge: "bg-secondary/10 text-secondary border-secondary/20",
     icon: <Server className="w-6 h-6" />,
     headline: "PUE · UPS Runtime · Cooling · TCO",
-    desc: "6 tools for mission-critical data center infrastructure — power efficiency, cooling load, UPS battery runtime, generator sizing, rack capacity, and 5-year TCO modeling.",
+    desc: "11 tools covering the full data center design and commissioning lifecycle — PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, NFPA 110 load bank testing, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
     tools: DATACENTER_TOOLS,
   },
   {
@@ -454,8 +455,8 @@ const CATEGORY_META = [
     glow: "from-yellow-500/10 to-transparent",
     badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
     icon: <Ruler className="w-6 h-6" />,
-    headline: "Stair Layout · Rafter Lengths · Crown Molding · Board Feet · Post Footings · Joist Boring · Fastener Torque · Paint Calculator",
-    desc: "8 free tools built from the job site up. Core tools: stair calculator (IRC riser/tread, Blondel's comfort rule), rafter calculator (common/hip/valley/jack by unit-length method), crown molding compound miter and bevel angles, board feet estimator, post footing sizing. Cross-trade tools: Joist Notching & Boring (IRC 2021 §R502.8 pipe hole limits), Structural Fastener Torque (NDS 2018 lag withdrawal, AISC bolt torque), and Paint & Primer Calculator (gallons of construction latex or Kilz from room measurements).",
+    headline: "Feasibility Estimator · Stair Layout · Rafter Lengths · Crown Molding · Board Feet · Post Footings · Joist Boring · Fastener Torque · Paint Calculator",
+    desc: "9 free tools from executive boardroom to job site. NEW: Construction Feasibility Estimator — C-suite initial design tool, RSMeans-based budget range for 11 project types, soft costs, contingency, financing carry, and milestone schedule. Field tools: stair calculator (IRC 2021 riser/tread, Blondel's comfort rule), rafter calculator (common/hip/valley/jack by unit-length method), crown molding compound miter and bevel angles, board feet estimator, post footing sizing (tributary area → concrete bags), Joist Notching & Boring (IRC §R502.8), Structural Fastener Torque (NDS 2018 lag + AISC A325/A490), and Paint & Primer Calculator.",
     tools: CARPENTER_TOOLS,
   },
   {
@@ -643,8 +644,8 @@ export default function Home() {
     <>
       <SiteMeta
         title={`Kojie — ${TOOL_COUNT} Free Engineering Calculators | Nuclear, Electrical, Mechanical, Computer, Civil, Data Center, O&G, Project Controls`}
-        description={`${TOOL_COUNT} free calculators for nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical engineering (arc flash, fault current, NEC wire sizing), civil & structural engineering (concrete mix design, beam deflection, soil bearing capacity, retaining wall stability, Manning's flow, AISC steel sections), data center (PUE, UPS runtime), project controls (EVM, TCPI, EAC), and O&G process engineering. No login required.`}
-        keywords="DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, concrete mix design calculator ACI 211, beam deflection calculator AISC, soil bearing capacity calculator Terzaghi, retaining wall stability calculator Rankine, Manning's equation calculator open channel, Hazen-Williams pipe sizing, steel section properties AISC W-shape, earthwork cut fill calculator"
+        description={`${TOOL_COUNT} free engineering calculators — nuclear decommissioning (DCGL, WRS, ALARA, MDA), electrical (arc flash, NEC wire sizing), construction management (C-suite feasibility estimator, budget range, construction schedule), data center commissioning (NFPA 110 load bank, UPS transfer, N+1/2N redundancy, MTBF), civil & structural (concrete mix, beam deflection, retaining wall), project controls (EVM, TCPI, Monte Carlo), O&G process engineering. No login required.`}
+        keywords="construction management tools executives, construction project feasibility calculator, building cost estimator C suite, commercial construction budget estimator, DCGL calculator, arc flash calculator NFPA 70E, fault current calculator NEC 110.9, wire sizing calculator NEC 310, PUE calculator data center, NFPA 110 load bank sizing, UPS transfer time calculator, data center commissioning tools, MARSSIM WRS calculator, ALARA dose calculator 10 CFR 20, UPS runtime calculator, EVM calculator SPI CPI, nuclear decommissioning tools, construction feasibility estimator, initial design construction budget, construction schedule estimator executive"
         canonical="https://kojie.works/kojie-tools/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -1105,7 +1106,7 @@ export default function Home() {
               Free Account — Unlock Everything
             </div>
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
-              166 Calculators Are <span className="text-primary">Just the Start</span>
+              {TOOL_COUNT} Calculators Are <span className="text-primary">Just the Start</span>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed text-sm sm:text-base">
               No credit card. No paywall. Just your email — and you unlock the full Guardian Posse nuclear
@@ -1122,8 +1123,8 @@ export default function Home() {
               </div>
               <ul className="space-y-2.5">
                 {[
-                  "166 free engineering calculators",
-                  "18 engineering domains — Nuclear, Electrical, SCADA, Mechanical, Civil, Software & more",
+                  `${TOOL_COUNT} free engineering calculators`,
+                  "19 engineering domains — Nuclear, Electrical, SCADA, Mechanical, Civil, Construction, Data Center, Software & more",
                   "Live API data — USGS, IAEA NuDat, EIA, NIST",
                   "Peer-reviewed formulas built by licensed engineers",
                   "Zero login · Zero paywall · Zero credit card",

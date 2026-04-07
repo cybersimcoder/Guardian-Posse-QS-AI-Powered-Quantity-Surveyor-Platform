@@ -93,6 +93,7 @@ const CALC_CATEGORIES = [
       { name: "UPS Runtime Calc",          path: "/kojie-tools/ups-runtime-calculator",           icon: BatteryCharging },
       { name: "Generator Sizing",          path: "/kojie-tools/generator-sizing-calculator",      icon: Zap },
       { name: "Rack Capacity Planner",     path: "/kojie-tools/rack-capacity-planner",            icon: Server },
+      { name: "Construction Feasibility",  path: "/kojie-tools/construction-feasibility",         icon: Building2 },
       { name: "Data Center TCO",           path: "/kojie-tools/data-center-tco",                 icon: DollarSign },
       { name: "Tier Classifier",           path: "/kojie-tools/dc-tier-classifier",               icon: Server },
       { name: "Load Bank Sizing",          path: "/kojie-tools/dc-load-bank-sizing",              icon: Zap },

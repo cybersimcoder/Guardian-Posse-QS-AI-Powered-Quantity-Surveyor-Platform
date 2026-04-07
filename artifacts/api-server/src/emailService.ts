@@ -144,10 +144,10 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
   <div class="body">
     <p class="greeting">Dear ${firstName},</p>
     <p class="intro">
-      Thank you for registering with Kojie.works. Your access to the complimentary tools listed below is active immediately — no subscription required.
+      Thank you for registering with Kojie.works. Your access to 172 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
     </p>
     <p class="intro-p">
-      Kojie.works is purpose-built for nuclear decommissioning professionals managing NRC licence termination. Every tool on this platform is calibrated to 10&nbsp;CFR&nbsp;20.1402 unrestricted release criteria and NUREG-1575 (MARSSIM Rev.&nbsp;1), with particular focus on C-14 and H-3 programmes — the isotopes that define the majority of research reactor, university, and hospital D&amp;D projects in the United States.
+      Kojie.works covers 19 engineering domains: nuclear decommissioning (DCGL, MARSSIM, ALARA, WRS), electrical &amp; instrumentation (arc flash, NEC wire sizing, transformer sizing), data center commissioning (NFPA 110 load bank testing, UPS transfer, N+1/2N redundancy, MTBF/system availability), construction management (project feasibility estimator for executives, structural design, MEP sizing), project controls (EVM, TCPI, Monte Carlo), oil &amp; gas process engineering, civil &amp; structural, HVAC, pipefitters, machine shop, and more. Every tool calibrated to the actual code standard.
     </p>
 
     <p class="section-label">Complimentary Tools — No Account Required</p>
@@ -250,9 +250,9 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
 
   const text = `Dear ${firstName},
 
-Thank you for registering with Kojie.works. Your access to the complimentary tools listed below is active immediately — no subscription required.
+Thank you for registering with Kojie.works. Your access to 172 free engineering calculators is active immediately — no subscription required, no credit card, no paywall.
 
-Kojie.works is purpose-built for nuclear decommissioning professionals managing NRC licence termination. Every tool is calibrated to 10 CFR 20.1402 unrestricted release criteria and NUREG-1575 (MARSSIM Rev. 1), with particular focus on C-14 and H-3 programmes.
+Kojie.works covers 19 engineering domains: nuclear decommissioning (DCGL, MARSSIM, ALARA, WRS), electrical & instrumentation (arc flash, NEC wire sizing, transformer sizing), data center commissioning (NFPA 110 load bank testing, UPS transfer, N+1/2N redundancy, MTBF/availability), construction management (project feasibility estimator for C-suite initial design, structural, MEP sizing), project controls (EVM, TCPI, Monte Carlo), oil & gas process engineering, civil & structural, HVAC, pipefitters, machine shop, and more. Every tool calibrated to the actual code standard.
 
 ────────────────────────────────────────
 COMPLIMENTARY TOOLS — NO ACCOUNT REQUIRED
