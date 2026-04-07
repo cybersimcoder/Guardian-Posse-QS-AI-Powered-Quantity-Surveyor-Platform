@@ -74,6 +74,11 @@ const DATACENTER_TOOLS: ToolDef[] = [
   { slug: "generator-sizing-calculator",   label: "Generator Sizing Calc",         desc: "Standby kVA/kW with starting surge, power factor, fuel consumption and tank runtime", icon: <Zap className="w-5 h-5" /> },
   { slug: "rack-capacity-planner",         label: "Rack Capacity Planner",         desc: "U space utilization, power draw vs NEC 80% circuit limit, rack weight budget", icon: <Server className="w-5 h-5" /> },
   { slug: "data-center-tco",              label: "Data Center TCO Calc",          desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
+  { slug: "dc-load-bank-sizing",           label: "Generator Load Bank Sizing",    desc: "NFPA 110 step-load plan — 25%→50%→100% with kW/kVAR per step, fuel per step, and 72-hr test fuel total", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "ups-transfer-time",             label: "UPS Transfer Time & Ride-Through", desc: "ITIC/CBEMA compliance — double-conversion vs static bypass transfer time, battery bridge vs generator start window", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
+  { slug: "dc-commissioning-planner",      label: "Commissioning Load Step Planner", desc: "L3–L5 step-load plan — thermal τ, hold times to equilibrium, cooling headroom per step, total test duration", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "dc-redundancy-sizing",          label: "Power & Cooling Redundancy",    desc: "N, N+1, and 2N module counts for UPS and cooling — Tier II/III/IV concurrent maintenance headroom, annual overhead cost", icon: <Server className="w-5 h-5" />, hot: true },
+  { slug: "dc-availability-mtbf",          label: "System Availability & MTBF",    desc: "MTBF/MTTR → series/parallel system availability → Uptime Tier mapping → annual downtime hours and cost", icon: <BarChart2 className="w-5 h-5" />, hot: true },
 ];
 
 const PROJECT_CONTROLS_TOOLS: ToolDef[] = [

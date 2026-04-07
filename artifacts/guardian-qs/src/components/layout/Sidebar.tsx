@@ -95,6 +95,11 @@ const CALC_CATEGORIES = [
       { name: "Rack Capacity Planner",     path: "/kojie-tools/rack-capacity-planner",            icon: Server },
       { name: "Data Center TCO",           path: "/kojie-tools/data-center-tco",                 icon: DollarSign },
       { name: "Tier Classifier",           path: "/kojie-tools/dc-tier-classifier",               icon: Server },
+      { name: "Load Bank Sizing",          path: "/kojie-tools/dc-load-bank-sizing",              icon: Zap },
+      { name: "UPS Transfer & Ride-Through",path: "/kojie-tools/ups-transfer-time",              icon: BatteryCharging },
+      { name: "Commissioning Planner",     path: "/kojie-tools/dc-commissioning-planner",         icon: Activity },
+      { name: "Redundancy Sizing (N+1/2N)", path: "/kojie-tools/dc-redundancy-sizing",            icon: Server },
+      { name: "Availability & MTBF",       path: "/kojie-tools/dc-availability-mtbf",             icon: BarChart2 },
     ],
   },
   {
