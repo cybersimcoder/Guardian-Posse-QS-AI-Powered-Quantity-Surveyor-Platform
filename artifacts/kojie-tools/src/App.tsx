@@ -201,6 +201,11 @@ import HVACBendAllowance from "@/pages/HVACBendAllowance";
 import HVACCFMCalculator from "@/pages/HVACCFMCalculator";
 import HVACDuctPressureDrop from "@/pages/HVACDuctPressureDrop";
 import HVACRefrigerantSaturation from "@/pages/HVACRefrigerantSaturation";
+import ColumnBuckling from "@/pages/ColumnBuckling";
+import PanelScheduleBuilder from "@/pages/PanelScheduleBuilder";
+import HvacCoolingLoad from "@/pages/HvacCoolingLoad";
+import PipeExpansionLoop from "@/pages/PipeExpansionLoop";
+import WallFramingCalculator from "@/pages/WallFramingCalculator";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -304,6 +309,8 @@ function Router() {
           <Route path="/gas-z-factor" component={GasZFactor} />
           <Route path="/concrete-mix-design" component={ConcreteStrengthCalculator} />
           <Route path="/beam-calculator" component={BeamCalculator} />
+          <Route path="/column-buckling" component={ColumnBuckling} />
+          <Route path="/panel-schedule-builder" component={PanelScheduleBuilder} />
           <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />
           <Route path="/earthwork-volume" component={EarthworkVolume} />
           <Route path="/retaining-wall" component={RetainingWall} />
@@ -398,13 +405,16 @@ function Router() {
           <Route path="/carpenter-joist-boring" component={CarpenterJoistBoring} />
           <Route path="/carpenter-fastener-torque" component={CarpenterFastenerTorque} />
           <Route path="/carpenter-paint-calculator" component={CarpenterPaintCalculator} />
+          <Route path="/wall-framing-calculator" component={WallFramingCalculator} />
           <Route path="/pipefitter-drain-roughin" component={PipefitterDrainRoughIn} />
           <Route path="/pipefitter-hanger-spacing" component={PipefitterHangerSpacing} />
+          <Route path="/pipe-expansion-loop" component={PipeExpansionLoop} />
           <Route path="/hvac-duct-sizing" component={HVACDuctSizing} />
           <Route path="/hvac-bend-allowance" component={HVACBendAllowance} />
           <Route path="/hvac-cfm-calculator" component={HVACCFMCalculator} />
           <Route path="/hvac-duct-pressure-drop" component={HVACDuctPressureDrop} />
           <Route path="/hvac-refrigerant-saturation" component={HVACRefrigerantSaturation} />
+          <Route path="/hvac-cooling-load" component={HvacCoolingLoad} />
           <Route path="/pid-tuning" component={PIDTuning} />
           <Route path="/modbus-rtu-timing" component={ModbusRTUTiming} />
           <Route path="/rs485-bus-design" component={RS485BusDesign} />

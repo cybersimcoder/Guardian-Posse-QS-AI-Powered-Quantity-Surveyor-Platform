@@ -68,6 +68,7 @@ const ELECTRICAL_TOOLS: ToolDef[] = [
   { slug: "power-factor-correction",      label: "Power Factor Correction",       desc: "kVAR to reach target PF, capacitor bank μF at system voltage, demand charge savings", icon: <TrendingUp className="w-5 h-5" /> },
   { slug: "transformer-sizing",           label: "Transformer Sizing (NEC 450)",  desc: "Next standard kVA, primary/secondary OCP per NEC 450.3(B), available fault kA at LV bus", icon: <Cable className="w-5 h-5" />, hot: true },
   { slug: "compliance-checker",           label: "Code Compliance Checker",       desc: "Multi-standard pass/fail with margin and citation — NEC, OSHA, NFPA 70E, NRC, MARSSIM: enter your calculated value, get code verdict and corrective note", icon: <ShieldCheck className="w-5 h-5" /> },
+  { slug: "panel-schedule-builder",       label: "Panel Schedule Builder",        desc: "Build a complete branch-circuit panel schedule — description, amperage, poles, voltage, phase assignment → per-phase kVA, demand load, main breaker sizing, neutral, phase balance check per NEC 220", icon: <Grid3x3 className="w-5 h-5" />, hot: true },
 ];
 
 const DATACENTER_TOOLS: ToolDef[] = [
@@ -121,6 +122,7 @@ const CIVIL_TOOLS: ToolDef[] = [
   { slug: "seismic-hazard",             label: "Seismic Hazard (ASCE 7)",      desc: "Live USGS API — SDS, SD1, SDC, design spectrum for any US location · ASCE 7-22/16/10 · site class A–E · Risk Categories I–IV", icon: <Activity className="w-5 h-5" />, hot: true },
   { slug: "soil-profile",               label: "Soil Profile — SSURGO",        desc: "Live USDA NRCS Web Soil Survey — horizon texture class, Ksat, AWC, drainage class, bulk density, pH for any US address", icon: <Layers className="w-5 h-5" /> },
   { slug: "precipitation-idf",          label: "Precipitation IDF & Stormwater", desc: "Live NOAA Atlas 14 IDF data — design rainfall intensity, Rational Method peak runoff Q=CiA, Kirpich/FAA time of concentration · 2–100yr return periods", icon: <Droplets className="w-5 h-5" />, hot: true },
+  { slug: "column-buckling",            label: "Column Buckling (AISC 360-22)", desc: "Compressive strength for any W-shape or custom section — KL/r slenderness, Fcr critical stress, Pn, φcPn (LRFD), Pn/Ωc (ASD) · inelastic and elastic/Euler buckling · AISC 360-22 §E3", icon: <Activity className="w-5 h-5" />, hot: true },
 ];
 
 const MECH_TOOLS: ToolDef[] = [
@@ -229,6 +231,7 @@ const CARPENTER_TOOLS: ToolDef[] = [
   { slug: "carpenter-fastener-torque",    label: "Structural Fastener Torque",    desc: "Carpentry × Machine Shop. Lag screw withdrawal capacity (NDS 2018 Eq. 11.2-1): W = 1,800 × G^(3/2) × D^(3/4). Pre-drill sizing by species G. Structural bolt torque (AISC/RCSC A325/A490).", icon: <Wrench className="w-5 h-5" />, hot: true },
   { slug: "carpenter-paint-calculator",   label: "Paint & Primer Calculator",     desc: "Gallons of construction-grade paint or Kilz primer from room measurements. Wall/ceiling area, deduct doors/windows, number of coats, waste factor — Kilz Original/Premium/2/Max, Zinsser BIN, 13 products with coverage rates.", icon: <Layers className="w-5 h-5" />, hot: true },
   { slug: "construction-feasibility",     label: "Construction Feasibility Estimator", desc: "C-suite initial design tool — project type (11 categories), area, quality tier, location factor → budget range low/mid/high, cost/SF, contingency, soft costs, financing carry, construction schedule, and phase milestone plan. RSMeans-based. Board-ready.", icon: <Building2 className="w-5 h-5" />, hot: true },
+  { slug: "wall-framing-calculator",     label: "Wall Framing Calculator",        desc: "Stud count at 16\" or 24\" OC, double top plate, single bottom plate, header sizes per IRC 2021 Table R602.7, cripple studs above and below openings, corner and T-intersection extras — total LF and board feet", icon: <Ruler className="w-5 h-5" />, hot: true },
 ];
 
 const PIPEFITTER_TOOLS: ToolDef[] = [
@@ -239,6 +242,7 @@ const PIPEFITTER_TOOLS: ToolDef[] = [
   { slug: "pipefitter-pipe-offset",     label: "Pipe Offset Calculator",       desc: "Standard single-plane offset and rolling offset: travel and run (advance) for any fitting angle. All-angle comparison table. Switch between standard and rolling mode — combines with Rolling Offset for complete field layout.", icon: <ArrowRightLeft className="w-5 h-5" />, hot: true },
   { slug: "pipefitter-drain-roughin",   label: "Drain Rough-In Dimensions",   desc: "Pipefitters × Carpentry. Standard plumbing rough-in heights for toilet (12\" wall), lavatory, kitchen sink, bathtub, shower, washer standpipe, and utility sink. Trap arm limits per IPC 2021 Table 906.1.", icon: <Ruler className="w-5 h-5" />, hot: true },
   { slug: "pipefitter-hanger-spacing",  label: "Pipe Hanger & Support Spacing",desc: "Max hanger spacing by pipe material — copper, galvanized steel, PVC-DWV, CPVC, PEX, cast iron, black iron, SS, CS. IPC 2021 Table 308.5 / MSS SP-58 hanger types / structural attachment guide (wood, steel, concrete).", icon: <Layers className="w-5 h-5" />, hot: true },
+  { slug: "pipe-expansion-loop",        label: "Pipe Expansion Loop Sizing",     desc: "ASME B31.1/B31.3 guided cantilever method — thermal growth ΔL, required loop leg length for L-loop, U-loop, Z-loop · 7 pipe materials · 19 NPS sizes · custom allowable stress override", icon: <Sigma className="w-5 h-5" />, hot: true },
 ];
 
 const MACHINE_SHOP_TOOLS: ToolDef[] = [
@@ -263,6 +267,7 @@ const HVAC_TOOLS: ToolDef[] = [
   { slug: "hvac-cfm-calculator",        label: "CFM & Air Changes per Hour",    desc: "ACH ↔ CFM conversion, room type ACH targets by application type (ASHRAE 62.1/62.2/170), and ASHRAE 62.2-2022 whole-house mechanical ventilation sizing equation: Q = 0.01×Afloor + 7.5×(Nbr+1).", icon: <Wind className="w-5 h-5" />, hot: true },
   { slug: "hvac-duct-pressure-drop",    label: "Duct Static Pressure Loss",     desc: "Friction loss for straight duct runs plus SMACNA fitting equivalent lengths — 90° elbows, tees, register boots, flexible connectors, dampers. Total static pressure budget. ACCA Manual D method.", icon: <TrendingDown className="w-5 h-5" />, hot: true },
   { slug: "hvac-refrigerant-saturation",label: "Refrigerant Saturation Chart",  desc: "Saturation temperature-pressure lookup and superheat/subcooling calculator for R-410A, R-22, R-32, R-134a, and R-454B (Puron Advance). Field diagnostics tool for HVAC technicians. EPA 608 compliance reference.", icon: <Thermometer className="w-5 h-5" />, hot: true },
+  { slug: "hvac-cooling-load",          label: "HVAC Cooling Load Calculator",  desc: "Simplified Manual J / ACCA methodology — sensible and latent cooling load from envelope (U-value), solar gain, occupants, lighting, equipment, and infiltration. Total BTU/hr, tons, SHR, and recommended unit size with 15% margin.", icon: <Thermometer className="w-5 h-5" />, hot: true },
 ];
 
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [

@@ -57,6 +57,7 @@ const CATEGORIES = [
       { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
       { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
       { label: "Code Compliance Checker",   path: "/compliance-checker",            desc: "NEC · OSHA · NFPA 70E · NRC · MARSSIM pass/fail + citation" },
+      { label: "Panel Schedule Builder",    path: "/panel-schedule-builder",        desc: "Branch-circuit load schedule · per-phase kVA · demand · main breaker sizing · NEC 220" },
     ],
   },
   {
@@ -133,6 +134,7 @@ const CATEGORIES = [
       { label: "Hazen-Williams Pipe Size",  path: "/hazen-williams",                desc: "hf, Q, or D · GPM ↔ L/s · water supply" },
       { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
       { label: "Precipitation IDF — NOAA",  path: "/precipitation-idf",             desc: "Live NOAA Atlas 14 · design rainfall intensity · Rational Method Q=CiA" },
+      { label: "Column Buckling (AISC 360)",path: "/column-buckling",               desc: "KL/r · Fcr · Pn · φcPn (LRFD) · Pn/Ωc (ASD) — 20 W-shapes + custom · AISC 360-22 §E3" },
     ],
   },
   {
@@ -270,7 +272,7 @@ const CATEGORIES = [
     key: "carpentry",
     label: "CARPENTRY",
     fullLabel: "Construction & Carpentry",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "Construction Feasibility",  path: "/construction-feasibility",     desc: "C-suite: budget range (low/mid/high), cost/SF, soft costs, schedule — 11 project types · RSMeans" },
       { label: "Stair Calculator",          path: "/carpenter-stair-calculator",   desc: "Riser count · height · tread · stringer length · IRC 7¾\"/10\" code check" },
@@ -281,6 +283,7 @@ const CATEGORIES = [
       { label: "Joist Notching & Boring",   path: "/carpenter-joist-boring",       desc: "Carpentry × Pipefitters · max hole dia · notch zones · pipe clearance check · IRC 2021 §R502.8" },
       { label: "Structural Fastener Torque",path: "/carpenter-fastener-torque",    desc: "Carpentry × Machine Shop · lag screw withdrawal (NDS 2018) · pre-drill · structural bolt torque (AISC)" },
       { label: "Paint & Primer Calculator", path: "/carpenter-paint-calculator",   desc: "Gallons of paint or Kilz from room measurements · wall/ceiling area · deduct doors/windows · coats · waste" },
+      { label: "Wall Framing Calculator",   path: "/wall-framing-calculator",      desc: "Stud count · top/bottom plates · IRC header sizes · cripple studs · corners · total LF & board feet" },
     ],
   },
   {
@@ -296,6 +299,7 @@ const CATEGORIES = [
       { label: "Pipe Offset Calculator",       path: "/pipefitter-pipe-offset",      desc: "Standard and rolling offsets — travel & run for any fitting angle, with all-angle comparison table" },
       { label: "Drain Rough-In Dimensions",    path: "/pipefitter-drain-roughin",    desc: "Pipefitters × Carpentry · toilet/lav/sink/tub rough-in heights · trap arm limits · IPC 2021" },
       { label: "Pipe Hanger Spacing",          path: "/pipefitter-hanger-spacing",   desc: "Max span by material · IPC Table 308.5 · MSS SP-58 hanger types · structural attachment guide" },
+      { label: "Pipe Expansion Loop",          path: "/pipe-expansion-loop",          desc: "ASME B31.1/B31.3 guided cantilever · ΔL thermal growth · L/U/Z-loop leg length · 7 materials · 19 NPS" },
     ],
   },
   {
@@ -330,6 +334,7 @@ const CATEGORIES = [
       { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",          desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation equation" },
       { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",      desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure — ACCA Manual D" },
       { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation",  desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B · EPA 608" },
+      { label: "Cooling Load Calculator",       path: "/hvac-cooling-load",            desc: "Manual J simplified · envelope + solar + internal gains → BTU/hr · tons · SHR · unit size" },
     ],
   },
 ];
