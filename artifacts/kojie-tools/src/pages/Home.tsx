@@ -47,6 +47,8 @@ const NUCLEAR_TOOLS: ToolDef[] = [
   { slug: "decay-storage",                 label: "Radioactive Storage",          desc: "Decay-in-storage date for 10 half-lives — NRC exempt release tracking", icon: <Timer className="w-5 h-5" />, onlyFree: true },
   { slug: "data-normalizer",               label: "Data Normalizer",              desc: "Gross counts → net dpm, MDC-subtract, background-corrected survey values", icon: <Database className="w-5 h-5" />, onlyFree: true },
   { slug: "radiation-shielding-calculator",label: "Radiation Shielding",          desc: "Buildup factor shielding — point source, slab geometry, mixed energies", icon: <ShieldCheck className="w-5 h-5" /> },
+  { slug: "air-sample-calculator",         label: "Air Sample Calculator",         desc: "HP field air sample chain: flow × time → sample volume → net CPM → activity (dpm/μCi) → DAC fraction → DAC-Hours — 10 CFR 835.209 / NRC RP Handbook", icon: <Wind className="w-5 h-5" />, onlyFree: true },
+  { slug: "nudat-lookup",                  label: "NuDat Nuclear Data",            desc: "Live IAEA/NuDat2: gamma lines, intensities, half-life, decay modes, atomic mass, gamma constant — 3,300+ nuclides, 15 D&D presets, custom search", icon: <Atom className="w-5 h-5" /> },
 ];
 
 const ELECTRICAL_TOOLS: ToolDef[] = [
@@ -65,6 +67,7 @@ const ELECTRICAL_TOOLS: ToolDef[] = [
   { slug: "motor-circuit-calculator",     label: "Motor Circuit Calculator",      desc: "NEC 430 FLA tables, 125% conductor, 250% breaker max, NEMA starter & OL relay sizing", icon: <Zap className="w-5 h-5" />, hot: true },
   { slug: "power-factor-correction",      label: "Power Factor Correction",       desc: "kVAR to reach target PF, capacitor bank μF at system voltage, demand charge savings", icon: <TrendingUp className="w-5 h-5" /> },
   { slug: "transformer-sizing",           label: "Transformer Sizing (NEC 450)",  desc: "Next standard kVA, primary/secondary OCP per NEC 450.3(B), available fault kA at LV bus", icon: <Cable className="w-5 h-5" />, hot: true },
+  { slug: "compliance-checker",           label: "Code Compliance Checker",       desc: "Multi-standard pass/fail with margin and citation — NEC, OSHA, NFPA 70E, NRC, MARSSIM: enter your calculated value, get code verdict and corrective note", icon: <ShieldCheck className="w-5 h-5" /> },
 ];
 
 const DATACENTER_TOOLS: ToolDef[] = [
@@ -90,6 +93,8 @@ const PROJECT_CONTROLS_TOOLS: ToolDef[] = [
   { slug: "s-curve-generator",           label: "S-Curve Generator",            desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
   { slug: "labor-rate-calculator",       label: "Labor Rate / Burden Calc",     desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
   { slug: "timeline-estimator",          label: "Timeline Estimator",           desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
+  { slug: "report-builder",              label: "Calculation Report Builder",    desc: "Multi-discipline engineering report assembler — voltage drop, arc flash, DCGL, WRS, and any other calc assembled into one printable package with narratives and code citations", icon: <FileText className="w-5 h-5" /> },
+  { slug: "project-workspace",           label: "Project Workspace",             desc: "Save and organize calculation results by project and client — localStorage-based calculation project manager, no account required, exportable JSON report", icon: <Database className="w-5 h-5" /> },
 ];
 
 const OGP_TOOLS: ToolDef[] = [
@@ -113,6 +118,9 @@ const CIVIL_TOOLS: ToolDef[] = [
   { slug: "mannings-equation",           label: "Manning's Flow Equation",      desc: "Q, V, slope for trapezoidal, rectangular, triangular channels and circular pipes", icon: <Droplets className="w-5 h-5" /> },
   { slug: "hazen-williams",              label: "Hazen-Williams Pipe Sizing",   desc: "hf, Q, or D for water distribution — AWWA, NFPA 24, velocity and pressure drop", icon: <Droplets className="w-5 h-5" /> },
   { slug: "steel-section-properties",   label: "Steel Section Properties",     desc: "Ix, Sx, rx — 19 AISC W-shapes + custom HSS and solid sections (AISC 360-22)", icon: <Activity className="w-5 h-5" /> },
+  { slug: "seismic-hazard",             label: "Seismic Hazard (ASCE 7)",      desc: "Live USGS API — SDS, SD1, SDC, design spectrum for any US location · ASCE 7-22/16/10 · site class A–E · Risk Categories I–IV", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "soil-profile",               label: "Soil Profile — SSURGO",        desc: "Live USDA NRCS Web Soil Survey — horizon texture class, Ksat, AWC, drainage class, bulk density, pH for any US address", icon: <Layers className="w-5 h-5" /> },
+  { slug: "precipitation-idf",          label: "Precipitation IDF & Stormwater", desc: "Live NOAA Atlas 14 IDF data — design rainfall intensity, Rational Method peak runoff Q=CiA, Kirpich/FAA time of concentration · 2–100yr return periods", icon: <Droplets className="w-5 h-5" />, hot: true },
 ];
 
 const MECH_TOOLS: ToolDef[] = [
@@ -273,8 +281,8 @@ const CATEGORY_META = [
     glow: "from-primary/10 to-transparent",
     badge: "bg-primary/10 text-primary border-primary/20",
     icon: <Radiation className="w-6 h-6" />,
-    headline: "DCGL · MARSSIM · ALARA · FSS",
-    desc: "18 free tools covering the full nuclear decommissioning lifecycle — from sample size planning through final status survey data analysis and regulatory reporting.",
+    headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
+    desc: "20 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, decay storage, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
   },
   {
@@ -286,8 +294,8 @@ const CATEGORY_META = [
     glow: "from-orange-500/10 to-transparent",
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Zap className="w-6 h-6" />,
-    headline: "Arc Flash · Fault Current · NEC Wire Sizing · Motor Circuit · Transformer",
-    desc: "15 tools for E&I engineers and electricians — arc flash incident energy, fault current, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, and loop signal calculations.",
+    headline: "Arc Flash · Fault Current · NEC Wire Sizing · Motor Circuit · Transformer · Compliance",
+    desc: "16 tools for E&I engineers and electricians — arc flash incident energy, fault current, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, loop signal calculations, and multi-standard code compliance checking.",
     tools: ELECTRICAL_TOOLS,
   },
   {
@@ -312,8 +320,8 @@ const CATEGORY_META = [
     glow: "from-blue-500/10 to-transparent",
     badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     icon: <TrendingUp className="w-6 h-6" />,
-    headline: "EVM · TCPI · EAC · Float · S-Curve",
-    desc: "8 tools for project controls professionals — full EVM suite (SPI, CPI, EAC, TCPI), schedule float burn rate, crashing vs fast-tracking analysis, S-curve generation, and labor burden rates.",
+    headline: "EVM · TCPI · EAC · Float · S-Curve · Report Builder · Workspace",
+    desc: "10 tools for project controls professionals — full EVM suite (SPI, CPI, EAC, TCPI), schedule float burn rate, crashing vs fast-tracking analysis, S-curve generation, labor burden rates, multi-discipline calculation report builder, and project calculation workspace.",
     tools: PROJECT_CONTROLS_TOOLS,
   },
   {
@@ -338,8 +346,8 @@ const CATEGORY_META = [
     glow: "from-emerald-500/10 to-transparent",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Building2 className="w-6 h-6" />,
-    headline: "Concrete · Beam · Soil · Retaining Wall · Hydraulics · AISC Steel",
-    desc: "Structural checks in seconds. ACI 211.1 concrete mix proportions, simply supported & cantilever beam deflection, Terzaghi soil bearing capacity, Rankine retaining wall stability (OT, sliding, bearing), earthwork cut/fill volumes, Manning's open-channel flow, Hazen-Williams pipe sizing, and AISC steel section properties — free, no account required.",
+    headline: "Concrete · Beam · Soil · Seismic · Stormwater · SSURGO · AISC Steel",
+    desc: "11 tools for civil and structural engineers — ACI 211.1 concrete mix design, beam deflection, Terzaghi soil bearing, Rankine retaining wall stability, earthwork cut/fill, Manning's channel flow, Hazen-Williams pipe sizing, AISC steel section properties, live USGS seismic hazard (ASCE 7-22), live USDA soil profile (SSURGO), and NOAA IDF stormwater (Rational Method Q=CiA).",
     tools: CIVIL_TOOLS,
   },
   {

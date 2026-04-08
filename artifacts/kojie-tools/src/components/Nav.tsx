@@ -40,7 +40,7 @@ const CATEGORIES = [
     key: "electrical",
     label: "ELECTRICAL",
     fullLabel: "Electrical & Instrumentation",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "Arc Flash Calculator",      path: "/arc-flash-calculator",          desc: "NFPA 70E incident energy · PPE category" },
       { label: "Fault Current Calc",        path: "/fault-current-calculator",      desc: "Available kA · NEC 110.9 compliance" },
@@ -56,6 +56,7 @@ const CATEGORIES = [
       { label: "Motor Circuit (NEC 430)",   path: "/motor-circuit-calculator",      desc: "FLA · 125% conductor · breaker max · NEMA starter · OL setting" },
       { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
       { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
+      { label: "Code Compliance Checker",   path: "/compliance-checker",            desc: "NEC · OSHA · NFPA 70E · NRC · MARSSIM pass/fail + citation" },
     ],
   },
   {
@@ -94,6 +95,8 @@ const CATEGORIES = [
       { label: "S-Curve Generator",         path: "/s-curve-generator",             desc: "Planned vs actual · EVM-ready baseline" },
       { label: "Labor Rate / Burden",       path: "/labor-rate-calculator",         desc: "Fully burdened wage rate with overhead" },
       { label: "Timeline Estimator",        path: "/timeline-estimator",            desc: "Phase duration from scope + crew size" },
+      { label: "Calc Report Builder",       path: "/report-builder",                desc: "Multi-discipline calcs → one printable package" },
+      { label: "Project Workspace",         path: "/project-workspace",             desc: "Save + organize calcs by project · exportable JSON" },
     ],
   },
   {
