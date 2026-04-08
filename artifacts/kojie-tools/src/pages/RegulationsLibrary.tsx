@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { SiteMeta } from "@/components/SiteMeta";
+import { Link } from "wouter";
+import SiteMeta from "@/components/SiteMeta";
 import {
   Search,
   BookOpen,
@@ -21,7 +21,6 @@ import {
   BarChart2,
   Lock,
   Hammer,
-  PipelineIcon,
 } from "lucide-react";
 
 /* ─── Types ──────────────────────────────────────────────────── */

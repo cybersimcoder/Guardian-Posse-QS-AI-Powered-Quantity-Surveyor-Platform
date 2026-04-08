@@ -210,6 +210,7 @@ import GroundingSystemDesign from "@/pages/GroundingSystemDesign";
 import MotorStartingAnalysis from "@/pages/MotorStartingAnalysis";
 import FoundationSettlement from "@/pages/FoundationSettlement";
 import SteamPipeSizing from "@/pages/SteamPipeSizing";
+import RegulationsLibrary from "@/pages/RegulationsLibrary";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -296,6 +297,7 @@ function Router() {
           <Route path="/pump-calculator" component={PumpCalculator} />
           <Route path="/compressor-calculator" component={CompressorCalculator} />
           <Route path="/steam-pipe-sizing" component={SteamPipeSizing} />
+          <Route path="/regulations-library" component={RegulationsLibrary} />
           <Route path="/pipe-wall-thickness" component={PipeWallThickness} />
           <Route path="/h2s-safety-calculator" component={H2SSafetyCalculator} />
           <Route path="/psv-sizing" component={PSVSizingCalculator} />

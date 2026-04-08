@@ -734,6 +734,12 @@ export default function Home() {
               >
                 <TrendingUp className="w-4 h-4" /> EVM Calc
               </button>
+              <button
+                onClick={() => nav("regulations-library")}
+                className="px-5 py-3 rounded-xl border border-orange-500/30 text-orange-300 hover:bg-orange-500/10 transition-colors flex items-center gap-2 text-sm sm:text-base"
+              >
+                <BookOpen className="w-4 h-4" /> Regulations
+              </button>
             </div>
           </div>
         </section>

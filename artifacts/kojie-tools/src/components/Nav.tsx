@@ -346,6 +346,7 @@ const CATEGORIES = [
 const TOP_LINKS = [
   { label: "Blog",             path: "/blog" },
   { label: "MARSSIM Software", path: "/marssim-software" },
+  { label: "Regulations",      path: "/regulations-library" },
 ];
 
 const PRO_TOOLS = [
