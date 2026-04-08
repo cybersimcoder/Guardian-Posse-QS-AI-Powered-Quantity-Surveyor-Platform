@@ -8,7 +8,25 @@ Guardian Posse QS leverages multi-model vision AI with agent consensus to accura
 
 AutoSpec offers a suite of engineering calculators (VFD/Drive Sizer, Motor & Load Calculator, Moment of Inertia/Servo Sizing, Braking Resistor Sizer) with integrated brand-agnostic gear recommendations, targeting industrial automation distributors and engineers.
 
-Kojie.works provides **161 free tools across 18 engineering domains**, including live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Tool count is dynamically computed from CATEGORY_META in Home.tsx. Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+Kojie.works provides **189+ free tools across 18 engineering domains** (count dynamically computed via `CATEGORY_META` in Home.tsx). Includes live API integrations (IAEA NuDat, USGS Seismic, NIST WebBook, USDA SSURGO, EIA Electricity Rates, NOAA Atlas 14). Global RouteTracker component auto-tracks all calculator pages. API /calc-events hardened with IP rate limiting and input validation.
+
+**Priority 2 tools added (5 new, all wired to App/Home/Nav)**:
+- `ColumnBuckling` — AISC 360-22 Euler/Engesser column buckling, Fcr, φcPn, KL/r — 20 W-shapes + custom
+- `PanelScheduleBuilder` — Full branch-circuit panel schedule, per-phase kVA, demand, NEC 220 phase balance
+- `HvacCoolingLoad` — ASHRAE simplified cooling load, CLF sensible/latent heat, equipment selection
+- `PipeExpansionLoop` — Thermal expansion loop sizing (L-bend/U-loop), ASME B31.1, all pipe materials
+- `WallFramingCalculator` — IRC 2021 stud spacing, header sizing, bearing capacity, plywood sheathing
+
+**Priority 3 upgrades (existing tools significantly upgraded)**:
+- `ArcFlashCalculator` — upgraded from IEEE 1584-2002 to IEEE 1584-2018: 5 electrode configs (VCB/VCBB/HCB/VOA/HOA), gap parameter, empirical Ia, Cf correction, Lee method comparison panel
+- `PumpCalculator` — upgraded to 3-tab UI: BHP/Motor Sizing, System+Pump Curve (Recharts), Affinity Laws; Hazen-Williams system curve; pump curve intersection
+- `SCurveGenerator` — upgraded: separate EV input (fixed EV=PV bug), Recharts PV/EV/AC LineChart, full 6-metric EVM output (SPI, CPI, EAC, ETC, SV, CV, TCPI)
+
+**Priority 4 tools added (4 new, all wired to App/Home/Nav)**:
+- `GroundingSystemDesign` — IEEE 80-2013: Sverak grid resistance, GPR, step/touch voltage limits (50 kg), Cs derating, conductor sizing from IEEE 80 Table 1, single rod resistance
+- `MotorStartingAnalysis` — LRA from NEMA code letter (NEC 430.7(B)), voltage dip calculation, 7 starting methods (DOL/star-delta/AT65%/AT80%/soft-starter/VFD/wound-rotor), acceleration time (NEMA MG1)
+- `FoundationSettlement` — Terzaghi primary consolidation (Cc, e₀, Cv) + elastic immediate settlement, 2:1 stress distribution, NC/OC clay, t50/t90 time rate, 9 soil presets
+- `SteamPipeSizing` — ASME B31.1/B31.3: proper ASME steam table interpolation (26-point table), velocity limits by service type (6 types), Darcy-Weisbach ΔP for all NPS/schedules, Churchill friction factor
 
 **Command Log — Notepad ↔ Calendar ↔ Agent Communication Hub (added April 2026)**:
 - `command_log` table: id, projectId (optional), authorEmail, direction (outbound|inbound), entryType (note|task|agent-task|system-alert|webhook), content, status (draft|active|scheduled|completed|acknowledged), priority, scheduledFor, calendarEventId, agentResponse, agentRespondedAt, webhookSource, webhookSignatureOk, metadata

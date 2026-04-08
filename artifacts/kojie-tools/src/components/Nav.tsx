@@ -58,6 +58,8 @@ const CATEGORIES = [
       { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
       { label: "Code Compliance Checker",   path: "/compliance-checker",            desc: "NEC · OSHA · NFPA 70E · NRC · MARSSIM pass/fail + citation" },
       { label: "Panel Schedule Builder",    path: "/panel-schedule-builder",        desc: "Branch-circuit load schedule · per-phase kVA · demand · main breaker sizing · NEC 220" },
+      { label: "Grounding System Design",   path: "/grounding-system-design",       desc: "IEEE 80 · Sverak grid resistance · GPR · step/touch voltage · conductor sizing" },
+      { label: "Motor Starting Analysis",   path: "/motor-starting-analysis",       desc: "LRA · NEMA code letter · voltage dip · DOL/SD/AT/VFD comparison" },
     ],
   },
   {
@@ -115,6 +117,7 @@ const CATEGORIES = [
       { label: "PSV Sizing — API 520",      path: "/psv-sizing",                    desc: "Required orifice area · gas, vapor & liquid · D–T designation" },
       { label: "API Gravity & Density",     path: "/api-gravity-converter",         desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · temp correction" },
       { label: "Gas Z-Factor (Hall-Y)",     path: "/gas-z-factor",                  desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ · Bg" },
+      { label: "Steam Pipe Sizing",         path: "/steam-pipe-sizing",             desc: "ASME B31.1/B31.3 · NPS from mass flow · velocity limits · Darcy-Weisbach ΔP" },
     ],
   },
   {
@@ -130,6 +133,7 @@ const CATEGORIES = [
       { label: "Soil Bearing Capacity",     path: "/soil-bearing-capacity",         desc: "Terzaghi qu · strip, square, circular footings" },
       { label: "Earthwork Cut & Fill",      path: "/earthwork-volume",              desc: "Average-end-area · swell + shrinkage factors" },
       { label: "Retaining Wall Stability",  path: "/retaining-wall",                desc: "Rankine Ka · OT, sliding, bearing + kern check" },
+      { label: "Foundation Settlement",     path: "/foundation-settlement",         desc: "Terzaghi consolidation + elastic Si · t50/t90 · NC/OC clay" },
       { label: "Manning's Flow Equation",   path: "/mannings-equation",             desc: "Open channel + pipe flow · Q, V, slope" },
       { label: "Hazen-Williams Pipe Size",  path: "/hazen-williams",                desc: "hf, Q, or D · GPM ↔ L/s · water supply" },
       { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },

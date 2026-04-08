@@ -69,6 +69,8 @@ const ELECTRICAL_TOOLS: ToolDef[] = [
   { slug: "transformer-sizing",           label: "Transformer Sizing (NEC 450)",  desc: "Next standard kVA, primary/secondary OCP per NEC 450.3(B), available fault kA at LV bus", icon: <Cable className="w-5 h-5" />, hot: true },
   { slug: "compliance-checker",           label: "Code Compliance Checker",       desc: "Multi-standard pass/fail with margin and citation — NEC, OSHA, NFPA 70E, NRC, MARSSIM: enter your calculated value, get code verdict and corrective note", icon: <ShieldCheck className="w-5 h-5" /> },
   { slug: "panel-schedule-builder",       label: "Panel Schedule Builder",        desc: "Build a complete branch-circuit panel schedule — description, amperage, poles, voltage, phase assignment → per-phase kVA, demand load, main breaker sizing, neutral, phase balance check per NEC 220", icon: <Grid3x3 className="w-5 h-5" />, hot: true },
+  { slug: "grounding-system-design",     label: "Grounding System Design",       desc: "IEEE 80-2013 substation grid resistance (Sverak), GPR, step/touch voltage limits, conductor sizing — any soil resistivity and crushed-rock surface layer", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "motor-starting-analysis",     label: "Motor Starting Analysis",       desc: "LRA from NEMA code letter, voltage dip during DOL start, starting kVA — compare star-delta, autotransformer (65%/80% tap), soft starter, and VFD methods", icon: <Zap className="w-5 h-5" />, hot: true },
 ];
 
 const DATACENTER_TOOLS: ToolDef[] = [
@@ -108,12 +110,14 @@ const OGP_TOOLS: ToolDef[] = [
   { slug: "psv-sizing",                  label: "PSV Sizing — API 520",          desc: "Required orifice area for gas/vapor/liquid relief — D through T letter designation", icon: <Layers className="w-5 h-5" /> },
   { slug: "api-gravity-converter",       label: "API Gravity & Density",        desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · ASTM D1250 temp correction", icon: <Droplets className="w-5 h-5" /> },
   { slug: "gas-z-factor",               label: "Gas Z-Factor (Hall-Y)",         desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ correction · Bg", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "steam-pipe-sizing",          label: "Steam Pipe Sizing",             desc: "ASME B31.1/B31.3 steam pipe NPS selection — mass flow to velocity and pressure drop for all standard schedules, saturated steam at any pressure", icon: <Flame className="w-5 h-5" />, hot: true },
 ];
 
 const CIVIL_TOOLS: ToolDef[] = [
   { slug: "concrete-mix-design",         label: "Concrete Mix Design",          desc: "ACI 211.1 mix proportions/yd³ + Abrams' law 28-day f'c from w/c ratio", icon: <Building2 className="w-5 h-5" />, hot: true },
   { slug: "beam-calculator",             label: "Beam Load & Deflection",       desc: "Reactions, M_max, V_max, δ for simple, cantilever, and fixed-fixed beams — UDL + point load", icon: <Building2 className="w-5 h-5" />, hot: true },
   { slug: "retaining-wall",              label: "Retaining Wall Stability",     desc: "Rankine Ka — overturning, sliding, bearing FS and kern check for cantilever walls", icon: <Building2 className="w-5 h-5" />, hot: true },
+  { slug: "foundation-settlement",       label: "Foundation Settlement",        desc: "Terzaghi primary consolidation (Cc, e₀, Cv) + elastic immediate settlement — NC/OC clay, 2:1 stress distribution, t50/t90 time rate", icon: <Layers className="w-5 h-5" />, hot: true },
   { slug: "soil-bearing-capacity",       label: "Soil Bearing Capacity",        desc: "Terzaghi ultimate/allowable bearing capacity — strip, square, circular footings", icon: <Layers className="w-5 h-5" /> },
   { slug: "earthwork-volume",            label: "Earthwork Cut & Fill",         desc: "Average-end-area method — bank, loose, compacted volumes with swell/shrinkage factors", icon: <Layers className="w-5 h-5" /> },
   { slug: "mannings-equation",           label: "Manning's Flow Equation",      desc: "Q, V, slope for trapezoidal, rectangular, triangular channels and circular pipes", icon: <Droplets className="w-5 h-5" /> },
@@ -299,8 +303,8 @@ const CATEGORY_META = [
     glow: "from-orange-500/10 to-transparent",
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Zap className="w-6 h-6" />,
-    headline: "Arc Flash · Fault Current · NEC Wire Sizing · Motor Circuit · Transformer · Compliance",
-    desc: "16 tools for E&I engineers and electricians — arc flash incident energy, fault current, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, loop signal calculations, and multi-standard code compliance checking.",
+    headline: "Arc Flash · IEEE 80 Grounding · Motor Starting · NEC Wire Sizing · Transformer · Compliance",
+    desc: "18 tools for E&I engineers and electricians — IEEE 1584-2018 arc flash (5 electrode configs), IEEE 80-2013 grounding system design (Sverak, GPR, touch/step voltage), motor starting analysis (LRA, voltage dip, 7 starting methods), NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, panel schedule, and loop signal calculations.",
     tools: ELECTRICAL_TOOLS,
   },
   {
@@ -338,8 +342,8 @@ const CATEGORY_META = [
     glow: "from-amber-500/10 to-transparent",
     badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     icon: <Waves className="w-6 h-6" />,
-    headline: "Pressure Drop · Pump BHP · API Gravity · Gas Z-Factor · PSV · H₂S",
-    desc: "9 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, DP flow orifice sizing, H₂S safety zones, API 520 PSV sizing, API gravity conversion, and gas compressibility Z-factor.",
+    headline: "Pressure Drop · Pump BHP · Steam Pipe Sizing · API Gravity · Gas Z-Factor · PSV · H₂S",
+    desc: "10 free engineering tools for O&G midstream and process facilities — Darcy-Weisbach pressure drop, pump BHP/motor sizing (3-tab: BHP, system curve, affinity laws), gas compressor power, ASME B31.3 pipe wall thickness, steam pipe sizing (ASME B31.1 velocity + ΔP for all NPS/schedules), DP flow, H₂S safety zones, API 520 PSV sizing, API gravity, and gas compressibility Z-factor.",
     tools: OGP_TOOLS,
   },
   {
@@ -351,8 +355,8 @@ const CATEGORY_META = [
     glow: "from-emerald-500/10 to-transparent",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Building2 className="w-6 h-6" />,
-    headline: "Concrete · Beam · Soil · Seismic · Stormwater · SSURGO · AISC Steel",
-    desc: "11 tools for civil and structural engineers — ACI 211.1 concrete mix design, beam deflection, Terzaghi soil bearing, Rankine retaining wall stability, earthwork cut/fill, Manning's channel flow, Hazen-Williams pipe sizing, AISC steel section properties, live USGS seismic hazard (ASCE 7-22), live USDA soil profile (SSURGO), and NOAA IDF stormwater (Rational Method Q=CiA).",
+    headline: "Concrete · Beam · Foundation Settlement · Soil · Seismic · Stormwater · AISC Steel",
+    desc: "12 tools for civil and structural engineers — ACI 211.1 concrete mix design, beam deflection, foundation settlement (Terzaghi immediate + consolidation Sc, t50/t90, NC/OC clay), Terzaghi soil bearing, Rankine retaining wall stability, AISC 360-22 column buckling, earthwork cut/fill, Manning's channel flow, Hazen-Williams pipe sizing, AISC steel sections, live USGS seismic hazard, and NOAA IDF stormwater.",
     tools: CIVIL_TOOLS,
   },
   {

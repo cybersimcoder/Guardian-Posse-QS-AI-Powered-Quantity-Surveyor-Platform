@@ -206,6 +206,10 @@ import PanelScheduleBuilder from "@/pages/PanelScheduleBuilder";
 import HvacCoolingLoad from "@/pages/HvacCoolingLoad";
 import PipeExpansionLoop from "@/pages/PipeExpansionLoop";
 import WallFramingCalculator from "@/pages/WallFramingCalculator";
+import GroundingSystemDesign from "@/pages/GroundingSystemDesign";
+import MotorStartingAnalysis from "@/pages/MotorStartingAnalysis";
+import FoundationSettlement from "@/pages/FoundationSettlement";
+import SteamPipeSizing from "@/pages/SteamPipeSizing";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -291,6 +295,7 @@ function Router() {
           <Route path="/pipeline-pressure-drop" component={PipelinePressureDrop} />
           <Route path="/pump-calculator" component={PumpCalculator} />
           <Route path="/compressor-calculator" component={CompressorCalculator} />
+          <Route path="/steam-pipe-sizing" component={SteamPipeSizing} />
           <Route path="/pipe-wall-thickness" component={PipeWallThickness} />
           <Route path="/h2s-safety-calculator" component={H2SSafetyCalculator} />
           <Route path="/psv-sizing" component={PSVSizingCalculator} />
@@ -299,6 +304,8 @@ function Router() {
           <Route path="/pressure-vessel-design" component={PressureVesselDesign} />
           <Route path="/fan-sizing" component={FanSizingCalculator} />
           <Route path="/motor-circuit-calculator" component={MotorCircuitCalculator} />
+          <Route path="/grounding-system-design" component={GroundingSystemDesign} />
+          <Route path="/motor-starting-analysis" component={MotorStartingAnalysis} />
           <Route path="/power-factor-correction" component={PowerFactorCorrection} />
           <Route path="/timer-555-calculator" component={Timer555Calculator} />
           <Route path="/rlc-resonance" component={RLCResonanceCalculator} />
@@ -314,6 +321,7 @@ function Router() {
           <Route path="/soil-bearing-capacity" component={SoilBearingCapacity} />
           <Route path="/earthwork-volume" component={EarthworkVolume} />
           <Route path="/retaining-wall" component={RetainingWall} />
+          <Route path="/foundation-settlement" component={FoundationSettlement} />
           <Route path="/mannings-equation" component={ManningsEquation} />
           <Route path="/hazen-williams" component={HazenWilliams} />
           <Route path="/steel-section-properties" component={SteelSectionProperties} />
