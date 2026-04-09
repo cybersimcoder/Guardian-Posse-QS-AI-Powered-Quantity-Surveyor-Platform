@@ -18,7 +18,7 @@ James Kojie Collins personally designed and built the entire Kojie.works enginee
 1. **Kojie Tools** — 189 free engineering calculators across 19 domains (no account, no paywall, forever free)
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus, crypto-signed audit trail, NRC-ready FSS report generation
 3. **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation (ISA 5.1, API 520, control valves, orifice plates)
-4. **Engineering Standards & Regulations Library** — 66+ standards indexed with domain search, key article citations, and direct links to implementing calculators
+4. **Engineering Standards & Regulations Library** — 86 standards indexed across 13 domains with full-text search, key article citations, and direct links to implementing calculators
 5. **GPCybersecurity.com** — Cybersecurity division: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing
 
 ---

@@ -71,7 +71,7 @@ const FEATURES = [
 const HERO_STATS = [
   { value: "189",  label: "Free calculators", sub: "across 19 engineering domains" },
   { value: "4×",   label: "AI agents",         sub: "consensus per survey decision" },
-  { value: "60+",  label: "regulations live",  sub: "NRC · MARSSIM · KDHE · OSHA · DOT" },
+  { value: "86",   label: "regulations live",  sub: "NRC · MARSSIM · IEEE · ASME · OSHA" },
   { value: "0",    label: "Word docs needed",  sub: "print-ready NRC reports in minutes" },
 ];
 

@@ -906,6 +906,297 @@ const STANDARDS: Standard[] = [
     tags: ["machine shop", "ASME", "NPT", "pipe thread", "threading", "taper"],
     domain: "machineshop",
   },
+
+  /* ── Nuclear additions ── */
+  {
+    code: "NCRP Report 147",
+    title: "Structural Shielding Design for Medical X-Ray Imaging Facilities",
+    publisher: "NCRP",
+    edition: "2004",
+    scope: "Primary and secondary barrier thickness calculations for medical X-ray rooms — design goals, workloads, occupancy factors.",
+    keyArticles: "Ch 4 Primary barriers; Ch 5 Secondary barriers; §B.2 Workload distributions; Table B.2 Occupancy T factors",
+    tools: [
+      { name: "Gamma Shielding Calculator", path: "/shielding-calculator" },
+    ],
+    tags: ["nuclear", "NCRP", "shielding", "X-ray", "medical", "radiation", "barrier"],
+    domain: "nuclear",
+  },
+  {
+    code: "NCRP Report 160",
+    title: "Ionizing Radiation Exposure of the Population of the United States",
+    publisher: "NCRP",
+    edition: "2009",
+    scope: "US average background dose (3.1 mSv/yr natural, 6.2 mSv/yr total), radon contribution, medical imaging dose trends.",
+    keyArticles: "Ch 3 Natural background (radon, terrestrial, cosmic); Ch 4 Medical exposure; Table 1 Average effective dose",
+    tools: [
+      { name: "Dose Rate Calculator", path: "/dose-rate-calculator" },
+      { name: "ALARA Calculator", path: "/alara-calculator" },
+    ],
+    tags: ["nuclear", "NCRP", "background", "dose", "radon", "radiation", "public"],
+    domain: "nuclear",
+  },
+  {
+    code: "ANSI/ANS-8.1-2014",
+    title: "Nuclear Criticality Safety in Operations with Fissionable Materials Outside Reactors",
+    publisher: "ANS",
+    edition: "2014",
+    scope: "Single-parameter subcriticality limits: 700g U-235 mass limit, 250g fissile mass, nuclear criticality safety controls.",
+    keyArticles: "§4.1 Single-parameter limits; §4.2 Double contingency; Table 1 Subcritical limits for U-235; Table 3 Pu-239",
+    tools: [
+      { name: "DCGL Calculator", path: "/dcgl-calculator" },
+    ],
+    tags: ["nuclear", "ANS", "criticality", "fissile", "U-235", "Pu-239", "subcritical"],
+    domain: "nuclear",
+  },
+
+  /* ── Electrical additions ── */
+  {
+    code: "IEEE 519-2022",
+    title: "Recommended Practices and Requirements for Harmonic Control in Electric Power Systems",
+    publisher: "IEEE",
+    edition: "2022",
+    scope: "Voltage and current harmonic distortion limits at PCC — THD limits by bus voltage, individual harmonic orders (3rd through 35th).",
+    keyArticles: "§5 Current distortion limits (Table 2); §6 Voltage distortion limits (Table 1); §4 System short-circuit ratio",
+    tools: [
+      { name: "Motor Circuit Calculator", path: "/motor-circuit-calculator" },
+      { name: "Power Factor Correction", path: "/power-factor-correction" },
+    ],
+    tags: ["electrical", "IEEE", "harmonics", "THD", "power quality", "PCC"],
+    domain: "electrical",
+  },
+  {
+    code: "IEEE 485-2010",
+    title: "Recommended Practice for Sizing Lead-Acid Batteries for Stationary Applications",
+    publisher: "IEEE",
+    edition: "2010",
+    scope: "Lead-acid battery sizing methodology — discharge rate, cell voltage, temperature correction, aging factor, capacity margin.",
+    keyArticles: "§5 Load profile; §6 Cell selection; §7 Number of cells; §8 Electrolyte specific gravity vs. state of charge",
+    tools: [
+      { name: "DC Load Bank Sizing", path: "/dc-load-bank-sizing" },
+      { name: "UPS & Battery Runtime", path: "/dc-ups-battery" },
+    ],
+    tags: ["electrical", "IEEE", "battery", "UPS", "lead-acid", "stationary", "sizing"],
+    domain: "electrical",
+  },
+
+  /* ── HVAC additions ── */
+  {
+    code: "NFPA 90A-2021",
+    title: "Standard for the Installation of Air-Conditioning and Ventilating Systems",
+    publisher: "NFPA",
+    edition: "2021",
+    scope: "Fire-resistance requirements for HVAC systems — duct construction, fire dampers, smoke dampers, plenums, penetrations.",
+    keyArticles: "§4.3 Duct construction; §5.3 Fire dampers; §5.4 Smoke dampers; §6 Plenums (use restrictions)",
+    tools: [
+      { name: "Duct Sizing Calculator", path: "/hvac-duct-sizing" },
+      { name: "HVAC Cooling Load", path: "/hvac-cooling-load" },
+    ],
+    tags: ["HVAC", "NFPA", "duct", "fire damper", "smoke damper", "plenum", "fire resistance"],
+    domain: "hvac",
+  },
+  {
+    code: "ASHRAE 15-2022",
+    title: "Safety Standard for Refrigeration Systems",
+    publisher: "ASHRAE",
+    edition: "2022",
+    scope: "Refrigerant quantity limits by occupancy, machinery room requirements, detector placement, relief valve discharge, A2L refrigerants.",
+    keyArticles: "§7 System application requirements; §8 Machinery rooms; §9 Refrigerant detection; §11 Relief devices",
+    tools: [
+      { name: "Refrigerant Saturation Chart", path: "/hvac-refrigerant-saturation" },
+    ],
+    tags: ["HVAC", "ASHRAE", "refrigeration", "safety", "refrigerant", "machinery room", "A2L"],
+    domain: "hvac",
+  },
+  {
+    code: "IMC 2021",
+    title: "International Mechanical Code",
+    publisher: "ICC",
+    edition: "2021",
+    scope: "Mechanical system installation — HVAC equipment, ducts, combustion air, chimneys, exhaust, kitchen hoods, fuel gas piping.",
+    keyArticles: "Ch 3 General regulations; Ch 6 Duct systems; Ch 7 Combustion air; Ch 5 Exhaust systems",
+    tools: [
+      { name: "Duct Sizing Calculator", path: "/hvac-duct-sizing" },
+      { name: "CFM & ACH Calculator", path: "/hvac-cfm-calculator" },
+    ],
+    tags: ["HVAC", "IMC", "ICC", "mechanical code", "duct", "combustion", "exhaust"],
+    domain: "hvac",
+  },
+
+  /* ── Oil & Gas additions ── */
+  {
+    code: "API 521 (2020)",
+    title: "Pressure-Relieving and Depressuring Systems",
+    publisher: "API",
+    edition: "7th ed (2020)",
+    scope: "Fire sizing cases, blocked outlets, thermal relief, flare system back-pressure, disposal and containment of relieved fluids.",
+    keyArticles: "§5.2 Fire case; §5.3 Blocked outlet; §5.15 Thermal relief; §6 Flare systems; §7 Disposal",
+    tools: [
+      { name: "PSV Sizing Calculator", path: "/psv-sizing" },
+    ],
+    tags: ["oil & gas", "API", "PSV", "relief valve", "flare", "fire case", "safety"],
+    domain: "oilgas",
+  },
+  {
+    code: "ASME B31.8-2020",
+    title: "Gas Transmission and Distribution Piping Systems",
+    publisher: "ASME",
+    edition: "2020",
+    scope: "Natural gas pipeline pressure design (Barlow), hoop stress, location classes, corrosion allowance, inspection requirements.",
+    keyArticles: "§841.11 Barlow's formula; §841.1 Location class; §842.3 Hoop stress; §863 Cathodic protection",
+    tools: [
+      { name: "Pipe Wall Thickness", path: "/pipe-wall-thickness" },
+      { name: "Darcy-Weisbach Pressure Drop", path: "/pressure-drop-calculator" },
+    ],
+    tags: ["oil & gas", "ASME", "gas", "pipeline", "Barlow", "hoop stress", "transmission"],
+    domain: "oilgas",
+  },
+
+  /* ── Safety additions ── */
+  {
+    code: "OSHA 29 CFR 1910.212",
+    title: "General Machine Guarding",
+    publisher: "OSHA",
+    edition: "Current",
+    scope: "Point-of-operation guarding, ingoing nip-point protection, rotating parts, pulleys, belts, and flywheel guarding requirements.",
+    keyArticles: "§1910.212(a)(1) Machine guarding general; §1910.212(a)(3)(ii) Point-of-operation guarding; §1910.212(b) Anchoring",
+    tools: [
+      { name: "Bearing Life Calculator", path: "/bearing-life-calculator" },
+      { name: "Gear Drive Calculator", path: "/gear-drive-calculator" },
+    ],
+    tags: ["safety", "OSHA", "machine guarding", "point-of-operation", "nip point", "industrial"],
+    domain: "safety",
+  },
+  {
+    code: "NFPA 72-2022",
+    title: "National Fire Alarm and Signaling Code",
+    publisher: "NFPA",
+    edition: "2022",
+    scope: "Fire alarm system design — initiating device placement, occupant notification, audibility/visibility requirements, inspection intervals.",
+    keyArticles: "Ch 10 Fundamentals; Ch 17 Initiating devices; Ch 18 Notification appliances (sound/visual); Ch 14 Inspection",
+    tools: [
+      { name: "CFM & ACH Calculator", path: "/hvac-cfm-calculator" },
+    ],
+    tags: ["safety", "NFPA", "fire alarm", "notification", "detection", "smoke", "suppression"],
+    domain: "safety",
+  },
+  {
+    code: "NFPA 101-2021",
+    title: "Life Safety Code",
+    publisher: "NFPA",
+    edition: "2021",
+    scope: "Means of egress — occupant load, exit width, travel distance, exit signage, emergency lighting for all occupancy types.",
+    keyArticles: "Ch 7 Means of egress; §7.3 Egress components; §7.4 Occupant load; Ch 18–19 New/existing business occupancies",
+    tools: [
+      { name: "Foundation Settlement", path: "/foundation-settlement" },
+    ],
+    tags: ["safety", "NFPA", "life safety", "egress", "occupant load", "exit", "emergency lighting"],
+    domain: "safety",
+  },
+
+  /* ── Cybersecurity additions ── */
+  {
+    code: "10 CFR 73.54",
+    title: "Protection of Digital Computer and Communication Systems and Networks",
+    publisher: "NRC",
+    edition: "2009 (amended)",
+    scope: "Cybersecurity program requirements for nuclear power plants — defense-in-depth, CDAs (critical digital assets), access control.",
+    keyArticles: "§73.54(a) Cybersecurity program; §73.54(b) CDAs; §73.54(d) Defense-in-depth; §73.54(e) Performance-based criteria",
+    tools: [
+      { name: "NIST 171 Compliance Tracker", path: "/nist-171-tracker" },
+      { name: "CVSS Calculator", path: "/cvss-calculator" },
+    ],
+    tags: ["cybersecurity", "NRC", "nuclear", "CDA", "defense-in-depth", "OT", "10 CFR 73"],
+    domain: "cybersecurity",
+  },
+  {
+    code: "ISO/IEC 27001:2022",
+    title: "Information Security Management Systems — Requirements",
+    publisher: "ISO/IEC",
+    edition: "2022",
+    scope: "ISMS requirements — risk assessment, Statement of Applicability, Annex A controls (93 controls, 4 domains), audit and certification.",
+    keyArticles: "§6 Planning (risk assessment); §8 Operation; §9 Performance evaluation; Annex A Security controls",
+    tools: [
+      { name: "NIST 171 Compliance Tracker", path: "/nist-171-tracker" },
+      { name: "CVSS Calculator", path: "/cvss-calculator" },
+    ],
+    tags: ["cybersecurity", "ISO", "IEC", "ISMS", "information security", "risk", "Annex A"],
+    domain: "cybersecurity",
+  },
+
+  /* ── Industrial / Automation additions ── */
+  {
+    code: "ISA 5.1-2009",
+    title: "Instrumentation Symbols and Identification",
+    publisher: "ISA",
+    edition: "2009",
+    scope: "P&ID notation standard — tag numbering (FT-101, PIC-201), symbol shapes, instrument function letters, line types.",
+    keyArticles: "Table 1 First letter codes (F=Flow, P=Pressure, T=Temperature); Table 3 Succeeding letters; §6 Tag numbers",
+    tools: [
+      { name: "DP Flow / Orifice Sizing", path: "/dp-flow-orifice" },
+      { name: "Control Loop Response", path: "/control-loop-response" },
+    ],
+    tags: ["industrial", "ISA", "P&ID", "instrumentation", "symbols", "tag", "SCADA"],
+    domain: "industrial",
+  },
+  {
+    code: "ISO 9001:2015",
+    title: "Quality Management Systems — Requirements",
+    publisher: "ISO",
+    edition: "2015",
+    scope: "QMS requirements — context, risk-based thinking, documented information, customer focus, process approach, improvement.",
+    keyArticles: "§4 Context; §6 Planning (risk/opportunity); §7 Support; §8 Operation; §9 Performance; §10 Improvement",
+    tools: [
+      { name: "Control Loop Response", path: "/control-loop-response" },
+    ],
+    tags: ["industrial", "ISO", "quality", "QMS", "management system", "risk", "continual improvement"],
+    domain: "industrial",
+  },
+
+  /* ── Machine Shop additions ── */
+  {
+    code: "ASME B1.1-2003",
+    title: "Unified Inch Screw Threads (UN and UNR Thread Form)",
+    publisher: "ASME",
+    edition: "2003",
+    scope: "UNC/UNF/UNEF/UNS thread forms — pitch diameter, root radius, classes of fit (1A/2A/3A — 1B/2B/3B), tolerance tables.",
+    keyArticles: "Table 2 Coarse pitch (UNC); Table 3 Fine pitch (UNF); §5 Classes of fit; §7 Gaging",
+    tools: [
+      { name: "Tap Drill Size Calculator", path: "/machinist-tap-drill" },
+      { name: "Fastener Torque Calculator", path: "/machinist-fastener-torque" },
+    ],
+    tags: ["machine shop", "ASME", "screw threads", "UNC", "UNF", "pitch diameter", "tap"],
+    domain: "machineshop",
+  },
+  {
+    code: "ASME B94.11M-1993",
+    title: "Twist Drills",
+    publisher: "ASME",
+    edition: "1993",
+    scope: "Twist drill geometry — point angles (118°/135°), helix angles, web thickness, drill tolerances, shank types (straight/taper).",
+    keyArticles: "§5 Point angles; Table 1 Drill tolerances; §7 Shank dimensions; §8 Marking requirements",
+    tools: [
+      { name: "Tap Drill Size Calculator", path: "/machinist-tap-drill" },
+      { name: "CNC Feeds & Speeds", path: "/machinist-feeds-speeds" },
+    ],
+    tags: ["machine shop", "ASME", "twist drill", "drill geometry", "point angle", "helix", "CNC"],
+    domain: "machineshop",
+  },
+
+  /* ── Project Controls addition ── */
+  {
+    code: "ISO 21502:2020",
+    title: "Project, Programme and Portfolio Management — Guidance on Project Management",
+    publisher: "ISO",
+    edition: "2020",
+    scope: "International PM guidance — pre-project phase, project initiation, delivery, closure, governance, stakeholder engagement.",
+    keyArticles: "§6 Pre-project activities; §7 Oversight; §8 Project management practices; §9 Integration management",
+    tools: [
+      { name: "S-Curve Generator (EVM)", path: "/s-curve-generator" },
+      { name: "Construction Management", path: "/construction-management" },
+    ],
+    tags: ["project controls", "ISO", "project management", "governance", "programme", "PMO"],
+    domain: "projectcontrols",
+  },
 ];
 
 /* ─── Domain Config ─────────────────────────────────────────── */
@@ -1082,10 +1373,10 @@ export default function RegulationsLibrary() {
                 <button
                   key={d.key}
                   onClick={() => setActiveDomain(d.key)}
-                  className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all ${
                     active
-                      ? `${d.color} ${d.border} bg-white/10`
-                      : "text-white/40 border-white/10 hover:border-white/25 hover:text-white/60"
+                      ? "bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/25"
+                      : "text-white/40 border-white/10 hover:border-orange-400/50 hover:text-orange-200/70"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
