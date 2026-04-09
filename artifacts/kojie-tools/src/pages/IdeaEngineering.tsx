@@ -346,7 +346,7 @@ Encrypted on device · Not transmitted to any server
     logForge("canvas_cleared");
   };
 
-  const fields: { key: keyof CanvasData; label: string; placeholder: string; type: "textarea" | "text" | "select"; options?: string[]; rows?: number }[] = [
+  const fields: { key: keyof CanvasData; label: string; placeholder?: string; type: "textarea" | "text" | "select"; options?: string[]; rows?: number }[] = [
     { key: "problem",      label: "What problem are you solving?",               type: "textarea", rows: 3, placeholder: "Describe the core engineering problem — be specific about what currently fails, costs too much, or doesn't exist yet." },
     { key: "affected",     label: "Who or what is affected?",                    type: "textarea", rows: 2, placeholder: "Identify the people, systems, or processes impacted — who experiences the problem most acutely?" },
     { key: "constraints",  label: "Technical constraints",                        type: "textarea", rows: 2, placeholder: "Physics, material limits, site conditions, existing infrastructure, interoperability requirements…" },

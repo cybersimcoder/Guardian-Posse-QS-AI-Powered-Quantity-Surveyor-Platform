@@ -111,8 +111,9 @@ export default function MDACalculator() {
       />
 
       <NuclearAIPanel
-        toolName="MDA Calculator"
-        context="Currie (1968) / ANSI N13.30 / MARLAP Minimum Detectable Activity formula. Key concepts: background count rate (Rb), counting time (t), detector efficiency (E), radiation yield (Y). Lc = 2.33√Nb; Ld = 4.65√Nb + 2.71. MDA (dpm) = Ld/t / (E×Y). Regulatory refs: MARLAP Chapter 20, ANSI N13.30, NUREG-1575 §6.6. After calculating MDA, compare it to DCGL_W — if MDA > DCGL_W/3 your instrument may be too insensitive for MARSSIM clearance surveys."
+        calculator="mda-calculator"
+        inputs={{ background_cpm: background, countTime_min: countTime, efficiency_pct: efficiency, yieldFraction: yield_, blanks }}
+        outputs={result ? { MDA_dpm: result.MDA_dpm, MDA_Bq: result.MDA_Bq, MDA_pCi: result.MDA_pCi, Lc_dpm: result.decisDpm } : {}}
       />
 
       <div className="max-w-2xl mx-auto px-4 py-10">

@@ -52,18 +52,23 @@ async function checkSubscription(email: string): Promise<boolean> {
 }
 
 interface DownloadGateProps {
-  onProceed: () => void;
+  /** Called when the user is verified as a subscriber and clicks download. Defaults to window.print(). */
+  onProceed?: () => void;
   children: React.ReactNode;
   className?: string;
   label?: string;
+  /** Legacy alias for label — tool display name shown on the gate modal. */
+  toolName?: string;
 }
 
-export function DownloadGate({ onProceed, children, className, label = "Print / Export PDF" }: DownloadGateProps) {
+export function DownloadGate({ onProceed, children, className, label, toolName }: DownloadGateProps) {
+  const handleProceed = onProceed ?? (() => window.print());
+  label = label ?? (toolName ? `Print / Export — ${toolName}` : "Print / Export PDF");
   const [status, setStatus]     = useState<Status>("idle");
   const [showModal, setShowModal] = useState(false);
   const [autoTriggered, setAutoTriggered] = useState(false);
-  const onProceedRef = useRef(onProceed);
-  onProceedRef.current = onProceed;
+  const onProceedRef = useRef(handleProceed);
+  onProceedRef.current = handleProceed;
 
   // On mount: check if the user just returned from Guardian QS signup
   // with a pending download intent that matches this page
@@ -104,13 +109,13 @@ export function DownloadGate({ onProceed, children, className, label = "Print / 
     const valid = await checkSubscription(email);
     if (valid) {
       setStatus("allowed");
-      onProceed();
+      onProceedRef.current();
     } else {
       setStatus("blocked");
       saveIntent(label);
       setShowModal(true);
     }
-  }, [onProceed, label]);
+  }, [label]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-trigger banner: brief "Resuming your download…" message
   if (autoTriggered && status === "checking") {
@@ -124,11 +129,19 @@ export function DownloadGate({ onProceed, children, className, label = "Print / 
 
   return (
     <>
-      <button onClick={checkAndProceed} className={className} disabled={status === "checking"}>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={checkAndProceed}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); checkAndProceed(); } }}
+        className={className}
+        aria-disabled={status === "checking"}
+        style={status === "checking" ? { pointerEvents: "none", opacity: 0.6 } : undefined}
+      >
         {status === "checking"
-          ? <><Loader2 className="w-4 h-4 animate-spin" />&nbsp;Checking…</>
+          ? <><Loader2 className="w-4 h-4 animate-spin inline-block" />&nbsp;Checking…</>
           : children}
-      </button>
+      </div>
 
       {showModal && (
         <DownloadGateModal

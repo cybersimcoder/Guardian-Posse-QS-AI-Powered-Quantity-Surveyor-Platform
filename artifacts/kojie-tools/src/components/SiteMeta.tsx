@@ -14,6 +14,10 @@ interface SiteMetaProps {
   type?: string;
   breadcrumbs?: unknown;
   faqs?: unknown;
+  /** Convenience alias — appended to BASE to form the canonical URL (e.g. "arc-flash-calculator"). */
+  slug?: string;
+  /** Convenience alias — appended to BASE to form the canonical URL (e.g. "/arc-flash-calculator"). */
+  path?: string;
 }
 
 export default function SiteMeta({
@@ -24,6 +28,8 @@ export default function SiteMeta({
   ogImage,
   keywords,
   jsonLd,
+  slug,
+  path,
 }: SiteMetaProps) {
   const scriptIds = useRef<string[]>([]);
 
@@ -42,7 +48,8 @@ export default function SiteMeta({
     };
 
     const image = ogImage ?? DEFAULT_IMAGE;
-    const resolvedUrl = canonical ?? url ?? `${BASE}/`;
+    const slugPath = slug ? `${BASE}/${slug}` : path ? `${BASE}${path.startsWith("/") ? path : "/" + path}` : null;
+    const resolvedUrl = canonical ?? url ?? slugPath ?? `${BASE}/`;
 
     // Primary meta
     setMeta("description", description);

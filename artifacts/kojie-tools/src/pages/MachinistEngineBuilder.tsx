@@ -291,7 +291,7 @@ function PortTimingTab() {
     return { exh, trans, intake, blowdown, R, L, S, B };
   }, [bore, stroke, rodLen, exhH, transH, intakeH]);
 
-  const portRow = (label: string, color: string, data: ReturnType<typeof results.exh>) => {
+  const portRow = (label: string, color: string, data: { angleATDC: number; angleBBDC: number; duration: number; heightFromBottom: number } | null | undefined) => {
     if (!data) return null;
     const good = data.duration > 0;
     return (
