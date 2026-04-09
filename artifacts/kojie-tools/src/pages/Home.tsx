@@ -344,7 +344,7 @@ const CATEGORY_META = [
     icon: <Building2 className="w-6 h-6" />,
     headline: "Concrete · Beam · Foundation · Seismic · AISC Steel · Duct Sizing · Arc Flash · NEC Wire Sizing · Transformer",
     desc: "37 tools spanning civil, structural, HVAC, and electrical engineering — ACI 211.1 concrete mix, beam deflection, Terzaghi soil bearing, Rankine retaining wall, AISC 360-22 column buckling, earthwork cut/fill, Manning's flow, Hazen-Williams pipe sizing, live USGS seismic hazard, NOAA IDF stormwater, ASHRAE duct sizing (equal friction), sheet metal bend allowance, CFM & ACH, duct static pressure loss, refrigerant saturation chart, Manual J cooling load, IEEE 1584-2018 arc flash, IEEE 80 grounding, motor starting analysis, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, panel schedule, and loop signal calculations.",
-    tools: [...CIVIL_TOOLS, ...HVAC_TOOLS, ...ELECTRICAL_TOOLS],
+    tools: [...CIVIL_TOOLS, ...HVAC_TOOLS, ...ELECTRICAL_TOOLS, ...CARPENTER_TOOLS],
   },
   {
     key: "mechanical",
@@ -436,19 +436,6 @@ const CATEGORY_META = [
     headline: "CVSS v3.1 · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
-  },
-  {
-    key: "carpentry",
-    label: "Carpentry & Construction Math",
-    color: "text-yellow-400",
-    bg: "bg-yellow-500/10",
-    border: "border-yellow-500/20 hover:border-yellow-500/50",
-    glow: "from-yellow-500/10 to-transparent",
-    badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    icon: <Ruler className="w-6 h-6" />,
-    headline: "Feasibility Estimator · Stair Layout · Rafter Lengths · Crown Molding · Board Feet · Post Footings · Joist Boring · Fastener Torque · Paint Calculator",
-    desc: "9 free tools from executive boardroom to job site. NEW: Construction Feasibility Estimator — C-suite initial design tool, RSMeans-based budget range for 11 project types, soft costs, contingency, financing carry, and milestone schedule. Field tools: stair calculator (IRC 2021 riser/tread, Blondel's comfort rule), rafter calculator (common/hip/valley/jack by unit-length method), crown molding compound miter and bevel angles, board feet estimator, post footing sizing (tributary area → concrete bags), Joist Notching & Boring (IRC §R502.8), Structural Fastener Torque (NDS 2018 lag + AISC A325/A490), and Paint & Primer Calculator.",
-    tools: CARPENTER_TOOLS,
   },
   {
     key: "pipefitters",
@@ -684,7 +671,7 @@ export default function Home() {
               </button>
               <button
                 onClick={() => nav("regulations-library")}
-                className="px-5 py-3 rounded-xl border border-orange-500/30 text-orange-300 hover:bg-orange-500/10 transition-colors flex items-center gap-2 text-sm sm:text-base"
+                className="px-5 py-3 rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20 transition-colors flex items-center gap-2 text-sm sm:text-base"
               >
                 <BookOpen className="w-4 h-4" /> Regulations
               </button>
