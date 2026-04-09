@@ -192,7 +192,7 @@ const CATEGORIES = [
   {
     key: "computer",
     label: "COMPUTER & ELECTRONICS",
-    fullLabel: "Computer & Electronics Engineering",
+    fullLabel: "Computer, Electronics & Software Eng.",
     twoCol: true,
     tools: [
       { label: "IP Subnet / CIDR",           path: "/subnet-calculator",             desc: "Network · broadcast · host range · usable count" },
@@ -206,14 +206,6 @@ const CATEGORIES = [
       { label: "555 Timer Calculator",       path: "/timer-555-calculator",          desc: "Astable freq + duty cycle · monostable pulse · E24 std values" },
       { label: "RLC Resonance Calculator",   path: "/rlc-resonance",                 desc: "f₀ · Q factor · bandwidth · series & parallel · impedance sweep" },
       { label: "PCB Trace Width (IPC-2221)", path: "/pcb-trace-width",              desc: "External/internal copper · current capacity · mΩ/in · voltage drop" },
-    ],
-  },
-  {
-    key: "software",
-    label: "SOFTWARE ENG.",
-    fullLabel: "Software Engineering & DevOps",
-    twoCol: true,
-    tools: [
       { label: "DORA Metrics Calculator",    path: "/dora-metrics",                  desc: "Elite/High/Medium/Low team tier — Google DevOps research" },
       { label: "Semantic Version Calc",      path: "/semver-calculator",             desc: "SemVer 2.0 bump · git tag · npm version commands" },
       { label: "CI/CD Pipeline Analyzer",   path: "/ci-pipeline",                   desc: "Critical path · wall time · parallelization savings" },
