@@ -1,7 +1,8 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, Atom, ChevronDown } from "lucide-react";
+import { Menu, X, Zap, Atom, ChevronDown, Sun, Moon } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
+import { useTheme } from "@/hooks/useTheme";
 
 const CATEGORIES = [
   {
