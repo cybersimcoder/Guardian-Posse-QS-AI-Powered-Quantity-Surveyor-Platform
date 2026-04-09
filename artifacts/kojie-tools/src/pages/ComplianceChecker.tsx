@@ -1201,7 +1201,7 @@ export default function ComplianceChecker() {
                         onClick={() => pickStd(s.key)}
                         className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all border ${
                           selectedStd === s.key
-                            ? "bg-primary/10 border-primary/40 text-white"
+                            ? "bg-primary/10 border-primary/40 text-foreground"
                             : "border-border hover:border-border/80 hover:bg-card/60 text-muted-foreground hover:text-foreground"
                         }`}
                       >
@@ -1224,7 +1224,7 @@ export default function ComplianceChecker() {
                         onClick={() => pickCheck(c.id)}
                         className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all border ${
                           selectedCheck === c.id
-                            ? "bg-primary/10 border-primary/40 text-white"
+                            ? "bg-primary/10 border-primary/40 text-foreground"
                             : "border-border hover:border-border/80 hover:bg-card/60 text-muted-foreground hover:text-foreground"
                         }`}
                       >

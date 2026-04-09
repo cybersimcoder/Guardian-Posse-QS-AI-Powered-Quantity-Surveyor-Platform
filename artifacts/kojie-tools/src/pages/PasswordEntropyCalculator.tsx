@@ -102,7 +102,7 @@ export default function PasswordEntropyCalculator() {
               <Lock className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Password Entropy Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">Password Entropy Calculator</h1>
               <p className="text-sm text-muted-foreground">Shannon entropy · Crack time · Character set analysis · Hash rate comparison</p>
             </div>
           </div>
@@ -130,11 +130,11 @@ export default function PasswordEntropyCalculator() {
                   type={showPwd ? "text" : "password"}
                   value={pwd}
                   onChange={e => setPwd(e.target.value)}
-                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none"
+                  className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-emerald-500 focus:outline-none"
                   placeholder="Enter a password to analyze..."
                   autoComplete="off"
                 />
-                <button onClick={() => setShowPwd(s => !s)} className="px-3 py-2 rounded-lg border border-border text-xs text-muted-foreground hover:text-white transition-colors">
+                <button onClick={() => setShowPwd(s => !s)} className="px-3 py-2 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground transition-colors">
                   {showPwd ? "Hide" : "Show"}
                 </button>
               </div>
@@ -158,7 +158,7 @@ export default function PasswordEntropyCalculator() {
               <div>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Password Length</label>
                 <input type="number" value={manualLen} onChange={e => setManualLen(parseInt(e.target.value)||1)} min="1" max="200"
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none" />
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-emerald-500 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Charset Size</label>
@@ -171,7 +171,7 @@ export default function PasswordEntropyCalculator() {
                   ))}
                 </div>
                 <input type="number" value={manualSize} onChange={e => setManualSize(parseInt(e.target.value)||1)} min="2" max="65536"
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none" />
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-emerald-500 focus:outline-none" />
               </div>
             </div>
           )}
@@ -186,7 +186,7 @@ export default function PasswordEntropyCalculator() {
           ].map(k => (
             <div key={k.label} className="bg-card border border-border rounded-xl p-3">
               <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
-              <p className={`text-lg font-mono font-bold ${k.color ?? "text-white"}`}>{k.value}</p>
+              <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
             </div>
           ))}
         </div>
@@ -215,7 +215,7 @@ export default function PasswordEntropyCalculator() {
               <div key={row.label} className="px-4 py-3">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">{row.label}</p>
+                    <p className="text-sm font-semibold text-foreground">{row.label}</p>
                     <p className="text-[10px] text-muted-foreground">{row.note}</p>
                   </div>
                   <p className={`text-sm font-mono font-bold shrink-0 ${row.secs < 86400 ? "text-red-400" : row.secs < 31_536_000 ? "text-yellow-400" : "text-green-400"}`}>
@@ -228,7 +228,7 @@ export default function PasswordEntropyCalculator() {
         </div>
 
         <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1.5">
-          <p className="font-semibold text-white/80">NIST SP 800-63B & 800-171 Guidance</p>
+          <p className="font-semibold text-foreground/80">NIST SP 800-63B & 800-171 Guidance</p>
           <p>NIST 800-63B §5.1.1 requires memorized secrets (passwords) to be at least 8 characters. NIST explicitly <em>discourages</em> complexity requirements (mixed case, symbols) in favor of length — a 20-character passphrase of common words has more entropy than an 8-character "complex" password. NIST 800-171 req. 3.13.10 mandates employing cryptographic mechanisms to protect CUI-relevant credentials — bcrypt (work factor ≥ 12), scrypt, or Argon2id are compliant; MD5 and SHA-1 are not.</p>
         </div>
       </div>

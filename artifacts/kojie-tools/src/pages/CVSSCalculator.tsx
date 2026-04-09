@@ -49,7 +49,7 @@ function MetricRow({ title, val, set, opts, tip }: { title: string; val: string;
       <div className="flex flex-wrap gap-1.5">
         {opts.map(o => (
           <button key={o.value} onClick={() => set(o.value)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors ${val === o.value ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold" : "bg-background border-border text-muted-foreground hover:border-emerald-500/30 hover:text-white"}`}>
+            className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors ${val === o.value ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold" : "bg-background border-border text-muted-foreground hover:border-emerald-500/30 hover:text-foreground"}`}>
             <span className="font-bold">{o.label}</span>
             {o.sub && <span className="text-[10px] opacity-60 block">{o.sub}</span>}
           </button>
@@ -102,7 +102,7 @@ export default function CVSSCalculator() {
               <Shield className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">CVSS v3.1 Score Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">CVSS v3.1 Score Calculator</h1>
               <p className="text-sm text-muted-foreground">Common Vulnerability Scoring System — NVD / FIRST base score engine</p>
             </div>
           </div>
@@ -166,14 +166,14 @@ export default function CVSSCalculator() {
           </div>
           <div className="mt-4 flex items-center gap-2 bg-black/30 rounded-lg px-3 py-2">
             <code className="text-xs font-mono text-emerald-300 flex-1 break-all">{vector}</code>
-            <button onClick={copy} className="text-muted-foreground hover:text-white transition-colors shrink-0">
+            <button onClick={copy} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1">
-          <p className="font-semibold text-white/80 text-sm">Sovereign144 Compliance Note</p>
+          <p className="font-semibold text-foreground/80 text-sm">Sovereign144 Compliance Note</p>
           <p>CVSS scores feed directly into NIST 800-53 RA-5 (Vulnerability Scanning) and RA-3 (Risk Assessment). A Critical (9.0+) finding requires immediate remediation action per NIST 800-53 Rev 5 SI-2 (Flaw Remediation) — typical SLA: 15 days for federal systems, 30 days for commercial. High (7.0–8.9): 30/60 days. This calculator outputs the CVSS vector string accepted by Tenable.sc, Qualys, Rapid7 InsightVM, and NVD submissions.</p>
         </div>
       </div>

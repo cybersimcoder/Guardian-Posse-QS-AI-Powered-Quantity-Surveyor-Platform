@@ -360,7 +360,7 @@ Encrypted on device · Not transmitted to any server
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-display font-black text-white mb-1">Idea Engineering Canvas</h2>
+        <h2 className="text-lg font-display font-black text-foreground mb-1">Idea Engineering Canvas</h2>
         <p className="text-xs text-muted-foreground">Structure a raw engineering idea into a complete brief — ready for scoping, team alignment, or client presentation.</p>
       </div>
 
@@ -516,12 +516,12 @@ function ArchetypeCard({ archetypeKey, discipline, onNavigate }: { archetypeKey:
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Engineering DNA · Kojie.works</p>
             <div className="text-3xl mb-1">{a.badge}</div>
-            <h3 className="text-2xl font-display font-black text-white leading-tight">{a.name}</h3>
+            <h3 className="text-2xl font-display font-black text-foreground leading-tight">{a.name}</h3>
             <p className="text-sm mt-1 font-medium leading-snug" style={{ color: a.color }}>{a.tagline}</p>
           </div>
           <div className="text-right shrink-0">
             <p className="text-[9px] font-mono text-muted-foreground uppercase">Primary discipline</p>
-            <p className="text-xs font-semibold text-white mt-0.5 max-w-[140px] text-right leading-tight">{discLabel}</p>
+            <p className="text-xs font-semibold text-foreground mt-0.5 max-w-[140px] text-right leading-tight">{discLabel}</p>
           </div>
         </div>
         <p className="text-sm text-muted-foreground leading-relaxed">{a.description}</p>
@@ -612,7 +612,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-display font-black text-white mb-0.5">Engineering DNA Profile</h2>
+            <h2 className="text-lg font-display font-black text-foreground mb-0.5">Engineering DNA Profile</h2>
             <p className="text-xs text-muted-foreground">Your archetype based on {totalSteps} engineering signal questions</p>
           </div>
           <button onClick={reset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border rounded-lg px-3 py-2 transition-colors">
@@ -632,7 +632,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
     <div className="space-y-6">
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-display font-black text-white">Engineering DNA Profiler</h2>
+          <h2 className="text-lg font-display font-black text-foreground">Engineering DNA Profiler</h2>
           <span className="text-xs font-mono text-muted-foreground">{step + 1} / {totalSteps}</span>
         </div>
         <div className="w-full h-1 rounded-full bg-border overflow-hidden">
@@ -642,7 +642,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
 
       <div className="space-y-2">
         <div className="flex items-start gap-2">
-          <h3 className="text-base font-semibold text-white leading-snug flex-1">{q.label}</h3>
+          <h3 className="text-base font-semibold text-foreground leading-snug flex-1">{q.label}</h3>
           {q.pii && (
             <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
               <Lock className="w-2 h-2" /> Encrypted
@@ -676,7 +676,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
           {q.options!.map(opt => (
             <button key={opt.value} onClick={() => updateField(q.key, opt.value)}
               className={`p-4 rounded-xl border text-left transition-all ${currentValue === opt.value ? "border-primary bg-primary/10" : "border-border hover:border-primary/40 bg-card"}`}>
-              <p className={`text-sm font-semibold mb-1 ${currentValue === opt.value ? "text-primary" : "text-white"}`}>{opt.label}</p>
+              <p className={`text-sm font-semibold mb-1 ${currentValue === opt.value ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
               <p className="text-xs text-muted-foreground leading-snug">{opt.sub}</p>
             </button>
           ))}
@@ -740,7 +740,7 @@ export default function IdeaEngineering() {
               <p className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: "rgba(129,140,248,0.7)" }}>Innovation Forge · Idea Engineering</p>
             </div>
           </div>
-          <h1 className="text-3xl font-display font-black text-white leading-tight mb-2">
+          <h1 className="text-3xl font-display font-black text-foreground leading-tight mb-2">
             Idea Engineering
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">

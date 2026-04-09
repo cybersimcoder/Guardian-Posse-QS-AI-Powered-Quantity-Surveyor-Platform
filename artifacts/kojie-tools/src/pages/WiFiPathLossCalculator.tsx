@@ -74,7 +74,7 @@ export default function WiFiPathLossCalculator() {
               <Wifi className="w-6 h-6 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Wi-Fi Path Loss Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">Wi-Fi Path Loss Calculator</h1>
               <p className="text-sm text-muted-foreground">Free Space Path Loss · Link Budget · Signal Grade · Max Range</p>
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function WiFiPathLossCalculator() {
               ))}
             </div>
             <input type="number" value={freqGHz} onChange={e => setFreq(e.target.value)} step="0.001"
-              className="w-40 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+              className="w-40 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
             <span className="text-xs text-muted-foreground ml-2">GHz</span>
           </div>
 
@@ -105,12 +105,12 @@ export default function WiFiPathLossCalculator() {
               <div className="flex-1">
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Distance</label>
                 <input type="number" value={distM} onChange={e => setDist(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
               </div>
               <div>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Unit</label>
                 <select value={distUnit} onChange={e => setDistUnit(e.target.value as "m"|"ft")}
-                  className="bg-background border border-border rounded-lg px-2 py-2 text-sm text-white focus:border-violet-500 focus:outline-none">
+                  className="bg-background border border-border rounded-lg px-2 py-2 text-sm text-foreground focus:border-violet-500 focus:outline-none">
                   <option value="m">m</option>
                   <option value="ft">ft</option>
                 </select>
@@ -123,7 +123,7 @@ export default function WiFiPathLossCalculator() {
               <div key={f.label}>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">{f.label}</label>
                 <input type="number" value={f.val} onChange={e => f.set(e.target.value)} placeholder={f.ph}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
               </div>
             ))}
           </div>
@@ -132,20 +132,20 @@ export default function WiFiPathLossCalculator() {
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">RX Antenna Gain (dBi)</label>
               <input type="number" value={rxGain} onChange={e => setRxGain(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
             </div>
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-2">RX Sensitivity (dBm)</label>
               <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {SENSITIVITY_PRESETS.map(p => (
                   <button key={p.val} onClick={() => setRxSens(p.val)}
-                    className="text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-white hover:border-violet-500/40 font-mono transition-colors">
+                    className="text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-violet-500/40 font-mono transition-colors">
                     {p.label}
                   </button>
                 ))}
               </div>
               <input type="number" value={rxSens} onChange={e => setRxSens(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
             </div>
           </div>
         </div>
@@ -161,14 +161,14 @@ export default function WiFiPathLossCalculator() {
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
                   <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
-                  <p className={`text-lg font-mono font-bold ${k.color ?? "text-white"}`}>{k.value}</p>
+                  <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
                 </div>
               ))}
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Max LOS Range (free space) at current settings</p>
-              <p className="text-3xl font-mono font-bold text-white">{r.maxDistFree} m <span className="text-base text-muted-foreground">/ {Math.round(parseFloat(r.maxDistFree) * 3.281)} ft</span></p>
+              <p className="text-3xl font-mono font-bold text-foreground">{r.maxDistFree} m <span className="text-base text-muted-foreground">/ {Math.round(parseFloat(r.maxDistFree) * 3.281)} ft</span></p>
               <p className="text-xs text-muted-foreground mt-1">At this distance, link margin = 0 dB. Plan for at least 15–25 dB margin to handle obstacles and rain fade.</p>
             </div>
 
@@ -179,9 +179,9 @@ export default function WiFiPathLossCalculator() {
               <div className="divide-y divide-border/50">
                 {r.distRange.map(row => (
                   <div key={row.dist} className="px-4 py-2.5 flex items-center gap-4 text-sm">
-                    <span className="font-mono text-white/60 w-16 shrink-0">{row.dist} {distUnit}</span>
-                    <span className="font-mono text-white/50 w-20 shrink-0">{row.loss} dB loss</span>
-                    <span className="font-mono text-white w-24 shrink-0">{row.rxPow} dBm</span>
+                    <span className="font-mono text-foreground/60 w-16 shrink-0">{row.dist} {distUnit}</span>
+                    <span className="font-mono text-foreground/50 w-20 shrink-0">{row.loss} dB loss</span>
+                    <span className="font-mono text-foreground w-24 shrink-0">{row.rxPow} dBm</span>
                     <div className={`text-xs font-semibold ${row.g.color} shrink-0 w-20`}>{row.g.label}</div>
                     <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${row.g.bar}`} style={{ width: `${Math.max(0, Math.min(100, ((parseFloat(row.margin) + 10) / 45) * 100))}%` }} />

@@ -1238,7 +1238,7 @@ function StandardCard({ std }: { std: Standard }) {
                 <span className="text-xs text-white/40 bg-white/5 border border-white/10 rounded px-2 py-0.5">{std.edition}</span>
                 <span className="text-xs text-white/30 bg-white/5 rounded px-2 py-0.5">{std.publisher}</span>
               </div>
-              <h3 className="text-white/90 text-sm font-semibold leading-snug">{std.title}</h3>
+              <h3 className="text-foreground/90 text-sm font-semibold leading-snug">{std.title}</h3>
             </div>
           </div>
           <button

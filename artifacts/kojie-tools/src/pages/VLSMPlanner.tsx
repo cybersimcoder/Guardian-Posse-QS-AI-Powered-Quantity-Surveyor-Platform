@@ -107,7 +107,7 @@ export default function VLSMPlanner() {
               <Network className="w-6 h-6 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">VLSM Subnet Planner</h1>
+              <h1 className="text-2xl font-bold text-foreground">VLSM Subnet Planner</h1>
               <p className="text-sm text-muted-foreground">Variable Length Subnet Mask — optimal IPv4 address allocation</p>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function VLSMPlanner() {
             <input
               value={major}
               onChange={e => setMajor(e.target.value)}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none"
               placeholder="192.168.1.0/24"
             />
           </div>
@@ -138,11 +138,11 @@ export default function VLSMPlanner() {
               {reqs.map(r => (
                 <div key={r.id} className="flex gap-2">
                   <input value={r.name} onChange={e => updateReq(r.id, "name", e.target.value)}
-                    className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="flex-1 bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-violet-500 focus:outline-none"
                     placeholder="Subnet name / VLAN label" />
                   <input value={r.hosts} onChange={e => updateReq(r.id, "hosts", e.target.value)}
                     type="number" min="1" max="16777214"
-                    className="w-28 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none"
+                    className="w-28 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none"
                     placeholder="Hosts" />
                   <button onClick={() => removeReq(r.id)} className="text-muted-foreground hover:text-red-400 px-2">
                     <Trash2 className="w-4 h-4" />
@@ -164,7 +164,7 @@ export default function VLSMPlanner() {
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
                   <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
-                  <p className={`text-lg font-mono font-bold ${k.color ?? "text-white"}`}>{k.value}</p>
+                  <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
                 </div>
               ))}
             </div>
@@ -183,19 +183,19 @@ export default function VLSMPlanner() {
                 {result.allocations.map((a, i) => (
                   <div key={i} className="px-4 py-3 flex flex-wrap items-start gap-x-6 gap-y-1">
                     <div className="min-w-[140px]">
-                      <p className="text-sm font-semibold text-white">{a.name}</p>
+                      <p className="text-sm font-semibold text-foreground">{a.name}</p>
                       <p className="text-xs text-muted-foreground">{a.hosts} hosts req · /{a.prefix} ({a.usable} usable)</p>
                     </div>
                     <div className="font-mono text-sm">
                       <span className="text-violet-400">{a.network}/{a.prefix}</span>
                       <span className="text-muted-foreground mx-2">mask</span>
-                      <span className="text-white/70">{a.mask}</span>
+                      <span className="text-foreground/70">{a.mask}</span>
                     </div>
                     <div className="font-mono text-xs text-muted-foreground flex items-center gap-1">
                       <span>{a.first}</span>
                       <ArrowRight className="w-3 h-3" />
                       <span>{a.last}</span>
-                      <span className="ml-2 text-white/40">bcast {a.broadcast}</span>
+                      <span className="ml-2 text-foreground/40">bcast {a.broadcast}</span>
                     </div>
                   </div>
                 ))}
@@ -203,7 +203,7 @@ export default function VLSMPlanner() {
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-white/70 text-sm mb-2">How to read this</p>
+              <p className="font-semibold text-foreground/70 text-sm mb-2">How to read this</p>
               <p>Each subnet is the smallest /<em>prefix</em> that provides enough usable host addresses (2<sup>n</sup> − 2). Subnets are allocated sequentially within {result.majorNet}/{result.majorPrefix}, aligned to their natural power-of-2 boundary. The remaining {result.remaining.toLocaleString()} addresses ({100 - result.efficiency}% of the space) can be used for future subnets or left as unallocated space.</p>
             </div>
           </div>

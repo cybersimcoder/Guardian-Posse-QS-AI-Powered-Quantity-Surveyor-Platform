@@ -168,7 +168,7 @@ BEGIN FORGE NOW.`;
               <Rocket className="w-6 h-6 text-indigo-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Meta-Prompt Builder</h1>
+              <h1 className="text-2xl font-bold text-foreground">Meta-Prompt Builder</h1>
               <p className="text-sm text-muted-foreground">Innovation Forge · Describe your idea → AI-ready meta-prompt → Claude Code / Agent Orchestra</p>
             </div>
           </div>
@@ -183,19 +183,19 @@ BEGIN FORGE NOW.`;
           <div>
             <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Describe your idea in plain words</label>
             <textarea value={idea} onChange={e => setIdea(e.target.value)} rows={3}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none resize-none"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-indigo-500 focus:outline-none resize-none"
               placeholder="A SaaS tool that lets nuclear D&D project managers generate MARSSIM-compliant FSS reports from field survey data..." />
           </div>
           <div>
             <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">What problem does it solve?</label>
             <textarea value={problem} onChange={e => setProblem(e.target.value)} rows={2}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none resize-none"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-indigo-500 focus:outline-none resize-none"
               placeholder="NRC license termination reports take months in Excel — no traceability, no WRS test automation..." />
           </div>
           <div>
             <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Target users</label>
             <input value={users} onChange={e => setUsers(e.target.value)}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-indigo-500 focus:outline-none"
               placeholder="Radiation Protection Surveyors, nuclear decommissioning project managers..." />
           </div>
         </div>
@@ -212,7 +212,7 @@ BEGIN FORGE NOW.`;
               <div key={f.label}>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">{f.label}</label>
                 <select value={f.value} onChange={e => f.set(e.target.value)}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-indigo-500 focus:outline-none">
                   {f.opts.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
@@ -235,7 +235,7 @@ BEGIN FORGE NOW.`;
               { label: "Payments (Stripe)", val: payments, set: setPayments },
               { label: "Real-time (WebSocket)", val: realtime, set: setRealtime },
             ].map(f => (
-              <label key={f.label} className="flex items-center gap-2 cursor-pointer text-sm text-muted-foreground hover:text-white">
+              <label key={f.label} className="flex items-center gap-2 cursor-pointer text-sm text-muted-foreground hover:text-foreground">
                 <input type="checkbox" checked={f.val} onChange={e => f.set(e.target.checked)} className="rounded" />
                 {f.label}
               </label>
@@ -272,7 +272,7 @@ BEGIN FORGE NOW.`;
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-background/50">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-indigo-400" />
-                <p className="text-xs font-mono font-bold text-white">Generated Meta-Prompt</p>
+                <p className="text-xs font-mono font-bold text-foreground">Generated Meta-Prompt</p>
                 <span className="text-[10px] text-muted-foreground">({prompt.length.toLocaleString()} chars)</span>
               </div>
               <button onClick={copy} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/25 transition-colors">

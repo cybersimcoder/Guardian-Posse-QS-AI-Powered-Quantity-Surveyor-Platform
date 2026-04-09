@@ -371,7 +371,7 @@ export default function MachinistGCodeTranslator() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
           <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Plain English → G-Code</p>
-          <h1 className="text-3xl font-display font-black text-white mb-1">Plain English → G-Code</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">Plain English → G-Code</h1>
           <p className="text-sm text-muted-foreground">Describe the cut in plain English — get G-code, conversational setup steps, and Mazatrol output</p>
         </div>
 
@@ -410,7 +410,7 @@ export default function MachinistGCodeTranslator() {
             {result.summary && (
               <div className="rounded-xl px-4 py-3 flex items-center gap-3" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.25)" }}>
                 <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "#00cca0" }} />
-                <p className="text-sm font-mono font-semibold text-white">{result.summary}</p>
+                <p className="text-sm font-mono font-semibold text-foreground">{result.summary}</p>
               </div>
             )}
 
@@ -440,7 +440,7 @@ export default function MachinistGCodeTranslator() {
 
               <div className="rounded-xl p-3 border border-dashed border-border">
                 <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
-                  <span className="font-bold text-white">Always dry-run (single-block) first.</span> Verify all coordinates against your part setup before cutting. Tool numbers, work offsets (G54), and speeds are starting points — adjust for your machine, toolholder, and material condition. G83 peck drill; G81 straight drill; G84 rigid tap; G85 bore/ream; G96 CSS turning.
+                  <span className="font-bold text-foreground">Always dry-run (single-block) first.</span> Verify all coordinates against your part setup before cutting. Tool numbers, work offsets (G54), and speeds are starting points — adjust for your machine, toolholder, and material condition. G83 peck drill; G81 straight drill; G84 rigid tap; G85 bore/ream; G96 CSS turning.
                 </p>
               </div>
             </div>

@@ -88,7 +88,7 @@ export default function HashGenerator() {
               <Hash className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Hash Generator</h1>
+              <h1 className="text-2xl font-bold text-foreground">Hash Generator</h1>
               <p className="text-sm text-muted-foreground">SHA-256 · SHA-512 · SHA-384 · SHA-1 · File integrity · Web Crypto API (client-side only)</p>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function HashGenerator() {
             <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Input text</label>
             <textarea value={input} onChange={e => { setInput(e.target.value); if (e.target.value) computeFromText(e.target.value); else setResults([]); }}
               rows={3} placeholder="Paste text to hash..."
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none resize-none" />
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-emerald-500 focus:outline-none resize-none" />
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="text-xs text-muted-foreground self-center">Quick:</span>
@@ -143,8 +143,8 @@ export default function HashGenerator() {
                 {(["hex", "base64"] as const).map(fmt => (
                   <div key={fmt} className="flex items-center gap-2 bg-background rounded-lg px-3 py-2">
                     <span className="text-[10px] font-mono text-muted-foreground w-10 shrink-0">{fmt}</span>
-                    <code className="text-xs font-mono text-white/80 flex-1 break-all">{fmt === "hex" ? r.hex : r.base64}</code>
-                    <button onClick={() => copy(fmt === "hex" ? r.hex : r.base64, `${r.algo}-${fmt}`)} className="text-muted-foreground hover:text-white shrink-0">
+                    <code className="text-xs font-mono text-foreground/80 flex-1 break-all">{fmt === "hex" ? r.hex : r.base64}</code>
+                    <button onClick={() => copy(fmt === "hex" ? r.hex : r.base64, `${r.algo}-${fmt}`)} className="text-muted-foreground hover:text-foreground shrink-0">
                       {copied === `${r.algo}-${fmt}` ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
@@ -158,7 +158,7 @@ export default function HashGenerator() {
           <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Hash Compare / File Integrity Verification</p>
           <p className="text-xs text-muted-foreground">Paste an expected hash from a download page to verify a file or value matches.</p>
           <input value={compareHash} onChange={e => setCompareHash(e.target.value)}
-            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-emerald-500 focus:outline-none"
+            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:border-emerald-500 focus:outline-none"
             placeholder="Paste expected hash here…" />
           {compare.length > 10 && (
             <div className={`rounded-lg p-3 flex gap-2 text-xs ${matchResult ? "bg-green-500/10 border border-green-500/30 text-green-300" : results.length > 0 ? "bg-red-500/10 border border-red-500/30 text-red-300" : "bg-white/5 border border-border text-muted-foreground"}`}>
@@ -173,7 +173,7 @@ export default function HashGenerator() {
         </div>
 
         <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1.5">
-          <p className="font-semibold text-white/80">Security Guidance</p>
+          <p className="font-semibold text-foreground/80">Security Guidance</p>
           <p>Use SHA-256 (256-bit) for checksums, digital signatures, HMAC, and certificate fingerprints. Use SHA-512 (512-bit) for maximum security margin or when hashing large files. SHA-1 is deprecated by NIST (SP 800-131A Rev 2) — use only for legacy compatibility verification, never for new designs. NIST 800-171 req. 3.13.8 mandates FIPS-approved cryptographic algorithms — SHA-256 and SHA-512 are FIPS 140-3 approved; MD5 and SHA-1 are not approved for new use.</p>
         </div>
       </div>

@@ -184,7 +184,7 @@ export default function HTTPSecurityHeaders() {
               <Eye className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">HTTP Security Headers Analyzer</h1>
+              <h1 className="text-2xl font-bold text-foreground">HTTP Security Headers Analyzer</h1>
               <p className="text-sm text-muted-foreground">OWASP score · Missing header detection · CSP analysis · Recommended values</p>
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function HTTPSecurityHeaders() {
             <button onClick={() => setRaw(PLACEHOLDER)} className="text-xs text-emerald-400 hover:text-emerald-300 font-mono transition-colors">Load example</button>
           </div>
           <textarea value={raw} onChange={e => setRaw(e.target.value)} rows={8} placeholder={PLACEHOLDER}
-            className="w-full bg-card border border-border rounded-xl px-3 py-3 text-xs font-mono text-white focus:border-emerald-500 focus:outline-none resize-none" />
+            className="w-full bg-card border border-border rounded-xl px-3 py-3 text-xs font-mono text-foreground focus:border-emerald-500 focus:outline-none resize-none" />
         </div>
 
         {score && grade && (
@@ -243,12 +243,12 @@ export default function HTTPSecurityHeaders() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-mono font-semibold text-white">{r.name}</p>
+                    <p className="text-sm font-mono font-semibold text-foreground">{r.name}</p>
                     {r.required && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono">critical</span>}
                     <span className="text-[10px] text-muted-foreground">{r.weight} pts</span>
                   </div>
                   {r.value ? (
-                    <p className="text-xs font-mono text-white/60 mt-0.5 break-all">{r.value}</p>
+                    <p className="text-xs font-mono text-foreground/60 mt-0.5 break-all">{r.value}</p>
                   ) : raw.trim() ? (
                     <p className="text-xs text-red-400 mt-0.5">Not present in headers</p>
                   ) : null}
@@ -257,7 +257,7 @@ export default function HTTPSecurityHeaders() {
                   {(!r.ok || r.warn) && (
                     <div className="mt-2 flex items-center gap-2 bg-black/20 rounded-lg px-2 py-1.5">
                       <code className="text-[10px] font-mono text-emerald-300/80 flex-1 break-all">{r.recommend}</code>
-                      <button onClick={() => copy(r.recommend, r.name)} className="text-muted-foreground hover:text-white shrink-0">
+                      <button onClick={() => copy(r.recommend, r.name)} className="text-muted-foreground hover:text-foreground shrink-0">
                         {copied === r.name ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       </button>
                     </div>

@@ -156,7 +156,7 @@ export default function TechStackAdvisor() {
               <Code2 className="w-6 h-6 text-indigo-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Tech Stack Advisor</h1>
+              <h1 className="text-2xl font-bold text-foreground">Tech Stack Advisor</h1>
               <p className="text-sm text-muted-foreground">Innovation Forge · Answer 8 questions → ranked stack recommendation with trade-off analysis</p>
             </div>
           </div>
@@ -169,14 +169,14 @@ export default function TechStackAdvisor() {
         <div className="space-y-4">
           {QUESTIONS.map((q, qi) => (
             <div key={q.id} className="bg-card border border-border rounded-xl p-4">
-              <p className="text-sm font-semibold text-white mb-3">
+              <p className="text-sm font-semibold text-foreground mb-3">
                 <span className="text-indigo-400 font-mono mr-2">{String(qi + 1).padStart(2,"0")}.</span>
                 {q.q}
               </p>
               <div className="flex flex-wrap gap-2">
                 {q.opts.map(o => (
                   <button key={o} onClick={() => setAnswers(a => ({ ...a, [q.id]: o }))}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${answers[q.id] === o ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-semibold" : "bg-background border-border text-muted-foreground hover:border-indigo-500/30 hover:text-white"}`}>
+                    className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${answers[q.id] === o ? "bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-semibold" : "bg-background border-border text-muted-foreground hover:border-indigo-500/30 hover:text-foreground"}`}>
                     {o}
                   </button>
                 ))}
@@ -191,12 +191,12 @@ export default function TechStackAdvisor() {
             {recs.slice(0, 4).map((rec, i) => (
               <div key={rec.name} className={`bg-card border rounded-xl overflow-hidden ${i === 0 ? "border-indigo-500/40" : "border-border"}`}>
                 <div className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => toggle(i)}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 ${i === 0 ? "bg-indigo-500 text-white" : "bg-white/10 text-muted-foreground"}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 ${i === 0 ? "bg-indigo-500 text-foreground" : "bg-white/10 text-muted-foreground"}`}>
                     #{i+1}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-bold text-white">{rec.name}</p>
+                      <p className="text-sm font-bold text-foreground">{rec.name}</p>
                       {i === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">Best match</span>}
                     </div>
                     <div className="flex items-center gap-2 mt-1">

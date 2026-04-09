@@ -159,11 +159,11 @@ function FracConverter() {
       <div className="grid grid-cols-3 gap-3">
         <div>
           <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Fraction</label>
-          <input value={frac} onChange={e => onFrac(e.target.value)} placeholder="3/8" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-white font-mono focus:outline-none focus:border-primary/60" />
+          <input value={frac} onChange={e => onFrac(e.target.value)} placeholder="3/8" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground font-mono focus:outline-none focus:border-primary/60" />
         </div>
         <div>
           <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Decimal (in)</label>
-          <input value={dec} onChange={e => onDec(e.target.value)} placeholder="0.3750" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-white font-mono focus:outline-none focus:border-primary/60" />
+          <input value={dec} onChange={e => onDec(e.target.value)} placeholder="0.3750" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground font-mono focus:outline-none focus:border-primary/60" />
         </div>
         <div>
           <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Millimeters</label>
@@ -214,7 +214,7 @@ export default function MachinistTapDrill() {
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-5">
         <div>
           <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Tap & Drill Master</p>
-          <h1 className="text-3xl font-display font-black text-white mb-1">Tap & Drill Size Chart</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">Tap & Drill Size Chart</h1>
           <p className="text-sm text-muted-foreground">UNC · UNF · Metric · Number Drills · Letter Drills · Fraction ↔ Decimal ↔ mm</p>
         </div>
 
@@ -263,7 +263,7 @@ export default function MachinistTapDrill() {
                     const drillDec = engagement === "75" ? r.tap75d : r.tap50d;
                     return (
                       <tr key={i} className="hover:bg-primary/5 transition-colors">
-                        <td className={`${hiClass} text-white`} style={{ color: isUNF ? "#00cca0" : undefined }}>{r.thread}</td>
+                        <td className={`${hiClass} text-foreground`} style={{ color: isUNF ? "#00cca0" : undefined }}>{r.thread}</td>
                         <td className={tdClass}>{r.tpi}</td>
                         <td className={`${hiClass}`} style={{ color: "#d4a843" }}>{drill}</td>
                         <td className={`${tdClass}`}>{drillDec.toFixed(4)}"</td>
@@ -301,7 +301,7 @@ export default function MachinistTapDrill() {
                     const tapDec = engagement === "75" ? r.tap75d : r.tap50d;
                     return (
                       <tr key={i} className="hover:bg-primary/5 transition-colors">
-                        <td className={`${hiClass} text-white`}>{r.thread}</td>
+                        <td className={`${hiClass} text-foreground`}>{r.thread}</td>
                         <td className={tdClass}>{r.pitch}</td>
                         <td className={`${hiClass}`} style={{ color: "#d4a843" }}>{tapMm.toFixed(2)} mm</td>
                         <td className={tdClass}>{tapDec.toFixed(4)}"</td>
@@ -333,7 +333,7 @@ export default function MachinistTapDrill() {
                   <tbody>
                     {allDrills.nums.map((d, i) => (
                       <tr key={i} className="hover:bg-primary/5">
-                        <td className={`${hiClass} text-white`}>{d.n}</td>
+                        <td className={`${hiClass} text-foreground`}>{d.n}</td>
                         <td className={tdClass} style={{ color: "#00cca0" }}>{d.d.toFixed(4)}"</td>
                         <td className={tdClass}>{(d.d * 25.4).toFixed(3)}</td>
                       </tr>
@@ -355,7 +355,7 @@ export default function MachinistTapDrill() {
                     const nearest = uniqueFracs.reduce((a, b) => Math.abs(b.dec - d.d) < Math.abs(a.dec - d.d) ? b : a);
                     return (
                       <tr key={i} className="hover:bg-primary/5">
-                        <td className={`${hiClass} text-white`}>{d.n}</td>
+                        <td className={`${hiClass} text-foreground`}>{d.n}</td>
                         <td className={tdClass} style={{ color: "#00cca0" }}>{d.d.toFixed(4)}"</td>
                         <td className={tdClass}>{(d.d * 25.4).toFixed(3)}</td>
                         <td className={tdClass} style={{ color: "#d4a843" }}>{nearest.frac}</td>

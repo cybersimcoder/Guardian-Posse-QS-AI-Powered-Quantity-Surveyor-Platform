@@ -94,7 +94,7 @@ export default function IPClassifier() {
               <Network className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">IP Address Classifier</h1>
+              <h1 className="text-2xl font-bold text-foreground">IP Address Classifier</h1>
               <p className="text-sm text-muted-foreground">RFC 1918 · APIPA · CGNAT · Multicast · Loopback · Firewall implications · Binary / Hex</p>
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function IPClassifier() {
         <div>
           <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">IPv4 Address</label>
           <input value={input} onChange={e => setInput(e.target.value)}
-            className="w-full bg-card border border-border rounded-xl px-4 py-3 text-lg font-mono text-white focus:border-emerald-500 focus:outline-none"
+            className="w-full bg-card border border-border rounded-xl px-4 py-3 text-lg font-mono text-foreground focus:border-emerald-500 focus:outline-none"
             placeholder="192.168.1.1" autoComplete="off" />
           <div className="flex flex-wrap gap-2 mt-3">
             {EXAMPLES.map(ex => (
@@ -131,8 +131,8 @@ export default function IPClassifier() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { label: "Category", value: result.match?.label ?? "Public / Routable", color: result.match ? "text-blue-400" : "text-green-400" },
-                { label: "Class", value: `Class ${result.classLetter}`, color: "text-white" },
-                { label: "Decimal", value: String(result.dec), color: "text-white" },
+                { label: "Class", value: `Class ${result.classLetter}`, color: "text-foreground" },
+                { label: "Decimal", value: String(result.dec), color: "text-foreground" },
                 { label: "Hex", value: "0x" + result.hex, color: "text-emerald-400" },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
@@ -144,7 +144,7 @@ export default function IPClassifier() {
 
             <div className="bg-card border border-border rounded-xl p-4 space-y-2">
               <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Binary Representation</p>
-              <p className="text-sm font-mono text-white tracking-wider">{result.binary}</p>
+              <p className="text-sm font-mono text-foreground tracking-wider">{result.binary}</p>
               <div className="flex gap-4 text-[10px] font-mono text-muted-foreground">
                 {input.trim().split(".").map((o, i) => <span key={i} className="w-[72px] text-center">{o}</span>)}
               </div>
@@ -191,7 +191,7 @@ export default function IPClassifier() {
             {CLASSES.slice(0, 6).map(({ cidr, info }) => (
               <div key={cidr} className="px-4 py-2.5 flex items-center gap-3">
                 <span className={`text-xs font-mono shrink-0 w-36 ${info.color}`}>{cidr}</span>
-                <span className="text-xs text-white shrink-0 w-28">{info.label}</span>
+                <span className="text-xs text-foreground shrink-0 w-28">{info.label}</span>
                 <span className="text-xs text-muted-foreground font-mono">{info.rfc}</span>
               </div>
             ))}

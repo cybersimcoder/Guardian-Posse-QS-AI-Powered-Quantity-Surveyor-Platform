@@ -76,7 +76,7 @@ export default function NIST171Tracker() {
               <ShieldCheck className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">NIST 800-171 Self-Assessment Tracker</h1>
+              <h1 className="text-2xl font-bold text-foreground">NIST 800-171 Self-Assessment Tracker</h1>
               <p className="text-sm text-muted-foreground">110 requirements · 14 control families · CUI compliance score · CMMC Level 2 readiness</p>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function NIST171Tracker() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-semibold text-white">{f.id} {f.name}</p>
+                    <p className="text-sm font-semibold text-foreground">{f.id} {f.name}</p>
                     <span className="text-[10px] text-muted-foreground font-mono">{f.count} requirements</span>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
@@ -158,7 +158,7 @@ export default function NIST171Tracker() {
         </div>
 
         <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1.5">
-          <p className="font-semibold text-white/80">Export / Next Steps</p>
+          <p className="font-semibold text-foreground/80">Export / Next Steps</p>
           <p>A DoD CMMC Level 2 assessment requires third-party assessment by a C3PAO (CMMC Third Party Assessor Organization). This self-assessment identifies gaps for remediation before that formal assessment. Scores below 110 points require a Plan of Action & Milestones (POA&M) submitted to the Supplier Performance Risk System (SPRS). NIST 800-172 provides enhanced requirements for CUI associated with critical programs and high-value assets — 35 additional practices beyond 800-171.</p>
           <p>For integration with Sovereign144 compliance verification, this score maps directly to the System Security Plan (SSP) control status table. GPCybersecurity.com provides the full 2800-tool red/blue/purple team framework mapped to each of these control families.</p>
         </div>

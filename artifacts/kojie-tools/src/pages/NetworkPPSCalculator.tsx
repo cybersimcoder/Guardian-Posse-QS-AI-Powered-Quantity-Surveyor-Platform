@@ -81,7 +81,7 @@ export default function NetworkPPSCalculator() {
               <Zap className="w-6 h-6 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Network PPS Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">Network PPS Calculator</h1>
               <p className="text-sm text-muted-foreground">Packets Per Second · Switch Forwarding Rate · MPPS sizing</p>
             </div>
           </div>
@@ -104,7 +104,7 @@ export default function NetworkPPSCalculator() {
             </div>
             <div className="flex items-center gap-2">
               <input type="number" value={gbps} onChange={e => setGbps(e.target.value)} step="0.1"
-                className="w-32 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                className="w-32 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
               <span className="text-sm text-muted-foreground">Gbps</span>
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function NetworkPPSCalculator() {
             <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-2">Custom Frame Size</label>
             <div className="flex items-center gap-2">
               <input type="number" value={customFrame} onChange={e => setCustomFrame(e.target.value)} min="64" max="9000"
-                className="w-32 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                className="w-32 bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
               <span className="text-sm text-muted-foreground">bytes</span>
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function NetworkPPSCalculator() {
                   <div className="flex items-center gap-1">
                     <input type="number" value={mixFrames[k]} min="0" max="100"
                       onChange={e => setMixFrames(m => ({ ...m, [k]: e.target.value }))}
-                      className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                      className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
                     <span className="text-xs text-muted-foreground">%</span>
                   </div>
                 </div>
@@ -168,8 +168,8 @@ export default function NetworkPPSCalculator() {
                   const barPct = Math.round((mpps / maxMpps) * 100);
                   return (
                     <div key={row.bytes} className="px-4 py-2.5 flex items-center gap-4 text-sm">
-                      <span className="font-mono text-white/60 w-32 shrink-0">{row.label}</span>
-                      <span className="font-mono text-white font-semibold w-28 shrink-0">{mpps.toFixed(2)} Mpps</span>
+                      <span className="font-mono text-foreground/60 w-32 shrink-0">{row.label}</span>
+                      <span className="font-mono text-foreground font-semibold w-28 shrink-0">{mpps.toFixed(2)} Mpps</span>
                       <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
                         <div className="h-full bg-violet-500 rounded-full" style={{ width: `${barPct}%` }} />
                       </div>
@@ -180,9 +180,9 @@ export default function NetworkPPSCalculator() {
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-white/80">Sizing rule of thumb</p>
-              <p>A {gbps} Gbps port at wire rate with 64-byte frames needs <strong className="text-white">{(r.table[0].ppsVal / 1e6).toFixed(2)} Mpps</strong> forwarding capacity. Routers and switches are rated in Mpps for the ASIC — make sure the chosen platform's Mpps rating exceeds your worst-case frame mix at the intended line rate.</p>
-              <p className="mt-1">For data center fabrics running jumbo frames (9000B), the same {gbps} Gbps port only needs <strong className="text-white">{(r.table[r.table.length - 1].ppsVal / 1e6).toFixed(3)} Mpps</strong> — {Math.round(r.table[0].ppsVal / r.table[r.table.length - 1].ppsVal)}× less.</p>
+              <p className="font-semibold text-foreground/80">Sizing rule of thumb</p>
+              <p>A {gbps} Gbps port at wire rate with 64-byte frames needs <strong className="text-foreground">{(r.table[0].ppsVal / 1e6).toFixed(2)} Mpps</strong> forwarding capacity. Routers and switches are rated in Mpps for the ASIC — make sure the chosen platform's Mpps rating exceeds your worst-case frame mix at the intended line rate.</p>
+              <p className="mt-1">For data center fabrics running jumbo frames (9000B), the same {gbps} Gbps port only needs <strong className="text-foreground">{(r.table[r.table.length - 1].ppsVal / 1e6).toFixed(3)} Mpps</strong> — {Math.round(r.table[0].ppsVal / r.table[r.table.length - 1].ppsVal)}× less.</p>
             </div>
           </div>
         )}

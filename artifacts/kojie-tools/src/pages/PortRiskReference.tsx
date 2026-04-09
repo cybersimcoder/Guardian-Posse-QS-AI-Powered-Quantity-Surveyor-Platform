@@ -81,7 +81,7 @@ export default function PortRiskReference() {
               <Layers className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Firewall Port Risk Reference</h1>
+              <h1 className="text-2xl font-bold text-foreground">Firewall Port Risk Reference</h1>
               <p className="text-sm text-muted-foreground">26 critical ports · Exploit history · Block/Allow recommendations · NIST 800-171 mapping</p>
             </div>
           </div>
@@ -95,13 +95,13 @@ export default function PortRiskReference() {
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-sm font-mono text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-sm font-mono text-foreground focus:border-emerald-500 focus:outline-none"
               placeholder="Search port, service, or keyword…" />
           </div>
           <div className="flex gap-1.5 flex-wrap">
             {(["All", ...RISK_ORDER.slice(0, 4)] as const).map(r => (
               <button key={r} onClick={() => setFilter(r as Risk | "All")}
-                className={`text-xs px-3 py-2 rounded-xl border font-mono transition-colors ${filter === r ? (r === "All" ? "bg-white/15 border-white/30 text-white" : `${RISK_BG[r as Risk]} ${RISK_COLORS[r as Risk]}`) : "bg-background border-border text-muted-foreground hover:border-white/20"}`}>
+                className={`text-xs px-3 py-2 rounded-xl border font-mono transition-colors ${filter === r ? (r === "All" ? "bg-white/15 border-white/30 text-foreground" : `${RISK_BG[r as Risk]} ${RISK_COLORS[r as Risk]}`) : "bg-background border-border text-muted-foreground hover:border-white/20"}`}>
                 {r}
               </button>
             ))}
@@ -112,7 +112,7 @@ export default function PortRiskReference() {
           <div className={`rounded-xl border p-4 space-y-2 ${RISK_BG[exactMatch.risk]}`}>
             <div className="flex items-center gap-3 flex-wrap">
               <span className={`text-2xl font-mono font-black ${RISK_COLORS[exactMatch.risk]}`}>{exactMatch.port}</span>
-              <span className="text-lg font-semibold text-white">{exactMatch.service}</span>
+              <span className="text-lg font-semibold text-foreground">{exactMatch.service}</span>
               <span className={`text-xs px-2 py-0.5 rounded-full border font-mono ${RISK_BG[exactMatch.risk]} ${RISK_COLORS[exactMatch.risk]}`}>{exactMatch.risk} Risk</span>
               <span className="text-xs font-mono text-muted-foreground">{exactMatch.proto}</span>
             </div>
@@ -123,7 +123,7 @@ export default function PortRiskReference() {
             </div>
             <div className="flex items-center gap-2">
               {ACTION_ICON[exactMatch.action]}
-              <span className="text-xs font-semibold text-white">{exactMatch.action}</span>
+              <span className="text-xs font-semibold text-foreground">{exactMatch.action}</span>
               {exactMatch.nistRef && <span className="text-[10px] text-muted-foreground font-mono">NIST 800-171 req. {exactMatch.nistRef}</span>}
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function PortRiskReference() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <p className="text-sm font-semibold text-white">{p.service}</p>
+                    <p className="text-sm font-semibold text-foreground">{p.service}</p>
                     <span className={`text-[9px] px-1.5 py-0.5 rounded-full border font-mono ${RISK_BG[p.risk]} ${RISK_COLORS[p.risk]}`}>{p.risk}</span>
                     <span className="flex items-center gap-1 text-[10px] text-muted-foreground">{ACTION_ICON[p.action]} {p.action}</span>
                   </div>

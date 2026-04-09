@@ -115,7 +115,7 @@ export default function MachinistFeedsAndSpeeds() {
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
           <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Feeds & Speeds</p>
-          <h1 className="text-3xl font-display font-black text-white mb-1">Feeds & Speeds Calculator</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">Feeds & Speeds Calculator</h1>
           <p className="text-sm text-muted-foreground">24 materials · HSS & carbide · End mill, drilling, turning, reaming, tapping</p>
         </div>
 
@@ -187,7 +187,7 @@ export default function MachinistFeedsAndSpeeds() {
                   return (
                     <button key={realIdx} onClick={() => setMatIdx(realIdx)}
                       className={`text-left px-3 py-2 rounded-lg border text-xs transition-all ${realIdx === matIdx ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/40"}`}>
-                      <div className={`font-semibold ${realIdx === matIdx ? "text-primary" : "text-white"}`}>{m.name}</div>
+                      <div className={`font-semibold ${realIdx === matIdx ? "text-primary" : "text-foreground"}`}>{m.name}</div>
                       <div className="text-[10px] text-muted-foreground">{toolMat === "carbide" ? `${m.sfm_carbide[0]}–${m.sfm_carbide[1]}` : `${m.sfm_hss[0]}–${m.sfm_hss[1]}`} SFM</div>
                     </button>
                   );
@@ -254,7 +254,7 @@ export default function MachinistFeedsAndSpeeds() {
               <tbody>
                 {MATERIALS.map((m, i) => (
                   <tr key={i} onClick={() => setMatIdx(i)} className={`cursor-pointer transition-colors hover:bg-primary/5 ${i === matIdx ? "bg-primary/10" : ""}`}>
-                    <td className="px-3 py-2 text-xs font-mono text-white border-t border-border/50">{m.name}</td>
+                    <td className="px-3 py-2 text-xs font-mono text-foreground border-t border-border/50">{m.name}</td>
                     <td className="px-3 py-2 text-[10px] font-mono text-muted-foreground border-t border-border/50">{m.group}</td>
                     <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#d4a843" }}>{m.sfm_hss[0]}–{m.sfm_hss[1]}</td>
                     <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{m.sfm_carbide[0]}–{m.sfm_carbide[1]}</td>

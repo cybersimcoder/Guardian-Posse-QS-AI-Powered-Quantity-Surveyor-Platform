@@ -139,13 +139,13 @@ export default function MachinistKnurling() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         <div>
           <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Precision Knurling</p>
-          <h1 className="text-3xl font-display font-black text-white mb-1">Knurling Tracker Calculator</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">Knurling Tracker Calculator</h1>
           <p className="text-sm text-muted-foreground leading-relaxed">Fix the drunken knurl — find the exact diameter where your knurl pitch tracks cleanly. The knurl wheel must return to the same groove it started in, or it double-tracks.</p>
         </div>
 
         <div className="rounded-xl border p-4 space-y-1" style={{ borderColor: "rgba(212,168,67,0.25)", background: "rgba(212,168,67,0.05)" }}>
           <p className="text-xs font-mono font-bold" style={{ color: "#d4a843" }}>The Problem Most Machinists Solve By Trial and Error</p>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">For a knurl pattern to track cleanly, the circumference of the workpiece must be an exact integer multiple of the knurl pitch. If it's not, the wheel wanders — creating a "drunken" or double-pattern knurl. The formula: <span className="text-white font-mono">Good Diameter = (n × pitch) / π</span> for any integer n. This calculator finds the nearest clean diameters above and below your target.</p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">For a knurl pattern to track cleanly, the circumference of the workpiece must be an exact integer multiple of the knurl pitch. If it's not, the wheel wanders — creating a "drunken" or double-pattern knurl. The formula: <span className="text-foreground font-mono">Good Diameter = (n × pitch) / π</span> for any integer n. This calculator finds the nearest clean diameters above and below your target.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-6">
@@ -173,7 +173,7 @@ export default function MachinistKnurling() {
                 {KNURL_PITCHES.map((p, i) => (
                   <button key={i} onClick={() => setPitchIdx(i)}
                     className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${pitchIdx === i ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
-                    <div className={`text-xs font-semibold ${pitchIdx === i ? "text-primary" : "text-white"}`}>{p.label}</div>
+                    <div className={`text-xs font-semibold ${pitchIdx === i ? "text-primary" : "text-foreground"}`}>{p.label}</div>
                     <div className="text-[10px] text-muted-foreground">{p.dp > 0 ? `Pitch: ${p.pitch_in.toFixed(6)}" (${(p.pitch_in * 25.4).toFixed(4)} mm)` : "Enter custom pitch below"} · {p.desc}</div>
                   </button>
                 ))}
@@ -190,7 +190,7 @@ export default function MachinistKnurling() {
                 {KNURL_TYPES.map(t => (
                   <button key={t.key} onClick={() => setKnurlType(t.key)}
                     className={`p-2 rounded-lg border text-center transition-all ${knurlType === t.key ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
-                    <div className={`text-[10px] font-mono font-bold ${knurlType === t.key ? "text-primary" : "text-white"}`}>{t.label}</div>
+                    <div className={`text-[10px] font-mono font-bold ${knurlType === t.key ? "text-primary" : "text-foreground"}`}>{t.label}</div>
                   </button>
                 ))}
               </div>
@@ -250,7 +250,7 @@ export default function MachinistKnurling() {
                           return (
                             <tr key={i} className={isNearest ? "bg-primary/10" : "hover:bg-primary/5"}>
                               <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#d4a843" }}>{r.grooves}</td>
-                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50 text-white">{r.dia.toFixed(4)}"</td>
+                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50 text-foreground">{r.dia.toFixed(4)}"</td>
                               <td className="px-3 py-2 text-xs font-mono border-t border-border/50 text-muted-foreground">{(r.dia * 25.4).toFixed(3)}</td>
                               <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: isTarget ? "#00cca0" : r.variance > 0 ? "#818cf8" : "#f97316" }}>
                                 {r.variance >= 0 ? "+" : ""}{(r.variance * 1000).toFixed(2)} thou
@@ -272,11 +272,11 @@ export default function MachinistKnurling() {
         </div>
 
         <div className="rounded-xl border border-border p-4 space-y-2 bg-card text-[11px] font-mono text-muted-foreground leading-relaxed">
-          <p className="font-bold text-white text-xs">Shop Notes</p>
-          <p>• <span className="text-white">Diamond knurl</span> requires two passes — left-hand and right-hand wheels. Each must be aligned before engaging. Cross-slide pressure must be consistent.</p>
-          <p>• <span className="text-white">Feed rate</span>: 0.015–0.020 IPR for most knurls. Slow feed = more pressure = deeper groove. Increase RPM to reduce pressure on the part.</p>
-          <p>• <span className="text-white">Knurl before turning to final OD</span>: the knurl raises the surface by 0.003–0.008". Knurl first, then turn to finish diameter if tolerance matters.</p>
-          <p>• <span className="text-white">Lubrication</span>: cutting oil improves groove quality in steel. Dry in aluminum — oil can load the knurl wheel.</p>
+          <p className="font-bold text-foreground text-xs">Shop Notes</p>
+          <p>• <span className="text-foreground">Diamond knurl</span> requires two passes — left-hand and right-hand wheels. Each must be aligned before engaging. Cross-slide pressure must be consistent.</p>
+          <p>• <span className="text-foreground">Feed rate</span>: 0.015–0.020 IPR for most knurls. Slow feed = more pressure = deeper groove. Increase RPM to reduce pressure on the part.</p>
+          <p>• <span className="text-foreground">Knurl before turning to final OD</span>: the knurl raises the surface by 0.003–0.008". Knurl first, then turn to finish diameter if tolerance matters.</p>
+          <p>• <span className="text-foreground">Lubrication</span>: cutting oil improves groove quality in steel. Dry in aluminum — oil can load the knurl wheel.</p>
         </div>
       </div>
     </>

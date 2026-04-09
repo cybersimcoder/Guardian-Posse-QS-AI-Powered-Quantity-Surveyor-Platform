@@ -61,7 +61,7 @@ export default function TCPThroughputCalculator() {
               <Activity className="w-6 h-6 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">TCP Throughput Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">TCP Throughput Calculator</h1>
               <p className="text-sm text-muted-foreground">Bandwidth-Delay Product · Window Size · Wire-rate efficiency</p>
             </div>
           </div>
@@ -89,19 +89,19 @@ export default function TCPThroughputCalculator() {
               <div key={f.label}>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">{f.label}</label>
                 <input type="number" value={f.val} onChange={e => f.set(e.target.value)} placeholder={f.ph}
-                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
               </div>
             ))}
           </div>
           <div className="flex items-center gap-3">
             <input type="checkbox" id="ws" checked={windowScaling} onChange={e => setWindowScaling(e.target.checked)}
               className="rounded border-border" />
-            <label htmlFor="ws" className="text-sm text-white cursor-pointer">TCP Window Scaling enabled (RFC 1323)</label>
+            <label htmlFor="ws" className="text-sm text-foreground cursor-pointer">TCP Window Scaling enabled (RFC 1323)</label>
             {windowScaling && (
               <div className="flex items-center gap-2 ml-4">
                 <label className="text-xs text-muted-foreground">Scale exponent (0–14):</label>
                 <input type="number" value={scalingFactor} onChange={e => setScalingFactor(e.target.value)}
-                  min="0" max="14" className="w-16 bg-background border border-border rounded-lg px-2 py-1 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                  min="0" max="14" className="w-16 bg-background border border-border rounded-lg px-2 py-1 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
                 <span className="text-xs text-muted-foreground">× {Math.pow(2, parseInt(scalingFactor) || 0).toLocaleString()}</span>
               </div>
             )}
@@ -114,7 +114,7 @@ export default function TCPThroughputCalculator() {
               {[
                 { label: "Max TCP Throughput", value: r.actualMbps >= 1000 ? `${(r.actualMbps/1000).toFixed(2)} Gbps` : `${r.actualMbps.toFixed(1)} Mbps`, color: r.utilization > 80 ? "text-green-400" : r.utilization > 40 ? "text-yellow-400" : "text-red-400" },
                 { label: "Link Utilization", value: `${r.utilization.toFixed(1)}%`, color: r.utilization > 80 ? "text-green-400" : r.utilization > 40 ? "text-yellow-400" : "text-red-400" },
-                { label: "Bandwidth-Delay Product", value: r.bdpMB >= 1 ? `${r.bdpMB.toFixed(2)} MB` : `${r.bdpKB.toFixed(1)} KB`, color: "text-white" },
+                { label: "Bandwidth-Delay Product", value: r.bdpMB >= 1 ? `${r.bdpMB.toFixed(2)} MB` : `${r.bdpKB.toFixed(1)} KB`, color: "text-foreground" },
                 { label: "Effective Window", value: r.effectiveWindowKB >= 1024 ? `${(r.effectiveWindowKB/1024).toFixed(1)} MB` : `${r.effectiveWindowKB.toFixed(0)} KB`, color: r.windowSufficient ? "text-green-400" : "text-red-400" },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
@@ -130,12 +130,12 @@ export default function TCPThroughputCalculator() {
                   <AlertTriangle className="w-4 h-4" /> TCP Window is the bottleneck — not the link
                 </div>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  Your link can carry <strong className="text-white">{parseFloat(speedMbps).toLocaleString()} Mbps</strong> but TCP's window size limits you to <strong className="text-yellow-300">{r.windowLimitedMbps.toFixed(1)} Mbps</strong>. The BDP is <strong className="text-white">{r.bdpKB.toFixed(0)} KB</strong> — your window must be at least this large to fill the pipe.
+                  Your link can carry <strong className="text-foreground">{parseFloat(speedMbps).toLocaleString()} Mbps</strong> but TCP's window size limits you to <strong className="text-yellow-300">{r.windowLimitedMbps.toFixed(1)} Mbps</strong>. The BDP is <strong className="text-foreground">{r.bdpKB.toFixed(0)} KB</strong> — your window must be at least this large to fill the pipe.
                   {!windowScaling && r.neededScaleExp > 0 && (
-                    <> Enable TCP Window Scaling (RFC 1323) with exponent ≥ <strong className="text-white">{r.neededScaleExp}</strong> to reach wire rate. On Linux: <code className="text-green-400 bg-black/30 px-1 rounded">sysctl -w net.core.rmem_max=33554432</code>.</>
+                    <> Enable TCP Window Scaling (RFC 1323) with exponent ≥ <strong className="text-foreground">{r.neededScaleExp}</strong> to reach wire rate. On Linux: <code className="text-green-400 bg-black/30 px-1 rounded">sysctl -w net.core.rmem_max=33554432</code>.</>
                   )}
                   {windowScaling && (
-                    <> With scaling you need an effective window of <strong className="text-white">{r.neededWindowKB.toLocaleString()} KB</strong>.</>
+                    <> With scaling you need an effective window of <strong className="text-foreground">{r.neededWindowKB.toLocaleString()} KB</strong>.</>
                   )}
                 </p>
               </div>
@@ -149,10 +149,10 @@ export default function TCPThroughputCalculator() {
             )}
 
             <div className="bg-card border border-border rounded-xl p-4 space-y-2 text-xs text-muted-foreground">
-              <p className="font-semibold text-white/80 text-sm">The math</p>
-              <p>BDP = {parseFloat(speedMbps)} Mbps × {parseFloat(rttMs)} ms / 8 = <strong className="text-white">{r.bdpKB.toFixed(1)} KB</strong> — this is how much data is "in flight" on the wire at any moment.</p>
-              <p>TCP max throughput = window size / RTT = {r.effectiveWindowKB.toFixed(0)} KB × 8 / {parseFloat(rttMs)}ms = <strong className="text-white">{r.windowLimitedMbps.toFixed(1)} Mbps</strong></p>
-              <p>Actual throughput = min(link speed, window-limited rate) = min({parseFloat(speedMbps)}, {r.windowLimitedMbps.toFixed(1)}) = <strong className="text-white">{r.actualMbps.toFixed(1)} Mbps</strong></p>
+              <p className="font-semibold text-foreground/80 text-sm">The math</p>
+              <p>BDP = {parseFloat(speedMbps)} Mbps × {parseFloat(rttMs)} ms / 8 = <strong className="text-foreground">{r.bdpKB.toFixed(1)} KB</strong> — this is how much data is "in flight" on the wire at any moment.</p>
+              <p>TCP max throughput = window size / RTT = {r.effectiveWindowKB.toFixed(0)} KB × 8 / {parseFloat(rttMs)}ms = <strong className="text-foreground">{r.windowLimitedMbps.toFixed(1)} Mbps</strong></p>
+              <p>Actual throughput = min(link speed, window-limited rate) = min({parseFloat(speedMbps)}, {r.windowLimitedMbps.toFixed(1)}) = <strong className="text-foreground">{r.actualMbps.toFixed(1)} Mbps</strong></p>
             </div>
           </div>
         )}

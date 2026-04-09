@@ -105,6 +105,8 @@ All four deployable packages are at 0 runtime-breaking TypeScript errors and all
 - 0 TypeScript errors.
 - `useCalcParam` hook simplified; all 15 calculator call sites updated.
 - `SaveToProject` dead-state branches eliminated.
+- **Dark/Light theme system COMPLETE**: `src/hooks/useTheme.tsx` (ThemeProvider + useTheme context, localStorage key `kj_theme`, defaults dark); `.light` CSS variables in `index.css`; nav always forced dark via `.light nav { ... }` override; theme toggle in Nav (desktop icon + mobile drawer row) and Footer; ThemeProvider wraps App.tsx.
+- **text-white → text-foreground sweep COMPLETE**: All semantic content text across all 189 calculator pages now uses `text-foreground` (adapts to dark/light mode). Only genuine hardcoded-dark-background elements retain `text-white` (DownloadGate modal `bg-[#0f1117]`, Nav always-dark, RegulationsLibrary `bg-gray-950`, `bg-primary` buttons). 0 TypeScript errors.
 
 ## User Preferences
 

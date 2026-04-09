@@ -77,7 +77,7 @@ export default function VoIPBandwidthCalculator() {
               <Phone className="w-6 h-6 text-violet-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">VoIP Bandwidth Calculator</h1>
+              <h1 className="text-2xl font-bold text-foreground">VoIP Bandwidth Calculator</h1>
               <p className="text-sm text-muted-foreground">G.711 · G.729 · G.722 · Opus · AMR-WB · SIP trunk sizing</p>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function VoIPBandwidthCalculator() {
               {Object.entries(CODECS).map(([k, v]) => (
                 <button key={k} onClick={() => setCodec(k)}
                   className={`text-left px-3 py-2 rounded-lg border text-xs transition-colors ${codec === k ? "bg-violet-500/15 border-violet-500/50 text-violet-300" : "bg-background border-border text-muted-foreground hover:border-violet-500/30"}`}>
-                  <span className="font-mono font-bold text-white/90 block">{v.label}</span>
+                  <span className="font-mono font-bold text-foreground/90 block">{v.label}</span>
                   <span className="text-[10px] opacity-70">{v.bitrate} kbps payload · {v.packetMs}ms packets</span>
                 </button>
               ))}
@@ -104,12 +104,12 @@ export default function VoIPBandwidthCalculator() {
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Concurrent Calls</label>
               <input type="number" value={calls} onChange={e => setCalls(e.target.value)} min="1"
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:border-violet-500 focus:outline-none" />
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono text-foreground focus:border-violet-500 focus:outline-none" />
             </div>
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Direction</label>
               <select value={direction} onChange={e => setDirection(e.target.value as "bi"|"uni")}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none">
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-violet-500 focus:outline-none">
                 <option value="bi">Bidirectional (normal calls)</option>
                 <option value="uni">Unidirectional (one-way stream)</option>
               </select>
@@ -117,7 +117,7 @@ export default function VoIPBandwidthCalculator() {
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Network Layer</label>
               <select value={overhead} onChange={e => setOverhead(e.target.value as "eth"|"mpls"|"ipv6")}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none">
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:border-violet-500 focus:outline-none">
                 <option value="eth">Ethernet / IPv4 (54B headers)</option>
                 <option value="mpls">MPLS / IPv4 (58B headers)</option>
                 <option value="ipv6">IPv6 / Ethernet (74B headers)</option>
@@ -137,17 +137,17 @@ export default function VoIPBandwidthCalculator() {
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
                   <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
-                  <p className="text-lg font-mono font-bold text-white">{k.value}</p>
+                  <p className="text-lg font-mono font-bold text-foreground">{k.value}</p>
                 </div>
               ))}
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4 space-y-2">
-              <p className="text-xs font-semibold text-white/70">Selected codec: {r.c.label}</p>
+              <p className="text-xs font-semibold text-foreground/70">Selected codec: {r.c.label}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{r.c.desc}</p>
               <p className="text-xs text-yellow-300/80">{r.jitterNote}</p>
               {r.recommended && (
-                <p className="text-xs text-primary mt-2">Recommended circuit: <strong className="text-white">{r.recommended.label}</strong> (at 75% voice utilization rule)</p>
+                <p className="text-xs text-primary mt-2">Recommended circuit: <strong className="text-foreground">{r.recommended.label}</strong> (at 75% voice utilization rule)</p>
               )}
             </div>
 
@@ -158,7 +158,7 @@ export default function VoIPBandwidthCalculator() {
               <div className="divide-y divide-border/50">
                 {r.maxCallsTable.map(row => (
                   <div key={row.circuit} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                    <span className="font-mono text-white/70">{row.circuit}</span>
+                    <span className="font-mono text-foreground/70">{row.circuit}</span>
                     <span className={`font-mono font-bold ${row.maxCalls >= parseInt(calls) ? "text-green-400" : "text-muted-foreground"}`}>
                       {row.maxCalls.toLocaleString()} calls
                     </span>

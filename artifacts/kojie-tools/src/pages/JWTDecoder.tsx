@@ -40,11 +40,11 @@ function ClaimRow({ k, v, warn }: { k: string; v: unknown; warn?: string }) {
     <div className="flex items-start gap-3 py-2 border-b border-border/40 last:border-0 group">
       <span className="text-xs font-mono text-emerald-400 shrink-0 w-24">{k}</span>
       <div className="flex-1 min-w-0">
-        <span className={`text-xs font-mono break-all ${warn ? "text-yellow-400" : "text-white"}`}>{str}</span>
+        <span className={`text-xs font-mono break-all ${warn ? "text-yellow-400" : "text-foreground"}`}>{str}</span>
         {date && <p className={`text-[10px] font-mono mt-0.5 ${k === "exp" && isPast ? "text-red-400" : "text-muted-foreground"}`}>{date} ({drift})</p>}
         {warn && <p className="text-[10px] text-yellow-400 mt-0.5">⚠ {warn}</p>}
       </div>
-      <button onClick={copy} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-white transition-all shrink-0">
+      <button onClick={copy} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-all shrink-0">
         {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
       </button>
     </div>
@@ -96,7 +96,7 @@ export default function JWTDecoder() {
               <Code2 className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">JWT Decoder</h1>
+              <h1 className="text-2xl font-bold text-foreground">JWT Decoder</h1>
               <p className="text-sm text-muted-foreground">Decode header · payload · claims — 100% client-side, token never leaves your browser</p>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function JWTDecoder() {
             onChange={e => setToken(e.target.value)}
             rows={4}
             placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
-            className="w-full bg-card border border-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:border-emerald-500 focus:outline-none resize-none"
+            className="w-full bg-card border border-border rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:border-emerald-500 focus:outline-none resize-none"
             autoComplete="off" spellCheck={false}
           />
         </div>
@@ -159,10 +159,10 @@ export default function JWTDecoder() {
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-background/50">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                  <p className="text-xs font-mono font-bold text-white">HEADER</p>
+                  <p className="text-xs font-mono font-bold text-foreground">HEADER</p>
                   <span className="text-[10px] text-muted-foreground">{parsed.header.alg} · {parsed.header.typ}</span>
                 </div>
-                <button onClick={() => copyJson(parsed.header, setCopiedHeader)} className="text-muted-foreground hover:text-white">
+                <button onClick={() => copyJson(parsed.header, setCopiedHeader)} className="text-muted-foreground hover:text-foreground">
                   {copiedHeader ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
@@ -178,10 +178,10 @@ export default function JWTDecoder() {
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-background/50">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-purple-400" />
-                  <p className="text-xs font-mono font-bold text-white">PAYLOAD</p>
+                  <p className="text-xs font-mono font-bold text-foreground">PAYLOAD</p>
                   <span className="text-[10px] text-muted-foreground">{Object.keys(parsed.payload).length} claims</span>
                 </div>
-                <button onClick={() => copyJson(parsed.payload, setCopiedPayload)} className="text-muted-foreground hover:text-white">
+                <button onClick={() => copyJson(parsed.payload, setCopiedPayload)} className="text-muted-foreground hover:text-foreground">
                   {copiedPayload ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>

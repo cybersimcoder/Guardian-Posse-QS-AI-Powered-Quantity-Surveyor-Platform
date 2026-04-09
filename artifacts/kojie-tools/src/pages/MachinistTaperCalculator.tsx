@@ -189,7 +189,7 @@ export default function MachinistTaperCalculator() {
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         <div>
           <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Taper Reference</p>
-          <h1 className="text-3xl font-display font-black text-white mb-1">Taper Reference & Calculator</h1>
+          <h1 className="text-3xl font-display font-black text-foreground mb-1">Taper Reference & Calculator</h1>
           <p className="text-sm text-muted-foreground">Morse · CAT/BT · HSK · R8 · 5C · Jacobs · Brown & Sharpe · Custom taper angle · Ball gauge offset</p>
         </div>
 
@@ -216,7 +216,7 @@ export default function MachinistTaperCalculator() {
                 <tbody>
                   {filtered.map(t => (
                     <tr key={t.key} onClick={() => setSelected(t)} className={`cursor-pointer transition-colors hover:bg-primary/5 ${selected?.key === t.key ? "bg-primary/10" : ""}`}>
-                      <td className="px-3 py-2.5 text-xs font-mono font-bold text-white border-t border-border/50">{t.name}</td>
+                      <td className="px-3 py-2.5 text-xs font-mono font-bold text-foreground border-t border-border/50">{t.name}</td>
                       <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{t.large_d.toFixed(4)}</td>
                       <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{t.small_d.toFixed(4)}</td>
                       <td className="px-3 py-2.5 text-xs font-mono text-muted-foreground border-t border-border/50">{t.length.toFixed(3)}</td>
@@ -247,7 +247,7 @@ export default function MachinistTaperCalculator() {
                   ].map(r => (
                     <div key={r.l} className="flex justify-between items-center">
                       <span className="text-[10px] font-mono text-muted-foreground">{r.l}</span>
-                      <span className="text-[11px] font-mono font-bold text-white">{r.v}</span>
+                      <span className="text-[11px] font-mono font-bold text-foreground">{r.v}</span>
                     </div>
                   ))}
                 </div>
