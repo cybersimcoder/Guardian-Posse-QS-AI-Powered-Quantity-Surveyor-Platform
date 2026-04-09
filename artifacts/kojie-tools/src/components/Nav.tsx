@@ -408,8 +408,9 @@ export default function Nav() {
             </div>
           </button>
 
-          {/* Center nav — flex-1 fills middle, items flow left-to-right */}
-          <div className="hidden lg:flex flex-1 items-center gap-0.5">
+          {/* Center nav — scrollable categories, fills middle */}
+          <div className="hidden lg:flex flex-1 min-w-0 overflow-hidden items-center">
+            <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
             {CATEGORIES.map(cat => {
               const isOpen = activeCategory === cat.key;
               const isCatActive = activeCategoryKey === cat.key;
@@ -493,9 +494,11 @@ export default function Nav() {
                 </div>
               );
             })}
+            </div>
+          </div>
 
-            {/* Pro Tools dropdown */}
-            <div className="relative">
+          {/* Pro Tools dropdown — pinned, always visible */}
+          <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
               <button
                 onClick={() => toggleCategory("pro")}
                 className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 border ${
@@ -531,8 +534,6 @@ export default function Nav() {
                 </div>
               )}
             </div>
-
-          </div>
 
           {/* Right side — shrink-0 so it never yields to center overflow */}
           <div className="hidden lg:flex items-center gap-1 shrink-0">
