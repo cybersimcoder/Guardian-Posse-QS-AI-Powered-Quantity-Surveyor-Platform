@@ -359,6 +359,7 @@ const PRO_TOOLS = [
 ];
 
 export default function Nav() {
+  const { theme, toggle: toggleTheme } = useTheme();
   const [loc, setLoc] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -563,6 +564,15 @@ export default function Nav() {
             </a>
           </div>
 
+          {/* Theme toggle — desktop */}
+          <button
+            onClick={toggleTheme}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors ml-1"
+          >
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(o => !o)}
@@ -660,6 +670,13 @@ export default function Nav() {
             >
               AUTOSPEC — Automation Tools ↗
             </a>
+            <button
+              onClick={toggleTheme}
+              className="flex items-center gap-2 w-full mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm hover:bg-white/5 transition-colors"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4 text-orange-400" /> : <Moon className="w-4 h-4 text-orange-400" />}
+              {theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            </button>
             <a
               href={PLATFORM_URL}
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-bold"

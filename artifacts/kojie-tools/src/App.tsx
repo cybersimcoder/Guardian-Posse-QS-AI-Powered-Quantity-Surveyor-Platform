@@ -106,6 +106,7 @@ import LoadTestCalculator from "@/pages/LoadTestCalculator";
 import ApiRetryBackoff from "@/pages/ApiRetryBackoff";
 import SprintPlanner from "@/pages/SprintPlanner";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "@/hooks/useTheme";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
@@ -478,14 +479,14 @@ function RouteTracker() {
 
 function App() {
   return (
-    <>
+    <ThemeProvider>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <PixelTracker />
         <RouteTracker />
         <Router />
       </WouterRouter>
       <Toaster />
-    </>
+    </ThemeProvider>
   );
 }
 
