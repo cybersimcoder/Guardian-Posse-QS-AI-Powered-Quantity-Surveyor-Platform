@@ -404,6 +404,93 @@ export default function MonteCarloAnalysis() {
             </div>
           )}
 
+          {/* ── Contingency Gap Analysis ─────────────────────────────────────── */}
+          {(() => {
+            const p85 = result.costPercentiles.P85;
+            const p50 = result.costPercentiles.P50;
+            const bac = result.inputs.BAC;
+            const gapP85 = p85 - bac;
+            const gapP50 = p50 - bac;
+            const contingencyNeeded = Math.max(0, gapP85);
+            const contingencyPct = bac > 0 ? (contingencyNeeded / bac) * 100 : 0;
+            const rangeMin = result.costPercentiles.P10 ?? p50;
+            const rangeMax = result.costPercentiles.P95;
+            const rangeSpan = rangeMax - rangeMin || 1;
+            const bacPos = Math.max(0, Math.min(100, ((bac - rangeMin) / rangeSpan) * 100));
+            const p85Pos = Math.max(0, Math.min(100, ((p85 - rangeMin) / rangeSpan) * 100));
+            return (
+              <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-primary" />
+                  <h3 className="text-sm font-semibold text-foreground">Contingency Gap Analysis</h3>
+                  <span className="text-[10px] font-mono text-muted-foreground border border-border/50 rounded px-1.5 py-0.5">DOE O 413.3B · AACE RP 41R-08</span>
+                </div>
+
+                {/* Cost range ruler P10 → P95 */}
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[9px] font-mono text-muted-foreground mb-1">
+                    <span>P10 (optimistic)</span>
+                    <span>P95 (worst case)</span>
+                  </div>
+                  <div className="relative h-4 bg-white/4 rounded-full overflow-visible">
+                    {/* Gradient fill P10→P95 */}
+                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-green-500/30 via-yellow-500/30 to-red-500/30" />
+                    {/* BAC marker */}
+                    <div
+                      className="absolute top-1/2 -translate-y-1/2 w-0.5 h-6 bg-sky-400 z-10"
+                      style={{ left: `${bacPos}%` }}
+                      title={`BAC: ${fmt$(bac)}`}
+                    />
+                    {/* P85 marker */}
+                    <div
+                      className="absolute top-1/2 -translate-y-1/2 w-0.5 h-6 bg-primary z-10"
+                      style={{ left: `${p85Pos}%` }}
+                      title={`P85: ${fmt$(p85)}`}
+                    />
+                  </div>
+                  <div className="flex justify-between text-[9px] font-mono">
+                    <span className="text-muted-foreground">{fmt$(rangeMin, true)}</span>
+                    <div className="flex gap-3">
+                      <span className="text-sky-400">▲ BAC {fmt$(bac, true)}</span>
+                      <span className="text-primary">▲ P85 {fmt$(p85, true)}</span>
+                    </div>
+                    <span className="text-muted-foreground">{fmt$(rangeMax, true)}</span>
+                  </div>
+                </div>
+
+                {/* Gap summary */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="p-3 rounded-lg border border-border bg-background/40 text-center">
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase mb-1">P50 vs BAC</p>
+                    <p className={cn("text-lg font-mono font-bold", gapP50 > 0 ? "text-red-400" : "text-green-400")}>
+                      {gapP50 >= 0 ? "+" : ""}{fmt$(gapP50, true)}
+                    </p>
+                    <p className="text-[9px] text-muted-foreground">50% exposure</p>
+                  </div>
+                  <div className="p-3 rounded-lg border border-primary/25 bg-primary/5 text-center">
+                    <p className="text-[10px] font-mono text-primary uppercase mb-1">P85 vs BAC ★</p>
+                    <p className={cn("text-lg font-mono font-bold", gapP85 > 0 ? "text-red-400" : "text-green-400")}>
+                      {gapP85 >= 0 ? "+" : ""}{fmt$(gapP85, true)}
+                    </p>
+                    <p className="text-[9px] text-muted-foreground">DOE target</p>
+                  </div>
+                  <div className="p-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 text-center">
+                    <p className="text-[10px] font-mono text-yellow-400 uppercase mb-1">Reserve Needed</p>
+                    <p className="text-lg font-mono font-bold text-yellow-400">{fmt$(contingencyNeeded, true)}</p>
+                    <p className="text-[9px] text-muted-foreground">{contingencyPct.toFixed(1)}% of BAC</p>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
+                  {contingencyNeeded > 0
+                    ? `To fund at P85 confidence (DOE O 413.3B requirement), a contingency reserve of ${fmt$(contingencyNeeded, true)} (${contingencyPct.toFixed(1)}% of BAC) is needed above current budget. This should be held as management reserve and released only at formal CD gate review.`
+                    : `Current BAC exceeds the P85 estimate — budget appears sufficient at 85% confidence. Continue monitoring CPI/SPI trends as the project progresses.`
+                  }
+                </p>
+              </div>
+            );
+          })()}
+
           {/* ── Tabs ───────────────────────────────────────────────────────── */}
           <div className="flex gap-1 border border-border rounded-xl p-1 bg-card w-fit">
             {(["cost", "schedule", "tornado", "inputs"] as const).map(tab => (
@@ -586,7 +673,7 @@ export default function MonteCarloAnalysis() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
+                    <tr className="border-b border-border/20">
                       <td className="py-2 pr-4 text-muted-foreground">Days remaining</td>
                       {["P50","P75","P80","P85","P90","P95"].map(p => (
                         <td key={p} className={cn("text-right py-2 px-2", p === "P85" ? "text-cyan-400 font-bold" : "text-foreground")}>
@@ -594,8 +681,42 @@ export default function MonteCarloAnalysis() {
                         </td>
                       ))}
                     </tr>
+                    <tr>
+                      <td className="py-2 pr-4 text-muted-foreground">Calendar finish</td>
+                      {["P50","P75","P80","P85","P90","P95"].map(p => {
+                        const days = result.schedPercentiles[p];
+                        if (days == null) return <td key={p} className="text-right py-2 px-2 text-muted-foreground">—</td>;
+                        const d = new Date(Date.now() + days * 86400000);
+                        return (
+                          <td key={p} className={cn("text-right py-2 px-2", p === "P85" ? "text-cyan-400 font-bold" : "text-muted-foreground")}>
+                            {d.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                          </td>
+                        );
+                      })}
+                    </tr>
                   </tbody>
                 </table>
+              </div>
+
+              {/* Completion date spotlight */}
+              <div className="grid grid-cols-3 gap-3 pt-1">
+                {[
+                  { label: "P50 Finish (Likely)",        pKey: "P50", color: "text-foreground",   border: "border-border" },
+                  { label: "P85 Finish (DOE Target) ★",  pKey: "P85", color: "text-cyan-400",     border: "border-cyan-500/30 bg-cyan-500/5" },
+                  { label: "P95 Finish (Worst Case)",     pKey: "P95", color: "text-red-400",      border: "border-red-500/20" },
+                ].map(({ label, pKey, color, border }) => {
+                  const days = result.schedPercentiles[pKey];
+                  const d = days != null ? new Date(Date.now() + days * 86400000) : null;
+                  return (
+                    <div key={pKey} className={cn("p-3 rounded-xl border text-center", border)}>
+                      <p className="text-[10px] font-mono text-muted-foreground mb-1">{label}</p>
+                      <p className={cn("text-base font-bold font-mono", color)}>
+                        {d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                      </p>
+                      {days != null && <p className="text-[9px] text-muted-foreground mt-0.5">{fmtDays(days)} from today</p>}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -603,50 +724,92 @@ export default function MonteCarloAnalysis() {
           {/* ── Tornado Chart ───────────────────────────────────────────────── */}
           {activeTab === "tornado" && (
             <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground">Sensitivity / Tornado — Cost Risk Drivers</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Ranked by contribution to total cost variance (Bernoulli variance decomposition) · bar width = 1σ cost impact
-                </p>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Sensitivity Tornado — Cost &amp; Schedule Risk Drivers</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Ranked by cost variance contribution · dual bars show cost (left) and schedule (right) σ impact
+                  </p>
+                </div>
+                <div className="flex gap-3 shrink-0">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-2 rounded-sm bg-primary/70" />
+                    <span className="text-[10px] font-mono text-muted-foreground">Cost σ</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-2 rounded-sm bg-cyan-400/50" />
+                    <span className="text-[10px] font-mono text-muted-foreground">Schedule σ</span>
+                  </div>
+                </div>
               </div>
-              <div className="space-y-2.5">
+
+              {/* Column headers */}
+              <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wider">
+                <div className="w-44 text-right shrink-0">Driver</div>
+                <div className="flex-1 text-center">← Cost Impact (1σ)</div>
+                <div className="flex-1 text-center">Schedule Impact (1σ) →</div>
+                <div className="w-8 shrink-0" />
+              </div>
+
+              <div className="space-y-2">
                 {result.tornado.map((t, i) => {
-                  const barWidth = tornadoMax > 0 ? Math.round((t.costStd / tornadoMax) * 100) : 0;
+                  const costMax  = Math.max(...result.tornado.map(x => x.costStd), 1);
+                  const schedMax = Math.max(...result.tornado.map(x => x.schedStd), 1);
+                  const costBarPct  = Math.max(Math.round((t.costStd / costMax) * 100), 1);
+                  const schedBarPct = Math.max(Math.round((t.schedStd / schedMax) * 100), 1);
                   const color = TORNADO_COLORS[t.type] ?? "#64748b";
                   return (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="w-48 text-xs font-mono text-muted-foreground truncate text-right shrink-0">
+                    <div key={i} className="flex items-center gap-3 group">
+                      {/* Label */}
+                      <div className="w-44 text-[11px] font-mono text-muted-foreground truncate text-right shrink-0 group-hover:text-foreground transition-colors">
                         {t.label}
                       </div>
-                      <div className="flex-1 relative h-7 bg-white/4 rounded-md overflow-hidden">
-                        <div
-                          className="absolute top-0 left-0 h-full rounded-md transition-all duration-500"
-                          style={{ width: `${Math.max(barWidth, 1)}%`, backgroundColor: color, opacity: 0.75 }}
-                        />
-                        <div className="absolute inset-0 flex items-center px-3 gap-2">
-                          <span className="text-xs font-mono font-semibold" style={{ color }}>
+
+                      {/* Cost bar — grows left-to-right, right-aligned so it looks like it expands toward center */}
+                      <div className="flex-1 flex justify-end">
+                        <div className="w-full relative h-6 bg-white/3 rounded-l-md overflow-hidden flex items-center justify-end pr-2">
+                          <div
+                            className="absolute top-0 right-0 h-full rounded-l-md transition-all duration-700"
+                            style={{ width: `${costBarPct}%`, backgroundColor: color, opacity: 0.7 }}
+                          />
+                          <span className="relative text-[10px] font-mono font-bold z-10" style={{ color }}>
                             {fmt$(t.costStd, true)}
                           </span>
+                        </div>
+                      </div>
+
+                      {/* Schedule bar — grows left-to-right from center */}
+                      <div className="flex-1">
+                        <div className="relative h-6 bg-white/3 rounded-r-md overflow-hidden flex items-center pl-2">
+                          <div
+                            className="absolute top-0 left-0 h-full rounded-r-md transition-all duration-700"
+                            style={{ width: `${schedBarPct}%`, backgroundColor: "#22d3ee", opacity: 0.5 }}
+                          />
+                          <span className="relative text-[10px] font-mono text-cyan-400 z-10">
+                            {t.schedStd.toFixed(0)}d σ
+                          </span>
                           {t.firedRate != null && (
-                            <span className="text-[10px] font-mono text-white/40">
-                              fires {t.firedRate}% of runs
-                            </span>
+                            <span className="relative text-[9px] font-mono text-white/30 ml-2 z-10">{t.firedRate}%</span>
                           )}
                         </div>
                       </div>
-                      <div className="w-8 flex justify-end shrink-0">
-                        <span className="text-[10px] font-mono text-muted-foreground/60">#{i + 1}</span>
+
+                      <div className="w-8 text-right shrink-0">
+                        <span className="text-[9px] font-mono text-muted-foreground/40">#{i + 1}</span>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              {/* Legend */}
+
+              {/* Type legend */}
               <div className="flex flex-wrap gap-3 pt-3 border-t border-border/40">
                 {Object.entries(TORNADO_COLORS).map(([type, color]) => (
                   <div key={type} className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: color }} />
-                    <span className="text-[10px] font-mono capitalize text-muted-foreground">{type === "cpi" ? "CPI efficiency" : type === "spi" ? "SPI efficiency" : type}</span>
+                    <span className="text-[10px] font-mono capitalize text-muted-foreground">
+                      {type === "cpi" ? "CPI efficiency" : type === "spi" ? "SPI efficiency" : type}
+                    </span>
                   </div>
                 ))}
               </div>

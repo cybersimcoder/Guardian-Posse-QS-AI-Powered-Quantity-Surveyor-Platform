@@ -1112,6 +1112,14 @@ const STANDARDS: Standard[] = [
   },
 ];
 
+/* ─── Helpers ─────────────────────────────────────────────────────────────── */
+
+/** Split "Check Name (REG §XX.YY)" → { name, ref } */
+function extractRegRef(label: string): { name: string; ref: string | null } {
+  const m = label.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return m ? { name: m[1].trim(), ref: m[2].trim() } : { name: label, ref: null };
+}
+
 /* ─── Component ──────────────────────────────────────────────────────────── */
 
 function ResultBadge({ pass }: { pass: boolean }) {
@@ -1124,15 +1132,14 @@ export default function ComplianceChecker() {
   const [selectedStd, setSelectedStd] = useState<string>("nec");
   const [selectedCheck, setSelectedCheck] = useState<string>("");
   const [inputVals, setInputVals] = useState<Record<string, number>>({});
-  const [result, setResult] = useState<CheckResult | null>(null);
+  const [results, setResults] = useState<Record<string, CheckResult>>({});
   const [checkDef, setCheckDef] = useState<CheckDef | null>(null);
-  const [stdOpen, setStdOpen] = useState(true);
 
-  const std = STANDARDS.find(s => s.key === selectedStd);
+  const std = STANDARDS.find(s => s.key === selectedStd)!;
+  const currentResult = selectedCheck ? results[selectedCheck] : null;
 
   const pickCheck = (cid: string) => {
     setSelectedCheck(cid);
-    setResult(null);
     const def = std?.checks.find(c => c.id === cid);
     if (def) {
       setCheckDef(def);
@@ -1145,15 +1152,17 @@ export default function ComplianceChecker() {
   const pickStd = (key: string) => {
     setSelectedStd(key);
     setSelectedCheck("");
-    setResult(null);
     setCheckDef(null);
     setInputVals({});
   };
 
   const runCheck = () => {
     if (!checkDef) return;
-    setResult(checkDef.compute(inputVals));
+    const r = checkDef.compute(inputVals);
+    setResults(prev => ({ ...prev, [checkDef.id]: r }));
   };
+
+  const { name: checkName, ref: checkRef } = checkDef ? extractRegRef(checkDef.label) : { name: "", ref: null };
 
   return (
     <>
@@ -1163,93 +1172,130 @@ export default function ComplianceChecker() {
         canonical={canonical}
       />
 
-      <div className="min-h-screen bg-background py-10 px-4">
-        <div className="max-w-4xl mx-auto">
+      <div className="min-h-screen bg-background py-8 px-4">
+        <div className="max-w-7xl mx-auto">
 
           {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+          <div className="mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-2xl font-bold font-display">Code & Standard Compliance Checker</h1>
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
-                <p className="text-sm text-muted-foreground">Enter your calculated value · select a standard · get PASS/FAIL with exact code citation</p>
+                <p className="text-sm text-muted-foreground">Select a standard → pick a check → enter your values → get PASS/FAIL with exact code citation</p>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* ── Column headers (desktop only) ── */}
+          <div className="hidden lg:grid lg:grid-cols-[220px_300px_1fr] gap-4 mb-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-1">
+            <span>① Standard</span>
+            <span>② Regulation Check</span>
+            <span>③ Run Check / Result</span>
+          </div>
 
-            {/* Left: Standard + Check Picker */}
-            <div className="lg:col-span-1 space-y-4">
-              <div>
-                <button
-                  className="flex items-center justify-between w-full text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2"
-                  onClick={() => setStdOpen(o => !o)}
-                >
-                  Select Standard {stdOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                </button>
-                {stdOpen && (
-                  <div className="space-y-1">
-                    {STANDARDS.map(s => (
-                      <button
-                        key={s.key}
-                        onClick={() => pickStd(s.key)}
-                        className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all border ${
-                          selectedStd === s.key
-                            ? "bg-primary/10 border-primary/40 text-foreground"
-                            : "border-border hover:border-border/80 hover:bg-card/60 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        <div className={`font-mono font-bold text-xs ${s.color}`}>{s.shortLabel}</div>
-                        <div className="text-xs mt-0.5 truncate">{s.label.split("(")[0].trim()}</div>
-                        <div className="text-[10px] text-muted-foreground">{s.domain}</div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+          {/* ── 3-Column grid ── */}
+          <div className="grid grid-cols-1 lg:grid-cols-[220px_300px_1fr] gap-4 items-start">
 
-              {std && (
-                <div>
-                  <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2">Select Check</p>
-                  <div className="space-y-1">
-                    {std.checks.map(c => (
-                      <button
-                        key={c.id}
-                        onClick={() => pickCheck(c.id)}
-                        className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all border ${
-                          selectedCheck === c.id
-                            ? "bg-primary/10 border-primary/40 text-foreground"
-                            : "border-border hover:border-border/80 hover:bg-card/60 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {c.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {/* ── Col 1: Standards ── */}
+            <div className="space-y-1 lg:sticky lg:top-20">
+              {STANDARDS.map(s => {
+                const runCount  = s.checks.filter(c => results[c.id] !== undefined).length;
+                const passCount = s.checks.filter(c => results[c.id]?.pass === true).length;
+                const failCount = runCount - passCount;
+                return (
+                  <button
+                    key={s.key}
+                    onClick={() => pickStd(s.key)}
+                    className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all ${
+                      selectedStd === s.key
+                        ? "bg-primary/10 border-primary/40"
+                        : "border-border/50 bg-card/40 hover:border-border hover:bg-card/80"
+                    }`}
+                  >
+                    <div className={`font-mono font-bold text-xs ${s.color}`}>{s.shortLabel}</div>
+                    <div className="text-[11px] text-foreground/80 mt-0.5 leading-tight">{s.label}</div>
+                    <div className="flex items-center justify-between mt-1">
+                      <span className="text-[9px] text-muted-foreground">{s.domain}</span>
+                      <span className="text-[9px] text-muted-foreground font-mono">
+                        {runCount === 0 ? `${s.checks.length} checks` : `${passCount}✓ ${failCount > 0 ? `${failCount}✗` : ""} / ${s.checks.length}`}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Right: Inputs + Result */}
-            <div className="lg:col-span-2">
-              {!checkDef && (
-                <div className="flex flex-col items-center justify-center h-64 border border-dashed border-border rounded-xl text-muted-foreground">
-                  <ShieldCheck className="w-12 h-12 mb-3 opacity-30" />
-                  <p className="text-sm">Select a standard and check on the left to begin</p>
-                </div>
-              )}
+            {/* ── Col 2: Checks for selected standard ── */}
+            <div className="space-y-1.5 lg:max-h-[calc(100vh-220px)] lg:overflow-y-auto lg:pr-1">
+              <div className="flex items-center justify-between mb-2 px-0.5">
+                <span className={`text-xs font-bold font-mono ${std.color}`}>{std.label}</span>
+                <span className="text-[10px] text-muted-foreground">{std.checks.length} checks</span>
+              </div>
+              {std.checks.map(c => {
+                const { name, ref } = extractRegRef(c.label);
+                const r = results[c.id];
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => pickCheck(c.id)}
+                    className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all ${
+                      selectedCheck === c.id
+                        ? "bg-primary/10 border-primary/40"
+                        : r
+                          ? r.pass
+                            ? "border-green-500/30 bg-green-500/5 hover:border-green-500/50"
+                            : "border-red-500/30 bg-red-500/5 hover:border-red-500/50"
+                          : "border-border/50 bg-card/40 hover:border-border hover:bg-card/80"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1 min-w-0">
+                        {ref && (
+                          <div className={`text-[9px] font-mono font-bold mb-0.5 ${std.color}`}>{ref}</div>
+                        )}
+                        <div className="text-xs font-semibold leading-tight text-foreground">{name}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2 leading-relaxed">{c.description}</div>
+                      </div>
+                      {r && (
+                        <div className="flex-shrink-0 mt-0.5">
+                          {r.pass
+                            ? <CheckCircle2 className="w-4 h-4 text-green-400" />
+                            : <XCircle className="w-4 h-4 text-red-400" />}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-              {checkDef && (
-                <div className="space-y-5">
+            {/* ── Col 3: Run panel ── */}
+            <div>
+              {!checkDef ? (
+                <div className="flex flex-col items-center justify-center min-h-[320px] border border-dashed border-border rounded-xl text-muted-foreground">
+                  <ShieldCheck className="w-12 h-12 mb-3 opacity-20" />
+                  <p className="text-sm font-medium">Select a check from column ②</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">Enter your values and run to get PASS/FAIL with exact citation</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
                   <div className="bg-card border border-border rounded-xl p-5">
-                    <h2 className="font-semibold mb-1">{checkDef.label}</h2>
-                    <p className="text-sm text-muted-foreground mb-5">{checkDef.description}</p>
+                    {/* Reg pill */}
+                    <div className="flex items-center gap-2 flex-wrap mb-3">
+                      {checkRef && (
+                        <span className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border ${std.color} bg-muted/10 border-border/50`}>
+                          <ShieldCheck className="w-3 h-3" /> {checkRef}
+                        </span>
+                      )}
+                      <span className="text-[10px] text-muted-foreground border border-border/40 rounded-full px-2.5 py-1 font-mono">{std.shortLabel} · {std.domain}</span>
+                    </div>
+                    <h2 className="font-semibold text-base mb-1">{checkName}</h2>
+                    <p className="text-sm text-muted-foreground mb-5 leading-relaxed">{checkDef.description}</p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {checkDef.inputs.map(inp => (
@@ -1266,9 +1312,8 @@ export default function ComplianceChecker() {
                             onChange={e => {
                               const parsed = parseFloat(e.target.value);
                               setInputVals(v => ({ ...v, [inp.id]: isNaN(parsed) ? inp.defaultVal : parsed }));
-                              setResult(null);
                             }}
-                            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono"
+                            className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm font-mono focus:border-primary focus:outline-none transition-colors"
                           />
                         </div>
                       ))}
@@ -1282,23 +1327,47 @@ export default function ComplianceChecker() {
                     </button>
                   </div>
 
-                  {result && (
-                    <div className={`rounded-xl border p-5 ${result.pass ? "bg-green-500/5 border-green-500/30" : "bg-red-500/5 border-red-500/30"}`}>
+                  {currentResult && (
+                    <div className={`rounded-xl border p-5 ${currentResult.pass ? "bg-green-500/5 border-green-500/30" : "bg-red-500/5 border-red-500/30"}`}>
                       <div className="flex items-center justify-between mb-3">
-                        <ResultBadge pass={result.pass} />
-                        {result.margin !== undefined && (
-                          <span className={`text-xs font-mono ${result.pass ? "text-green-400" : "text-red-400"}`}>
-                            {result.margin > 0 ? "+" : ""}{typeof result.margin === "number" ? result.margin.toFixed(3) : result.margin} {result.marginUnit}
+                        <ResultBadge pass={currentResult.pass} />
+                        {currentResult.margin !== undefined && (
+                          <span className={`text-xs font-mono ${currentResult.pass ? "text-green-400" : "text-red-400"}`}>
+                            {currentResult.margin > 0 ? "+" : ""}{typeof currentResult.margin === "number" ? currentResult.margin.toFixed(3) : currentResult.margin} {currentResult.marginUnit}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm mb-4">{result.note}</p>
-                      <div className="flex items-start gap-2 bg-background/40 rounded-lg p-3">
-                        <AlertTriangle className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                      <p className="text-sm mb-4 leading-relaxed">{currentResult.note}</p>
+                      <div className="flex items-start gap-2 bg-background/50 rounded-xl p-3 border border-border/40">
+                        <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                         <div>
-                          <p className="text-xs font-mono text-muted-foreground font-bold uppercase tracking-wider">Code Citation</p>
-                          <p className="text-sm text-foreground mt-0.5">{result.citation}</p>
+                          <p className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider">Exact Code Citation</p>
+                          <p className="text-sm text-foreground mt-0.5 font-mono">{currentResult.citation}</p>
                         </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Other results for this standard */}
+                  {std.checks.some(c => c.id !== selectedCheck && results[c.id] !== undefined) && (
+                    <div className="bg-card border border-border/50 rounded-xl p-4">
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Other {std.shortLabel} Results This Session</p>
+                      <div className="space-y-1.5">
+                        {std.checks.filter(c => c.id !== selectedCheck && results[c.id] !== undefined).map(c => {
+                          const r = results[c.id];
+                          const { name: n, ref: rr } = extractRegRef(c.label);
+                          return (
+                            <button key={c.id} onClick={() => pickCheck(c.id)}
+                              className="w-full flex items-center gap-3 text-left hover:bg-muted/10 rounded-lg px-2 py-1.5 transition-colors">
+                              {r.pass ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400 flex-shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />}
+                              <div className="flex-1 min-w-0">
+                                {rr && <span className={`text-[9px] font-mono font-bold mr-1.5 ${std.color}`}>{rr}</span>}
+                                <span className="text-[11px] text-muted-foreground">{n}</span>
+                              </div>
+                              <span className={`text-[10px] font-mono font-bold flex-shrink-0 ${r.pass ? "text-green-400" : "text-red-400"}`}>{r.pass ? "PASS" : "FAIL"}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1311,11 +1380,15 @@ export default function ComplianceChecker() {
           <div className="mt-10 border-t border-border pt-6">
             <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-3">Standards Coverage</p>
             <div className="flex flex-wrap gap-2">
-              {STANDARDS.map(s => (
-                <span key={s.key} className={`text-xs font-mono px-2.5 py-1 rounded-full border border-border bg-card ${s.color}`}>
-                  {s.shortLabel} · {s.checks.length} checks
-                </span>
-              ))}
+              {STANDARDS.map(s => {
+                const runCount  = s.checks.filter(c => results[c.id] !== undefined).length;
+                const passCount = s.checks.filter(c => results[c.id]?.pass === true).length;
+                return (
+                  <span key={s.key} className={`text-xs font-mono px-2.5 py-1 rounded-full border border-border bg-card ${s.color}`}>
+                    {s.shortLabel} · {runCount > 0 ? `${passCount}/${runCount} run · ` : ""}{s.checks.length} checks
+                  </span>
+                );
+              })}
             </div>
             <p className="text-xs text-muted-foreground mt-3">
               Checks are based on the 2020–2023 edition of each standard. Always verify against the adopted code edition for your jurisdiction. This tool does not replace a licensed engineer's review.
