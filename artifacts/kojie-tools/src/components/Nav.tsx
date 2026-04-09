@@ -124,7 +124,7 @@ const CATEGORIES = [
   {
     key: "civil",
     label: "CIVIL",
-    fullLabel: "Civil & Structural Engineering",
+    fullLabel: "Civil, Structural & HVAC",
     twoCol: true,
     tools: [
       { label: "ASCE 7 Seismic Hazard",    path: "/seismic-hazard",                desc: "Live USGS · Ss, S1, SDS, SD1, SDC · design spectrum · any US site" },
@@ -140,6 +140,12 @@ const CATEGORIES = [
       { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
       { label: "Precipitation IDF — NOAA",  path: "/precipitation-idf",             desc: "Live NOAA Atlas 14 · design rainfall intensity · Rational Method Q=CiA" },
       { label: "Column Buckling (AISC 360)",path: "/column-buckling",               desc: "KL/r · Fcr · Pn · φcPn (LRFD) · Pn/Ωc (ASD) — 20 W-shapes + custom · AISC 360-22 §E3" },
+      { label: "Duct Sizing — Equal Friction",   path: "/hvac-duct-sizing",         desc: "Round duct diameter · velocity · rect equivalent from CFM + friction rate — ASHRAE · SMACNA" },
+      { label: "Sheet Metal Bend Allowance",     path: "/hvac-bend-allowance",      desc: "BA · BD · flat pattern length · K-factor by material & gauge · galvanized/SS/alum/copper · SMACNA" },
+      { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",      desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation equation" },
+      { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",  desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure — ACCA Manual D" },
+      { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation", desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B · EPA 608" },
+      { label: "Cooling Load Calculator",        path: "/hvac-cooling-load",        desc: "Manual J simplified · envelope + solar + internal gains → BTU/hr · tons · SHR · unit size" },
     ],
   },
   {
@@ -326,20 +332,6 @@ const CATEGORIES = [
       { label: "CNC Router — Wood & Composites",path: "/machinist-router-wood",         desc: "Machine Shop × Carpentry · chip load · feed rate IPM · plunge · DOC · O-flute/compression/straight" },
       { label: "Lathe Pipe Threading (NPT)",    path: "/machinist-pipe-threading",     desc: "Machine Shop × Pipefitters · thread depth · pass table · taper setup · RPM · ASME B1.20.1" },
       { label: "Thread Repair / Helicoil",      path: "/machinist-thread-repair",      desc: "Machine Shop × Pipefitters · STI tap drill · insert length 1D–3D · UNC/UNF/metric · product guide" },
-    ],
-  },
-  {
-    key: "hvac",
-    label: "HVAC",
-    fullLabel: "Sheet Metal & HVAC",
-    twoCol: false,
-    tools: [
-      { label: "Duct Sizing — Equal Friction",   path: "/hvac-duct-sizing",             desc: "Round duct diameter · velocity · rect equivalent from CFM + friction rate — ASHRAE · SMACNA" },
-      { label: "Sheet Metal Bend Allowance",     path: "/hvac-bend-allowance",          desc: "BA · BD · flat pattern length · K-factor by material & gauge · galvanized/SS/alum/copper · SMACNA" },
-      { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",          desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation equation" },
-      { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",      desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure — ACCA Manual D" },
-      { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation",  desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B · EPA 608" },
-      { label: "Cooling Load Calculator",       path: "/hvac-cooling-load",            desc: "Manual J simplified · envelope + solar + internal gains → BTU/hr · tons · SHR · unit size" },
     ],
   },
 ];
