@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, AlertTriangle, Clock, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 // MARSSIM NUREG-1575 minimum sample counts
@@ -42,7 +42,7 @@ interface Props {
 export default function SampleCountValidator({ projectId }: Props) {
   const { data: surveys = [], isLoading: surveysLoading } = useQuery<Survey[]>({
     queryKey: [`${API_BASE}/api/projects/${projectId}/marssim/surveys`],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/marssim/surveys`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/marssim/surveys`, { headers: apiHeaders() }).then(r => r.json()),
     staleTime: 30000,
     enabled: projectId > 0,
   });
@@ -52,7 +52,7 @@ export default function SampleCountValidator({ projectId }: Props) {
 
   const { data: units = [], isLoading: unitsLoading } = useQuery<SurveyUnit[]>({
     queryKey: [`${API_BASE}/api/marssim/surveys/${activeSurveyId}/units`],
-    queryFn: () => fetch(`${API_BASE}/api/marssim/surveys/${activeSurveyId}/units`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/marssim/surveys/${activeSurveyId}/units`, { headers: apiHeaders() }).then(r => r.json()),
     staleTime: 30000,
     enabled: !!activeSurveyId,
   });

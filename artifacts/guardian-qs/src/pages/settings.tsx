@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 const AGENT_STORAGE_KEY = "kojie_agent_config";
 
@@ -30,7 +30,7 @@ function StatusDot({ state }: { state: "ok" | "error" | "idle" | "saving" | "pin
 export default function Settings() {
   const { userEmail } = useAuth();
   const { toast } = useToast();
-  const headers = { "Content-Type": "application/json", "x-user-email": userEmail };
+  const headers = { ...apiHeaders(), "Content-Type": "application/json" };
 
   // ── Agent toggles (localStorage) ────────────────────────────────────────────
   const [agentEnabled, setAgentEnabled] = useState<Record<string, boolean>>(() => {
@@ -82,7 +82,7 @@ export default function Settings() {
   const loadSettings = useCallback(async () => {
     if (!userEmail) return;
     try {
-      const res = await fetch(`${API_BASE}/api/settings`, { headers: { "x-user-email": userEmail } });
+      const res = await fetch(`${API_BASE}/api/settings`, { headers: apiHeaders() });
       if (!res.ok) return;
       const data = await res.json() as Record<string, string | null>;
 

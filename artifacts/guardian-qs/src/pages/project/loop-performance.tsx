@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const TUNING_METHODS = ["Manual", "Ziegler-Nichols", "Cohen-Coon", "IMC", "SIMC", "Lambda", "Auto-Tune", "Model-Based"];
@@ -49,14 +49,14 @@ export default function LoopPerformance() {
 
   const { data: loops = [], isLoading } = useQuery<LoopEntry[]>({
     queryKey: ["loop-performance", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/loop-performance`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/loop-performance`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
   });
 
   const addMut = useMutation({
     mutationFn: (body: typeof EMPTY) =>
       fetch(`${API_BASE}/api/projects/${projectId}/loop-performance`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).then(r => r.json()),
     onSuccess: (res) => {
@@ -72,7 +72,7 @@ export default function LoopPerformance() {
 
   const deleteMut = useMutation({
     mutationFn: (id: number) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/loop-performance/${id}`, { method: "DELETE" }),
+      fetch(`${API_BASE}/api/projects/${projectId}/loop-performance/${id}`, { method: "DELETE", headers: apiHeaders() }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["loop-performance", projectId] }); toast({ title: "Record deleted" }); },
   });
 

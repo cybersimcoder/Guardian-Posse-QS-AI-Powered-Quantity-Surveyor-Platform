@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
+import jwt from "jsonwebtoken";
 
 export const ADMIN_EMAILS = [
   "racollins@gmail.com",
@@ -8,15 +9,73 @@ export const ADMIN_EMAILS = [
   "cpweaeo@gmail.com",
 ];
 
+const JWT_SECRET = process.env.SESSION_SECRET ?? null;
+const TOKEN_EXPIRY = "30d";
+
+if (!JWT_SECRET) {
+  console.error("[security] CRITICAL: SESSION_SECRET env var is not set — session tokens will not work.");
+}
+
+// ── Token helpers ─────────────────────────────────────────────────────────────
+
+export function generateToken(email: string, isAdmin: boolean): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  return jwt.sign({ email, isAdmin }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+}
+
+export function verifyToken(token: string): { email: string; isAdmin: boolean } | null {
+  if (!JWT_SECRET) return null;
+  try {
+    const payload = jwt.verify(token, JWT_SECRET) as { email: string; isAdmin: boolean };
+    return { email: payload.email, isAdmin: !!payload.isAdmin };
+  } catch {
+    return null;
+  }
+}
+
+// ── Request email resolution ──────────────────────────────────────────────────
+// Priority: verified JWT > raw X-User-Email header (backward compat for public callers)
+// If a token is present but invalid → returns null (rejects the claim)
+
 export function getUserEmail(req: Request): string | null {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.slice(7);
+    const payload = verifyToken(token);
+    // Token present but invalid/expired → do NOT fall back to header
+    return payload ? payload.email : null;
+  }
+  // No token — honour X-User-Email header (legacy / public callers)
   const h = req.headers["x-user-email"];
   if (!h) return null;
   return (Array.isArray(h) ? h[0] : h).trim().toLowerCase();
 }
 
+// ── requireAuth middleware ────────────────────────────────────────────────────
+// Enforces a valid Bearer token. Attach req.verifiedEmail for downstream use.
+// Use on routes that must not be reachable without an authenticated session.
+
+export function requireAuth(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (!authHeader?.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Authentication required. Please sign in." });
+    return;
+  }
+  const payload = verifyToken(authHeader.slice(7));
+  if (!payload) {
+    res.status(401).json({ error: "Session expired. Please sign in again." });
+    return;
+  }
+  (req as any).verifiedEmail = payload.email;
+  (req as any).verifiedIsAdmin = payload.isAdmin;
+  next();
+}
+
 export function isAdmin(email: string | null): boolean {
   return !!email && ADMIN_EMAILS.includes(email);
 }
+
+// ── Audit middleware ──────────────────────────────────────────────────────────
 
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();

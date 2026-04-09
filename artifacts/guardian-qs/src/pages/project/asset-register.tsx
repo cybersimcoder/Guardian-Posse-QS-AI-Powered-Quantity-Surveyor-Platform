@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const STARTER_TYPES = ["VFD", "Soft-Starter", "DOL", "Star-Delta", "Reduced Voltage", "Servo Drive", "Stepper", "Contactor-Only"];
@@ -56,14 +56,14 @@ export default function AssetRegister() {
 
   const { data: assets = [], isLoading } = useQuery<MotorAsset[]>({
     queryKey: ["motor-assets", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/motor-assets`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/motor-assets`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
   });
 
   const addMut = useMutation({
     mutationFn: (body: typeof EMPTY) =>
       fetch(`${API_BASE}/api/projects/${projectId}/motor-assets`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).then(r => r.json()),
     onSuccess: (res) => {
@@ -79,7 +79,7 @@ export default function AssetRegister() {
 
   const deleteMut = useMutation({
     mutationFn: (id: number) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/motor-assets/${id}`, { method: "DELETE" }),
+      fetch(`${API_BASE}/api/projects/${projectId}/motor-assets/${id}`, { method: "DELETE", headers: apiHeaders() }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["motor-assets", projectId] }); toast({ title: "Asset deleted" }); },
   });
 

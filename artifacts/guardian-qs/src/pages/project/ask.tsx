@@ -91,7 +91,7 @@ export default function AskQuestion() {
   // Load project photos
   useEffect(() => {
     if (!projectId) return;
-    fetch(`${API_BASE}/api/projects/${projectId}/photos`)
+    fetch(`${API_BASE}/api/projects/${projectId}/photos`, { headers: apiHeaders() })
       .then(r => r.json())
       .then((data: any) => {
         const list: Photo[] = Array.isArray(data) ? data : (data.photos ?? []);
@@ -102,7 +102,7 @@ export default function AskQuestion() {
 
   // Load suggested questions
   useEffect(() => {
-    fetch(`${API_BASE}/api/qs/suggested-questions`)
+    fetch(`${API_BASE}/api/qs/suggested-questions`, { headers: apiHeaders() })
       .then(r => r.json())
       .then((data: any) => setSuggestedQuestions(data.questions ?? []))
       .catch(() => {});

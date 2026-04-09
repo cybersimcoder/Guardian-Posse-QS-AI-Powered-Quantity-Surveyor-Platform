@@ -194,7 +194,7 @@ export default function ProjectPhotos() {
   const pollStitchJob = (jobId: string) => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/stitch/${jobId}`);
+        const res = await fetch(`${API_BASE}/api/stitch/${jobId}`, { headers: apiHeaders() });
         const job = await res.json();
         setStitchStatus(job.status);
         if (job.status === "complete" || job.status === "failed") {

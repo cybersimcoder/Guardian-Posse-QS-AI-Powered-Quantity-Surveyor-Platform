@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const INSTRUMENT_TYPES = [
@@ -68,14 +68,14 @@ export default function LoopDatasheets() {
 
   const { data: sheets = [], isLoading } = useQuery<Sheet[]>({
     queryKey: ["loop-datasheets", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/loop-datasheets`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/loop-datasheets`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
   });
 
   const addMut = useMutation({
     mutationFn: (body: typeof EMPTY_FORM) =>
       fetch(`${API_BASE}/api/projects/${projectId}/loop-datasheets`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).then(r => r.json()),
     onSuccess: (res) => {
@@ -92,7 +92,7 @@ export default function LoopDatasheets() {
 
   const deleteMut = useMutation({
     mutationFn: (id: number) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/loop-datasheets/${id}`, { method: "DELETE" }),
+      fetch(`${API_BASE}/api/projects/${projectId}/loop-datasheets/${id}`, { method: "DELETE", headers: apiHeaders() }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["loop-datasheets", projectId] });
       toast({ title: "Datasheet deleted" });

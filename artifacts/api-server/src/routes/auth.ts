@@ -3,6 +3,7 @@ import { db, leadsTable, userSessionsTable } from '@workspace/db';
 import { eq, desc } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
+import { generateToken } from '../middleware/security.js';
 
 const router = Router();
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
@@ -98,7 +99,8 @@ router.post('/auth/signup', async (req, res) => {
 
   if (isAdmin) {
     logSession({ email: normalizedEmail, name: trimmedName, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req, utmSource, utmMedium, utmCampaign, referrer });
-    return res.json({ active: true, isAdmin: true, firstTime: false });
+    const token = generateToken(normalizedEmail, true);
+    return res.json({ active: true, isAdmin: true, firstTime: false, token });
   }
 
   const existing = await db.select().from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
@@ -135,7 +137,8 @@ router.post('/auth/signup', async (req, res) => {
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
   logSession({ email: normalizedEmail, name: trimmedName, eventType: isFirstTime ? 'signup' : 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
-  return res.json({ ...status, ...trial, isAdmin: false, firstTime: isFirstTime });
+  const token = generateToken(normalizedEmail, false);
+  return res.json({ ...status, ...trial, isAdmin: false, firstTime: isFirstTime, token });
 });
 
 // ── GET /auth/trial-status?email=xxx ─────────────────────────────────────
@@ -191,7 +194,8 @@ router.post('/auth/verify-otp', async (req, res) => {
 
   if (isAdmin) {
     logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req });
-    return res.json({ active: true, isAdmin: true });
+    const token = generateToken(normalizedEmail, true);
+    return res.json({ active: true, isAdmin: true, token });
   }
 
   const entry = otpStore.get(normalizedEmail);
@@ -222,7 +226,8 @@ router.post('/auth/verify-otp', async (req, res) => {
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
   logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
-  return res.json({ ...status, isAdmin: false });
+  const token = generateToken(normalizedEmail, false);
+  return res.json({ ...status, isAdmin: false, token });
 });
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────

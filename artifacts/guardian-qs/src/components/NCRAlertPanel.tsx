@@ -53,7 +53,7 @@ export default function NCRAlertPanel({ projectId, compact = false }: Props) {
 
   const { data: ncrs = [], isLoading } = useQuery<NcrEvent[]>({
     queryKey: [`${API_BASE}/api/projects/${projectId}/ncr-events`],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/ncr-events`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/ncr-events`, { headers: buildApiHeaders() }).then(r => r.json()),
     staleTime: 15000,
     enabled: projectId > 0,
     refetchInterval: 30000,  // Poll every 30 s for new auto-triggered NCRs

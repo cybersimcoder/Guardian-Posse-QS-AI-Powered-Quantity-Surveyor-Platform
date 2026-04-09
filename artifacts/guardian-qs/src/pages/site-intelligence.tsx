@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Brain, Upload, CheckCircle2, AlertTriangle, Edit3, Save, X, Sparkles, FileSearch, Loader2, Radiation, RotateCcw, Copy, Database, CheckCheck, FolderOpen, ChevronDown, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -209,7 +209,7 @@ export default function SiteIntelligenceBrief() {
   const { data: projects = [] } = useQuery<{ id: number; name: string }[]>({
     queryKey: ["projects-list"],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects`);
+      const r = await fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() });
       return r.ok ? r.json() : [];
     },
     staleTime: 60_000,
@@ -285,7 +285,7 @@ export default function SiteIntelligenceBrief() {
       };
 
       const res = await fetch(`${API_BASE}/api/site-brief`, {
-        method: "POST",
+        method: "POST", headers: apiHeaders(),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -330,7 +330,7 @@ export default function SiteIntelligenceBrief() {
       });
 
       const res = await fetch(`${API_BASE}/api/intake/parse`, {
-        method: "POST",
+        method: "POST", headers: apiHeaders(),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, filename: file.name }),
       });

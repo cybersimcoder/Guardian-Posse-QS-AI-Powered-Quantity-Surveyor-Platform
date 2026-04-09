@@ -151,6 +151,22 @@ The application is built as a monorepo using `pnpm workspaces`. The frontend is 
 - **Google Cloud Storage (GCS)**: Used for robust and scalable object storage.
 - **Containerization**: Designed for Replit environment, implying containerization best practices.
 
+## Authentication & Security Architecture
+
+**JWT Session Token System (implemented April 2026)**:
+- `SESSION_SECRET` env var (Replit Secret) used to sign 30-day JWT tokens
+- `jsonwebtoken` package added to `api-server` dependencies
+- **`security.ts`**: `generateToken(email, isAdmin)`, `verifyToken(token)`, `requireAuth` middleware, updated `getUserEmail()` that prefers verified JWT over raw header
+- **`auth.ts`**: All successful auth paths return `{ ..., token }` — covers signup (admin + user), verify-otp (admin + user paths)
+- **`routes/index.ts`**: 32 sensitive route modules gated behind `protectedRouter` (requires valid Bearer token); 23 routes remain public (auth, leads, stripe, health, etc.)
+- **`lib/api.ts`**: `storeSession(email, token)`, `clearSession()`, `getStoredToken()`; `apiHeaders()` now emits `Authorization: Bearer <token>`
+- **`PaywallGate.tsx`**: Stores token on auth success, clears on sign-out; on mount if email exists without token → force re-auth (transition guard)
+- **All guardian-qs API call sites fixed** (~25 files): every fetch to a protected endpoint now passes `apiHeaders()` with the Bearer token
+
+**Email normalization**: `stripeStorage.ts` — `norm(email)` helper applies `.toLowerCase().trim()` to all 4 DB methods.
+**Admin protection**: `ADMIN_KEY` env var checked for all `/admin/*` routes (fail-closed if not set).
+**Admin emails**: `racollins@gmail.com`, `kojie@kojie.works`, `cpweaeo@gmail.com` — always `trialActive: true`.
+
 ## Live External API Integrations (Kojie Tools)
 
 All proxied via `/api-server/api/` routes with CORS handling. No API keys required.

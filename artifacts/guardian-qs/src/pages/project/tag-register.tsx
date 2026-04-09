@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const DATA_TYPES = ["REAL", "INT", "DINT", "BOOL", "STRING", "WORD", "DWORD", "FLOAT", "DOUBLE"];
@@ -47,14 +47,14 @@ export default function TagRegister() {
 
   const { data: tags = [], isLoading } = useQuery<TagEntry[]>({
     queryKey: ["tag-register", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/tag-register`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/tag-register`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
   });
 
   const addMut = useMutation({
     mutationFn: (body: typeof EMPTY) =>
       fetch(`${API_BASE}/api/projects/${projectId}/tag-register`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, updateRateMs: Number(body.updateRateMs) }),
       }).then(r => r.json()),
     onSuccess: (res) => {
@@ -70,7 +70,7 @@ export default function TagRegister() {
 
   const deleteMut = useMutation({
     mutationFn: (id: number) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/tag-register/${id}`, { method: "DELETE" }),
+      fetch(`${API_BASE}/api/projects/${projectId}/tag-register/${id}`, { method: "DELETE", headers: apiHeaders() }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["tag-register", projectId] }); toast({ title: "Tag deleted" }); },
   });
 

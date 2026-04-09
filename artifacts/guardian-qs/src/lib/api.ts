@@ -1,7 +1,22 @@
 const SESSION_KEY = "kojie_user_email";
+const TOKEN_KEY = "kojie_session_token";
 
 export function getStoredEmail(): string {
   return localStorage.getItem(SESSION_KEY) ?? "";
+}
+
+export function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function storeSession(email: string, token: string): void {
+  localStorage.setItem(SESSION_KEY, email);
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearSession(): void {
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export function getApiBase(): string {
@@ -13,8 +28,10 @@ export function getApiBase(): string {
 
 export function apiHeaders(extra?: Record<string, string>): Record<string, string> {
   const email = getStoredEmail();
+  const token = getStoredToken();
   const base: Record<string, string> = { "Content-Type": "application/json" };
   if (email) base["X-User-Email"] = email;
+  if (token) base["Authorization"] = `Bearer ${token}`;
   return { ...base, ...(extra ?? {}) };
 }
 

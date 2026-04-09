@@ -2,7 +2,7 @@ import { useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Printer, ArrowLeft, FileText, CheckCircle2, XCircle, BarChart2, Zap, ShieldAlert, Activity, TrendingUp, Trash2, Info } from "lucide-react";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 interface Project { id: number; name: string; description?: string; location?: string; status?: string; }
@@ -116,13 +116,13 @@ export default function ProjectReport() {
 
   const { data: project } = useQuery<Project>({
     queryKey: [`project-${id}`],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${id}`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${id}`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!id,
   });
 
   const { data: sessions = [], isLoading } = useQuery<CalcSession[]>({
     queryKey: [`report-sessions-${id}`],
-    queryFn: () => fetch(`${API_BASE}/api/calc-sessions?projectId=${id}`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/calc-sessions?projectId=${id}`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!id,
   });
 

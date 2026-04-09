@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, Legend } from "recharts";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const TemporalAnalysisWidget = lazy(() => import("@/components/TemporalAnalysisWidget"));
@@ -63,13 +63,13 @@ export default function MeasurementsDashboard() {
 
   const { data: boqItems = [], isLoading: boqLoading } = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/boq`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/boq`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: projectId > 0,
   });
 
   const { data: measurements = [], isLoading: measLoading } = useQuery<Measurement[]>({
     queryKey: ["measurements", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/measurements`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/measurements`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: projectId > 0,
   });
 

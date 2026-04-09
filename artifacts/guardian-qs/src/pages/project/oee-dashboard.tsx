@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const SHIFTS = ["Day", "Evening", "Night", "All-Day"];
@@ -67,14 +67,14 @@ export default function OeeDashboard() {
 
   const { data: records = [], isLoading } = useQuery<OeeRecord[]>({
     queryKey: ["oee-records", projectId],
-    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/oee-records`).then(r => r.json()),
+    queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/oee-records`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
   });
 
   const addMut = useMutation({
     mutationFn: (body: typeof EMPTY) =>
       fetch(`${API_BASE}/api/projects/${projectId}/oee-records`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).then(r => r.json()),
     onSuccess: (res) => {
@@ -90,7 +90,7 @@ export default function OeeDashboard() {
 
   const deleteMut = useMutation({
     mutationFn: (id: number) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/oee-records/${id}`, { method: "DELETE" }),
+      fetch(`${API_BASE}/api/projects/${projectId}/oee-records/${id}`, { method: "DELETE", headers: apiHeaders() }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["oee-records", projectId] }); toast({ title: "Record deleted" }); },
   });
 

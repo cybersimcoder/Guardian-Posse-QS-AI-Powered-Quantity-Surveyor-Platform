@@ -19,7 +19,7 @@ import {
   exportMarsSimStatusPDF,
 } from "@/lib/export-reports";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 type ReportState = "idle" | "loading" | "done" | "error";
@@ -172,7 +172,7 @@ function DataSourcesPanel() {
   const { data, isLoading } = useQuery({
     queryKey: ["/api/reports/weekly"],
     queryFn: async () => {
-      const res = await fetch(`${API_BASE}/api/reports/weekly`);
+      const res = await fetch(`${API_BASE}/api/reports/weekly`, { headers: apiHeaders() });
       if (!res.ok) throw new Error();
       return res.json() as Promise<DataSourcesPayload>;
     },
@@ -255,7 +255,7 @@ export default function Reports() {
   async function runReport(endpoint: string, setState: (s: ReportState) => void, onData: (data: any) => void) {
     setState("loading");
     try {
-      const res = await fetch(`${API_BASE}/api/${endpoint}`);
+      const res = await fetch(`${API_BASE}/api/${endpoint}`, { headers: apiHeaders() });
       if (!res.ok) throw new Error();
       const data = await res.json();
       onData(data);

@@ -26,7 +26,7 @@ import { exportMarsSimStatusPDF } from "@/lib/export-reports";
 import NCRAlertPanel from "@/components/NCRAlertPanel";
 import SampleCountValidator from "@/components/SampleCountValidator";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -308,7 +308,7 @@ export default function MarssimSurvey() {
   const { data: scans = [] } = useQuery<ScanEntry[]>({
     queryKey: ["marssim-scans", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans`, { headers: apiHeaders() });
       return r.ok ? r.json() : [];
     },
   });
@@ -316,7 +316,7 @@ export default function MarssimSurvey() {
   const { data: smears = [] } = useQuery<SmearEntry[]>({
     queryKey: ["marssim-smears", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears`, { headers: apiHeaders() });
       return r.ok ? r.json() : [];
     },
   });
@@ -324,7 +324,7 @@ export default function MarssimSurvey() {
   const { data: hotZones = [] } = useQuery<HotZoneEntry[]>({
     queryKey: ["marssim-hot-zones", projectId],
     queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/hot-zones`);
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/hot-zones`, { headers: apiHeaders() });
       return r.ok ? r.json() : [];
     },
   });
@@ -332,7 +332,7 @@ export default function MarssimSurvey() {
   const createScanMutation = useMutation({
     mutationFn: async (payload: Omit<ScanEntry, "id">) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       return r.json();
@@ -343,7 +343,7 @@ export default function MarssimSurvey() {
   const updateScanMutation = useMutation({
     mutationFn: async ({ id, ...payload }: ScanEntry) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans/${id}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
+        method: "PATCH", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       return r.json();
@@ -353,7 +353,7 @@ export default function MarssimSurvey() {
 
   const deleteScanMutation = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans/${id}`, { method: "DELETE" });
+      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/scans/${id}`, { method: "DELETE", headers: apiHeaders() });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-scans", projectId] }),
   });
@@ -361,7 +361,7 @@ export default function MarssimSurvey() {
   const createSmearMutation = useMutation({
     mutationFn: async (payload: Omit<SmearEntry, "id">) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       return r.json();
@@ -372,7 +372,7 @@ export default function MarssimSurvey() {
   const updateSmearMutation = useMutation({
     mutationFn: async ({ id, ...payload }: SmearEntry) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears/${id}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
+        method: "PATCH", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       return r.json();
@@ -382,7 +382,7 @@ export default function MarssimSurvey() {
 
   const deleteSmearMutation = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears/${id}`, { method: "DELETE" });
+      await fetch(`${API_BASE}/api/projects/${projectId}/marssim/smears/${id}`, { method: "DELETE", headers: apiHeaders() });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["marssim-smears", projectId] }),
   });
@@ -390,7 +390,7 @@ export default function MarssimSurvey() {
   const updateHotZoneMutation = useMutation({
     mutationFn: async ({ id, ...payload }: HotZoneEntry) => {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/marssim/hot-zones/${id}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
+        method: "PATCH", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       return r.json();
@@ -452,7 +452,7 @@ export default function MarssimSurvey() {
     try {
       const res = await fetch(`${API_BASE}/api/marssim/decommission-intelligence`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           buildings: 1, coreHot: false, totalSqFt: 32600, floors: 4,
           hotRooms: HOT_ROOMS, isotopes: ISOTOPES,
@@ -1921,7 +1921,7 @@ export default function MarssimSurvey() {
                   if (historyDownloading || historyDownloaded) return;
                   setHistoryDownloading(true);
                   try {
-                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`);
+                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`, { headers: apiHeaders() });
                     const apiData = res.ok ? await res.json() : {};
                     exportMarsSimStatusPDF({
                       ...apiData,
@@ -2217,7 +2217,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
     try {
       const res = await fetch(`${API_BASE}/api/marssim/decommission-intelligence`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           buildings: 1, coreHot: false, totalSqFt, floors,
           hotRooms: HOT_ROOMS, isotopes: ISOTOPES,
@@ -2539,7 +2539,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
                   if (reportDownloading || reportDownloaded) return;
                   setReportDownloading(true);
                   try {
-                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`);
+                    const res = await fetch(`${API_BASE}/api/reports/marssim-status`, { headers: apiHeaders() });
                     const apiData = res.ok ? await res.json() : {};
                     exportMarsSimStatusPDF({
                       ...apiData,

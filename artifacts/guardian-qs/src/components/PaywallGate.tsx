@@ -10,7 +10,7 @@ import {
   Search, X, FlaskConical,
 } from "lucide-react";
 
-import { getApiBase } from "@/lib/api";
+import { getApiBase, storeSession, clearSession, getStoredEmail, getStoredToken } from "@/lib/api";
 const API_BASE = getApiBase();
 
 const KOJIE_TOOLS_BASE = `${window.location.origin}/kojie-tools`;
@@ -313,9 +313,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
     );
   }, [toolSearch]);
 
-  const grantAccess = (userEmail: string) => {
+  const grantAccess = (userEmail: string, token?: string) => {
     setEmail(userEmail);
-    localStorage.setItem(SESSION_KEY, userEmail);
+    storeSession(userEmail, token ?? "");
     setStep("granted");
   };
 
@@ -391,7 +391,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
       return;
     }
 
-    const saved = localStorage.getItem(SESSION_KEY);
+    const saved = getStoredEmail();
+    const token = getStoredToken();
+    if (saved && !token) {
+      // Email exists but no session token — force re-authentication
+      clearSession();
+      setStep("signup");
+      return;
+    }
     if (saved) {
       checkExistingAccess(saved);
     } else {
@@ -497,10 +504,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
       const data = await res.json();
 
       if (data.isAdmin || data.active) {
-        grantAccess(normalizedEmail);
+        grantAccess(normalizedEmail, data.token);
       } else if (data.trialActive) {
         setTrialDaysLeft(data.trialDaysLeft ?? TRIAL_DAYS);
-        grantAccess(normalizedEmail);
+        grantAccess(normalizedEmail, data.token);
       } else {
         setInputEmail(normalizedEmail);
         setStep("pricing");
@@ -552,7 +559,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Verification failed. Try again."); setOtpSending(false); return; }
       if (data.active || data.isAdmin) {
-        grantAccess(normalizedEmail);
+        grantAccess(normalizedEmail, data.token);
       } else {
         setError("");
         setStep("pricing");
@@ -570,7 +577,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setCheckoutLoading(true);
     setError("");
     try {
-      const userEmail = inputEmail.trim().toLowerCase() || localStorage.getItem(SESSION_KEY) || "";
+      const userEmail = inputEmail.trim().toLowerCase() || getStoredEmail() || "";
       if (!userEmail) { setStep("signup"); return; }
       const res  = await fetch(`${API_BASE}/api/stripe/checkout`, {
         method:  "POST",
@@ -591,7 +598,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
   };
 
   const handleSignOut = () => {
-    localStorage.removeItem(SESSION_KEY);
+    clearSession();
     setStep("signup");
     setInputEmail("");
     setInputName("");
