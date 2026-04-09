@@ -92,7 +92,10 @@ const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
   { label: "NFPA 72 Fire Alarm", q: "What does NFPA 72 require for fire alarm system design, detector placement, and occupant notification coverage?", category: "Electrical" },
   { label: "NFPA 101 Life Safety", q: "What does NFPA 101 require for means of egress, exit signage, and occupancy load in industrial and commercial buildings?", category: "Electrical" },
   { label: "UL 508A Control Panels", q: "What does UL 508A require for industrial control panel construction, wiring methods, and short-circuit current ratings?", category: "Electrical" },
-  { label: "IEEE 80 Grounding", q: "What does IEEE 80 require for substation grounding grid design, step and touch potential calculations?", category: "Electrical" },
+  { label: "IEEE 80 Grounding Grid", q: "What does IEEE 80-2013 require for substation grounding grid design, Sverak resistance formula, and step/touch voltage limits? What does the Grounding System Design Calculator provide?", category: "Electrical" },
+  { label: "IEEE 1584-2018 Arc Flash Method", q: "How does IEEE 1584-2018 differ from the 2002 edition for incident energy calculation? What are the 5 electrode configurations and what does the Arc Flash Calculator provide?", category: "Electrical" },
+  { label: "NEC 430.7(B) Motor Starting LRA", q: "How does NEC 430.7(B) use NEMA code letters to determine locked-rotor current, and how does the Motor Starting Analysis Calculator compare the 7 starting methods?", category: "Electrical" },
+  { label: "NEC 220 Panel Schedule", q: "What does NEC 220 require for branch-circuit load calculation, phase balance, and demand factors? What does the Panel Schedule Builder provide?", category: "Electrical" },
   // HVAC
   { label: "ASHRAE 62.1 Ventilation", q: "What ventilation rates does ASHRAE 62.1 require for acceptable indoor air quality in commercial and industrial occupancies?", category: "HVAC" },
   { label: "ASHRAE 90.1 Energy", q: "What HVAC equipment efficiency minimums does ASHRAE 90.1 require, and how does it affect duct insulation and controls?", category: "HVAC" },
@@ -118,6 +121,8 @@ const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
   { label: "IPC Plumbing Code", q: "What does the International Plumbing Code require for water supply pipe sizing, drainage fixture units, and venting requirements?", category: "Piping" },
   { label: "API 650 Storage Tanks", q: "What design requirements does API 650 impose on welded atmospheric storage tanks, including shell thickness, nozzle design, and testing?", category: "Piping" },
   { label: "ASME B16.5 Pipe Flanges", q: "How does ASME B16.5 define pressure-temperature ratings for pipe flanges and what class selection applies to steam and chemical service?", category: "Piping" },
+  { label: "ASME B31.1 Steam Pipe Sizing", q: "What velocity limits, allowable stresses, and Darcy-Weisbach pressure drop methodology does ASME B31.1 specify for steam pipe sizing, and what does the Kojie Tools calculator provide?", category: "Piping" },
+  { label: "Pipe Thermal Expansion ASME B31.1", q: "How does ASME B31.1 govern thermal expansion loop design for steam and hot-water piping, and how does the Pipe Expansion Loop calculator size L-bend and U-loop configurations?", category: "Piping" },
   // Machining & Manufacturing
   { label: "OSHA 1910.212 Machine Guard", q: "What point-of-operation guarding, nip point, and flywheel requirements does OSHA 1910.212 impose on machining and manufacturing equipment?", category: "Manufacturing" },
   { label: "ANSI B11 Machine Safety", q: "What risk assessment and safeguarding requirements does the ANSI B11 series impose on machine tools from design through integration?", category: "Manufacturing" },
@@ -128,6 +133,8 @@ const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
   { label: "ASME PTC 25 Safety Valves", q: "What test and certification requirements does ASME PTC 25 impose on pressure relief devices including spring-loaded and pilot-operated valves?", category: "Process" },
   { label: "ASCE 7-22 Seismic", q: "How does ASCE 7-22 define seismic design categories and what are the key parameters needed?", category: "Structural" },
   { label: "ASCE 7-22 Wind Loads", q: "How does ASCE 7-22 Chapter 27 determine MWFRS wind pressure for buildings using the directional procedure?", category: "Structural" },
+  { label: "AISC 360-22 Column Buckling", q: "How does AISC 360-22 Chapter E determine critical buckling stress Fcr, available compressive strength φcPn, and slenderness KL/r limits? What does the Column Buckling Calculator provide?", category: "Structural" },
+  { label: "IBC 2021 Foundation Settlement", q: "What geotechnical requirements does IBC 2021 §1806 impose on foundation design, and how does the Foundation Settlement Calculator compute Terzaghi consolidation, t50, and t90?", category: "Structural" },
   { label: "IEC 62443 ICS Cybersecurity", q: "What does IEC 62443 require for cybersecurity of industrial control systems at nuclear facilities and what does Guardian QS provide?", category: "Cyber" },
   { label: "NIST CSF 2.0", q: "What are the six core functions of the NIST Cybersecurity Framework 2.0 and how do they apply to OT/ICS environments?", category: "Cyber" },
   { label: "NCRP 147 Shielding", q: "How does NCRP Report 147 define primary and secondary barrier thickness calculations for medical X-ray facilities?", category: "Shielding" },
@@ -154,7 +161,7 @@ const INDUSTRY_GROUPS: { label: string; categories: string[]; color: string; des
   { label: "Construction & Wood",   categories: ["Construction"],              color: "text-amber-400",   desc: "IBC, NDS, AWC, ACI 318, AISC 360, AWS D1.1, OSHA 1926" },
   { label: "Piping & Plumbing",     categories: ["Piping"],                    color: "text-blue-400",    desc: "ASME B31.1/B31.3/B31.9, BPVC Sec VIII, IPC, API 650" },
   { label: "Machining & Mfg",       categories: ["Manufacturing"],             color: "text-orange-400",  desc: "OSHA 1910.212, ANSI B11, ISO 9001, ASME Y14.5 GD&T" },
-  { label: "Structural & Process",  categories: ["Structural", "Process"],     color: "text-stone-400",   desc: "ASCE 7, ACI 318, API 520, ASME PTC 25" },
+  { label: "Structural & Process",  categories: ["Structural", "Process"],     color: "text-stone-400",   desc: "ASCE 7, ACI 318, AISC 360, API 520, Column Buckling, Foundation Settlement" },
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
