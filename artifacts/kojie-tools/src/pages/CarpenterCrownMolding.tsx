@@ -80,7 +80,7 @@ export default function CarpenterCrownMolding() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">Compound Miter Method</span>
+            <span className="text-xs text-foreground/60">Compound Miter Method</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Crown Molding Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -102,7 +102,7 @@ export default function CarpenterCrownMolding() {
                     className={`text-xs px-3 py-1 rounded border transition-colors ${
                       cornerPreset === p.val
                         ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                        : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                     }`}>
                     {p.label}
                   </button>
@@ -113,7 +113,7 @@ export default function CarpenterCrownMolding() {
                   onChange={e => setCustomCorner(Number(e.target.value))}
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
               )}
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-foreground/60 mt-1">
                 Angle between two walls: {effectiveCorner}° → half angle: {(effectiveCorner/2).toFixed(1)}°
               </p>
             </div>
@@ -127,7 +127,7 @@ export default function CarpenterCrownMolding() {
                     className={`text-xs px-3 py-1 rounded border transition-colors ${
                       springPreset === p.val
                         ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                        : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                     }`}>
                     {p.label}
                   </button>
@@ -139,7 +139,7 @@ export default function CarpenterCrownMolding() {
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
               )}
               {SPRING_PRESETS.find(p => p.val === springPreset)?.note && (
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-foreground/60 mt-1">
                   {SPRING_PRESETS.find(p => p.val === springPreset)?.note} ·
                   Ceiling angle: {(90 - effectiveSpring).toFixed(1)}°
                 </p>
@@ -156,7 +156,7 @@ export default function CarpenterCrownMolding() {
               <p className="text-xs text-yellow-400 uppercase tracking-widest font-semibold mb-3">
                 Method 1 — Crown Flat on Saw Table (compound miter)
               </p>
-              <p className="text-xs text-zinc-400 mb-3">
+              <p className="text-xs text-foreground/60 mb-3">
                 Lay crown face-up flat on table. Set miter and bevel simultaneously.
                 Cut both directions — left and right cope are mirrors of each other.
               </p>
@@ -164,7 +164,7 @@ export default function CarpenterCrownMolding() {
                 <BigResult label="Miter Angle" value={deg(flat.miter)} color="text-yellow-300" />
                 <BigResult label="Bevel Angle" value={deg(flat.bevel)} color="text-yellow-300" />
               </div>
-              <p className="text-xs text-zinc-400 mt-3">
+              <p className="text-xs text-foreground/60 mt-3">
                 Miter: swing the saw head {deg(flat.miter)} left or right ·
                 Bevel: tilt the blade {deg(flat.bevel)}
               </p>
@@ -172,15 +172,15 @@ export default function CarpenterCrownMolding() {
 
             {/* Nested method */}
             <div className="bg-card border border-border rounded-xl p-4">
-              <p className="text-xs text-zinc-400 uppercase tracking-widest font-semibold mb-3">
+              <p className="text-xs text-foreground/60 uppercase tracking-widest font-semibold mb-3">
                 Method 2 — Crown Nested (held at spring angle)
               </p>
-              <p className="text-xs text-zinc-400 mb-3">
+              <p className="text-xs text-foreground/60 mb-3">
                 Stand the crown against the fence at its installed angle. Only works reliably for 90° corners.
               </p>
               <div className="grid grid-cols-2 gap-3">
-                <BigResult label="Miter Angle" value={deg(nested.miter)} color="text-zinc-300" />
-                <BigResult label="Bevel Angle" value="0°" color="text-zinc-300" />
+                <BigResult label="Miter Angle" value={deg(nested.miter)} color="text-muted-foreground" />
+                <BigResult label="Bevel Angle" value="0°" color="text-muted-foreground" />
               </div>
             </div>
           </div>
@@ -191,13 +191,13 @@ export default function CarpenterCrownMolding() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-yellow-400 mb-3">
             Quick Reference — Flat-on-Table Method
           </h2>
-          <p className="text-xs text-zinc-400 mb-4">
+          <p className="text-xs text-foreground/60 mb-4">
             Miter / Bevel combinations for common spring angles and corner angles
           </p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-6">Spring Angle</th>
                   {MATRIX_CORNERS.map(c => (
                     <th key={c} className="text-center py-1 px-3">{c}° corner</th>
@@ -208,7 +208,7 @@ export default function CarpenterCrownMolding() {
                 {MATRIX_SPRINGS.map(s => (
                   <tr key={s}
                     className={`border-b border-border/30 hover:bg-white/2 ${
-                      s === effectiveSpring ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-300"
+                      s === effectiveSpring ? "bg-yellow-500/8 text-yellow-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-2 pr-6 font-semibold">{s}° spring</td>
                     {MATRIX_CORNERS.map(c => {
@@ -232,7 +232,7 @@ export default function CarpenterCrownMolding() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Formula (flat-on-table):</strong> Miter = atan(sin(S) / tan(H)) · Bevel = asin(cos(S) × sin(H))</p>
+          <p><strong className="text-foreground/60">Formula (flat-on-table):</strong> Miter = atan(sin(S) / tan(H)) · Bevel = asin(cos(S) × sin(H))</p>
           <p>where S = spring angle from wall, H = half the corner angle</p>
           <p>Verified against industry references: 38°/90° → M 31.62° B 33.87° · 45°/90° → M 35.26° B 30.00°</p>
         </div>
@@ -244,7 +244,7 @@ export default function CarpenterCrownMolding() {
 function BigResult({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="bg-background/50 border border-border/50 rounded-lg px-4 py-3 text-center">
-      <p className="text-xs text-zinc-400 mb-1">{label}</p>
+      <p className="text-xs text-foreground/60 mb-1">{label}</p>
       <p className={`text-2xl font-bold font-mono ${color}`}>{value}</p>
     </div>
   );

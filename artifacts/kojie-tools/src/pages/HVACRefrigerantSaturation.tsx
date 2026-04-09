@@ -225,7 +225,7 @@ export default function HVACRefrigerantSaturation() {
               className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
                 i === refIdx
                   ? "bg-orange-500/20 border-orange-500/50 text-orange-300"
-                  : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
+                  : "bg-background border-border text-foreground/60 hover:border-orange-500/30"
               }`}>
               {r.name}
             </button>
@@ -235,15 +235,15 @@ export default function HVACRefrigerantSaturation() {
         {/* Refrigerant info */}
         <div className="bg-card border border-border rounded-xl p-4 grid md:grid-cols-3 gap-3 text-xs">
           <div>
-            <p className="text-zinc-400">Type</p>
-            <p className="text-zinc-200 font-semibold">{ref.type}</p>
+            <p className="text-foreground/60">Type</p>
+            <p className="text-muted-foreground font-semibold">{ref.type}</p>
           </div>
           <div>
-            <p className="text-zinc-400">Safety class / GWP</p>
-            <p className="text-zinc-200 font-semibold">{ref.ashrae} · GWP {ref.gwp.toLocaleString()}</p>
+            <p className="text-foreground/60">Safety class / GWP</p>
+            <p className="text-muted-foreground font-semibold">{ref.ashrae} · GWP {ref.gwp.toLocaleString()}</p>
           </div>
           <div>
-            <p className="text-zinc-400">Status</p>
+            <p className="text-foreground/60">Status</p>
             <p className="text-orange-300 font-semibold">{ref.phaseOut}</p>
           </div>
         </div>
@@ -257,7 +257,7 @@ export default function HVACRefrigerantSaturation() {
               {([["pressure", "Pressure → Temp"], ["temperature", "Temp → Pressure"]] as [InputMode, string][]).map(([v, l]) => (
                 <button key={v} onClick={() => setMode(v)}
                   className={`flex-1 text-xs py-2 rounded border transition-colors ${
-                    mode === v ? "bg-orange-500/20 border-orange-500/50 text-orange-200" : "bg-background border-border text-zinc-400"
+                    mode === v ? "bg-orange-500/20 border-orange-500/50 text-orange-200" : "bg-background border-border text-foreground/60"
                   }`}>{l}</button>
               ))}
             </div>
@@ -272,7 +272,7 @@ export default function HVACRefrigerantSaturation() {
             </div>
 
             <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-zinc-400 mb-1">
+              <p className="text-xs text-foreground/60 mb-1">
                 Saturation {mode === "pressure" ? "Temperature" : "Pressure"}
               </p>
               {isNaN(satResult) ? (
@@ -283,7 +283,7 @@ export default function HVACRefrigerantSaturation() {
                     {satResult.toFixed(1)}{mode === "pressure" ? "°F" : " psig"}
                   </p>
                   {mode === "temperature" && (
-                    <p className="text-xs text-zinc-400 mt-1">{(satResult + 14.696).toFixed(1)} psia</p>
+                    <p className="text-xs text-foreground/60 mt-1">{(satResult + 14.696).toFixed(1)} psia</p>
                   )}
                 </>
               )}
@@ -311,13 +311,13 @@ export default function HVACRefrigerantSaturation() {
 
             <div className={`rounded-lg p-3 border ${shOk ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
               <div className="flex justify-between">
-                <p className="text-xs text-zinc-400">Sat temp at suction</p>
+                <p className="text-xs text-foreground/60">Sat temp at suction</p>
                 <p className="text-xs font-mono">{isNaN(satAtSuction) ? "—" : `${satAtSuction.toFixed(1)}°F`}</p>
               </div>
               <p className={`text-lg font-bold font-mono ${shOk ? "text-green-300" : "text-red-300"}`}>
                 Superheat = {isNaN(superheat) ? "—" : `${superheat.toFixed(1)}°F`}
               </p>
-              <p className="text-xs text-zinc-400">Target: 5–20°F (TXV) / use OEM chart for fixed orifice {shOk ? "✓" : "✗"}</p>
+              <p className="text-xs text-foreground/60">Target: 5–20°F (TXV) / use OEM chart for fixed orifice {shOk ? "✓" : "✗"}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -337,13 +337,13 @@ export default function HVACRefrigerantSaturation() {
 
             <div className={`rounded-lg p-3 border ${scOk ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
               <div className="flex justify-between">
-                <p className="text-xs text-zinc-400">Sat temp at liquid</p>
+                <p className="text-xs text-foreground/60">Sat temp at liquid</p>
                 <p className="text-xs font-mono">{isNaN(satAtLiquid) ? "—" : `${satAtLiquid.toFixed(1)}°F`}</p>
               </div>
               <p className={`text-lg font-bold font-mono ${scOk ? "text-green-300" : "text-red-300"}`}>
                 Subcooling = {isNaN(subcooling) ? "—" : `${subcooling.toFixed(1)}°F`}
               </p>
-              <p className="text-xs text-zinc-400">Target: 8–18°F (TXV) / per OEM spec {scOk ? "✓" : "✗"}</p>
+              <p className="text-xs text-foreground/60">Target: 8–18°F (TXV) / per OEM spec {scOk ? "✓" : "✗"}</p>
             </div>
           </div>
         </div>
@@ -356,14 +356,14 @@ export default function HVACRefrigerantSaturation() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-right py-1 pr-8">Temp (°F)</th>
                   <th className="text-right py-1">Pressure (psig)</th>
                 </tr>
               </thead>
               <tbody>
                 {ref.data.map(p => (
-                  <tr key={p.tempF} className="border-b border-border/30 text-zinc-300 hover:bg-white/2">
+                  <tr key={p.tempF} className="border-b border-border/30 text-muted-foreground hover:bg-white/2">
                     <td className="py-1.5 pr-8 text-right">{p.tempF}</td>
                     <td className="py-1.5 text-right">{p.pressurePsig.toFixed(1)}</td>
                   </tr>
@@ -374,7 +374,7 @@ export default function HVACRefrigerantSaturation() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Refrigerant Handbook · NIST REFPROP · AHRI Standard 700 · EPA 608 regulations</p>
+          <p><strong className="text-foreground/60">Reference:</strong> ASHRAE Refrigerant Handbook · NIST REFPROP · AHRI Standard 700 · EPA 608 regulations</p>
           <p>Saturation data is approximate (interpolated). Use manufacturer datasheets and certified refrigerant gauges for precision field work.</p>
           <p>EPA Section 608 certification required to purchase and work with regulated refrigerants. R-22 purchase restricted to certified technicians.</p>
         </div>

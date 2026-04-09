@@ -132,7 +132,7 @@ export default function CarpenterFastenerTorque() {
               className={`text-sm px-5 py-2 rounded-lg border transition-colors ${
                 tab === v
                   ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                  : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                  : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
               }`}>{l}</button>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function CarpenterFastenerTorque() {
                   {LAG_SIZES.map((l, i) => (
                     <button key={i} onClick={() => setLagIdx(i)}
                       className={`text-xs px-3 py-1.5 rounded border font-mono transition-colors ${
-                        i === lagIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                        i === lagIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                       }`}>{l.label}</button>
                   ))}
                 </div>
@@ -161,9 +161,9 @@ export default function CarpenterFastenerTorque() {
                   {WOOD_SPECIES.map((w, i) => (
                     <button key={i} onClick={() => setWoodIdx(i)}
                       className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
-                        i === woodIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                        i === woodIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                       }`}>
-                      {w.name} <span className="float-right text-zinc-400">G = {w.G}</span>
+                      {w.name} <span className="float-right text-foreground/60">G = {w.G}</span>
                     </button>
                   ))}
                 </div>
@@ -174,7 +174,7 @@ export default function CarpenterFastenerTorque() {
                 <input type="number" min={0.5} max={12} step={0.25} value={penetIn}
                   onChange={e => setPenetIn(Number(e.target.value))}
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-400 mt-1">Penetration = screw length minus side member thickness</p>
+                <p className="text-xs text-foreground/60 mt-1">Penetration = screw length minus side member thickness</p>
               </div>
             </div>
 
@@ -185,9 +185,9 @@ export default function CarpenterFastenerTorque() {
               </h2>
 
               <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-xl p-4">
-                <p className="text-xs text-zinc-400">Withdrawal Capacity (NDS 2018 Eq. 11.2-1)</p>
+                <p className="text-xs text-foreground/60">Withdrawal Capacity (NDS 2018 Eq. 11.2-1)</p>
                 <p className="text-3xl font-bold font-mono text-yellow-200">{withdrawal.toFixed(0)} lbs</p>
-                <p className="text-xs text-zinc-400 mt-1">for {penetIn}" thread penetration</p>
+                <p className="text-xs text-foreground/60 mt-1">for {penetIn}" thread penetration</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -197,7 +197,7 @@ export default function CarpenterFastenerTorque() {
                 <InfoCard label="Torque in ft-lb"          value={`${torqueLowFtLb}–${torqueHiFtLb} ft-lb`} highlight />
               </div>
 
-              <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+              <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
                 <p>W = 1,800 × G^(3/2) × D^(3/4) × L_penetration</p>
                 <p>W = 1,800 × {wood.G}^(3/2) × {lag.dia}^(3/4) × {penetIn}"</p>
                 <p>W = 1,800 × {Math.pow(wood.G,1.5).toFixed(4)} × {Math.pow(lag.dia,0.75).toFixed(4)} × {penetIn}"</p>
@@ -206,7 +206,7 @@ export default function CarpenterFastenerTorque() {
 
               <div className="bg-orange-500/8 border border-orange-500/20 rounded-lg p-3">
                 <p className="text-xs text-orange-300 font-semibold">NDS Reduction Factors Apply</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-foreground/60 mt-0.5">
                   CD (load duration) × CM (wet service) × Ct (temperature) × Ceg (end grain). Values above are reference design values. Final ASD = W × all factors.
                 </p>
               </div>
@@ -224,11 +224,11 @@ export default function CarpenterFastenerTorque() {
                   {(["A325", "A490"] as const).map(g => (
                     <button key={g} onClick={() => setBoltGrade(g)}
                       className={`flex-1 text-sm py-2 rounded border font-mono transition-colors ${
-                        boltGrade === g ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                        boltGrade === g ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                       }`}>{g}</button>
                   ))}
                 </div>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-foreground/60 mt-1">
                   A325: Fy=92ksi, Fu=120ksi · A490: Fy=130ksi, Fu=150ksi (ASTM F3125)
                 </p>
               </div>
@@ -239,14 +239,14 @@ export default function CarpenterFastenerTorque() {
                   {BOLT_SIZES.map((b, i) => (
                     <button key={i} onClick={() => setBoltIdx(i)}
                       className={`text-xs px-2 py-1.5 rounded border font-mono transition-colors ${
-                        i === boltIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                        i === boltIdx ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                       }`}>{b.label}</button>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-zinc-400">
-                <p className="font-semibold text-zinc-300 mb-1">Installation Methods (RCSC)</p>
+              <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-foreground/60">
+                <p className="font-semibold text-muted-foreground mb-1">Installation Methods (RCSC)</p>
                 <p>• <strong>Turn-of-nut:</strong> snug tight + ½–¾ turn</p>
                 <p>• <strong>Calibrated wrench:</strong> torque to specified value</p>
                 <p>• <strong>DTI washer:</strong> direct tension indicator</p>
@@ -261,9 +261,9 @@ export default function CarpenterFastenerTorque() {
               </h2>
 
               <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-xl p-4">
-                <p className="text-xs text-zinc-400">Snug-Tight + Calibrated Wrench Torque (K=0.17)</p>
+                <p className="text-xs text-foreground/60">Snug-Tight + Calibrated Wrench Torque (K=0.17)</p>
                 <p className="text-3xl font-bold font-mono text-yellow-200">{boltTorqFtLb.toFixed(0)} ft-lb</p>
-                <p className="text-xs text-zinc-400 mt-1">= {boltTorqLbIn.toFixed(0)} lb-in</p>
+                <p className="text-xs text-foreground/60 mt-1">= {boltTorqLbIn.toFixed(0)} lb-in</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -273,7 +273,7 @@ export default function CarpenterFastenerTorque() {
                 <InfoCard label="Torque (K=0.20)"      value={`${(boltTorque(boltTens, bolt.dia, 0.20)/12).toFixed(0)} ft-lb`} />
               </div>
 
-              <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+              <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
                 <p>T = K × F × D (calibrated wrench method)</p>
                 <p>K = 0.15–0.20 (nut factor, lubricated = lower K)</p>
                 <p>F = {boltTens.toFixed(0)} kips · D = {bolt.dia}"</p>
@@ -282,7 +282,7 @@ export default function CarpenterFastenerTorque() {
 
               <div className="bg-orange-500/8 border border-orange-500/20 rounded-lg p-3">
                 <p className="text-xs text-orange-300 font-semibold">⚠ Use Calibrated Torque Wrench Only</p>
-                <p className="text-xs text-zinc-400 mt-0.5">Bolt torque highly sensitive to lubrication. Verify with RCSC-compliant method. Structural connections require inspection.</p>
+                <p className="text-xs text-foreground/60 mt-0.5">Bolt torque highly sensitive to lubrication. Verify with RCSC-compliant method. Structural connections require inspection.</p>
               </div>
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function CarpenterFastenerTorque() {
             <div className="overflow-x-auto">
               <table className="text-xs font-mono w-full">
                 <thead>
-                  <tr className="border-b border-border text-zinc-400">
+                  <tr className="border-b border-border text-foreground/60">
                     <th className="text-left py-1 pr-4">Species</th>
                     <th className="text-right py-1 pr-4">G</th>
                     <th className="text-right py-1 pr-4">W/in (lbs)</th>
@@ -308,7 +308,7 @@ export default function CarpenterFastenerTorque() {
                   {WOOD_SPECIES.map((w, i) => {
                     const wPerIn = 1800 * Math.pow(w.G, 1.5) * Math.pow(lag.dia, 0.75);
                     return (
-                      <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === woodIdx ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-300"}`}>
+                      <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === woodIdx ? "bg-yellow-500/8 text-yellow-200" : "text-muted-foreground"}`}>
                         <td className="py-1.5 pr-4 font-semibold">{w.name}</td>
                         <td className="py-1.5 pr-4 text-right">{w.G}</td>
                         <td className="py-1.5 pr-4 text-right">{wPerIn.toFixed(0)}</td>
@@ -323,8 +323,8 @@ export default function CarpenterFastenerTorque() {
         )}
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Lag reference:</strong> NDS 2018 National Design Specification for Wood Construction, Table 11.2 / Eq. 11.2-1</p>
-          <p><strong className="text-zinc-400">Bolt reference:</strong> AISC Steel Construction Manual 16th Ed · RCSC Specification for Structural Joints Using High-Strength Bolts, 9th Ed</p>
+          <p><strong className="text-foreground/60">Lag reference:</strong> NDS 2018 National Design Specification for Wood Construction, Table 11.2 / Eq. 11.2-1</p>
+          <p><strong className="text-foreground/60">Bolt reference:</strong> AISC Steel Construction Manual 16th Ed · RCSC Specification for Structural Joints Using High-Strength Bolts, 9th Ed</p>
           <p>All values are reference design values. Apply applicable adjustment factors (CD, CM, Ct, Cg, Δ, etc.) for final design. Structural design requires licensed engineer review.</p>
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function CarpenterFastenerTorque() {
 function InfoCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-yellow-500/10 border-yellow-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-yellow-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

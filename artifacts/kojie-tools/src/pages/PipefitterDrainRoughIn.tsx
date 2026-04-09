@@ -177,7 +177,7 @@ export default function PipefitterDrainRoughIn() {
               className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 i === fixIdx
                   ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                  : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                  : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
               }`}>
               {f.name}
             </button>
@@ -189,10 +189,10 @@ export default function PipefitterDrainRoughIn() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold text-foreground">{fix.name}</h2>
-              <p className="text-sm text-zinc-400 mt-0.5">{fix.notes}</p>
+              <p className="text-sm text-foreground/60 mt-0.5">{fix.notes}</p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-xs text-zinc-400">Drain pipe</p>
+              <p className="text-xs text-foreground/60">Drain pipe</p>
               <p className="text-sm font-mono font-bold text-blue-300">{fix.drainSize}</p>
             </div>
           </div>
@@ -200,15 +200,15 @@ export default function PipefitterDrainRoughIn() {
           <div className="bg-blue-500/8 border border-blue-500/20 rounded-lg p-3">
             <div className="grid md:grid-cols-3 gap-3">
               <div>
-                <p className="text-xs text-zinc-400">{fix.roughInDesc}</p>
+                <p className="text-xs text-foreground/60">{fix.roughInDesc}</p>
                 <p className="text-sm font-mono font-semibold text-blue-200">{fix.roughInVal}</p>
               </div>
               <div>
-                <p className="text-xs text-zinc-400">Trap / drain height</p>
+                <p className="text-xs text-foreground/60">Trap / drain height</p>
                 <p className="text-sm font-mono font-semibold text-blue-200">{fix.floorHeight}</p>
               </div>
               <div>
-                <p className="text-xs text-zinc-400">Max trap arm</p>
+                <p className="text-xs text-foreground/60">Max trap arm</p>
                 <p className="text-sm font-mono font-semibold text-blue-200">{fix.maxTrapArm}</p>
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function PipefitterDrainRoughIn() {
           <div className="grid md:grid-cols-2 gap-2">
             {fix.dims.map((d, i) => (
               <div key={i} className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">{d.label}</p>
+                <p className="text-xs text-foreground/60">{d.label}</p>
                 <p className="text-sm font-mono font-semibold text-foreground">{d.value}</p>
                 {d.note && <p className="text-xs text-zinc-500 mt-0.5">{d.note}</p>}
               </div>
@@ -233,14 +233,14 @@ export default function PipefitterDrainRoughIn() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-8">Trap Arm Diameter</th>
                   <th className="text-right py-1">Maximum Length (vent to trap weir)</th>
                 </tr>
               </thead>
               <tbody>
                 {TRAP_ARM_TABLE.map(r => (
-                  <tr key={r.size} className="border-b border-border/30 hover:bg-white/2 text-zinc-300">
+                  <tr key={r.size} className="border-b border-border/30 hover:bg-white/2 text-muted-foreground">
                     <td className="py-2 pr-8 font-semibold">{r.size}</td>
                     <td className="py-2 text-right">{r.maxLen}</td>
                   </tr>
@@ -248,13 +248,13 @@ export default function PipefitterDrainRoughIn() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-zinc-400 mt-2">
+          <p className="text-xs text-foreground/60 mt-2">
             Trap arm = distance from trap weir (outlet) to vent connection. Slope 1/4"/ft downward to drain.
           </p>
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> IPC 2021 Chapter 9 (Venting) · Chapter 10 (Traps) · IRC 2021 Part VII Plumbing</p>
+          <p><strong className="text-foreground/60">Reference:</strong> IPC 2021 Chapter 9 (Venting) · Chapter 10 (Traps) · IRC 2021 Part VII Plumbing</p>
           <p>All dimensions are to rough/unfinished floor and wall unless stated. Always add tile, hardwood, or other finish material thickness.</p>
           <p>AHJ may have local amendments. Verify rough-in dimensions against specific fixture manufacturer's specification.</p>
         </div>

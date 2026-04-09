@@ -120,7 +120,7 @@ export default function HVACDuctPressureDrop() {
                 {DIAMETERS.map(d => (
                   <button key={d} onClick={() => setDiameter(d)}
                     className={`text-xs px-2 py-1 rounded border font-mono transition-colors ${
-                      d === diameter ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-zinc-400"
+                      d === diameter ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-foreground/60"
                     }`}>{d}"</button>
                 ))}
               </div>
@@ -138,20 +138,20 @@ export default function HVACDuctPressureDrop() {
 
             <div className="grid grid-cols-2 gap-2 text-xs bg-zinc-800/30 border border-border rounded-lg p-3">
               <div>
-                <p className="text-zinc-400">Friction rate</p>
+                <p className="text-foreground/60">Friction rate</p>
                 <p className="font-mono text-orange-300">{frictionRate.toFixed(4)} in/100 ft</p>
               </div>
               <div>
-                <p className="text-zinc-400">Velocity</p>
+                <p className="text-foreground/60">Velocity</p>
                 <p className="font-mono text-foreground">{velFPM.toFixed(0)} FPM</p>
               </div>
               <div>
-                <p className="text-zinc-400">Velocity pressure</p>
+                <p className="text-foreground/60">Velocity pressure</p>
                 <p className="font-mono text-foreground">{VP.toFixed(4)} in. w.g.</p>
               </div>
               <div>
-                <p className="text-zinc-400">VP formula</p>
-                <p className="font-mono text-zinc-400">(V/4005)²</p>
+                <p className="text-foreground/60">VP formula</p>
+                <p className="font-mono text-foreground/60">(V/4005)²</p>
               </div>
             </div>
           </div>
@@ -161,36 +161,36 @@ export default function HVACDuctPressureDrop() {
             <h2 className="font-semibold text-sm uppercase tracking-widest text-orange-400">Total Static Pressure</h2>
 
             <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-zinc-400 mb-1">Total Static Pressure Loss</p>
+              <p className="text-xs text-foreground/60 mb-1">Total Static Pressure Loss</p>
               <p className="text-4xl font-bold font-mono text-orange-200">{totalSP.toFixed(3)}{'"'}</p>
-              <p className="text-xs text-zinc-400 mt-1">in. w.g. (inches water gauge)</p>
+              <p className="text-xs text-foreground/60 mt-1">in. w.g. (inches water gauge)</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">Straight duct SP</p>
+                <p className="text-xs text-foreground/60">Straight duct SP</p>
                 <p className="text-sm font-mono font-semibold">{straightSP.toFixed(3)}" w.g.</p>
                 <p className="text-xs text-zinc-500">{runFt} ft at {frictionRate.toFixed(4)}/100</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">Fitting losses SP</p>
+                <p className="text-xs text-foreground/60">Fitting losses SP</p>
                 <p className="text-sm font-mono font-semibold">{fittingSP.toFixed(3)}" w.g.</p>
                 <p className="text-xs text-zinc-500">{totalEqLen} ft equiv. length</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">Total equiv. length</p>
+                <p className="text-xs text-foreground/60">Total equiv. length</p>
                 <p className="text-sm font-mono font-semibold">{totalLen} ft</p>
                 <p className="text-xs text-zinc-500">{runFt} straight + {totalEqLen} fittings</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">Fittings % of total</p>
+                <p className="text-xs text-foreground/60">Fittings % of total</p>
                 <p className={`text-sm font-mono font-semibold ${totalEqLen / totalLen > 0.5 ? "text-orange-400" : ""}`}>
                   {((totalEqLen / totalLen) * 100).toFixed(0)}%
                 </p>
               </div>
             </div>
 
-            <div className="text-xs text-zinc-400 bg-zinc-800/30 border border-border rounded-lg p-2">
+            <div className="text-xs text-foreground/60 bg-zinc-800/30 border border-border rounded-lg p-2">
               ΔP = {frictionRate.toFixed(4)} × {totalLen} / 100 = {totalSP.toFixed(4)} in. w.g.
             </div>
           </div>
@@ -221,7 +221,7 @@ export default function HVACDuctPressureDrop() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Fitting</th>
                   <th className="text-right py-1 pr-4">Eq. Length (ft)</th>
                   <th className="text-right py-1 pr-4">Count</th>
@@ -232,7 +232,7 @@ export default function HVACDuctPressureDrop() {
               </thead>
               <tbody>
                 {fittings.map(f => (
-                  <tr key={f.id} className="border-b border-border/30 text-zinc-300 hover:bg-white/2">
+                  <tr key={f.id} className="border-b border-border/30 text-muted-foreground hover:bg-white/2">
                     <td className="py-2 pr-4">{f.name}</td>
                     <td className="py-2 pr-4 text-right">{f.eqLen}</td>
                     <td className="py-2 pr-4 text-right">
@@ -247,7 +247,7 @@ export default function HVACDuctPressureDrop() {
                     </td>
                   </tr>
                 ))}
-                <tr className="border-t border-border font-semibold text-zinc-200">
+                <tr className="border-t border-border font-semibold text-muted-foreground">
                   <td className="py-2 pr-4">TOTAL</td>
                   <td className="py-2 pr-4 text-right"></td>
                   <td className="py-2 pr-4 text-right">{fittings.reduce((s,f)=>s+f.count,0)}</td>
@@ -261,7 +261,7 @@ export default function HVACDuctPressureDrop() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> SMACNA HVAC Duct Design Manual Table 4-5 · ACCA Manual D, 3rd Ed. · ASHRAE Fundamentals 2021 Chapter 21</p>
+          <p><strong className="text-foreground/60">Reference:</strong> SMACNA HVAC Duct Design Manual Table 4-5 · ACCA Manual D, 3rd Ed. · ASHRAE Fundamentals 2021 Chapter 21</p>
           <p>Velocity pressure: VP = (V/4005)² in. w.g. (standard air 0.075 lb/ft³). Total SP includes only friction — add component SP (coils, filters) separately.</p>
           <p>Rule of thumb: fittings typically 50–70% of total SP in residential systems. If &gt;75%, reroute or use long-radius elbows.</p>
         </div>

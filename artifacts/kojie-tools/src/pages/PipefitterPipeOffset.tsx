@@ -88,7 +88,7 @@ export default function PipefitterPipeOffset() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">Field Layout</span>
+            <span className="text-xs text-foreground/60">Field Layout</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Pipe Offset Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -110,7 +110,7 @@ export default function PipefitterPipeOffset() {
                     className={`text-xs px-4 py-2 rounded border transition-colors flex-1 ${
                       m === mode
                         ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                        : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                     }`}>
                     {m === "standard" ? "Standard (1 plane)" : "Rolling (2 planes)"}
                   </button>
@@ -124,7 +124,7 @@ export default function PipefitterPipeOffset() {
                 <input type="number" min={0} step={0.125} value={offsetIn}
                   onChange={e => setOffsetIn(Number(e.target.value))}
                   className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-foreground/60 mt-1">
                   Distance pipe must move perpendicular to its current direction
                 </p>
               </div>
@@ -154,7 +154,7 @@ export default function PipefitterPipeOffset() {
                     className={`text-xs px-3 py-2 rounded border transition-colors ${
                       i === fittingIdx
                         ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                        : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                     }`}>
                     <span className="font-mono font-semibold">{f.label}</span>
                   </button>
@@ -171,7 +171,7 @@ export default function PipefitterPipeOffset() {
 
             {mode === "rolling" && (
               <div className="bg-blue-500/8 border border-blue-500/20 rounded-lg p-3">
-                <p className="text-xs font-mono text-zinc-400">
+                <p className="text-xs font-mono text-foreground/60">
                   True Offset = √({riseIn}² + {spreadIn}²) = <span className="text-blue-300">{fmtIn(active.trueOffset)}</span>
                 </p>
               </div>
@@ -185,7 +185,7 @@ export default function PipefitterPipeOffset() {
               <BigStat label="Run (advance along main)"  value={fmtIn(active.run)} sub={ftIn(active.run)} />
             </div>
 
-            <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-zinc-400 space-y-0.5">
+            <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-foreground/60 space-y-0.5">
               <p className="font-mono">Offset: {mode === "standard" ? fmtIn(offsetIn) : fmtIn(active.trueOffset)}</p>
               <p className="font-mono">Travel = Offset × {active.fitting.travelMult.toFixed(4)} = {fmtIn(active.travel)}</p>
               <p className="font-mono">Run    = Offset × {active.fitting.runMult.toFixed(4)} = {fmtIn(active.run)}</p>
@@ -203,7 +203,7 @@ export default function PipefitterPipeOffset() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Angle</th>
                   <th className="text-right py-1 pr-4">Travel Mult</th>
                   <th className="text-right py-1 pr-4">Travel</th>
@@ -214,7 +214,7 @@ export default function PipefitterPipeOffset() {
                 {results.map((r, i) => (
                   <tr key={i}
                     className={`border-b border-border/30 hover:bg-white/2 ${
-                      i === fittingIdx ? "bg-blue-500/10 text-blue-200" : "text-zinc-300"
+                      i === fittingIdx ? "bg-blue-500/10 text-blue-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-2 pr-4 font-semibold">{r.fitting.label}</td>
                     <td className="py-2 pr-4 text-right">×{r.fitting.travelMult.toFixed(4)}</td>
@@ -228,8 +228,8 @@ export default function PipefitterPipeOffset() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Standard offset:</strong> Travel = Offset / sin(θ) · Run = Offset / tan(θ)</p>
-          <p><strong className="text-zinc-400">Rolling offset:</strong> True Offset = √(Rise² + Spread²) · then apply same multipliers</p>
+          <p><strong className="text-foreground/60">Standard offset:</strong> Travel = Offset / sin(θ) · Run = Offset / tan(θ)</p>
+          <p><strong className="text-foreground/60">Rolling offset:</strong> True Offset = √(Rise² + Spread²) · then apply same multipliers</p>
           <p>Travel is face-to-face pipe length between fitting centers — deduct fitting makeup allowances for cut pipe length.</p>
         </div>
       </div>
@@ -240,9 +240,9 @@ export default function PipefitterPipeOffset() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-4 py-3 border ${highlight ? "bg-blue-500/10 border-blue-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-xl font-mono font-bold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
-      {sub !== value && <p className="text-xs text-zinc-400 font-mono mt-0.5">{sub}</p>}
+      {sub !== value && <p className="text-xs text-foreground/60 font-mono mt-0.5">{sub}</p>}
     </div>
   );
 }

@@ -98,7 +98,7 @@ export default function HVACDuctSizing() {
               <input type="number" min={10} max={50000} step={10} value={cfm}
                 onChange={e => setCfm(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-400 mt-1">CFM = cubic feet per minute</p>
+              <p className="text-xs text-foreground/60 mt-1">CFM = cubic feet per minute</p>
             </div>
 
             <div>
@@ -109,10 +109,10 @@ export default function HVACDuctSizing() {
                     className={`w-full text-left text-xs px-3 py-2 rounded border transition-colors ${
                       frictionRate === p.value
                         ? "bg-orange-500/20 border-orange-500/50 text-orange-200"
-                        : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-orange-500/30"
                     }`}>
                     <span className="font-semibold font-mono">{p.label}</span>
-                    <span className="float-right text-zinc-400 font-normal">{p.desc}</span>
+                    <span className="float-right text-foreground/60 font-normal">{p.desc}</span>
                   </button>
                 ))}
               </div>
@@ -127,9 +127,9 @@ export default function HVACDuctSizing() {
             <h2 className="font-semibold text-sm uppercase tracking-widest text-orange-400">Results</h2>
 
             <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-zinc-400 mb-1">Required Round Duct Diameter</p>
+              <p className="text-xs text-foreground/60 mb-1">Required Round Duct Diameter</p>
               <p className="text-4xl font-bold font-mono text-orange-200">{result.D.toFixed(2)}"</p>
-              <p className="text-xs text-zinc-400 mt-1">{(result.D * 25.4).toFixed(0)} mm</p>
+              <p className="text-xs text-foreground/60 mt-1">{(result.D * 25.4).toFixed(0)} mm</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -148,7 +148,7 @@ export default function HVACDuctSizing() {
               </div>
             )}
 
-            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
               <p>D = (0.109136 × {cfm}^1.852 / {frictionRate})^(1/4.973)</p>
               <p className="text-orange-300">D = {result.D.toFixed(3)}"</p>
               <p>V = {cfm} × 576 / (π × {result.D.toFixed(2)}²) = {result.velocity.toFixed(0)} FPM</p>
@@ -161,13 +161,13 @@ export default function HVACDuctSizing() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-orange-400">
             Standard Rectangular Duct Equivalents
           </h2>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-foreground/60">
             ASHRAE formula: De = 1.3 × (a×b)^0.625 / (a+b)^0.25 — these rectangular sizes carry the same CFM at the same friction rate as the {result.D.toFixed(1)}{'"'} round duct.
           </p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Size (W × H)</th>
                   <th className="text-right py-1 pr-4">Equiv. Diam (De)</th>
                   <th className="text-right py-1 pr-4">Area (ft²)</th>
@@ -182,7 +182,7 @@ export default function HVACDuctSizing() {
                   const vel = cfm / areaFt;
                   const aspect = Math.max(a, b) / Math.min(a, b);
                   return (
-                    <tr key={`${a}x${b}`} className={`border-b border-border/30 hover:bg-white/2 ${aspect > 4 ? "text-orange-300" : "text-zinc-300"}`}>
+                    <tr key={`${a}x${b}`} className={`border-b border-border/30 hover:bg-white/2 ${aspect > 4 ? "text-orange-300" : "text-muted-foreground"}`}>
                       <td className="py-1.5 pr-4 font-semibold">{a}" × {b}"</td>
                       <td className="py-1.5 pr-4 text-right">{de.toFixed(2)}"</td>
                       <td className="py-1.5 pr-4 text-right">{areaFt.toFixed(3)}</td>
@@ -194,7 +194,7 @@ export default function HVACDuctSizing() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-zinc-400">Keep aspect ratio ≤ 4:1 (SMACNA). Higher ratios increase friction and cost.</p>
+          <p className="text-xs text-foreground/60">Keep aspect ratio ≤ 4:1 (SMACNA). Higher ratios increase friction and cost.</p>
         </div>
 
         {/* Velocity guidelines */}
@@ -203,7 +203,7 @@ export default function HVACDuctSizing() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-6">Application</th>
                   <th className="text-right py-1 pr-4">Min FPM</th>
                   <th className="text-right py-1">Max FPM</th>
@@ -213,7 +213,7 @@ export default function HVACDuctSizing() {
                 {VELOCITY_LIMITS.map(v => {
                   const inRange = result.velocity >= v.vMin && result.velocity <= v.vMax;
                   return (
-                    <tr key={v.application} className="border-b border-border/30 text-zinc-300 hover:bg-white/2">
+                    <tr key={v.application} className="border-b border-border/30 text-muted-foreground hover:bg-white/2">
                       <td className="py-1.5 pr-6">{v.application}</td>
                       <td className="py-1.5 pr-4 text-right">{v.vMin}</td>
                       <td className={`py-1.5 text-right ${inRange ? "text-green-400" : ""}`}>{v.vMax} {inRange ? "← your velocity" : ""}</td>
@@ -226,7 +226,7 @@ export default function HVACDuctSizing() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Fundamentals 2021 Chapter 21 · SMACNA HVAC Duct Design Manual · ACCA Manual D</p>
+          <p><strong className="text-foreground/60">Reference:</strong> ASHRAE Fundamentals 2021 Chapter 21 · SMACNA HVAC Duct Design Manual · ACCA Manual D</p>
           <p>Formula: ΔP/100ft = 0.109136 × Q^1.852 / D^4.973 · Standard air at 70°F, sea level (0.075 lb/ft³). Correct for elevation and temperature.</p>
           <p>Equal friction method assumes uniform friction rate throughout system. Use longest path (index circuit) as design basis.</p>
         </div>
@@ -240,7 +240,7 @@ function StatBox({ label, value, highlight, ok }: { label: string; value: string
     <div className={`rounded-lg px-3 py-2 border ${
       highlight ? "bg-orange-500/10 border-orange-500/30" : "bg-background/50 border-border/50"
     }`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${
         ok === false ? "text-red-400" : highlight ? "text-orange-200" : "text-foreground"
       }`}>{value}</p>

@@ -107,9 +107,9 @@ export default function MachinistPipeThreading() {
             { label: "Feed direction",   value: "→ headstock", sub: "right-hand thread" },
           ].map(c => (
             <div key={c.label} className="bg-card border border-border rounded-xl p-3 text-center">
-              <p className="text-xs text-zinc-400">{c.label}</p>
+              <p className="text-xs text-foreground/60">{c.label}</p>
               <p className="text-base font-mono font-bold text-amber-200">{c.value}</p>
-              <p className="text-xs text-zinc-400 mt-0.5">{c.sub}</p>
+              <p className="text-xs text-foreground/60 mt-0.5">{c.sub}</p>
             </div>
           ))}
         </div>
@@ -127,7 +127,7 @@ export default function MachinistPipeThreading() {
                     className={`text-xs px-2 py-1.5 rounded border font-mono transition-colors ${
                       i === sizeIdx
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     {s.nps}
                   </button>
@@ -143,10 +143,10 @@ export default function MachinistPipeThreading() {
                     className={`w-full text-left text-xs px-3 py-2 rounded border transition-colors ${
                       i === matIdx
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     <p className="font-semibold">{m.name}</p>
-                    <p className="text-zinc-400 mt-0.5">{m.notes}</p>
+                    <p className="text-foreground/60 mt-0.5">{m.notes}</p>
                   </button>
                 ))}
               </div>
@@ -172,7 +172,7 @@ export default function MachinistPipeThreading() {
 
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-lg p-3">
               <p className="text-xs text-amber-300 font-semibold uppercase tracking-wider mb-1">Taper Setup</p>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-foreground/60">
                 Offset tailstock {(taperDrop / 2).toFixed(3)}" (each side) OR set taper attachment to 1°47′ (0.0625 in/in).
                 Verify with thread gauge and test fitting — taper makes NPT self-sealing.
               </p>
@@ -185,13 +185,13 @@ export default function MachinistPipeThreading() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400 mb-3">
             Threading Pass Schedule — {size.nps} NPT on {mat.name.split(" (")[0]}
           </h2>
-          <p className="text-xs text-zinc-400 mb-3">
+          <p className="text-xs text-foreground/60 mb-3">
             Total thread depth: {(size.depth * 1000).toFixed(1)} thou · Compound rest at 29° — use infeed per compound, not cross-slide
           </p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Pass</th>
                   <th className="text-right py-1 pr-4">Compound Infeed (thou)</th>
                   <th className="text-right py-1 pr-4">Cumulative Depth (thou)</th>
@@ -204,7 +204,7 @@ export default function MachinistPipeThreading() {
                     className={`border-b border-border/30 ${
                       p.type === "Spring pass" ? "bg-green-500/8 text-green-300"
                         : p.type === "Finish" ? "bg-amber-500/8 text-amber-200"
-                        : "text-zinc-300 hover:bg-white/2"
+                        : "text-muted-foreground hover:bg-white/2"
                     }`}>
                     <td className="py-1.5 pr-4 font-semibold">Pass {i + 1}</td>
                     <td className="py-1.5 pr-4 text-right">
@@ -217,7 +217,7 @@ export default function MachinistPipeThreading() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-zinc-400 mt-2">
+          <p className="text-xs text-foreground/60 mt-2">
             Spring pass: do not advance compound — take another pass at same setting. This removes tool spring and spring deflection.
           </p>
         </div>
@@ -228,7 +228,7 @@ export default function MachinistPipeThreading() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-3">NPS</th>
                   <th className="text-right py-1 pr-3">TPI</th>
                   <th className="text-right py-1 pr-3">OD</th>
@@ -239,7 +239,7 @@ export default function MachinistPipeThreading() {
               </thead>
               <tbody>
                 {NPT_DATA.map((s, i) => (
-                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === sizeIdx ? "bg-amber-500/8 text-amber-200" : "text-zinc-300"}`}>
+                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === sizeIdx ? "bg-amber-500/8 text-amber-200" : "text-muted-foreground"}`}>
                     <td className="py-1.5 pr-3 font-semibold">{s.nps}</td>
                     <td className="py-1.5 pr-3 text-right">{s.tpi}</td>
                     <td className="py-1.5 pr-3 text-right">{s.od.toFixed(3)}"</td>
@@ -254,7 +254,7 @@ export default function MachinistPipeThreading() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> ASME B1.20.1 Pipe Threads, General Purpose (Inch)</p>
+          <p><strong className="text-foreground/60">Reference:</strong> ASME B1.20.1 Pipe Threads, General Purpose (Inch)</p>
           <p>Thread depth = 0.8/TPI · NPT taper = 3/4" per foot (1°47′24″) · Compound rest at 29° off perpendicular</p>
           <p>Always verify with NPT ring gauge. Taper creates self-sealing — do not bottom out against fitting shoulder.</p>
         </div>
@@ -266,7 +266,7 @@ export default function MachinistPipeThreading() {
 function InfoCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-amber-500/10 border-amber-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-amber-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

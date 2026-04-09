@@ -146,16 +146,16 @@ export default function CarpenterPaintCalculator() {
                 <div key={w.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-end">
                   <div>
                     <input type="text" value={w.label} onChange={e => updateWall(w.id, "label", e.target.value)}
-                      className="w-full bg-background border border-border rounded px-2 py-1 text-xs text-zinc-300" />
+                      className="w-full bg-background border border-border rounded px-2 py-1 text-xs text-muted-foreground" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-400 mb-0.5">Length</label>
+                    <label className="block text-[10px] text-foreground/60 mb-0.5">Length</label>
                     <input type="number" min={0.5} step={0.5} value={w.length}
                       onChange={e => updateWall(w.id, "length", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-400 mb-0.5">Height</label>
+                    <label className="block text-[10px] text-foreground/60 mb-0.5">Height</label>
                     <input type="number" min={0.5} step={0.5} value={w.height}
                       onChange={e => updateWall(w.id, "height", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />
@@ -176,17 +176,17 @@ export default function CarpenterPaintCalculator() {
               <div className="flex items-center gap-2">
                 <input type="checkbox" id="ceilCheck" checked={ceiling} onChange={e => setCeiling(e.target.checked)}
                   className="accent-yellow-400" />
-                <label htmlFor="ceilCheck" className="text-xs text-zinc-300 cursor-pointer">Include ceiling</label>
+                <label htmlFor="ceilCheck" className="text-xs text-muted-foreground cursor-pointer">Include ceiling</label>
               </div>
               {ceiling && (
                 <div className="flex gap-3 mt-2">
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-0.5">Length (ft)</label>
+                    <label className="block text-xs text-foreground/60 mb-0.5">Length (ft)</label>
                     <input type="number" min={1} step={0.5} value={ceilL} onChange={e => setCeilL(Number(e.target.value))}
                       className="w-20 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
                   </div>
                   <div>
-                    <label className="block text-xs text-zinc-400 mb-0.5">Width (ft)</label>
+                    <label className="block text-xs text-foreground/60 mb-0.5">Width (ft)</label>
                     <input type="number" min={1} step={0.5} value={ceilW} onChange={e => setCeilW(Number(e.target.value))}
                       className="w-20 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
                   </div>
@@ -199,11 +199,11 @@ export default function CarpenterPaintCalculator() {
               <div className="space-y-2">
                 {openings.map(o => (
                   <div key={o.type} className="flex items-center gap-3">
-                    <span className="text-xs text-zinc-400 w-28 capitalize">{o.type === "garage" ? "Garage door" : o.type}</span>
+                    <span className="text-xs text-foreground/60 w-28 capitalize">{o.type === "garage" ? "Garage door" : o.type}</span>
                     <input type="number" min={0} max={20} value={o.count}
                       onChange={e => updateOpening(o.type, Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-2 py-1 text-xs text-right" />
-                    <span className="text-xs text-zinc-400">× {o.sqFtEa} ft² each</span>
+                    <span className="text-xs text-foreground/60">× {o.sqFtEa} ft² each</span>
                   </div>
                 ))}
               </div>
@@ -211,11 +211,11 @@ export default function CarpenterPaintCalculator() {
 
             <div className="border-t border-border pt-3 grid grid-cols-2 gap-3">
               <div className="text-xs bg-yellow-500/8 border border-yellow-500/20 rounded-lg p-2">
-                <p className="text-zinc-400">Wall area</p>
+                <p className="text-foreground/60">Wall area</p>
                 <p className="font-mono text-yellow-300">{wallArea.toLocaleString()} ft²</p>
               </div>
               <div className="text-xs bg-background/50 border border-border/50 rounded-lg p-2">
-                <p className="text-zinc-400">Net paintable area</p>
+                <p className="text-foreground/60">Net paintable area</p>
                 <p className="font-mono text-foreground">{netArea.toLocaleString()} ft²</p>
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function CarpenterPaintCalculator() {
                   <option key={i} value={PRODUCTS.indexOf(p)}>{p.name} ({p.coverageSF} ft²/gal)</option>
                 ))}
               </select>
-              <p className="text-xs text-zinc-400 mt-0.5">{paint.notes}</p>
+              <p className="text-xs text-foreground/60 mt-0.5">{paint.notes}</p>
             </div>
 
             <div>
@@ -242,7 +242,7 @@ export default function CarpenterPaintCalculator() {
                 {[1,2,3].map(n => (
                   <button key={n} onClick={() => setPaintCoats(n)}
                     className={`flex-1 text-sm py-1.5 rounded border font-mono transition-colors ${
-                      n === paintCoats ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                      n === paintCoats ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                     }`}>{n}</button>
                 ))}
               </div>
@@ -252,7 +252,7 @@ export default function CarpenterPaintCalculator() {
               <div className="flex items-center gap-2 mb-2">
                 <input type="checkbox" id="primerCheck" checked={needsPrimer} onChange={e => setNeedsPrimer(e.target.checked)}
                   className="accent-yellow-400" />
-                <label htmlFor="primerCheck" className="text-xs text-zinc-300 cursor-pointer">Add primer / Kilz coat</label>
+                <label htmlFor="primerCheck" className="text-xs text-muted-foreground cursor-pointer">Add primer / Kilz coat</label>
               </div>
               {needsPrimer && (
                 <>
@@ -262,13 +262,13 @@ export default function CarpenterPaintCalculator() {
                       <option key={i} value={PRODUCTS.indexOf(p)}>{p.name} ({p.coverageSF} ft²/gal)</option>
                     ))}
                   </select>
-                  <p className="text-xs text-zinc-400 mb-2">{primer.notes}</p>
+                  <p className="text-xs text-foreground/60 mb-2">{primer.notes}</p>
                   <div className="flex gap-2">
-                    <span className="text-xs text-zinc-400 self-center">Primer coats:</span>
+                    <span className="text-xs text-foreground/60 self-center">Primer coats:</span>
                     {[1,2].map(n => (
                       <button key={n} onClick={() => setPrimerCoats(n)}
                         className={`text-sm px-4 py-1.5 rounded border font-mono transition-colors ${
-                          n === primerCoats ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                          n === primerCoats ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                         }`}>{n}</button>
                     ))}
                   </div>
@@ -282,7 +282,7 @@ export default function CarpenterPaintCalculator() {
                 {[5, 10, 15, 20].map(w => (
                   <button key={w} onClick={() => setWastePct(w)}
                     className={`text-xs px-3 py-1.5 rounded border transition-colors ${
-                      w === wastePct ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-zinc-400"
+                      w === wastePct ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300" : "bg-background border-border text-foreground/60"
                     }`}>{w}%</button>
                 ))}
               </div>
@@ -295,9 +295,9 @@ export default function CarpenterPaintCalculator() {
                 {needsPrimer && <ResultRow label="Primer needed" gallons={primerGal} split={primerSplit} color="text-yellow-300" />}
               </div>
               <div className="border-t border-yellow-500/20 pt-2">
-                <p className="text-xs text-zinc-400">Total product</p>
+                <p className="text-xs text-foreground/60">Total product</p>
                 <p className="text-2xl font-bold font-mono text-yellow-100">{totalGal.toFixed(2)} gal</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-foreground/60 mt-0.5">
                   {needsPrimer
                     ? `${primerGal.toFixed(2)} gal primer + ${paintGal.toFixed(2)} gal paint`
                     : `${paintGal.toFixed(2)} gal finish paint · ${paintCoats} coat(s)`
@@ -319,11 +319,11 @@ export default function CarpenterPaintCalculator() {
               { cat: "PRIMERS / KILZ", items: PRODUCTS.filter(p => p.type === "primer") },
             ].map(({ cat, items }) => (
               <div key={cat}>
-                <p className="text-xs text-zinc-400 font-semibold mb-2">{cat}</p>
+                <p className="text-xs text-foreground/60 font-semibold mb-2">{cat}</p>
                 <table className="text-xs font-mono w-full">
                   <tbody>
                     {items.map((p, i) => (
-                      <tr key={i} className={`border-b border-border/30 ${PRODUCTS.indexOf(p) === paintIdx || PRODUCTS.indexOf(p) === primerIdx ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-400"}`}>
+                      <tr key={i} className={`border-b border-border/30 ${PRODUCTS.indexOf(p) === paintIdx || PRODUCTS.indexOf(p) === primerIdx ? "bg-yellow-500/8 text-yellow-200" : "text-foreground/60"}`}>
                         <td className="py-1.5 pr-4">{p.name}</td>
                         <td className="py-1.5 text-right whitespace-nowrap">{p.coverageSF} ft²/gal</td>
                       </tr>
@@ -351,9 +351,9 @@ function ResultRow({ label, gallons, split, color }: { label: string; gallons: n
   const exactQuarts = Math.ceil(gallons * 4); // total quarts to buy
   return (
     <div>
-      <p className="text-xs text-zinc-400">{label}</p>
+      <p className="text-xs text-foreground/60">{label}</p>
       <p className={`text-xl font-bold font-mono ${color}`}>{gallons.toFixed(2)} gal</p>
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-foreground/60">
         Buy: {split.gallons > 0 ? `${split.gallons} gal` : ""}{split.quarts > 0 && split.gallons > 0 ? " + " : ""}{split.quarts > 0 ? `${split.quarts} qt` : ""}
         {split.gallons === 0 && split.quarts === 0 ? "< 1 qt" : ""}
       </p>

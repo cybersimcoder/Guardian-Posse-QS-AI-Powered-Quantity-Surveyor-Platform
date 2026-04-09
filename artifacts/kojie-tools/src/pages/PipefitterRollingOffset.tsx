@@ -70,7 +70,7 @@ export default function PipefitterRollingOffset() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">Field Pipe Layout</span>
+            <span className="text-xs text-foreground/60">Field Pipe Layout</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Rolling Offset Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -81,12 +81,12 @@ export default function PipefitterRollingOffset() {
         {/* Explainer */}
         <div className="bg-blue-500/8 border border-blue-500/20 rounded-xl p-4">
           <p className="text-xs text-blue-300 font-semibold uppercase tracking-wider mb-1">What is a rolling offset?</p>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-foreground/60">
             A rolling offset is used when a pipe must travel in both the vertical (rise) AND horizontal (spread) directions
             at the same time. Standard offset math only works in one plane — a rolling offset requires combining both offsets
             into a single true offset, then applying the fitting multiplier to find travel and run.
           </p>
-          <p className="text-xs text-zinc-400 mt-2 font-mono">
+          <p className="text-xs text-foreground/60 mt-2 font-mono">
             True Offset = √(Rise² + Spread²) &nbsp;·&nbsp; Travel = T.O. × (1/sin θ) &nbsp;·&nbsp; Run = T.O. × (1/tan θ)
           </p>
         </div>
@@ -101,7 +101,7 @@ export default function PipefitterRollingOffset() {
               <input type="number" min={0} step={0.125} value={riseIn}
                 onChange={e => setRiseIn(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-400 mt-1">Vertical distance the pipe must travel up or down</p>
+              <p className="text-xs text-foreground/60 mt-1">Vertical distance the pipe must travel up or down</p>
             </div>
 
             <div>
@@ -109,7 +109,7 @@ export default function PipefitterRollingOffset() {
               <input type="number" min={0} step={0.125} value={spreadIn}
                 onChange={e => setSpreadIn(Number(e.target.value))}
                 className="w-32 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-              <p className="text-xs text-zinc-400 mt-1">Horizontal distance the pipe must travel left or right</p>
+              <p className="text-xs text-foreground/60 mt-1">Horizontal distance the pipe must travel left or right</p>
             </div>
 
             <div>
@@ -120,11 +120,11 @@ export default function PipefitterRollingOffset() {
                     className={`text-xs px-3 py-2 rounded border transition-colors text-left ${
                       i === fittingIdx
                         ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                        : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                     }`}>
                     <span className="font-mono font-semibold">{f.label}</span>
                     <br />
-                    <span className="text-zinc-400 text-xs">×{f.travelMult.toFixed(4)}</span>
+                    <span className="text-foreground/60 text-xs">×{f.travelMult.toFixed(4)}</span>
                   </button>
                 ))}
               </div>
@@ -139,7 +139,7 @@ export default function PipefitterRollingOffset() {
               <p className="text-xs font-mono text-blue-300">
                 Rise {fmtIn(riseIn, 3)}  ·  Spread {fmtIn(spreadIn, 3)}
               </p>
-              <p className="text-xs font-mono text-zinc-400">
+              <p className="text-xs font-mono text-foreground/60">
                 True Offset = √({riseIn.toFixed(3)}² + {spreadIn.toFixed(3)}²) = <span className="text-blue-200">{fmtIn(active.trueOffset)}</span>
               </p>
             </div>
@@ -162,13 +162,13 @@ export default function PipefitterRollingOffset() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-blue-400 mb-3">
             All Fitting Angles — Same Offset
           </h2>
-          <p className="text-xs text-zinc-400 mb-3">
+          <p className="text-xs text-foreground/60 mb-3">
             Rise: {fmtIn(riseIn, 3)} · Spread: {fmtIn(spreadIn, 3)} · True Offset: {fmtIn(results[0].trueOffset)}
           </p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Fitting</th>
                   <th className="text-right py-1 pr-4">Multiplier</th>
                   <th className="text-right py-1 pr-4">Travel</th>
@@ -179,7 +179,7 @@ export default function PipefitterRollingOffset() {
                 {results.map((r, i) => (
                   <tr key={i}
                     className={`border-b border-border/30 hover:bg-white/2 transition-colors ${
-                      i === fittingIdx ? "bg-blue-500/10 text-blue-200" : "text-zinc-300"
+                      i === fittingIdx ? "bg-blue-500/10 text-blue-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-2 pr-4 font-semibold">{r.fitting.label}</td>
                     <td className="py-2 pr-4 text-right">×{r.fitting.travelMult.toFixed(4)}</td>
@@ -200,7 +200,7 @@ export default function PipefitterRollingOffset() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Fitting Angle</th>
                   <th className="text-right py-1 pr-4">Travel Mult (1/sin)</th>
                   <th className="text-right py-1 pr-4">Run Mult (1/tan)</th>
@@ -216,11 +216,11 @@ export default function PipefitterRollingOffset() {
                 ].map(({ a, note }) => {
                   const rad = a * Math.PI / 180;
                   return (
-                    <tr key={a} className="border-b border-border/30 hover:bg-white/2 text-zinc-300">
+                    <tr key={a} className="border-b border-border/30 hover:bg-white/2 text-muted-foreground">
                       <td className="py-1.5 pr-4 font-semibold">{a}°</td>
                       <td className="py-1.5 pr-4 text-right">{(1/Math.sin(rad)).toFixed(4)}</td>
                       <td className="py-1.5 pr-4 text-right">{(1/Math.tan(rad)).toFixed(4)}</td>
-                      <td className="py-1.5 text-right text-zinc-400">{note}</td>
+                      <td className="py-1.5 text-right text-foreground/60">{note}</td>
                     </tr>
                   );
                 })}
@@ -230,7 +230,7 @@ export default function PipefitterRollingOffset() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Method:</strong> True Offset = √(Rise² + Spread²) · Travel = T.O. / sin(θ) · Run = T.O. / tan(θ)</p>
+          <p><strong className="text-foreground/60">Method:</strong> True Offset = √(Rise² + Spread²) · Travel = T.O. / sin(θ) · Run = T.O. / tan(θ)</p>
           <p>Deduct fitting end-to-center dimensions and makeup allowances from Travel to get cut pipe length.</p>
           <p>Reference: ASPE Plumbing Engineering Design Handbook · PHCC Pipefitter's Handbook</p>
         </div>
@@ -242,9 +242,9 @@ export default function PipefitterRollingOffset() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-4 py-3 border ${highlight ? "bg-blue-500/10 border-blue-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-xl font-mono font-bold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
-      {sub !== value && <p className="text-xs text-zinc-400 font-mono mt-0.5">{sub}</p>}
+      {sub !== value && <p className="text-xs text-foreground/60 font-mono mt-0.5">{sub}</p>}
     </div>
   );
 }

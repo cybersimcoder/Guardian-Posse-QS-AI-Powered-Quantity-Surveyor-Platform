@@ -113,10 +113,10 @@ export default function MachinistThreadRepair() {
                     className={`w-full text-left text-xs px-3 py-2 rounded border font-mono transition-colors ${
                       actualIdx === selIdx
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     <span className="font-semibold">{t.thread}</span>
-                    <span className="float-right text-zinc-400">Drill: {t.drillIn}</span>
+                    <span className="float-right text-foreground/60">Drill: {t.drillIn}</span>
                   </button>
                 );
               })}
@@ -130,11 +130,11 @@ export default function MachinistThreadRepair() {
                     className={`flex-1 text-xs py-1.5 rounded border font-mono transition-colors ${
                       l === insertLen
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400"
+                        : "bg-background border-border text-foreground/60"
                     }`}>{l}</button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-foreground/60 mt-1">
                 1D = light duty · 1.5D = standard · 2D = heavy/vibration · 3D = critical
               </p>
             </div>
@@ -149,33 +149,33 @@ export default function MachinistThreadRepair() {
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-zinc-400">Helicoil STI Tap</p>
+                  <p className="text-xs text-foreground/60">Helicoil STI Tap</p>
                   <p className="text-base font-mono font-bold text-amber-200">{sel.stiTap}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400">Tap Drill</p>
+                  <p className="text-xs text-foreground/60">Tap Drill</p>
                   <p className="text-base font-mono font-bold text-amber-200">{sel.drillIn}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400">Drill Decimal</p>
-                  <p className="text-sm font-mono text-zinc-200">{sel.drillDecimal.toFixed(4)}"</p>
+                  <p className="text-xs text-foreground/60">Drill Decimal</p>
+                  <p className="text-sm font-mono text-muted-foreground">{sel.drillDecimal.toFixed(4)}"</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400">Drill (metric)</p>
-                  <p className="text-sm font-mono text-zinc-200">{sel.drillMM}</p>
+                  <p className="text-xs text-foreground/60">Drill (metric)</p>
+                  <p className="text-sm font-mono text-muted-foreground">{sel.drillMM}</p>
                 </div>
               </div>
               <div className="border-t border-amber-500/20 pt-3">
-                <p className="text-xs text-zinc-400">Insert Length ({insertLen})</p>
+                <p className="text-xs text-foreground/60">Insert Length ({insertLen})</p>
                 <p className="text-xl font-mono font-bold text-amber-100">{insertLenIn.toFixed(3)}" ({insertLenIn.toFixed(2)}")</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-foreground/60 mt-0.5">
                   D = {sel.major.toFixed(4)}" × {lenFactor} = {insertLenIn.toFixed(4)}"
                 </p>
               </div>
             </div>
 
-            <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-zinc-400 space-y-1">
-              <p className="font-semibold text-zinc-300">Drill depth = Insert length + {(sel.major * 0.5).toFixed(3)}" clearance</p>
+            <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-foreground/60 space-y-1">
+              <p className="font-semibold text-muted-foreground">Drill depth = Insert length + {(sel.major * 0.5).toFixed(3)}" clearance</p>
               <p className="font-mono">Min drill depth: {(insertLenIn + sel.major * 0.5).toFixed(3)}"</p>
               <p>After tapping with STI tap, install insert flush to 1/4 turn below surface. Break off tang.</p>
             </div>
@@ -189,15 +189,15 @@ export default function MachinistThreadRepair() {
             {PRODUCT_RECS.map(p => (
               <div key={p.product} className="border border-border rounded-lg p-4">
                 <p className={`text-sm font-semibold ${p.color}`}>{p.product}</p>
-                <p className="text-xs text-zinc-400 mt-1 font-semibold">{p.materials}</p>
-                <p className="text-xs text-zinc-400 mt-1">{p.notes}</p>
+                <p className="text-xs text-foreground/60 mt-1 font-semibold">{p.materials}</p>
+                <p className="text-xs text-foreground/60 mt-1">{p.notes}</p>
               </div>
             ))}
           </div>
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Process:</strong> Drill → Tap with STI tap → Install insert flush → Break tang → Run original fastener</p>
+          <p><strong className="text-foreground/60">Process:</strong> Drill → Tap with STI tap → Install insert flush → Break tang → Run original fastener</p>
           <p>Helicoil STI tap drill = one size larger than original thread (same TPI). Installed ID matches original thread specification.</p>
           <p>Reference: Helicoil Product Catalog · TimeSert Engineering Data · E-Z Lok installation instructions</p>
         </div>

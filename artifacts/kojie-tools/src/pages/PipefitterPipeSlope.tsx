@@ -89,7 +89,7 @@ export default function PipefitterPipeSlope() {
     [lengthFt, effectiveSlope, diaPreset, checkVelocity]);
 
   const badgeCls = (ok: boolean | null) =>
-    ok === null ? "bg-zinc-700/60 text-zinc-300 border-zinc-600" :
+    ok === null ? "bg-zinc-700/60 text-muted-foreground border-zinc-600" :
     ok ? "bg-green-500/15 text-green-400 border-green-500/30" :
          "bg-red-500/15 text-red-400 border-red-500/30";
 
@@ -105,7 +105,7 @@ export default function PipefitterPipeSlope() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">IPC 2021 §708</span>
+            <span className="text-xs text-foreground/60">IPC 2021 §708</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Pipe Slope / Grade Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -133,7 +133,7 @@ export default function PipefitterPipeSlope() {
                     className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                       slopePreset === p.val
                         ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                        : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                     }`}>
                     {p.label}
                   </button>
@@ -144,7 +144,7 @@ export default function PipefitterPipeSlope() {
                   <input type="number" min={0.001} max={12} step={0.0625} value={customSlope}
                     onChange={e => setCustomSlope(Number(e.target.value))}
                     className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                  <span className="text-xs text-zinc-400">inches per foot</span>
+                  <span className="text-xs text-foreground/60">inches per foot</span>
                 </div>
               )}
             </div>
@@ -167,7 +167,7 @@ export default function PipefitterPipeSlope() {
                       className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                         diaPreset === d
                           ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                          : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                          : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                       }`}>
                       {d}"
                     </button>
@@ -192,7 +192,7 @@ export default function PipefitterPipeSlope() {
 
             {/* IPC Code compliance */}
             <div className="border border-border rounded-lg p-3 space-y-2">
-              <p className="text-xs text-zinc-400 uppercase tracking-wider">IPC 2021 §708.1 Code Check</p>
+              <p className="text-xs text-foreground/60 uppercase tracking-wider">IPC 2021 §708.1 Code Check</p>
               <div className="flex flex-wrap gap-2">
                 <span className={`text-xs px-3 py-1 rounded-full border font-mono ${badgeCls(r.meetsMin)}`}>
                   Min slope {r.minSlopeInPerFt === 0.25 ? '1/4"/ft' : '1/8"/ft'} (≤3" / ≥4" pipe) — {r.meetsMin ? "PASS ✓" : "FAIL ✗"}
@@ -220,7 +220,7 @@ export default function PipefitterPipeSlope() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Slope</th>
                   <th className="text-right py-1 pr-4">Grade %</th>
                   <th className="text-right py-1 pr-4">Total Drop</th>
@@ -240,7 +240,7 @@ export default function PipefitterPipeSlope() {
                   return (
                     <tr key={p.val}
                       className={`border-b border-border/30 hover:bg-white/2 ${
-                        isActive ? "bg-blue-500/10 text-blue-200" : "text-zinc-300"
+                        isActive ? "bg-blue-500/10 text-blue-200" : "text-muted-foreground"
                       }`}>
                       <td className="py-1.5 pr-4 font-semibold">{p.label}</td>
                       <td className="py-1.5 pr-4 text-right">{pct.toFixed(3)}%</td>
@@ -259,7 +259,7 @@ export default function PipefitterPipeSlope() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Code reference:</strong> IPC 2021 §708.1 · IRC 2021 §P3005.4</p>
+          <p><strong className="text-foreground/60">Code reference:</strong> IPC 2021 §708.1 · IRC 2021 §P3005.4</p>
           <p>Minimum slope: 1/4"/ft for pipe ≤3" · 1/8"/ft for pipe ≥4" · Exceptions apply for building sewers with specific velocities per IPC §708.1 exception</p>
           <p>Manning's equation: V = (1.486/n) × R^(2/3) × S^(1/2) · n=0.013 (PVC/ABS/cast iron) · Half-full hydraulic radius R = D/4</p>
         </div>
@@ -271,7 +271,7 @@ export default function PipefitterPipeSlope() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-blue-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-blue-200" : "text-sm"}`}>{value}</p>
     </div>
   );

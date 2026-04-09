@@ -169,9 +169,9 @@ export default function HVACBendAllowance() {
                     className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
                       i === matIdx
                         ? "bg-orange-500/20 border-orange-500/50 text-orange-200"
-                        : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-orange-500/30"
                     }`}>
-                    {m.name} <span className="float-right text-zinc-400">K={m.K}</span>
+                    {m.name} <span className="float-right text-foreground/60">K={m.K}</span>
                   </button>
                 ))}
               </div>
@@ -183,9 +183,9 @@ export default function HVACBendAllowance() {
                 {mat.gauges.map((g, i) => (
                   <button key={i} onClick={() => setGaugeIdx(i)}
                     className={`text-xs px-2 py-1 rounded border font-mono transition-colors ${
-                      i === gaugeIdx ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-zinc-400"
+                      i === gaugeIdx ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-foreground/60"
                     }`}>
-                    {g.gauge}ga<br/><span className="text-zinc-400 text-[10px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
+                    {g.gauge}ga<br/><span className="text-foreground/60 text-[10px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
                   </button>
                 ))}
               </div>
@@ -198,7 +198,7 @@ export default function HVACBendAllowance() {
                   {ANGLE_PRESETS.map(a => (
                     <button key={a} onClick={() => setAngle(a)}
                       className={`text-xs px-2 py-1 rounded border font-mono ${
-                        a === angle ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-zinc-400"
+                        a === angle ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-foreground/60"
                       }`}>{a}°</button>
                   ))}
                 </div>
@@ -211,7 +211,7 @@ export default function HVACBendAllowance() {
                 <input type="number" min={0} max={5} step={0.0625} value={radius}
                   onChange={e => setRadius(Number(e.target.value))}
                   className="w-24 bg-background border border-border rounded px-2 py-1.5 text-sm text-right" />
-                <p className="text-xs text-zinc-400 mt-0.5">Min rec: {minR.toFixed(3)}{'"'} ({mat.minR}×T)</p>
+                <p className="text-xs text-foreground/60 mt-0.5">Min rec: {minR.toFixed(3)}{'"'} ({mat.minR}×T)</p>
               </div>
             </div>
 
@@ -237,7 +237,7 @@ export default function HVACBendAllowance() {
               <div className="space-y-1.5">
                 {legs.map((l, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <span className="text-xs text-zinc-400 w-16">Leg {i + 1}</span>
+                    <span className="text-xs text-foreground/60 w-16">Leg {i + 1}</span>
                     <input type="number" min={0.1} step={0.0625} value={l.length}
                       onChange={e => setLegLen(i, Number(e.target.value))}
                       className="w-24 bg-background border border-border rounded px-2 py-1 text-sm text-right" />
@@ -270,12 +270,12 @@ export default function HVACBendAllowance() {
 
             <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-4 space-y-2">
               <div className="text-center">
-                <p className="text-xs text-zinc-400 mb-1">Total Flat Pattern Length</p>
+                <p className="text-xs text-foreground/60 mb-1">Total Flat Pattern Length</p>
                 <p className="text-3xl font-bold font-mono text-orange-100">{flatLen.toFixed(4)}{'"'}</p>
-                <p className="text-xs text-zinc-400 mt-0.5">= {legs.map(l => `${l.length}"`).join(" + ")} + {(legs.length - 1)} × BA ({bend.BA.toFixed(4)}{'"'})</p>
+                <p className="text-xs text-foreground/60 mt-0.5">= {legs.map(l => `${l.length}"`).join(" + ")} + {(legs.length - 1)} × BA ({bend.BA.toFixed(4)}{'"'})</p>
               </div>
               <div className="border-t border-orange-500/20 pt-2 text-center">
-                <p className="text-xs text-zinc-400">Deduction method check: {flatDeduct.toFixed(4)}{'"'}</p>
+                <p className="text-xs text-foreground/60">Deduction method check: {flatDeduct.toFixed(4)}{'"'}</p>
                 <p className="text-xs text-zinc-500">(total legs) − {(legs.length - 1)} × BD ({bend.BD.toFixed(4)}{'"'})</p>
               </div>
             </div>
@@ -283,13 +283,13 @@ export default function HVACBendAllowance() {
             {radius < minR && (
               <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3">
                 <p className="text-xs text-orange-300 font-semibold">⚠ Radius below recommended minimum</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-foreground/60 mt-0.5">
                   R = {radius}{'"'} {'<'} {minR.toFixed(3)}{'"'} ({mat.minR}×T). Risk of cracking — use a larger radius or anneal the material first.
                 </p>
               </div>
             )}
 
-            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
               <p>T = {T.toFixed(4)}{'"'} · R = {radius}{'"'} · K = {K} · θ = {angle}°</p>
               <p>BA = {angle} × π/180 × ({radius} + {K} × {T.toFixed(4)})</p>
               <p className="text-orange-300">BA = {bend.BA.toFixed(4)}{'"'}</p>
@@ -305,7 +305,7 @@ export default function HVACBendAllowance() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Gauge</th>
                   <th className="text-right py-1 pr-4">Thickness</th>
                   <th className="text-right py-1 pr-4">Thickness (mm)</th>
@@ -315,12 +315,12 @@ export default function HVACBendAllowance() {
               </thead>
               <tbody>
                 {mat.gauges.map((g, i) => (
-                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === gaugeIdx ? "bg-orange-500/8 text-orange-200" : "text-zinc-300"}`}>
+                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === gaugeIdx ? "bg-orange-500/8 text-orange-200" : "text-muted-foreground"}`}>
                     <td className="py-1.5 pr-4 font-semibold">{g.gauge} ga</td>
                     <td className="py-1.5 pr-4 text-right">{g.thicknessIn.toFixed(4)}{'"'}</td>
                     <td className="py-1.5 pr-4 text-right">{(g.thicknessIn * 25.4).toFixed(2)} mm</td>
                     <td className="py-1.5 pr-4 text-right">{(mat.minR * g.thicknessIn).toFixed(3)}{'"'}</td>
-                    <td className="py-1.5 text-right text-zinc-400">
+                    <td className="py-1.5 text-right text-foreground/60">
                       {g.gauge <= 22 && g.gauge >= 26 ? "duct liner" :
                        g.gauge === 24 ? "residential" :
                        g.gauge === 22 ? "light commercial" :
@@ -336,7 +336,7 @@ export default function HVACBendAllowance() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Formula:</strong> BA = θ(°) × π/180 × (R + K×T) · OSSB = tan(θ/2) × (R+T) · BD = 2×OSSB − BA</p>
+          <p><strong className="text-foreground/60">Formula:</strong> BA = θ(°) × π/180 × (R + K×T) · OSSB = tan(θ/2) × (R+T) · BD = 2×OSSB − BA</p>
           <p>K-factor: 0.33 (very tight), 0.38–0.41 (standard galv/alum), 0.42 (mild steel), 0.47–0.50 (stainless). Empirical verification recommended.</p>
           <p>Reference: SMACNA Sheet Metal Manual 5th Ed · AWS D9.1 Sheet Metal Welding Code · Machinery's Handbook 32nd Ed</p>
         </div>
@@ -348,9 +348,9 @@ export default function HVACBendAllowance() {
 function BigNum({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 border ${highlight ? "bg-orange-500/10 border-orange-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-base font-mono font-bold ${highlight ? "text-orange-200" : "text-foreground"}`}>{value}</p>
-      <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>
+      <p className="text-xs text-foreground/60 mt-0.5">{sub}</p>
     </div>
   );
 }

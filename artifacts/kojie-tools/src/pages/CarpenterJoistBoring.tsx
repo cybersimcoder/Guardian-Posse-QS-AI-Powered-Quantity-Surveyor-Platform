@@ -124,22 +124,22 @@ export default function CarpenterJoistBoring() {
         {/* IRC Summary */}
         <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-xl p-4">
           <p className="text-xs text-yellow-300 font-semibold uppercase tracking-wider mb-1">IRC 2021 §R502.8 Summary</p>
-          <div className="grid md:grid-cols-3 gap-3 text-xs text-zinc-400">
+          <div className="grid md:grid-cols-3 gap-3 text-xs text-foreground/60">
             <div>
-              <p className="text-zinc-300 font-semibold mb-1">Boring (holes)</p>
+              <p className="text-muted-foreground font-semibold mb-1">Boring (holes)</p>
               <p>Max diameter = 1/3 of joist depth</p>
               <p>Min 2" from top/bottom edge</p>
               <p>Holes ≥2" edge-to-edge apart</p>
               <p>No hole near notch in same section</p>
             </div>
             <div>
-              <p className="text-zinc-300 font-semibold mb-1">Notching — End Zone</p>
+              <p className="text-muted-foreground font-semibold mb-1">Notching — End Zone</p>
               <p>Zone: within 1/3 span from bearing</p>
               <p>Max depth: 1/4 of joist depth</p>
               <p>Max width: 1/3 of joist depth</p>
             </div>
             <div>
-              <p className="text-zinc-300 font-semibold mb-1">Notching — Middle</p>
+              <p className="text-muted-foreground font-semibold mb-1">Notching — Middle</p>
               <p className="text-red-400 font-semibold">Middle 1/3 of span: PROHIBITED</p>
               <p>Outer zone: max 1/6 joist depth or 2", smaller governs</p>
             </div>
@@ -159,14 +159,14 @@ export default function CarpenterJoistBoring() {
                     className={`text-xs px-2 py-1.5 rounded border font-mono transition-colors ${
                       i === joistIdx
                         ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                        : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                     }`}>
                     {j.nominal}
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-400 mt-1">
-                Actual depth: <span className="font-mono text-zinc-300">{joist.depth}"</span> · Width: <span className="font-mono text-zinc-300">{joist.width}"</span>
+              <p className="text-xs text-foreground/60 mt-1">
+                Actual depth: <span className="font-mono text-muted-foreground">{joist.depth}"</span> · Width: <span className="font-mono text-muted-foreground">{joist.width}"</span>
               </p>
             </div>
 
@@ -185,14 +185,14 @@ export default function CarpenterJoistBoring() {
                     className={`text-xs px-2 py-1.5 rounded border font-mono transition-colors ${
                       i === pipeIdx
                         ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                        : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                     }`}>
                     {p.label}
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-zinc-400 mt-1">
-                Pipe OD: <span className="font-mono text-zinc-300">{pipe.od}"</span>
+              <p className="text-xs text-foreground/60 mt-1">
+                Pipe OD: <span className="font-mono text-muted-foreground">{pipe.od}"</span>
               </p>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function CarpenterJoistBoring() {
               <p className={`text-sm font-semibold ${passMax ? "text-green-300" : "text-red-300"}`}>
                 {pipe.label} pipe through {joist.nominal} joist — {passMax ? "PERMITTED ✓" : "NOT PERMITTED ✗"}
               </p>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-xs text-foreground/60 mt-1">
                 Pipe OD: {pipe.od}" · Max allowed hole: {results.maxHoleDia.toFixed(3)}"
                 {passMax ? ` · Clearance: ${holeClearanceIn.toFixed(3)}"` : " · Pipe exceeds 1/3 joist depth"}
               </p>
@@ -237,24 +237,24 @@ export default function CarpenterJoistBoring() {
             <div className="flex">
               <div className="w-1/3 text-center bg-green-500/10 border border-green-500/30 rounded-l-lg py-3">
                 <p className="text-green-400 font-semibold">END ZONE</p>
-                <p className="text-zinc-400">0 – {results.endZoneFt.toFixed(1)} ft</p>
-                <p className="text-zinc-300">Notch: ≤{results.endNotchMax.toFixed(2)}"</p>
-                <p className="text-zinc-300">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
+                <p className="text-foreground/60">0 – {results.endZoneFt.toFixed(1)} ft</p>
+                <p className="text-muted-foreground">Notch: ≤{results.endNotchMax.toFixed(2)}"</p>
+                <p className="text-muted-foreground">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
               </div>
               <div className="w-1/3 text-center bg-red-500/10 border-y border-red-500/30 py-3">
                 <p className="text-red-400 font-semibold">PROHIBITED</p>
-                <p className="text-zinc-400">{results.endZoneFt.toFixed(1)} – {(2*results.endZoneFt).toFixed(1)} ft</p>
+                <p className="text-foreground/60">{results.endZoneFt.toFixed(1)} – {(2*results.endZoneFt).toFixed(1)} ft</p>
                 <p className="text-red-300">No notches</p>
-                <p className="text-zinc-300">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
+                <p className="text-muted-foreground">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
               </div>
               <div className="w-1/3 text-center bg-yellow-500/10 border border-yellow-500/30 rounded-r-lg py-3">
                 <p className="text-yellow-400 font-semibold">END ZONE</p>
-                <p className="text-zinc-400">{(2*results.endZoneFt).toFixed(1)} – {spanFt} ft</p>
-                <p className="text-zinc-300">Notch: ≤{results.endNotchMax.toFixed(2)}"</p>
-                <p className="text-zinc-300">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
+                <p className="text-foreground/60">{(2*results.endZoneFt).toFixed(1)} – {spanFt} ft</p>
+                <p className="text-muted-foreground">Notch: ≤{results.endNotchMax.toFixed(2)}"</p>
+                <p className="text-muted-foreground">Holes: ≤{results.maxHoleDia.toFixed(2)}"</p>
               </div>
             </div>
-            <p className="text-zinc-400 text-xs">
+            <p className="text-foreground/60 text-xs">
               * Outer zone (between end and middle): max notch = {results.outerNotchMax.toFixed(2)}" — applies to zones between the end zone and prohibited middle zone.
             </p>
           </div>
@@ -268,7 +268,7 @@ export default function CarpenterJoistBoring() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Joist</th>
                   <th className="text-right py-1 pr-4">Actual Depth</th>
                   <th className="text-right py-1 pr-4">Max Hole (d/3)</th>
@@ -278,7 +278,7 @@ export default function CarpenterJoistBoring() {
               </thead>
               <tbody>
                 {JOIST_SIZES.map((j, i) => (
-                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === joistIdx ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-300"}`}>
+                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === joistIdx ? "bg-yellow-500/8 text-yellow-200" : "text-muted-foreground"}`}>
                     <td className="py-1.5 pr-4 font-semibold">{j.nominal}</td>
                     <td className="py-1.5 pr-4 text-right">{j.depth}"</td>
                     <td className="py-1.5 pr-4 text-right">{(j.depth/3).toFixed(3)}"</td>
@@ -292,7 +292,7 @@ export default function CarpenterJoistBoring() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> IRC 2021 §R502.8 · IBC §2308.7.11 · AHJ may have stricter local amendments</p>
+          <p><strong className="text-foreground/60">Reference:</strong> IRC 2021 §R502.8 · IBC §2308.7.11 · AHJ may have stricter local amendments</p>
           <p>Holes must also maintain min 2" from any notch. Reinforcement (blocking, LVL, flitch plates) required when rules cannot be met.</p>
           <p>Always verify with local building official. Structural engineer required for engineered floor systems (I-joists, TJI).</p>
         </div>
@@ -304,7 +304,7 @@ export default function CarpenterJoistBoring() {
 function StatBox({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2 border ${highlight ? "bg-red-500/10 border-red-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-red-300" : "text-foreground"}`}>{value}</p>
       <p className="text-xs text-zinc-500 mt-0.5">{sub}</p>
     </div>

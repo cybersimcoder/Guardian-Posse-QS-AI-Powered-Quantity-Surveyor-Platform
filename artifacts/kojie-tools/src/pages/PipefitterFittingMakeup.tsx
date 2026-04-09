@@ -130,7 +130,7 @@ export default function PipefitterFittingMakeup() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-blue-400 uppercase">Pipefitters & Plumbers</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">ASME B1.20.1 NPT</span>
+            <span className="text-xs text-foreground/60">ASME B1.20.1 NPT</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Fitting Makeup & Spool Length</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -143,7 +143,7 @@ export default function PipefitterFittingMakeup() {
           <p className="text-xs font-mono text-blue-300">
             Cut Length = Center-to-Center − (C-to-F₁ + C-to-F₂) + (Makeup₁ + Makeup₂)
           </p>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-foreground/60 mt-1">
             Where C-to-F = center-to-face dimension of fitting, Makeup = thread engagement (how far pipe threads into fitting).
             Spool cut length is the actual pipe you cut — face-to-face minus nothing.
           </p>
@@ -158,7 +158,7 @@ export default function PipefitterFittingMakeup() {
                 className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                   sizeLabelSel === s.label
                     ? "bg-blue-500/20 border-blue-500/50 text-blue-300"
-                    : "bg-background border-border text-zinc-400 hover:border-blue-500/30"
+                    : "bg-background border-border text-foreground/60 hover:border-blue-500/30"
                 }`}>
                 {s.label}
               </button>
@@ -184,10 +184,10 @@ export default function PipefitterFittingMakeup() {
           {legResults.map((leg, idx) => (
             <div key={leg.id} className="border border-border rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Leg {idx + 1}</p>
+                <p className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">Leg {idx + 1}</p>
                 {legs.length > 1 && (
                   <button onClick={() => removeLeg(leg.id)}
-                    className="text-xs text-zinc-400 hover:text-red-400 transition-colors">✕ Remove</button>
+                    className="text-xs text-foreground/60 hover:text-red-400 transition-colors">✕ Remove</button>
                 )}
               </div>
 
@@ -234,25 +234,25 @@ export default function PipefitterFittingMakeup() {
               <div className="bg-blue-500/8 border border-blue-500/20 rounded-lg p-3">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <p className="text-xs text-zinc-400">C-to-F End 1</p>
-                    <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.cf1)}</p>
+                    <p className="text-xs text-foreground/60">C-to-F End 1</p>
+                    <p className="text-sm font-mono text-muted-foreground">{fmtIn(leg.cf1)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-400">C-to-F End 2</p>
-                    <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.cf2)}</p>
+                    <p className="text-xs text-foreground/60">C-to-F End 2</p>
+                    <p className="text-sm font-mono text-muted-foreground">{fmtIn(leg.cf2)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-400">Makeup (each end)</p>
-                    <p className="text-sm font-mono text-zinc-200">{fmtIn(leg.mu)}</p>
+                    <p className="text-xs text-foreground/60">Makeup (each end)</p>
+                    <p className="text-sm font-mono text-muted-foreground">{fmtIn(leg.mu)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-zinc-400">Cut Length</p>
+                    <p className="text-xs text-foreground/60">Cut Length</p>
                     <p className={`text-base font-mono font-bold ${leg.cutLength > 0 ? "text-blue-200" : "text-red-400"}`}>
                       {leg.cutLength > 0 ? fmtIn(leg.cutLength) : "Negative — check dims"}
                     </p>
                   </div>
                 </div>
-                <p className="text-xs text-zinc-400 mt-2 font-mono">
+                <p className="text-xs text-foreground/60 mt-2 font-mono">
                   {leg.ctcIn}" − ({fmtIn(leg.cf1)} + {fmtIn(leg.cf2)}) + (2 × {fmtIn(leg.mu)}) = {fmtIn(leg.cutLength)}
                 </p>
               </div>
@@ -268,7 +268,7 @@ export default function PipefitterFittingMakeup() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Nom. Size</th>
                   <th className="text-right py-1 pr-4">OD</th>
                   <th className="text-right py-1 pr-4">TPI</th>
@@ -280,13 +280,13 @@ export default function PipefitterFittingMakeup() {
                 {NPT_SIZES.map(s => (
                   <tr key={s.label}
                     className={`border-b border-border/30 hover:bg-white/2 ${
-                      s.label === sizeLabelSel ? "bg-blue-500/8 text-blue-200" : "text-zinc-300"
+                      s.label === sizeLabelSel ? "bg-blue-500/8 text-blue-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-1.5 pr-4 font-semibold">{s.label}</td>
                     <td className="py-1.5 pr-4 text-right">{s.od}"</td>
                     <td className="py-1.5 pr-4 text-right">{s.tpi}</td>
                     <td className="py-1.5 pr-4 text-right">{s.makeupIn.toFixed(3)}"</td>
-                    <td className="py-1.5 text-right text-zinc-400">{(C_TO_F_90[s.label] ?? 0).toFixed(2)}"</td>
+                    <td className="py-1.5 text-right text-foreground/60">{(C_TO_F_90[s.label] ?? 0).toFixed(2)}"</td>
                   </tr>
                 ))}
               </tbody>
@@ -295,7 +295,7 @@ export default function PipefitterFittingMakeup() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Disclaimer:</strong> Center-to-face dimensions are approximate manufacturer averages for Sch 40 fittings.</p>
+          <p><strong className="text-foreground/60">Disclaimer:</strong> Center-to-face dimensions are approximate manufacturer averages for Sch 40 fittings.</p>
           <p>Always verify against the specific manufacturer's data sheet for precision spool fabrication. Thread engagement per ASME B1.20.1.</p>
         </div>
       </div>
@@ -306,7 +306,7 @@ export default function PipefitterFittingMakeup() {
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${highlight ? "border-blue-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-sm font-mono font-semibold ${highlight ? "text-blue-200" : "text-foreground"}`}>{value}</p>
     </div>
   );

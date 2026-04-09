@@ -125,7 +125,7 @@ export default function CarpenterPostFooting() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">IRC / Structural</span>
+            <span className="text-xs text-foreground/60">IRC / Structural</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Post Footing Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -228,8 +228,8 @@ export default function CarpenterPostFooting() {
 
             {/* Load summary */}
             <div className="bg-yellow-500/8 border border-yellow-500/20 rounded-lg p-3 space-y-1">
-              <p className="text-xs text-zinc-400 uppercase tracking-wider">Load Calculation</p>
-              <div className="text-xs font-mono space-y-0.5 text-zinc-300">
+              <p className="text-xs text-foreground/60 uppercase tracking-wider">Load Calculation</p>
+              <div className="text-xs font-mono space-y-0.5 text-muted-foreground">
                 <p>Tributary area: {spanFt}/2 × {bayFt}/2 = <span className="text-yellow-300">{fmt(r.tributaryArea, 1)} ft²</span></p>
                 <p>Dead load: {deadPsf} psf × {fmt(r.tributaryArea,1)} ft² = {fmt(r.deadLoad, 0)} lbs</p>
                 <p>Live load: {livePsf} psf × {fmt(r.tributaryArea,1)} ft² = {fmt(r.liveLoad, 0)} lbs</p>
@@ -262,7 +262,7 @@ export default function CarpenterPostFooting() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-6">Soil Class</th>
                   <th className="text-right py-1 pr-4">Bearing (psf)</th>
                   <th className="text-right py-1">Notes</th>
@@ -272,11 +272,11 @@ export default function CarpenterPostFooting() {
                 {SOIL_TYPES.filter(s => s.val !== -1).map(s => (
                   <tr key={s.val}
                     className={`border-b border-border/30 hover:bg-white/2 ${
-                      s.val === effectiveSoil ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-300"
+                      s.val === effectiveSoil ? "bg-yellow-500/8 text-yellow-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-1 pr-6">{s.label}</td>
                     <td className="py-1 pr-4 text-right">{s.val.toLocaleString()}</td>
-                    <td className="py-1 text-right text-zinc-400">
+                    <td className="py-1 text-right text-foreground/60">
                       {s.val < 1000 ? "Suspect — geotech required" :
                        s.val < 1500 ? "Poor" :
                        s.val < 2000 ? "Fair" :
@@ -290,7 +290,7 @@ export default function CarpenterPostFooting() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Disclaimer:</strong> This calculator is for preliminary sizing and design reference only.</p>
+          <p><strong className="text-foreground/60">Disclaimer:</strong> This calculator is for preliminary sizing and design reference only.</p>
           <p>For structural calculations on permitted projects, always have a licensed structural engineer review the design. Soil bearing capacity should be verified by a geotechnical investigation for loads above residential deck applications.</p>
           <p>Reference: IRC 2021 §R507 (Decks), Table R401.4.1 (Soil Bearing Capacity)</p>
         </div>
@@ -302,7 +302,7 @@ export default function CarpenterPostFooting() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-yellow-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-yellow-200" : "text-sm"}`}>{value}</p>
     </div>
   );

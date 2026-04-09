@@ -94,7 +94,7 @@ export default function CarpenterBoardFeet() {
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-mono tracking-widest text-yellow-400 uppercase">Carpenters</span>
             <span className="text-zinc-500">·</span>
-            <span className="text-xs text-zinc-400">Board Measure</span>
+            <span className="text-xs text-foreground/60">Board Measure</span>
           </div>
           <h1 className="text-3xl font-bold font-display">Board Feet Calculator</h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -116,7 +116,7 @@ export default function CarpenterBoardFeet() {
                     className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                       nomPreset === s.label
                         ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                        : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                     }`}>
                     {s.label}
                   </button>
@@ -140,7 +140,7 @@ export default function CarpenterBoardFeet() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-foreground/60">
                 Actual dimensions: {thickIn}" thick × {widthIn}" wide
               </p>
             )}
@@ -154,7 +154,7 @@ export default function CarpenterBoardFeet() {
                     className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                       lenPreset === l
                         ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                        : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                     }`}>
                     {l}'
                   </button>
@@ -163,7 +163,7 @@ export default function CarpenterBoardFeet() {
                   className={`text-xs px-2.5 py-1 rounded border font-mono transition-colors ${
                     lenPreset === -1
                       ? "bg-yellow-500/20 border-yellow-500/50 text-yellow-300"
-                      : "bg-background border-border text-zinc-400 hover:border-yellow-500/30"
+                      : "bg-background border-border text-foreground/60 hover:border-yellow-500/30"
                   }`}>
                   Custom
                 </button>
@@ -192,7 +192,7 @@ export default function CarpenterBoardFeet() {
                   className="flex-1 accent-yellow-400" />
                 <span className="text-sm font-mono w-10 text-right text-yellow-300">{wastePct}%</span>
               </div>
-              <p className="text-xs text-zinc-400 mt-1">Typical: 10–15% framing · 15–20% hardwood · 20–25% flooring</p>
+              <p className="text-xs text-foreground/60 mt-1">Typical: 10–15% framing · 15–20% hardwood · 20–25% flooring</p>
             </div>
 
             {/* Price */}
@@ -246,7 +246,7 @@ export default function CarpenterBoardFeet() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-6">Nominal</th>
                   <th className="text-center py-1 px-4">Actual T"</th>
                   <th className="text-center py-1 px-4">Actual W"</th>
@@ -257,12 +257,12 @@ export default function CarpenterBoardFeet() {
                 {NOMINAL_SIZES.filter(s => s.t !== -1).map(s => (
                   <tr key={s.label}
                     className={`border-b border-border/30 hover:bg-white/2 ${
-                      s.label === nomPreset ? "bg-yellow-500/8 text-yellow-200" : "text-zinc-300"
+                      s.label === nomPreset ? "bg-yellow-500/8 text-yellow-200" : "text-muted-foreground"
                     }`}>
                     <td className="py-1 pr-6 font-semibold">{s.label}</td>
                     <td className="py-1 px-4 text-center">{s.t}"</td>
                     <td className="py-1 px-4 text-center">{s.w}"</td>
-                    <td className="py-1 text-right text-zinc-400">{((s.t * s.w) / 12).toFixed(4)} BF/ft</td>
+                    <td className="py-1 text-right text-foreground/60">{((s.t * s.w) / 12).toFixed(4)} BF/ft</td>
                   </tr>
                 ))}
               </tbody>
@@ -271,7 +271,7 @@ export default function CarpenterBoardFeet() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Formula:</strong> Board Feet = (Thickness" × Width" × Length') ÷ 12</p>
+          <p><strong className="text-foreground/60">Formula:</strong> Board Feet = (Thickness" × Width" × Length') ÷ 12</p>
           <p>Lumber pricing varies by species, grade, and market conditions — contact your local yard for current prices.</p>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function CarpenterBoardFeet() {
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className={`bg-background/50 border rounded-lg px-3 py-2 ${big ? "border-yellow-500/30" : "border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`font-mono font-semibold text-foreground ${big ? "text-base text-yellow-200" : "text-sm"}`}>{value}</p>
     </div>
   );

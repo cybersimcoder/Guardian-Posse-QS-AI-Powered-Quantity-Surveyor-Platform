@@ -117,9 +117,9 @@ export default function MachinistWoodLathe() {
                     className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
                       i === woodIdx
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
-                    {w.name} <span className="float-right text-zinc-400">×{w.speedFactor.toFixed(2)}</span>
+                    {w.name} <span className="float-right text-foreground/60">×{w.speedFactor.toFixed(2)}</span>
                   </button>
                 ))}
               </div>
@@ -137,9 +137,9 @@ export default function MachinistWoodLathe() {
                     className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
                       mount === o.v
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
-                    {o.l} <span className="float-right text-zinc-400">{o.m}</span>
+                    {o.l} <span className="float-right text-foreground/60">{o.m}</span>
                   </button>
                 ))}
               </div>
@@ -153,7 +153,7 @@ export default function MachinistWoodLathe() {
                     className={`flex-1 text-xs px-2 py-2 rounded border capitalize transition-colors ${
                       o === op
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     {o}
                   </button>
@@ -169,26 +169,26 @@ export default function MachinistWoodLathe() {
             </h2>
 
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-5 text-center">
-              <p className="text-xs text-zinc-400 mb-1">Recommended RPM Range</p>
+              <p className="text-xs text-foreground/60 mb-1">Recommended RPM Range</p>
               <p className="text-4xl font-bold font-mono text-amber-200">{rpmLow}–{rpmHi}</p>
-              <p className="text-xs text-zinc-400 mt-1">RPM · {sfLow}–{sfHi} SFPM</p>
+              <p className="text-xs text-foreground/60 mt-1">RPM · {sfLow}–{sfHi} SFPM</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">Safe Maximum</p>
+                <p className="text-xs text-foreground/60">Safe Maximum</p>
                 <p className="text-base font-mono font-semibold text-orange-400">{safeMax} RPM</p>
               </div>
               <div className="bg-background/50 border border-border/50 rounded-lg px-3 py-2">
-                <p className="text-xs text-zinc-400">6000/D Rule</p>
-                <p className="text-base font-mono font-semibold text-zinc-300">{Math.round(6000/diaIn / 50) * 50} RPM</p>
+                <p className="text-xs text-foreground/60">6000/D Rule</p>
+                <p className="text-base font-mono font-semibold text-muted-foreground">{Math.round(6000/diaIn / 50) * 50} RPM</p>
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-zinc-400 mb-1">
+              <div className="flex justify-between text-xs text-foreground/60 mb-1">
                 <span>0 RPM</span>
-                <span className={pct > 90 ? "text-orange-400" : "text-zinc-400"}>{rpmHi} RPM ({pct.toFixed(0)}% of safe max)</span>
+                <span className={pct > 90 ? "text-orange-400" : "text-foreground/60"}>{rpmHi} RPM ({pct.toFixed(0)}% of safe max)</span>
               </div>
               <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full transition-all ${
@@ -200,7 +200,7 @@ export default function MachinistWoodLathe() {
             {diaIn >= 12 && (
               <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3">
                 <p className="text-xs text-orange-300 font-semibold">⚠ Large Blank Caution</p>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-foreground/60 mt-0.5">
                   Blanks over 12" must be balanced before turning. Always start at the lowest lathe speed and step up gradually. Inspect for cracks.
                 </p>
               </div>
@@ -213,11 +213,11 @@ export default function MachinistWoodLathe() {
           <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400 mb-3">
             AAW Speed Chart — Between-Centers, Balanced Softwood
           </h2>
-          <p className="text-xs text-zinc-400 mb-3">Base values before wood-type and mount adjustments. All speeds in RPM.</p>
+          <p className="text-xs text-foreground/60 mb-3">Base values before wood-type and mount adjustments. All speeds in RPM.</p>
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-4">Diameter</th>
                   <th className="text-right py-1 pr-4">Safe Max</th>
                   <th className="text-right py-1 pr-4">Roughing</th>
@@ -241,7 +241,7 @@ export default function MachinistWoodLathe() {
                   const myDia = parseFloat(d) || 0;
                   const active = getRow(diaIn) === r;
                   return (
-                    <tr key={d} className={`border-b border-border/30 hover:bg-white/2 ${active ? "bg-amber-500/8 text-amber-200" : "text-zinc-300"}`}>
+                    <tr key={d} className={`border-b border-border/30 hover:bg-white/2 ${active ? "bg-amber-500/8 text-amber-200" : "text-muted-foreground"}`}>
                       <td className="py-1.5 pr-4 font-semibold">{d}</td>
                       <td className="py-1.5 pr-4 text-right text-orange-400">{r.safeMax.toLocaleString()}</td>
                       <td className="py-1.5 pr-4 text-right">{r.roughLow.toLocaleString()}–{r.roughHi.toLocaleString()}</td>
@@ -256,7 +256,7 @@ export default function MachinistWoodLathe() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> American Association of Woodturners (AAW) recommended speed guidelines</p>
+          <p><strong className="text-foreground/60">Reference:</strong> American Association of Woodturners (AAW) recommended speed guidelines</p>
           <p>SFPM = π × D(in) × RPM / 12 · Safe max ≈ 6,000 / D (conservative rule of thumb)</p>
           <p>Faceplate/bowl turning: reduce by 25% for balanced work, 50% for large/unbalanced blanks. Always inspect for checks, cracks, and inclusions before turning.</p>
         </div>

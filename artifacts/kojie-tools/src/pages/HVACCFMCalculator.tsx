@@ -84,7 +84,7 @@ export default function HVACCFMCalculator() {
               className={`text-sm px-4 py-2 rounded-lg border transition-colors ${
                 mode === v
                   ? "bg-orange-500/20 border-orange-500/50 text-orange-300"
-                  : "bg-background border-border text-zinc-400 hover:border-orange-500/30"
+                  : "bg-background border-border text-foreground/60 hover:border-orange-500/30"
               }`}>{l}</button>
           ))}
         </div>
@@ -106,8 +106,8 @@ export default function HVACCFMCalculator() {
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-zinc-400">
-                  Volume: <span className="font-mono text-zinc-300">{volume.toLocaleString()} ft³</span>
+                <p className="text-xs text-foreground/60">
+                  Volume: <span className="font-mono text-muted-foreground">{volume.toLocaleString()} ft³</span>
                 </p>
 
                 {mode === "cfm-to-ach" ? (
@@ -143,7 +143,7 @@ export default function HVACCFMCalculator() {
 
             {mode === "ashrae-62.2" && (
               <div className="space-y-3">
-                <p className="text-xs text-zinc-400 bg-orange-500/8 border border-orange-500/20 rounded-lg p-3">
+                <p className="text-xs text-foreground/60 bg-orange-500/8 border border-orange-500/20 rounded-lg p-3">
                   ASHRAE 62.2-2022: Q<sub>fan</sub> = 0.01 × A<sub>floor</sub> + 7.5 × (N<sub>br</sub> + 1)
                 </p>
                 <div>
@@ -158,7 +158,7 @@ export default function HVACCFMCalculator() {
                     {[1,2,3,4,5,6].map(n => (
                       <button key={n} onClick={() => setBedrooms(n)}
                         className={`text-sm px-3 py-1.5 rounded border font-mono transition-colors ${
-                          n === bedrooms ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-zinc-400"
+                          n === bedrooms ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-foreground/60"
                         }`}>{n}</button>
                     ))}
                   </div>
@@ -175,14 +175,14 @@ export default function HVACCFMCalculator() {
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-4 text-center">
-                    <p className="text-xs text-zinc-400 mb-1">ACH</p>
+                    <p className="text-xs text-foreground/60 mb-1">ACH</p>
                     <p className="text-3xl font-bold font-mono text-orange-200">{resultAch.toFixed(2)}</p>
-                    <p className="text-xs text-zinc-400 mt-1">air changes/hour</p>
+                    <p className="text-xs text-foreground/60 mt-1">air changes/hour</p>
                   </div>
                   <div className="bg-card border border-border rounded-xl p-4 text-center">
-                    <p className="text-xs text-zinc-400 mb-1">CFM</p>
+                    <p className="text-xs text-foreground/60 mb-1">CFM</p>
                     <p className="text-3xl font-bold font-mono text-foreground">{resultCfm.toFixed(0)}</p>
-                    <p className="text-xs text-zinc-400 mt-1">ft³/min supply</p>
+                    <p className="text-xs text-foreground/60 mt-1">ft³/min supply</p>
                   </div>
                 </div>
 
@@ -190,12 +190,12 @@ export default function HVACCFMCalculator() {
                   <p className={`text-sm font-semibold ${achOk ? "text-green-300" : "text-orange-300"}`}>
                     {room.name}: Target {room.acMin}–{room.acMax} ACH ({room.note})
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-foreground/60 mt-0.5">
                     Your {resultAch.toFixed(1)} ACH is {achOk ? "within range ✓" : `${resultAch < room.acMin ? "below" : "above"} target — min CFM needed: ${cfmNeeded.toFixed(0)}`}
                   </p>
                 </div>
 
-                <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+                <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
                   <p>ACH = CFM × 60 / Volume</p>
                   <p>ACH = {mode === "cfm-to-ach" ? cfm : resultCfm.toFixed(0)} × 60 / {volume.toLocaleString()} = {resultAch.toFixed(3)}</p>
                 </div>
@@ -203,18 +203,18 @@ export default function HVACCFMCalculator() {
             ) : (
               <>
                 <div className="bg-orange-500/8 border border-orange-500/20 rounded-xl p-5 text-center">
-                  <p className="text-xs text-zinc-400 mb-1">Required Ventilation Fan (ASHRAE 62.2)</p>
+                  <p className="text-xs text-foreground/60 mb-1">Required Ventilation Fan (ASHRAE 62.2)</p>
                   <p className="text-4xl font-bold font-mono text-orange-200">{ashrae622Cfm.toFixed(0)} CFM</p>
-                  <p className="text-xs text-zinc-400 mt-1">continuous whole-house ventilation</p>
+                  <p className="text-xs text-foreground/60 mt-1">continuous whole-house ventilation</p>
                 </div>
-                <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+                <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
                   <p>Q = 0.01 × A<sub>floor</sub> + 7.5 × (N<sub>br</sub> + 1)</p>
                   <p>Q = 0.01 × {floor} + 7.5 × ({bedrooms} + 1)</p>
                   <p>Q = {(0.01 * floor).toFixed(1)} + {(7.5 * (bedrooms + 1)).toFixed(1)}</p>
                   <p className="text-orange-300">Q = {ashrae622Cfm.toFixed(0)} CFM</p>
                 </div>
-                <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-zinc-400 space-y-1">
-                  <p className="font-semibold text-zinc-300">Fan Selection Notes (ASHRAE 62.2-2022)</p>
+                <div className="bg-zinc-800/30 border border-border rounded-lg p-3 text-xs text-foreground/60 space-y-1">
+                  <p className="font-semibold text-muted-foreground">Fan Selection Notes (ASHRAE 62.2-2022)</p>
                   <p>• Continuous operation or equivalent intermittent schedule (3× CFM if 20 min/hr)</p>
                   <p>• HRV/ERV balanced ventilation preferred in heating climates</p>
                   <p>• Energy Star certification required for systems ≥ 10 CFM at rated conditions</p>
@@ -233,7 +233,7 @@ export default function HVACCFMCalculator() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-6">Space</th>
                   <th className="text-right py-1 pr-4">Min ACH</th>
                   <th className="text-right py-1 pr-4">Max ACH</th>
@@ -242,11 +242,11 @@ export default function HVACCFMCalculator() {
               </thead>
               <tbody>
                 {ROOM_TYPES.map((r, i) => (
-                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === roomIdx && mode !== "ashrae-62.2" ? "bg-orange-500/8 text-orange-200" : "text-zinc-300"}`}>
+                  <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === roomIdx && mode !== "ashrae-62.2" ? "bg-orange-500/8 text-orange-200" : "text-muted-foreground"}`}>
                     <td className="py-1.5 pr-6">{r.name}</td>
                     <td className="py-1.5 pr-4 text-right">{r.acMin}</td>
                     <td className="py-1.5 pr-4 text-right">{r.acMax}</td>
-                    <td className="py-1.5 text-right text-zinc-400">{r.note}</td>
+                    <td className="py-1.5 text-right text-foreground/60">{r.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -255,7 +255,7 @@ export default function HVACCFMCalculator() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Reference:</strong> ASHRAE Standard 62.2-2022 (Residential) · ASHRAE Standard 62.1-2022 (Commercial) · ASHRAE Standard 170 (Healthcare)</p>
+          <p><strong className="text-foreground/60">Reference:</strong> ASHRAE Standard 62.2-2022 (Residential) · ASHRAE Standard 62.1-2022 (Commercial) · ASHRAE Standard 170 (Healthcare)</p>
           <p>ACH includes both supply and exhaust. Infiltration/exfiltration is separate from mechanical ventilation. Energy recovery recommended where ΔT &gt; 15°F.</p>
         </div>
       </div>

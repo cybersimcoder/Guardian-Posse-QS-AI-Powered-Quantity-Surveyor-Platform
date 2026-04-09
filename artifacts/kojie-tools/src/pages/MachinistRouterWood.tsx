@@ -115,7 +115,7 @@ export default function MachinistRouterWood() {
                     className={`w-full text-left text-xs px-3 py-1.5 rounded border transition-colors ${
                       i === matIdx
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     {m.name}
                   </button>
@@ -131,10 +131,10 @@ export default function MachinistRouterWood() {
                     className={`w-full text-left text-xs px-3 py-2 rounded border transition-colors ${
                       b.v === bit
                         ? "bg-amber-500/20 border-amber-500/50 text-amber-200"
-                        : "bg-background border-border text-zinc-400 hover:border-amber-500/30"
+                        : "bg-background border-border text-foreground/60 hover:border-amber-500/30"
                     }`}>
                     <p className="font-semibold">{b.label}</p>
-                    <p className="text-zinc-400 mt-0.5">{b.desc}</p>
+                    <p className="text-foreground/60 mt-0.5">{b.desc}</p>
                   </button>
                 ))}
               </div>
@@ -147,7 +147,7 @@ export default function MachinistRouterWood() {
                   {DIA_PRESETS.map(d => (
                     <button key={d} onClick={() => setDiaIn(d)}
                       className={`text-xs px-2 py-1 rounded border font-mono ${
-                        d === diaIn ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-zinc-400"
+                        d === diaIn ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-foreground/60"
                       }`}>{d}"</button>
                   ))}
                 </div>
@@ -158,7 +158,7 @@ export default function MachinistRouterWood() {
                   {[1,2,3,4].map(f => (
                     <button key={f} onClick={() => setFlutes(f)}
                       className={`text-xs px-3 py-1.5 rounded border font-mono ${
-                        f === flutes ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-zinc-400"
+                        f === flutes ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-foreground/60"
                       }`}>{f}</button>
                   ))}
                 </div>
@@ -171,7 +171,7 @@ export default function MachinistRouterWood() {
                 {RPM_PRESETS.map(r => (
                   <button key={r} onClick={() => setRpm(r)}
                     className={`text-xs px-2 py-1 rounded border font-mono ${
-                      r === rpm ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-zinc-400"
+                      r === rpm ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-background border-border text-foreground/60"
                     }`}>{(r/1000).toFixed(0)}k</button>
                 ))}
               </div>
@@ -186,7 +186,7 @@ export default function MachinistRouterWood() {
             <h2 className="font-semibold text-sm uppercase tracking-widest text-amber-400">Results</h2>
 
             <div className="bg-amber-500/8 border border-amber-500/20 rounded-lg p-3">
-              <p className="text-xs text-zinc-400 mb-1">{mat.notes}</p>
+              <p className="text-xs text-foreground/60 mb-1">{mat.notes}</p>
               {bit === "compression" && mat.compress === null && (
                 <p className="text-xs text-orange-300">⚠ Compression not recommended for {mat.name}. Using O-flute values.</p>
               )}
@@ -200,20 +200,20 @@ export default function MachinistRouterWood() {
             </div>
 
             <div className="border border-border rounded-lg p-3 space-y-2">
-              <p className="text-xs text-zinc-400 uppercase tracking-wider">Max Depth of Cut</p>
+              <p className="text-xs text-foreground/60 uppercase tracking-wider">Max Depth of Cut</p>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-xs text-zinc-400">Full slot</p>
+                  <p className="text-xs text-foreground/60">Full slot</p>
                   <p className="text-sm font-mono text-foreground">{r.docSlot.toFixed(4)}" (0.5×D)</p>
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400">Profile / periphery</p>
+                  <p className="text-xs text-foreground/60">Profile / periphery</p>
                   <p className="text-sm font-mono text-foreground">{r.docProfile.toFixed(4)}" (1×D)</p>
                 </div>
               </div>
             </div>
 
-            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-zinc-400 space-y-0.5">
+            <div className="text-xs font-mono bg-zinc-800/30 border border-border rounded-lg p-3 text-foreground/60 space-y-0.5">
               <p>Chip load: ({mat.oFlute[0].toFixed(3)}"–{mat.oFlute[1].toFixed(3)}") mid = {r.chipLoad.toFixed(4)}"</p>
               <p>Feed = {r.chipLoad.toFixed(4)}" × {flutes} fl × {rpm.toLocaleString()} RPM = {r.feedIPM.toFixed(1)} IPM</p>
             </div>
@@ -228,7 +228,7 @@ export default function MachinistRouterWood() {
           <div className="overflow-x-auto">
             <table className="text-xs font-mono w-full">
               <thead>
-                <tr className="border-b border-border text-zinc-400">
+                <tr className="border-b border-border text-foreground/60">
                   <th className="text-left py-1 pr-3">Material</th>
                   <th className="text-right py-1 pr-3">O-Flute Chip Load</th>
                   <th className="text-right py-1 pr-3">O-Flute Feed (IPM)</th>
@@ -241,11 +241,11 @@ export default function MachinistRouterWood() {
                   const oFeed  = oClMid * flutes * rpm;
                   const cFeed  = m.compress ? ((m.compress[0] + m.compress[1]) / 2) * flutes * rpm : null;
                   return (
-                    <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === matIdx ? "bg-amber-500/8 text-amber-200" : "text-zinc-300"}`}>
+                    <tr key={i} className={`border-b border-border/30 hover:bg-white/2 ${i === matIdx ? "bg-amber-500/8 text-amber-200" : "text-muted-foreground"}`}>
                       <td className="py-1.5 pr-3 font-semibold truncate max-w-[140px]">{m.name}</td>
                       <td className="py-1.5 pr-3 text-right">{(oClMid * 1000).toFixed(1)} thou</td>
                       <td className="py-1.5 pr-3 text-right">{oFeed.toFixed(0)}</td>
-                      <td className="py-1.5 text-right text-zinc-400">{cFeed !== null ? cFeed.toFixed(0) : "—"}</td>
+                      <td className="py-1.5 text-right text-foreground/60">{cFeed !== null ? cFeed.toFixed(0) : "—"}</td>
                     </tr>
                   );
                 })}
@@ -255,7 +255,7 @@ export default function MachinistRouterWood() {
         </div>
 
         <div className="text-xs text-zinc-500 border-t border-border pt-4 space-y-1">
-          <p><strong className="text-zinc-400">Formula:</strong> Feed (IPM) = Chip Load × Flutes × RPM · Plunge = 30–50% of feed rate</p>
+          <p><strong className="text-foreground/60">Formula:</strong> Feed (IPM) = Chip Load × Flutes × RPM · Plunge = 30–50% of feed rate</p>
           <p>Chip load data from Onsrud / Whiteside / Amana manufacturer recommendations. Always run a test pass and adjust ±20% based on results.</p>
           <p>DOC: Full slot = 0.5×D · Profile = 1×D · Adaptive/Trochoidal = 2–3×D at 10–15% stepover</p>
         </div>
@@ -267,9 +267,9 @@ export default function MachinistRouterWood() {
 function BigStat({ label, value, sub, highlight }: { label: string; value: string; sub: string; highlight?: boolean }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 border ${highlight ? "bg-amber-500/10 border-amber-500/30" : "bg-background/50 border-border/50"}`}>
-      <p className="text-xs text-zinc-400 mb-0.5">{label}</p>
+      <p className="text-xs text-foreground/60 mb-0.5">{label}</p>
       <p className={`text-base font-mono font-bold ${highlight ? "text-amber-200" : "text-foreground"}`}>{value}</p>
-      <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>
+      <p className="text-xs text-foreground/60 mt-0.5">{sub}</p>
     </div>
   );
 }
