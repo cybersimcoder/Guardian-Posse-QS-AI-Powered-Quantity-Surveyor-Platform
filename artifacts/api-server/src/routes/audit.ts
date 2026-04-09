@@ -6,6 +6,11 @@ import { getUserEmail } from "../middleware/security.js";
 
 const router = Router();
 
+const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
+  console.warn("[audit] WARNING: ADMIN_KEY env var not set — using fallback. Set ADMIN_KEY in production.");
+  return "kojie-admin-2025";
+})();
+
 router.post("/audit/nav", async (req, res) => {
   const { page, action, metadata } = req.body as {
     page?: string;
@@ -40,7 +45,7 @@ router.post("/audit/nav", async (req, res) => {
 
 router.get("/admin/audit", async (req, res) => {
   const adminKey = req.headers["x-admin-key"] as string | undefined;
-  if (adminKey !== "kojie-admin-2025") return res.status(403).json({ error: "Forbidden" });
+  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const { type, user, since } = req.query as Record<string, string | undefined>;
   const conditions = [];
@@ -66,7 +71,7 @@ router.get("/admin/audit", async (req, res) => {
 
 router.get("/admin/audit/security", async (req, res) => {
   const adminKey = req.headers["x-admin-key"] as string | undefined;
-  if (adminKey !== "kojie-admin-2025") return res.status(403).json({ error: "Forbidden" });
+  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const logs = await db
     .select()

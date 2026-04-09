@@ -134,12 +134,30 @@ app.use(express.text({ type: ["text/plain", "application/octet-stream", "applica
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([
+  // Project AI agents
   "/api/projects/:id/watchdog",
   "/api/projects/:id/triad",
   "/api/projects/:id/page-intelligence",
   "/api/projects/:id/quick-ask",
   "/api-server/api/projects/:id/watchdog",
   "/api-server/api/projects/:id/triad",
+  "/api-server/api/projects/:id/page-intelligence",
+  "/api-server/api/projects/:id/quick-ask",
+  // Standalone AI endpoints
+  "/api/reg-assist",
+  "/api/nuclear-ai",
+  "/api/blog-ask",
+  "/api/autospec-ai",
+  "/api/chat",
+  "/api/recommend-calculators",
+  "/api/vision-question",
+  "/api-server/api/reg-assist",
+  "/api-server/api/nuclear-ai",
+  "/api-server/api/blog-ask",
+  "/api-server/api/autospec-ai",
+  "/api-server/api/chat",
+  "/api-server/api/recommend-calculators",
+  "/api-server/api/vision-question",
 ], aiLimiter);
 
 // ── Application routes ──────────────────────────────────────────────────────

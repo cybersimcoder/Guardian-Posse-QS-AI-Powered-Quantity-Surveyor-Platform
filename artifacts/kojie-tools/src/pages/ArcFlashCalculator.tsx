@@ -437,7 +437,21 @@ export default function ArcFlashCalculator() {
                 tool="arc-flash-calculator"
                 toolLabel="Arc Flash (IEEE 1584-2018)"
                 inputs={{ voltage_kV: vLL, ibf_kA: ibfN, D_mm, t_sec, config: cfg.key, gap_mm: G_mm }}
-                outputs={{ E_cal: results.E_2018, afb_mm: results.afb_2018, Ia_kA: results.Ia_kA, ppe: results.ppe.cat }}
+                outputs={{
+                  E_cal_cm2: results.E_2018, afb_mm: results.afb_2018, Ia_kA: results.Ia_kA, ppe: results.ppe.cat,
+                  ...(arcChartData.length > 0 ? {
+                    chartMeta: {
+                      type: "incident-energy-vs-distance",
+                      title: "Incident Energy vs Working Distance",
+                      standard: "IEEE 1584-2018 / NFPA 70E-2024",
+                      series: ["IEEE 1584-2018 (cal/cm²)", "Lee Method (cal/cm²)"],
+                      xRange_in: [arcChartData[0]?.dist_in, arcChartData[arcChartData.length - 1]?.dist_in],
+                      ppeBoundaries: [1.2, 4, 8, 25, 40],
+                      exportAvailable: true,
+                    },
+                  } : {}),
+                }}
+                resultSummary={`${cfg.key} · ${vLL} kV · ${results.E_2018.toFixed(2)} cal/cm² · PPE ${results.ppe.cat}`}
               />
             </div>
 

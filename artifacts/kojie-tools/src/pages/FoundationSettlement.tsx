@@ -377,7 +377,23 @@ export default function FoundationSettlement() {
 
             <SaveToProject tool="foundation-settlement" toolLabel="Foundation Settlement (Terzaghi)"
               inputs={{ B: parseFloat(B), L: parseFloat(L), qnet: parseFloat(q_net), H: parseFloat(H_clay), soil: SOIL_PRESETS[soilIdx].label }}
-              outputs={{ Si_mm: r.Si_mm, Sc_mm: r.Sc_mm, St_mm: r.St_mm, t90_days: r.t90_days }} />
+              outputs={{
+                Si_mm: r.Si_mm, Sc_mm: r.Sc_mm, St_mm: r.St_mm, t50_days: r.t50_days, t90_days: r.t90_days,
+                ...(consolChartData.length > 0 ? {
+                  chartMeta: {
+                    type: "terzaghi-consolidation-curve",
+                    title: "Primary Consolidation vs Time",
+                    standard: "Terzaghi 1943 / ASCE 7 / IBC 2021",
+                    series: ["% Primary Consolidation", "Consolidation Settlement (mm)"],
+                    milestones: { t50_days: r.t50_days, t90_days: r.t90_days },
+                    Hdr_m: r.Hdr,
+                    Cv_m2yr: Cv_val,
+                    exportAvailable: true,
+                  },
+                } : {}),
+              }}
+              resultSummary={`${SOIL_PRESETS[soilIdx].label.split(" (")[0]} · St=${r.St_mm.toFixed(0)}mm · T90=${r.t90_days ? (r.t90_days < 365 ? `${Math.round(r.t90_days)}d` : `${(r.t90_days / 365).toFixed(1)}yr`) : "N/A"}`}
+            />
           </div>
         )}
 

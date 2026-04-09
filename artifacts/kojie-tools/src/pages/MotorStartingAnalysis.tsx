@@ -395,7 +395,23 @@ export default function MotorStartingAnalysis() {
 
             <SaveToProject tool="motor-starting-analysis" toolLabel="Motor Starting Analysis"
               inputs={{ hp: HP, voltage: V, phases, nemaCode, method, xfmrKVA: parseFloat(xfmrKVA), xfmrZ: parseFloat(xfmrZ) }}
-              outputs={{ FLA: r.FLA, LRA: r.LRA, startingCurrent: r.I_start, voltageDip_pct: r.dip_pct, startingKVA: r.startKVA }} />
+              outputs={{
+                FLA_A: r.FLA, LRA_A: r.LRA, LRA_FLA_ratio: r.LRA_FLA_ratio,
+                startingCurrent_A: r.I_start, voltageDip_pct: r.dip_pct, startingKVA: r.startKVA,
+                ...(motorChartData.length > 0 ? {
+                  chartMeta: {
+                    type: "motor-starting-current-vs-speed",
+                    title: "Starting Current vs Speed — All Methods",
+                    standard: "NEMA MG1 / NEC 430.7(B) / IEEE 141",
+                    series: STARTING_METHODS.map(m => m.key),
+                    selectedMethod: meth.key,
+                    LRA_FLA_ratio: r.LRA_FLA_ratio,
+                    exportAvailable: true,
+                  },
+                } : {}),
+              }}
+              resultSummary={`${HP} HP · ${V} V · ${meth.key} · Dip=${r.dip_pct.toFixed(1)}% · ${r.dipOK ? "OK" : "REVIEW"}`}
+            />
           </div>
         )}
 
