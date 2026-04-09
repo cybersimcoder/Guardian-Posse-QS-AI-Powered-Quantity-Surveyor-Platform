@@ -2,21 +2,26 @@ import { db } from '@workspace/db';
 import { sql, eq } from 'drizzle-orm';
 import { usersTable } from '@workspace/db';
 
+function norm(email: string) {
+  return email.toLowerCase().trim();
+}
+
 export class StripeStorage {
   async getOrCreateUser(email: string) {
-    const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+    const e = norm(email);
+    const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, e));
     if (existing) return existing;
-    const [created] = await db.insert(usersTable).values({ id: email, email }).returning();
+    const [created] = await db.insert(usersTable).values({ id: e, email: e }).returning();
     return created;
   }
 
   async updateUserStripe(email: string, data: { stripeCustomerId?: string; stripeSubscriptionId?: string }) {
-    const [user] = await db.update(usersTable).set(data).where(eq(usersTable.email, email)).returning();
+    const [user] = await db.update(usersTable).set(data).where(eq(usersTable.email, norm(email))).returning();
     return user;
   }
 
   async getUser(email: string) {
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, norm(email)));
     return user ?? null;
   }
 
