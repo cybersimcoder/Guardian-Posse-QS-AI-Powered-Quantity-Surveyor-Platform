@@ -1,27 +1,32 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Layers, Plus, Loader2, XCircle, Lock, Unlock, Trash2,
   CheckCircle2, ClipboardCheck, Clock, ShieldCheck, ShieldAlert,
   BarChart2, CalendarDays, AlertCircle, Network, Sparkles,
-  RefreshCcw, FileSearch, ChevronRight, BookLock, BookOpen,
+  RefreshCcw, FileSearch, ChevronRight, BookLock, BookOpen, Brain,
+  TrendingUp, ArrowRight, GitBranch, Eye,
 } from "lucide-react";
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, ReferenceLine,
+} from "recharts";
 
 const API_BASE = getApiBase();
 
-const STATUS_CFG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
-  draft:      { label: "Draft",       color: "text-zinc-400",   bg: "bg-zinc-400/10 border-zinc-400/30",   icon: BookOpen },
-  active:     { label: "Active",      color: "text-green-400",  bg: "bg-green-400/10 border-green-400/30", icon: CheckCircle2 },
-  locked:     { label: "Locked",      color: "text-blue-400",   bg: "bg-blue-400/10 border-blue-400/30",   icon: BookLock },
-  superseded: { label: "Superseded",  color: "text-zinc-500",   bg: "bg-zinc-500/10 border-zinc-500/30",   icon: XCircle },
+const STATUS_CFG: Record<string, { label: string; color: string; bg: string; icon: any; fill: string }> = {
+  draft:      { label: "Draft",       color: "text-zinc-400",   bg: "bg-zinc-400/10 border-zinc-400/30",   icon: BookOpen,    fill: "#71717a" },
+  active:     { label: "Active",      color: "text-green-400",  bg: "bg-green-400/10 border-green-400/30", icon: CheckCircle2,fill: "#22c55e" },
+  locked:     { label: "Locked",      color: "text-blue-400",   bg: "bg-blue-400/10 border-blue-400/30",   icon: BookLock,    fill: "#60a5fa" },
+  superseded: { label: "Superseded",  color: "text-zinc-500",   bg: "bg-zinc-500/10 border-zinc-500/30",   icon: XCircle,     fill: "#52525b" },
 };
 
-const APPROVAL_CFG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
-  pending:  { label: "Pending",  color: "text-yellow-400", bg: "bg-yellow-400/10 border-yellow-400/30", icon: Clock },
-  approved: { label: "Approved", color: "text-green-400",  bg: "bg-green-400/10 border-green-400/30",  icon: CheckCircle2 },
-  rejected: { label: "Rejected", color: "text-red-400",    bg: "bg-red-400/10 border-red-400/30",      icon: XCircle },
-  expired:  { label: "Expired",  color: "text-zinc-400",   bg: "bg-zinc-400/10 border-zinc-400/30",    icon: AlertCircle },
+const APPROVAL_CFG: Record<string, { label: string; color: string; bg: string; icon: any; fill: string }> = {
+  pending:  { label: "Pending",  color: "text-yellow-400", bg: "bg-yellow-400/10 border-yellow-400/30", icon: Clock,        fill: "#eab308" },
+  approved: { label: "Approved", color: "text-green-400",  bg: "bg-green-400/10 border-green-400/30",  icon: CheckCircle2, fill: "#22c55e" },
+  rejected: { label: "Rejected", color: "text-red-400",    bg: "bg-red-400/10 border-red-400/30",      icon: XCircle,      fill: "#ef4444" },
+  expired:  { label: "Expired",  color: "text-zinc-400",   bg: "bg-zinc-400/10 border-zinc-400/30",    icon: AlertCircle,  fill: "#71717a" },
 };
 
 interface Baseline {
@@ -47,6 +52,8 @@ interface ComplianceScan {
 
 type View = "baselines" | "approvals" | "compliance";
 
+const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
+
 export default function BaselinesPage() {
   const { id: projectId } = useParams<{ id: string }>();
   const [view, setView]               = useState<View>("baselines");
@@ -56,13 +63,11 @@ export default function BaselinesPage() {
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState<string | null>(null);
 
-  // Baseline form
   const [showForm, setShowForm]       = useState(false);
   const [newName, setNewName]         = useState("");
   const [newDesc, setNewDesc]         = useState("");
   const [saving, setSaving]           = useState(false);
 
-  // Approval form
   const [showApprovalForm, setShowApprovalForm] = useState(false);
   const [apvEntityType, setApvEntityType]       = useState("intel-note");
   const [apvEntityId, setApvEntityId]           = useState("");
@@ -74,15 +79,13 @@ export default function BaselinesPage() {
   const [apvBaselineId, setApvBaselineId]       = useState("");
   const [savingApv, setSavingApv]               = useState(false);
 
-  // Approval decision form
   const [decidingId, setDecidingId]   = useState<number | null>(null);
   const [decisionApprovedBy, setDecisionApprovedBy] = useState("");
   const [decisionReason, setDecisionReason]         = useState("");
   const [deciding, setDeciding]                     = useState(false);
 
-  // Compliance scan
   const [scanning, setScanning]       = useState(false);
-  const [scanFocusAreas, setScanFocusAreas] = useState<string[]>(["data-protection", "access-control", "audit-logging", "encryption", "nrc-regulatory"]);
+  const [scanFocusAreas, setScanFocusAreas] = useState<string[]>(["data-protection","access-control","audit-logging","encryption","nrc-regulatory"]);
 
   async function load() {
     setLoading(true); setError(null);
@@ -106,13 +109,11 @@ export default function BaselinesPage() {
     setSaving(true);
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/baselines`, {
-        method: "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ name: newName.trim(), description: newDesc.trim() }),
       });
       if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
-      setNewName(""); setNewDesc(""); setShowForm(false);
-      await load();
+      setNewName(""); setNewDesc(""); setShowForm(false); await load();
     } catch (e: any) { setError(e.message); }
     finally { setSaving(false); }
   }
@@ -162,8 +163,7 @@ export default function BaselinesPage() {
         body: JSON.stringify({ decision, approvedBy: decisionApprovedBy, rejectedReason: decisionReason || undefined }),
       });
       if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
-      setDecidingId(null); setDecisionApprovedBy(""); setDecisionReason("");
-      await load();
+      setDecidingId(null); setDecisionApprovedBy(""); setDecisionReason(""); await load();
     } catch (e: any) { setError(e.message); }
     finally { setDeciding(false); }
   }
@@ -183,6 +183,59 @@ export default function BaselinesPage() {
 
   const pendingApprovals = approvals.filter(a => a.status === "pending");
 
+  // Chart data
+  const baselineStatusData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const b of baselines) counts[b.status] = (counts[b.status] ?? 0) + 1;
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  }, [baselines]);
+
+  const approvalStatusData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const a of approvals) counts[a.status] = (counts[a.status] ?? 0) + 1;
+    return Object.entries(counts).map(([status, count]) => ({ status, count }));
+  }, [approvals]);
+
+  // Baseline timeline data (for Gantt-style view)
+  const baselineTimelineData = useMemo(() => {
+    return baselines.map(b => ({
+      name: b.code,
+      fullName: b.name,
+      status: b.status,
+      created: new Date(b.createdAt).toLocaleDateString(),
+      locked: b.lockedAt ? new Date(b.lockedAt).toLocaleDateString() : null,
+      approvals: approvals.filter(a => a.baselineId === b.id).length,
+    }));
+  }, [baselines, approvals]);
+
+  // Intelligence brief
+  const intelligenceBullets = useMemo(() => {
+    const bullets: { type: "critical"|"warning"|"good"|"info"; msg: string }[] = [];
+    if (pendingApprovals.length > 0) bullets.push({ type: "warning", msg: `${pendingApprovals.length} approval${pendingApprovals.length > 1 ? "s" : ""} pending decision — projects should not progress past these gates until resolved.` });
+    const activeBaselines = baselines.filter(b => b.status === "active");
+    if (activeBaselines.length > 1) bullets.push({ type: "warning", msg: `${activeBaselines.length} baselines marked active — only one baseline should be active at a time. Supersede previous versions.` });
+    if (activeBaselines.length === 1) bullets.push({ type: "good", msg: `Active baseline: "${activeBaselines[0].name}" (${activeBaselines[0].code}) — schedule is well governed.` });
+    if (baselines.length === 0) bullets.push({ type: "info", msg: "No baselines created yet. Create your first baseline (B0 Original Contract) to begin schedule version control." });
+    const overdueApprovals = approvals.filter(a => a.status === "pending" && a.dueDate && new Date(a.dueDate) < new Date());
+    if (overdueApprovals.length > 0) bullets.push({ type: "critical", msg: `${overdueApprovals.length} approval${overdueApprovals.length > 1 ? "s" : ""} past due — schedule governance is delayed.` });
+    const latestScan = scans[scans.length - 1];
+    if (latestScan) {
+      if ((latestScan.riskScore ?? 0) > 70) bullets.push({ type: "critical", msg: `Compliance scan risk score ${latestScan.riskScore}/100 — ${latestScan.failCount ?? 0} failures detected. Review findings immediately.` });
+      else if ((latestScan.riskScore ?? 0) > 40) bullets.push({ type: "warning", msg: `Compliance scan risk score ${latestScan.riskScore}/100 — ${latestScan.warnCount ?? 0} warnings require attention.` });
+      else bullets.push({ type: "good", msg: `Latest compliance scan passed with risk score ${latestScan.riskScore ?? 0}/100.` });
+    } else {
+      bullets.push({ type: "info", msg: "No compliance scans run yet. Run a compliance scan to validate project data protection and audit logging." });
+    }
+    return bullets;
+  }, [baselines, approvals, pendingApprovals, scans]);
+
+  const bulletCfg = {
+    critical: { border: "border-red-500/30",    bg: "bg-red-500/5",    text: "text-red-300",    icon: ShieldAlert },
+    warning:  { border: "border-yellow-500/30",  bg: "bg-yellow-500/5", text: "text-yellow-300", icon: AlertCircle },
+    good:     { border: "border-green-500/30",   bg: "bg-green-500/5",  text: "text-green-300",  icon: CheckCircle2 },
+    info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   text: "text-blue-300",   icon: GitBranch },
+  };
+
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -201,7 +254,7 @@ export default function BaselinesPage() {
             </div>
             <div>
               <h1 className="text-xl font-display font-bold text-foreground">Baselines & Approvals</h1>
-              <p className="text-xs text-muted-foreground">Schedule versions · human-in-the-middle approvals · GP compliance scanning</p>
+              <p className="text-xs text-muted-foreground">Schedule versioning · human-in-the-middle governance · compliance</p>
             </div>
           </div>
           {pendingApprovals.length > 0 && (
@@ -216,6 +269,147 @@ export default function BaselinesPage() {
           <div className="flex items-center gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-400">
             <XCircle className="w-4 h-4 flex-shrink-0" /> {error}
             <button onClick={() => setError(null)} className="ml-auto"><XCircle className="w-3.5 h-3.5" /></button>
+          </div>
+        )}
+
+        {/* Intelligence Brief */}
+        {intelligenceBullets.length > 0 && (
+          <div className="bg-card border border-primary/20 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Brain className="w-4 h-4 text-primary" />
+              <span className="text-sm font-bold">Baseline Governance Brief</span>
+              <span className="text-[10px] font-mono text-muted-foreground/60 ml-1">auto-generated</span>
+            </div>
+            <div className="space-y-2">
+              {intelligenceBullets.map((b, i) => {
+                const c = bulletCfg[b.type];
+                const Icon = c.icon;
+                return (
+                  <div key={i} className={`flex gap-3 p-3 rounded-lg border ${c.border} ${c.bg}`}>
+                    <Icon className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${c.text}`} />
+                    <p className={`text-xs leading-relaxed ${c.text}`}>{b.msg}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Visual Overview Charts */}
+        {(baselines.length > 0 || approvals.length > 0) && (
+          <div className="grid md:grid-cols-2 gap-4">
+
+            {/* Baseline Status Donut */}
+            {baselines.length > 0 && (
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <GitBranch className="w-4 h-4 text-primary" /> Baseline Versions
+                </h3>
+                <div className="flex items-center gap-4">
+                  <ResponsiveContainer width={120} height={120}>
+                    <PieChart>
+                      <Pie data={baselineStatusData} cx="50%" cy="50%" innerRadius={32} outerRadius={55}
+                        dataKey="value" paddingAngle={2}>
+                        {baselineStatusData.map((e, i) => (
+                          <Cell key={i} fill={STATUS_CFG[e.name]?.fill ?? "#64748b"} />
+                        ))}
+                      </Pie>
+                      <Tooltip contentStyle={tooltipStyle} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="space-y-1.5 flex-1">
+                    {baselineStatusData.map((d, i) => {
+                      const cfg = STATUS_CFG[d.name] ?? STATUS_CFG.draft;
+                      const Icon = cfg.icon;
+                      return (
+                        <div key={i} className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: cfg.fill }} />
+                          <Icon className={`w-3 h-3 ${cfg.color}`} />
+                          <span className={`text-xs capitalize ${cfg.color}`}>{d.name}</span>
+                          <span className="text-xs font-mono font-bold ml-auto">{d.value}</span>
+                        </div>
+                      );
+                    })}
+                    <div className="pt-1 border-t border-border/30">
+                      <span className="text-[10px] text-muted-foreground">Total: {baselines.length} baseline{baselines.length !== 1 ? "s" : ""}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Approval Pipeline */}
+            {approvals.length > 0 && (
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-yellow-400" /> Approval Pipeline
+                </h3>
+                <ResponsiveContainer width="100%" height={120}>
+                  <BarChart data={approvalStatusData} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 10, fill: "#64748b" }} />
+                    <YAxis type="category" dataKey="status" tick={{ fontSize: 10, fill: "#64748b" }} width={60} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={14}>
+                      {approvalStatusData.map((entry, i) => (
+                        <Cell key={i} fill={APPROVAL_CFG[entry.status]?.fill ?? "#64748b"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Baseline Timeline (visual version list) */}
+        {baselineTimelineData.length > 1 && (
+          <div className="bg-card border border-border/50 rounded-xl p-5">
+            <h3 className="text-sm font-semibold mb-4 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-primary" /> Baseline Version Timeline
+            </h3>
+            <div className="relative">
+              <div className="absolute left-5 top-0 bottom-0 w-px bg-border/50" />
+              <div className="space-y-4">
+                {baselineTimelineData.map((b, i) => {
+                  const cfg = STATUS_CFG[b.status] ?? STATUS_CFG.draft;
+                  const StatusIcon = cfg.icon;
+                  const isLast = i === baselineTimelineData.length - 1;
+                  return (
+                    <div key={i} className="flex items-start gap-4 pl-12 relative">
+                      <div className={`absolute left-3 w-4 h-4 rounded-full border-2 flex items-center justify-center -translate-x-1/2 ${
+                        b.status === "active" ? "border-green-400 bg-green-400/20" :
+                        b.status === "locked" ? "border-blue-400 bg-blue-400/20" :
+                        "border-border bg-card"
+                      }`}>
+                        <div className={`w-1.5 h-1.5 rounded-full ${
+                          b.status === "active" ? "bg-green-400" :
+                          b.status === "locked" ? "bg-blue-400" :
+                          "bg-muted-foreground"
+                        }`} />
+                      </div>
+                      <div className="flex-1 pb-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black text-primary">{b.name}</span>
+                          <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 ${cfg.bg} ${cfg.color}`}>
+                            <StatusIcon className="w-2.5 h-2.5" /> {cfg.label}
+                          </span>
+                          {b.approvals > 0 && (
+                            <span className="text-[10px] text-muted-foreground">
+                              {b.approvals} approval{b.approvals > 1 ? "s" : ""}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 mt-0.5">
+                          <span className="text-[10px] text-muted-foreground">Created {b.created}</span>
+                          {b.locked && <span className="text-[10px] text-blue-400">Locked {b.locked}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 
@@ -238,7 +432,7 @@ export default function BaselinesPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground">
-                Each baseline is a named, versioned snapshot of your project schedule. Lock a baseline to freeze it for audit purposes.
+                Each baseline is a named, versioned snapshot of your project schedule. Lock a baseline to freeze it for audit.
               </p>
               <button onClick={() => setShowForm(v => !v)}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity">
@@ -253,17 +447,16 @@ export default function BaselinesPage() {
                   <input value={newName} onChange={e => setNewName(e.target.value)}
                     placeholder="Name — e.g. Original Contract Baseline, Owner Change #1, Scope Revision 2…"
                     className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
-                  <textarea value={newDesc} onChange={e => setNewDesc(e.target.value)}
-                    rows={2} placeholder="Description — what changed in this version, why it was created…"
+                  <textarea value={newDesc} onChange={e => setNewDesc(e.target.value)} rows={2}
+                    placeholder="Description — what changed in this version, why it was created…"
                     className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 resize-none" />
                 </div>
                 <div className="flex gap-2">
                   <button onClick={createBaseline} disabled={saving || !newName.trim()}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50">
-                    {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                    Create
+                    {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Create
                   </button>
-                  <button onClick={() => setShowForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                  <button onClick={() => setShowForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
                 </div>
               </div>
             )}
@@ -271,19 +464,20 @@ export default function BaselinesPage() {
             {baselines.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <Layers className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">No baselines yet. Create your first baseline to start tracking schedule versions (B0 Original, B1 Amendment, etc.).</p>
+                <p className="text-sm">No baselines yet. Create your first baseline (B0 Original) to start schedule version control.</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {baselines.map(b => {
                   const cfg = STATUS_CFG[b.status] ?? STATUS_CFG.draft;
                   const StatusIcon = cfg.icon;
+                  const baselineApprovals = approvals.filter(a => a.baselineId === b.id);
                   return (
-                    <div key={b.id} className={`p-4 rounded-xl border bg-card group ${b.status === "locked" ? "border-blue-400/20" : "border-border/50"}`}>
+                    <div key={b.id} className={`p-4 rounded-xl border bg-card group ${b.status === "locked" ? "border-blue-400/20" : b.status === "active" ? "border-green-400/20" : "border-border/50"}`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
-                            <span className="text-sm font-black text-primary">{b.code}</span>
+                          <div className={`w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0 ${cfg.bg}`}>
+                            <span className={`text-sm font-black ${cfg.color}`}>{b.code}</span>
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-foreground">{b.name}</p>
@@ -291,6 +485,12 @@ export default function BaselinesPage() {
                             {b.status === "locked" && b.lockedBy && (
                               <p className="text-[10px] text-blue-400 mt-1 flex items-center gap-1">
                                 <Lock className="w-3 h-3" /> Locked by {b.lockedBy} on {new Date(b.lockedAt!).toLocaleDateString()}
+                              </p>
+                            )}
+                            {baselineApprovals.length > 0 && (
+                              <p className="text-[10px] text-muted-foreground/60 mt-1 flex items-center gap-1">
+                                <ClipboardCheck className="w-3 h-3" />
+                                {baselineApprovals.filter(a => a.status === "approved").length} approved · {baselineApprovals.filter(a => a.status === "pending").length} pending
                               </p>
                             )}
                           </div>
@@ -302,11 +502,11 @@ export default function BaselinesPage() {
                           {b.status !== "locked" && (
                             <>
                               <button onClick={() => lockBaseline(b.id)} title="Lock baseline"
-                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10 transition-colors">
+                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10">
                                 <Lock className="w-3.5 h-3.5" />
                               </button>
                               <button onClick={() => deleteBaseline(b.id)} title="Delete"
-                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-400/10 transition-colors">
+                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-400/10">
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </>
@@ -323,7 +523,6 @@ export default function BaselinesPage() {
               </div>
             )}
 
-            {/* Quick request approval */}
             <div className="pt-2 border-t border-border/30">
               <button onClick={() => { setShowApprovalForm(v => !v); setView("approvals"); }}
                 className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
@@ -337,9 +536,9 @@ export default function BaselinesPage() {
         {view === "approvals" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">Human-in-the-middle checkpoints — any decision that requires explicit sign-off before proceeding.</p>
+              <p className="text-xs text-muted-foreground">Human-in-the-middle checkpoints — decisions that require explicit sign-off before proceeding.</p>
               <button onClick={() => setShowApprovalForm(v => !v)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity">
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90">
                 <Plus className="w-3.5 h-3.5" /> Request Approval
               </button>
             </div>
@@ -363,33 +562,29 @@ export default function BaselinesPage() {
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Entity ID #</label>
-                    <input value={apvEntityId} onChange={e => setApvEntityId(e.target.value)} type="number"
-                      placeholder="e.g. 42"
+                    <input value={apvEntityId} onChange={e => setApvEntityId(e.target.value)} type="number" placeholder="e.g. 42"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                   <div className="col-span-2 space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Approval Title *</label>
-                    <input value={apvTitle} onChange={e => setApvTitle(e.target.value)}
-                      placeholder="What needs to be approved and why?"
+                    <input value={apvTitle} onChange={e => setApvTitle(e.target.value)} placeholder="What needs to be approved and why?"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Why Approval is Required (rationale)</label>
+                    <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Rationale</label>
                     <textarea value={apvRationale} onChange={e => setApvRationale(e.target.value)} rows={2}
-                      placeholder="Explain the reasoning — what data or analysis led to this decision point?"
+                      placeholder="Why is this approval required?"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 resize-none" />
                   </div>
                   <div className="col-span-2 space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Risk if NOT Approved</label>
-                    <input value={apvRisk} onChange={e => setApvRisk(e.target.value)}
-                      placeholder="What is the consequence of skipping this approval?"
+                    <input value={apvRisk} onChange={e => setApvRisk(e.target.value)} placeholder="Consequence of skipping this approval"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Requested By</label>
-                    <input value={apvRequestedBy} onChange={e => setApvRequestedBy(e.target.value)}
-                      placeholder="Your name or email"
-                      className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none" />
+                    <input value={apvRequestedBy} onChange={e => setApvRequestedBy(e.target.value)} placeholder="Your name"
+                      className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-xs text-foreground focus:outline-none" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Due Date</label>
@@ -410,8 +605,7 @@ export default function BaselinesPage() {
                 <div className="flex gap-2">
                   <button onClick={requestApproval} disabled={savingApv || !apvTitle.trim()}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-yellow-500 text-black text-xs font-black hover:opacity-90 disabled:opacity-50">
-                    {savingApv ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardCheck className="w-3.5 h-3.5" />}
-                    Request Approval + Add to Calendar
+                    {savingApv ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ClipboardCheck className="w-3.5 h-3.5" />} Submit
                   </button>
                   <button onClick={() => setShowApprovalForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
                 </div>
@@ -421,75 +615,75 @@ export default function BaselinesPage() {
             {approvals.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <ClipboardCheck className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">No approval requests yet. Create one when a decision needs explicit sign-off from a team member or regulator.</p>
+                <p className="text-sm">No approvals requested yet.</p>
               </div>
             ) : (
               <div className="space-y-3">
-                {approvals.map(a => {
+                {[...approvals].sort((a, b) => {
+                  const order = { pending: 0, approved: 1, rejected: 2, expired: 3 };
+                  return (order[a.status as keyof typeof order] ?? 4) - (order[b.status as keyof typeof order] ?? 4);
+                }).map(a => {
                   const cfg = APPROVAL_CFG[a.status] ?? APPROVAL_CFG.pending;
-                  const ApvIcon = cfg.icon;
-                  const isOverdue = a.dueDate && a.status === "pending" && new Date(a.dueDate) < new Date();
+                  const StatusIcon = cfg.icon;
+                  const isOverdue = a.status === "pending" && a.dueDate && new Date(a.dueDate) < new Date();
                   return (
-                    <div key={a.id} className={`p-4 rounded-xl border bg-card space-y-3 ${a.status === "pending" ? (isOverdue ? "border-red-400/30 bg-red-400/5" : "border-yellow-400/20 bg-yellow-400/5") : "border-border/50"}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-foreground">{a.title}</p>
-                          <p className="text-[10px] text-muted-foreground capitalize mt-0.5">{a.entityType} #{a.entityId}</p>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 flex-shrink-0 ${cfg.bg} ${cfg.color}`}>
-                          <ApvIcon className="w-3 h-3" /> {cfg.label}
-                        </span>
-                      </div>
-
-                      {a.rationale && (
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Why Approval Required</p>
-                          <p className="text-xs text-foreground/80 leading-relaxed">{a.rationale}</p>
-                        </div>
-                      )}
-
-                      {a.riskIfNotApproved && (
-                        <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-red-500/5 border border-red-500/20">
-                          <ShieldAlert className="w-3.5 h-3.5 text-red-400 mt-0.5 flex-shrink-0" />
-                          <p className="text-xs text-red-300/80">{a.riskIfNotApproved}</p>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-3 flex-wrap text-[10px] text-muted-foreground/60">
-                        {a.requestedBy && <span>Requested by: {a.requestedBy}</span>}
-                        <span>{new Date(a.requestedAt).toLocaleDateString()}</span>
-                        {a.dueDate && <span className={isOverdue ? "text-red-400 font-semibold" : ""}>{isOverdue ? "OVERDUE: " : "Due: "}{a.dueDate}</span>}
-                        {a.approvedBy && <span className="text-green-400">Decided by: {a.approvedBy}</span>}
-                      </div>
-
-                      {/* Decision form */}
-                      {a.status === "pending" && (
-                        decidingId === a.id ? (
-                          <div className="space-y-2 pt-2 border-t border-border/30">
-                            <input value={decisionApprovedBy} onChange={e => setDecisionApprovedBy(e.target.value)}
-                              placeholder="Your name / email *"
-                              className="w-full px-3 py-1.5 rounded-lg bg-card border border-border/50 text-xs text-foreground focus:outline-none focus:border-primary/50" />
-                            <input value={decisionReason} onChange={e => setDecisionReason(e.target.value)}
-                              placeholder="Reason (required if rejecting)"
-                              className="w-full px-3 py-1.5 rounded-lg bg-card border border-border/50 text-xs text-foreground focus:outline-none focus:border-primary/50" />
-                            <div className="flex gap-2">
-                              <button onClick={() => decide(a.id, "approved")} disabled={deciding || !decisionApprovedBy.trim()}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/20 border border-green-500/30 text-green-400 text-xs font-bold hover:bg-green-500/30 disabled:opacity-50">
-                                {deciding ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />} Approve
-                              </button>
-                              <button onClick={() => decide(a.id, "rejected")} disabled={deciding || !decisionApprovedBy.trim()}
-                                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold hover:bg-red-500/30 disabled:opacity-50">
-                                <XCircle className="w-3 h-3" /> Reject
-                              </button>
-                              <button onClick={() => setDecidingId(null)} className="px-2 py-1 text-[10px] text-muted-foreground hover:text-foreground">Cancel</button>
-                            </div>
+                    <div key={a.id} className={`p-4 rounded-xl border bg-card ${isOverdue ? "border-red-500/30" : "border-border/50"}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 ${cfg.bg} ${cfg.color}`}>
+                              <StatusIcon className="w-3 h-3" /> {cfg.label}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground capitalize">{a.entityType.replace("-"," ")}</span>
+                            {isOverdue && <span className="text-[10px] text-red-400 font-bold">OVERDUE</span>}
                           </div>
-                        ) : (
+                          <p className="text-sm font-medium">{a.title}</p>
+                          {a.rationale && <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{a.rationale}</p>}
+                          {a.riskIfNotApproved && (
+                            <p className="text-[10px] text-orange-400/80 mt-1 flex items-center gap-1">
+                              <AlertCircle className="w-3 h-3" /> Risk: {a.riskIfNotApproved}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground/60">
+                            {a.requestedBy && <span>Requested by {a.requestedBy}</span>}
+                            {a.dueDate && <span>Due {a.dueDate}</span>}
+                            {a.approvedBy && <span className="text-green-400/80">✓ {a.approvedBy}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      {a.status === "pending" && decidingId !== a.id && (
+                        <div className="flex gap-2 mt-3 pt-3 border-t border-border/30">
                           <button onClick={() => setDecidingId(a.id)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-yellow-400/30 bg-yellow-400/10 text-yellow-400 text-xs font-semibold hover:bg-yellow-400/20 transition-colors">
-                            <ClipboardCheck className="w-3.5 h-3.5" /> Make Decision
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-semibold hover:bg-green-500/20">
+                            <CheckCircle2 className="w-3 h-3" /> Approve
                           </button>
-                        )
+                          <button onClick={() => setDecidingId(a.id)}
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold hover:bg-red-500/20">
+                            <XCircle className="w-3 h-3" /> Reject
+                          </button>
+                        </div>
+                      )}
+                      {decidingId === a.id && (
+                        <div className="mt-3 pt-3 border-t border-border/30 space-y-2">
+                          <input value={decisionApprovedBy} onChange={e => setDecisionApprovedBy(e.target.value)}
+                            placeholder="Your name / authority *"
+                            className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
+                          <input value={decisionReason} onChange={e => setDecisionReason(e.target.value)}
+                            placeholder="Notes / reason (optional)"
+                            className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
+                          <div className="flex gap-2">
+                            <button onClick={() => decide(a.id, "approved")} disabled={deciding || !decisionApprovedBy.trim()}
+                              className="flex items-center gap-1 px-4 py-2 rounded-lg bg-green-500 text-black text-xs font-black hover:opacity-90 disabled:opacity-50">
+                              {deciding ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />} Approve
+                            </button>
+                            <button onClick={() => decide(a.id, "rejected")} disabled={deciding || !decisionApprovedBy.trim()}
+                              className="flex items-center gap-1 px-4 py-2 rounded-lg bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold hover:opacity-90 disabled:opacity-50">
+                              Reject
+                            </button>
+                            <button onClick={() => { setDecidingId(null); setDecisionApprovedBy(""); setDecisionReason(""); }}
+                              className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
+                          </div>
+                        </div>
                       )}
                     </div>
                   );
@@ -499,118 +693,63 @@ export default function BaselinesPage() {
           </div>
         )}
 
-        {/* ── COMPLIANCE SCANS ──────────────────────────────────────── */}
+        {/* ── COMPLIANCE ─────────────────────────────────────────────── */}
         {view === "compliance" && (
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  GP cybersecurity compliance scans run against your platform and project data, powered by your relay connection to GPCybersecurity.com. Results include findings, risk scores, and remediation recommendations.
-                </p>
-              </div>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">Run a compliance scan to assess data protection, access control, audit logging, and NRC regulatory alignment.</p>
               <button onClick={runComplianceScan} disabled={scanning}
-                className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
-                {scanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {scanning ? "Scanning…" : "Run GP Scan"}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50">
+                {scanning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                {scanning ? "Scanning…" : "Run Compliance Scan"}
               </button>
             </div>
 
             {scans.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <ShieldCheck className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">No compliance scans yet. Run a GP Cybersecurity scan to assess your platform's compliance posture across 10 GP-CYBER standards.</p>
+                <p className="text-sm">No compliance scans run yet. Click "Run Compliance Scan" to start.</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {scans.map(scan => (
-                  <div key={scan.id} className="p-4 rounded-xl border border-border/50 bg-card space-y-4">
+              <div className="space-y-3">
+                {[...scans].reverse().map(s => (
+                  <div key={s.id} className={`p-4 rounded-xl border bg-card ${
+                    (s.riskScore ?? 0) > 70 ? "border-red-500/30" :
+                    (s.riskScore ?? 0) > 40 ? "border-yellow-500/30" : "border-green-500/30"
+                  }`}>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold text-foreground uppercase tracking-wide">{scan.scanType} Compliance Scan</p>
-                        <p className="text-[10px] text-muted-foreground">{new Date(scan.createdAt).toLocaleString()}</p>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-xs font-bold capitalize">{s.scanType}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize ${
+                            s.status === "completed" ? "bg-green-400/10 border-green-400/30 text-green-400" :
+                            s.status === "running"   ? "bg-blue-400/10 border-blue-400/30 text-blue-400" :
+                            "bg-zinc-400/10 border-zinc-400/30 text-zinc-400"
+                          }`}>{s.status}</span>
+                        </div>
+                        {s.summary && <p className="text-xs text-muted-foreground leading-relaxed">{s.summary}</p>}
                       </div>
-                      <div className="flex items-center gap-2">
-                        {scan.riskScore !== undefined && scan.riskScore !== null && (
-                          <div className={`text-center ${scan.riskScore > 70 ? "text-red-400" : scan.riskScore > 40 ? "text-yellow-400" : "text-green-400"}`}>
-                            <p className="text-2xl font-black leading-none">{scan.riskScore}</p>
-                            <p className="text-[10px]">Risk Score</p>
-                          </div>
-                        )}
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize ${
-                          scan.status === "completed" ? "text-green-400 border-green-400/30 bg-green-400/10" :
-                          scan.status === "running" ? "text-yellow-400 border-yellow-400/30 bg-yellow-400/10" :
-                          "text-red-400 border-red-400/30 bg-red-400/10"
-                        }`}>{scan.status}</span>
-                      </div>
+                      {s.riskScore != null && (
+                        <div className="text-right flex-shrink-0">
+                          <div className={`text-2xl font-black font-mono ${
+                            s.riskScore > 70 ? "text-red-400" : s.riskScore > 40 ? "text-yellow-400" : "text-green-400"
+                          }`}>{s.riskScore}</div>
+                          <div className="text-[10px] text-muted-foreground">risk score</div>
+                        </div>
+                      )}
                     </div>
-
-                    {/* Pass/Fail/Warn tally */}
-                    {scan.status === "completed" && (
-                      <div className="flex gap-4">
-                        <div className="flex items-center gap-1.5 text-green-400 text-sm font-bold">
-                          <CheckCircle2 className="w-4 h-4" /> {scan.passCount ?? 0} Pass
-                        </div>
-                        <div className="flex items-center gap-1.5 text-yellow-400 text-sm font-bold">
-                          <AlertCircle className="w-4 h-4" /> {scan.warnCount ?? 0} Warn
-                        </div>
-                        <div className="flex items-center gap-1.5 text-red-400 text-sm font-bold">
-                          <XCircle className="w-4 h-4" /> {scan.failCount ?? 0} Fail
-                        </div>
-                      </div>
-                    )}
-
-                    {scan.summary && (
-                      <p className="text-xs text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-3">{scan.summary}</p>
-                    )}
-
-                    {/* Findings */}
-                    {Array.isArray(scan.findings) && scan.findings.length > 0 && (
-                      <div className="space-y-2">
-                        {(scan.findings as any[]).filter(f => f.standardId !== "GP-RELAY").map((f: any, i: number) => (
-                          <div key={i} className={`p-3 rounded-lg border text-xs space-y-1 ${
-                            f.status === "pass" ? "border-green-500/20 bg-green-500/5" :
-                            f.status === "warn" ? "border-yellow-500/20 bg-yellow-500/5" :
-                            "border-red-500/20 bg-red-500/5"
-                          }`}>
-                            <div className="flex items-center gap-2">
-                              {f.status === "pass" ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400 flex-shrink-0" /> :
-                               f.status === "warn" ? <AlertCircle className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" /> :
-                               <XCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />}
-                              <span className="font-bold text-foreground">{f.standardId}</span>
-                              <span className="text-muted-foreground">{f.standardName}</span>
-                              {f.severity && (
-                                <span className={`ml-auto px-1.5 py-0.5 rounded text-[10px] font-bold border capitalize ${
-                                  f.severity === "critical" ? "text-red-400 border-red-400/30" :
-                                  f.severity === "high" ? "text-orange-400 border-orange-400/30" :
-                                  f.severity === "medium" ? "text-yellow-400 border-yellow-400/30" :
-                                  "text-zinc-400 border-zinc-400/30"
-                                }`}>{f.severity}</span>
-                              )}
-                            </div>
-                            <p className="text-foreground/80">{f.finding}</p>
-                            {f.whyItMatters && <p className="text-muted-foreground italic">{f.whyItMatters}</p>}
-                            {f.recommendation && (
-                              <p className="text-blue-400/80 flex items-start gap-1">
-                                <ChevronRight className="w-3 h-3 mt-0.5 flex-shrink-0" /> {f.recommendation}
-                              </p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {scan.dispatchId && (
-                      <p className="text-[10px] text-muted-foreground/40 flex items-center gap-1">
-                        <Network className="w-3 h-3" /> Relay dispatch: {scan.dispatchId}
-                      </p>
-                    )}
+                    <div className="flex items-center gap-4 mt-3 text-[10px] text-muted-foreground/60">
+                      {s.passCount != null && <span className="text-green-400/80">{s.passCount} pass</span>}
+                      {s.warnCount != null && <span className="text-yellow-400/80">{s.warnCount} warn</span>}
+                      {s.failCount != null && <span className="text-red-400/80">{s.failCount} fail</span>}
+                      <span className="ml-auto">{new Date(s.createdAt).toLocaleDateString()}</span>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
         )}
-
       </div>
     </div>
   );

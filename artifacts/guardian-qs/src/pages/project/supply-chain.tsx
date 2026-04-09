@@ -1,12 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Truck, AlertTriangle, CheckCircle2, XCircle, Plus, Loader2,
-  RefreshCcw, Trash2, CalendarPlus, ChevronDown, ChevronUp,
-  Building2, Package, Wrench, FlaskConical, ShieldAlert, Zap,
-  ExternalLink, Clock, CircleDot, ClipboardList, Network, Search,
+  RefreshCcw, Trash2, Building2, Package, Wrench, FlaskConical,
+  ShieldAlert, Zap, Clock, CircleDot, Network, Search, Brain,
+  TrendingUp, TrendingDown, Target,
 } from "lucide-react";
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, RadialBarChart, RadialBar,
+} from "recharts";
 
 const API_BASE = getApiBase();
 
@@ -30,6 +34,13 @@ const RISK_COLORS: Record<string, string> = {
   low:      "text-green-400 border-green-400/30 bg-green-400/10",
 };
 
+const RISK_PIE_COLORS: Record<string, string> = {
+  critical: "#ef4444",
+  high:     "#f97316",
+  medium:   "#eab308",
+  low:      "#22c55e",
+};
+
 const STATUS_COLORS: Record<string, string> = {
   active:    "text-blue-400 border-blue-400/30 bg-blue-400/10",
   qualified: "text-green-400 border-green-400/30 bg-green-400/10",
@@ -38,11 +49,15 @@ const STATUS_COLORS: Record<string, string> = {
   inactive:  "text-zinc-400 border-zinc-400/30 bg-zinc-400/10",
 };
 
-const TODO_STATUS_COLORS: Record<string, string> = {
-  open:        "text-blue-400 border-blue-400/30 bg-blue-400/10",
-  "in-progress": "text-yellow-400 border-yellow-400/30 bg-yellow-400/10",
-  done:        "text-green-400 border-green-400/30 bg-green-400/10",
-  blocked:     "text-red-400 border-red-400/30 bg-red-400/10",
+const TODO_STATUS_COLORS: Record<string, { cls: string; fill: string }> = {
+  open:          { cls: "text-blue-400 border-blue-400/30 bg-blue-400/10",   fill: "#60a5fa" },
+  "in-progress": { cls: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10", fill: "#eab308" },
+  done:          { cls: "text-green-400 border-green-400/30 bg-green-400/10", fill: "#22c55e" },
+  blocked:       { cls: "text-red-400 border-red-400/30 bg-red-400/10",      fill: "#ef4444" },
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  critical: "text-red-400", high: "text-orange-400", medium: "text-yellow-400", low: "text-zinc-400",
 };
 
 interface Vendor {
@@ -62,11 +77,13 @@ interface Summary {
   openTodos: number; overdueTodos: number; gapCount: number;
 }
 
-type Tab = "vendors" | "todos" | "gaps";
+type Tab = "overview" | "vendors" | "todos" | "gaps";
+
+const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
 
 export default function SupplyChainPage() {
   const { id: projectId } = useParams<{ id: string }>();
-  const [tab, setTab]               = useState<Tab>("vendors");
+  const [tab, setTab]               = useState<Tab>("overview");
   const [vendors, setVendors]       = useState<Vendor[]>([]);
   const [todos, setTodos]           = useState<SupplyTodo[]>([]);
   const [summary, setSummary]       = useState<Summary | null>(null);
@@ -77,12 +94,10 @@ export default function SupplyChainPage() {
   const [search, setSearch]         = useState("");
   const [riskFilter, setRiskFilter] = useState<string>("all");
 
-  // New vendor form
   const [showVendorForm, setShowVendorForm] = useState(false);
   const [newVendor, setNewVendor]           = useState({ name: "", category: "other", riskLevel: "medium", status: "active", notes: "" });
   const [addingVendor, setAddingVendor]     = useState(false);
 
-  // New todo form
   const [showTodoForm, setShowTodoForm] = useState(false);
   const [newTodo, setNewTodo]           = useState({ title: "", description: "", priority: "medium", dueDate: "", gap: "", createCalendarEvent: false });
   const [addingTodo, setAddingTodo]     = useState(false);
@@ -110,7 +125,7 @@ export default function SupplyChainPage() {
       });
       if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
       const data = await res.json();
-      if (data.message) { setParseMsg(data.message); }
+      if (data.message) setParseMsg(data.message);
       else {
         setParseMsg(`Found ${data.insertedVendors?.length ?? 0} new vendors and ${data.insertedTodos?.length ?? 0} action items from ${data.docsAnalyzed} documents.${data.gapSummary ? "\n\nGap Summary: " + data.gapSummary : ""}`);
         await load();
@@ -128,8 +143,7 @@ export default function SupplyChainPage() {
       });
       if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
       setNewVendor({ name: "", category: "other", riskLevel: "medium", status: "active", notes: "" });
-      setShowVendorForm(false);
-      await load();
+      setShowVendorForm(false); await load();
     } catch (e: any) { setError(e.message); }
     finally { setAddingVendor(false); }
   }
@@ -155,8 +169,7 @@ export default function SupplyChainPage() {
       });
       if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
       setNewTodo({ title: "", description: "", priority: "medium", dueDate: "", gap: "", createCalendarEvent: false });
-      setShowTodoForm(false);
-      await load();
+      setShowTodoForm(false); await load();
     } catch (e: any) { setError(e.message); }
     finally { setAddingTodo(false); }
   }
@@ -182,6 +195,70 @@ export default function SupplyChainPage() {
   const gaps = todos.filter(t => t.gap && t.status !== "done");
   const openTodos = todos.filter(t => t.status !== "done");
 
+  // Chart data
+  const riskPieData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const v of vendors) counts[v.riskLevel] = (counts[v.riskLevel] ?? 0) + 1;
+    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+  }, [vendors]);
+
+  const todoStatusData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const t of todos) counts[t.status] = (counts[t.status] ?? 0) + 1;
+    return Object.entries(counts).map(([status, count]) => ({ status, count }));
+  }, [todos]);
+
+  const categoryRiskData = useMemo(() => {
+    const map: Record<string, { critical: number; high: number; medium: number; low: number; total: number }> = {};
+    for (const v of vendors) {
+      const cat = CATEGORIES[v.category]?.label ?? v.category;
+      if (!map[cat]) map[cat] = { critical: 0, high: 0, medium: 0, low: 0, total: 0 };
+      (map[cat] as any)[v.riskLevel] = ((map[cat] as any)[v.riskLevel] ?? 0) + 1;
+      map[cat].total++;
+    }
+    return Object.entries(map)
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 6)
+      .map(([name, data]) => ({ name, ...data }));
+  }, [vendors]);
+
+  // Supply chain health score (0-100)
+  const healthScore = useMemo(() => {
+    if (!summary || summary.totalVendors === 0) return null;
+    let score = 100;
+    score -= (summary.criticalCount / summary.totalVendors) * 40;
+    score -= (summary.flaggedCount / summary.totalVendors) * 20;
+    score -= Math.min(summary.overdueTodos * 5, 25);
+    score -= Math.min(summary.gapCount * 3, 15);
+    return Math.max(0, Math.round(score));
+  }, [summary]);
+
+  const healthColor = healthScore == null ? "text-muted-foreground"
+    : healthScore >= 75 ? "text-green-400"
+    : healthScore >= 50 ? "text-yellow-400"
+    : "text-red-400";
+
+  // Intelligence bullets
+  const intelligenceBullets = useMemo(() => {
+    const bullets: { type: "critical"|"warning"|"good"|"info"; msg: string }[] = [];
+    if (!summary) return bullets;
+    if (summary.criticalCount > 0) bullets.push({ type: "critical", msg: `${summary.criticalCount} critical-risk vendor${summary.criticalCount > 1 ? "s" : ""} identified — immediate mitigation or alternate sourcing required.` });
+    if (summary.overdueTodos > 0)  bullets.push({ type: "critical", msg: `${summary.overdueTodos} overdue action item${summary.overdueTodos > 1 ? "s" : ""} — past-due supply chain commitments create schedule risk.` });
+    if (summary.flaggedCount > 0)  bullets.push({ type: "warning",  msg: `${summary.flaggedCount} flagged vendor${summary.flaggedCount > 1 ? "s" : ""} — review qualification status and contingency plans.` });
+    if (summary.gapCount > 0)      bullets.push({ type: "warning",  msg: `${summary.gapCount} supply gap${summary.gapCount > 1 ? "s" : ""} unresolved — procure or contract to prevent critical path delay.` });
+    if (summary.openTodos > 0)     bullets.push({ type: "info",     msg: `${summary.openTodos} open action item${summary.openTodos > 1 ? "s" : ""} in queue — review and assign owners to prevent slippage.` });
+    if (bullets.length === 0 && summary.totalVendors > 0) bullets.push({ type: "good", msg: "Supply chain looks healthy — no critical risks, overdue items, or flagged vendors." });
+    if (summary.totalVendors === 0) bullets.push({ type: "info", msg: "No vendors on record. Click 'Parse Documents' to extract suppliers from your project docs, or add them manually." });
+    return bullets;
+  }, [summary]);
+
+  const bulletCfg = {
+    critical: { border: "border-red-500/30",    bg: "bg-red-500/5",    text: "text-red-300",    icon: AlertTriangle },
+    warning:  { border: "border-yellow-500/30",  bg: "bg-yellow-500/5", text: "text-yellow-300", icon: AlertTriangle },
+    good:     { border: "border-green-500/30",   bg: "bg-green-500/5",  text: "text-green-300",  icon: CheckCircle2 },
+    info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   text: "text-blue-300",   icon: Network },
+  };
+
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -200,43 +277,35 @@ export default function SupplyChainPage() {
             </div>
             <div>
               <h1 className="text-xl font-display font-bold text-foreground">Supply Chain Intelligence</h1>
-              <p className="text-xs text-muted-foreground">Vendor risk · action items · gap tracking · calendar integration</p>
+              <p className="text-xs text-muted-foreground">Vendor risk · action items · gap tracking · health score</p>
             </div>
           </div>
-          <button
-            onClick={handleParse}
-            disabled={parsing}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
+          <button onClick={handleParse} disabled={parsing}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50">
             {parsing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCcw className="w-4 h-4" />}
             {parsing ? "Parsing…" : "Parse Documents"}
           </button>
         </div>
 
-        {/* Parse result */}
         {parseMsg && (
-          <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 text-sm text-foreground whitespace-pre-line">
-            {parseMsg}
-          </div>
+          <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 text-sm text-foreground whitespace-pre-line">{parseMsg}</div>
         )}
-
-        {/* Error */}
         {error && (
           <div className="flex items-center gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-400">
             <XCircle className="w-4 h-4 flex-shrink-0" /> {error}
           </div>
         )}
 
-        {/* Metric cards */}
+        {/* KPI cards */}
         {summary && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { label: "Vendors",   value: summary.totalVendors,  color: "text-blue-400" },
-              { label: "Critical",  value: summary.criticalCount, color: "text-red-400" },
-              { label: "Flagged",   value: summary.flaggedCount,  color: "text-orange-400" },
-              { label: "Open Items",value: summary.openTodos,     color: "text-yellow-400" },
-              { label: "Overdue",   value: summary.overdueTodos,  color: "text-red-400" },
-              { label: "Gaps",      value: summary.gapCount,      color: "text-purple-400" },
+              { label: "Vendors",    value: summary.totalVendors,  color: "text-blue-400" },
+              { label: "Critical",   value: summary.criticalCount, color: "text-red-400" },
+              { label: "Flagged",    value: summary.flaggedCount,  color: "text-orange-400" },
+              { label: "Open Items", value: summary.openTodos,     color: "text-yellow-400" },
+              { label: "Overdue",    value: summary.overdueTodos,  color: "text-red-400" },
+              { label: "Gaps",       value: summary.gapCount,      color: "text-purple-400" },
             ].map(m => (
               <div key={m.label} className="p-3 rounded-xl bg-card border border-border/50 text-center">
                 <p className={`text-2xl font-black ${m.color}`}>{m.value}</p>
@@ -246,33 +315,183 @@ export default function SupplyChainPage() {
           </div>
         )}
 
+        {/* Intelligence Brief */}
+        {intelligenceBullets.length > 0 && (
+          <div className="bg-card border border-primary/20 rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Brain className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold">Supply Chain Intelligence Brief</span>
+              </div>
+              {healthScore != null && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">Health Score</span>
+                  <span className={`text-xl font-black font-mono ${healthColor}`}>{healthScore}</span>
+                  <span className="text-[10px] text-muted-foreground">/100</span>
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              {intelligenceBullets.map((b, i) => {
+                const c = bulletCfg[b.type];
+                const Icon = c.icon;
+                return (
+                  <div key={i} className={`flex gap-3 p-3 rounded-lg border ${c.border} ${c.bg}`}>
+                    <Icon className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${c.text}`} />
+                    <p className={`text-xs leading-relaxed ${c.text}`}>{b.msg}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex gap-1 p-1 rounded-xl bg-card border border-border/50">
-          {(["vendors", "todos", "gaps"] as Tab[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
+          {(["overview", "vendors", "todos", "gaps"] as Tab[]).map(t => (
+            <button key={t} onClick={() => setTab(t)}
               className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold capitalize transition-colors ${
                 tab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t === "todos" ? "Action Items" : t === "gaps" ? `Gaps (${gaps.length})` : `Vendors (${vendors.length})`}
+              }`}>
+              {t === "todos" ? "Action Items" : t === "gaps" ? `Gaps (${gaps.length})` :
+               t === "vendors" ? `Vendors (${vendors.length})` : "Overview"}
             </button>
           ))}
         </div>
 
+        {/* ── OVERVIEW TAB ─────────────────────────────────────────────── */}
+        {tab === "overview" && (
+          <div className="space-y-5">
+            <div className="grid md:grid-cols-2 gap-5">
+
+              {/* Vendor Risk Distribution Donut */}
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-orange-400" /> Vendor Risk Distribution
+                </h3>
+                {riskPieData.length === 0 ? (
+                  <div className="flex items-center justify-center h-32 text-muted-foreground text-xs">No vendors yet</div>
+                ) : (
+                  <div className="flex items-center gap-4">
+                    <ResponsiveContainer width={140} height={140}>
+                      <PieChart>
+                        <Pie data={riskPieData} cx="50%" cy="50%" innerRadius={40} outerRadius={65}
+                          dataKey="value" paddingAngle={2}>
+                          {riskPieData.map((e, i) => (
+                            <Cell key={i} fill={RISK_PIE_COLORS[e.name] ?? "#64748b"} />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={tooltipStyle} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="space-y-2 flex-1">
+                      {riskPieData.sort((a, b) => {
+                        const order = ["critical","high","medium","low"];
+                        return order.indexOf(a.name) - order.indexOf(b.name);
+                      }).map((d, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <div className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                            style={{ background: RISK_PIE_COLORS[d.name] ?? "#64748b" }} />
+                          <span className="text-xs capitalize text-muted-foreground">{d.name}</span>
+                          <div className="flex-1 h-1.5 bg-muted/20 rounded-full overflow-hidden mx-1">
+                            <div className="h-full rounded-full"
+                              style={{ width: `${(d.value / vendors.length) * 100}%`, background: RISK_PIE_COLORS[d.name] ?? "#64748b" }} />
+                          </div>
+                          <span className="text-xs font-mono font-bold ml-auto">{d.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Items Status */}
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-blue-400" /> Action Item Status
+                </h3>
+                {todoStatusData.length === 0 ? (
+                  <div className="flex items-center justify-center h-32 text-muted-foreground text-xs">No action items yet</div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={140}>
+                    <BarChart data={todoStatusData} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                      <XAxis type="number" tick={{ fontSize: 10, fill: "#64748b" }} />
+                      <YAxis type="category" dataKey="status" tick={{ fontSize: 10, fill: "#64748b" }} width={70} />
+                      <Tooltip contentStyle={tooltipStyle} />
+                      <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={14}>
+                        {todoStatusData.map((entry, i) => (
+                          <Cell key={i} fill={TODO_STATUS_COLORS[entry.status]?.fill ?? "#64748b"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+            </div>
+
+            {/* Category Risk Breakdown */}
+            {categoryRiskData.length > 0 && (
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+                  <Network className="w-4 h-4 text-primary" /> Risk by Category
+                </h3>
+                <ResponsiveContainer width="100%" height={180}>
+                  <BarChart data={categoryRiskData} margin={{ top: 5, right: 20, left: 0, bottom: 30 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#64748b" }} angle={-20} textAnchor="end" interval={0} />
+                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Legend wrapperStyle={{ fontSize: 10 }} />
+                    <Bar dataKey="critical" stackId="a" fill="#ef4444" name="Critical" radius={[0,0,0,0]} />
+                    <Bar dataKey="high"     stackId="a" fill="#f97316" name="High" />
+                    <Bar dataKey="medium"   stackId="a" fill="#eab308" name="Medium" />
+                    <Bar dataKey="low"      stackId="a" fill="#22c55e" name="Low" radius={[3,3,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+
+            {/* Critical vendors quick view */}
+            {vendors.filter(v => v.riskLevel === "critical" || v.status === "flagged").length > 0 && (
+              <div className="bg-card border border-red-500/20 rounded-xl p-5">
+                <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-red-400">
+                  <AlertTriangle className="w-4 h-4" /> Critical & Flagged Vendors — Attention Required
+                </h3>
+                <div className="space-y-2">
+                  {vendors.filter(v => v.riskLevel === "critical" || v.status === "flagged").map(v => {
+                    const cat = CATEGORIES[v.category] ?? CATEGORIES.other;
+                    const CatIcon = cat.icon;
+                    return (
+                      <div key={v.id} className="flex items-center gap-3 p-3 rounded-lg bg-red-500/5 border border-red-500/10">
+                        <CatIcon className={`w-4 h-4 flex-shrink-0 ${cat.color}`} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{v.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{cat.label}</p>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize ${RISK_COLORS[v.riskLevel] ?? ""}`}>
+                          {v.riskLevel}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border capitalize ${STATUS_COLORS[v.status] ?? ""}`}>
+                          {v.status}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ── VENDORS TAB ──────────────────────────────────────────────── */}
         {tab === "vendors" && (
           <div className="space-y-4">
-            {/* Search + filter */}
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <input
-                  value={search} onChange={e => setSearch(e.target.value)}
-                  placeholder="Search vendors…"
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50"
-                />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search vendors…"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
               </div>
               <select value={riskFilter} onChange={e => setRiskFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-card border border-border/50 text-xs text-foreground focus:outline-none">
@@ -288,15 +507,13 @@ export default function SupplyChainPage() {
               </button>
             </div>
 
-            {/* Add vendor form */}
             {showVendorForm && (
               <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-3">
                 <p className="text-xs font-semibold text-primary uppercase tracking-wider">New Vendor</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2 space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Vendor Name *</label>
-                    <input value={newVendor.name} onChange={e => setNewVendor(v => ({ ...v, name: e.target.value }))}
-                      placeholder="Company name"
+                    <input value={newVendor.name} onChange={e => setNewVendor(v => ({ ...v, name: e.target.value }))} placeholder="Company name"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                   <div className="space-y-1">
@@ -318,27 +535,24 @@ export default function SupplyChainPage() {
                   </div>
                   <div className="col-span-2 space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Notes</label>
-                    <input value={newVendor.notes} onChange={e => setNewVendor(v => ({ ...v, notes: e.target.value }))}
-                      placeholder="Role, qualification status, contact notes…"
+                    <input value={newVendor.notes} onChange={e => setNewVendor(v => ({ ...v, notes: e.target.value }))} placeholder="Role, qualification, contact notes…"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={addVendor} disabled={addingVendor || !newVendor.name.trim()}
-                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1.5">
-                    {addingVendor ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                    Add Vendor
+                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5">
+                    {addingVendor ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add Vendor
                   </button>
-                  <button onClick={() => setShowVendorForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                  <button onClick={() => setShowVendorForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
                 </div>
               </div>
             )}
 
-            {/* Vendor cards */}
             {filteredVendors.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <Network className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">No vendors found. Click "Parse Documents" to extract vendors from your project documents, or add one manually.</p>
+                <p className="text-sm">No vendors found. Parse documents or add one manually.</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -366,32 +580,22 @@ export default function SupplyChainPage() {
                           </button>
                         </div>
                       </div>
-
                       <div className="flex items-center gap-2">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border capitalize ${STATUS_COLORS[v.status] ?? ""}`}>
                           {v.status}
                         </span>
-                        {v.sourceDocument && (
-                          <span className="text-[10px] text-muted-foreground/60 truncate">
-                            Source: {v.sourceDocument}
-                          </span>
-                        )}
+                        {v.sourceDocument && <span className="text-[10px] text-muted-foreground/60 truncate">Source: {v.sourceDocument}</span>}
                       </div>
-
                       {v.notes && <p className="text-xs text-muted-foreground leading-relaxed">{v.notes}</p>}
-
                       {Array.isArray(v.riskReasons) && v.riskReasons.length > 0 && (
                         <div className="space-y-1">
                           {v.riskReasons.map((r, i) => (
                             <div key={i} className="flex items-start gap-1.5 text-xs text-orange-400/80">
-                              <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />
-                              <span>{r}</span>
+                              <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" /><span>{r}</span>
                             </div>
                           ))}
                         </div>
                       )}
-
-                      {/* Quick status change */}
                       <div className="flex gap-1">
                         {["active", "qualified", "at-risk", "flagged"].map(s => (
                           <button key={s} onClick={() => updateVendorStatus(v.id, s)}
@@ -415,7 +619,7 @@ export default function SupplyChainPage() {
           <div className="space-y-4">
             <div className="flex justify-end">
               <button onClick={() => setShowTodoForm(v => !v)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/30 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors">
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/30 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20">
                 <Plus className="w-3.5 h-3.5" /> New Action Item
               </button>
             </div>
@@ -426,8 +630,7 @@ export default function SupplyChainPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2 space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Title *</label>
-                    <input value={newTodo.title} onChange={e => setNewTodo(v => ({ ...v, title: e.target.value }))}
-                      placeholder="What needs to be done?"
+                    <input value={newTodo.title} onChange={e => setNewTodo(v => ({ ...v, title: e.target.value }))} placeholder="What needs to be done?"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
                   </div>
                   <div className="space-y-1">
@@ -443,109 +646,64 @@ export default function SupplyChainPage() {
                   <div className="space-y-1">
                     <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Due Date</label>
                     <input type="date" value={newTodo.dueDate} onChange={e => setNewTodo(v => ({ ...v, dueDate: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-xs text-foreground focus:outline-none focus:border-primary/50" />
+                      className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-xs text-foreground focus:outline-none" />
                   </div>
                   <div className="col-span-2 space-y-1">
-                    <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Regulatory Gap / Risk</label>
-                    <input value={newTodo.gap} onChange={e => setNewTodo(v => ({ ...v, gap: e.target.value }))}
-                      placeholder="What gap or risk does this address?"
+                    <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Gap / Issue</label>
+                    <input value={newTodo.gap} onChange={e => setNewTodo(v => ({ ...v, gap: e.target.value }))} placeholder="What supply gap does this resolve?"
                       className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50" />
-                  </div>
-                  <div className="col-span-2 space-y-1">
-                    <label className="text-[10px] text-muted-foreground uppercase tracking-wider">Description</label>
-                    <textarea value={newTodo.description} onChange={e => setNewTodo(v => ({ ...v, description: e.target.value }))}
-                      rows={2} placeholder="Additional details…"
-                      className="w-full px-3 py-2 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 resize-none" />
-                  </div>
-                  <div className="col-span-2 flex items-center gap-2">
-                    <input type="checkbox" id="calEv" checked={newTodo.createCalendarEvent} onChange={e => setNewTodo(v => ({ ...v, createCalendarEvent: e.target.checked }))}
-                      className="w-4 h-4 accent-primary" />
-                    <label htmlFor="calEv" className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <CalendarPlus className="w-3.5 h-3.5 text-primary" /> Also add to Project Calendar
-                    </label>
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={addTodo} disabled={addingTodo || !newTodo.title.trim()}
-                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1.5">
-                    {addingTodo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                    Create
+                    className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5">
+                    {addingTodo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add
                   </button>
-                  <button onClick={() => setShowTodoForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                  <button onClick={() => setShowTodoForm(false)} className="px-3 py-2 rounded-lg border border-border/50 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
                 </div>
               </div>
             )}
 
             {openTodos.length === 0 && todos.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">No action items yet. Parse documents to auto-generate items, or create one manually.</p>
+                <Clock className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                <p className="text-sm">No action items yet. Add items or parse documents to populate.</p>
               </div>
             ) : (
               <div className="space-y-2">
-                {todos.map(t => {
-                  const isOverdue = t.dueDate && t.status !== "done" && new Date(t.dueDate) < new Date();
+                {[...todos].sort((a, b) => {
+                  const pOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+                  return (pOrder[a.priority as keyof typeof pOrder] ?? 4) - (pOrder[b.priority as keyof typeof pOrder] ?? 4);
+                }).map(t => {
+                  const sc = TODO_STATUS_COLORS[t.status] ?? TODO_STATUS_COLORS.open;
+                  const isOverdue = t.dueDate && new Date(t.dueDate) < new Date() && t.status !== "done";
                   return (
-                    <div key={t.id} className={`p-4 rounded-xl border bg-card space-y-2 ${t.status === "done" ? "border-border/30 opacity-60" : "border-border/50"}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <button onClick={() => updateTodoStatus(t.id, t.status === "done" ? "open" : "done")}
-                            className="mt-0.5 flex-shrink-0">
-                            {t.status === "done"
-                              ? <CheckCircle2 className="w-4 h-4 text-green-400" />
-                              : <CircleDot className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
-                            }
-                          </button>
-                          <div className="min-w-0">
-                            <p className={`text-sm font-semibold ${t.status === "done" ? "line-through text-muted-foreground" : "text-foreground"}`}>{t.title}</p>
-                            {t.description && <p className="text-xs text-muted-foreground mt-0.5">{t.description}</p>}
-                          </div>
+                    <div key={t.id} className={`flex items-start gap-3 p-4 rounded-xl border bg-card group ${isOverdue ? "border-red-500/30" : "border-border/50"}`}>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className={`text-sm font-medium ${t.status === "done" ? "line-through text-muted-foreground" : "text-foreground"}`}>{t.title}</p>
+                          {isOverdue && <span className="text-[10px] font-bold text-red-400 bg-red-400/10 px-1.5 py-0.5 rounded-full border border-red-400/30">OVERDUE</span>}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border capitalize ${RISK_COLORS[t.priority] ?? ""}`}>{t.priority}</span>
-                          <button onClick={() => deleteTodo(t.id)} className="p-1 rounded text-muted-foreground hover:text-red-400 transition-colors">
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border capitalize ${sc.cls}`}>{t.status.replace("-"," ")}</span>
+                          <span className={`text-[10px] font-bold capitalize ${PRIORITY_COLORS[t.priority] ?? ""}`}>{t.priority}</span>
+                          {t.dueDate && <span className="text-[10px] text-muted-foreground">Due {t.dueDate}</span>}
+                          {t.gap && <span className="text-[10px] text-purple-400/80">Gap: {t.gap}</span>}
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <span className={`flex items-center gap-1 text-[10px] border px-1.5 py-0.5 rounded capitalize ${TODO_STATUS_COLORS[t.status] ?? ""}`}>
-                          {t.status}
-                        </span>
-                        {t.dueDate && (
-                          <span className={`flex items-center gap-1 text-[10px] ${isOverdue ? "text-red-400" : "text-muted-foreground"}`}>
-                            <Clock className="w-3 h-3" />
-                            {isOverdue ? "Overdue: " : "Due: "}{t.dueDate}
-                          </span>
-                        )}
-                        {t.calendarEventId && (
-                          <span className="flex items-center gap-1 text-[10px] text-primary">
-                            <CalendarPlus className="w-3 h-3" /> On Calendar
-                          </span>
-                        )}
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {["open","in-progress","done","blocked"].map(s => (
+                          <button key={s} onClick={() => updateTodoStatus(t.id, s)} title={s}
+                            className={`px-1.5 py-0.5 rounded text-[9px] border transition-colors ${
+                              t.status === s ? sc.cls : "border-border/30 text-muted-foreground/50 hover:text-muted-foreground"
+                            }`}>
+                            {s === "in-progress" ? "WIP" : s}
+                          </button>
+                        ))}
+                        <button onClick={() => deleteTodo(t.id)} className="p-1 text-muted-foreground hover:text-red-400">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
                       </div>
-
-                      {t.gap && (
-                        <div className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-orange-500/5 border border-orange-500/20">
-                          <ShieldAlert className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
-                          <p className="text-[11px] text-orange-300/80">{t.gap}</p>
-                        </div>
-                      )}
-
-                      {/* Status quick-change */}
-                      {t.status !== "done" && (
-                        <div className="flex gap-1">
-                          {["open", "in-progress", "blocked"].map(s => (
-                            <button key={s} onClick={() => updateTodoStatus(t.id, s)}
-                              className={`px-2 py-0.5 rounded-full text-[10px] border capitalize transition-colors ${
-                                t.status === s ? TODO_STATUS_COLORS[s] : "border-border/30 text-muted-foreground/60 hover:text-muted-foreground"
-                              }`}>
-                              {s}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -554,45 +712,44 @@ export default function SupplyChainPage() {
           </div>
         )}
 
-        {/* ── GAPS TAB ─────────────────────────────────────────────────── */}
+        {/* ── GAPS TAB ──────────────────────────────────────────────────── */}
         {tab === "gaps" && (
           <div className="space-y-3">
             {gaps.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                <CheckCircle2 className="w-10 h-10 mx-auto mb-3 opacity-20 text-green-400" />
-                <p className="text-sm">No open gaps identified. All action items with regulatory gaps are resolved.</p>
+                <CheckCircle2 className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                <p className="text-sm">No open supply gaps. All gaps have been resolved or closed.</p>
               </div>
             ) : (
               gaps.map(t => (
-                <div key={t.id} className="p-4 rounded-xl border border-orange-500/20 bg-orange-500/5 space-y-2">
+                <div key={t.id} className="p-4 rounded-xl border border-purple-500/20 bg-purple-500/5 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-bold text-foreground">{t.title}</p>
-                      {t.description && <p className="text-xs text-muted-foreground mt-0.5">{t.description}</p>}
+                      <p className="text-sm font-medium">{t.title}</p>
+                      <p className="text-xs text-purple-300/80 mt-0.5">Gap: {t.gap}</p>
                     </div>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border capitalize flex-shrink-0 ${RISK_COLORS[t.priority] ?? ""}`}>{t.priority}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize flex-shrink-0 ${PRIORITY_COLORS[t.priority]}`}>{t.priority}</span>
                   </div>
-                  <div className="flex items-start gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-orange-300/90 leading-relaxed">{t.gap}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {t.dueDate && (
-                      <span className={`flex items-center gap-1 text-[10px] ${new Date(t.dueDate) < new Date() ? "text-red-400" : "text-muted-foreground"}`}>
-                        <Clock className="w-3 h-3" /> Due: {t.dueDate}
-                      </span>
-                    )}
-                    <button onClick={() => updateTodoStatus(t.id, "done")}
-                      className="ml-auto flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-semibold text-green-400 border border-green-400/30 hover:bg-green-400/10 transition-colors">
-                      <CheckCircle2 className="w-3 h-3" /> Mark Resolved
-                    </button>
+                  {t.dueDate && (
+                    <p className={`text-[10px] ${new Date(t.dueDate) < new Date() ? "text-red-400 font-bold" : "text-muted-foreground"}`}>
+                      Due: {t.dueDate} {new Date(t.dueDate) < new Date() ? "— OVERDUE" : ""}
+                    </p>
+                  )}
+                  <div className="flex gap-1">
+                    {["open","in-progress","done"].map(s => (
+                      <button key={s} onClick={() => updateTodoStatus(t.id, s)}
+                        className={`px-2 py-0.5 rounded text-[9px] border transition-colors ${
+                          t.status === s ? TODO_STATUS_COLORS[s]?.cls : "border-border/30 text-muted-foreground/50"
+                        }`}>
+                        {s}
+                      </button>
+                    ))}
                   </div>
                 </div>
               ))
             )}
           </div>
         )}
-
       </div>
     </div>
   );

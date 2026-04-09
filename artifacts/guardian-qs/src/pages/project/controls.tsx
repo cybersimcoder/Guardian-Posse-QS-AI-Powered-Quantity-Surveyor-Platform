@@ -1,11 +1,10 @@
 import { useState, useMemo } from "react";
 import { useRoute, Link } from "wouter";
-import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   TrendingUp, TrendingDown, Minus, Plus, Trash2, Edit2, X, CheckCircle2,
-  Clock, AlertTriangle, BarChart3, DollarSign, Calendar, ChevronDown,
-  FileText, AlertCircle, Loader2, Info,
+  Clock, AlertTriangle, BarChart3, DollarSign, Calendar, Brain,
+  FileText, AlertCircle, Loader2, Info, Zap, Shield, Target, TrendingUp as Up,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,9 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ResponsiveContainer, ReferenceLine, BarChart, Bar, ComposedChart,
+  Area, AreaChart, PieChart, Pie, Cell, LabelList,
 } from "recharts";
 
 const API_BASE = getApiBase();
@@ -52,6 +53,13 @@ const STATUS_META: Record<ChangeStatus, { label: string; cls: string; icon: type
   "on-hold": { label: "On Hold",   cls: "bg-blue-500/10 text-blue-400 border-blue-500/20",       icon: AlertCircle },
 };
 
+const CHANGE_PIE_COLORS: Record<ChangeStatus, string> = {
+  approved:  "#22c55e",
+  pending:   "#eab308",
+  rejected:  "#ef4444",
+  "on-hold": "#60a5fa",
+};
+
 type BoqItem  = { id: number; plannedQuantity: number; unitRate: number | null; completionPct: number; description: string };
 type Snapshot = { id: number; periodLabel: string; periodDate: string; plannedPct: number; earnedPct: number; actualCost: number; notes: string };
 type ChangeItem = {
@@ -62,6 +70,71 @@ type ChangeItem = {
 
 const EMPTY_SNAP = { periodLabel: "", periodDate: new Date().toISOString().slice(0, 10), plannedPct: "", earnedPct: "", actualCost: "", notes: "" };
 const EMPTY_CHANGE = { changeRef: "", title: "", description: "", requestedBy: "", status: "pending", costImpact: "", scheduleImpactDays: "", dateSubmitted: new Date().toISOString().slice(0, 10), dateDecided: "", notes: "" };
+
+function IntelligenceBrief({ spi, cpi, tcpi, eac, bac, vac, ev, ac, pv, snaps, changes, pendingCostImpact, approvedCostImpact }: {
+  spi: number|null; cpi: number|null; tcpi: number|null; eac: number|null; bac: number;
+  vac: number|null; ev: number; ac: number|null; pv: number|null; snaps: Snapshot[]; changes: ChangeItem[];
+  pendingCostImpact: number; approvedCostImpact: number;
+}) {
+  const bullets: { type: "critical"|"warning"|"good"|"info"; msg: string }[] = [];
+
+  if (bac === 0) {
+    bullets.push({ type: "info", msg: "Add BOQ line items with unit rates to populate the EVM budget (BAC) and unlock all intelligence." });
+  } else {
+    if (cpi != null) {
+      if (cpi < 0.80) bullets.push({ type: "critical", msg: `CPI ${cpi.toFixed(3)}: Severe cost overrun. EAC projects ${fmt$(eac)} against BAC ${fmt$(bac)} — a ${fmt$(vac ? -vac : null)} overrun. Immediate corrective action required.` });
+      else if (cpi < 0.95) bullets.push({ type: "warning", msg: `CPI ${cpi.toFixed(3)}: Cost trending over plan. Review unit rates and productivity assumptions.` });
+      else bullets.push({ type: "good", msg: `CPI ${cpi.toFixed(3)}: Cost performance healthy — under or on budget.` });
+    }
+    if (spi != null) {
+      if (spi < 0.80) bullets.push({ type: "critical", msg: `SPI ${spi.toFixed(3)}: Schedule critically behind. Earned value is ${fmtPct(snaps[snaps.length-1]?.earnedPct)} vs planned ${fmtPct(snaps[snaps.length-1]?.plannedPct)}.` });
+      else if (spi < 0.95) bullets.push({ type: "warning", msg: `SPI ${spi.toFixed(3)}: Schedule lagging. Consider crashing or resource reallocation.` });
+      else bullets.push({ type: "good", msg: `SPI ${spi.toFixed(3)}: Schedule on or ahead of plan.` });
+    }
+    if (tcpi != null) {
+      if (tcpi > 1.20) bullets.push({ type: "critical", msg: `TCPI ${tcpi.toFixed(3)}: Remaining work must be performed ${((tcpi-1)*100).toFixed(0)}% more efficiently than planned. Recovery plan essential.` });
+      else if (tcpi > 1.05) bullets.push({ type: "warning", msg: `TCPI ${tcpi.toFixed(3)}: Moderate recovery required — achievable with focused productivity improvement.` });
+      else bullets.push({ type: "good", msg: `TCPI ${tcpi.toFixed(3)}: Remaining work within achievable performance range to meet BAC.` });
+    }
+  }
+
+  const pending = changes.filter(c => c.status === "pending");
+  if (pending.length > 0) bullets.push({ type: "warning", msg: `${pending.length} change order${pending.length > 1 ? "s" : ""} pending — ${fmt$(pendingCostImpact)} unresolved cost exposure. Decisions needed.` });
+  if (approvedCostImpact > 0) bullets.push({ type: "info", msg: `Approved scope growth: +${fmt$(approvedCostImpact)} above original contract. Confirm BAC has been updated.` });
+  if (snaps.length === 0) bullets.push({ type: "info", msg: "No period snapshots yet. Add your first reporting period to enable trend analysis and EAC forecasting." });
+  else if (snaps.length < 3) bullets.push({ type: "info", msg: `${snaps.length} period${snaps.length > 1 ? "s" : ""} captured — trend charts become actionable at 3+ periods.` });
+
+  if (bullets.length === 0) return null;
+
+  const cfg = {
+    critical: { border: "border-red-500/30",    bg: "bg-red-500/5",    dot: "bg-red-400",    text: "text-red-300",    label: "CRITICAL", icon: AlertTriangle },
+    warning:  { border: "border-yellow-500/30",  bg: "bg-yellow-500/5", dot: "bg-yellow-400", text: "text-yellow-300", label: "WARNING",  icon: AlertTriangle },
+    good:     { border: "border-green-500/30",   bg: "bg-green-500/5",  dot: "bg-green-400",  text: "text-green-300",  label: "GOOD",     icon: CheckCircle2 },
+    info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   dot: "bg-blue-400",   text: "text-blue-300",   label: "INFO",     icon: Info },
+  };
+
+  return (
+    <div className="bg-card border border-primary/20 rounded-xl p-5 space-y-3">
+      <div className="flex items-center gap-2">
+        <Brain className="w-4 h-4 text-primary" />
+        <span className="text-sm font-bold tracking-wide">Intelligence Brief</span>
+        <span className="text-[10px] font-mono text-muted-foreground/60 ml-1">auto-generated from EVM data</span>
+      </div>
+      <div className="space-y-2">
+        {bullets.map((b, i) => {
+          const c = cfg[b.type];
+          const Icon = c.icon;
+          return (
+            <div key={i} className={cn("flex gap-3 p-3 rounded-lg border", c.border, c.bg)}>
+              <Icon className={cn("w-3.5 h-3.5 mt-0.5 flex-shrink-0", c.text)} />
+              <p className={cn("text-xs leading-relaxed", c.text)}>{b.msg}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectControls() {
   const [, params] = useRoute("/projects/:id/controls");
@@ -74,7 +147,7 @@ export default function ProjectControls() {
   const [changeForm, setChangeForm]     = useState<typeof EMPTY_CHANGE>({ ...EMPTY_CHANGE });
   const [editingChange, setEditingChange] = useState<ChangeItem | null>(null);
   const [showChangeForm, setShowChangeForm] = useState(false);
-  const [activeTab, setActiveTab] = useState<"evm" | "changes">("evm");
+  const [activeTab, setActiveTab] = useState<"evm" | "trends" | "changes">("evm");
 
   const boqQ = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
@@ -120,6 +193,14 @@ export default function ProjectControls() {
   const tcpi = (bac > 0 && ac != null && ev != null)
     ? (bac - ev) / (bac - ac) : null;
 
+  const approvedCostImpact = changes
+    .filter(c => c.status === "approved" && c.costImpact != null)
+    .reduce((s, c) => s + (c.costImpact ?? 0), 0);
+  const pendingCostImpact = changes
+    .filter(c => c.status === "pending" && c.costImpact != null)
+    .reduce((s, c) => s + (c.costImpact ?? 0), 0);
+
+  // S-Curve data with EAC forecast projection
   const chartData = snaps.map(s => ({
     label: s.periodLabel,
     PV: bac > 0 ? Number(((s.plannedPct / 100) * bac).toFixed(0)) : 0,
@@ -127,12 +208,54 @@ export default function ProjectControls() {
     AC: Number(s.actualCost.toFixed(0)),
   }));
 
-  const approvedCostImpact = changes
-    .filter(c => c.status === "approved" && c.costImpact != null)
-    .reduce((s, c) => s + (c.costImpact ?? 0), 0);
-  const pendingCostImpact = changes
-    .filter(c => c.status === "pending" && c.costImpact != null)
-    .reduce((s, c) => s + (c.costImpact ?? 0), 0);
+  // Add EAC forecast point if not yet 100% complete
+  const forecastChartData = useMemo(() => {
+    if (!eac || !bac || snaps.length === 0) return chartData;
+    const lastEV = snaps[snaps.length - 1]?.earnedPct ?? 0;
+    if (lastEV >= 99) return chartData;
+    return [
+      ...chartData,
+      { label: "Forecast→100%", PV: bac, EV: bac, AC: null as unknown as number, Forecast: Math.round(eac) },
+    ];
+  }, [chartData, eac, bac, snaps]);
+
+  // CPI/SPI trend per period
+  const performanceTrend = useMemo(() => snaps.map(s => {
+    const spv = bac > 0 ? (s.plannedPct / 100) * bac : 0;
+    const sev = bac > 0 ? (s.earnedPct  / 100) * bac : 0;
+    const sspi = spv > 0 ? Number((sev / spv).toFixed(3)) : null;
+    const scpi = s.actualCost > 0 ? Number((sev / s.actualCost).toFixed(3)) : null;
+    return { label: s.periodLabel, SPI: sspi, CPI: scpi };
+  }), [snaps, bac]);
+
+  // EV vs AC area chart for cost divergence view
+  const divergenceData = useMemo(() => snaps.map(s => ({
+    label: s.periodLabel,
+    EV: bac > 0 ? Number(((s.earnedPct / 100) * bac).toFixed(0)) : 0,
+    AC: Number(s.actualCost.toFixed(0)),
+    Gap: bac > 0 ? Math.max(0, Number(s.actualCost.toFixed(0)) - Number(((s.earnedPct / 100) * bac).toFixed(0))) : 0,
+  })), [snaps, bac]);
+
+  // Change distribution for pie chart
+  const changePieData = useMemo(() => {
+    const byStatus: Record<string, number> = {};
+    for (const c of changes) {
+      byStatus[c.status] = (byStatus[c.status] ?? 0) + 1;
+    }
+    return Object.entries(byStatus).map(([status, count]) => ({ name: status, value: count }));
+  }, [changes]);
+
+  // Cumulative approved change cost over time
+  const changeCostData = useMemo(() => {
+    const sorted = [...changes]
+      .filter(c => c.costImpact != null && c.dateSubmitted)
+      .sort((a, b) => a.dateSubmitted.localeCompare(b.dateSubmitted));
+    let cum = 0;
+    return sorted.map(c => {
+      cum += c.costImpact ?? 0;
+      return { label: c.changeRef, cumCost: Math.round(cum), impact: c.costImpact ?? 0, status: c.status };
+    });
+  }, [changes]);
 
   const addSnapMut = useMutation({
     mutationFn: async (body: object) => {
@@ -211,8 +334,7 @@ export default function ProjectControls() {
   const submitSnap = () => {
     if (!snapForm.periodLabel || !snapForm.periodDate) return;
     addSnapMut.mutate({
-      periodLabel: snapForm.periodLabel,
-      periodDate: snapForm.periodDate,
+      periodLabel: snapForm.periodLabel, periodDate: snapForm.periodDate,
       plannedPct: Number(snapForm.plannedPct) || 0,
       earnedPct: Number(snapForm.earnedPct) || 0,
       actualCost: Number(snapForm.actualCost) || 0,
@@ -225,10 +347,8 @@ export default function ProjectControls() {
     upsertChangeMut.mutate({
       id: editingChange?.id,
       body: {
-        changeRef: changeForm.changeRef,
-        title: changeForm.title,
-        description: changeForm.description,
-        requestedBy: changeForm.requestedBy,
+        changeRef: changeForm.changeRef, title: changeForm.title,
+        description: changeForm.description, requestedBy: changeForm.requestedBy,
         status: changeForm.status,
         costImpact: changeForm.costImpact !== "" ? Number(changeForm.costImpact) : null,
         scheduleImpactDays: changeForm.scheduleImpactDays !== "" ? Number(changeForm.scheduleImpactDays) : null,
@@ -241,9 +361,9 @@ export default function ProjectControls() {
 
   const kpis = [
     { label: "BAC", value: fmt$(bac || null), desc: "Budget at Completion", icon: DollarSign, cls: "text-primary" },
-    { label: "EV", value: fmt$(ev || null), desc: "Earned Value (BCWP)", icon: TrendingUp, cls: "text-teal-400" },
-    { label: "PV", value: fmt$(pv), desc: "Planned Value (BCWS)", icon: BarChart3, cls: "text-blue-400" },
-    { label: "AC", value: fmt$(ac), desc: "Actual Cost (ACWP)", icon: DollarSign, cls: "text-violet-400" },
+    { label: "EV",  value: fmt$(ev  || null), desc: "Earned Value (BCWP)",  icon: TrendingUp, cls: "text-teal-400" },
+    { label: "PV",  value: fmt$(pv),          desc: "Planned Value (BCWS)", icon: BarChart3,  cls: "text-blue-400" },
+    { label: "AC",  value: fmt$(ac),          desc: "Actual Cost (ACWP)",   icon: DollarSign, cls: "text-violet-400" },
   ];
 
   type EvmIndex = { label: string; value: number | null; formatted?: string; desc: string; note: string; cls?: string };
@@ -251,8 +371,10 @@ export default function ProjectControls() {
     { label: "SPI",  value: spi,  desc: "Schedule Performance Index", note: spi  != null ? (spi  >= 1 ? "Ahead / On Schedule" : "Behind Schedule") : "Needs PV data" },
     { label: "CPI",  value: cpi,  desc: "Cost Performance Index",     note: cpi  != null ? (cpi  >= 1 ? "Under / On Budget"   : "Over Budget")     : "Needs AC data" },
     { label: "EAC",  value: null, formatted: fmt$(eac), desc: "Estimate at Completion",    note: eac  != null ? `ETC: ${fmt$(etc)}`                            : "Needs CPI",  cls: "text-orange-400" },
-    { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",    note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery needed") : "Needs data" },
+    { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",    note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery") : "Needs data" },
   ];
+
+  const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
 
   return (
     <div className="p-6 space-y-6 max-w-6xl">
@@ -266,10 +388,10 @@ export default function ProjectControls() {
             <span className="text-foreground">Project Controls</span>
           </div>
           <h1 className="text-2xl font-display font-black tracking-wide">
-            Project Controls <span className="text-primary">—</span> EVM
+            Project Controls <span className="text-primary">—</span> EVM & Intelligence
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Earned Value, S-Curve, and Change Control Register
+            Earned Value · S-Curve · Trend Analysis · Change Control · Connected Intelligence
           </p>
         </div>
         <Link href="/program" className="text-xs text-primary hover:underline flex items-center gap-1">
@@ -277,9 +399,79 @@ export default function ProjectControls() {
         </Link>
       </div>
 
+      {/* Intelligence Brief — always visible */}
+      <IntelligenceBrief
+        spi={spi} cpi={cpi} tcpi={tcpi} eac={eac} bac={bac} vac={vac}
+        ev={ev} ac={ac} pv={pv} snaps={snaps} changes={changes}
+        pendingCostImpact={pendingCostImpact} approvedCostImpact={approvedCostImpact}
+      />
+
+      {/* 4 BAC/EV/PV/AC cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {kpis.map(k => (
+          <div key={k.label} className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <k.icon className={cn("w-4 h-4", k.cls)} />
+              <span className={cn("text-xs font-mono font-bold uppercase tracking-widest", k.cls)}>{k.label}</span>
+            </div>
+            <div className="text-xl font-bold font-mono">{k.value}</div>
+            <div className="text-[11px] text-muted-foreground mt-1">{k.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Performance indices */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {evmIndices.map(k => (
+          <div key={k.label} className={cn("border rounded-xl p-4", k.value !== undefined ? spiCpiBg(k.value) : "bg-card border-border")}>
+            <div className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1">{k.label}</div>
+            <div className={cn("text-2xl font-bold font-mono", k.value !== undefined ? spiCpiColor(k.value) : (k.cls ?? "text-orange-400"))}>
+              {"formatted" in k ? k.formatted : fmtIdx(k.value)}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">{k.desc}</div>
+            <div className={cn("text-[10px] mt-1 font-mono", k.value !== undefined ? spiCpiColor(k.value) : "text-orange-400/70")}>{k.note}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Variances */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {[
+          { label: "Schedule Variance (SV)", value: sv,  desc: "EV − PV" },
+          { label: "Cost Variance (CV)",      value: cv,  desc: "EV − AC" },
+          { label: "Var. at Completion (VAC)", value: vac, desc: "BAC − EAC" },
+        ].map(k => (
+          <div key={k.label} className={cn(
+            "border rounded-xl p-4",
+            k.value == null ? "bg-card border-border"
+              : k.value >= 0 ? "bg-green-500/5 border-green-500/20"
+              : "bg-red-500/5 border-red-500/20",
+          )}>
+            <div className="flex items-center gap-2 mb-1">
+              {k.value == null ? <Minus className="w-3.5 h-3.5 text-muted-foreground" />
+                : k.value >= 0 ? <TrendingUp className="w-3.5 h-3.5 text-green-400" />
+                : <TrendingDown className="w-3.5 h-3.5 text-red-400" />}
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{k.label}</span>
+            </div>
+            <div className={cn("text-xl font-bold font-mono",
+              k.value == null ? "text-muted-foreground"
+              : k.value >= 0 ? "text-green-400"
+              : "text-red-400",
+            )}>
+              {k.value == null ? "—" : (k.value >= 0 ? "+" : "") + fmt$(k.value)}
+            </div>
+            <div className="text-[11px] text-muted-foreground">{k.desc}</div>
+          </div>
+        ))}
+      </div>
+
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-border pb-0">
-        {([["evm", "EVM Dashboard"], ["changes", "Change Control Register"]] as const).map(([k, label]) => (
+      <div className="flex gap-1 border-b border-border">
+        {([
+          ["evm", "S-Curve & Snapshots"],
+          ["trends", "Performance Trends"],
+          ["changes", "Change Control Register"],
+        ] as const).map(([k, label]) => (
           <button
             key={k}
             onClick={() => setActiveTab(k)}
@@ -300,91 +492,48 @@ export default function ProjectControls() {
         ))}
       </div>
 
-      {/* ─── EVM TAB ──────────────────────────────────────────────────────── */}
+      {/* ─── S-CURVE TAB ───────────────────────────────────────────────── */}
       {activeTab === "evm" && (
         <div className="space-y-6">
 
-          {/* 4 BAC/EV/PV/AC cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {kpis.map(k => (
-              <div key={k.label} className="bg-card border border-border rounded-xl p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <k.icon className={cn("w-4 h-4", k.cls)} />
-                  <span className={cn("text-xs font-mono font-bold uppercase tracking-widest", k.cls)}>{k.label}</span>
-                </div>
-                <div className="text-xl font-bold font-mono">{k.value}</div>
-                <div className="text-[11px] text-muted-foreground mt-1">{k.desc}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Performance indices */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {evmIndices.map(k => (
-              <div key={k.label} className={cn("border rounded-xl p-4", k.value !== undefined ? spiCpiBg(k.value) : "bg-card border-border")}>
-                <div className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1">{k.label}</div>
-                <div className={cn("text-2xl font-bold font-mono", k.value !== undefined ? spiCpiColor(k.value) : (k.cls ?? "text-orange-400"))}>
-                  {"formatted" in k ? k.formatted : fmtIdx(k.value)}
-                </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5">{k.desc}</div>
-                <div className={cn("text-[10px] mt-1 font-mono", k.value !== undefined ? spiCpiColor(k.value) : "text-orange-400/70")}>{k.note}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Variances */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[
-              { label: "Schedule Variance (SV)", value: sv,  desc: "EV − PV",   unit: "$" },
-              { label: "Cost Variance (CV)",      value: cv,  desc: "EV − AC",   unit: "$" },
-              { label: "Var. at Completion (VAC)", value: vac, desc: "BAC − EAC", unit: "$" },
-            ].map(k => (
-              <div key={k.label} className={cn(
-                "border rounded-xl p-4",
-                k.value == null ? "bg-card border-border"
-                  : k.value >= 0 ? "bg-green-500/5 border-green-500/20"
-                  : "bg-red-500/5 border-red-500/20",
-              )}>
-                <div className="flex items-center gap-2 mb-1">
-                  {k.value == null ? <Minus className="w-3.5 h-3.5 text-muted-foreground" />
-                    : k.value >= 0 ? <TrendingUp className="w-3.5 h-3.5 text-green-400" />
-                    : <TrendingDown className="w-3.5 h-3.5 text-red-400" />}
-                  <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{k.label}</span>
-                </div>
-                <div className={cn("text-xl font-bold font-mono",
-                  k.value == null ? "text-muted-foreground"
-                  : k.value >= 0 ? "text-green-400"
-                  : "text-red-400",
-                )}>
-                  {k.value == null ? "—" : (k.value >= 0 ? "+" : "") + fmt$(k.value)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">{k.desc}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* S-Curve Chart */}
-          {chartData.length > 0 && (
+          {/* S-Curve Chart with EAC Forecast */}
+          {forecastChartData.length > 0 ? (
             <div className="bg-card border border-border rounded-xl p-5">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-primary" /> S-Curve — PV / EV / AC Over Time
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-primary" /> S-Curve — PV / EV / AC with EAC Forecast
               </h3>
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={v => "$" + (v / 1000).toFixed(0) + "k"} />
-                  <Tooltip formatter={(v: number) => fmt$(v)} contentStyle={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 8 }} />
-                  <Legend />
-                  <Line type="monotone" dataKey="PV" stroke="#60a5fa" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="EV" stroke="#00ffc8" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="AC" stroke="#a78bfa" strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 3" />
-                </LineChart>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                Dashed orange line = EAC projection at 100% complete · BAC ceiling line shown
+              </p>
+              <ResponsiveContainer width="100%" height={300}>
+                <ComposedChart data={forecastChartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748b" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={v => "$" + (v/1000).toFixed(0) + "k"} />
+                  <Tooltip formatter={(v: number) => fmt$(v)} contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  {bac > 0 && (
+                    <ReferenceLine y={bac} stroke="#f97316" strokeDasharray="6 3" strokeWidth={1}
+                      label={{ value: "BAC", position: "insideTopRight", fill: "#f97316", fontSize: 10 }} />
+                  )}
+                  <Line type="monotone" dataKey="PV" stroke="#60a5fa" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                  <Line type="monotone" dataKey="EV" stroke="#00ffc8" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                  <Line type="monotone" dataKey="AC" stroke="#a78bfa" strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 3" connectNulls />
+                  {eac && (
+                    <Line type="monotone" dataKey="Forecast" stroke="#f97316" strokeWidth={2}
+                      dot={{ r: 4, fill: "#f97316" }} strokeDasharray="8 4" connectNulls name="EAC Forecast" />
+                  )}
+                </ComposedChart>
               </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="bg-card border border-border rounded-xl p-10 text-center text-muted-foreground text-sm">
+              <BarChart3 className="w-10 h-10 mx-auto mb-3 opacity-20" />
+              Add period snapshots below to generate the S-curve.
             </div>
           )}
 
-          {/* Period Snapshot table */}
+          {/* Period Snapshot Table */}
           <div className="bg-card border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold flex items-center gap-2">
@@ -466,7 +615,7 @@ export default function ProjectControls() {
                           <td className={cn("text-right pr-4 font-mono font-bold", spiCpiColor(sspi))}>{fmtIdx(sspi)}</td>
                           <td className={cn("text-right pr-4 font-mono font-bold", spiCpiColor(scpi))}>{fmtIdx(scpi)}</td>
                           <td>
-                            <button onClick={() => deleteSnapMut.mutate(s.id)} className="p-1 hover:text-red-400 text-muted-foreground transition-colors">
+                            <button onClick={() => deleteSnapMut.mutate(s.id)} className="p-1 text-muted-foreground hover:text-red-400">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </td>
@@ -477,49 +626,174 @@ export default function ProjectControls() {
                 </table>
               </div>
             )}
-
-            {bac === 0 && (
-              <div className="mt-3 flex items-start gap-2 bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-3 text-xs text-yellow-400">
-                <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                BOQ items have no unit rates set — BAC is $0. Add unit rates to your Bill of Quantities for full EVM calculations.
-              </div>
-            )}
           </div>
         </div>
       )}
 
-      {/* ─── CHANGE CONTROL TAB ──────────────────────────────────────────── */}
-      {activeTab === "changes" && (
-        <div className="space-y-5">
+      {/* ─── PERFORMANCE TRENDS TAB ────────────────────────────────────── */}
+      {activeTab === "trends" && (
+        <div className="space-y-6">
 
-          {/* Summary row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: "Total Changes",    value: changes.length,                          cls: "text-foreground" },
-              { label: "Pending",          value: changes.filter(c => c.status === "pending").length,    cls: "text-yellow-400" },
-              { label: "Approved ΔCost",   value: fmt$(approvedCostImpact || null),         cls: approvedCostImpact >= 0 ? "text-green-400" : "text-red-400" },
-              { label: "Pending ΔCost",    value: fmt$(pendingCostImpact || null),           cls: "text-yellow-400" },
-            ].map(k => (
-              <div key={k.label} className="bg-card border border-border rounded-xl p-4">
-                <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</div>
-                <div className={cn("text-xl font-bold font-mono", k.cls)}>{k.value}</div>
-              </div>
-            ))}
+          {/* CPI & SPI trend over time */}
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-semibold mb-1 flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary" /> CPI & SPI Performance Trend
+            </h3>
+            <p className="text-[11px] text-muted-foreground mb-4">
+              Tracking whether performance is improving or deteriorating over time · green zone ≥ 1.0 · red zone &lt; 0.85
+            </p>
+            {performanceTrend.length < 1 ? (
+              <div className="text-center py-12 text-muted-foreground text-sm">Add period snapshots to see performance trends.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <ComposedChart data={performanceTrend} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748b" }} />
+                  <YAxis domain={[0, 1.5]} tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={v => v.toFixed(2)} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => v?.toFixed(3)} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <ReferenceLine y={1.0} stroke="#22c55e" strokeDasharray="6 3" strokeWidth={1.5}
+                    label={{ value: "Target = 1.0", position: "insideTopRight", fill: "#22c55e", fontSize: 9 }} />
+                  <ReferenceLine y={0.85} stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1}
+                    label={{ value: "Warning = 0.85", position: "insideTopRight", fill: "#ef4444", fontSize: 9 }} />
+                  <Bar dataKey="SPI" fill="#60a5fa" radius={[3, 3, 0, 0]} opacity={0.8} barSize={16} />
+                  <Bar dataKey="CPI" fill="#00ffc8" radius={[3, 3, 0, 0]} opacity={0.8} barSize={16} />
+                  <Line type="monotone" dataKey="SPI" stroke="#60a5fa" strokeWidth={2} dot={{ r: 4 }} name="SPI trend" />
+                  <Line type="monotone" dataKey="CPI" stroke="#00ffc8" strokeWidth={2} dot={{ r: 4 }} name="CPI trend" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            )}
           </div>
 
+          {/* EV vs AC Divergence Area Chart */}
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-semibold mb-1 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-yellow-400" /> Earned Value vs Actual Cost — Cost Divergence
+            </h3>
+            <p className="text-[11px] text-muted-foreground mb-4">
+              The gap between EV and AC is the cost overrun/underrun. Shaded area = cost overrun region.
+            </p>
+            {divergenceData.length < 1 ? (
+              <div className="text-center py-12 text-muted-foreground text-sm">Add period snapshots to see cost divergence.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={divergenceData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748b" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={v => "$" + (v/1000).toFixed(0) + "k"} />
+                  <Tooltip formatter={(v: number) => fmt$(v)} contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Area type="monotone" dataKey="AC" stroke="#a78bfa" fill="#a78bfa22" strokeWidth={2} name="Actual Cost (AC)" />
+                  <Area type="monotone" dataKey="EV" stroke="#00ffc8" fill="#00ffc822" strokeWidth={2} name="Earned Value (EV)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+
+          {/* Change Cost Trajectory */}
+          {changeCostData.length > 0 && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-orange-400" /> Cumulative Change Cost Trajectory
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                Running total of cost impacts from all change orders — scope growth over time.
+              </p>
+              <ResponsiveContainer width="100%" height={200}>
+                <ComposedChart data={changeCostData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="label" tick={{ fontSize: 9, fill: "#64748b" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "#64748b" }} tickFormatter={v => "$" + (v/1000).toFixed(0) + "k"} />
+                  <Tooltip formatter={(v: number) => fmt$(v)} contentStyle={tooltipStyle} />
+                  <Bar dataKey="impact" fill="#f97316" opacity={0.7} radius={[3,3,0,0]} name="Period Impact" barSize={18} />
+                  <Line type="monotone" dataKey="cumCost" stroke="#fbbf24" strokeWidth={2.5} dot={{ r: 4 }} name="Cumulative" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─── CHANGE CONTROL TAB ────────────────────────────────────────── */}
+      {activeTab === "changes" && (
+        <div className="space-y-6">
+
+          {/* Change Distribution Chart + Summary Cards */}
+          {changes.length > 0 && (
+            <div className="grid md:grid-cols-2 gap-4">
+              {/* Pie chart */}
+              <div className="bg-card border border-border rounded-xl p-5">
+                <h3 className="font-semibold mb-3 text-sm flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-primary" /> Change Status Distribution
+                </h3>
+                <div className="flex items-center gap-4">
+                  <ResponsiveContainer width={130} height={130}>
+                    <PieChart>
+                      <Pie data={changePieData} cx="50%" cy="50%" innerRadius={35} outerRadius={60}
+                        dataKey="value" paddingAngle={2}>
+                        {changePieData.map((entry, i) => (
+                          <Cell key={i} fill={CHANGE_PIE_COLORS[entry.name as ChangeStatus] ?? "#64748b"} />
+                        ))}
+                      </Pie>
+                      <Tooltip contentStyle={tooltipStyle} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="space-y-1.5">
+                    {changePieData.map((d, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs">
+                        <div className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                          style={{ background: CHANGE_PIE_COLORS[d.name as ChangeStatus] ?? "#64748b" }} />
+                        <span className="capitalize text-muted-foreground">{d.name}</span>
+                        <span className="font-mono font-bold ml-auto">{d.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Cost impact summary */}
+              <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+                <h3 className="font-semibold text-sm flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-primary" /> Change Cost Exposure
+                </h3>
+                {[
+                  { label: "Approved Impact", value: approvedCostImpact, color: "text-green-400", bg: "bg-green-500/10 border-green-500/20" },
+                  { label: "Pending Exposure", value: pendingCostImpact, color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
+                  { label: "Total Exposure", value: approvedCostImpact + pendingCostImpact, color: "text-primary", bg: "bg-primary/5 border-primary/20" },
+                ].map(r => (
+                  <div key={r.label} className={cn("flex items-center justify-between p-3 rounded-lg border", r.bg)}>
+                    <span className="text-xs text-muted-foreground">{r.label}</span>
+                    <span className={cn("font-mono font-bold text-sm", r.color)}>
+                      {r.value > 0 ? "+" : ""}{fmt$(r.value)}
+                    </span>
+                  </div>
+                ))}
+                {changes.filter(c => c.scheduleImpactDays != null && c.scheduleImpactDays !== 0).length > 0 && (
+                  <div className="flex items-center justify-between p-3 rounded-lg border border-orange-500/20 bg-orange-500/10">
+                    <span className="text-xs text-muted-foreground">Schedule Impact</span>
+                    <span className="font-mono font-bold text-sm text-orange-400">
+                      {changes.filter(c => c.status === "approved").reduce((s, c) => s + (c.scheduleImpactDays ?? 0), 0)} days approved
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Change table */}
           <div className="bg-card border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold flex items-center gap-2">
-                <FileText className="w-4 h-4 text-primary" /> Change Control Register
+                <FileText className="w-4 h-4 text-primary" /> Change Register
               </h3>
-              <Button size="sm" onClick={() => { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); setShowChangeForm(true); }} className="bg-primary text-background">
+              <Button size="sm" onClick={() => { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); setShowChangeForm(true); }}
+                variant="outline" className="border-primary/30 text-primary">
                 <Plus className="w-3.5 h-3.5 mr-1" /> Log Change
               </Button>
             </div>
-
             {changes.length === 0 ? (
-              <div className="text-center py-10 text-muted-foreground text-sm">
-                No change notices logged. Use the button above to log your first PCO or CCN.
+              <div className="text-center py-8 text-muted-foreground text-sm">
+                No change orders logged yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -528,10 +802,9 @@ export default function ProjectControls() {
                     <tr className="border-b border-border text-xs text-muted-foreground font-mono uppercase">
                       <th className="text-left py-2 pr-3">Ref</th>
                       <th className="text-left pr-3">Title</th>
-                      <th className="text-left pr-3">Requested By</th>
                       <th className="text-left pr-3">Status</th>
-                      <th className="text-right pr-3">ΔCost</th>
-                      <th className="text-right pr-3">ΔDays</th>
+                      <th className="text-right pr-3">Cost</th>
+                      <th className="text-right pr-3">Days</th>
                       <th className="text-right pr-3">Submitted</th>
                       <th className="w-16"></th>
                     </tr>
@@ -539,24 +812,35 @@ export default function ProjectControls() {
                   <tbody className="divide-y divide-border/40">
                     {changes.map(c => {
                       const sm = STATUS_META[c.status as ChangeStatus] ?? STATUS_META.pending;
+                      const StatusIcon = sm.icon;
                       return (
                         <tr key={c.id} className="hover:bg-muted/10">
-                          <td className="py-2.5 pr-3 font-mono text-xs text-primary">{c.changeRef}</td>
-                          <td className="pr-3 font-medium max-w-[180px] truncate" title={c.title}>{c.title}</td>
-                          <td className="pr-3 text-muted-foreground text-xs">{c.requestedBy || "—"}</td>
+                          <td className="py-2 pr-3 font-mono font-bold text-primary text-xs">{c.changeRef}</td>
                           <td className="pr-3">
-                            <Badge className={cn("text-[10px] border", sm.cls)}>{sm.label}</Badge>
+                            <p className="font-medium leading-tight">{c.title}</p>
+                            {c.requestedBy && <p className="text-[10px] text-muted-foreground">{c.requestedBy}</p>}
                           </td>
-                          <td className={cn("text-right pr-3 font-mono text-xs", c.costImpact == null ? "text-muted-foreground" : c.costImpact >= 0 ? "text-green-400" : "text-red-400")}>
-                            {c.costImpact == null ? "—" : (c.costImpact >= 0 ? "+" : "") + fmt$(c.costImpact)}
+                          <td className="pr-3">
+                            <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-bold border flex items-center gap-1 w-fit", sm.cls)}>
+                              <StatusIcon className="w-3 h-3" />{sm.label}
+                            </span>
                           </td>
-                          <td className={cn("text-right pr-3 font-mono text-xs", c.scheduleImpactDays == null ? "text-muted-foreground" : c.scheduleImpactDays > 0 ? "text-red-400" : "text-green-400")}>
-                            {c.scheduleImpactDays == null ? "—" : (c.scheduleImpactDays > 0 ? "+" : "") + c.scheduleImpactDays + "d"}
+                          <td className={cn("text-right pr-3 font-mono text-xs", c.costImpact != null && c.costImpact > 0 ? "text-red-400" : c.costImpact != null && c.costImpact < 0 ? "text-green-400" : "text-muted-foreground")}>
+                            {c.costImpact != null ? (c.costImpact >= 0 ? "+" : "") + fmt$(c.costImpact) : "—"}
                           </td>
-                          <td className="text-right pr-3 text-xs text-muted-foreground">{c.dateSubmitted}</td>
-                          <td className="flex gap-1 justify-end py-2.5">
-                            <button onClick={() => openEditChange(c)} className="p-1 hover:text-primary text-muted-foreground transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
-                            <button onClick={() => deleteChangeMut.mutate(c.id)} className="p-1 hover:text-red-400 text-muted-foreground transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                          <td className={cn("text-right pr-3 font-mono text-xs", c.scheduleImpactDays != null && c.scheduleImpactDays > 0 ? "text-yellow-400" : "text-muted-foreground")}>
+                            {c.scheduleImpactDays != null ? (c.scheduleImpactDays > 0 ? "+" : "") + c.scheduleImpactDays + "d" : "—"}
+                          </td>
+                          <td className="text-right pr-3 text-muted-foreground font-mono text-[10px]">{c.dateSubmitted}</td>
+                          <td>
+                            <div className="flex gap-1">
+                              <button onClick={() => openEditChange(c)} className="p-1 text-muted-foreground hover:text-primary">
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button onClick={() => deleteChangeMut.mutate(c.id)} className="p-1 text-muted-foreground hover:text-red-400">
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -569,30 +853,16 @@ export default function ProjectControls() {
         </div>
       )}
 
-      <AIInsightPanel projectId={projectId!} page="controls" />
-
-      {/* Change Log Dialog */}
-      <Dialog open={showChangeForm} onOpenChange={v => { setShowChangeForm(v); if (!v) { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); } }}>
-        <DialogContent className="max-w-2xl">
+      {/* Change Form Dialog */}
+      <Dialog open={showChangeForm} onOpenChange={setShowChangeForm}>
+        <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingChange ? "Edit Change Notice" : "Log Change Notice"}</DialogTitle>
+            <DialogTitle>{editingChange ? "Edit Change Order" : "Log Change Order"}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-2">
+          <div className="grid grid-cols-2 gap-3 py-2">
             <div>
-              <Label className="text-xs">Change Ref (CCN / PCO)</Label>
-              <Input placeholder="CCN-001" value={changeForm.changeRef} onChange={e => setChangeForm(f => ({ ...f, changeRef: e.target.value }))} className="mt-1 font-mono" />
-            </div>
-            <div>
-              <Label className="text-xs">Requested By</Label>
-              <Input placeholder="Contractor / Owner name" value={changeForm.requestedBy} onChange={e => setChangeForm(f => ({ ...f, requestedBy: e.target.value }))} className="mt-1" />
-            </div>
-            <div className="col-span-full">
-              <Label className="text-xs">Title</Label>
-              <Input placeholder="Brief description of the change" value={changeForm.title} onChange={e => setChangeForm(f => ({ ...f, title: e.target.value }))} className="mt-1" />
-            </div>
-            <div className="col-span-full">
-              <Label className="text-xs">Description</Label>
-              <Textarea rows={2} placeholder="Scope of the change, reason, affected work packages…" value={changeForm.description} onChange={e => setChangeForm(f => ({ ...f, description: e.target.value }))} className="mt-1 text-sm" />
+              <Label className="text-xs">Change Ref *</Label>
+              <Input placeholder="CO-001" value={changeForm.changeRef} onChange={e => setChangeForm(f => ({ ...f, changeRef: e.target.value }))} className="mt-1 font-mono" />
             </div>
             <div>
               <Label className="text-xs">Status</Label>
@@ -603,31 +873,39 @@ export default function ProjectControls() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label className="text-xs">Date Decided</Label>
-              <Input type="date" value={changeForm.dateDecided} onChange={e => setChangeForm(f => ({ ...f, dateDecided: e.target.value }))} className="mt-1" />
+            <div className="col-span-2">
+              <Label className="text-xs">Title *</Label>
+              <Input placeholder="Brief description of change" value={changeForm.title} onChange={e => setChangeForm(f => ({ ...f, title: e.target.value }))} className="mt-1" />
+            </div>
+            <div className="col-span-2">
+              <Label className="text-xs">Description</Label>
+              <Textarea rows={2} value={changeForm.description} onChange={e => setChangeForm(f => ({ ...f, description: e.target.value }))} className="mt-1 resize-none" />
             </div>
             <div>
               <Label className="text-xs">Cost Impact ($)</Label>
-              <Input type="number" step={100} placeholder="+5000 or -2000" value={changeForm.costImpact} onChange={e => setChangeForm(f => ({ ...f, costImpact: e.target.value }))} className="mt-1 font-mono" />
+              <Input type="number" placeholder="+15000 or -5000" value={changeForm.costImpact} onChange={e => setChangeForm(f => ({ ...f, costImpact: e.target.value }))} className="mt-1 font-mono" />
             </div>
             <div>
               <Label className="text-xs">Schedule Impact (days)</Label>
-              <Input type="number" step={1} placeholder="+7 or -3" value={changeForm.scheduleImpactDays} onChange={e => setChangeForm(f => ({ ...f, scheduleImpactDays: e.target.value }))} className="mt-1 font-mono" />
+              <Input type="number" placeholder="+5 or -2" value={changeForm.scheduleImpactDays} onChange={e => setChangeForm(f => ({ ...f, scheduleImpactDays: e.target.value }))} className="mt-1 font-mono" />
             </div>
             <div>
-              <Label className="text-xs">Date Submitted</Label>
+              <Label className="text-xs">Requested By</Label>
+              <Input value={changeForm.requestedBy} onChange={e => setChangeForm(f => ({ ...f, requestedBy: e.target.value }))} className="mt-1" />
+            </div>
+            <div>
+              <Label className="text-xs">Date Submitted *</Label>
               <Input type="date" value={changeForm.dateSubmitted} onChange={e => setChangeForm(f => ({ ...f, dateSubmitted: e.target.value }))} className="mt-1" />
             </div>
             <div>
-              <Label className="text-xs">Notes</Label>
-              <Input placeholder="Reference, contract clause, etc." value={changeForm.notes} onChange={e => setChangeForm(f => ({ ...f, notes: e.target.value }))} className="mt-1" />
+              <Label className="text-xs">Date Decided</Label>
+              <Input type="date" value={changeForm.dateDecided} onChange={e => setChangeForm(f => ({ ...f, dateDecided: e.target.value }))} className="mt-1" />
             </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowChangeForm(false)}>Cancel</Button>
             <Button onClick={submitChange} disabled={upsertChangeMut.isPending} className="bg-primary text-background">
-              {upsertChangeMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : editingChange ? "Update Change" : "Log Change"}
+              {upsertChangeMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : editingChange ? "Update" : "Log Change"}
             </Button>
           </DialogFooter>
         </DialogContent>
