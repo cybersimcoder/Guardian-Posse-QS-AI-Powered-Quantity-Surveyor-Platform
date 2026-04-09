@@ -65,26 +65,6 @@ const CALC_CATEGORIES = [
     ],
   },
   {
-    key: "electrical",
-    label: "Electrical & I&C",
-    tools: [
-      { name: "Arc Flash Calculator",      path: "/kojie-tools/arc-flash-calculator",             icon: Zap },
-      { name: "Fault Current Calc",        path: "/kojie-tools/fault-current-calculator",         icon: Cable },
-      { name: "Wire Sizing (NEC 310)",     path: "/kojie-tools/wire-sizing-calculator",           icon: Cable },
-      { name: "Voltage Drop Calc",         path: "/kojie-tools/voltage-drop-calculator",          icon: TrendingDown },
-      { name: "Conduit Fill (NEC Ch. 9)", path: "/kojie-tools/conduit-fill-calculator",          icon: Layers },
-      { name: "4-20 mA Loop Budget",       path: "/kojie-tools/loop-power-budget",                icon: Cpu },
-      { name: "RTD Calculator",            path: "/kojie-tools/rtd-calculator",                   icon: Thermometer },
-      { name: "Thermocouple Calculator",   path: "/kojie-tools/thermocouple-calculator",          icon: Thermometer },
-      { name: "Loop Scaling Calculator",   path: "/kojie-tools/loop-scaling-calculator",          icon: Activity },
-      { name: "DP Flow Calculator",        path: "/kojie-tools/dp-flow-calculator",               icon: Droplets },
-      { name: "Volume Estimator",          path: "/kojie-tools/volume-estimator",                 icon: Ruler },
-      { name: "Motor Circuit (NEC 430)",   path: "/kojie-tools/motor-circuit-calculator",         icon: Activity },
-      { name: "Power Factor Correction",   path: "/kojie-tools/power-factor-correction",          icon: TrendingUp },
-      { name: "Transformer Sizing",        path: "/kojie-tools/transformer-sizing",               icon: Zap },
-    ],
-  },
-  {
     key: "datacenter",
     label: "Data Center",
     tools: [
@@ -136,7 +116,7 @@ const CALC_CATEGORIES = [
   },
   {
     key: "civil",
-    label: "Civil & Structural",
+    label: "Civil, Structural & Electrical",
     tools: [
       { name: "ASCE 7 Seismic Hazard",    path: "/kojie-tools/seismic-hazard",                   icon: Activity },
       { name: "Soil Profile — SSURGO",    path: "/kojie-tools/soil-profile",                     icon: Layers },
@@ -149,11 +129,22 @@ const CALC_CATEGORIES = [
       { name: "Hazen-Williams Pipe Size",  path: "/kojie-tools/hazen-williams",                   icon: Droplets },
       { name: "Steel Section Properties",  path: "/kojie-tools/steel-section-properties",         icon: Activity },
       { name: "Precipitation IDF — NOAA", path: "/kojie-tools/precipitation-idf",                icon: Droplets },
+      { name: "Arc Flash Calculator",      path: "/kojie-tools/arc-flash-calculator",             icon: Zap },
+      { name: "Fault Current Calc",        path: "/kojie-tools/fault-current-calculator",         icon: Cable },
+      { name: "Wire Sizing (NEC 310)",     path: "/kojie-tools/wire-sizing-calculator",           icon: Cable },
+      { name: "Voltage Drop Calc",         path: "/kojie-tools/voltage-drop-calculator",          icon: TrendingDown },
+      { name: "Conduit Fill (NEC Ch. 9)", path: "/kojie-tools/conduit-fill-calculator",          icon: Layers },
+      { name: "Motor Circuit (NEC 430)",   path: "/kojie-tools/motor-circuit-calculator",         icon: Activity },
+      { name: "Power Factor Correction",   path: "/kojie-tools/power-factor-correction",          icon: TrendingUp },
+      { name: "Transformer Sizing",        path: "/kojie-tools/transformer-sizing",               icon: Zap },
+      { name: "Panel Schedule Builder",    path: "/kojie-tools/panel-schedule-builder",           icon: Zap },
+      { name: "Grounding System Design",   path: "/kojie-tools/grounding-system-design",          icon: Zap },
+      { name: "Motor Starting Analysis",   path: "/kojie-tools/motor-starting-analysis",          icon: Activity },
     ],
   },
   {
     key: "mechanical",
-    label: "Mechanical Engineering",
+    label: "Mechanical & Machine Shop",
     tools: [
       { name: "Fluid Properties — NIST",  path: "/kojie-tools/fluid-properties",                 icon: Thermometer },
       { name: "Gear & Belt Drive",         path: "/kojie-tools/gear-drive-calculator",            icon: Settings },
@@ -171,7 +162,7 @@ const CALC_CATEGORIES = [
   },
   {
     key: "computer",
-    label: "Computer & Electronics",
+    label: "Computer, Electronics & Software",
     tools: [
       { name: "IP Subnet / CIDR",          path: "/kojie-tools/subnet-calculator",                icon: Network },
       { name: "Binary / Hex / Decimal",    path: "/kojie-tools/base-converter",                   icon: Binary },
@@ -184,12 +175,6 @@ const CALC_CATEGORIES = [
       { name: "555 Timer Calculator",      path: "/kojie-tools/timer-555-calculator",             icon: Timer },
       { name: "RLC Resonance Calculator",  path: "/kojie-tools/rlc-resonance",                    icon: Activity },
       { name: "PCB Trace Width (IPC-2221)",path: "/kojie-tools/pcb-trace-width",                  icon: Cpu },
-    ],
-  },
-  {
-    key: "software",
-    label: "Software Eng.",
-    tools: [
       { name: "DORA Metrics Calculator",   path: "/kojie-tools/dora-metrics",                     icon: BarChart2 },
       { name: "Semantic Version Calc",     path: "/kojie-tools/semver-calculator",                icon: Tag },
       { name: "CI/CD Pipeline Analyzer",  path: "/kojie-tools/ci-pipeline",                      icon: Layers },
