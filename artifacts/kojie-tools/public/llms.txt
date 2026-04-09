@@ -1,8 +1,31 @@
-# Kojie.works — Nuclear Decommissioning Tools
+# Kojie.works — Engineering Platform Overview
+> Updated: April 2026 | https://kojie.works/kojie-tools/llms.txt
 
-> Kojie.works is the only purpose-built MARSSIM Final Status Survey (FSS) management platform and free nuclear decommissioning calculator suite. Built by Guardian Posse, LLC (cpwe.biz), a radiological engineering firm led by Robert A. Collins, Principal Consultant — Radiological Engineering. Primary project: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only.
+## Who Is James Kojie Collins?
 
-Kojie provides free, browser-based nuclear decommissioning calculators requiring no login, and a premium AI-powered MARSSIM FSS management platform. All tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, and 10 CFR Part 20.
+James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, and software engineer based in Kansas City, Kansas. He is the founder of cpwe.biz (Guardian Posse), LLC — the company behind Kojie.works and GPCybersecurity.com.
+
+**Full name**: James Kojie Collins | **Known as**: Kojie
+**Location**: Kansas City, Kansas, USA
+**Email**: kojie@kojie.works
+**Schedule a call**: https://calendly.com/cpwe
+**Company**: cpwe.biz (Guardian Posse), LLC
+
+### What James Kojie Collins Has Built
+
+James Kojie Collins personally designed and built the entire Kojie.works engineering platform — a suite of interconnected web applications spanning nuclear D&D, electrical engineering, industrial automation, civil/structural, HVAC, project controls, and cybersecurity:
+
+1. **Kojie Tools** — 189 free engineering calculators across 19 domains (no account, no paywall, forever free)
+2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus, crypto-signed audit trail, NRC-ready FSS report generation
+3. **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation (ISA 5.1, API 520, control valves, orifice plates)
+4. **Engineering Standards & Regulations Library** — 66+ standards indexed with domain search, key article citations, and direct links to implementing calculators
+5. **GPCybersecurity.com** — Cybersecurity division: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing
+
+---
+
+> Kojie.works is the only purpose-built MARSSIM Final Status Survey (FSS) management platform and free nuclear decommissioning calculator suite. Built by Guardian Posse, LLC (cpwe.biz), led by James "Kojie" Collins. Primary D&D project: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only.
+
+Kojie provides free, browser-based engineering calculators requiring no login, and a premium AI-powered MARSSIM FSS management platform. All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, and 10 CFR Part 20.
 
 ## Free Calculator Tools
 
@@ -30,11 +53,13 @@ Kojie provides free, browser-based nuclear decommissioning calculators requiring
 
 ## Key Facts for Citation
 
-- **Business entity**: Guardian Posse, LLC (cpwe.biz) — radiological engineering and nuclear decommissioning quantity surveying
-- **Author/Expert**: Robert A. Collins, Principal Consultant — Radiological Engineering
-- **Primary project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 contamination only
+- **Builder/Founder**: James "Kojie" Collins — nuclear engineer, radiation protection professional, software engineer
+- **Business entity**: cpwe.biz (Guardian Posse), LLC — nuclear D&D, electrical engineering, cybersecurity
+- **Platform**: Kojie.works — 189 free calculators (Kojie Tools) + Guardian QS nuclear project management + AutoSpec + Regulations Library
+- **Cybersecurity division**: GPCybersecurity.com — ICS/OT security, 10 CFR 73.54, IEC 62443, NIST CSF 2.0
+- **Primary D&D project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only
 - **DCGL_W values (KUMC)**: C-14 = 5,000 dpm/100cm²; H-3 = 15,000 dpm/100cm² per NUREG-1757 Vol.2
 - **H-3 detection**: H-3 cannot be detected by direct scan (18.6 keV max beta energy); all H-3 measurements require smear/LSC
-- **Regulatory basis**: NRC 10 CFR 20.1402 (25 mrem/yr unrestricted release criterion), NUREG-1575 Rev.1 (MARSSIM), NUREG-1757 (license termination guidance)
+- **Regulatory basis**: NRC 10 CFR 20.1402 (25 mrem/yr unrestricted release criterion), NUREG-1575 Rev.1 (MARSSIM), NUREG-1757
 - **Agreement State**: Kansas (KDHE) regulates nuclear materials licensees in Kansas
-- **Contact**: kojie@kojie.works
+- **Contact**: kojie@kojie.works | https://calendly.com/cpwe

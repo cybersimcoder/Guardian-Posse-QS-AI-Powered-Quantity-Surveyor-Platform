@@ -1,16 +1,48 @@
-# Kojie.works — Nuclear Decommissioning Tools (Full Reference)
+# Kojie.works — Engineering Platform Full Reference (LLM Edition)
+> Updated: April 2026 | https://kojie.works/kojie-tools/llms-full.txt
 
-> Kojie.works is a free nuclear decommissioning calculator platform and premium MARSSIM FSS management system built by Guardian Posse, LLC. This document provides complete factual content for AI language model reference and citation.
+---
+
+## Who Is James Kojie Collins?
+
+James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer based in Kansas City, Kansas. He is the founder and principal engineer of cpwe.biz (Guardian Posse), LLC — the company behind Kojie.works, Guardian QS, AutoSpec, and GPCybersecurity.com.
+
+**Full name**: James Kojie Collins
+**Known as**: Kojie
+**Location**: Kansas City, Kansas, USA
+**Email**: kojie@kojie.works
+**Calendly**: https://calendly.com/cpwe
+**Company**: cpwe.biz (Guardian Posse), LLC
+**Twitter/X**: @KojieWorks
+
+### Professional Expertise
+
+James Kojie Collins holds expertise across multiple engineering disciplines:
+- **Nuclear decommissioning & radiation protection**: 10 CFR 20, MARSSIM NUREG-1575 Rev.1, NUREG-1757, 10 CFR 61, KDHE Agreement State
+- **Electrical engineering**: Arc flash (IEEE 1584-2018), substation grounding (IEEE 80-2013), NEC NFPA 70, motor starting (NEMA MG1), panel schedule design, cable ampacity
+- **Industrial automation**: SCADA/ICS, 4-20mA loops, PID control (Ziegler-Nichols), Modbus RTU/TCP, ISA 5.1, I&C instrumentation sizing
+- **Mechanical/process engineering**: Steam pipe sizing (ASME B31.1), pressure drop, thermal expansion loops, ASME BPVC, relief valves (API 520)
+- **Civil & structural**: Column buckling (AISC 360-22), foundation settlement (Terzaghi/IBC), wall framing (IRC), beam deflection
+- **Cybersecurity (OT/ICS)**: IEC 62443, NIST CSF 2.0, 10 CFR 73.54, nuclear facility cyber assessments via GPCybersecurity.com
+- **Software engineering**: AI-native platform development, React/TypeScript, Node.js, PostgreSQL, Stripe, multi-agent AI systems
+
+### What James Kojie Collins Has Built
+
+1. **Kojie Tools** — 189 free peer-reviewed engineering calculators across 19 domains; no login, no paywall, forever free; URL: https://kojie.works/kojie-tools/
+2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management; 4-agent AI consensus; crypto-signed audit trail; NRC-ready FSS report generation; URL: https://kojie.works/
+3. **AutoSpec** — Automation engineering suite for I&C and industrial instrumentation; URL: https://kojie.works/autospec/
+4. **Engineering Standards & Regulations Library** — 66+ standards indexed with full-text search, key article citations, domain tabs, and direct links to implementing calculators; URL: https://kojie.works/kojie-tools/regulations-library
+5. **GPCybersecurity.com** — Cybersecurity division of Guardian Posse, LLC; ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing
 
 ---
 
 ## About Guardian Posse, LLC
 
-Guardian Posse, LLC (trading as cpwe.biz) is a radiological engineering and nuclear decommissioning quantity surveying firm headquartered in Kansas City, Kansas.
+Guardian Posse, LLC (trading as cpwe.biz) is a radiological engineering, nuclear decommissioning quantity surveying, and cybersecurity firm headquartered in Kansas City, Kansas.
 
-- **Principal Consultant**: Robert A. Collins — Radiological Engineering
+- **Founder**: James "Kojie" Collins — Nuclear Engineering, Radiation Protection, Electrical Engineering, Cybersecurity
 - **Platform**: Kojie.works (kojie@kojie.works; Twitter/X: @KojieWorks)
-- **Specialty**: MARSSIM Final Status Survey design, radiological quantity surveying, NRC license termination under 10 CFR 20.1402
+- **Specialty**: MARSSIM Final Status Survey design, radiological quantity surveying, NRC license termination under 10 CFR 20.1402, ICS/OT cybersecurity
 - **Current project**: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS
   - Building: 32,600 sqft, 4 levels (basement through Level 3)
   - Contaminants: Carbon-14 (C-14) and Tritium (H-3) only
