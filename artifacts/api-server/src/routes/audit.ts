@@ -6,10 +6,10 @@ import { getUserEmail } from "../middleware/security.js";
 
 const router = Router();
 
-const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
-  console.warn("[audit] WARNING: ADMIN_KEY env var not set — using fallback. Set ADMIN_KEY in production.");
-  return "kojie-admin-2025";
-})();
+const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
+if (!ADMIN_KEY) {
+  console.error('[audit] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
+}
 
 router.post("/audit/nav", async (req, res) => {
   const { page, action, metadata } = req.body as {
@@ -45,7 +45,7 @@ router.post("/audit/nav", async (req, res) => {
 
 router.get("/admin/audit", async (req, res) => {
   const adminKey = req.headers["x-admin-key"] as string | undefined;
-  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const { type, user, since } = req.query as Record<string, string | undefined>;
   const conditions = [];
@@ -71,7 +71,7 @@ router.get("/admin/audit", async (req, res) => {
 
 router.get("/admin/audit/security", async (req, res) => {
   const adminKey = req.headers["x-admin-key"] as string | undefined;
-  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
 
   const logs = await db
     .select()

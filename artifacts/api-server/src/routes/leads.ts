@@ -5,14 +5,14 @@ import { sendWelcomeEmail, sendLeadMagnetEmail } from "../emailService";
 
 const router = Router();
 
-const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
-  console.warn('[leads] WARNING: ADMIN_KEY env var is not set — using insecure default. Set ADMIN_KEY in production.');
-  return 'kojie-admin-2025';
-})();
+const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
+if (!ADMIN_KEY) {
+  console.error('[leads] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
+}
 
 function requireAdmin(req: any, res: any, next: any) {
   const key = req.headers["x-admin-key"] as string | undefined;
-  if (key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
+  if (!ADMIN_KEY || key !== ADMIN_KEY) return res.status(403).json({ error: "Forbidden" });
   next();
 }
 

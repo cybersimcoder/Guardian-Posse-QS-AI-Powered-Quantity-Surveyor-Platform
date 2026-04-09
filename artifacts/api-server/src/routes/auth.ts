@@ -7,10 +7,10 @@ import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 const router = Router();
 const ADMIN_EMAILS = ['racollins@gmail.com', 'kojie@kojie.works', 'cpweaeo@gmail.com'];
 const TRIAL_DAYS = 14;
-const ADMIN_KEY = process.env.ADMIN_KEY ?? (() => {
-  console.warn('[auth] WARNING: ADMIN_KEY env var is not set — using insecure default. Set ADMIN_KEY in production.');
-  return 'kojie-admin-2025';
-})();
+const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
+if (!ADMIN_KEY) {
+  console.error('[auth] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
+}
 
 function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean; trialDaysLeft: number } {
   if (!trialStartedAt) return { trialActive: false, trialDaysLeft: 0 };
@@ -160,6 +160,7 @@ router.post('/auth/send-otp', async (req, res) => {
 
   if (existing && now - existing.lastSent < OTP_RATE_LIMIT_MS) {
     const wait = Math.ceil((OTP_RATE_LIMIT_MS - (now - existing.lastSent)) / 1000);
+    logSession({ email: normalizedEmail, eventType: 'otp_rate_limited', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: `Please wait ${wait}s before requesting another code.` });
   }
 
@@ -168,10 +169,12 @@ router.post('/auth/send-otp', async (req, res) => {
 
   try {
     await sendOtpEmail(normalizedEmail, code);
+    logSession({ email: normalizedEmail, eventType: 'otp_sent', success: true, isAdmin: false, hasSubscription: false, req });
     return res.json({ sent: true });
   } catch (err) {
     console.error('OTP email failed:', err);
     otpStore.delete(normalizedEmail);
+    logSession({ email: normalizedEmail, eventType: 'otp_send_failed', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
   }
 });
@@ -192,20 +195,26 @@ router.post('/auth/verify-otp', async (req, res) => {
   }
 
   const entry = otpStore.get(normalizedEmail);
-  if (!entry) return res.status(400).json({ error: 'No sign-in code found for this email. Please request a new one.' });
+  if (!entry) {
+    logSession({ email: normalizedEmail, eventType: 'otp_no_entry', success: false, isAdmin: false, hasSubscription: false, req });
+    return res.status(400).json({ error: 'No sign-in code found for this email. Please request a new one.' });
+  }
 
   if (Date.now() > entry.expiresAt) {
     otpStore.delete(normalizedEmail);
+    logSession({ email: normalizedEmail, eventType: 'otp_expired', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: 'Your code has expired. Please request a new one.' });
   }
 
   entry.attempts++;
   if (entry.attempts > MAX_ATTEMPTS) {
     otpStore.delete(normalizedEmail);
+    logSession({ email: normalizedEmail, eventType: 'otp_locked', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(429).json({ error: 'Too many attempts. Please request a new code.' });
   }
 
   if (entry.code !== code.trim()) {
+    logSession({ email: normalizedEmail, eventType: 'otp_wrong_code', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(400).json({ error: `Incorrect code. ${MAX_ATTEMPTS - entry.attempts + 1} attempt(s) remaining.` });
   }
 
@@ -219,7 +228,7 @@ router.post('/auth/verify-otp', async (req, res) => {
 // ── GET /admin/sessions ───────────────────────────────────────────────────
 router.get('/admin/sessions', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
   return res.json(sessions);
 });
@@ -227,7 +236,7 @@ router.get('/admin/sessions', async (req, res) => {
 // ── GET /admin/leads ──────────────────────────────────────────────────────
 router.get('/admin/leads', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const leads = await db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(500);
   return res.json(leads);
 });
@@ -235,7 +244,7 @@ router.get('/admin/leads', async (req, res) => {
 // ── GET /admin/stats ──────────────────────────────────────────────────────
 router.get('/admin/stats', async (req, res) => {
   const adminKey = req.headers['x-admin-key'] as string | undefined;
-  if (adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+  if (!ADMIN_KEY || adminKey !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   const [sessions, leads] = await Promise.all([
     db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(1000),
     db.select().from(leadsTable).orderBy(desc(leadsTable.createdAt)).limit(1000),
