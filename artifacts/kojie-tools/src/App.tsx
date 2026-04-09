@@ -106,7 +106,8 @@ import LoadTestCalculator from "@/pages/LoadTestCalculator";
 import ApiRetryBackoff from "@/pages/ApiRetryBackoff";
 import SprintPlanner from "@/pages/SprintPlanner";
 import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "@/hooks/useTheme";
+import { ThemeProvider, useTheme } from "@/hooks/useTheme";
+import { Sun, Moon } from "lucide-react";
 import Nav from "@/components/Nav";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
@@ -222,6 +223,7 @@ function ScrollToTop() {
 }
 
 function Router() {
+  const { theme, toggle: toggleTheme } = useTheme();
   return (
     <div className="min-h-screen bg-background">
       <ScrollToTop />
@@ -448,6 +450,15 @@ function Router() {
             <a href={PLATFORM_URL} className="text-primary hover:underline">Access Kojie Platform →</a>
             <span className="opacity-30">·</span>
             <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">GPCybersecurity.com ↗</a>
+            <span className="opacity-30">·</span>
+            <button
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {theme === "dark" ? "Light mode" : "Dark mode"}
+            </button>
           </div>
         </div>
       </footer>
