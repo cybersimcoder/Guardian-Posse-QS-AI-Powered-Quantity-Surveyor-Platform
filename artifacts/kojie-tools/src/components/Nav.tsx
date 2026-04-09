@@ -355,6 +355,7 @@ export default function Nav() {
   const [loc, setLoc] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [dropdownLeft, setDropdownLeft] = useState<number>(0);
   const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -378,8 +379,15 @@ export default function Nav() {
     setActiveCategory(null);
   };
 
-  const toggleCategory = (key: string) => {
-    setActiveCategory(prev => prev === key ? null : key);
+  const toggleCategory = (key: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (activeCategory === key) {
+      setActiveCategory(null);
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const left = Math.min(rect.left, window.innerWidth - (key === "civil" || key === "mechanical" || key === "automation" ? 644 : 324));
+      setDropdownLeft(Math.max(8, left));
+      setActiveCategory(key);
+    }
   };
 
   return (
@@ -409,7 +417,7 @@ export default function Nav() {
               return (
                 <div key={cat.key} className="relative">
                   <button
-                    onClick={() => toggleCategory(cat.key)}
+                    onClick={(e) => toggleCategory(cat.key, e)}
                     className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-medium rounded-lg transition-all duration-150 ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
@@ -422,9 +430,10 @@ export default function Nav() {
 
                   {isOpen && (
                     <div
-                      className={`absolute top-full mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50 ${
-                        cat.twoCol ? "w-[640px] left-0" : "w-80 left-0"
+                      className={`fixed mt-1.5 rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
+                        cat.twoCol ? "w-[640px]" : "w-80"
                       }`}
+                      style={{ top: "66px", left: `${dropdownLeft}px` }}
                     >
                       <div className="px-3 pt-3 pb-1">
                         <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
@@ -492,7 +501,7 @@ export default function Nav() {
           {/* Pro Tools dropdown — pinned, always visible */}
           <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
               <button
-                onClick={() => toggleCategory("pro")}
+                onClick={(e) => toggleCategory("pro", e)}
                 className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 border ${
                   activeCategory === "pro" || PRO_TOOLS.some(t => isToolActive(t.path))
                     ? "text-primary bg-primary/10 border-primary/40"
