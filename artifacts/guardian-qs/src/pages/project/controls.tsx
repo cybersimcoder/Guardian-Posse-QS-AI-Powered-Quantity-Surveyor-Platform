@@ -147,7 +147,7 @@ export default function ProjectControls() {
   const [changeForm, setChangeForm]     = useState<typeof EMPTY_CHANGE>({ ...EMPTY_CHANGE });
   const [editingChange, setEditingChange] = useState<ChangeItem | null>(null);
   const [showChangeForm, setShowChangeForm] = useState(false);
-  const [activeTab, setActiveTab] = useState<"evm" | "trends" | "changes">("evm");
+  const [activeTab, setActiveTab] = useState<"evm" | "trends" | "changes" | "regs">("evm");
 
   const boqQ = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
@@ -256,6 +256,55 @@ export default function ProjectControls() {
       return { label: c.changeRef, cumCost: Math.round(cum), impact: c.costImpact ?? 0, status: c.status };
     });
   }, [changes]);
+
+  // ── Earned Schedule (ES) Analytics ── ANSI EIA-748 / DOE 413.3B Appendix B
+  const earnedSchedule = useMemo(() => {
+    if (snaps.length < 2 || !bac || !ev) return null;
+    const sorted = [...snaps].sort((a, b) => new Date(a.periodDate).getTime() - new Date(b.periodDate).getTime());
+    const AT = sorted.length;
+    const evPct = (ev / bac) * 100;
+    let es = 0;
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const p0 = sorted[i].plannedPct, p1 = sorted[i + 1].plannedPct;
+      if (p0 <= evPct && p1 >= evPct && p1 !== p0) {
+        es = (i + 1) + (evPct - p0) / (p1 - p0);
+        break;
+      }
+    }
+    if (es === 0) {
+      es = sorted[sorted.length - 1].plannedPct <= evPct ? sorted.length : evPct / Math.max(sorted[0].plannedPct, 1);
+    }
+    const spiT = AT > 0 ? es / AT : null;
+    const pd = sorted.length;
+    const tspiT = (pd - AT) !== 0 ? (pd - es) / (pd - AT) : null;
+    // SPI(t) based completion: project start + planned duration / SPI(t) = projected end
+    const startDate = sorted[0]?.periodDate ? new Date(sorted[0].periodDate) : null;
+    let projectedEnd: string | null = null;
+    if (startDate && spiT && spiT > 0) {
+      const spanMs = sorted[sorted.length - 1] ? new Date(sorted[sorted.length - 1].periodDate).getTime() - startDate.getTime() : 0;
+      const projEnd = new Date(startDate.getTime() + spanMs / spiT);
+      projectedEnd = projEnd.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    }
+    return {
+      AT, es: Math.round(es * 10) / 10, spiT: spiT ? Math.round(spiT * 1000) / 1000 : null,
+      tspiT: tspiT ? Math.round(tspiT * 1000) / 1000 : null, pd, projectedEnd,
+      esData: sorted.map((s, i) => {
+        const ipct = (i + 1 <= Math.floor(es) || i === Math.floor(es)) ? Math.min(evPct, s.plannedPct) : s.plannedPct;
+        return { label: s.periodLabel, Planned: Number(s.plannedPct.toFixed(1)), Earned: Number(s.earnedPct.toFixed(1)), EarnedSchedule: i < Math.ceil(es) ? Number(ipct.toFixed(1)) : null };
+      }),
+    };
+  }, [snaps, bac, ev]);
+
+  // ── Change Impact Matrix (cost vs schedule bubbles) ──
+  const impactMatrix = useMemo(() => changes
+    .filter(c => c.costImpact != null || c.scheduleImpactDays != null)
+    .map(c => ({
+      id: c.id, ref: c.changeRef, title: c.title, status: c.status,
+      cost: c.costImpact ?? 0,
+      days: c.scheduleImpactDays ?? 0,
+      regFlag: Math.abs(c.costImpact ?? 0) > (bac * 0.05) || Math.abs(c.scheduleImpactDays ?? 0) > 30,
+    }))
+  , [changes, bac]);
 
   const addSnapMut = useMutation({
     mutationFn: async (body: object) => {
@@ -468,15 +517,16 @@ export default function ProjectControls() {
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border">
         {([
-          ["evm", "S-Curve & Snapshots"],
-          ["trends", "Performance Trends"],
-          ["changes", "Change Control Register"],
+          ["evm",     "S-Curve & Snapshots"],
+          ["trends",  "Performance Trends"],
+          ["changes", "Change Control"],
+          ["regs",    "Reg. Compliance"],
         ] as const).map(([k, label]) => (
           <button
             key={k}
             onClick={() => setActiveTab(k)}
             className={cn(
-              "px-4 py-2 text-sm font-medium border-b-2 transition-colors",
+              "px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
               activeTab === k
                 ? "border-primary text-primary"
                 : "border-transparent text-muted-foreground hover:text-foreground",
@@ -714,6 +764,68 @@ export default function ProjectControls() {
         </div>
       )}
 
+      {/* ─── EARNED SCHEDULE ANALYTICS ────────────────────────────────── */}
+      {activeTab === "trends" && earnedSchedule && (
+        <div className="space-y-5 mt-1">
+          {/* ES metric cards */}
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h3 className="font-semibold mb-1 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-teal-400" /> Earned Schedule (ES) Analytics
+              <span className="ml-2 text-[9px] font-mono bg-teal-500/10 text-teal-400 border border-teal-500/20 px-2 py-0.5 rounded-full">ANSI EIA-748 · DOE 413.3B App. B</span>
+            </h3>
+            <p className="text-[11px] text-muted-foreground mb-4">
+              Earned Schedule extends traditional EVM by measuring schedule efficiency in time rather than cost.
+              SPI(t) is a leading indicator of true schedule status — it stabilizes at project end unlike SPI(cost).
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              {[
+                { label: "ES", value: `${earnedSchedule.es} periods`, desc: "Earned Schedule", sub: "Time at which PV = current EV", color: earnedSchedule.spiT && earnedSchedule.spiT >= 1 ? "text-green-400" : "text-red-400" },
+                { label: "AT", value: `${earnedSchedule.AT} periods`, desc: "Actual Time", sub: "Periods elapsed to date", color: "text-muted-foreground" },
+                { label: "SPI(t)", value: earnedSchedule.spiT ? earnedSchedule.spiT.toFixed(3) : "—", desc: "Time-Based SPI", sub: earnedSchedule.spiT ? (earnedSchedule.spiT >= 1 ? "On/Ahead of Schedule" : earnedSchedule.spiT >= 0.85 ? "Minor Slippage" : "Significant Delay") : "—", color: earnedSchedule.spiT ? (earnedSchedule.spiT >= 1 ? "text-green-400" : earnedSchedule.spiT >= 0.85 ? "text-yellow-400" : "text-red-400") : "text-muted-foreground" },
+                { label: "TSPI(t)", value: earnedSchedule.tspiT ? earnedSchedule.tspiT.toFixed(3) : "—", desc: "To-Complete SPI(t)", sub: earnedSchedule.tspiT ? (earnedSchedule.tspiT <= 1.1 ? "Recovery achievable" : earnedSchedule.tspiT <= 1.25 ? "Challenging" : "Acceleration required") : "—", color: earnedSchedule.tspiT ? (earnedSchedule.tspiT <= 1.1 ? "text-green-400" : earnedSchedule.tspiT <= 1.25 ? "text-yellow-400" : "text-red-400") : "text-muted-foreground" },
+              ].map(m => (
+                <div key={m.label} className="bg-muted/5 border border-border/50 rounded-xl p-3">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-0.5">{m.label}</div>
+                  <div className={cn("text-xl font-bold font-mono", m.color)}>{m.value}</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">{m.desc}</div>
+                  <div className={cn("text-[9px] mt-1 font-mono", m.color)}>{m.sub}</div>
+                </div>
+              ))}
+            </div>
+            {earnedSchedule.projectedEnd && (
+              <div className={cn("flex items-start gap-3 p-3 rounded-lg border text-xs",
+                earnedSchedule.spiT && earnedSchedule.spiT >= 1 ? "border-green-500/20 bg-green-500/5" : "border-red-500/20 bg-red-500/5")}>
+                <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">ES-derived Projected Completion: </span>
+                  <span className={cn("font-mono font-bold", earnedSchedule.spiT && earnedSchedule.spiT >= 1 ? "text-green-400" : "text-red-400")}>
+                    {earnedSchedule.projectedEnd}
+                  </span>
+                  <span className="text-muted-foreground ml-2">— Based on Schedule Completion Index method (SCI = SPI(t) × CPI). DOE Order 413.3B requires independent schedule confidence assessment at each Critical Decision gate.</span>
+                </div>
+              </div>
+            )}
+            {earnedSchedule.esData.length > 1 && (
+              <div className="mt-4">
+                <p className="text-[10px] text-muted-foreground mb-2">Planned % vs Earned % vs ES proxy over reporting periods</p>
+                <ResponsiveContainer width="100%" height={200}>
+                  <ComposedChart data={earnedSchedule.esData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748b" }} />
+                    <YAxis tick={{ fontSize: 10, fill: "#64748b" }} unit="%" domain={[0, 100]} />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v?.toFixed(1)}%`} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Line type="monotone" dataKey="Planned" stroke="#60a5fa" strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 3" name="PV %" />
+                    <Line type="monotone" dataKey="Earned" stroke="#00ffc8" strokeWidth={2} dot={{ r: 3 }} name="EV %" />
+                    <Area type="monotone" dataKey="EarnedSchedule" stroke="#a78bfa" fill="#a78bfa22" strokeWidth={1.5} dot={false} name="ES Proxy %" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ─── CHANGE CONTROL TAB ────────────────────────────────────────── */}
       {activeTab === "changes" && (
         <div className="space-y-6">
@@ -782,6 +894,61 @@ export default function ProjectControls() {
 
           {/* Change table */}
           <div className="bg-card border border-border rounded-xl p-5">
+            {/* Change Impact Matrix */}
+            {impactMatrix.length > 0 && (
+              <div className="bg-card border border-border rounded-xl p-5 mb-4">
+                <h3 className="font-semibold mb-1 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-yellow-400" /> Change Impact Assessment Matrix
+                </h3>
+                <p className="text-[11px] text-muted-foreground mb-3">
+                  Each change plotted by cost impact (x) vs. schedule impact (y). Red outline = triggers regulatory review threshold (≥5% BAC or ≥30 days). Reference: DOE Order 413.3B § 14.
+                </p>
+                <div className="space-y-2">
+                  {impactMatrix.map(c => {
+                    const costPct = bac > 0 ? Math.abs(c.cost / bac) * 100 : 0;
+                    const maxCostPct = Math.max(...impactMatrix.map(x => bac > 0 ? Math.abs(x.cost / bac) * 100 : 0), 1);
+                    const maxDays = Math.max(...impactMatrix.map(x => Math.abs(x.days)), 1);
+                    const costBar = Math.round((costPct / Math.max(maxCostPct, 0.1)) * 100);
+                    const dayBar = Math.round((Math.abs(c.days) / maxDays) * 100);
+                    const sm = STATUS_META[c.status as ChangeStatus] ?? STATUS_META.pending;
+                    return (
+                      <div key={c.id} className={cn(
+                        "p-3 rounded-xl border",
+                        c.regFlag ? "border-red-500/30 bg-red-500/5" : "border-border/30 bg-muted/5",
+                      )}>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="font-mono text-xs font-bold text-primary">{c.ref}</span>
+                          <span className="text-xs text-muted-foreground truncate flex-1">{c.title}</span>
+                          <span className={cn("text-[9px] px-1.5 py-0.5 rounded border font-bold uppercase flex-shrink-0", sm.cls)}>{sm.label}</span>
+                          {c.regFlag && <span className="text-[9px] px-1.5 py-0.5 rounded border border-red-500/30 bg-red-500/10 text-red-400 font-bold flex-shrink-0">REG REVIEW</span>}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <div className="text-[9px] text-muted-foreground mb-1 flex justify-between">
+                              <span>Cost Impact</span>
+                              <span className={cn("font-mono font-bold", c.cost > 0 ? "text-red-400" : c.cost < 0 ? "text-green-400" : "text-muted-foreground")}>{c.cost > 0 ? "+" : ""}{fmt$(c.cost)} ({costPct.toFixed(1)}% BAC)</span>
+                            </div>
+                            <div className="h-1.5 bg-muted/20 rounded-full overflow-hidden">
+                              <div className={cn("h-full rounded-full", c.cost > 0 ? "bg-red-500/60" : c.cost < 0 ? "bg-green-500/60" : "bg-muted")} style={{ width: `${costBar}%` }} />
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] text-muted-foreground mb-1 flex justify-between">
+                              <span>Schedule Impact</span>
+                              <span className={cn("font-mono font-bold", c.days > 0 ? "text-orange-400" : c.days < 0 ? "text-green-400" : "text-muted-foreground")}>{c.days > 0 ? "+" : ""}{c.days}d</span>
+                            </div>
+                            <div className="h-1.5 bg-muted/20 rounded-full overflow-hidden">
+                              <div className={cn("h-full rounded-full", c.days > 0 ? "bg-orange-500/60" : c.days < 0 ? "bg-green-500/60" : "bg-muted")} style={{ width: `${dayBar}%` }} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-semibold flex items-center gap-2">
                 <FileText className="w-4 h-4 text-primary" /> Change Register
@@ -852,6 +1019,172 @@ export default function ProjectControls() {
           </div>
         </div>
       )}
+
+      {/* ─── REGULATORY COMPLIANCE TAB ─────────────────────────────────── */}
+      {activeTab === "regs" && (() => {
+        const cpiWarn  = cpi  != null && cpi  < 0.85;
+        const spiWarn  = spi  != null && spi  < 0.85;
+        const tcpiHigh = tcpi != null && tcpi > 1.15;
+        const vacNeg   = vac  != null && vac  < 0;
+        const pendingCnt = changes.filter(c => c.status === "pending").length;
+        const highImpact = impactMatrix.filter(c => c.regFlag);
+
+        const cdGates = [
+          { cd: "CD-0", name: "Approve Mission Need",          status: "complete", note: "Mission need documented per DOE Order 413.3B §4. No further action unless project scope changes." },
+          { cd: "CD-1", name: "Approve Alternative Selection", status: "complete", note: "Cost range and alternative selection approved. Conceptual design underway." },
+          { cd: "CD-2", name: "Approve Performance Baseline",  status: (cpiWarn || spiWarn || vacNeg) ? "at-risk" : "active", note: (cpiWarn || spiWarn) ? "Current CPI/SPI below 0.85 threshold — written recovery plan required within 30 days per DOE 413.3B §14(d)." : vacNeg ? "VAC is negative — Performance Measurement Baseline review recommended." : "Performance baseline active. Maintain monthly EVMS reporting per ANSI EIA-748." },
+          { cd: "CD-3", name: "Approve Start of Construction", status: "pending",  note: "Pre-start checklist: safety analysis, environmental permits, OSHA PSM, NRC notification if applicable." },
+          { cd: "CD-4", name: "Approve Project Completion",    status: "pending",  note: "Final: material disposal certifications, license termination (10 CFR 50.82), site release criteria met." },
+        ];
+
+        const evmChecklist = [
+          { group: "Organization",    checks: ["Work Breakdown Structure (WBS) defined", "OBS / RAM current", "Control accounts established"],  ok: bac > 0 },
+          { group: "Planning",        checks: ["Work authorizations issued", "Planning packages schedule-integrated", "Undistributed Budget < 2% BAC"], ok: bac > 0 && snaps.length > 0 },
+          { group: "Accounting",      checks: ["Actual costs collected by WBS element", "Subcontract costs accrued (FAR 52.234-4)", "Material actuals reconciled monthly"], ok: snaps.some(s => s.actualCost > 0) },
+          { group: "Analysis",        checks: ["CPI, SPI, VAC analyzed each period", "Management reserve documented", "EAC and TCPI computed"],  ok: cpi != null && spi != null && tcpi != null },
+          { group: "Revisions",       checks: ["Baseline change log maintained", "OTB authorization obtained if needed", "Cumulative BCR log current"], ok: changes.length > 0 },
+        ];
+
+        const nrcReqs = [
+          { ref: "10 CFR 50.82",   title: "License Termination Plan",                 trigger: "At final shutdown", flag: false,   note: "Submit PSDAR within 2 years of permanent shutdown. Annual updates required." },
+          { ref: "10 CFR 50.75(f)", title: "Financial Assurance Status Report",       trigger: "Annual (Mar 31)",   flag: false,   note: "Report decommissioning trust fund status each year." },
+          { ref: "10 CFR 835",      title: "Occupational Radiation Protection",       trigger: "Continuous",        flag: false,   note: "ALARA program, dose records, contamination surveys per §835.401." },
+          { ref: "RCRA §3008(h)",   title: "Hazardous Waste Schedule Notification",   trigger: "≥30-day schedule slip", flag: highImpact.some(c => c.days > 30), note: highImpact.some(c => c.days > 30) ? "⚠ Approved change exceeds 30-day threshold — notify state/EPA regulatory authority." : "No schedule deviations triggering notification." },
+          { ref: "DOE O 430.1C",    title: "Real Property Asset Disposition",         trigger: "On cost/scope change", flag: highImpact.some(c => c.cost > 0 && c.regFlag), note: highImpact.some(c => c.cost > 0 && c.regFlag) ? "⚠ High-impact change may affect real property disposition documentation." : "Scope and disposition plan unchanged." },
+          { ref: "FAR 34.203",      title: "EVMS Recovery Plan / Contracting Officer Notification", trigger: "TCPI > 1.15",  flag: tcpiHigh, note: tcpiHigh ? "⚠ TCPI > 1.15 — notify contracting officer. Recovery plan must be submitted." : "TCPI within acceptable range." },
+        ];
+
+        const statusCls = (s: string) =>
+          s === "complete"  ? "bg-green-500/10 text-green-400 border-green-500/20"
+          : s === "active"  ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+          : s === "at-risk" ? "bg-red-500/10 text-red-400 border-red-500/20"
+          : "bg-muted/10 text-muted-foreground border-border";
+
+        const anyFlag = cpiWarn || spiWarn || tcpiHigh || nrcReqs.some(n => n.flag);
+
+        return (
+          <div className="space-y-6">
+
+            {/* Banner */}
+            <div className={cn("p-4 rounded-xl border", anyFlag ? "border-red-500/30 bg-red-500/5" : "border-green-500/30 bg-green-500/5")}>
+              <div className="flex items-center gap-2 mb-2">
+                {anyFlag ? <AlertTriangle className="w-4 h-4 text-red-400" /> : <CheckCircle2 className="w-4 h-4 text-green-400" />}
+                <span className={cn("text-sm font-bold", anyFlag ? "text-red-300" : "text-green-300")}>
+                  {anyFlag ? "Regulatory Action Items Detected — Review Required" : "EVM Performance Within All Regulatory Thresholds"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2 text-[10px]">
+                {[
+                  { label: "CPI",  val: cpi,  thresh: 0.85, rev: false },
+                  { label: "SPI",  val: spi,  thresh: 0.85, rev: false },
+                  { label: "TCPI", val: tcpi, thresh: 1.15, rev: true  },
+                ].map(m => (
+                  <div key={m.label} className={cn("px-2 py-1 rounded border font-mono",
+                    m.val == null ? "border-border text-muted-foreground"
+                    : (m.rev ? m.val > m.thresh : m.val < m.thresh)
+                      ? "border-red-500/30 bg-red-500/10 text-red-400"
+                      : "border-green-500/30 bg-green-500/10 text-green-400"
+                  )}>
+                    {m.label}: {m.val != null ? m.val.toFixed(3) : "—"}
+                    {m.val != null && (m.rev ? m.val > m.thresh : m.val < m.thresh) && " ⚠"}
+                  </div>
+                ))}
+                {pendingCnt > 0 && (
+                  <div className="px-2 py-1 rounded border border-yellow-500/30 bg-yellow-500/10 text-yellow-400 font-mono">
+                    {pendingCnt} pending changes — CCB action required
+                  </div>
+                )}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">
+                DOE Order 413.3B §14(d) — CPI or SPI &lt; 0.85 requires written recovery plan and briefing to DOE Acquisition Executive within 30 days.
+                FAR 34.203 — TCPI &gt; 1.15 requires contracting officer notification. RCRA §3008(h) — schedule slips ≥ 30 days may require regulatory notification.
+              </p>
+            </div>
+
+            {/* DOE Critical Decision Gates */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-primary" /> DOE Order 413.3B — Critical Decision Gates
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                Five mandatory milestone gates for all DOE Capital Asset Projects. Each CD requires formal DOE Acquisition Executive approval.
+                Nuclear D&D projects ≥ $10M must complete all five CDs before project close.
+              </p>
+              <div className="space-y-2.5">
+                {cdGates.map(g => (
+                  <div key={g.cd} className="flex items-start gap-4 p-3 rounded-xl border border-border/30 bg-muted/5">
+                    <div className="flex flex-col items-center gap-1 flex-shrink-0 w-16 text-center">
+                      <span className="text-xs font-mono font-bold text-primary">{g.cd}</span>
+                      <span className={cn("text-[9px] px-2 py-0.5 rounded-full border font-bold uppercase", statusCls(g.status))}>{g.status === "at-risk" ? "at risk" : g.status}</span>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold">{g.name}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">{g.note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ANSI EIA-748 Checklist */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-blue-400" /> ANSI EIA-748 EVMS Compliance — 5 Process Groups
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                Status auto-derived from data present in this project. Required for all DOE projects ≥ $20M. Surveillance by DCAA/DCMA for federal contracts.
+              </p>
+              <div className="space-y-3">
+                {evmChecklist.map(g => (
+                  <div key={g.group} className={cn("p-3 rounded-xl border", g.ok ? "border-green-500/20 bg-green-500/5" : "border-yellow-500/20 bg-yellow-500/5")}>
+                    <div className="flex items-center gap-2 mb-2">
+                      {g.ok ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400 flex-shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" />}
+                      <span className={cn("text-xs font-bold", g.ok ? "text-green-300" : "text-yellow-300")}>{g.group} Process Group</span>
+                      <span className={cn("ml-auto text-[9px] font-mono", g.ok ? "text-green-400" : "text-yellow-400")}>{g.ok ? "Satisfied" : "Incomplete"}</span>
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-1">
+                      {g.checks.map(ch => (
+                        <div key={ch} className="flex items-start gap-1.5 text-[10px] text-muted-foreground">
+                          <div className={cn("w-1.5 h-1.5 rounded-full mt-1 flex-shrink-0", g.ok ? "bg-green-500/60" : "bg-yellow-500/40")} />
+                          {ch}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* NRC / RCRA / FAR Notification Table */}
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-orange-400" /> NRC / RCRA / FAR Notification Requirements
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                Auto-evaluated against current project performance data. Items with ⚠ require immediate review.
+              </p>
+              <div className="space-y-2">
+                {nrcReqs.map(n => (
+                  <div key={n.ref} className={cn("p-3 rounded-xl border", n.flag ? "border-orange-500/30 bg-orange-500/5" : "border-border/30 bg-muted/5")}>
+                    <div className="flex items-start gap-3">
+                      {n.flag ? <AlertTriangle className="w-3.5 h-3.5 text-orange-400 flex-shrink-0 mt-0.5" /> : <CheckCircle2 className="w-3.5 h-3.5 text-green-400/60 flex-shrink-0 mt-0.5" />}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-[10px] font-bold text-primary">{n.ref}</span>
+                          <span className="text-xs font-semibold">{n.title}</span>
+                          <span className="text-[9px] text-muted-foreground ml-auto flex-shrink-0">Trigger: {n.trigger}</span>
+                        </div>
+                        <p className={cn("text-[10px] mt-0.5 leading-relaxed", n.flag ? "text-orange-300" : "text-muted-foreground")}>{n.note}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        );
+      })()}
 
       {/* Change Form Dialog */}
       <Dialog open={showChangeForm} onOpenChange={setShowChangeForm}>

@@ -341,7 +341,7 @@ export default function Nav() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md" ref={navRef}>
+    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md print:hidden" ref={navRef}>
       <div className="w-full px-4 sm:px-6">
         <div className="flex items-center h-16">
 
