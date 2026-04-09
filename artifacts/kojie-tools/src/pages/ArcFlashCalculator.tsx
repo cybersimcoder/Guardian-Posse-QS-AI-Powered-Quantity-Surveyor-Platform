@@ -5,6 +5,11 @@ import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { bridgeFaultCurrent } from "@/lib/calcDataBridge";
+import ChartExportPanel from "@/components/ChartExportPanel";
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ReferenceLine, ReferenceArea, ResponsiveContainer,
+} from "recharts";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -180,6 +185,53 @@ export default function ArcFlashCalculator() {
     const ratio    = E_lee > 0 ? E_2018 / E_lee : 1;
     return { Ia_kA, E_2018, afb_2018, E_lee, afb_lee, ppe, approach, ratio };
   }, [ready, cfg, vLL, ibfN, G_mm, D_mm, t_sec]);
+
+  // Chart: incident energy vs working distance (6" to 120")
+  const arcChartData = useMemo(() => {
+    if (!ready) return [];
+    const distances_in = [6, 9, 12, 15, 18, 21, 24, 30, 36, 42, 48, 54, 60, 72, 84, 96, 108, 120];
+    const Ia_kA = calcIa_2018(cfg, vLL, ibfN, G_mm);
+    return distances_in.map(d_in => {
+      const d_mm = d_in * 25.4;
+      const e2018 = parseFloat(calcIncidentEnergy_2018(cfg, Ia_kA, d_mm, t_sec).toFixed(3));
+      const elee  = parseFloat(calcIncidentEnergy_Lee(vLL, ibfN, t_sec, d_mm).toFixed(3));
+      return { dist_in: d_in, e_2018: e2018, e_lee: elee };
+    });
+  }, [ready, cfg, vLL, ibfN, G_mm, t_sec]);
+
+  const arcStructured = useMemo(() => {
+    if (!ready || !results) return {};
+    return {
+      calculator: "arc-flash-incident-energy",
+      standard: "IEEE 1584-2018 / NFPA 70E-2024",
+      generated: new Date().toISOString(),
+      inputs: {
+        voltage_kV: vLL, ibf_kA: ibfN, working_distance_mm: D_mm,
+        arc_duration_s: t_sec, electrode_config: cfg.key, gap_mm: G_mm,
+      },
+      result_at_working_distance: {
+        e_2018_cal_cm2: results.E_2018.toFixed(3),
+        e_lee_cal_cm2: results.E_lee.toFixed(3),
+        ppe_category: results.ppe.cat,
+        afb_2018_mm: results.afb_2018.toFixed(0),
+      },
+      chart: {
+        xAxis: { key: "dist_in", label: "Working Distance (inches)" },
+        series: [
+          { key: "e_2018", label: "IEEE 1584-2018 (cal/cm²)", color: "#f97316" },
+          { key: "e_lee",  label: "Lee Method (cal/cm²)",     color: "#818cf8" },
+        ],
+        ppeThresholds: [
+          { value: 1.2, label: "PPE 0/1 boundary" },
+          { value: 4,   label: "PPE 1/2 boundary" },
+          { value: 8,   label: "PPE 2/3 boundary" },
+          { value: 25,  label: "PPE 3/4 boundary" },
+          { value: 40,  label: "Danger threshold" },
+        ],
+        data: arcChartData,
+      },
+    };
+  }, [ready, results, vLL, ibfN, D_mm, t_sec, cfg, G_mm, arcChartData]);
 
   return (
     <>
@@ -421,6 +473,49 @@ export default function ArcFlashCalculator() {
               )}
             </div>
           </>
+        )}
+
+        {/* Chart: Incident Energy vs Working Distance */}
+        {results && arcChartData.length > 0 && (
+          <ChartExportPanel
+            title="Incident Energy vs Working Distance"
+            subtitle={`IEEE 1584-2018 & Lee Method · ${cfg.key} configuration · ${(t_sec * 1000).toFixed(0)} ms arc duration`}
+            filename={`arc-flash-${cfg.key}-${vLL}kV`}
+            structuredOutput={arcStructured}
+          >
+            <p className="text-[11px] text-muted-foreground mb-3">
+              Energy curve sweeping 6"–120" from energized equipment. Your working distance ({(D_mm / 25.4).toFixed(0)}" / {(D_mm / 1000).toFixed(2)} m) shown as a reference line.
+            </p>
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={arcChartData} margin={{ top: 4, right: 20, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <XAxis dataKey="dist_in" stroke="#6b7280" tick={{ fontSize: 11 }}
+                  label={{ value: "Working Distance (inches)", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
+                <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} tickFormatter={v => `${v}`}
+                  label={{ value: "cal/cm²", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
+                <Tooltip
+                  contentStyle={{ background: "#0f1117", border: "1px solid #f97316", borderRadius: 8, fontSize: 12 }}
+                  formatter={(val: number, name: string) => [`${val.toFixed(3)} cal/cm²`, name]}
+                  labelFormatter={l => `${l}" from equipment`}
+                />
+                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                <ReferenceArea y1={0}    y2={1.2}  fill="#22c55e" fillOpacity={0.04} />
+                <ReferenceArea y1={1.2}  y2={4}    fill="#eab308" fillOpacity={0.05} />
+                <ReferenceArea y1={4}    y2={8}    fill="#f97316" fillOpacity={0.06} />
+                <ReferenceArea y1={8}    y2={25}   fill="#ef4444" fillOpacity={0.06} />
+                <ReferenceArea y1={25}   y2={40}   fill="#dc2626" fillOpacity={0.08} />
+                <ReferenceLine y={1.2}  stroke="#22c55e" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 0/1 — 1.2", fontSize: 9, fill: "#22c55e", position: "insideTopRight" }} />
+                <ReferenceLine y={4}    stroke="#eab308" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 1/2 — 4",   fontSize: 9, fill: "#eab308", position: "insideTopRight" }} />
+                <ReferenceLine y={8}    stroke="#f97316" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 2/3 — 8",   fontSize: 9, fill: "#f97316", position: "insideTopRight" }} />
+                <ReferenceLine y={25}   stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 3/4 — 25",  fontSize: 9, fill: "#ef4444", position: "insideTopRight" }} />
+                <ReferenceLine y={40}   stroke="#dc2626" strokeDasharray="4 3" strokeWidth={1} label={{ value: "DANGER — 40",   fontSize: 9, fill: "#dc2626", position: "insideTopRight" }} />
+                <ReferenceLine x={parseFloat((D_mm / 25.4).toFixed(0))} stroke="#ffffff50" strokeDasharray="6 3" strokeWidth={1.5}
+                  label={{ value: "Your WD", fontSize: 9, fill: "#ffffff70", position: "insideTopLeft" }} />
+                <Line type="monotone" dataKey="e_2018" name="IEEE 1584-2018" stroke="#f97316" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="e_lee"  name="Lee Method"     stroke="#818cf8" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartExportPanel>
         )}
 
         {/* Reference */}

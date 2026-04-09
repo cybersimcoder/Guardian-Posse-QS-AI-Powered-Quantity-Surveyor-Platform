@@ -2,6 +2,11 @@ import { useState, useMemo } from "react";
 import { Zap, ChevronDown, ChevronUp, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import SaveToProject from "@/components/SaveToProject";
+import ChartExportPanel from "@/components/ChartExportPanel";
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ReferenceLine, ResponsiveContainer,
+} from "recharts";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -147,6 +152,60 @@ export default function MotorStartingAnalysis() {
 
     return { FLA, LRA, LRA_FLA_ratio, I_start, I_start_FLA, dip_pct, V_dip, startKVA, T_start_lbft, T_rated_lbft, tAccel, dipOK, Zsys_pu };
   }, [HP, V, pf, effPct, phases, code, meth, xfmrKVA, xfmrZ, cableZ, WK2]);
+
+  // Chart: Starting current (% FLA) vs % speed — all methods compared
+  const motorChartData = useMemo(() => {
+    if (!r || r.FLA <= 0 || r.LRA <= 0) return [];
+    const lraRatio = r.LRA_FLA_ratio;
+    const speeds = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+    return speeds.map(spd => {
+      const row: Record<string, number> = { speed_pct: spd };
+      STARTING_METHODS.forEach(m => {
+        const I_start_ratio = lraRatio * m.Ifactor; // ratio relative to FLA
+        const factor = m.key === "VFD" ? 1.0 : 1.0; // VFD draws FLA at ramp (from DC bus)
+        if (m.key === "VFD") {
+          row[m.key] = 100; // VFD presents ~FLA at all speeds
+        } else {
+          // Empirical induction motor shape: current drops from I_start to FLA as speed increases
+          const t = spd / 100;
+          const I_pct = (1 + (I_start_ratio - 1) * Math.pow(1 - t, 0.85)) * 100;
+          row[m.key] = parseFloat(I_pct.toFixed(1));
+        }
+        void factor;
+      });
+      return row;
+    });
+  }, [r]);
+
+  const motorStructured = useMemo(() => {
+    if (!r) return {};
+    return {
+      calculator: "motor-starting-current-vs-speed",
+      standard: "NEMA MG1 / NEC 430.7(B) / IEEE 141",
+      generated: new Date().toISOString(),
+      inputs: {
+        hp: HP, voltage_V: V, phases, nema_code: nemaCode,
+        fla_A: r.FLA.toFixed(2), lra_A: r.LRA.toFixed(2),
+        lra_fla_ratio: r.LRA_FLA_ratio.toFixed(2),
+        selected_method: meth.key,
+      },
+      results: {
+        starting_current_A: r.I_start.toFixed(2),
+        voltage_dip_pct: r.dip_pct.toFixed(1),
+        starting_kVA: r.startKVA.toFixed(1),
+      },
+      chart: {
+        xAxis: { key: "speed_pct", label: "% Synchronous Speed" },
+        yAxis: { label: "Current (% of FLA)" },
+        series: STARTING_METHODS.map((m, i) => ({
+          key: m.key,
+          label: m.label.split(" —")[0],
+          color: ["#ef4444","#22c55e","#3b82f6","#06b6d4","#a855f7","#f97316","#eab308"][i] ?? "#888",
+        })),
+        data: motorChartData,
+      },
+    };
+  }, [r, HP, V, phases, nemaCode, meth, motorChartData]);
 
   const fmt1 = (v: number) => v.toFixed(1);
   const fmt2 = (v: number) => v.toFixed(2);
@@ -338,6 +397,63 @@ export default function MotorStartingAnalysis() {
               inputs={{ hp: HP, voltage: V, phases, nemaCode, method, xfmrKVA: parseFloat(xfmrKVA), xfmrZ: parseFloat(xfmrZ) }}
               outputs={{ FLA: r.FLA, LRA: r.LRA, startingCurrent: r.I_start, voltageDip_pct: r.dip_pct, startingKVA: r.startKVA }} />
           </div>
+        )}
+
+        {/* Chart: Starting Current vs % Speed — all methods */}
+        {motorChartData.length > 0 && r && (
+          <ChartExportPanel
+            title="Starting Current vs Speed — All Methods"
+            subtitle={`${HP} HP · ${V} V · NEMA ${nemaCode} · LRA/FLA = ${r.LRA_FLA_ratio.toFixed(1)}× · Selected: ${meth.key}`}
+            filename={`motor-starting-${HP}hp-${V}v-${nemaCode}`}
+            structuredOutput={motorStructured}
+          >
+            <p className="text-[11px] text-muted-foreground mb-3">
+              Induction motor line current (% of FLA) during starting vs. % synchronous speed, plotted for every starting method. Lower curves mean less voltage dip and less stress on the bus.
+            </p>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={motorChartData} margin={{ top: 4, right: 20, left: 0, bottom: 16 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <XAxis dataKey="speed_pct" stroke="#6b7280" tick={{ fontSize: 11 }}
+                  label={{ value: "% Synchronous Speed", position: "insideBottom", offset: -8, fontSize: 11, fill: "#6b7280" }}
+                  tickFormatter={v => `${v}%`} />
+                <YAxis stroke="#6b7280" tick={{ fontSize: 11 }}
+                  label={{ value: "Current (% FLA)", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
+                <Tooltip
+                  contentStyle={{ background: "#0f1117", border: "1px solid #f97316", borderRadius: 8, fontSize: 11 }}
+                  formatter={(val: number, name: string) => [`${val.toFixed(1)}% FLA`, name]}
+                  labelFormatter={v => `${v}% speed`}
+                />
+                <Legend wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />
+                <ReferenceLine y={100} stroke="#ffffff20" strokeDasharray="4 3" strokeWidth={1}
+                  label={{ value: "FLA", fontSize: 9, fill: "#ffffff50", position: "insideTopRight" }} />
+                {[
+                  { key: "DOL", color: "#ef4444", dash: ""        },
+                  { key: "SD",  color: "#22c55e", dash: ""        },
+                  { key: "AT65",color: "#3b82f6", dash: ""        },
+                  { key: "AT80",color: "#06b6d4", dash: "5 3"     },
+                  { key: "SS",  color: "#a855f7", dash: "5 3"     },
+                  { key: "VFD", color: "#f97316", dash: "3 2"     },
+                  { key: "WR",  color: "#eab308", dash: "5 3"     },
+                ].map(({ key, color, dash }) => (
+                  <Line
+                    key={key}
+                    type="monotone"
+                    dataKey={key}
+                    name={STARTING_METHODS.find(m => m.key === key)?.label.split(" —")[0] ?? key}
+                    stroke={color}
+                    strokeWidth={key === method ? 2.5 : 1.2}
+                    strokeDasharray={dash}
+                    dot={false}
+                    activeDot={{ r: 3 }}
+                    opacity={key === method ? 1 : 0.55}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+            <p className="text-[10px] text-muted-foreground mt-2 text-center">
+              Bold line = your selected method ({meth.key}). All other methods shown at 55% opacity for comparison.
+            </p>
+          </ChartExportPanel>
         )}
 
         {/* Reference */}

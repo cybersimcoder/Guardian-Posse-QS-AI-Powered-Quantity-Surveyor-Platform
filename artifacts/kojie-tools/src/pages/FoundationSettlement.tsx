@@ -2,6 +2,11 @@ import { useState, useMemo } from "react";
 import { Layers, ChevronDown, ChevronUp, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import SaveToProject from "@/components/SaveToProject";
+import ChartExportPanel from "@/components/ChartExportPanel";
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ReferenceLine, ResponsiveContainer,
+} from "recharts";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -155,6 +160,66 @@ export default function FoundationSettlement() {
 
     return { Si_mm, Sc_mm, St_mm, dSigma, sigma_v0, t50_days, t90_days, Hdr, LB, If, allowSingle, allowDiff };
   }, [Es_MPa, mu, Cc_val, e0_val, Cv_val, gam_kN, B, L, Df, q_net, H_clay, zMid, drainIdx, footIdx, OC]);
+
+  // Chart: % Consolidation vs Time (Terzaghi)
+  const consolChartData = useMemo(() => {
+    if (!r || !r.t90_days || Cv_val <= 0) return [];
+    const t_max_days = r.t90_days * 2.2; // show past T90
+    const Hdr = r.Hdr;
+    const points: { time_days: number; time_label: string; U_pct: number; settlement_mm: number }[] = [];
+    const steps = 60;
+    for (let i = 1; i <= steps; i++) {
+      const t_days = (t_max_days * i) / steps;
+      const t_yr   = t_days / 365;
+      const Tv     = (Cv_val * t_yr) / (Hdr * Hdr);
+      let U: number;
+      if (Tv < (Math.PI / 4) * 0.36) {
+        U = Math.sqrt((4 * Tv) / Math.PI);
+      } else {
+        U = 1 - Math.pow(10, -(Tv + 0.085) / 0.933);
+      }
+      U = Math.max(0, Math.min(0.999, U));
+      const label = t_days < 365 ? `${Math.round(t_days)}d` : `${(t_days / 365).toFixed(1)}yr`;
+      points.push({
+        time_days: parseFloat(t_days.toFixed(1)),
+        time_label: label,
+        U_pct: parseFloat((U * 100).toFixed(1)),
+        settlement_mm: parseFloat((U * r.Sc_mm).toFixed(2)),
+      });
+    }
+    return points;
+  }, [r, Cv_val]);
+
+  const consolStructured = useMemo(() => {
+    if (!r) return {};
+    const soil = SOIL_PRESETS[soilIdx];
+    return {
+      calculator: "foundation-settlement-terzaghi",
+      standard: "Terzaghi 1943 / ASCE 7 / IBC 2021",
+      generated: new Date().toISOString(),
+      inputs: {
+        soil_type: soil.label, B_m: parseFloat(B), L_m: parseFloat(L),
+        q_net_kPa: parseFloat(q_net), H_clay_m: parseFloat(H_clay),
+        Cv_m2_yr: Cv_val, Hdr_m: r.Hdr, drainage: DRAIN_OPTIONS[drainIdx].label,
+      },
+      results: {
+        Si_mm: r.Si_mm.toFixed(1), Sc_mm: r.Sc_mm.toFixed(1), St_mm: r.St_mm.toFixed(1),
+        t50_days: r.t50_days?.toFixed(0), t90_days: r.t90_days?.toFixed(0),
+      },
+      chart: {
+        xAxis: { key: "time_days", label: "Time (days)" },
+        series: [
+          { key: "U_pct",        label: "% Primary Consolidation", color: "#d4a843" },
+          { key: "settlement_mm", label: "Consolidation Settlement (mm)", color: "#f97316" },
+        ],
+        milestones: [
+          { U_pct: 50, time_days: r.t50_days?.toFixed(0) },
+          { U_pct: 90, time_days: r.t90_days?.toFixed(0) },
+        ],
+        data: consolChartData,
+      },
+    };
+  }, [r, soilIdx, B, L, q_net, H_clay, Cv_val, drainIdx, consolChartData]);
 
   const fmt1 = (v: number) => v.toFixed(1);
   const fmt2 = (v: number) => v.toFixed(2);
@@ -314,6 +379,56 @@ export default function FoundationSettlement() {
               inputs={{ B: parseFloat(B), L: parseFloat(L), qnet: parseFloat(q_net), H: parseFloat(H_clay), soil: SOIL_PRESETS[soilIdx].label }}
               outputs={{ Si_mm: r.Si_mm, Sc_mm: r.Sc_mm, St_mm: r.St_mm, t90_days: r.t90_days }} />
           </div>
+        )}
+
+        {/* Chart: Consolidation vs Time */}
+        {consolChartData.length > 1 && r && (
+          <ChartExportPanel
+            title="Primary Consolidation vs Time"
+            subtitle={`Terzaghi 1-D consolidation · Hdr = ${r.Hdr.toFixed(1)} m · Cv = ${Cv_val} m²/yr`}
+            filename={`consolidation-${SOIL_PRESETS[soilIdx].label.replace(/[^a-z0-9]/gi, "-")}`}
+            structuredOutput={consolStructured}
+          >
+            <p className="text-[11px] text-muted-foreground mb-3">
+              Settlement progresses along the Terzaghi consolidation curve. T50 and T90 milestones mark when 50% and 90% of primary consolidation is complete.
+            </p>
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={consolChartData} margin={{ top: 4, right: 20, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <XAxis dataKey="time_days" stroke="#6b7280" tick={{ fontSize: 10 }}
+                  tickFormatter={v => v < 365 ? `${Math.round(v)}d` : `${(v / 365).toFixed(1)}yr`}
+                  label={{ value: "Time", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
+                <YAxis yAxisId="left" stroke="#d4a843" tick={{ fontSize: 11 }} domain={[0, 100]}
+                  label={{ value: "% Consolidation", angle: -90, position: "insideLeft", fontSize: 11, fill: "#d4a843" }} />
+                <YAxis yAxisId="right" orientation="right" stroke="#f97316" tick={{ fontSize: 11 }}
+                  label={{ value: "Settlement (mm)", angle: 90, position: "insideRight", fontSize: 10, fill: "#f97316" }} />
+                <Tooltip
+                  contentStyle={{ background: "#0f1117", border: "1px solid #d4a843", borderRadius: 8, fontSize: 12 }}
+                  labelFormatter={v => {
+                    const d = parseFloat(String(v));
+                    return d < 365 ? `${Math.round(d)} days` : `${(d / 365).toFixed(2)} years`;
+                  }}
+                  formatter={(val: number, name: string) => [
+                    name.includes("%") ? `${val.toFixed(1)} %` : `${val.toFixed(2)} mm`,
+                    name,
+                  ]}
+                />
+                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                {r.t50_days != null && (
+                  <ReferenceLine yAxisId="left" x={r.t50_days} stroke="#d4a843" strokeDasharray="4 3" strokeWidth={1.5}
+                    label={{ value: "T50", fontSize: 10, fill: "#d4a843", position: "insideTopRight" }} />
+                )}
+                {r.t90_days != null && (
+                  <ReferenceLine yAxisId="left" x={r.t90_days} stroke="#f97316" strokeDasharray="4 3" strokeWidth={1.5}
+                    label={{ value: "T90", fontSize: 10, fill: "#f97316", position: "insideTopRight" }} />
+                )}
+                <ReferenceLine yAxisId="left" y={90} stroke="#f9731640" strokeDasharray="3 4" strokeWidth={1} />
+                <ReferenceLine yAxisId="left" y={50} stroke="#d4a84340" strokeDasharray="3 4" strokeWidth={1} />
+                <Line yAxisId="left"  type="monotone" dataKey="U_pct"        name="% Primary Consolidation" stroke="#d4a843" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line yAxisId="right" type="monotone" dataKey="settlement_mm" name="Consol. Settlement (mm)"  stroke="#f97316" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartExportPanel>
         )}
 
         {/* Reference */}
