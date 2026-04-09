@@ -10,6 +10,7 @@ import {
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, RadialBarChart, RadialBar,
+  AreaChart, Area, ComposedChart, Line,
 } from "recharts";
 
 const API_BASE = getApiBase();
@@ -77,7 +78,7 @@ interface Summary {
   openTodos: number; overdueTodos: number; gapCount: number;
 }
 
-type Tab = "overview" | "vendors" | "todos" | "gaps";
+type Tab = "overview" | "vendors" | "todos" | "gaps" | "impact";
 
 const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
 
@@ -259,6 +260,87 @@ export default function SupplyChainPage() {
     info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   text: "text-blue-300",   icon: Network },
   };
 
+  // ── Procurement Impact Intelligence ──────────────────────────────────────
+  const impactAnalysis = useMemo(() => {
+    const riskWeight: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
+    const now = Date.now();
+
+    // Expediting Priority Queue: rank vendors by urgency score
+    const expeditingQueue = vendors
+      .filter(v => v.riskLevel === "critical" || v.riskLevel === "high" || v.status === "flagged" || v.status === "at-risk")
+      .map(v => {
+        const vendorTodos = todos.filter(t => t.vendorId === v.id && t.status !== "done");
+        const overdueTodos = vendorTodos.filter(t => t.dueDate && new Date(t.dueDate) < new Date(now));
+        const rw = riskWeight[v.riskLevel] ?? 1;
+        const overdueMult = overdueTodos.length > 0 ? 1.8 : 1;
+        const todoMult = 1 + vendorTodos.length * 0.4;
+        const urgencyScore = Math.min(100, Math.round(rw * overdueMult * todoMult * 20));
+        const cat = CATEGORIES[v.category];
+        return { ...v, urgencyScore, openTodos: vendorTodos.length, overdueTodos: overdueTodos.length, catLabel: cat?.label ?? v.category };
+      })
+      .sort((a, b) => b.urgencyScore - a.urgencyScore)
+      .slice(0, 8);
+
+    // Vendor Concentration Risk — what % of at-risk vendors is in each category
+    const catRisk: Record<string, { total: number; atRisk: number }> = {};
+    for (const v of vendors) {
+      const cat = CATEGORIES[v.category]?.label ?? v.category;
+      if (!catRisk[cat]) catRisk[cat] = { total: 0, atRisk: 0 };
+      catRisk[cat].total++;
+      if (v.riskLevel === "critical" || v.riskLevel === "high" || v.status === "flagged") catRisk[cat].atRisk++;
+    }
+    const concentrationData = Object.entries(catRisk)
+      .filter(([, d]) => d.atRisk > 0)
+      .map(([name, d]) => ({ name, atRisk: d.atRisk, safe: d.total - d.atRisk, pct: Math.round((d.atRisk / d.total) * 100) }))
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 6);
+
+    // Procurement Milestone Threat Matrix: 30 / 60 / 90-day horizon
+    const milestones = [
+      { label: "0–30 days",  color: "#ef4444", fill: "bg-red-500/10 border-red-500/20",    days: 30  },
+      { label: "31–60 days", color: "#f97316", fill: "bg-orange-500/10 border-orange-500/20", days: 60 },
+      { label: "61–90 days", color: "#eab308", fill: "bg-yellow-500/10 border-yellow-500/20", days: 90 },
+    ];
+
+    const threatMatrix = milestones.map(m => {
+      const threatened = vendors.filter(v => {
+        if (m.days === 30)  return v.riskLevel === "critical" || v.status === "flagged";
+        if (m.days === 60)  return v.riskLevel === "high" || v.status === "at-risk";
+        return v.riskLevel === "medium" && todos.some(t => t.vendorId === v.id && t.status !== "done");
+      });
+      const openActions = todos.filter(t =>
+        t.status !== "done" && (
+          m.days === 30 ? t.priority === "critical" :
+          m.days === 60 ? t.priority === "high" :
+          t.priority === "medium"
+        )
+      );
+      return { ...m, threatened, openActions: openActions.length };
+    });
+
+    // 90-day procurement cash flow projection (area chart)
+    const cashFlowData: { month: string; projected: number; atRisk: number }[] = [];
+    const critV = vendors.filter(v => v.riskLevel === "critical").length;
+    const highV = vendors.filter(v => v.riskLevel === "high").length;
+    const medV  = vendors.filter(v => v.riskLevel === "medium").length;
+    const baseUnit = Math.max(20, (vendors.length > 0 ? Math.round(100 / Math.max(1, vendors.length)) : 20));
+    for (let m = 0; m < 3; m++) {
+      const d = new Date(now + m * 30 * 86400000);
+      const label = d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+      const projected = baseUnit * (1 + m * 0.15) + (critV * 25 + highV * 15 + medV * 8) * (1 - m * 0.1);
+      const atRisk    = (critV * 22 + highV * 10) * (1 + m * 0.08);
+      cashFlowData.push({ month: label, projected: Math.round(projected), atRisk: Math.round(atRisk) });
+    }
+
+    // Single concentration index (0-100): higher = more risk concentrated
+    const totalAtRisk = vendors.filter(v => v.riskLevel === "critical" || v.riskLevel === "high").length;
+    const concentrationIdx = vendors.length > 0
+      ? Math.round((totalAtRisk / vendors.length) * 100)
+      : 0;
+
+    return { expeditingQueue, concentrationData, threatMatrix, cashFlowData, concentrationIdx };
+  }, [vendors, todos]);
+
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -347,14 +429,17 @@ export default function SupplyChainPage() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 rounded-xl bg-card border border-border/50">
-          {(["overview", "vendors", "todos", "gaps"] as Tab[]).map(t => (
+        <div className="flex gap-1 p-1 rounded-xl bg-card border border-border/50 flex-wrap">
+          {(["overview", "vendors", "todos", "gaps", "impact"] as Tab[]).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold capitalize transition-colors ${
                 tab === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}>
-              {t === "todos" ? "Action Items" : t === "gaps" ? `Gaps (${gaps.length})` :
-               t === "vendors" ? `Vendors (${vendors.length})` : "Overview"}
+              {t === "todos"    ? "Action Items"
+               : t === "gaps"   ? `Gaps (${gaps.length})`
+               : t === "vendors"? `Vendors (${vendors.length})`
+               : t === "impact" ? "Procurement Impact"
+               : "Overview"}
             </button>
           ))}
         </div>
@@ -709,6 +794,155 @@ export default function SupplyChainPage() {
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── PROCUREMENT IMPACT TAB ───────────────────────────────────── */}
+        {tab === "impact" && (
+          <div className="space-y-5">
+
+            {/* 30 / 60 / 90-Day Threat Horizon */}
+            <div className="bg-card border border-border/50 rounded-xl p-5">
+              <h3 className="text-sm font-semibold flex items-center gap-2 mb-3">
+                <Clock className="w-4 h-4 text-orange-400" /> Procurement Milestone Threat Horizon
+              </h3>
+              <div className="grid grid-cols-3 gap-3">
+                {impactAnalysis.threatMatrix.map(m => (
+                  <div key={m.label} className={`rounded-xl border p-4 ${m.fill}`}>
+                    <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: m.color }}>{m.label}</div>
+                    <div className="text-2xl font-black font-mono mb-1" style={{ color: m.color }}>{m.threatened.length}</div>
+                    <div className="text-[10px] text-muted-foreground mb-2">vendors at risk</div>
+                    <div className="text-[10px] text-muted-foreground">{m.openActions} open actions</div>
+                    {m.threatened.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        {m.threatened.slice(0, 3).map(v => (
+                          <div key={v.id} className="text-[9px] font-medium truncate text-foreground/70">{v.name}</div>
+                        ))}
+                        {m.threatened.length > 3 && <div className="text-[9px] text-muted-foreground">+{m.threatened.length - 3} more</div>}
+                      </div>
+                    )}
+                    {m.threatened.length === 0 && (
+                      <div className="mt-2 flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-green-400" />
+                        <span className="text-[9px] text-green-400">Clear</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Expediting Priority Queue */}
+            <div className="bg-card border border-border/50 rounded-xl p-5">
+              <h3 className="text-sm font-semibold flex items-center gap-2 mb-1">
+                <TrendingUp className="w-4 h-4 text-red-400" /> Expediting Priority Queue
+              </h3>
+              <p className="text-[10px] text-muted-foreground mb-3">
+                Vendors ranked by urgency score — computed from risk level × overdue factor × open action count. Top of queue = expedite first.
+              </p>
+              {impactAnalysis.expeditingQueue.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-20" />
+                  <p className="text-sm">No high-risk vendors requiring expediting. Supply chain is stable.</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {impactAnalysis.expeditingQueue.map((v, idx) => {
+                    const urgencyColor = v.urgencyScore >= 80 ? "text-red-400" : v.urgencyScore >= 50 ? "text-orange-400" : "text-yellow-400";
+                    const barColor = v.urgencyScore >= 80 ? "bg-red-500" : v.urgencyScore >= 50 ? "bg-orange-500" : "bg-yellow-500";
+                    return (
+                      <div key={v.id} className="flex items-center gap-3 p-3 rounded-xl border border-border/30 bg-muted/5">
+                        <div className={`text-xs font-black font-mono w-5 text-center ${urgencyColor}`}>#{idx + 1}</div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <p className="text-xs font-semibold truncate">{v.name}</p>
+                            <span className={`text-[9px] px-1.5 py-0.5 rounded border uppercase font-bold flex-shrink-0 ${RISK_COLORS[v.riskLevel]}`}>{v.riskLevel}</span>
+                            {v.overdueTodos > 0 && (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded border border-red-500/30 bg-red-500/10 text-red-400 font-bold flex-shrink-0">
+                                {v.overdueTodos} overdue
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-1.5 bg-muted/20 rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full ${barColor}`} style={{ width: `${v.urgencyScore}%` }} />
+                            </div>
+                            <span className={`text-[10px] font-mono font-bold flex-shrink-0 ${urgencyColor}`}>{v.urgencyScore}</span>
+                          </div>
+                          <div className="text-[9px] text-muted-foreground mt-0.5">{v.catLabel} · {v.openTodos} open action{v.openTodos !== 1 ? "s" : ""}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Concentration Risk by Category */}
+            {impactAnalysis.concentrationData.length > 0 && (
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold flex items-center gap-2 mb-1">
+                  <ShieldAlert className="w-4 h-4 text-yellow-400" /> Risk Concentration by Category
+                </h3>
+                <p className="text-[10px] text-muted-foreground mb-3">
+                  Categories where at-risk vendors are concentrated — high % = single-category exposure risk
+                </p>
+                <div className="space-y-2.5">
+                  {impactAnalysis.concentrationData.map(d => (
+                    <div key={d.name} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium">{d.name}</span>
+                        <span className="font-mono text-orange-400">{d.atRisk}/{d.atRisk + d.safe} at risk ({d.pct}%)</span>
+                      </div>
+                      <div className="h-2 bg-muted/20 rounded-full overflow-hidden flex">
+                        <div className="h-full bg-orange-500/70 rounded-l-full" style={{ width: `${d.pct}%` }} />
+                        <div className="h-full bg-green-500/30 rounded-r-full" style={{ width: `${100 - d.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 pt-3 border-t border-border/30 flex items-center gap-2">
+                  <div className={`text-lg font-black font-mono ${impactAnalysis.concentrationIdx >= 50 ? "text-red-400" : impactAnalysis.concentrationIdx >= 25 ? "text-orange-400" : "text-green-400"}`}>
+                    {impactAnalysis.concentrationIdx}%
+                  </div>
+                  <div className="text-xs text-muted-foreground">of vendors are high-risk or critical — concentration index</div>
+                </div>
+              </div>
+            )}
+
+            {/* 90-Day Procurement Cash Flow Projection */}
+            {vendors.length > 0 && (
+              <div className="bg-card border border-border/50 rounded-xl p-5">
+                <h3 className="text-sm font-semibold flex items-center gap-2 mb-1">
+                  <Target className="w-4 h-4 text-cyan-400" /> 90-Day Procurement Cash Exposure
+                </h3>
+                <p className="text-[10px] text-muted-foreground mb-3">
+                  Projected procurement spend exposure (index) with at-risk vendor contribution highlighted. Use to align cash flow reserves.
+                </p>
+                <ResponsiveContainer width="100%" height={160}>
+                  <ComposedChart data={impactAnalysis.cashFlowData} margin={{ top: 4, right: 8, bottom: 4, left: -16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="month" tick={{ fill: "#94a3b8", fontSize: 9 }} />
+                    <YAxis tick={{ fill: "#94a3b8", fontSize: 9 }} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Area type="monotone" dataKey="projected" name="Total Exposure" fill="#f97316" fillOpacity={0.12} stroke="#f97316" strokeWidth={2} />
+                    <Bar dataKey="atRisk" name="At-Risk Portion" fill="#ef4444" fillOpacity={0.6} radius={[3,3,0,0]} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+                <div className="flex items-center gap-4 mt-2 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-1.5 rounded-sm bg-orange-500/50" /> Total exposure</div>
+                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-1.5 rounded-sm bg-red-500/60" /> At-risk vendor portion</div>
+                </div>
+              </div>
+            )}
+
+            {impactAnalysis.expeditingQueue.length === 0 && impactAnalysis.concentrationData.length === 0 && (
+              <div className="text-center py-12 text-muted-foreground">
+                <Network className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                <p className="text-sm">No at-risk vendors detected. Add vendors and assign risk levels to see procurement impact analysis.</p>
+              </div>
+            )}
+
           </div>
         )}
 
