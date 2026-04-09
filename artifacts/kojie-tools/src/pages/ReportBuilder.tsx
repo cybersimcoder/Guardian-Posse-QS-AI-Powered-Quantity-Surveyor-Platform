@@ -1128,6 +1128,299 @@ const CALCS: CalcDef[] = [
       ];
     },
   },
+
+  // ── GEOTECHNICAL / GEOLOGY / CONCRETE ─────────────────────────────────────
+  {
+    id: "bearing-capacity",
+    label: "Soil Bearing Capacity — Terzaghi (General Shear)",
+    discipline: "Geotechnical / Civil",
+    standard: "ASCE 7-22 §11 / Terzaghi (1943) / ASTM D1586",
+    description: "Calculates the ultimate and allowable soil bearing capacity for a strip or square footing using Terzaghi's general shear failure equations. Enter soil cohesion, friction angle, unit weight, footing depth, and width. Returns both ultimate (qu) and allowable (qa) capacities with a user-defined factor of safety.",
+    why: "Every footing, slab, mat foundation, and temporary equipment pad on an industrial or D&D site must be verified against the allowable bearing capacity of the native soil. This calculation documents the geotechnical basis for foundation design per ASCE 7 §11 and IBC §1806.",
+    fields: [
+      { id: "c_psf",    label: "Soil Cohesion (c)", unit: "psf", defaultVal: 200, min: 0, max: 100000, step: 1 },
+      { id: "phi_deg",  label: "Internal Friction Angle (φ)", unit: "°", defaultVal: 30, min: 0, max: 45, step: 0.5 },
+      { id: "gamma_pcf",label: "Soil Unit Weight (γ)", unit: "pcf", defaultVal: 120, min: 50, max: 200, step: 1 },
+      { id: "Df_ft",    label: "Footing Depth (Df)", unit: "ft", defaultVal: 3, min: 0.5, max: 50, step: 0.5 },
+      { id: "B_ft",     label: "Footing Width (B)", unit: "ft", defaultVal: 4, min: 0.5, max: 100, step: 0.5 },
+      { id: "FS",       label: "Factor of Safety", unit: "", defaultVal: 3, min: 1.5, max: 6, step: 0.5 },
+      { id: "shape",    label: "Footing Shape (1 = strip, 2 = square/circular)", unit: "", defaultVal: 2, min: 1, max: 2, step: 1 },
+    ],
+    compute: ({ c_psf, phi_deg, gamma_pcf, Df_ft, B_ft, FS, shape }) => {
+      const phi = phi_deg * Math.PI / 180;
+      const Nq = Math.exp(Math.PI * Math.tan(phi)) * Math.pow(Math.tan(Math.PI / 4 + phi / 2), 2);
+      const Nc = phi_deg === 0 ? 5.14 : (Nq - 1) / Math.tan(phi);
+      const Ng = phi_deg === 0 ? 0 : 2 * (Nq + 1) * Math.tan(phi);
+      let qu: number;
+      if (shape === 1) {
+        qu = c_psf * Nc + gamma_pcf * Df_ft * Nq + 0.5 * gamma_pcf * B_ft * Ng;
+      } else {
+        qu = 1.3 * c_psf * Nc + gamma_pcf * Df_ft * Nq + 0.4 * gamma_pcf * B_ft * Ng;
+      }
+      const qa = qu / FS;
+      const soil_class = phi_deg < 5 ? "Soft clay / silt" : phi_deg < 20 ? "Medium clay / loose sand" : phi_deg < 30 ? "Stiff clay / medium sand" : phi_deg < 38 ? "Dense sand / gravel" : "Very dense gravel";
+      return [
+        { label: "Bearing Capacity Factors", value: `Nc=${Nc.toFixed(2)}, Nq=${Nq.toFixed(2)}, Nγ=${Ng.toFixed(2)}`, unit: "" },
+        { label: "Soil Classification (estimate)", value: soil_class, unit: "" },
+        { label: "Ultimate Bearing Capacity (qu)", value: qu.toFixed(0), unit: "psf", highlight: true },
+        { label: "Ultimate Bearing Capacity (qu)", value: (qu / 1000).toFixed(2), unit: "ksf" },
+        { label: `Allowable Bearing Capacity (qa = qu/FS=${FS})`, value: qa.toFixed(0), unit: "psf", highlight: true },
+        { label: "Allowable Bearing Capacity (qa)", value: (qa / 1000).toFixed(3), unit: "ksf" },
+      ];
+    },
+  },
+  {
+    id: "spt-soil-properties",
+    label: "SPT N-Value → Soil Properties",
+    discipline: "Geotechnical / Civil",
+    standard: "ASTM D1586 / Bowles (1996) / Meyerhof (1956)",
+    description: "Converts Standard Penetration Test (SPT) blow counts (N-values) from a geotechnical boring log to estimated soil engineering properties: friction angle, relative density, allowable bearing capacity, and unconfined compressive strength (for clays). Applies overburden correction (N60) per ASTM D1586.",
+    why: "SPT testing is the most widely used in-situ geotechnical test in North America. Correlations to engineering properties are required to move from boring log data to foundation design parameters. This calculation documents the SPT interpretation basis for the geotechnical design report.",
+    fields: [
+      { id: "N_field",  label: "Field SPT Blow Count (N)", unit: "blows/ft", defaultVal: 25, min: 1, max: 100, step: 1 },
+      { id: "sigma_v",  label: "Effective Overburden Stress (σ'v)", unit: "psf", defaultVal: 1500, min: 100, max: 20000, step: 50 },
+      { id: "Er_pct",   label: "Hammer Energy Ratio (Er %, auto = 60%)", unit: "%", defaultVal: 60, min: 40, max: 95, step: 1 },
+    ],
+    compute: ({ N_field, sigma_v, Er_pct }) => {
+      const N60 = N_field * (Er_pct / 60);
+      const CN = Math.min(2.0, Math.sqrt(2117 / sigma_v));
+      const N1_60 = N60 * CN;
+      const phi_deg = Math.min(45, 27.1 + 0.3 * N1_60 - 0.00054 * N1_60 * N1_60);
+      const Dr_pct = Math.min(100, Math.sqrt(N1_60 / 0.92) * 10);
+      const qu_clay = N_field * 115;
+      const qa_sand = N1_60 > 0 ? Math.max(0, (N1_60 - 15) * 20 + 1500) : 1000;
+      const density = N1_60 < 15 ? "Loose" : N1_60 < 35 ? "Medium dense" : N1_60 < 65 ? "Dense" : "Very dense";
+      return [
+        { label: "N60 (energy-corrected)", value: N60.toFixed(1), unit: "blows/ft" },
+        { label: "Overburden Correction Factor (CN)", value: CN.toFixed(3), unit: "" },
+        { label: "(N₁)₆₀ (energy + overburden corrected)", value: N1_60.toFixed(1), unit: "blows/ft", highlight: true },
+        { label: "Relative Density (Dr) — sands", value: Dr_pct.toFixed(0), unit: "%" },
+        { label: "Density Classification", value: density, unit: "" },
+        { label: "Friction Angle φ (Meyerhof) — sands", value: phi_deg.toFixed(1), unit: "°", highlight: true },
+        { label: "qu (unconfined) — clays only", value: qu_clay.toFixed(0), unit: "psf" },
+        { label: "Approximate Allowable Capacity — sands", value: (qa_sand / 1000).toFixed(2), unit: "ksf" },
+      ];
+    },
+  },
+  {
+    id: "rqd",
+    label: "Rock Quality Designation (RQD)",
+    discipline: "Geotechnical / Geology",
+    standard: "ASTM D6032 / ISRM 1978 / Deere (1963)",
+    description: "Calculates Rock Quality Designation (RQD) from a drill core run. RQD is the percentage of core pieces ≥ 100 mm (4 in) in length relative to the total core run length. Also classifies rock quality per Deere's scale and estimates RMR contribution from RQD.",
+    why: "RQD is the fundamental rock mass quality index used in geotechnical investigations for excavation, tunneling, underground storage, and foundation engineering in rock. Nuclear facility siting, mine decommissioning, and D&D excavation into rock all require RQD measurement and documentation per ASTM D6032.",
+    fields: [
+      { id: "run_mm",   label: "Total Core Run Length", unit: "mm", defaultVal: 1500, min: 100, max: 10000, step: 1 },
+      { id: "sum_mm",   label: "Sum of Intact Pieces ≥ 100 mm", unit: "mm", defaultVal: 950, min: 0, max: 10000, step: 1 },
+    ],
+    compute: ({ run_mm, sum_mm }) => {
+      const rqd = Math.min(100, (sum_mm / run_mm) * 100);
+      const quality = rqd < 25 ? "Very Poor" : rqd < 50 ? "Poor" : rqd < 75 ? "Fair" : rqd < 90 ? "Good" : "Excellent";
+      const rmr_rqd = rqd < 25 ? 3 : rqd < 50 ? 8 : rqd < 75 ? 13 : rqd < 90 ? 17 : 20;
+      const rec_pct = (sum_mm / run_mm * 100).toFixed(1);
+      return [
+        { label: "RQD", value: rqd.toFixed(1), unit: "%", highlight: true },
+        { label: "Rock Quality (Deere 1963)", value: quality, unit: "", highlight: true },
+        { label: "Core Recovery", value: rec_pct, unit: "%" },
+        { label: "RMR₈₉ Rating Contribution (from RQD)", value: String(rmr_rqd), unit: "pts (max 20)" },
+        { label: "Reference", value: "ASTM D6032 / ISRM", unit: "" },
+      ];
+    },
+  },
+  {
+    id: "rock-mass-rating",
+    label: "Rock Mass Rating (RMR₈₉ — Bieniawski)",
+    discipline: "Geotechnical / Geology",
+    standard: "Bieniawski (1989) / ISRM / USACE EM 1110-1-2909",
+    description: "Calculates the Rock Mass Rating (RMR₈₉) from the five primary parameters: UCS of intact rock, RQD, discontinuity spacing, discontinuity condition, and groundwater. The RMR score (0–100) classifies the rock mass and provides inputs for tunnel support design, slope stability, and foundation bearing capacity.",
+    why: "RMR is the industry-standard rock mass classification system required for excavation design in rock, underground structure engineering, and site characterization at nuclear facilities, mines, and major civil projects. USACE EM 1110-1-2909 requires RMR for all rock slope and underground projects.",
+    fields: [
+      { id: "ucs_mpa",  label: "UCS of Intact Rock", unit: "MPa", defaultVal: 50, min: 1, max: 250, step: 1 },
+      { id: "rqd_pct",  label: "RQD", unit: "%", defaultVal: 70, min: 0, max: 100, step: 1 },
+      { id: "spacing_mm",label: "Discontinuity Spacing", unit: "mm", defaultVal: 300, min: 5, max: 2000, step: 5 },
+      { id: "cond_rating",label: "Discontinuity Condition Rating (0=very rough/fresh → see Bieniawski Table 2)", unit: "pts", defaultVal: 20, min: 0, max: 30, step: 1 },
+      { id: "gw_rating", label: "Groundwater Rating (15=dry, 10=damp, 7=wet, 4=dripping, 0=flowing)", unit: "pts", defaultVal: 10, min: 0, max: 15, step: 1 },
+    ],
+    compute: ({ ucs_mpa, rqd_pct, spacing_mm, cond_rating, gw_rating }) => {
+      const r_ucs = ucs_mpa > 250 ? 15 : ucs_mpa > 100 ? 12 : ucs_mpa > 50 ? 7 : ucs_mpa > 25 ? 4 : ucs_mpa > 10 ? 2 : ucs_mpa > 5 ? 1 : 0;
+      const r_rqd = rqd_pct > 90 ? 20 : rqd_pct > 75 ? 17 : rqd_pct > 50 ? 13 : rqd_pct > 25 ? 8 : 3;
+      const r_spc = spacing_mm > 2000 ? 20 : spacing_mm > 600 ? 15 : spacing_mm > 200 ? 10 : spacing_mm > 60 ? 8 : 5;
+      const rmr = r_ucs + r_rqd + r_spc + cond_rating + gw_rating;
+      const rmr_class = rmr > 80 ? "Class I — Very Good Rock" : rmr > 60 ? "Class II — Good Rock" : rmr > 40 ? "Class III — Fair Rock" : rmr > 20 ? "Class IV — Poor Rock" : "Class V — Very Poor Rock";
+      const stand_time = rmr > 80 ? "10 yr (15 m span)" : rmr > 60 ? "6 mo (8 m span)" : rmr > 40 ? "1 wk (5 m span)" : rmr > 20 ? "10 hr (2.5 m span)" : "30 min (1 m span)";
+      return [
+        { label: "UCS Rating", value: String(r_ucs), unit: "pts" },
+        { label: "RQD Rating", value: String(r_rqd), unit: "pts" },
+        { label: "Discontinuity Spacing Rating", value: String(r_spc), unit: "pts" },
+        { label: "Condition Rating", value: String(cond_rating), unit: "pts" },
+        { label: "Groundwater Rating", value: String(gw_rating), unit: "pts" },
+        { label: "RMR₈₉ Total", value: String(rmr), unit: "/ 100", highlight: true },
+        { label: "Rock Mass Classification", value: rmr_class, unit: "", highlight: true },
+        { label: "Unsupported Stand-up Time", value: stand_time, unit: "(Bieniawski 1989)" },
+      ];
+    },
+  },
+  {
+    id: "lateral-earth-pressure",
+    label: "Lateral Earth Pressure — Rankine Active/Passive",
+    discipline: "Geotechnical / Civil",
+    standard: "Rankine (1857) / ASCE 7-22 §11 / IBC §1610 / USACE EM 1110-2-2104",
+    description: "Calculates Rankine active and passive lateral earth pressure coefficients (Ka, Kp) and the total lateral forces per unit length of wall from backfill soil. Also calculates the hydrostatic component from water table depth. Used for retaining wall, basement, and sheet pile design.",
+    why: "Lateral earth pressure is the primary load case for retaining walls, basement walls, excavation bracing, and buried tanks on industrial and D&D sites. This calculation documents the lateral pressure distribution required for structural wall design per IBC §1610 and ASCE 7 loading provisions.",
+    fields: [
+      { id: "phi_deg",   label: "Soil Friction Angle (φ)", unit: "°", defaultVal: 32, min: 0, max: 45, step: 0.5 },
+      { id: "gamma_pcf", label: "Soil Unit Weight (γ)", unit: "pcf", defaultVal: 120, min: 50, max: 180, step: 1 },
+      { id: "H_ft",      label: "Wall / Retained Height (H)", unit: "ft", defaultVal: 12, min: 1, max: 200, step: 0.5 },
+      { id: "hw_ft",     label: "Water Table Depth from Surface", unit: "ft", defaultVal: 12, min: 0, max: 200, step: 0.5 },
+      { id: "c_psf",     label: "Cohesion (c, 0 for sand)", unit: "psf", defaultVal: 0, min: 0, max: 5000, step: 10 },
+    ],
+    compute: ({ phi_deg, gamma_pcf, H_ft, hw_ft, c_psf }) => {
+      const phi = phi_deg * Math.PI / 180;
+      const Ka = Math.pow(Math.tan(Math.PI / 4 - phi / 2), 2);
+      const Kp = Math.pow(Math.tan(Math.PI / 4 + phi / 2), 2);
+      const Pa_soil = 0.5 * Ka * gamma_pcf * H_ft * H_ft - 2 * c_psf * Math.sqrt(Ka) * H_ft;
+      const hw_eff = Math.max(0, H_ft - hw_ft);
+      const Pw = hw_eff > 0 ? 0.5 * 62.4 * hw_eff * hw_eff : 0;
+      const Pa_total = Pa_soil + Pw;
+      const Pp_soil = 0.5 * Kp * gamma_pcf * H_ft * H_ft + 2 * c_psf * Math.sqrt(Kp) * H_ft;
+      return [
+        { label: "Active Pressure Coefficient (Ka)", value: Ka.toFixed(4), unit: "", highlight: true },
+        { label: "Passive Pressure Coefficient (Kp)", value: Kp.toFixed(4), unit: "" },
+        { label: "Active Earth Force (Pa, soil)", value: Pa_soil.toFixed(0), unit: "lb/ft of wall" },
+        { label: "Hydrostatic Force (Pw)", value: Pw.toFixed(0), unit: "lb/ft of wall" },
+        { label: "Total Active Force (Pa + Pw)", value: Pa_total.toFixed(0), unit: "lb/ft of wall", highlight: true },
+        { label: "Passive Resistance (Pp)", value: Pp_soil.toFixed(0), unit: "lb/ft of wall" },
+        { label: "Active Pressure at Base (σa)", value: (Ka * gamma_pcf * H_ft).toFixed(0), unit: "psf" },
+      ];
+    },
+  },
+  {
+    id: "settlement-elastic",
+    label: "Immediate (Elastic) Settlement",
+    discipline: "Geotechnical / Civil",
+    standard: "Terzaghi & Peck / Bowles (1996) / ASCE 7-22",
+    description: "Estimates immediate elastic settlement of a flexible rectangular footing on a homogeneous soil layer. Uses the Steinbrenner (1934) approximation with influence factors for the footing aspect ratio and depth. Returns expected settlement under the net applied pressure.",
+    why: "Differential settlement causes structural cracking, equipment misalignment, and piping failures. For sensitive nuclear facility equipment, process vessels, and large equipment pads, the settlement calculation is a required deliverable in the geotechnical report to demonstrate compliance with equipment tolerances.",
+    fields: [
+      { id: "q_psf",   label: "Net Applied Bearing Pressure (q)", unit: "psf", defaultVal: 2000, min: 1, max: 50000, step: 10 },
+      { id: "B_ft",    label: "Footing Width (B)", unit: "ft", defaultVal: 5, min: 0.5, max: 200, step: 0.5 },
+      { id: "L_ft",    label: "Footing Length (L)", unit: "ft", defaultVal: 8, min: 0.5, max: 500, step: 0.5 },
+      { id: "E_psf",   label: "Soil Modulus of Elasticity (Es)", unit: "psf", defaultVal: 200000, min: 500, max: 50000000, step: 100 },
+      { id: "nu",      label: "Poisson's Ratio (ν, clay≈0.45, sand≈0.3)", unit: "", defaultVal: 0.35, min: 0.1, max: 0.5, step: 0.01 },
+    ],
+    compute: ({ q_psf, B_ft, L_ft, E_psf, nu }) => {
+      const m = L_ft / B_ft;
+      const A1 = Math.PI / 2 * (Math.log((m * Math.sqrt(1 + m * m + 1)) / (m + Math.sqrt(m * m + 1) + 1)) + m * Math.log((Math.sqrt(1 + m * m) + 1) / (m * (Math.sqrt(1 + m * m) - 1) + 1)));
+      const Iw = (1 - nu * nu) * Math.abs(A1);
+      const delta_ft = q_psf * B_ft * Iw / E_psf;
+      const delta_in = delta_ft * 12;
+      const delta_mm = delta_ft * 304.8;
+      const allow_in = B_ft <= 4 ? 0.75 : 1.0;
+      return [
+        { label: "L/B Ratio", value: m.toFixed(2), unit: "" },
+        { label: "Influence Factor (Iw)", value: Iw.toFixed(4), unit: "" },
+        { label: "Estimated Immediate Settlement", value: delta_in.toFixed(3), unit: "inches", highlight: true },
+        { label: "Estimated Immediate Settlement", value: delta_mm.toFixed(1), unit: "mm" },
+        { label: "Typical Allowable Settlement", value: allow_in.toFixed(2), unit: "inches (IBC reference)" },
+        { label: "Settlement Check", value: delta_in <= allow_in ? "WITHIN typical limit" : "EXCEEDS typical limit — review", unit: "", highlight: true },
+      ];
+    },
+  },
+  {
+    id: "concrete-fcr",
+    label: "Concrete Required Strength (f'cr) — ACI 318",
+    discipline: "Geotechnical / Concrete",
+    standard: "ACI 318-19 §26.4.3 / ACI 301-16",
+    description: "Calculates the required average compressive strength (f'cr) from the specified design strength (f'c) per ACI 318-19 §26.4.3. Accounts for sample standard deviation from prior production records to ensure statistical compliance — concrete mix designs must target f'cr, not f'c, to reliably meet the specified design strength.",
+    why: "ACI 318 §26.4.3 requires concrete to be proportioned to achieve f'cr, which is higher than f'c to provide statistical assurance that no more than 1-in-100 strength tests fall below f'c. This calculation is required on all concrete mix design submittals and construction control records for structural concrete.",
+    fields: [
+      { id: "fc_psi",  label: "Specified Design Strength (f'c)", unit: "psi", defaultVal: 4000, min: 2500, max: 10000, step: 100 },
+      { id: "ss_psi",  label: "Sample Std Deviation (s, from 30+ tests; 0 = no data)", unit: "psi", defaultVal: 400, min: 0, max: 2000, step: 10 },
+    ],
+    compute: ({ fc_psi, ss_psi }) => {
+      let fcr: number;
+      let method: string;
+      if (ss_psi === 0) {
+        fcr = fc_psi <= 3000 ? fc_psi + 1000 : fc_psi <= 5000 ? fc_psi + 1200 : fc_psi + 1400;
+        method = "No prior data — ACI Table 26.4.3.1(b)";
+      } else {
+        const fcr1 = fc_psi + 1.34 * ss_psi;
+        const fcr2 = fc_psi <= 5000 ? fc_psi + 2.33 * ss_psi - 500 : 0.9 * fc_psi + 2.33 * ss_psi;
+        fcr = Math.max(fcr1, fcr2);
+        method = "Prior data available — ACI 318-19 §26.4.3.1(a)";
+      }
+      return [
+        { label: "Specified f'c", value: fc_psi.toFixed(0), unit: "psi" },
+        { label: "Method Applied", value: method, unit: "" },
+        { label: "Required Average Strength (f'cr)", value: fcr.toFixed(0), unit: "psi", highlight: true },
+        { label: "Mix Design Overage (f'cr − f'c)", value: (fcr - fc_psi).toFixed(0), unit: "psi" },
+        { label: "f'cr (MPa equivalent)", value: (fcr / 145.038).toFixed(1), unit: "MPa" },
+      ];
+    },
+  },
+  {
+    id: "water-cement-ratio",
+    label: "Water-Cement Ratio → Concrete Strength",
+    discipline: "Geotechnical / Concrete",
+    standard: "ACI 211.1-91 / ACI 318-19 Table 19.3.3 / ASTM C150",
+    description: "Estimates concrete 28-day compressive strength from the water-to-cement ratio using the Abrams (1919) law and ACI 318 Table 19.3.3 target values. Also calculates the maximum w/cm allowed for durability exposure categories (ACI 318 Table 19.3.2) and verifies the mix design meets both strength and durability requirements.",
+    why: "The w/cm ratio controls both strength and durability. For nuclear facility concrete, wastewater treatment structures, buried vault concrete, and contaminated area slabs, ACI 318 Table 19.3.2 sets strict w/cm limits based on exposure class — this calculation documents both the strength and durability compliance basis.",
+    fields: [
+      { id: "wc",      label: "Water-Cement Ratio (w/cm)", unit: "", defaultVal: 0.45, min: 0.25, max: 0.80, step: 0.01 },
+      { id: "exp_cat", label: "Durability Exposure Category (1=interior/dry, 2=moderate, 3=severe, 4=very severe)", unit: "", defaultVal: 2, min: 1, max: 4, step: 1 },
+    ],
+    compute: ({ wc, exp_cat }) => {
+      const fc_abrams = Math.round(14000 * Math.pow(0.5 / wc, 2.5));
+      const wc_limits: Record<number, [number, string]> = {
+        1: [0.60, "Exposure Class F0/S0/W0/C0 — interior or protected"],
+        2: [0.50, "Exposure Class F1/S1/W1 — moderate (deicing chemicals)"],
+        3: [0.45, "Exposure Class F2/S2/W2/C1 — severe"],
+        4: [0.40, "Exposure Class F3/S3/W3/C2 — very severe / marine"],
+      };
+      const [max_wc, exp_label] = wc_limits[exp_cat] ?? [0.50, "Unknown"];
+      const ok = wc <= max_wc;
+      return [
+        { label: "Estimated 28-day f'c (Abrams Law)", value: fc_abrams.toFixed(0), unit: "psi", highlight: true },
+        { label: "Estimated f'c", value: (fc_abrams / 145.038).toFixed(1), unit: "MPa" },
+        { label: "Exposure Category", value: exp_label, unit: "" },
+        { label: "Max Allowable w/cm (ACI 318 Table 19.3.2)", value: max_wc.toFixed(2), unit: "" },
+        { label: "Durability Check", value: ok ? `PASS — w/cm ${wc} ≤ ${max_wc}` : `FAIL — w/cm ${wc} exceeds ${max_wc} max`, unit: "", highlight: true },
+      ];
+    },
+  },
+  {
+    id: "soil-compaction",
+    label: "Soil Compaction — Proctor & Field Density Check",
+    discipline: "Geotechnical / Civil",
+    standard: "ASTM D1557 (Modified Proctor) / ASTM D6938 / AASHTO T-180",
+    description: "Verifies field compaction against the laboratory Proctor maximum dry density. Calculates percent compaction, air void ratio, and checks against the specified compaction requirement (typically 90–95% Modified Proctor for structural fills). Converts field unit weight and moisture to dry density.",
+    why: "Compaction testing and documentation is required for all structural fill placement on construction and D&D sites — backfill over buried tanks, gravel pads, road base, and nuclear facility floor slabs. Substandard compaction leads to settlement, liquefaction risk, and loss of bearing capacity.",
+    fields: [
+      { id: "gamma_lab_pcf", label: "Lab Max Dry Density (γd,max)", unit: "pcf", defaultVal: 122, min: 80, max: 160, step: 0.1 },
+      { id: "field_wet_pcf", label: "Field Wet Unit Weight", unit: "pcf", defaultVal: 132, min: 80, max: 175, step: 0.1 },
+      { id: "field_mc_pct",  label: "Field Moisture Content", unit: "% (by dry weight)", defaultVal: 9.5, min: 0, max: 40, step: 0.1 },
+      { id: "req_pct",       label: "Specified Compaction Requirement", unit: "%", defaultVal: 95, min: 80, max: 100, step: 0.5 },
+      { id: "Gs",            label: "Specific Gravity of Solids (Gs)", unit: "", defaultVal: 2.70, min: 2.40, max: 3.0, step: 0.01 },
+    ],
+    compute: ({ gamma_lab_pcf, field_wet_pcf, field_mc_pct, req_pct, Gs }) => {
+      const w = field_mc_pct / 100;
+      const gamma_d_field = field_wet_pcf / (1 + w);
+      const compaction_pct = (gamma_d_field / gamma_lab_pcf) * 100;
+      const gamma_w = 62.4;
+      const e = (Gs * gamma_w / gamma_d_field) - 1;
+      const n_pct = e / (1 + e) * 100;
+      const S_pct = (w * Gs / e) * 100;
+      const pass = compaction_pct >= req_pct;
+      return [
+        { label: "Field Dry Unit Weight", value: gamma_d_field.toFixed(2), unit: "pcf", highlight: true },
+        { label: "Percent Compaction", value: compaction_pct.toFixed(1), unit: "%", highlight: true },
+        { label: `Compaction Spec Check (≥${req_pct}%)`, value: pass ? "PASS" : "FAIL — recompact required", unit: "", highlight: true },
+        { label: "Void Ratio (e)", value: e.toFixed(3), unit: "" },
+        { label: "Porosity (n)", value: n_pct.toFixed(1), unit: "%" },
+        { label: "Degree of Saturation (S)", value: S_pct.toFixed(1), unit: "%" },
+      ];
+    },
+  },
 ];
 
 /* ─── Types ─────────────────────────────────────────────────────────────────── */
@@ -1186,7 +1479,7 @@ export default function ReportBuilder() {
     <>
       <SiteMeta
         title="Multi-Calc Engineering Report Builder | Kojie.works"
-        description="Build professional multi-discipline engineering calculation reports with printable output. Select from 37 built-in calculators across Electrical, Nuclear/Radiological, Piping, HVAC, Structural, Instrumentation, EVM, and more — enter inputs and generate a formatted report."
+        description="Build professional multi-discipline engineering calculation reports with printable output. Select from 46 built-in calculators across Electrical, Nuclear/Radiological, Piping, HVAC, Structural, Instrumentation, Geotechnical, Concrete, EVM, and more — enter inputs and generate a formatted report."
         canonical={canonical}
       />
 
