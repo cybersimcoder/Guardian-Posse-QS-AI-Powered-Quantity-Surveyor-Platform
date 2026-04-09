@@ -110,7 +110,7 @@ export default function SiteMeta({
       });
       scriptIds.current = [];
     };
-  }, [title, description, canonical, ogImage, keywords, JSON.stringify(jsonLd)]);
+  }, [title, description, canonical, url, slug, path, ogImage, keywords, JSON.stringify(jsonLd)]);
 
   return null;
 }
