@@ -328,31 +328,39 @@ router.post("/calendar/extract-document", async (req, res) => {
   }
 });
 
-// ── Upcoming events (next 14 days, all projects) ────────────────────────────
-router.get("/calendar/upcoming", async (_req, res) => {
+// ── Upcoming events (next 14 days) ─────────────────────────────────────────
+// Pass ?projectId=1 to filter to a single project (omit for all projects).
+router.get("/calendar/upcoming", async (req, res) => {
   try {
     const today = new Date();
     const in14 = new Date(today);
     in14.setDate(in14.getDate() + 14);
     const todayStr = today.toISOString().split("T")[0];
     const in14Str = in14.toISOString().split("T")[0];
+    const projectIdFilter = req.query.projectId ? parseInt(req.query.projectId as string) : null;
 
-    const stored = await db.select().from(calendarEventsTable).where(
-      and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str))
-    );
+    const storedQuery = projectIdFilter
+      ? and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str), eq(calendarEventsTable.projectId, projectIdFilter))
+      : and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str));
 
-    const claims = await db.select().from(progressClaimsTable).where(
-      and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str))
-    );
+    const stored = await db.select().from(calendarEventsTable).where(storedQuery);
 
-    const photos = await db.select().from(photoSetsTable).where(
-      and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str))
-    );
+    const claimQuery = projectIdFilter
+      ? and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str), eq(progressClaimsTable.projectId, projectIdFilter))
+      : and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str));
+
+    const claims = await db.select().from(progressClaimsTable).where(claimQuery);
+
+    const photoQuery = projectIdFilter
+      ? and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str), eq(photoSetsTable.projectId, projectIdFilter))
+      : and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str));
+
+    const photos = await db.select().from(photoSetsTable).where(photoQuery);
 
     const upcoming = [
-      ...stored.map(e => ({ id: `stored-${e.id}`, type: e.type, date: e.date, title: e.title })),
-      ...claims.map(c => ({ id: `claim-${c.id}`, type: "claim-end", date: c.periodEnd, title: `Claim #${c.claimNumber} due` })),
-      ...photos.filter(p => p.captureDate).map(p => ({ id: `photo-${p.id}`, type: "photo", date: p.captureDate!, title: `Photo session — ${p.photoCount} photos` })),
+      ...stored.map(e => ({ id: `stored-${e.id}`, type: e.type, date: e.date, title: e.title, projectId: e.projectId })),
+      ...claims.map(c => ({ id: `claim-${c.id}`, type: "claim-end", date: c.periodEnd, title: `Claim #${c.claimNumber} due`, projectId: c.projectId })),
+      ...photos.filter(p => p.captureDate).map(p => ({ id: `photo-${p.id}`, type: "photo", date: p.captureDate!, title: `Photo session — ${p.photoCount} photos`, projectId: p.projectId })),
     ].sort((a, b) => a.date.localeCompare(b.date));
 
     return res.json({ upcoming });

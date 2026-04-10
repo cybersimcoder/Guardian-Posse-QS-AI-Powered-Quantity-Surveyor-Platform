@@ -9,6 +9,7 @@ import {
   ClipboardList, Send, RotateCcw, Download, Layers,
   ClipboardCheck, Clock, ShieldAlert, TrendingUp,
   Bot, Cpu, ArrowRightLeft, Zap, CircleCheck, ChevronRight,
+  Mail, CalendarClock, RefreshCw, Settings2,
 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -37,6 +38,21 @@ interface Metrics {
   noteCount: number; vendorCount: number; todoCount: number;
   photoCount: number; calendarEvents: number;
   vendorRisk: { critical: number; high: number; medium: number; low: number };
+}
+
+interface GmailStatus {
+  configured: boolean;
+  email: string | null;
+  label: string;
+  setupSteps: string[] | null;
+}
+
+interface CalendarEvent {
+  id: string;
+  type: string;
+  date: string;
+  title: string;
+  projectId?: number;
 }
 
 interface IntelNote {
@@ -82,6 +98,7 @@ function getSource(tags: string[]): { label: string; color: string; icon: typeof
   if (tags.includes("openclaw"))          return { label: "OpenClaw Agent",  color: "text-blue-400 border-blue-400/30 bg-blue-400/10",    icon: Bot };
   if (tags.includes("cyber-finding"))     return { label: "Cyber Scan",      color: "text-red-400 border-red-400/30 bg-red-400/10",        icon: ShieldAlert };
   if (tags.includes("baseline-comparison")) return { label: "Baseline Tool", color: "text-orange-400 border-orange-400/30 bg-orange-400/10", icon: ArrowRightLeft };
+  if (tags.includes("email"))             return { label: "Email Feed",      color: "text-sky-400 border-sky-400/30 bg-sky-400/10",        icon: Mail };
   if (tags.includes("auto-generated"))    return { label: "Auto",            color: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10", icon: Zap };
   return                                         { label: "Manual",          color: "text-zinc-500 border-zinc-500/30 bg-zinc-500/10",      icon: NotebookPen };
 }
@@ -125,6 +142,15 @@ export default function IntelNotesPage() {
   const [reportFocus, setReportFocus] = useState("");
   const [selectedNoteIds, setSelectedNoteIds] = useState<number[]>([]);
 
+  // Gmail feed
+  const [gmailStatus, setGmailStatus]         = useState<GmailStatus | null>(null);
+  const [gmailSyncing, setGmailSyncing]       = useState(false);
+  const [gmailSyncResult, setGmailSyncResult] = useState<{ created: number; skipped: number; total: number; folder: string } | null>(null);
+  const [showGmailSetup, setShowGmailSetup]   = useState(false);
+
+  // Calendar upcoming
+  const [upcomingEvents, setUpcomingEvents] = useState<CalendarEvent[]>([]);
+
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   async function load() {
@@ -140,6 +166,40 @@ export default function IntelNotesPage() {
       if (blRes.ok) setBaselines(await blRes.json());
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
+  }
+
+  async function loadGmailStatus() {
+    try {
+      const res = await fetch(`${API_BASE}/api/gmail/status`, { headers: apiHeaders() });
+      if (res.ok) setGmailStatus(await res.json());
+    } catch { /* non-critical */ }
+  }
+
+  async function loadUpcomingEvents() {
+    try {
+      const res = await fetch(`${API_BASE}/api/calendar/upcoming?projectId=${projectId}`, { headers: apiHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setUpcomingEvents(data.upcoming ?? []);
+      }
+    } catch { /* non-critical */ }
+  }
+
+  async function syncGmail() {
+    setGmailSyncing(true);
+    setGmailSyncResult(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/gmail/sync`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Gmail sync failed");
+      setGmailSyncResult(data);
+      await load();
+    } catch (e: any) { setError(e.message); }
+    finally { setGmailSyncing(false); }
   }
 
   async function requestApproval(note: IntelNote) {
@@ -165,7 +225,7 @@ export default function IntelNotesPage() {
     finally { setApprovalRequesting(false); }
   }
 
-  useEffect(() => { load(); }, [projectId]);
+  useEffect(() => { load(); loadGmailStatus(); loadUpcomingEvents(); }, [projectId]);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -274,8 +334,9 @@ export default function IntelNotesPage() {
       || (sourceFilter === "openclaw"   && tags.includes("openclaw"))
       || (sourceFilter === "cyber"      && tags.includes("cyber-finding"))
       || (sourceFilter === "baseline"   && tags.includes("baseline-comparison"))
+      || (sourceFilter === "email"      && tags.includes("email"))
       || (sourceFilter === "agent"      && tags.includes("auto-generated"))
-      || (sourceFilter === "manual"     && !tags.includes("auto-generated"));
+      || (sourceFilter === "manual"     && !tags.includes("auto-generated") && !tags.includes("email"));
     return matchType && matchSearch && matchBaseline && matchSource;
   });
 
@@ -284,6 +345,19 @@ export default function IntelNotesPage() {
     (n.tags ?? []).includes("auto-generated") &&
     (n.noteType === "risk" || n.noteType === "action")
   );
+
+  // Upcoming calendar deadlines (within 7 days = urgent)
+  const today = new Date();
+  const urgentDeadlines = upcomingEvents.filter(e => {
+    const d = new Date(e.date);
+    const days = Math.floor((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return days >= 0 && days <= 7 && (e.type === "regulatory" || e.type === "milestone" || e.type === "document" || e.type === "claim-end");
+  });
+  const soonDeadlines = upcomingEvents.filter(e => {
+    const d = new Date(e.date);
+    const days = Math.floor((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return days > 7 && days <= 14;
+  });
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -432,6 +506,125 @@ export default function IntelNotesPage() {
             </div>
           </div>
         )}
+
+        {/* ── Upcoming Deadlines (Calendar) ─────────────────────────────── */}
+        {(urgentDeadlines.length > 0 || soonDeadlines.length > 0) && (
+          <div className="bg-card border border-orange-400/30 rounded-xl overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-orange-400/20 bg-orange-400/5">
+              <CalendarClock className="w-4 h-4 text-orange-400" />
+              <span className="text-sm font-bold text-orange-300">Upcoming Deadlines</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded bg-orange-400/20 text-orange-300 text-[10px] font-bold">{urgentDeadlines.length + soonDeadlines.length}</span>
+              <span className="text-[10px] text-muted-foreground ml-1">— from your project calendar</span>
+            </div>
+            <div className="divide-y divide-border/30">
+              {urgentDeadlines.map(ev => {
+                const daysLeft = Math.floor((new Date(ev.date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                return (
+                  <div key={ev.id} className="flex items-center gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border border-red-400/30 bg-red-400/10">
+                      <CalendarClock className="w-3.5 h-3.5 text-red-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold truncate">{ev.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{new Date(ev.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
+                    </div>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold border border-red-400/30 bg-red-400/10 text-red-400 flex-shrink-0">
+                      {daysLeft === 0 ? "Today" : `${daysLeft}d`}
+                    </span>
+                  </div>
+                );
+              })}
+              {soonDeadlines.map(ev => {
+                const daysLeft = Math.floor((new Date(ev.date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                return (
+                  <div key={ev.id} className="flex items-center gap-3 px-4 py-3 hover:bg-white/3 transition-colors opacity-80">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border border-orange-400/30 bg-orange-400/10">
+                      <CalendarDays className="w-3.5 h-3.5 text-orange-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold truncate">{ev.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{new Date(ev.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
+                    </div>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold border border-orange-400/30 bg-orange-400/10 text-orange-400 flex-shrink-0">
+                      {daysLeft}d
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── Gmail Email Feed ───────────────────────────────────────────── */}
+        <div className="bg-card border border-sky-400/20 rounded-xl overflow-hidden">
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-sky-400/15 bg-sky-400/5">
+            <Mail className="w-4 h-4 text-sky-400" />
+            <span className="text-sm font-bold text-sky-300">Gmail Email Feed</span>
+            {gmailStatus?.configured && (
+              <span className="ml-1 px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 text-[10px] font-bold">{gmailStatus.email}</span>
+            )}
+            <span className="text-[10px] text-muted-foreground ml-1">
+              {gmailStatus?.configured
+                ? `— syncing from "${gmailStatus.label}" label`
+                : "— add credentials to start pulling emails into notes"}
+            </span>
+            <button
+              onClick={() => setShowGmailSetup(v => !v)}
+              className="ml-auto flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+              <Settings2 className="w-3 h-3" /> Setup
+            </button>
+          </div>
+
+          {/* Setup guide — shown when not configured or user opens it */}
+          {showGmailSetup && gmailStatus?.setupSteps && (
+            <div className="px-4 py-3 border-b border-sky-400/10 bg-sky-400/3">
+              <p className="text-[10px] font-mono text-sky-300 uppercase tracking-wider mb-2">Setup: Gmail App Password</p>
+              <ol className="space-y-1">
+                {gmailStatus.setupSteps.map((step, i) => (
+                  <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground">
+                    <span className="w-4 h-4 rounded-full bg-sky-400/15 text-sky-400 text-[9px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <p className="text-[10px] text-muted-foreground/60 mt-2">
+                Works with Google Workspace accounts (racollins@nls.solutions) — App Passwords bypass the need for full OAuth setup.
+              </p>
+            </div>
+          )}
+
+          <div className="px-4 py-3 flex items-center gap-3 flex-wrap">
+            {gmailStatus?.configured ? (
+              <>
+                <button
+                  onClick={syncGmail}
+                  disabled={gmailSyncing}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold hover:bg-sky-500/25 transition-colors disabled:opacity-50">
+                  {gmailSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                  {gmailSyncing ? "Syncing…" : "Sync from Gmail"}
+                </button>
+                {gmailSyncResult && (
+                  <span className="text-[11px] text-muted-foreground">
+                    {gmailSyncResult.created > 0
+                      ? <span className="text-sky-400 font-semibold">{gmailSyncResult.created} new note{gmailSyncResult.created !== 1 ? "s" : ""} created</span>
+                      : "All emails already synced"}
+                    {" "}({gmailSyncResult.total} emails checked in <span className="italic">{gmailSyncResult.folder}</span>)
+                  </span>
+                )}
+                <button
+                  onClick={() => setSourceFilter("email")}
+                  className="ml-auto text-[10px] text-sky-400/70 hover:text-sky-400 transition-colors flex items-center gap-1">
+                  <Mail className="w-3 h-3" /> View email notes
+                </button>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground/70">
+                <Mail className="w-3.5 h-3.5 text-sky-400/50" />
+                Add <code className="px-1 py-0.5 rounded bg-muted text-[10px]">GMAIL_EMAIL</code> and <code className="px-1 py-0.5 rounded bg-muted text-[10px]">GMAIL_APP_PASSWORD</code> as Replit secrets, then click Setup above for instructions.
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* ── Report Builder ─────────────────────────────────────────────── */}
         {showReport && (
@@ -642,6 +835,7 @@ export default function IntelNotesPage() {
               <option value="openclaw">OpenClaw</option>
               <option value="cyber">Cyber Scan</option>
               <option value="baseline">Baseline Tool</option>
+              <option value="email">Email Feed</option>
               <option value="manual">Manual Entry</option>
             </select>
             {baselines.length > 0 && (

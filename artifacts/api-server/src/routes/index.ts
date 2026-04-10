@@ -56,6 +56,7 @@ import supplyChainRouter from "./supply-chain";
 import intelNotesRouter from "./intel-notes";
 import baselinesRouter from "./baselines";
 import commandLogRouter from "./command-log";
+import gmailRouter from "./gmail";
 
 const router: IRouter = Router();
 
@@ -123,6 +124,7 @@ protectedRouter.use(supplyChainRouter);
 protectedRouter.use(intelNotesRouter);
 protectedRouter.use(baselinesRouter);
 protectedRouter.use(commandLogRouter);
+protectedRouter.use(gmailRouter);
 
 router.use(protectedRouter);
 
