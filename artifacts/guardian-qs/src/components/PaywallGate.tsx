@@ -321,20 +321,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const checkExistingAccess = useCallback(async (userEmail: string) => {
     setStep("loading");
-    if (ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/signup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: userEmail.toLowerCase(), name: "Admin" }),
-        });
-        const data = await res.json();
-        grantAccess(userEmail, data.token);
-      } catch {
-        grantAccess(userEmail);
-      }
-      return;
-    }
     try {
       const res  = await fetch(`${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(userEmail)}`);
       const data = await res.json();
@@ -404,14 +390,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
     const saved = getStoredEmail();
     const token = getStoredToken();
     if (saved && !token) {
-      // Email exists but no session token — force re-authentication
-      // Admin emails: silently refresh access rather than showing the login screen
-      if (ADMIN_EMAILS.includes(saved.toLowerCase())) {
-        checkExistingAccess(saved);
-        return;
-      }
+      // Email exists but no session token — force re-authentication via OTP
       clearSession();
-      setStep("signup");
+      if (ADMIN_EMAILS.includes(saved.toLowerCase())) {
+        // Pre-fill the sign-in form with the admin email
+        setSigninEmail(saved);
+        setStep("signin");
+      } else {
+        setStep("signup");
+      }
       return;
     }
     if (saved) {
@@ -472,7 +459,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
     if (!inputEmail.trim() || !agreedToTerms) return;
     const normalizedEmail = inputEmail.trim().toLowerCase();
     if (ADMIN_EMAILS.includes(normalizedEmail)) {
-      checkExistingAccess(normalizedEmail);
+      // Admin accounts must sign in via OTP — redirect to sign-in flow
+      setSigninEmail(normalizedEmail);
+      setStep("signin");
       return;
     }
     setSignupStep(2);
@@ -494,7 +483,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
     const normalizedEmail = inputEmail.trim().toLowerCase();
 
     if (ADMIN_EMAILS.includes(normalizedEmail)) {
-      checkExistingAccess(normalizedEmail);
+      // Admin accounts must sign in via OTP — redirect to sign-in flow
+      setSigninEmail(normalizedEmail);
+      setStep("signin");
       return;
     }
 
@@ -540,11 +531,6 @@ export function PaywallGate({ children }: PaywallGateProps) {
     setError("");
     const normalizedEmail = signinEmail.trim().toLowerCase();
     if (!normalizedEmail) return;
-
-    if (ADMIN_EMAILS.includes(normalizedEmail)) {
-      await checkExistingAccess(normalizedEmail);
-      return;
-    }
 
     if (!otpSent) {
       setOtpSending(true);

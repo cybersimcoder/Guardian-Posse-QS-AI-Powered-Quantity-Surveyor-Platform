@@ -95,12 +95,11 @@ router.post('/auth/signup', async (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase();
   const trimmedName = name?.trim() ?? '';
-  const isAdmin = ADMIN_EMAILS.includes(normalizedEmail);
 
-  if (isAdmin) {
-    logSession({ email: normalizedEmail, name: trimmedName, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req, utmSource, utmMedium, utmCampaign, referrer });
-    const token = generateToken(normalizedEmail, true);
-    return res.json({ active: true, isAdmin: true, firstTime: false, token });
+  // Admin emails must verify identity via OTP — no token issued here.
+  // Return a flag so the client can redirect them to the OTP sign-in flow.
+  if (ADMIN_EMAILS.includes(normalizedEmail)) {
+    return res.json({ requiresOtp: true, isAdmin: true, firstTime: false });
   }
 
   const existing = await db.select().from(leadsTable).where(eq(leadsTable.email, normalizedEmail)).limit(1);
@@ -190,13 +189,6 @@ router.post('/auth/verify-otp', async (req, res) => {
   if (!email || !code) return res.status(400).json({ error: 'Email and code are required' });
 
   const normalizedEmail = email.trim().toLowerCase();
-  const isAdmin = ADMIN_EMAILS.includes(normalizedEmail);
-
-  if (isAdmin) {
-    logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req });
-    const token = generateToken(normalizedEmail, true);
-    return res.json({ active: true, isAdmin: true, token });
-  }
 
   const entry = otpStore.get(normalizedEmail);
   if (!entry) {
@@ -223,6 +215,13 @@ router.post('/auth/verify-otp', async (req, res) => {
   }
 
   otpStore.delete(normalizedEmail);
+
+  // Admin emails get full access after OTP is verified — no subscription check needed.
+  if (ADMIN_EMAILS.includes(normalizedEmail)) {
+    logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: true, hasSubscription: true, req });
+    const token = generateToken(normalizedEmail, true);
+    return res.json({ active: true, isAdmin: true, token });
+  }
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
   logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });
