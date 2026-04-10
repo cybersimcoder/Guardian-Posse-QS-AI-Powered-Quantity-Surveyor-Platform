@@ -8,6 +8,7 @@ import {
   CalendarDays, BookOpen, CheckCircle2, AlertTriangle,
   ClipboardList, Send, RotateCcw, Download, Layers,
   ClipboardCheck, Clock, ShieldAlert, TrendingUp,
+  Bot, Cpu, ArrowRightLeft, Zap, CircleCheck, ChevronRight,
 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -76,6 +77,15 @@ function getNoteTypeConfig(type: string) {
   return NOTE_TYPES.find(t => t.value === type) ?? NOTE_TYPES[0];
 }
 
+// Derive note source from tags — this is how we know if an agent or tool created it
+function getSource(tags: string[]): { label: string; color: string; icon: typeof Bot } {
+  if (tags.includes("openclaw"))          return { label: "OpenClaw Agent",  color: "text-blue-400 border-blue-400/30 bg-blue-400/10",    icon: Bot };
+  if (tags.includes("cyber-finding"))     return { label: "Cyber Scan",      color: "text-red-400 border-red-400/30 bg-red-400/10",        icon: ShieldAlert };
+  if (tags.includes("baseline-comparison")) return { label: "Baseline Tool", color: "text-orange-400 border-orange-400/30 bg-orange-400/10", icon: ArrowRightLeft };
+  if (tags.includes("auto-generated"))    return { label: "Auto",            color: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10", icon: Zap };
+  return                                         { label: "Manual",          color: "text-zinc-500 border-zinc-500/30 bg-zinc-500/10",      icon: NotebookPen };
+}
+
 export default function IntelNotesPage() {
   const { id: projectId } = useParams<{ id: string }>();
 
@@ -86,6 +96,7 @@ export default function IntelNotesPage() {
   const [error, setError]             = useState<string | null>(null);
   const [search, setSearch]           = useState("");
   const [typeFilter, setTypeFilter]   = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [baselineFilter, setBaselineFilter] = useState<string>("all");
   const [showEditor, setShowEditor]   = useState(false);
   const [saving, setSaving]           = useState(false);
@@ -255,11 +266,24 @@ export default function IntelNotesPage() {
   }
 
   const filteredNotes = notes.filter(n => {
+    const tags = n.tags ?? [];
     const matchType     = typeFilter === "all" || n.noteType === typeFilter;
     const matchBaseline = baselineFilter === "all" || String(n.baselineId ?? "") === baselineFilter || (baselineFilter === "none" && !n.baselineId);
-    const matchSearch   = !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase()) || (n.tags ?? []).some(t => t.toLowerCase().includes(search.toLowerCase()));
-    return matchType && matchSearch && matchBaseline;
+    const matchSearch   = !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase()) || tags.some(t => t.toLowerCase().includes(search.toLowerCase()));
+    const matchSource   = sourceFilter === "all"
+      || (sourceFilter === "openclaw"   && tags.includes("openclaw"))
+      || (sourceFilter === "cyber"      && tags.includes("cyber-finding"))
+      || (sourceFilter === "baseline"   && tags.includes("baseline-comparison"))
+      || (sourceFilter === "agent"      && tags.includes("auto-generated"))
+      || (sourceFilter === "manual"     && !tags.includes("auto-generated"));
+    return matchType && matchSearch && matchBaseline && matchSource;
   });
+
+  // Agent tasks: open auto-generated risk/action notes that need human action
+  const agentTasks = notes.filter(n =>
+    (n.tags ?? []).includes("auto-generated") &&
+    (n.noteType === "risk" || n.noteType === "action")
+  );
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -279,7 +303,7 @@ export default function IntelNotesPage() {
             </div>
             <div>
               <h1 className="text-xl font-display font-bold text-foreground">Intelligence Notebook</h1>
-              <p className="text-xs text-muted-foreground">Observations · recommendations · risks · report builder</p>
+              <p className="text-xs text-muted-foreground">Central hub for all findings — OpenClaw agent results, cybersecurity scans, and baseline comparisons auto-feed here</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -349,6 +373,63 @@ export default function IntelNotesPage() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── Agent Task Queue ───────────────────────────────────────────── */}
+        {agentTasks.length > 0 && (
+          <div className="bg-card border border-yellow-400/30 rounded-xl overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-yellow-400/20 bg-yellow-400/5">
+              <Cpu className="w-4 h-4 text-yellow-400" />
+              <span className="text-sm font-bold text-yellow-300">Agent Task Queue</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded bg-yellow-400/20 text-yellow-300 text-[10px] font-bold">{agentTasks.length}</span>
+              <span className="text-[10px] text-muted-foreground ml-1">— open findings from automated agents that need your review</span>
+            </div>
+            <div className="divide-y divide-border/30">
+              {agentTasks.slice(0, 5).map(task => {
+                const src = getSource(task.tags ?? []);
+                const SrcIcon = src.icon;
+                const typeConf = getNoteTypeConfig(task.noteType);
+                const isLowConf = (task.tags ?? []).includes("low-confidence");
+                return (
+                  <div key={task.id} className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
+                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border ${src.color}`}>
+                      <SrcIcon className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-semibold truncate">{task.title}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${typeConf.bg} ${typeConf.color} flex-shrink-0`}>{typeConf.label}</span>
+                        {isLowConf && <span className="px-1.5 py-0.5 rounded text-[10px] font-bold border border-red-400/30 bg-red-400/10 text-red-400">Low Confidence</span>}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{task.rationale ?? task.body.slice(0, 120)}</p>
+                      {/* What to do line — extracted from note body */}
+                      {task.body.includes("What to do:") && (
+                        <p className="text-[11px] text-yellow-300/80 mt-1 font-medium">
+                          → {task.body.split("What to do:")[1]?.trim().slice(0, 140)}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        setSourceFilter("agent");
+                        document.querySelector(`[data-note-id="${task.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }}
+                      className="flex-shrink-0 flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 font-semibold"
+                    >
+                      View <ChevronRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+              {agentTasks.length > 5 && (
+                <div className="px-4 py-2.5 text-center">
+                  <button onClick={() => setSourceFilter("agent")} className="text-xs text-primary hover:underline">
+                    + {agentTasks.length - 5} more agent tasks — click to filter
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -554,6 +635,15 @@ export default function IntelNotesPage() {
               <option value="all">All Types</option>
               {NOTE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
+            <select value={sourceFilter} onChange={e => setSourceFilter(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-card border border-border/50 text-xs text-foreground focus:outline-none">
+              <option value="all">All Sources</option>
+              <option value="agent">Agent (auto)</option>
+              <option value="openclaw">OpenClaw</option>
+              <option value="cyber">Cyber Scan</option>
+              <option value="baseline">Baseline Tool</option>
+              <option value="manual">Manual Entry</option>
+            </select>
             {baselines.length > 0 && (
               <select value={baselineFilter} onChange={e => setBaselineFilter(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-card border border-border/50 text-xs text-foreground focus:outline-none flex items-center gap-1">
@@ -578,6 +668,7 @@ export default function IntelNotesPage() {
                 return (
                   <div
                     key={note.id}
+                    data-note-id={note.id}
                     className={`p-4 rounded-xl border bg-card transition-all ${
                       isSelected ? "border-primary/50 bg-primary/5" :
                       note.pinned ? "border-primary/30 bg-primary/5" : "border-border/50"
@@ -593,6 +684,16 @@ export default function IntelNotesPage() {
                         <p className="text-sm font-bold text-foreground truncate">{note.title}</p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
+                        {/* Source badge — where did this note come from? */}
+                        {(() => {
+                          const src = getSource(note.tags ?? []);
+                          const SrcIcon = src.icon;
+                          return (
+                            <span className={`hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border ${src.color}`}>
+                              <SrcIcon className="w-2.5 h-2.5" /> {src.label}
+                            </span>
+                          );
+                        })()}
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border capitalize ${typeConf.bg} ${typeConf.color}`}>
                           {typeConf.label}
                         </span>
@@ -609,6 +710,17 @@ export default function IntelNotesPage() {
                     </div>
 
                     <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap line-clamp-3">{note.body}</p>
+
+                    {/* "What to do" callout — prominent for agent-generated notes */}
+                    {(note.tags ?? []).includes("auto-generated") && note.body.includes("What to do:") && (
+                      <div className="flex items-start gap-2 mt-2 px-3 py-2 rounded-lg border border-yellow-400/25 bg-yellow-400/5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                        <p className="text-[11px] text-yellow-200/80 leading-relaxed font-medium">
+                          <span className="text-yellow-400 font-bold">What to do: </span>
+                          {note.body.split("What to do:")[1]?.trim().slice(0, 200)}
+                        </p>
+                      </div>
+                    )}
 
                     {/* Rationale — WHY */}
                     {note.rationale && (

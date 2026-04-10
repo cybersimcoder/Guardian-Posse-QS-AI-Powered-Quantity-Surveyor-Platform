@@ -14,6 +14,7 @@ import {
   measurementsTable,
   analysisJobsTable,
   photosTable,
+  intelNotesTable,
 } from "@workspace/db/schema";
 import { eq, and, gte, desc } from "drizzle-orm";
 import { relayState } from "../lib/guardianPosseRelay.js";
@@ -113,6 +114,54 @@ router.post("/qs/agent-result", async (req, res) => {
       .where(eq(analysisJobsTable.jobId, task_id));
 
     console.log(`[Relay] Measurement saved: id=${measurement.id} project=${projectId} value=${measuredValue} ${unit}`);
+
+    // 6. Auto-post Intel Note — keep everything internal in the notebook
+    const flagged = consensusConf != null && consensusConf < 0.7;
+    const confPct = consensusConf != null ? `${(consensusConf * 100).toFixed(0)}%` : "unknown";
+    const noteTitle = flagged
+      ? `OpenClaw Alert — Low Confidence Result: ${itemType} (${category})`
+      : `OpenClaw — Analysis Complete: ${itemType} (${category})`;
+    const noteBody = [
+      `Agent: ${agent_id ?? "external-agent"} | Task: ${task_id}`,
+      `Category: ${category} | Item: ${itemType}`,
+      `Measured: ${measuredValue} ${unit} | Confidence: ${confPct} | Method: ${method}`,
+      "",
+      flagged
+        ? "LOW CONFIDENCE — This result was flagged for human review because consensus confidence fell below 70%. Do not accept this measurement without independent verification."
+        : "Analysis completed successfully. Result has been logged to the project measurement record.",
+      "",
+      flagged
+        ? "What to do: Review the source photo or measurement, cross-check against manual readings, and either confirm the value or request re-analysis via the Project Controls dashboard."
+        : "What to do: No immediate action required. Monitor the measurement trend in the Project Controls EVM dashboard.",
+    ].join("\n");
+
+    try {
+      await db.insert(intelNotesTable).values({
+        projectId,
+        title: noteTitle.slice(0, 200),
+        body: noteBody.slice(0, 20_000),
+        noteType: flagged ? "risk" : "observation",
+        industry: "nuclear-dd",
+        tags: flagged
+          ? ["openclaw", "agent", "auto-generated", "flagged", "low-confidence"]
+          : ["openclaw", "agent", "auto-generated"],
+        linkedVendors: [],
+        linkedDocs: [],
+        isPrivate: false,
+        rationale: flagged
+          ? "OpenClaw consensus confidence was below 70%, indicating agents disagreed on the result. Human review is required before this measurement is accepted."
+          : `OpenClaw completed analysis for task ${task_id} with ${confPct} consensus confidence.`,
+        confidence: flagged ? "low" : consensusConf != null && consensusConf >= 0.9 ? "high" : "medium",
+        predictedImpact: flagged
+          ? "Accepting an unverified low-confidence measurement could produce inaccurate project data, skewing EVM outputs and compliance calculations."
+          : null,
+        dataSource: `OpenClaw agent relay — task ${task_id}`,
+      });
+      console.log(`[Relay] Intel note created for project=${projectId} flagged=${flagged}`);
+    } catch (noteErr: any) {
+      console.warn(`[Relay] Intel note creation failed (non-blocking): ${noteErr?.message}`);
+    }
+
     return res.json({ ok: true, received: task_id, measurementId: measurement.id });
 
   } catch (err: any) {
