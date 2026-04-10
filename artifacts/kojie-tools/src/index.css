@@ -62,19 +62,32 @@
   --card-foreground: 222 47% 8%;
   --popover: 220 18% 97%;
   --popover-foreground: 222 47% 8%;
-  --primary: 25 95% 48%;
+  --primary: 20 90% 36%;
   --primary-foreground: 0 0% 100%;
   --secondary: 42 55% 38%;
   --secondary-foreground: 0 0% 100%;
   --muted: 220 16% 84%;
   --muted-foreground: 220 18% 30%;
-  --accent: 25 100% 48%;
+  --accent: 20 90% 36%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 55%;
   --destructive-foreground: 0 0% 100%;
   --border: 220 16% 72%;
   --input: 220 16% 84%;
-  --ring: 25 95% 48%;
+  --ring: 20 90% 36%;
+
+  /* Burnt orange/bronze overrides for all amber, yellow, orange utilities */
+  --color-amber-300: oklch(0.62 0.14 68);
+  --color-amber-400: oklch(0.56 0.16 58);
+  --color-amber-500: oklch(0.50 0.17 50);
+  --color-amber-600: oklch(0.44 0.17 44);
+  --color-yellow-300: oklch(0.64 0.13 82);
+  --color-yellow-400: oklch(0.57 0.15 76);
+  --color-yellow-500: oklch(0.51 0.15 70);
+  --color-orange-300: oklch(0.60 0.17 42);
+  --color-orange-400: oklch(0.54 0.19 36);
+  --color-orange-500: oklch(0.48 0.19 32);
+  --color-orange-600: oklch(0.43 0.18 30);
 }
 
 /* Keep the nav always dark — it uses hardcoded white text throughout */
@@ -86,6 +99,14 @@
   --border: 217 32% 17%;
   --muted-foreground: 215 15% 86%;
   --primary: 25 95% 53%;
+  /* Restore bright colors inside the always-dark nav */
+  --color-amber-300: oklch(0.845 0.167 83.5);
+  --color-amber-400: oklch(0.828 0.189 84.4);
+  --color-amber-500: oklch(0.769 0.188 70.1);
+  --color-yellow-300: oklch(0.905 0.171 96.0);
+  --color-yellow-400: oklch(0.852 0.199 91.9);
+  --color-orange-400: oklch(0.75 0.183 55.9);
+  --color-orange-500: oklch(0.705 0.213 47.6);
 }
 
 @layer base {
@@ -176,3 +197,9 @@
   color: #c2410c;
 }
 .light .prose-custom blockquote { color: hsl(222 47% 30%); }
+.light .prose-custom h3 { color: #9a3d10; }
+.light .prose-custom ul li::before { color: #9a3d10; }
+
+/* Burnt orange/bronze for hardcoded helper classes in light mode */
+.light .teal-text { color: #9a3d10; }
+.light .gold-text { color: #8a5e10; }
