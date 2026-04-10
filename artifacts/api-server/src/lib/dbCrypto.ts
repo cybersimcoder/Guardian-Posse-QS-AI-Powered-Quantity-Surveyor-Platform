@@ -22,7 +22,7 @@ export function decrypt(ciphertext: string): string {
   const iv = Buffer.from(ivB64, "base64");
   const authTag = Buffer.from(authTagB64, "base64");
   const enc = Buffer.from(encB64, "base64");
-  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
   decipher.setAuthTag(authTag);
   return Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
 }

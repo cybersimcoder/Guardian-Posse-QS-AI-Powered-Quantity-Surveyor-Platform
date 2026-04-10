@@ -120,11 +120,11 @@ router.post("/command-log", async (req, res) => {
 router.patch("/command-log/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const allowed = ["content", "status", "priority", "entryType"] as const;
     const updates: Record<string, any> = { updatedAt: new Date() };
-    for (const key of allowed) {
-      if (req.body[key] !== undefined) updates[key] = req.body[key];
-    }
+    if (req.body.content   !== undefined) updates.content   = req.body.content;
+    if (req.body.status    !== undefined) updates.status    = req.body.status;
+    if (req.body.priority  !== undefined) updates.priority  = req.body.priority;
+    if (req.body.entryType !== undefined) updates.entryType = req.body.entryType;
 
     const [entry] = await db
       .update(commandLogTable)
