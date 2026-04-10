@@ -81,9 +81,11 @@
   --color-amber-400: oklch(0.56 0.16 58);
   --color-amber-500: oklch(0.50 0.17 50);
   --color-amber-600: oklch(0.44 0.17 44);
-  --color-yellow-300: oklch(0.64 0.13 82);
-  --color-yellow-400: oklch(0.57 0.15 76);
-  --color-yellow-500: oklch(0.51 0.15 70);
+  --color-yellow-200: oklch(0.56 0.13 84);
+  --color-yellow-300: oklch(0.50 0.14 80);
+  --color-yellow-400: oklch(0.45 0.15 74);
+  --color-yellow-500: oklch(0.40 0.14 68);
+  --color-yellow-600: oklch(0.36 0.13 62);
   --color-orange-300: oklch(0.60 0.17 42);
   --color-orange-400: oklch(0.54 0.19 36);
   --color-orange-500: oklch(0.48 0.19 32);
@@ -103,8 +105,11 @@
   --color-amber-300: oklch(0.845 0.167 83.5);
   --color-amber-400: oklch(0.828 0.189 84.4);
   --color-amber-500: oklch(0.769 0.188 70.1);
+  --color-yellow-200: oklch(0.945 0.141 101.0);
   --color-yellow-300: oklch(0.905 0.171 96.0);
   --color-yellow-400: oklch(0.852 0.199 91.9);
+  --color-yellow-500: oklch(0.795 0.184 86.0);
+  --color-yellow-600: oklch(0.681 0.162 75.8);
   --color-orange-400: oklch(0.75 0.183 55.9);
   --color-orange-500: oklch(0.705 0.213 47.6);
 }
