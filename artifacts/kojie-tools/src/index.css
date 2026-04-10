@@ -250,3 +250,39 @@
 .light .bg-amber-500   { background-color: #8a5000; }
 .light .bg-orange-400  { background-color: #b84000; }
 .light .bg-orange-500  { background-color: #a03600; }
+
+/* ── Regulations Library page — always dark bg, always vivid orange/amber/yellow ──
+   These rules have higher specificity than the .light .text-* rules above, so they
+   win in both dark mode (base case) and light mode (escape hatch).                 */
+.regulations-page .text-orange-100,
+.regulations-page .text-orange-200,
+.regulations-page .text-orange-300  { color: #fdba74; }
+.regulations-page .text-orange-400  { color: #f97316; }
+.regulations-page .text-yellow-300,
+.regulations-page .text-yellow-400  { color: #fcd34d; }
+.regulations-page .text-amber-300,
+.regulations-page .text-amber-400   { color: #fbbf24; }
+
+.light .regulations-page .text-orange-100,
+.light .regulations-page .text-orange-200,
+.light .regulations-page .text-orange-300  { color: #fdba74; }
+.light .regulations-page .text-orange-400  { color: #f97316; }
+.light .regulations-page .text-yellow-300,
+.light .regulations-page .text-yellow-400  { color: #fcd34d; }
+.light .regulations-page .text-amber-300,
+.light .regulations-page .text-amber-400   { color: #fbbf24; }
+
+/* ── Nav (always dark) — restore bright warm colours for AutoSpec tags & breadcrumbs
+   .light nav .text-* has specificity 0,2,1 > .light .text-* at 0,2,0, so wins.    */
+.light nav .text-amber-100,
+.light nav .text-amber-200,
+.light nav .text-amber-300,
+.light nav .text-amber-400,
+.light nav .text-amber-500  { color: #fbbf24; }
+.light nav .text-orange-100,
+.light nav .text-orange-200,
+.light nav .text-orange-300,
+.light nav .text-orange-400 { color: #fb923c; }
+.light nav .text-yellow-200,
+.light nav .text-yellow-300,
+.light nav .text-yellow-400 { color: #fde047; }

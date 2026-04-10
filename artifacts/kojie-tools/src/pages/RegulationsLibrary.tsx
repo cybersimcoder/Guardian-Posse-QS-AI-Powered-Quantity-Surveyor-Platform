@@ -1333,7 +1333,7 @@ export default function RegulationsLibrary() {
         canonical="/regulations-library"
       />
 
-      <div className="min-h-screen bg-gray-950 text-white">
+      <div className="regulations-page min-h-screen bg-gray-950 text-white">
         {/* Hero */}
         <div className="bg-gradient-to-b from-orange-950/30 to-transparent border-b border-white/10">
           <div className="max-w-6xl mx-auto px-4 py-14 text-center">
