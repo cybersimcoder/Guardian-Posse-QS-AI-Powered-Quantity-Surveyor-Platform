@@ -232,8 +232,21 @@
 .light .text-amber-500   { color: #572e00; }
 .light .text-amber-600   { color: #4b2600; }
 
+/* Orange — pale shades (100-300) are used as highlighted text on dark bg in dark mode;
+   in light mode they must all become dark burnt orange */
+.light .text-orange-50,
+.light .text-orange-100,
+.light .text-orange-200  { color: #8c3200; }
+
+.light .text-orange-300  { color: #7d2c00; }
+.light .text-orange-400  { color: #6f2500; }
+.light .text-orange-500  { color: #611e00; }
+.light .text-orange-600  { color: #541800; }
+
 /* Background bars (progress, indicators) — keep them rich, not washed out */
 .light .bg-yellow-400  { background-color: #a68a00; }
 .light .bg-yellow-500  { background-color: #8f7500; }
 .light .bg-amber-400   { background-color: #a06000; }
 .light .bg-amber-500   { background-color: #8a5000; }
+.light .bg-orange-400  { background-color: #b84000; }
+.light .bg-orange-500  { background-color: #a03600; }
