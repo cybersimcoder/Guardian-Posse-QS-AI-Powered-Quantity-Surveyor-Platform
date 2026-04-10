@@ -73,6 +73,7 @@ const CATEGORIES = [
       { label: "S-Curve Generator",         path: "/s-curve-generator",             desc: "Planned vs actual · EVM-ready baseline" },
       { label: "Labor Rate / Burden",       path: "/labor-rate-calculator",         desc: "Fully burdened wage rate with overhead" },
       { label: "Timeline Estimator",        path: "/timeline-estimator",            desc: "Phase duration from scope + crew size" },
+      { label: "Baseline Comparison",        path: "/baseline-comparison",           desc: "Compare CSV · XER · XLSX · PDF baselines · structured diff" },
       { label: "Calc Report Builder",       path: "/report-builder",                desc: "Multi-discipline calcs → one printable package" },
       { label: "Project Workspace",         path: "/project-workspace",             desc: "Save + organize calcs by project · exportable JSON" },
     ],

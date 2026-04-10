@@ -42,6 +42,7 @@ import MonteCarloAnalysis from "@/pages/project/monte-carlo";
 import SupplyChain from "@/pages/project/supply-chain";
 import IntelNotes from "@/pages/project/intel-notes";
 import BaselinesPage from "@/pages/project/baselines";
+import BaselineComparePage from "@/pages/project/baseline-compare";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
@@ -93,6 +94,7 @@ function Router() {
         <Route path="/projects/:id/supply-chain" component={SupplyChain} />
         <Route path="/projects/:id/intel-notes" component={IntelNotes} />
         <Route path="/projects/:id/baselines" component={BaselinesPage} />
+        <Route path="/projects/:id/baseline-compare" component={BaselineComparePage} />
 
         {/* Global Routes */}
         <Route path="/program" component={ProgramDashboard} />

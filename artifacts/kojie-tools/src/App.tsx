@@ -213,6 +213,7 @@ import MotorStartingAnalysis from "@/pages/MotorStartingAnalysis";
 import FoundationSettlement from "@/pages/FoundationSettlement";
 import SteamPipeSizing from "@/pages/SteamPipeSizing";
 import RegulationsLibrary from "@/pages/RegulationsLibrary";
+import BaselineComparison from "@/pages/BaselineComparison";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -436,6 +437,7 @@ function Router() {
           <Route path="/control-loop-response" component={ControlLoopResponse} />
           <Route path="/scada-tag-bandwidth" component={SCADATagBandwidth} />
           <Route path="/industrial-ethernet" component={IndustrialEthernet} />
+          <Route path="/baseline-comparison" component={BaselineComparison} />
           <Route component={NotFound} />
         </Switch>
       </main>

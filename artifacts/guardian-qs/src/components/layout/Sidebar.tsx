@@ -10,7 +10,7 @@ import {
   BatteryCharging, Server, DollarSign, Cable, TrendingDown, Layers, Cpu,
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
-  FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen,
+  FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -308,6 +308,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`, icon: Network,      highlight: "orange" },
     { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,  highlight: "orange" },
     { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,       highlight: "orange" },
+    { name: "Baseline Comparison",     path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft, highlight: "orange" },
     { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,  highlight: "orange" },
     { name: "Calculation Report",      path: `/projects/${projectId}/report`,           icon: FileText,     highlight: "orange" },
   ] : [];
