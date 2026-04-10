@@ -208,3 +208,32 @@
 /* Burnt orange/bronze for hardcoded helper classes in light mode */
 .light .teal-text { color: #9a3d10; }
 .light .gold-text { color: #8a5e10; }
+
+/* ─── Light-mode: darken all yellow/amber/orange text so it reads on light bg ── */
+/* These override Tailwind utility classes directly — guaranteed to take effect.   */
+/* In dark mode these colours are intentionally pale; in light mode they must be   */
+/* dark enough to pass contrast on slate/gray backgrounds.                         */
+
+.light .text-yellow-50,
+.light .text-yellow-100,
+.light .text-yellow-200  { color: #7a6200; }
+
+.light .text-yellow-300  { color: #6e5600; }
+.light .text-yellow-400  { color: #614b00; }
+.light .text-yellow-500  { color: #553f00; }
+.light .text-yellow-600  { color: #4a3500; }
+
+.light .text-amber-50,
+.light .text-amber-100,
+.light .text-amber-200   { color: #7c4a00; }
+
+.light .text-amber-300   { color: #6f4000; }
+.light .text-amber-400   { color: #633700; }
+.light .text-amber-500   { color: #572e00; }
+.light .text-amber-600   { color: #4b2600; }
+
+/* Background bars (progress, indicators) — keep them rich, not washed out */
+.light .bg-yellow-400  { background-color: #a68a00; }
+.light .bg-yellow-500  { background-color: #8f7500; }
+.light .bg-amber-400   { background-color: #a06000; }
+.light .bg-amber-500   { background-color: #8a5000; }
