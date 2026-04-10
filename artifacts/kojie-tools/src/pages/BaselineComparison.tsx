@@ -21,13 +21,19 @@ import {
   DollarSign, Users, Package, Calendar,
   Download, RefreshCcw, Eye, EyeOff, Loader2,
   ArrowRightLeft, Layers, Flag, Hash,
+  Sparkles, ArrowRight, Zap, NotebookPen, BookOpen, FileSearch,
 } from "lucide-react";
+
 import SiteMeta from "@/components/SiteMeta";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Cell, Legend,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 } from "recharts";
+
+const GQS_URL = typeof window !== "undefined"
+  ? window.location.origin.replace(/\/kojie-tools\/?$/, "/guardian-qs")
+  : "/guardian-qs";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -882,6 +888,50 @@ export default function BaselineComparison() {
                 </div>
               </div>
             )}
+
+            {/* ── Project Intelligence Bridge ──────────────────────────────── */}
+            <div className="bg-card border border-primary/30 rounded-xl overflow-hidden">
+              <div className="flex items-center gap-2 px-5 py-3 border-b border-primary/20 bg-primary/5">
+                <Zap className="w-4 h-4 text-primary" />
+                <span className="text-sm font-bold">Take this to a project</span>
+                <span className="text-[10px] text-muted-foreground ml-1">— link findings to your intelligence layer</span>
+              </div>
+              <div className="p-4 space-y-3">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Guardian Posse QS connects this comparison to your live project — files feed the Knowledge Bank, findings post to the Intelligence Notebook, and the Site Brief updates automatically.
+                </p>
+                <div className="grid sm:grid-cols-3 gap-2">
+                  {[
+                    { icon: <FileSearch className="w-3.5 h-3.5" />, label: "Document Intelligence", desc: "Upload files to Knowledge Bank and create or enrich a project", href: `${GQS_URL}/documents` },
+                    { icon: <NotebookPen className="w-3.5 h-3.5" />, label: "Intelligence Notebook", desc: "Comparison auto-posts an intel note when run inside a project", href: `${GQS_URL}/projects` },
+                    { icon: <BookOpen className="w-3.5 h-3.5" />, label: "Site Intelligence Brief", desc: "Live project brief updated from comparison findings", href: `${GQS_URL}/projects` },
+                  ].map(item => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col gap-2 p-3 rounded-xl border border-border/50 hover:border-primary/40 bg-background hover:bg-primary/5 transition-all group"
+                    >
+                      <div className="flex items-center gap-2 text-primary">{item.icon}<span className="text-xs font-bold">{item.label}</span></div>
+                      <p className="text-[10px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      <div className="flex items-center gap-1 text-[10px] text-primary font-semibold mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                        Open <ArrowRight className="w-3 h-3" />
+                      </div>
+                    </a>
+                  ))}
+                </div>
+                <a
+                  href={`${GQS_URL}/documents`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-all"
+                >
+                  <Sparkles className="w-4 h-4" /> Open Guardian Posse QS <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
           </div>
         )}
       </div>
