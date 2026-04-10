@@ -93,7 +93,7 @@ function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onCl
     try {
       const res = await fetch(`${API_BASE}/api/projects/${projectId}/dose-records`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...buildApiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
           doseRate: Number(form.doseRate),

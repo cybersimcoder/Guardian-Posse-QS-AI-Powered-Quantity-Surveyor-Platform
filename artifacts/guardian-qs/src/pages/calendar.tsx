@@ -140,7 +140,7 @@ export default function ProjectCalendar() {
     mutationFn: async () => {
       const r = await fetch(`${API_BASE}/api/calendar/events`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           title: newEvent.title,
           date: newEvent.date,
@@ -192,7 +192,7 @@ export default function ProjectCalendar() {
     try {
       const r = await fetch(`${API_BASE}/api/calendar/extract-document`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({
           entries: entries.map((e: any) => ({
             id: e.id,

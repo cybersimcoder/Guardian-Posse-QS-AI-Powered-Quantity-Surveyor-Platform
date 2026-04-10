@@ -77,7 +77,7 @@ export default function MeasurementsDashboard() {
     mutationFn: (body: object) =>
       fetch(`${API_BASE}/api/projects/${projectId}/boq`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).then(r => r.json()),
     onSuccess: () => {

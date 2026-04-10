@@ -128,7 +128,7 @@ export default function ProjectReport() {
 
   async function handleDelete(sessionId: number) {
     if (!confirm("Remove this entry from the report?")) return;
-    await fetch(`${API_BASE}/api/calc-sessions/${sessionId}?projectId=${id}`, { method: "DELETE" });
+    await fetch(`${API_BASE}/api/calc-sessions/${sessionId}?projectId=${id}`, { method: "DELETE", headers: apiHeaders() });
     qc.invalidateQueries({ queryKey: [`report-sessions-${id}`] });
   }
 
@@ -230,7 +230,7 @@ export default function ProjectReport() {
 
         {/* Report Header */}
         <div className="report-header">
-          <div className="report-logo">cpwe.biz (Guardian Posse), LLC · Russellville AR 72801</div>
+          <div className="report-logo">Collins Federal Services · Guardian Posse, LLC · Russellville, AR 72801</div>
           <div className="report-title">
             <FileText style={{ display: "inline", width: "1.1rem", height: "1.1rem", marginRight: "0.4rem", verticalAlign: "middle" }} />
             {project?.name ?? `Project #${id}`} — Calculation Summary Report
@@ -360,8 +360,8 @@ export default function ProjectReport() {
         )}
 
         <div className="report-footer">
-          <span>Kojie.works powered by Guardian Posse · cpwe.biz (Guardian Posse), LLC</span>
-          <span>Author: Robert A. Collins · Russellville AR 72801</span>
+          <span>Kojie.works powered by Guardian Posse · Collins Federal Services · Guardian Posse, LLC</span>
+          <span>Prepared by: Robert A. Collins, PE-in-Training · Russellville, AR 72801 · kojie@kojie.works</span>
         </div>
       </div>
     </>

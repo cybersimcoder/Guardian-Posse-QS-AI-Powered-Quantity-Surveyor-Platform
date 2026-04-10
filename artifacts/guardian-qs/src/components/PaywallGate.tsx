@@ -322,7 +322,17 @@ export function PaywallGate({ children }: PaywallGateProps) {
   const checkExistingAccess = useCallback(async (userEmail: string) => {
     setStep("loading");
     if (ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
-      grantAccess(userEmail);
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: userEmail.toLowerCase(), name: "Admin" }),
+        });
+        const data = await res.json();
+        grantAccess(userEmail, data.token);
+      } catch {
+        grantAccess(userEmail);
+      }
       return;
     }
     try {
@@ -395,6 +405,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
     const token = getStoredToken();
     if (saved && !token) {
       // Email exists but no session token — force re-authentication
+      // Admin emails: silently refresh access rather than showing the login screen
+      if (ADMIN_EMAILS.includes(saved.toLowerCase())) {
+        checkExistingAccess(saved);
+        return;
+      }
       clearSession();
       setStep("signup");
       return;
@@ -457,7 +472,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     if (!inputEmail.trim() || !agreedToTerms) return;
     const normalizedEmail = inputEmail.trim().toLowerCase();
     if (ADMIN_EMAILS.includes(normalizedEmail)) {
-      grantAccess(normalizedEmail);
+      checkExistingAccess(normalizedEmail);
       return;
     }
     setSignupStep(2);
@@ -479,7 +494,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
     const normalizedEmail = inputEmail.trim().toLowerCase();
 
     if (ADMIN_EMAILS.includes(normalizedEmail)) {
-      grantAccess(normalizedEmail);
+      checkExistingAccess(normalizedEmail);
       return;
     }
 

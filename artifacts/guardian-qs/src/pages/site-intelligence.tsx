@@ -285,8 +285,8 @@ export default function SiteIntelligenceBrief() {
       };
 
       const res = await fetch(`${API_BASE}/api/site-brief`, {
-        method: "POST", headers: apiHeaders(),
-        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`Server error ${res.status}`);
@@ -330,8 +330,8 @@ export default function SiteIntelligenceBrief() {
       });
 
       const res = await fetch(`${API_BASE}/api/intake/parse`, {
-        method: "POST", headers: apiHeaders(),
-        headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ content, filename: file.name }),
       });
 

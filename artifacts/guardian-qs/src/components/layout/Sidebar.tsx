@@ -13,10 +13,12 @@ import {
   FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface SidebarProps {
   projectId?: string;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 const GQS_PRO_FEATURES = [
@@ -256,10 +258,19 @@ const CALC_CATEGORIES = [
   },
 ];
 
-export function Sidebar({ projectId }: SidebarProps) {
+export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) {
   const [location] = useLocation();
   const { userEmail, signOut, openBillingPortal } = useAuth();
   const [expandedCalc, setExpandedCalc] = useState<string | null>(null);
+
+  // Auto-close mobile nav when the user navigates to a new route
+  const prevLocationRef = useRef(location);
+  useEffect(() => {
+    if (mobileOpen && onMobileClose && prevLocationRef.current !== location) {
+      onMobileClose();
+    }
+    prevLocationRef.current = location;
+  }, [location, mobileOpen, onMobileClose]);
 
   const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@gmail.com", "cpweaeo@gmail.com"]);
   const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
@@ -311,13 +322,16 @@ export function Sidebar({ projectId }: SidebarProps) {
   )?.key ?? null;
 
   return (
-    <aside className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex">
+    <aside className={mobileOpen
+      ? "w-full bg-card border-r border-border h-full flex flex-col"
+      : "w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex"
+    }>
       {/* Logo */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
         <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center shrink-0">
           <Atom className="w-4 h-4 text-orange-400" />
         </div>
-        <div>
+        <div className="flex-1 min-w-0">
           <h1 className="font-display font-black leading-none tracking-wider text-base">
             <span className="text-orange-400">KOJIE</span><span className="text-foreground">.WORKS</span>
           </h1>
@@ -330,6 +344,15 @@ export function Sidebar({ projectId }: SidebarProps) {
             Powered by Guardian Posse ↗
           </a>
         </div>
+        {mobileOpen && onMobileClose && (
+          <button
+            onClick={onMobileClose}
+            className="p-1.5 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            aria-label="Close navigation"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-2 space-y-6">

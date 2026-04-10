@@ -179,7 +179,7 @@ export default function ProjectPhotos() {
     try {
       const res = await fetch(`${API_BASE}/api/photos/${photoIds[0]}/stitch`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ segmentPhotoIds: photoIds, method: "equirectangular" }),
       });
       const job = await res.json();
