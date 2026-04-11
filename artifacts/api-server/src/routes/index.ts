@@ -58,6 +58,7 @@ import baselinesRouter from "./baselines";
 import commandLogRouter from "./command-log";
 import gmailRouter from "./gmail";
 import rwpRouter from "./rwp";
+import complianceReviewRouter from "./compliance-review";
 
 const router: IRouter = Router();
 
@@ -127,6 +128,7 @@ protectedRouter.use(baselinesRouter);
 protectedRouter.use(commandLogRouter);
 protectedRouter.use(gmailRouter);
 protectedRouter.use(rwpRouter);
+protectedRouter.use(complianceReviewRouter);
 
 router.use(protectedRouter);
 

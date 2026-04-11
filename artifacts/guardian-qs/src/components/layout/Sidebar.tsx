@@ -294,10 +294,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     {
       label: "AI Intelligence",
       items: [
-        { name: "Document Intelligence",   path: "/documents",            icon: FileCode2 },
-        { name: "Knowledge Graph",         path: "/knowledge-graph",      icon: Network,   highlight: "teal" },
-        { name: "Database Intelligence",   path: "/database-intelligence",icon: Database,  highlight: "teal" },
-        { name: "Regulatory Intelligence", path: "/reg-assist",           icon: Sparkles,  highlight: "teal" },
+        { name: "Document Intelligence",   path: "/documents",             icon: FileCode2 },
+        { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network,   highlight: "teal" },
+        { name: "Database Intelligence",   path: "/database-intelligence", icon: Database,  highlight: "teal" },
+        { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles,  highlight: "teal" },
+        { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck, highlight: "orange" },
       ],
     },
     {

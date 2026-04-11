@@ -62,6 +62,7 @@ import Certifications5082 from "@/pages/certifications-5082";
 import LicenseTerminationReport from "@/pages/license-termination-report";
 import LicenseAmendmentRequest from "@/pages/license-amendment-request";
 import PSDARannualUpdate from "@/pages/psdar-annual-update";
+import NRCComplianceReview from "@/pages/nrc-compliance-review";
 import RestrictedRelease from "@/pages/project/restricted-release";
 import LLRWManifest from "@/pages/project/llrw-manifest";
 import ProgramDashboard from "@/pages/program-dashboard";
@@ -139,6 +140,7 @@ function Router() {
         <Route path="/license-termination-report" component={LicenseTerminationReport} />
         <Route path="/license-amendment-request" component={LicenseAmendmentRequest} />
         <Route path="/psdar-annual-update" component={PSDARannualUpdate} />
+        <Route path="/nrc-compliance-review" component={NRCComplianceReview} />
         <Route path="/program" component={ProgramDashboard} />
         <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />
