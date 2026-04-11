@@ -278,52 +278,96 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@gmail.com", "cpweaeo@gmail.com"]);
   const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
 
-  const globalNav = [
-    { name: "All Projects",           path: "/",                     icon: LayoutDashboard },
-    { name: "System Reports",         path: "/reports",              icon: FileText },
-    { name: "Project Calendar",       path: "/calendar",             icon: CalendarDays,   highlight: "teal" },
-    { name: "Command Log",            path: "/command-log",          icon: NotebookPen,    highlight: "orange" },
-    { name: "Document Intelligence",  path: "/documents",            icon: FileCode2 },
-    { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
-    { name: "Database Intelligence",  path: "/database-intelligence",icon: Database,        highlight: "teal" },
-    { name: "Regulatory Intelligence", path: "/reg-assist",           icon: Sparkles,    highlight: "teal" },
-    { name: "PSDAR Builder",           path: "/psdar-builder",        icon: BookOpen,     highlight: "orange" },
-    { name: "LTP Builder",             path: "/ltp-builder",          icon: FileText,     highlight: "orange" },
-    { name: "Funding Plan Report",     path: "/funding-plan",         icon: DollarSign,   highlight: "orange" },
-    { name: "LT Readiness Checklist",  path: "/lt-checklist",        icon: CheckSquare,  highlight: "orange" },
-    { name: "Blog",                   path: "/blogs",                icon: BookOpen },
-    { name: "Community Hub",          path: "/community",            icon: Users },
-    ...(isAdminUser ? [
-      { name: "Lead Capture",  path: "/leads", icon: Mail },
-      { name: "Admin Panel",   path: "/admin", icon: Lock, highlight: "teal" },
-    ] : []),
-    { name: "Settings",               path: "/settings",             icon: Settings },
-    { name: "Legal & Compliance",     path: "/legal",                icon: Scale },
+  type NavItem = { name: string; path: string; icon: React.ElementType; highlight?: string };
+  type NavGroup = { label: string; items: NavItem[] };
+
+  const globalNavGroups: NavGroup[] = [
+    {
+      label: "Platform",
+      items: [
+        { name: "All Projects",           path: "/",              icon: LayoutDashboard },
+        { name: "System Reports",         path: "/reports",       icon: FileText },
+        { name: "Project Calendar",       path: "/calendar",      icon: CalendarDays,  highlight: "teal" },
+        { name: "Command Log",            path: "/command-log",   icon: NotebookPen,   highlight: "orange" },
+      ],
+    },
+    {
+      label: "AI Intelligence",
+      items: [
+        { name: "Document Intelligence",   path: "/documents",            icon: FileCode2 },
+        { name: "Knowledge Graph",         path: "/knowledge-graph",      icon: Network,   highlight: "teal" },
+        { name: "Database Intelligence",   path: "/database-intelligence",icon: Database,  highlight: "teal" },
+        { name: "Regulatory Intelligence", path: "/reg-assist",           icon: Sparkles,  highlight: "teal" },
+      ],
+    },
+    {
+      label: "NRC Document Builders",
+      items: [
+        { name: "PSDAR Builder",           path: "/psdar-builder", icon: BookOpen,    highlight: "orange" },
+        { name: "LTP Builder",             path: "/ltp-builder",   icon: FileText,    highlight: "orange" },
+        { name: "Funding Plan Report",     path: "/funding-plan",  icon: DollarSign,  highlight: "orange" },
+        { name: "LT Readiness Checklist",  path: "/lt-checklist",  icon: CheckSquare, highlight: "orange" },
+      ],
+    },
+    {
+      label: "Community",
+      items: [
+        { name: "Blog",           path: "/blogs",     icon: BookOpen },
+        { name: "Community Hub",  path: "/community", icon: Users },
+        ...(isAdminUser ? [
+          { name: "Lead Capture", path: "/leads", icon: Mail },
+          { name: "Admin Panel",  path: "/admin", icon: Lock, highlight: "teal" },
+        ] : []),
+        { name: "Settings",          path: "/settings", icon: Settings },
+        { name: "Legal & Compliance",path: "/legal",    icon: Scale },
+      ],
+    },
   ];
 
-  const projectNav = projectId ? [
-    { name: "Project Overview",        path: `/projects/${projectId}`,                  icon: HardHat },
-    { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,    highlight: "orange" },
-    { name: "Ask Agent Focus Group",   path: `/projects/${projectId}/ask`,              icon: MessageSquare },
-    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,    highlight: "orange" },
-    { name: "Risk Register",           path: `/projects/${projectId}/risk`,             icon: ShieldAlert,    highlight: "orange" },
-    { name: "Photo Library",           path: `/projects/${projectId}/photos`,           icon: Camera },
-    { name: "Measurement & BOQ",       path: `/projects/${projectId}/measurements`,     icon: LineChart },
-    { name: "Progress Claims",         path: `/projects/${projectId}/claims`,           icon: FileSpreadsheet },
-    { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,          icon: Shield,         highlight: "orange" },
-    { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,            icon: Zap,            highlight: "orange" },
-    { name: "Radiation Work Permits",  path: `/projects/${projectId}/rwp`,              icon: ShieldCheck,    highlight: "orange" },
-    { name: "Final Status Survey Rpt", path: `/projects/${projectId}/fssr`,             icon: FileText,       highlight: "orange" },
-    { name: "Survey Unit Classes",     path: `/projects/${projectId}/survey-units`,     icon: Grid3x3,        highlight: "orange" },
-    { name: "Survey Plan & DQO",       path: `/projects/${projectId}/survey-plan`,      icon: ClipboardList,  highlight: "orange" },
-    { name: "D&D Work Plan (DWP)",     path: `/projects/${projectId}/dwp`,              icon: HardHat,        highlight: "orange" },
-    { name: "Project Timeline",        path: `/projects/${projectId}/timeline`,         icon: CalendarDays,   highlight: "teal" },
-    { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,     highlight: "orange" },
-    { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`,     icon: Network,        highlight: "orange" },
-    { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,         highlight: "orange" },
-    { name: "Baseline Comparison",     path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft, highlight: "orange" },
-    { name: "Calculation Report",      path: `/projects/${projectId}/report`,           icon: FileText,       highlight: "orange" },
+  const projectNavGroups: NavGroup[] = projectId ? [
+    {
+      label: "Project",
+      items: [
+        { name: "Project Overview",      path: `/projects/${projectId}`,              icon: HardHat },
+        { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`,  icon: NotebookPen, highlight: "orange" },
+        { name: "Ask Agent",             path: `/projects/${projectId}/ask`,           icon: MessageSquare },
+      ],
+    },
+    {
+      label: "Field Operations",
+      items: [
+        { name: "Photo Library",      path: `/projects/${projectId}/photos`,       icon: Camera },
+        { name: "Measurement & BOQ",  path: `/projects/${projectId}/measurements`, icon: LineChart },
+        { name: "Progress Claims",    path: `/projects/${projectId}/claims`,       icon: FileSpreadsheet },
+      ],
+    },
+    {
+      label: "Radiation & NRC Compliance",
+      items: [
+        { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,       icon: Shield,        highlight: "orange" },
+        { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,         icon: Zap,           highlight: "orange" },
+        { name: "Radiation Work Permits",  path: `/projects/${projectId}/rwp`,           icon: ShieldCheck,   highlight: "orange" },
+        { name: "Survey Unit Classes",     path: `/projects/${projectId}/survey-units`,  icon: Grid3x3,       highlight: "orange" },
+        { name: "Survey Plan & DQO",       path: `/projects/${projectId}/survey-plan`,   icon: ClipboardList, highlight: "orange" },
+        { name: "D&D Work Plan (DWP)",     path: `/projects/${projectId}/dwp`,           icon: HardHat,       highlight: "orange" },
+        { name: "Final Status Survey Rpt", path: `/projects/${projectId}/fssr`,          icon: FileText,      highlight: "orange" },
+      ],
+    },
+    {
+      label: "Risk & Project Controls",
+      items: [
+        { name: "Cybersecurity",       path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,   highlight: "orange" },
+        { name: "Risk Register",       path: `/projects/${projectId}/risk`,             icon: ShieldAlert,   highlight: "orange" },
+        { name: "Project Timeline",    path: `/projects/${projectId}/timeline`,         icon: CalendarDays,  highlight: "teal" },
+        { name: "Monte Carlo Analysis",path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,    highlight: "orange" },
+        { name: "Supply Chain Intel",  path: `/projects/${projectId}/supply-chain`,     icon: Network,       highlight: "orange" },
+        { name: "Baseline Management", path: `/projects/${projectId}/baselines`,        icon: Layers,        highlight: "orange" },
+        { name: "Baseline Comparison", path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft,highlight: "orange" },
+        { name: "Calculation Report",  path: `/projects/${projectId}/report`,           icon: FileText,      highlight: "orange" },
+      ],
+    },
   ] : [];
+
 
   const toggleCalc = (key: string) =>
     setExpandedCalc(prev => prev === key ? null : key);
@@ -370,14 +414,14 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
       <div className="flex-1 overflow-y-auto px-4 py-2 space-y-6">
 
-        {/* Project Tools */}
-        {projectId && (
-          <div>
+        {/* Project Nav — grouped */}
+        {projectId && projectNavGroups.map((group) => (
+          <div key={group.label}>
             <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
-              Project Tools
+              {group.label}
             </h2>
             <nav className="space-y-0.5">
-              {projectNav.map((item) => {
+              {group.items.map((item) => {
                 const isActive = location === item.path ||
                   (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
                 const isOrange = item.highlight === "orange";
@@ -410,42 +454,48 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               })}
             </nav>
           </div>
-        )}
+        ))}
 
-        {/* Global Nav */}
-        <div>
-          <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
-            Global
-          </h2>
-          <nav className="space-y-0.5">
-            {globalNav.map((item) => {
-              const isActive = location === item.path;
-              const isOrange = (item as any).highlight === "orange";
-              return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                    isActive
-                      ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
-                      : isOrange
-                      ? "text-orange-400/80 hover:bg-orange-500/10 hover:text-orange-300"
-                      : "text-zinc-300/70 hover:bg-orange-500/5 hover:text-orange-200"
-                  )}
-                >
-                  <item.icon className={cn(
-                    "w-4 h-4 shrink-0",
-                    isActive ? "text-orange-400"
-                    : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
-                    : "text-zinc-500 group-hover:text-orange-300"
-                  )} />
-                  {item.name}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Global Nav — grouped */}
+        {globalNavGroups.map((group) => (
+          <div key={group.label}>
+            <h2 className="text-[10px] font-mono font-bold text-orange-400/50 uppercase tracking-widest mb-2 px-2">
+              {group.label}
+            </h2>
+            <nav className="space-y-0.5">
+              {group.items.map((item) => {
+                const isActive = location === item.path;
+                const isOrange = item.highlight === "orange";
+                const isTeal = item.highlight === "teal";
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                      isActive
+                        ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
+                        : isOrange
+                        ? "text-orange-400/80 hover:bg-orange-500/10 hover:text-orange-300"
+                        : isTeal
+                        ? "text-zinc-300/80 hover:bg-orange-500/5 hover:text-orange-200"
+                        : "text-zinc-300/70 hover:bg-orange-500/5 hover:text-orange-200"
+                    )}
+                  >
+                    <item.icon className={cn(
+                      "w-4 h-4 shrink-0",
+                      isActive ? "text-orange-400"
+                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
+                      : isTeal ? "text-zinc-500 group-hover:text-orange-300"
+                      : "text-zinc-500 group-hover:text-orange-300"
+                    )} />
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        ))}
 
         {/* Pro Tools */}
         <div>
