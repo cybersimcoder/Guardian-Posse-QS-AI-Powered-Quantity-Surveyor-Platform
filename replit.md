@@ -1,8 +1,16 @@
 # Guardian Posse / Kojie.works / AutoSpec — Multi-Product Platform
 
-## Recent Additions (April 2026 — NRC D&D Workflow Automation Session)
+## Recent Additions (April 2026 — NRC D&D Workflow Automation Session — Phase 2)
 
-**Guardian Posse QS — New NRC Project Pages:**
+**Guardian Posse QS — 6 New NRC D&D Document Builders (Phase 2):**
+- `ltp-builder.tsx` → `/ltp-builder` (global) — License Termination Plan builder (10 CFR 50.82(a)(9), 10 required sections). 10-section accordion form covering facility description, HSA, survey program, DCGLs, remediation, FSS plan, compliance demonstration, schedule, qualifications, public participation. Completeness progress bar. Print mode.
+- `funding-plan.tsx` → `/funding-plan` (global) — Decommissioning Funding Plan Status Report (10 CFR 50.75(f)(1)). 7-section form: facility info, trust fund status, DCE, minimum NRC financial assurance amount (10 CFR 50.75(c)(1)), projection, shortfall dashboard (red/green), certification signature. Live surplus/shortfall calculation.
+- `lt-checklist.tsx` → `/lt-checklist` (global) — License Termination Readiness Checklist. 40 NRC SRP criteria mapped to 10 CFR 20.1401–20.1403, NUREG-1757 Vol. 2 Rev. 1, 8 categories. Yes/In Progress/No/N/A status per item. Overall readiness percentage. Document reference + notes fields per criterion.
+- `project/survey-plan.tsx` → `/projects/:id/survey-plan` — MARSSIM Survey Plan & DQO Summary. 7-step EPA QA/G-4 DQO process, survey unit register with auto-calculated grid spacing, scan coverage, statistical parameters. All 9 MARSSIM sections. Print-ready.
+- `project/dwp.tsx` → `/projects/:id/dwp` — Decommissioning Work Plan. 11 sections covering scope, radiological conditions, prerequisites, hold points (QA sign-off), ALARA review, waste streams, radiation controls, completion criteria. Checkbox prerequisites. Print-ready with warning block.
+- `project/survey-units.tsx` → `/projects/:id/survey-units` — Survey Unit Classification Report (MARSSIM §5.4). Class 1/2/3 visual register with color-coded cards, HSA-derived classification basis, DCGL_EW, auto-populated MARSSIM measurement requirements, status tracking (open/in-progress/pass/fail/remediated). Summary statistics.
+
+**Guardian Posse QS — Earlier NRC Project Pages:**
 - `fssr.tsx` → `/projects/:id/fssr` — Final Status Survey Report (NUREG-1757 Vol. 2). Assembles all MARSSIM survey data, units, measurements, NCRs, field scans, smears into a print-ready FSSR. Includes Section 1-7 structure, cover page, signature blocks, statistical test summary, and field data appendices. Printable via `window.print()`.
 - `rwp.tsx` → `/projects/:id/rwp` — Radiation Work Permit management (10 CFR 20.1101 ALARA). Full CRUD with issue/close workflow. Per-permit print function generates a standalone permit document. DB-backed via `marssim_rwp_permits` table. API route: `artifacts/api-server/src/routes/rwp.ts`.
 - `psdar-builder.tsx` → `/psdar-builder` (global) — Post-Shutdown Decommissioning Activities Report builder (10 CFR 50.82(a)(4)). 6-section form covering facility info, D&D activities, schedule, cost estimate, environmental impact, and certification. Print-mode generates a formal PSDAR document.

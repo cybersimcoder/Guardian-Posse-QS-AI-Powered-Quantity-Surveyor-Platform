@@ -45,7 +45,13 @@ import BaselinesPage from "@/pages/project/baselines";
 import BaselineComparePage from "@/pages/project/baseline-compare";
 import FSSRPage from "@/pages/project/fssr";
 import RwpPage from "@/pages/project/rwp";
+import SurveyPlan from "@/pages/project/survey-plan";
+import DWPPage from "@/pages/project/dwp";
+import SurveyUnitsReport from "@/pages/project/survey-units";
 import PSDARBuilder from "@/pages/psdar-builder";
+import LTPBuilder from "@/pages/ltp-builder";
+import FundingPlan from "@/pages/funding-plan";
+import LTChecklist from "@/pages/lt-checklist";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
@@ -100,9 +106,15 @@ function Router() {
         <Route path="/projects/:id/baseline-compare" component={BaselineComparePage} />
         <Route path="/projects/:id/fssr" component={FSSRPage} />
         <Route path="/projects/:id/rwp" component={RwpPage} />
+        <Route path="/projects/:id/survey-plan" component={SurveyPlan} />
+        <Route path="/projects/:id/dwp" component={DWPPage} />
+        <Route path="/projects/:id/survey-units" component={SurveyUnitsReport} />
 
         {/* Global Routes */}
         <Route path="/psdar-builder" component={PSDARBuilder} />
+        <Route path="/ltp-builder" component={LTPBuilder} />
+        <Route path="/funding-plan" component={FundingPlan} />
+        <Route path="/lt-checklist" component={LTChecklist} />
         <Route path="/program" component={ProgramDashboard} />
         <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />

@@ -1,0 +1,397 @@
+/**
+ * Decommissioning Funding Plan (DFP) / Trust Fund Status Report
+ *
+ * Required annually by 10 CFR 50.75(f)(1) — each power reactor licensee must
+ * report the status of decommissioning funding at 2-year intervals (or annually
+ * for licensees that have begun decommissioning).
+ *
+ * Also satisfies:
+ *   - 10 CFR 50.75(b) — minimum financial assurance amounts
+ *   - NUREG-1757 Vol. 3 — Financial Assurance, Recordkeeping, and Timeliness
+ *   - NEI 07-07 — Industry Financial Assurance Guidance
+ */
+
+import { useState, useMemo } from "react";
+import {
+  DollarSign, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
+  TrendingUp, TrendingDown, AlertTriangle, Info, Building2, CalendarDays,
+} from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Progress } from "@/components/ui/progress";
+
+interface DFPState {
+  // Facility
+  facilityName: string; docketNumber: string; licenseNumber: string;
+  reactorType: string; shutdownDate: string; reportDate: string;
+  reportingPeriod: string; preparedBy: string; contactEmail: string;
+  nrcRegion: string; licenseeName: string;
+  // Current Funding Status
+  trustFundBalance: string; fundType: string; trusteeBank: string;
+  internalReserveFund: string; surety: string; govtAssurance: string;
+  lastContributionDate: string; lastContributionAmt: string;
+  // Cost Estimate
+  currentDCETotal: string; dceDate: string; dceRevision: string;
+  escalationRate: string; costBasisYear: string;
+  // Financial Assurance Calculation
+  minimumNRCAmount: string; minimumBasis: string;
+  adjustmentFactor: string; adjustmentBasis: string;
+  // Funding Projection
+  projectedCompletionYear: string; annualContribution: string;
+  projectedFundingAtCompletion: string;
+  // Shortfall / Surplus
+  shortfallCorrectionPlan: string;
+  // Certification
+  certificationStatement: string; signatoryName: string;
+  signatoryTitle: string; signatoryDate: string;
+}
+
+const defaultState: DFPState = {
+  facilityName: "", docketNumber: "", licenseNumber: "", reactorType: "",
+  shutdownDate: "", reportDate: "", reportingPeriod: "", preparedBy: "",
+  contactEmail: "", nrcRegion: "", licenseeName: "",
+  trustFundBalance: "", fundType: "external-trust", trusteeBank: "",
+  internalReserveFund: "0", surety: "0", govtAssurance: "0",
+  lastContributionDate: "", lastContributionAmt: "",
+  currentDCETotal: "", dceDate: "", dceRevision: "1", escalationRate: "3.5",
+  costBasisYear: new Date().getFullYear().toString(),
+  minimumNRCAmount: "", minimumBasis: "10 CFR 50.75(c)(1) formula",
+  adjustmentFactor: "", adjustmentBasis: "",
+  projectedCompletionYear: "", annualContribution: "", projectedFundingAtCompletion: "",
+  shortfallCorrectionPlan: "",
+  certificationStatement: "", signatoryName: "", signatoryTitle: "", signatoryDate: "",
+};
+
+const SECTIONS = [
+  { id: "facility",  label: "1. Facility & Report Information",         reg: "10 CFR 50.75(f)(1)" },
+  { id: "status",    label: "2. Current Decommissioning Fund Status",   reg: "10 CFR 50.75(e)" },
+  { id: "estimate",  label: "3. Decommissioning Cost Estimate",         reg: "NUREG-1757 Vol. 3 §4" },
+  { id: "assurance", label: "4. Minimum Financial Assurance Amount",    reg: "10 CFR 50.75(b)–(c)" },
+  { id: "projection",label: "5. Funding Projection",                    reg: "10 CFR 50.75(f)" },
+  { id: "shortfall", label: "6. Shortfall / Surplus Analysis",          reg: "10 CFR 50.75(f)(1)(v)" },
+  { id: "certify",   label: "7. Certification",                         reg: "10 CFR 50.75(f)(2)" },
+];
+
+function isComplete(val: string) { return val.trim().length > 0; }
+
+function secComplete(id: string, d: DFPState): boolean {
+  switch (id) {
+    case "facility":   return [d.facilityName, d.docketNumber, d.reportDate, d.licenseeName].every(isComplete);
+    case "status":     return [d.trustFundBalance, d.fundType, d.trusteeBank].every(isComplete);
+    case "estimate":   return [d.currentDCETotal, d.dceDate, d.escalationRate].every(isComplete);
+    case "assurance":  return [d.minimumNRCAmount, d.minimumBasis].every(isComplete);
+    case "projection": return [d.projectedCompletionYear, d.projectedFundingAtCompletion].every(isComplete);
+    case "shortfall":  return true;
+    case "certify":    return [d.signatoryName, d.signatoryTitle, d.signatoryDate].every(isComplete);
+    default:           return false;
+  }
+}
+
+export default function FundingPlan() {
+  const [d, setD] = useState<DFPState>(defaultState);
+  const [open, setOpen] = useState<Record<string, boolean>>({ facility: true });
+
+  const set = (k: keyof DFPState) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setD(prev => ({ ...prev, [k]: e.target.value }));
+  const setVal = (k: keyof DFPState, v: string) => setD(prev => ({ ...prev, [k]: v }));
+  const toggle = (id: string) => setOpen(prev => ({ ...prev, [id]: !prev[id] }));
+
+  const completedCount = SECTIONS.filter(s => secComplete(s.id, d)).length;
+  const pct = Math.round((completedCount / SECTIONS.length) * 100);
+
+  const totalFunding = useMemo(() => {
+    const trust = parseFloat(d.trustFundBalance.replace(/[^0-9.-]/g, "")) || 0;
+    const reserve = parseFloat(d.internalReserveFund.replace(/[^0-9.-]/g, "")) || 0;
+    const surety = parseFloat(d.surety.replace(/[^0-9.-]/g, "")) || 0;
+    const govt = parseFloat(d.govtAssurance.replace(/[^0-9.-]/g, "")) || 0;
+    return trust + reserve + surety + govt;
+  }, [d.trustFundBalance, d.internalReserveFund, d.surety, d.govtAssurance]);
+
+  const dce = parseFloat(d.currentDCETotal.replace(/[^0-9.-]/g, "")) || 0;
+  const minAmt = parseFloat(d.minimumNRCAmount.replace(/[^0-9.-]/g, "")) || 0;
+  const shortfall = minAmt - totalFunding;
+  const isAdequate = totalFunding >= minAmt;
+
+  const fmt = (n: number) => n > 0 ? "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—";
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 space-y-6 print:p-0">
+      <div className="hidden print:block mb-4">
+        <h1 className="text-xl font-bold">DECOMMISSIONING FUNDING PLAN — STATUS REPORT</h1>
+        <p className="text-sm">10 CFR 50.75(f)(1) | {d.facilityName} — Docket {d.docketNumber}</p>
+        <p className="text-sm">Report Period: {d.reportingPeriod} | Submitted: {d.reportDate}</p>
+        <hr className="my-2" />
+      </div>
+
+      <div className="print:hidden">
+        <div className="flex items-start justify-between flex-wrap gap-3">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <DollarSign className="h-6 w-6 text-orange-400" />
+              <h1 className="text-2xl font-bold text-white">Decommissioning Funding Plan</h1>
+            </div>
+            <p className="text-slate-400 text-sm">10 CFR 50.75(f)(1) · NUREG-1757 Vol. 3 — Financial Assurance Status Report</p>
+            <div className="flex gap-2 mt-2 flex-wrap">
+              <Badge variant="outline" className="text-xs border-orange-400 text-orange-300">10 CFR 50.75</Badge>
+              <Badge variant="outline" className="text-xs border-slate-500 text-slate-300">NUREG-1757 Vol. 3</Badge>
+              <Badge variant="outline" className="text-xs border-slate-500 text-slate-300">Annual Report</Badge>
+            </div>
+          </div>
+          <Button onClick={() => window.print()} variant="outline" className="border-slate-600">
+            <Printer className="h-4 w-4 mr-2" /> Print / Export PDF
+          </Button>
+        </div>
+
+        {/* Funding Status Dashboard */}
+        {(d.trustFundBalance || d.minimumNRCAmount) && (
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="bg-slate-800/80 border-slate-700">
+              <CardContent className="p-4 text-center">
+                <p className="text-xs text-slate-400 mb-1">Total Funds Available</p>
+                <p className="text-xl font-bold text-white">{fmt(totalFunding)}</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-slate-800/80 border-slate-700">
+              <CardContent className="p-4 text-center">
+                <p className="text-xs text-slate-400 mb-1">Min. NRC Required Amount</p>
+                <p className="text-xl font-bold text-orange-400">{fmt(minAmt)}</p>
+              </CardContent>
+            </Card>
+            <Card className={`border ${isAdequate ? "bg-green-950/40 border-green-700/50" : "bg-red-950/40 border-red-700/50"}`}>
+              <CardContent className="p-4 text-center">
+                <p className="text-xs text-slate-400 mb-1">{isAdequate ? "Funding Surplus" : "Funding Shortfall"}</p>
+                <div className="flex items-center justify-center gap-1">
+                  {isAdequate
+                    ? <TrendingUp className="h-5 w-5 text-green-400" />
+                    : <TrendingDown className="h-5 w-5 text-red-400" />}
+                  <p className={`text-xl font-bold ${isAdequate ? "text-green-400" : "text-red-400"}`}>
+                    {minAmt > 0 ? fmt(Math.abs(shortfall)) : "—"}
+                  </p>
+                </div>
+                {!isAdequate && minAmt > 0 && (
+                  <p className="text-xs text-red-300 mt-1">Corrective action required</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        <Card className="mt-4 bg-slate-800/50 border-slate-700">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-slate-300">Report Completeness</span>
+              <span className="text-sm font-bold text-orange-400">{completedCount} / {SECTIONS.length} sections</span>
+            </div>
+            <Progress value={pct} className="h-2" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {SECTIONS.map(sec => {
+        const done = secComplete(sec.id, d);
+        const isOpen = open[sec.id];
+        return (
+          <Card key={sec.id} className={`border ${done ? "border-green-700/60" : "border-slate-700"} bg-slate-900/60`}>
+            <CardHeader className="p-4 cursor-pointer flex flex-row items-center justify-between" onClick={() => toggle(sec.id)}>
+              <div className="flex items-center gap-3">
+                <DollarSign className={`h-5 w-5 ${done ? "text-green-400" : "text-orange-400"}`} />
+                <div>
+                  <p className="font-semibold text-white text-sm">{sec.label}</p>
+                  <p className="text-xs text-slate-500">{sec.reg}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {done ? <CheckCircle2 className="h-5 w-5 text-green-400" /> : <AlertCircle className="h-5 w-5 text-slate-500" />}
+                {isOpen ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+              </div>
+            </CardHeader>
+            {isOpen && (
+              <CardContent className="px-4 pb-4 pt-0 space-y-4">
+                {sec.id === "facility" && (
+                  <>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Facility Name *</Label><Input value={d.facilityName} onChange={set("facilityName")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Docket Number *</Label><Input value={d.docketNumber} onChange={set("docketNumber")} placeholder="50-000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>License Number</Label><Input value={d.licenseNumber} onChange={set("licenseNumber")} placeholder="NPF-000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Licensee Legal Name *</Label><Input value={d.licenseeName} onChange={set("licenseeName")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Report Date *</Label><Input type="date" value={d.reportDate} onChange={set("reportDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Reporting Period</Label><Input value={d.reportingPeriod} onChange={set("reportingPeriod")} placeholder="Jan 1 – Dec 31, 2025" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Reactor Type</Label>
+                        <Select value={d.reactorType} onValueChange={v => setVal("reactorType", v)}>
+                          <SelectTrigger className="bg-slate-800 border-slate-600 mt-1"><SelectValue placeholder="Select..." /></SelectTrigger>
+                          <SelectContent>{["PWR","BWR","Research Reactor","Materials License"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div><Label>Shutdown Date</Label><Input type="date" value={d.shutdownDate} onChange={set("shutdownDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>NRC Region</Label>
+                        <Select value={d.nrcRegion} onValueChange={v => setVal("nrcRegion", v)}>
+                          <SelectTrigger className="bg-slate-800 border-slate-600 mt-1"><SelectValue placeholder="Select..." /></SelectTrigger>
+                          <SelectContent>{["Region I","Region II","Region III","Region IV"].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><Label>Prepared By</Label><Input value={d.preparedBy} onChange={set("preparedBy")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Contact Email</Label><Input value={d.contactEmail} onChange={set("contactEmail")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                  </>
+                )}
+
+                {sec.id === "status" && (
+                  <>
+                    <div className="p-3 bg-blue-950/40 border border-blue-800/50 rounded text-blue-300 text-xs mb-2">
+                      <Info className="h-3 w-3 inline mr-1" />
+                      10 CFR 50.75(e) allows financial assurance through external trust funds, prepayment, surety bonds, letters of credit, government indemnity, or a combination (statement of intent for government licensees).
+                    </div>
+                    <div><Label>Fund Type *</Label>
+                      <Select value={d.fundType} onValueChange={v => setVal("fundType", v)}>
+                        <SelectTrigger className="bg-slate-800 border-slate-600 mt-1"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="external-trust">External Trust Fund (Qualified / Non-qualified)</SelectItem>
+                          <SelectItem value="prepayment">Prepayment (funds held by NRC)</SelectItem>
+                          <SelectItem value="surety">Surety Bond / Letter of Credit</SelectItem>
+                          <SelectItem value="government">Government Indemnity / Statement of Intent</SelectItem>
+                          <SelectItem value="combination">Combination of Methods</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><Label>Trust Fund Balance (as of report date) *</Label><Input value={d.trustFundBalance} onChange={set("trustFundBalance")} placeholder="$125,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Trustee / Fund Administrator *</Label><Input value={d.trusteeBank} onChange={set("trusteeBank")} placeholder="First National Bank Decommissioning Trust" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Internal Reserve Fund</Label><Input value={d.internalReserveFund} onChange={set("internalReserveFund")} placeholder="0" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Surety / Letter of Credit</Label><Input value={d.surety} onChange={set("surety")} placeholder="0" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Government Assurance</Label><Input value={d.govtAssurance} onChange={set("govtAssurance")} placeholder="0" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><Label>Last Contribution Date</Label><Input type="date" value={d.lastContributionDate} onChange={set("lastContributionDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Last Contribution Amount</Label><Input value={d.lastContributionAmt} onChange={set("lastContributionAmt")} placeholder="$8,500,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    {totalFunding > 0 && (
+                      <div className="p-3 bg-slate-800 rounded text-sm">
+                        <strong className="text-white">Total Decommissioning Funds Available:</strong>
+                        <span className="text-orange-400 ml-2 font-bold">{fmt(totalFunding)}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {sec.id === "estimate" && (
+                  <>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Current DCE Total *</Label><Input value={d.currentDCETotal} onChange={set("currentDCETotal")} placeholder="$245,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>DCE Date *</Label><Input type="date" value={d.dceDate} onChange={set("dceDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>DCE Revision</Label><Input value={d.dceRevision} onChange={set("dceRevision")} placeholder="3" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Cost Basis Year</Label><Input value={d.costBasisYear} onChange={set("costBasisYear")} placeholder="2025" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Escalation Rate (%/yr) *</Label><Input value={d.escalationRate} onChange={set("escalationRate")} placeholder="3.5" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    {dce > 0 && (
+                      <div className="p-3 bg-slate-800 rounded text-sm grid grid-cols-2 gap-4">
+                        <div><span className="text-slate-400">DCE (current dollars):</span> <strong className="text-white ml-1">{fmt(dce)}</strong></div>
+                        <div><span className="text-slate-400">Escalation rate:</span> <strong className="text-white ml-1">{d.escalationRate}%/yr</strong></div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {sec.id === "assurance" && (
+                  <>
+                    <div className="p-3 bg-amber-900/30 border border-amber-700/40 rounded text-amber-200 text-xs mb-2">
+                      <strong>10 CFR 50.75(c)(1):</strong> The minimum required amount is based on the formula: Minimum = A × L × [0.65(PE/PEr) + 0.13(Bwr/Bwrr) + 0.22(Lwr/Lwrr)], where A is the base cost indexed to current year, and L is the labor, energy, and burial cost indices. NRC publishes updated values annually.
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><Label>Minimum NRC Required Amount *</Label><Input value={d.minimumNRCAmount} onChange={set("minimumNRCAmount")} placeholder="$105,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Calculation Basis</Label><Input value={d.minimumBasis} onChange={set("minimumBasis")} placeholder="10 CFR 50.75(c)(1) formula — NRC Table 2026 indices" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div><Label>Site-Specific Adjustment Factor</Label><Input value={d.adjustmentFactor} onChange={set("adjustmentFactor")} placeholder="1.15" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Adjustment Basis</Label><Input value={d.adjustmentBasis} onChange={set("adjustmentBasis")} placeholder="Site-specific DCE exceeds minimum formula amount; higher amount applies per 10 CFR 50.75(b)(1)" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                  </>
+                )}
+
+                {sec.id === "projection" && (
+                  <>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Projected Completion Year *</Label><Input value={d.projectedCompletionYear} onChange={set("projectedCompletionYear")} placeholder="2031" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Planned Annual Contribution</Label><Input value={d.annualContribution} onChange={set("annualContribution")} placeholder="$12,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Projected Fund Balance at Completion *</Label><Input value={d.projectedFundingAtCompletion} onChange={set("projectedFundingAtCompletion")} placeholder="$280,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <p className="text-xs text-slate-500">Assumes {d.escalationRate || "3.5"}% annual investment return and {d.escalationRate || "3.5"}% cost escalation. Net real return approximately 0%.</p>
+                  </>
+                )}
+
+                {sec.id === "shortfall" && (
+                  <>
+                    {minAmt > 0 && totalFunding > 0 ? (
+                      <div className={`p-4 rounded border ${isAdequate ? "bg-green-950/40 border-green-700/50" : "bg-red-950/40 border-red-700/50"}`}>
+                        <div className="flex items-center gap-2 mb-2">
+                          {isAdequate
+                            ? <><CheckCircle2 className="h-5 w-5 text-green-400" /><span className="text-green-300 font-semibold">Funding Adequate</span></>
+                            : <><AlertTriangle className="h-5 w-5 text-red-400" /><span className="text-red-300 font-semibold">Funding Shortfall — Corrective Action Required</span></>
+                          }
+                        </div>
+                        <div className="grid grid-cols-3 gap-4 text-sm">
+                          <div><span className="text-slate-400">Available:</span> <strong className="text-white">{fmt(totalFunding)}</strong></div>
+                          <div><span className="text-slate-400">Required:</span> <strong className="text-orange-400">{fmt(minAmt)}</strong></div>
+                          <div><span className="text-slate-400">{isAdequate ? "Surplus" : "Shortfall"}:</span> <strong className={isAdequate ? "text-green-400" : "text-red-400"}>{fmt(Math.abs(shortfall))}</strong></div>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-slate-500 text-sm">Complete Sections 2 and 4 to see the shortfall/surplus analysis.</p>
+                    )}
+                    {!isAdequate && minAmt > 0 && (
+                      <div>
+                        <Label>Corrective Action Plan for Shortfall *</Label>
+                        <Textarea value={d.shortfallCorrectionPlan} onChange={set("shortfallCorrectionPlan")} rows={4} placeholder="Describe the plan to achieve full financial assurance: additional contributions scheduled, amendment to license, alternative funding mechanism, revised schedule. Cite 10 CFR 50.75(f)(1)(v) requirement..." className="bg-slate-800 border-slate-600 mt-1" />
+                      </div>
+                    )}
+                    {isAdequate && minAmt > 0 && (
+                      <p className="text-xs text-green-400">No corrective action required. Decommissioning funding is adequate per 10 CFR 50.75(f)(1).</p>
+                    )}
+                  </>
+                )}
+
+                {sec.id === "certify" && (
+                  <>
+                    <div className="p-3 bg-slate-800 rounded text-sm text-slate-300 leading-relaxed">
+                      I certify that the information provided in this Decommissioning Funding Plan Status Report is accurate and complete to the best of my knowledge and belief, and that the financial assurance maintained by {d.licenseeName || "[Licensee Name]"} for the decommissioning of {d.facilityName || "[Facility Name]"}, Docket No. {d.docketNumber || "[Docket]"}, meets the requirements of 10 CFR 50.75 as of the date of this report.
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div><Label>Signatory Name *</Label><Input value={d.signatoryName} onChange={set("signatoryName")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Signatory Title *</Label><Input value={d.signatoryTitle} onChange={set("signatoryTitle")} placeholder="Vice President, Decommissioning" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                      <div><Label>Signature Date *</Label><Input type="date" value={d.signatoryDate} onChange={set("signatoryDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                      <div>
+                        <p className="text-xs text-slate-500 mb-1">Authorized Representative Signature</p>
+                        <div className="border-b border-slate-600 h-10 mt-4 print:border-black" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500 mb-1">Date</p>
+                        <div className="border-b border-slate-600 h-10 mt-4 print:border-black" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            )}
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
