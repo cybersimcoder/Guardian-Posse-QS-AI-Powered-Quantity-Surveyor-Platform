@@ -107,8 +107,8 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       citation: "NUREG-1757 Vol. 1 §4.2",
       title: "Decommissioning Site Assessment Report (DSAR)",
       keyRequirement: "A DSAR must be submitted to the NRC before decommissioning activities begin. Includes site description, radionuclides, dose model, and DCGL derivation.",
-      coverage: "gap",
-      platformNote: "No DSAR document generator available. Site facts are embedded in project context, but a full DSAR auto-draft has not been built.",
+      coverage: "partial",
+      platformNote: "Site characterization data (survey units, COPC radionuclides, DCGL_W derivations) captured in MARSSIM module and Project Data Hub. PSDAR and LTP document builders available. Formal DSAR auto-draft template combining all site data into a single NRC-ready document not yet generated.",
       askQ: "What must be included in a Decommissioning Site Assessment Report under NUREG-1757 Vol. 1 §4.2?",
     },
     {
@@ -123,8 +123,8 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       citation: "10 CFR 20.2104",
       title: "Records of Prior Occupational Dose",
       keyRequirement: "Maintain records of occupational radiation dose for all monitored workers. Provide annual dose statements to workers.",
-      coverage: "gap",
-      platformNote: "No worker dose record or TLD tracking module on the platform.",
+      coverage: "partial",
+      platformNote: "Kojie ALARA Estimator projects annual effective dose per work zone and task, comparing against 10 CFR 20 occupational limits (5,000 mrem/yr). ALARA investigation and action levels auto-flagged. Formal individual worker TLD badge-dose records, dosimetry tracking log, and annual dose statement generation not yet implemented.",
       askQ: "What worker dose record requirements does 10 CFR 20.2104 impose on licensees?",
     },
     {
