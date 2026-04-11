@@ -295,22 +295,22 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   ];
 
   const projectNav = projectId ? [
-    { name: "Project Overview",        path: `/projects/${projectId}`,             icon: HardHat },
-    { name: "Photo Library",           path: `/projects/${projectId}/photos`,      icon: Camera },
-    { name: "Ask Agent Focus Group",   path: `/projects/${projectId}/ask`,         icon: MessageSquare },
-    { name: "Measurement & BOQ",       path: `/projects/${projectId}/measurements`,icon: LineChart },
-    { name: "Progress Claims",         path: `/projects/${projectId}/claims`,      icon: FileSpreadsheet },
-    { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,     icon: Shield,     highlight: "orange" },
-    { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,       icon: Zap,        highlight: "orange" },
-    { name: "Project Timeline",        path: `/projects/${projectId}/timeline`,    icon: CalendarDays,highlight: "teal" },
-    { name: "Risk Register",           path: `/projects/${projectId}/risk`,        icon: ShieldAlert, highlight: "orange" },
-    { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,  icon: TrendingUp,   highlight: "orange" },
-    { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`, icon: Network,      highlight: "orange" },
-    { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,  highlight: "orange" },
-    { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,       highlight: "orange" },
+    { name: "Project Overview",        path: `/projects/${projectId}`,                  icon: HardHat },
+    { name: "Intelligence Notebook",   path: `/projects/${projectId}/intel-notes`,      icon: NotebookPen,    highlight: "orange" },
+    { name: "Ask Agent Focus Group",   path: `/projects/${projectId}/ask`,              icon: MessageSquare },
+    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,    highlight: "orange" },
+    { name: "Risk Register",           path: `/projects/${projectId}/risk`,             icon: ShieldAlert,    highlight: "orange" },
+    { name: "Photo Library",           path: `/projects/${projectId}/photos`,           icon: Camera },
+    { name: "Measurement & BOQ",       path: `/projects/${projectId}/measurements`,     icon: LineChart },
+    { name: "Progress Claims",         path: `/projects/${projectId}/claims`,           icon: FileSpreadsheet },
+    { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,          icon: Shield,         highlight: "orange" },
+    { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,            icon: Zap,            highlight: "orange" },
+    { name: "Project Timeline",        path: `/projects/${projectId}/timeline`,         icon: CalendarDays,   highlight: "teal" },
+    { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,     highlight: "orange" },
+    { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`,     icon: Network,        highlight: "orange" },
+    { name: "Baseline Management",     path: `/projects/${projectId}/baselines`,        icon: Layers,         highlight: "orange" },
     { name: "Baseline Comparison",     path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft, highlight: "orange" },
-    { name: "Cybersecurity",           path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,  highlight: "orange" },
-    { name: "Calculation Report",      path: `/projects/${projectId}/report`,           icon: FileText,     highlight: "orange" },
+    { name: "Calculation Report",      path: `/projects/${projectId}/report`,           icon: FileText,       highlight: "orange" },
   ] : [];
 
   const toggleCalc = (key: string) =>
