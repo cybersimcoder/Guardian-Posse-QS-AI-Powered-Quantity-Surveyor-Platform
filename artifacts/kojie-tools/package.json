@@ -77,6 +77,6 @@
   "dependencies": {
     "html-to-image": "^1.11.13",
     "pdfjs-dist": "^5.4.296",
-    "xlsx": "^0.18.5"
+    "read-excel-file": "^5.8.6"
   }
 }

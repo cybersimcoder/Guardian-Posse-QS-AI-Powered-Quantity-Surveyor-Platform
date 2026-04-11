@@ -124,9 +124,9 @@ function parseXER(text: string): ParsedRow[] {
 
 async function parseXLSX(buffer: ArrayBuffer): Promise<ParsedRow[]> {
   try {
-    const XLSX = await import("xlsx");
-    const wb = XLSX.read(buffer, { type: "array" }); const ws = wb.Sheets[wb.SheetNames[0]];
-    const data: string[][] = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false }) as string[][];
+    const { default: readXlsxFile } = await import("read-excel-file");
+    const rows = await readXlsxFile(buffer as unknown as File);
+    const data: string[][] = rows.map(row => row.map(cell => String(cell ?? "")));
     return data.length < 2 ? [] : parseCSV(data.map(r => r.join(",")).join("\n"));
   } catch { return []; }
 }
