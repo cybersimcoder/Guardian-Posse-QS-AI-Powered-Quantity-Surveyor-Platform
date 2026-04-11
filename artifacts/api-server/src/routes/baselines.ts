@@ -385,7 +385,7 @@ Return ONLY valid JSON:
         );
 
         if (aiRes.ok) {
-          const aiJson = await aiRes.json();
+          const aiJson = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
           const parsed = JSON.parse(aiJson.choices?.[0]?.message?.content ?? "{}");
           findings  = parsed.findings ?? [];
           riskScore = parsed.riskScore ?? 50;

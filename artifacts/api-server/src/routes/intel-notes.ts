@@ -299,7 +299,7 @@ Do NOT include generic filler — every sentence should contain actionable intel
 
     if (!aiRes.ok) throw new Error(`AI error: ${aiRes.status}`);
 
-    const aiJson = await aiRes.json();
+    const aiJson = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
     const report = aiJson.choices?.[0]?.message?.content ?? "Report generation failed.";
 
     res.json({ report, noteCount: notes.length, project: project?.name });

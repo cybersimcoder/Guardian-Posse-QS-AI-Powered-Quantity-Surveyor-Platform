@@ -165,7 +165,7 @@ Focus on:
       throw new Error(`AI error: ${aiRes.status} — ${errText.slice(0, 200)}`);
     }
 
-    const aiJson = await aiRes.json();
+    const aiJson = await aiRes.json() as { choices: Array<{ message: { content: string } }> };
     const rawText = aiJson.choices?.[0]?.message?.content ?? "{}";
     let parsed: any;
     try { parsed = JSON.parse(rawText); } catch { parsed = {}; }

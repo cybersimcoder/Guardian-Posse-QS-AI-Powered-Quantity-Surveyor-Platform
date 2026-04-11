@@ -152,7 +152,8 @@ async function parseDocx(buffer: Buffer): Promise<{ text: string; metadata: Reco
 // ── XLSX / XLS Parser ─────────────────────────────────────────────────────────
 async function parseXlsx(buffer: Buffer): Promise<{ text: string; metadata: Record<string, string | number> }> {
   const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buffer);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await wb.xlsx.load(buffer as any);
   const parts: string[] = [];
   let totalRows = 0;
 
