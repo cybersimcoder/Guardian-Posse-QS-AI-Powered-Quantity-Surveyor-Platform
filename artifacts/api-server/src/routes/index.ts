@@ -59,6 +59,7 @@ import commandLogRouter from "./command-log";
 import gmailRouter from "./gmail";
 import rwpRouter from "./rwp";
 import complianceReviewRouter from "./compliance-review";
+import documentAssistRouter from "./document-assist";
 
 const router: IRouter = Router();
 
@@ -129,6 +130,7 @@ protectedRouter.use(commandLogRouter);
 protectedRouter.use(gmailRouter);
 protectedRouter.use(rwpRouter);
 protectedRouter.use(complianceReviewRouter);
+protectedRouter.use(documentAssistRouter);
 
 router.use(protectedRouter);
 

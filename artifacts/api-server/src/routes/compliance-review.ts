@@ -25,6 +25,7 @@ import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
+import { sanitizeAiInput, sanitizeForPrompt, PromptInjectionError } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
@@ -299,8 +300,24 @@ router.post("/compliance-review", async (req, res) => {
     return res.status(400).json({ error: "documentType and documentContent are required" });
   }
 
-  const srpEntry = SRP_CRITERIA[documentType];
-  const docName  = DOCUMENT_NAMES[documentType] ?? documentType;
+  // ── Prompt injection defense ─────────────────────────────────────────────────
+  let safeDocType: string, safeContent: string;
+  try {
+    safeDocType = sanitizeAiInput(documentType, "documentType");
+    safeContent = sanitizeAiInput(documentContent, "currentContent", 12_000);
+  } catch (err) {
+    if (err instanceof PromptInjectionError) {
+      console.warn(JSON.stringify({
+        ts: new Date().toISOString(), type: "PROMPT_INJECTION_BLOCKED",
+        route: "compliance-review", field: err.fieldName, attackType: err.attackType,
+      }));
+      return res.status(400).json({ error: "Input contains disallowed content." });
+    }
+    return res.status(400).json({ error: "Invalid input." });
+  }
+
+  const srpEntry = SRP_CRITERIA[safeDocType];
+  const docName  = DOCUMENT_NAMES[safeDocType] ?? safeDocType;
 
   const criteriaBlock = srpEntry
     ? `\nNUREG-1757 SRP CRITERIA FOR THIS DOCUMENT TYPE (${srpEntry.guidance}):\n${srpEntry.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n`
@@ -348,7 +365,7 @@ DOCUMENT TYPE: ${docName}
 ${criteriaBlock}${siteCtx}${kbCtx}
 ${projectContext ? `\nPROJECT DATA CONTEXT:\n${JSON.stringify(projectContext, null, 2)}\n` : ""}
 DOCUMENT CONTENT TO REVIEW:
-${documentContent}
+${safeContent}
 
 Review this document against every NUREG-1757 SRP criterion listed above. Score each criterion. Identify all likely NRC RAIs and critical deficiencies. Be specific — cite the actual content (or lack thereof) in the document when explaining each finding.
 `.trim();

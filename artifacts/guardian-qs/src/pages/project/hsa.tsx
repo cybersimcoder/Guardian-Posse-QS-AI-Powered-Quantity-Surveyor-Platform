@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { AIAssistButton } from "@/components/AIAssistButton";
 
 interface AOPC {
   id: string;
@@ -289,10 +290,19 @@ export default function HSABuilder() {
                 {sec.id === "records" && (
                   <>
                     <div><Label>Operating Records Available *</Label><Input value={d.operatingRecordsAvailable} onChange={set("operatingRecordsAvailable")} placeholder="Operating logs, plant history reports, radiological chemistry records (1974–2021)" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Operating Records Summary *</Label><Textarea value={d.operatingRecordsSummary} onChange={set("operatingRecordsSummary")} rows={3} placeholder="Summarize facility operating history from records. Include startup, power levels, significant operational events, fuel history, primary coolant chemistry, corrosion products..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Radiological Chemistry Records</Label><Textarea value={d.chemistryRecords} onChange={set("chemistryRecords")} rows={2} placeholder="Coolant activity data, isotopic characterization (Co-58/60, Cs-134/137, etc.), trends over operating life..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Operating Records Summary *</Label><AIAssistButton documentType="hsa" sectionId="operatingRecordsSummary" fieldLabel="Operating Records Summary" currentContent={d.operatingRecordsSummary} onApply={v => setVal("operatingRecordsSummary", v)} /></div>
+                      <Textarea value={d.operatingRecordsSummary} onChange={set("operatingRecordsSummary")} rows={3} placeholder="Summarize facility operating history from records. Include startup, power levels, significant operational events, fuel history, primary coolant chemistry, corrosion products..." className="bg-slate-800 border-slate-600" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Radiological Chemistry Records</Label><AIAssistButton documentType="hsa" sectionId="chemistryRecords" fieldLabel="Radiological Chemistry Records" currentContent={d.chemistryRecords} onApply={v => setVal("chemistryRecords", v)} /></div>
+                      <Textarea value={d.chemistryRecords} onChange={set("chemistryRecords")} rows={2} placeholder="Coolant activity data, isotopic characterization (Co-58/60, Cs-134/137, etc.), trends over operating life..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Maintenance & Repair Records</Label><Textarea value={d.maintenanceRecords} onChange={set("maintenanceRecords")} rows={2} placeholder="Major maintenance activities involving radiological components; known spills, leaks, or contamination events during maintenance..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Accident & Incident Records *</Label><Textarea value={d.accidentIncidentRecords} onChange={set("accidentIncidentRecords")} rows={3} placeholder="LERs, 10 CFR 50.72/73 notifications, contamination events, spills, leaks to environment. Include UFSAR accident analyses with radiological consequences..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Accident & Incident Records *</Label><AIAssistButton documentType="hsa" sectionId="accidentIncidentRecords" fieldLabel="Accident & Incident Records" currentContent={d.accidentIncidentRecords} onApply={v => setVal("accidentIncidentRecords", v)} /></div>
+                      <Textarea value={d.accidentIncidentRecords} onChange={set("accidentIncidentRecords")} rows={3} placeholder="LERs, 10 CFR 50.72/73 notifications, contamination events, spills, leaks to environment. Include UFSAR accident analyses with radiological consequences..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Waste Disposal Records</Label><Textarea value={d.wasteDisposalRecords} onChange={set("wasteDisposalRecords")} rows={2} placeholder="Historical LLRW disposal: manifests, burial sites, on-site waste impoundments, septic systems, underground storage tanks..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Previous Survey Reports</Label><Input value={d.previousSurveyReports} onChange={set("previousSurveyReports")} placeholder="Prior radiological surveys (scoping, characterization, independent verification surveys)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>NRC Correspondence & Inspections</Label><Input value={d.nrcCorrespondence} onChange={set("nrcCorrespondence")} placeholder="Inspection reports, enforcement actions, NOVs, escalated enforcement history relevant to radiological releases" className="bg-slate-800 border-slate-600 mt-1" /></div>
@@ -302,10 +312,19 @@ export default function HSABuilder() {
 
                 {sec.id === "site" && (
                   <>
-                    <div><Label>Site Description Narrative *</Label><Textarea value={d.siteDescriptionNarrative} onChange={set("siteDescriptionNarrative")} rows={4} placeholder="Describe the site geography, facility layout, structures, and general setting. Include approximate site area, major structures (reactor building, turbine building, radwaste building, auxiliary building), water features, proximity to public access areas..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Site Description Narrative *</Label><AIAssistButton documentType="hsa" sectionId="siteDescriptionNarrative" fieldLabel="Site Description Narrative" currentContent={d.siteDescriptionNarrative} onApply={v => setVal("siteDescriptionNarrative", v)} /></div>
+                      <Textarea value={d.siteDescriptionNarrative} onChange={set("siteDescriptionNarrative")} rows={4} placeholder="Describe the site geography, facility layout, structures, and general setting. Include approximate site area, major structures (reactor building, turbine building, radwaste building, auxiliary building), water features, proximity to public access areas..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Facility Layout Description</Label><Textarea value={d.facilityLayout} onChange={set("facilityLayout")} rows={2} placeholder="Reference site plot plan (Drawing XYZ). Major buildings: Reactor Building (160,000 ft²), Turbine Building (80,000 ft²), Radwaste Building (40,000 ft²), Auxiliary Building (60,000 ft²)..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Radioactive Systems & Components *</Label><Textarea value={d.systemsAndComponents} onChange={set("systemsAndComponents")} rows={3} placeholder="List all systems that contacted radioactive material: RCS, CVCS, ECCS, spent fuel pool, radwaste system, primary sampling, steam generators, reactor vessel internals..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Processes Involving Radiation *</Label><Textarea value={d.processesInvolvedRadiation} onChange={set("processesInvolvedRadiation")} rows={2} placeholder="Nuclear power generation, fuel storage, radwaste collection and processing, decontamination activities, chemistry sampling..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Radioactive Systems & Components *</Label><AIAssistButton documentType="hsa" sectionId="systemsAndComponents" fieldLabel="Radioactive Systems & Components" currentContent={d.systemsAndComponents} onApply={v => setVal("systemsAndComponents", v)} /></div>
+                      <Textarea value={d.systemsAndComponents} onChange={set("systemsAndComponents")} rows={3} placeholder="List all systems that contacted radioactive material: RCS, CVCS, ECCS, spent fuel pool, radwaste system, primary sampling, steam generators, reactor vessel internals..." className="bg-slate-800 border-slate-600" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Processes Involving Radiation *</Label><AIAssistButton documentType="hsa" sectionId="processesInvolvedRadiation" fieldLabel="Processes Involving Radiation" currentContent={d.processesInvolvedRadiation} onApply={v => setVal("processesInvolvedRadiation", v)} /></div>
+                      <Textarea value={d.processesInvolvedRadiation} onChange={set("processesInvolvedRadiation")} rows={2} placeholder="Nuclear power generation, fuel storage, radwaste collection and processing, decontamination activities, chemistry sampling..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Radioactive Storage Areas</Label><Input value={d.storageAreas} onChange={set("storageAreas")} placeholder="Spent fuel pool (active), radwaste storage building, former dry active waste storage area (Bldg. 23)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Waste Handling Areas</Label><Input value={d.wasteHandlingAreas} onChange={set("wasteHandlingAreas")} placeholder="Radwaste solidification room, resin processing area, filter area, drumming station" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -322,7 +341,10 @@ export default function HSABuilder() {
                       <div><Label>Site Inspection Date *</Label><Input type="date" value={d.inspectionDate} onChange={set("inspectionDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>Inspection Personnel</Label><Input value={d.inspectionPersonnel} onChange={set("inspectionPersonnel")} placeholder="HP Lead, Site Engineer, Environmental Specialist" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
-                    <div><Label>Visual Observations *</Label><Textarea value={d.visualObservations} onChange={set("visualObservations")} rows={4} placeholder="Document all visual observations during site walkthrough. Include areas of discoloration, staining, rust, biological growth, cracks in concrete, evidence of past spills or leaks, areas of differential settling, and any unusual odors. Reference specific rooms/areas by room number..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Visual Observations *</Label><AIAssistButton documentType="hsa" sectionId="visualObservations" fieldLabel="Visual Observations" currentContent={d.visualObservations} onApply={v => setVal("visualObservations", v)} /></div>
+                      <Textarea value={d.visualObservations} onChange={set("visualObservations")} rows={4} placeholder="Document all visual observations during site walkthrough. Include areas of discoloration, staining, rust, biological growth, cracks in concrete, evidence of past spills or leaks, areas of differential settling, and any unusual odors. Reference specific rooms/areas by room number..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Structural Condition *</Label><Textarea value={d.structuralCondition} onChange={set("structuralCondition")} rows={2} placeholder="General condition of concrete structures: reactor building slab — good condition, no visible cracks; turbine building floor — oil staining on ~200 ft² near TF-1 area; radwaste building — evidence of past liquid overflow at floor drain..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Contamination Indicators Observed</Label><Textarea value={d.contamIndicators} onChange={set("contamIndicators")} rows={2} placeholder="Contamination signs/labels on equipment in turbine building; smear survey trigger in radwaste drumming room (22,000 dpm/100cm² Cs-137); visible scale deposits in drain trenches..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Access Restrictions / Radiological Postings</Label><Input value={d.accessRestrictions} onChange={set("accessRestrictions")} placeholder="Radiation Area: reactor building Elev. 0–20 ft; High Radiation Area: steam generator compartments" className="bg-slate-800 border-slate-600 mt-1" /></div>

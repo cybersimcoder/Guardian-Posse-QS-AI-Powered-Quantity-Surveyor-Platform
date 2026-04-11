@@ -14,6 +14,7 @@
 
 import { useState, useRef } from "react";
 import { HubAutoFill } from "@/components/HubAutoFill";
+import { AIAssistButton } from "@/components/AIAssistButton";
 import {
   FileText, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   BookOpen, DollarSign, CalendarDays, Leaf, Building2, Shield, Info,
@@ -325,8 +326,11 @@ export default function PSDARBuilder() {
               ["radiologicalSurveyApproach", "Radiological Survey Approach", 3],
             ] as [keyof DecomActivities, string, number][]).map(([key, label, rows]) => (
               <div key={key}>
-                <Label className="text-xs">{label}</Label>
-                <Textarea value={(activities as any)[key]} onChange={e => setF(setActivities, key, e.target.value)} rows={rows} className="mt-1 text-xs" />
+                <div className="flex items-center justify-between mb-1">
+                  <Label className="text-xs">{label}</Label>
+                  <AIAssistButton documentType="psdar" sectionId={key} fieldLabel={label.replace(" *", "")} currentContent={(activities as any)[key]} onApply={(v) => setF(setActivities, key, v)} />
+                </div>
+                <Textarea value={(activities as any)[key]} onChange={e => setF(setActivities, key, e.target.value)} rows={rows} className="text-xs" />
               </div>
             ))}
           </div>
@@ -391,8 +395,11 @@ export default function PSDARBuilder() {
               ["airborneReleaseControl", "Airborne Release Control Plan", 2],
             ] as [keyof EnvImpact, string, number][]).map(([key, label, rows]) => (
               <div key={key}>
-                <Label className="text-xs">{label}</Label>
-                <Textarea value={(env as any)[key] as string} onChange={e => setF(setEnv, key, e.target.value)} rows={rows} className="mt-1 text-xs" />
+                <div className="flex items-center justify-between mb-1">
+                  <Label className="text-xs">{label}</Label>
+                  <AIAssistButton documentType="psdar" sectionId={key} fieldLabel={label.replace(" *", "")} currentContent={(env as any)[key] as string} onApply={(v) => setF(setEnv, key, v)} />
+                </div>
+                <Textarea value={(env as any)[key] as string} onChange={e => setF(setEnv, key, e.target.value)} rows={rows} className="text-xs" />
               </div>
             ))}
             <div className="flex items-center gap-2">

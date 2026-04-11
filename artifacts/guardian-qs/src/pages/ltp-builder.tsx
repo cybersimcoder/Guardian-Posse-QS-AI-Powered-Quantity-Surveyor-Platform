@@ -32,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { AIAssistButton } from "@/components/AIAssistButton";
 
 interface Section { completed: boolean; open: boolean; }
 
@@ -305,8 +306,14 @@ export default function LTPBuilder() {
                       <div><Label>Total Site Area (acres)</Label><Input value={d.totalSiteArea} onChange={set("totalSiteArea")} placeholder="900" className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>Estimated Contaminated Area (ft²)</Label><Input value={d.contaminatedArea} onChange={set("contaminatedArea")} placeholder="45000" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
-                    <div><Label>Current Radiological Status *</Label><Textarea value={d.currentStatus} onChange={set("currentStatus")} rows={4} placeholder="Describe the current radiological status of the facility — major contaminated structures, residual radioactivity types, survey unit classifications, estimated activity inventory..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Site Description</Label><Textarea value={d.siteDescription} onChange={set("siteDescription")} rows={3} placeholder="Physical site description, proximity to populated areas, groundwater, surface water bodies..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Current Radiological Status *</Label><AIAssistButton documentType="ltp" sectionId="currentStatus" fieldLabel="Current Radiological Status" currentContent={d.currentStatus} onApply={v => setVal("currentStatus", v)} /></div>
+                      <Textarea value={d.currentStatus} onChange={set("currentStatus")} rows={4} placeholder="Describe the current radiological status of the facility — major contaminated structures, residual radioactivity types, survey unit classifications, estimated activity inventory..." className="bg-slate-800 border-slate-600" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Site Description</Label><AIAssistButton documentType="ltp" sectionId="siteDescriptionNarrative" fieldLabel="Site Description" currentContent={d.siteDescription} onApply={v => setVal("siteDescription", v)} /></div>
+                      <Textarea value={d.siteDescription} onChange={set("siteDescription")} rows={3} placeholder="Physical site description, proximity to populated areas, groundwater, surface water bodies..." className="bg-slate-800 border-slate-600" />
+                    </div>
                   </>
                 )}
 
@@ -321,10 +328,19 @@ export default function LTPBuilder() {
                       </div>
                       <div><Label>HSA Date *</Label><Input type="date" value={d.hsaDate} onChange={set("hsaDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
-                    <div><Label>HSA Summary *</Label><Textarea value={d["hsaSummary"]} onChange={e => setD(p => ({ ...p, hsaSummary: e.target.value }))} rows={4} placeholder="Summarize the Historical Site Assessment findings — records review, site inspection, identification of areas of potential concern (AOPCs), potential contamination pathways..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Characterization Methods *</Label><Textarea value={d.characterizationMethods} onChange={set("characterizationMethods")} rows={3} placeholder="In-situ gamma spectroscopy, swipe surveys, soil sampling, structural surface surveys, groundwater monitoring wells, air sampling..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>HSA Summary *</Label><AIAssistButton documentType="hsa" sectionId="contaminationAssessment" fieldLabel="HSA Summary" currentContent={d["hsaSummary"]} onApply={v => setVal("hsaSummary", v)} /></div>
+                      <Textarea value={d["hsaSummary"]} onChange={e => setD(p => ({ ...p, hsaSummary: e.target.value }))} rows={4} placeholder="Summarize the Historical Site Assessment findings — records review, site inspection, identification of areas of potential concern (AOPCs), potential contamination pathways..." className="bg-slate-800 border-slate-600" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Characterization Methods *</Label><AIAssistButton documentType="ltp" sectionId="surveyDesignOverview" fieldLabel="Characterization Methods" currentContent={d.characterizationMethods} onApply={v => setVal("characterizationMethods", v)} /></div>
+                      <Textarea value={d.characterizationMethods} onChange={set("characterizationMethods")} rows={3} placeholder="In-situ gamma spectroscopy, swipe surveys, soil sampling, structural surface surveys, groundwater monitoring wells, air sampling..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Radionuclides Identified *</Label><Input value={d.isopesSurveyedList} onChange={set("isopesSurveyedList")} placeholder="Co-60, Cs-137, Sr-90, H-3, C-14, Ni-63..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Areas of Potential Concern (AOPCs) *</Label><Textarea value={d.potentialContamAreas} onChange={set("potentialContamAreas")} rows={3} placeholder="Reactor building, spent fuel pool area, radwaste building, turbine building, storm drains, former LLRW storage pad..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Areas of Potential Concern (AOPCs) *</Label><AIAssistButton documentType="hsa" sectionId="contaminationAssessment" fieldLabel="Areas of Potential Concern" currentContent={d.potentialContamAreas} onApply={v => setVal("potentialContamAreas", v)} /></div>
+                      <Textarea value={d.potentialContamAreas} onChange={set("potentialContamAreas")} rows={3} placeholder="Reactor building, spent fuel pool area, radwaste building, turbine building, storm drains, former LLRW storage pad..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Affected Media</Label><Input value={d.mediaAffected} onChange={set("mediaAffected")} placeholder="Concrete/structural surfaces, soil, groundwater, storm drains" className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
                 )}

@@ -1,5 +1,31 @@
 # Guardian Posse / Kojie.works / AutoSpec — Multi-Product Platform
 
+## Recent Additions (April 2026 — AI Security Hardening — Option D Complete)
+
+**Option D: Security Hardening + Audit Trail — COMPLETED:**
+- `artifacts/api-server/src/lib/promptSanitizer.ts` — Prompt injection defense library
+  - 20+ injection pattern detectors (role override, system prompt injection, jailbreaks, delimiters, data exfil, SSRF, path traversal, code execution, encoding tricks, confusable Unicode)
+  - Exports: `sanitizeForPrompt(raw, maxLen?)`, `detectInjection(text)`, `sanitizeAiInput(value, fieldName, maxLen?)`, `sanitizeObject(obj, aiFields, maxLen?)`, `PromptInjectionError`
+- `document-assist.ts` hardened:
+  - All 4 user-controlled inputs (`documentType`, `sectionId`, `fieldLabel`, `currentContent`) run through `sanitizeAiInput()` before touching any AI prompt
+  - `PromptInjectionError` caught → returns HTTP 400 + fires `security_prompt_injection` audit log to DB (non-blocking)
+  - Successful AI drafts fire `ai_document_draft` audit log entry (documentType, sectionId, fieldLabel, confidence, dataUsedCount, projectId)
+  - All prompt string interpolations use sanitized variables exclusively (`safeDocType`, `safeSectionId`, `safeFieldLabel`, `safeCurrentContent`)
+- `compliance-review.ts` hardened:
+  - `documentType` + `documentContent` (up to 12 KB) sanitized before any AI call
+  - `PromptInjectionError` caught → HTTP 400, blocked attempt logged to console with route/field/attackType
+  - All prompt string interpolations use sanitized variables (`safeDocType`, `safeContent`)
+- AI rate limiter (in `app.ts`) already extended to cover both `/api/document-assist` and `/api/compliance-review`
+
+**Option A: AI Document Co-Pilot — COMPLETED:**
+- `/api/document-assist` endpoint — per-section NRC regulatory guidance for PSDAR, LTP, HSA, Survey Plan, RP Annual Report, DWP
+- `AIAssistButton.tsx` — "AI Draft" button wired into ~25+ narrative textareas across psdar-builder, ltp-builder, hsa, survey-plan, rp-annual-report
+- `response_format: { type: "json_object" }`, confidence level, dataUsed / missingData, Accept/Discard/Regenerate flow
+
+**Option B: Cross-Document Data Flows — COMPLETED:**
+- `useProjectHub.ts` hook + `HubAutoFill.tsx` banner component wired into all 7 document builders
+- `siteBriefTable` extended with 17 new fields (DCE, trust fund, survey program details, etc.)
+
 ## Recent Additions (April 2026 — NRC D&D Workflow Automation Session — Phase 2)
 
 **Guardian Posse QS — 6 New NRC D&D Document Builders (Phase 2):**

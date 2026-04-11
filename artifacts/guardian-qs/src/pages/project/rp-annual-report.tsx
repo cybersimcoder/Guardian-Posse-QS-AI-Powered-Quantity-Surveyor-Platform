@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { AIAssistButton } from "@/components/AIAssistButton";
 import { Progress } from "@/components/ui/progress";
 
 interface DoseRecord {
@@ -275,7 +276,10 @@ export default function RPAnnualReport() {
                       <div><Label>Actual Collective Dose Achieved *</Label><Input value={d.alaraActual} onChange={set("alaraActual")} placeholder="1.8 person-rem (72% of goal)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
                     <div><Label>Variance Explanation (if actual &gt; goal)</Label><Input value={d.alaraVarianceExplanation} onChange={set("alaraVarianceExplanation")} placeholder="N/A — actual dose was below goal; primarily attributed to expanded remote tooling use during reactor building work" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>ALARA Program Changes or Improvements</Label><Textarea value={d.alaraProgramChanges} onChange={set("alaraProgramChanges")} rows={2} placeholder="Implemented remote-controlled scarification system in Q2 2025 — reduced worker time in high-dose areas by estimated 40%. Pre-job briefing quality improvements per ALARA audit recommendation..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>ALARA Program Changes or Improvements</Label><AIAssistButton documentType="rp-annual-report" sectionId="alaraProgramChanges" fieldLabel="ALARA Program Changes" currentContent={d.alaraProgramChanges} onApply={v => setD(p => ({...p, alaraProgramChanges: v}))} /></div>
+                      <Textarea value={d.alaraProgramChanges} onChange={set("alaraProgramChanges")} rows={2} placeholder="Implemented remote-controlled scarification system in Q2 2025 — reduced worker time in high-dose areas by estimated 40%. Pre-job briefing quality improvements per ALARA audit recommendation..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Actions Taken for High-Dose Workers</Label><Input value={d.alaraHighDoseActions} onChange={set("alaraHighDoseActions")} placeholder="2 workers exceeded 500 mrem threshold — ALARA interviews conducted; no dose exceeding 10 CFR 20.1201 limits; work scope changes implemented" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>ALARA Program Audit Date</Label><Input type="date" value={d.alaraAuditDate} onChange={set("alaraAuditDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
@@ -365,7 +369,10 @@ export default function RPAnnualReport() {
 
                 {sec.id === "changes" && (
                   <>
-                    <div><Label>RP Program Changes in {d.reportYear} *</Label><Textarea value={d.rpProgramChanges} onChange={set("rpProgramChanges")} rows={3} placeholder="1. Updated RP Plan Section 4 to reflect transition to dry storage phase — removed active cooling system monitoring requirements no longer applicable.\n2. Revised RWP template to include D&D-specific hold point requirements.\n3. Added groundwater monitoring program as new RP Plan element..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>RP Program Changes in {d.reportYear} *</Label><AIAssistButton documentType="rp-annual-report" sectionId="alaraProgramChanges" fieldLabel="RP Program Changes" currentContent={d.rpProgramChanges} onApply={v => setD(p => ({...p, rpProgramChanges: v}))} /></div>
+                      <Textarea value={d.rpProgramChanges} onChange={set("rpProgramChanges")} rows={3} placeholder="1. Updated RP Plan Section 4 to reflect transition to dry storage phase — removed active cooling system monitoring requirements no longer applicable.\n2. Revised RWP template to include D&D-specific hold point requirements.\n3. Added groundwater monitoring program as new RP Plan element..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Procedure Revisions</Label><Input value={d.procedureRevisions} onChange={set("procedureRevisions")} placeholder="12 RP procedures revised; 3 new procedures issued (RWP management, D&D dose assessment, FSS statistical testing)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Instrument Updates</Label><Input value={d.instrumentUpdates} onChange={set("instrumentUpdates")} placeholder="Added 2 portable HPGe spectrometers to inventory; replaced aging ion chambers; updated calibration program to include new MARSSIM MDC verification requirements" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Training Completed</Label><Input value={d.trainingCompleted} onChange={set("trainingCompleted")} placeholder="MARSSIM refresher training: 18 HP staff; FSS statistical methods training: 6 HP leads; ALARA training: all workers (95 total)" className="bg-slate-800 border-slate-600 mt-1" /></div>
@@ -374,9 +381,15 @@ export default function RPAnnualReport() {
 
                 {sec.id === "dd" && (
                   <>
-                    <div><Label>D&D Activities Conducted *</Label><Textarea value={d.demolitionActivities} onChange={set("demolitionActivities")} rows={2} placeholder="Reactor building interior decontamination (Phase 1): concrete floor scarification complete; primary coolant piping removal ongoing. Radwaste building: system removal 60% complete. Steam generator shipping preparations commenced." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>D&D Activities Conducted *</Label><AIAssistButton documentType="rp-annual-report" sectionId="demolitionActivities" fieldLabel="D&D Activities Conducted" currentContent={d.demolitionActivities} onApply={v => setD(p => ({...p, demolitionActivities: v}))} /></div>
+                      <Textarea value={d.demolitionActivities} onChange={set("demolitionActivities")} rows={2} placeholder="Reactor building interior decontamination (Phase 1): concrete floor scarification complete; primary coolant piping removal ongoing. Radwaste building: system removal 60% complete. Steam generator shipping preparations commenced." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Waste Generation Summary *</Label><Textarea value={d.wasteGenerationSummary} onChange={set("wasteGenerationSummary")} rows={2} placeholder="Total LLRW generated: 1,240 ft³ (Class A: 1,180 ft³; Class B: 60 ft³). 3 shipments to EnergySolutions, Clive UT. Free-released materials: 24 tons structural steel. 2 steam generator components segmented and staged." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Survey Activities Summary *</Label><Textarea value={d.surveyActivitiesSummary} onChange={set("surveyActivitiesSummary")} rows={2} placeholder="Characterization surveys: Reactor building Elev. 0–20 ft complete; RCB dome survey initiated. 4 remediation verification surveys completed. Final Status Survey initiation planned for Q3 2026." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Survey Activities Summary *</Label><AIAssistButton documentType="rp-annual-report" sectionId="surveyActivitiesSummary" fieldLabel="Survey Activities Summary" currentContent={d.surveyActivitiesSummary} onApply={v => setD(p => ({...p, surveyActivitiesSummary: v}))} /></div>
+                      <Textarea value={d.surveyActivitiesSummary} onChange={set("surveyActivitiesSummary")} rows={2} placeholder="Characterization surveys: Reactor building Elev. 0–20 ft complete; RCB dome survey initiated. 4 remediation verification surveys completed. Final Status Survey initiation planned for Q3 2026." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Free-Release Activities</Label><Textarea value={d.freeReleaseActivities} onChange={set("freeReleaseActivities")} rows={2} placeholder="Free-release surveys conducted on 24 tons structural steel (turbine building non-activated metal). All materials surveyed at < 5,000 dpm/100cm² (< DCGL). Released per RP Plan Section 7 and NRC-approved FRIS methodology." className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
                 )}

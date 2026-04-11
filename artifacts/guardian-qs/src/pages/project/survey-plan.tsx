@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { AIAssistButton } from "@/components/AIAssistButton";
 
 interface SurveyUnit {
   id: string; unitName: string; location: string; media: string;
@@ -259,7 +260,10 @@ export default function SurveyPlan() {
 
                 {sec.id === "step1" && (
                   <>
-                    <div><Label>Problem Statement *</Label><Textarea value={d.problemStatement} onChange={set("problemStatement")} rows={4} placeholder="State the problem clearly: the licensee must demonstrate that residual radioactivity in survey units does not exceed DCGLs derived for the applicable dose standard (25 mrem/yr per 10 CFR 20.1402) prior to license termination. The survey program must provide sufficient data to support this decision with acceptable data quality..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Problem Statement *</Label><AIAssistButton documentType="survey-plan" sectionId="problemStatement" fieldLabel="Problem Statement" currentContent={d.problemStatement} onApply={v => setVal("problemStatement", v)} /></div>
+                      <Textarea value={d.problemStatement} onChange={set("problemStatement")} rows={4} placeholder="State the problem clearly: the licensee must demonstrate that residual radioactivity in survey units does not exceed DCGLs derived for the applicable dose standard (25 mrem/yr per 10 CFR 20.1402) prior to license termination. The survey program must provide sufficient data to support this decision with acceptable data quality..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Regulatory Requirement *</Label><Input value={d.regulatoryRequirement} onChange={set("regulatoryRequirement")} placeholder="10 CFR 20.1402 — Radiological Criteria for Unrestricted Use" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Consequences of Incorrect Decision</Label><Textarea value={d.decisionError} onChange={set("decisionError")} rows={2} placeholder="If a survey unit exceeding the DCGL is incorrectly released, the public could receive a dose above the 25 mrem/yr limit. If a compliant unit is rejected, unnecessary remediation costs are incurred..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
@@ -267,7 +271,10 @@ export default function SurveyPlan() {
 
                 {sec.id === "step2" && (
                   <>
-                    <div><Label>Primary Decision Statement *</Label><Textarea value={d.primaryDecision} onChange={set("primaryDecision")} rows={3} placeholder="For each survey unit, determine whether the average concentration of residual radioactivity exceeds the derived concentration guideline level (DCGL_EW), using the Wilcoxon Rank Sum test (Class 1) or Sign test (Class 2/3) at the specified false rejection/acceptance rates..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Primary Decision Statement *</Label><AIAssistButton documentType="survey-plan" sectionId="primaryDecision" fieldLabel="Primary Decision Statement" currentContent={d.primaryDecision} onApply={v => setVal("primaryDecision", v)} /></div>
+                      <Textarea value={d.primaryDecision} onChange={set("primaryDecision")} rows={3} placeholder="For each survey unit, determine whether the average concentration of residual radioactivity exceeds the derived concentration guideline level (DCGL_EW), using the Wilcoxon Rank Sum test (Class 1) or Sign test (Class 2/3) at the specified false rejection/acceptance rates..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Action Level *</Label><Input value={d.actionLevel} onChange={set("actionLevel")} placeholder="DCGL_EW = X pCi/g (or dpm/100cm²)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Basis for Action Level</Label><Input value={d.decisionBasis} onChange={set("decisionBasis")} placeholder="RESRAD-ONSITE v7.2 dose modeling; 25 mrem/yr limit per 10 CFR 20.1402; resident farmer scenario" className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
@@ -288,7 +295,10 @@ export default function SurveyPlan() {
 
                 {sec.id === "step4" && (
                   <>
-                    <div><Label>Spatial Boundaries *</Label><Textarea value={d.spatialBoundaries} onChange={set("spatialBoundaries")} rows={3} placeholder="The spatial domain includes all structures, land, and subsurface soil within the exclusion area boundary. Survey units are bounded by natural or man-made features. Unit boundaries defined in Survey Unit Register (Section 9)..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Spatial Boundaries *</Label><AIAssistButton documentType="survey-plan" sectionId="spatialBoundaries" fieldLabel="Spatial Boundaries" currentContent={d.spatialBoundaries} onApply={v => setVal("spatialBoundaries", v)} /></div>
+                      <Textarea value={d.spatialBoundaries} onChange={set("spatialBoundaries")} rows={3} placeholder="The spatial domain includes all structures, land, and subsurface soil within the exclusion area boundary. Survey units are bounded by natural or man-made features. Unit boundaries defined in Survey Unit Register (Section 9)..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Temporal Boundaries</Label><Input value={d.temporalBoundaries} onChange={set("temporalBoundaries")} placeholder="FSS to be conducted after remediation completion is confirmed; survey data representative of post-remediation conditions" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Media Covered *</Label><Input value={d.mediasCovered} onChange={set("mediasCovered")} placeholder="Concrete and structural surfaces, soil (0–15 cm, 15–30 cm), groundwater (monitoring wells MW-1 through MW-8)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Practical Constraints</Label><Textarea value={d.practicalConstraints} onChange={set("practicalConstraints")} rows={2} placeholder="Access restrictions to active utility corridors, asbestos-containing materials in turbine building ceiling panels, weather constraints for outdoor soil surveys..." className="bg-slate-800 border-slate-600 mt-1" /></div>
@@ -297,7 +307,10 @@ export default function SurveyPlan() {
 
                 {sec.id === "step5" && (
                   <>
-                    <div><Label>Decision Rule Statement *</Label><Textarea value={d.decisionRule} onChange={set("decisionRule")} rows={3} placeholder="If the WRS test statistic Wα exceeds the critical value at α = 0.05 for a survey unit, the survey unit fails and requires additional investigation or remediation. If Wα ≤ critical value, the survey unit is released. The elevated area (hot spot) criterion is applied separately per MARSSIM §5.5.2..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Decision Rule Statement *</Label><AIAssistButton documentType="survey-plan" sectionId="decisionRule" fieldLabel="Decision Rule Statement" currentContent={d.decisionRule} onApply={v => setVal("decisionRule", v)} /></div>
+                      <Textarea value={d.decisionRule} onChange={set("decisionRule")} rows={3} placeholder="If the WRS test statistic Wα exceeds the critical value at α = 0.05 for a survey unit, the survey unit fails and requires additional investigation or remediation. If Wα ≤ critical value, the survey unit is released. The elevated area (hot spot) criterion is applied separately per MARSSIM §5.5.2..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div><Label>DCGL_EW *</Label><Input value={d.dcglEW} onChange={set("dcglEW")} placeholder="1.26" className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>Units</Label>

@@ -158,6 +158,11 @@ app.use([
   "/api-server/api/chat",
   "/api-server/api/recommend-calculators",
   "/api-server/api/vision-question",
+  // Document intelligence
+  "/api/document-assist",
+  "/api/compliance-review",
+  "/api-server/api/document-assist",
+  "/api-server/api/compliance-review",
 ], aiLimiter);
 
 // ── Application routes ──────────────────────────────────────────────────────
