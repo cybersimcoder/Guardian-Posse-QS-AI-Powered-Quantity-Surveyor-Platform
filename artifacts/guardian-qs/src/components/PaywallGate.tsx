@@ -985,11 +985,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
           {/* Guardian Posse Nuclear Logo — top-right */}
           <div className="absolute top-4 right-5 hidden lg:block">
             <img
-              src="/guardian-posse-nuclear-logo.png"
+              src="/guardian-posse-nuclear-logo.png?v=4"
               alt="Guardian Posse Nuclear"
-              className="w-40 h-40 object-contain drop-shadow-2xl"
+              className="w-40 h-40 object-contain rounded-xl"
               loading="eager"
-              style={{ imageRendering: "crisp-edges" }}
+              style={{
+                filter: "drop-shadow(0 0 8px rgba(255,255,255,0.35))",
+              }}
             />
           </div>
 
