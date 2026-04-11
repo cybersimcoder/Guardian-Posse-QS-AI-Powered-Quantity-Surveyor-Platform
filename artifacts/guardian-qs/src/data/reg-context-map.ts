@@ -16,6 +16,7 @@ export interface ContextReg {
   coverage: CoverageStatus;
   platformNote: string;
   askQ: string;
+  toolLink?: { label: string; href: string };
 }
 
 export type PageContext =
@@ -126,6 +127,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Kojie ALARA Estimator projects annual effective dose per work zone and task, comparing against 10 CFR 20 occupational limits (5,000 mrem/yr). ALARA investigation and action levels auto-flagged. Formal individual worker TLD badge-dose records, dosimetry tracking log, and annual dose statement generation not yet implemented.",
       askQ: "What worker dose record requirements does 10 CFR 20.2104 impose on licensees?",
+      toolLink: { label: "ALARA Estimator", href: "/kojie-tools/alara-calculator" },
     },
     {
       citation: "NUREG-1757 Vol. 1 §4.3",
@@ -154,6 +156,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Minimum sample counts shown in auto-classify output (minWipes, minSamples). Not automatically enforced against actual data collected.",
       askQ: "What are the MARSSIM minimum sample size requirements for Class 1, 2, and 3 survey units?",
+      toolLink: { label: "Sample Size Calculator", href: "/kojie-tools/sample-size-calculator" },
     },
     {
       citation: "MARSSIM Ch. 9 — WRS Test",
@@ -162,6 +165,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "WRS Calculator live on Kojie Tools. Computes W_s, W_critical, Z-score, and p-value with automatic PASS/FAIL at α = 0.05.",
       askQ: "What are the statistical requirements for the Wilcoxon Rank Sum test under MARSSIM Chapter 9?",
+      toolLink: { label: "WRS Calculator", href: "/kojie-tools/wrs-calculator" },
     },
     {
       citation: "MARSSIM Ch. 9 — Sign Test",
@@ -170,6 +174,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Sign Test Calculator live on Kojie Tools. Computes S⁻, Z-score, p-value with PASS/FAIL at α = 0.05. EMC violations auto-detected.",
       askQ: "When is the Sign Test used under MARSSIM and what are the criteria for Class 2 and 3 clearance?",
+      toolLink: { label: "Sign Test Calculator", href: "/kojie-tools/sign-test-calculator" },
     },
     {
       citation: "MARSSIM Ch. 9 — EMC",
@@ -186,6 +191,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "DCGL Calculator shows measured activity vs. DCGL_W and residual mrem/yr dose projection via NUREG-1757 residential scenario DCF.",
       askQ: "What does 10 CFR 20.1402 require for unrestricted release and how is DCGL_W derived?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
     {
       citation: "NRC RG 1.86",
@@ -206,6 +212,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "ALARA Dashboard tracks dose projections per work area. Dose-dominant task identification and TDS recommendations built in.",
       askQ: "What does 10 CFR 20.1101(b) require for ALARA implementation at licensed facilities?",
+      toolLink: { label: "ALARA Estimator", href: "/kojie-tools/alara-calculator" },
     },
     {
       citation: "10 CFR 20.1201",
@@ -214,6 +221,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Dose Rate & Stay Time Calculator projects annual dose from stay time at measured dose rates. No cumulative badge-dose tracking.",
       askQ: "What are the occupational dose limits under 10 CFR 20.1201 and how are they applied to D&D workers?",
+      toolLink: { label: "ALARA Estimator", href: "/kojie-tools/alara-calculator" },
     },
     {
       citation: "NRC RG 8.8",
@@ -230,6 +238,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Air Sample Calculator outputs DAC-hours per sample period. ALARA Estimator cross-references air concentration to DAC fraction.",
       askQ: "What does 10 CFR 835.209(c) require for DAC-hours tracking and when does monitoring become mandatory?",
+      toolLink: { label: "DAC Calculator", href: "/kojie-tools/dac-calculator" },
     },
     {
       citation: "NCRP Report 160",
@@ -250,6 +259,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Air Sample Field Count Report (Kojie Tools) implements DOE-STD-1098 methodology end-to-end.",
       askQ: "What calculation methodology does DOE-STD-1098-2008 specify for air sample field count reports?",
+      toolLink: { label: "Air Sample Calculator", href: "/kojie-tools/air-sample-calculator" },
     },
     {
       citation: "ANSI N13.1-2011",
@@ -258,6 +268,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Air Sample Calculator applies N13.1 flow rate × time = sample volume; MDA concept embedded in output.",
       askQ: "What does ANSI N13.1-2011 require for airborne radioactivity sampling at nuclear facilities?",
+      toolLink: { label: "Air Sample Calculator", href: "/kojie-tools/air-sample-calculator" },
     },
     {
       citation: "40 CFR Part 61 Subpart H",
@@ -266,6 +277,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Air Sample Calculator computes field air concentration, DAC fractions, and DAC-hours — the upstream inputs required for a 40 CFR 61 compliance demonstration. Atmospheric dispersion modeling (CAP-88/COMPLY stack pathway) for public dose is not yet integrated.",
       askQ: "What does 40 CFR Part 61 Subpart H require for radionuclide air emission compliance at licensed facilities?",
+      toolLink: { label: "Air Sample Calculator", href: "/kojie-tools/air-sample-calculator" },
     },
     {
       citation: "10 CFR 835.209(c)",
@@ -274,6 +286,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Air Sample Calculator outputs cumulative DAC-hours. Monitoring trigger (200 DAC-hrs) flagged in output.",
       askQ: "When does 10 CFR 835.209(c) require worker monitoring based on DAC-hours accumulation?",
+      toolLink: { label: "DAC Calculator", href: "/kojie-tools/dac-calculator" },
     },
     {
       citation: "OSHA 29 CFR 1910.134",
@@ -282,6 +295,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Air Sample Calculator displays field air concentration vs. DAC fraction and flags the 10% DAC action level — the primary trigger for respiratory protection. Automated RPP program documentation, APF selection workflow, and cartridge changeout calculator not yet integrated.",
       askQ: "What air concentration levels trigger respiratory protection requirements under OSHA 29 CFR 1910.134?",
+      toolLink: { label: "Air Sample Calculator", href: "/kojie-tools/air-sample-calculator" },
     },
   ],
 
@@ -302,6 +316,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Auto-classify shows minWipes/minSamples. Enforcement against actual sample counts not automated.",
       askQ: "What minimum sample sizes does MARSSIM require for each survey unit class before the FSS test?",
+      toolLink: { label: "Sample Size Calculator", href: "/kojie-tools/sample-size-calculator" },
     },
     {
       citation: "NUREG-1757 Vol. 2 §3.4",
@@ -310,6 +325,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "DCGL Calculator enforces LSC-only for H-3. Non-LSC methods flagged invalid. H-3 warning displayed throughout the platform.",
       askQ: "Why does NUREG-1757 restrict tritium measurements to LSC only and what are the implications?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
   ],
 
@@ -322,6 +338,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Guardian QS BOQ and EVM module generate itemized decommissioning cost estimates — the basis required to size and justify financial assurance instruments. Formal FA mechanism tracking (surety bond status, prepayment accounts, insurance policy) not yet implemented.",
       askQ: "What financial assurance requirements does 10 CFR 30.35(g) impose on NRC licensees?",
+      toolLink: { label: "EVM Calculator", href: "/kojie-tools/evm-calculator" },
     },
     {
       citation: "NUREG-1757 Vol. 3",
@@ -330,6 +347,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Guardian QS BOQ and EVM track costs vs. budget with CPI/SPI. Formal NUREG-1757 Vol. 3 cost structure not yet templated.",
       askQ: "What cost categories does NUREG-1757 Vol. 3 require in a decommissioning cost estimate?",
+      toolLink: { label: "EVM Dashboard", href: "/kojie-tools/evm-dashboard" },
     },
   ],
 
@@ -358,6 +376,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Kojie Tools Arc Flash Calculator implements the full IEEE 1584-2018 empirical model — computes incident energy (cal/cm²), PPE category, arc flash boundary, and limited/restricted approach distances for 208V–13.8kV systems across all electrode configurations.",
       askQ: "What does NFPA 70E require for arc flash hazard analysis before decommissioning energized electrical equipment?",
+      toolLink: { label: "Arc Flash Calculator", href: "/kojie-tools/arc-flash-calculator" },
     },
   ],
 
@@ -370,6 +389,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Project Report pulls MARSSIM FSS data including WRS/Sign Test results, DCGL comparisons, and residual dose projections.",
       askQ: "What must the Final Status Survey report demonstrate under 10 CFR 20.1402?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
     {
       citation: "NUREG-1757 Vol. 1 §4.2",
@@ -378,6 +398,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "DCGL Calculator derives dose-model-based DCGLs; MARSSIM module documents radionuclides, survey units, and FSS design; PSDAR/LTP builders capture site description. A single auto-assembled pre-work DSAR template drawing all elements together is not yet implemented.",
       askQ: "What must be included in a Decommissioning Site Assessment Report under NUREG-1757 Vol. 1 §4.2?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
     {
       citation: "MARSSIM Ch. 8",
@@ -386,6 +407,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Guardian QS tracks survey completeness (sample counts vs. MARSSIM minimums) and flags survey units below n-min. Formal DQA checklist mapping data to all four DQO criteria (completeness, representativeness, comparability, accuracy) is not yet automated.",
       askQ: "What does MARSSIM Chapter 8 require for Data Quality Assessment before an FSS report is submitted?",
+      toolLink: { label: "WRS Calculator", href: "/kojie-tools/wrs-calculator" },
     },
     {
       citation: "K.A.R. 28-35-214",
@@ -414,6 +436,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "partial",
       platformNote: "Guardian QS EVM module tracks cost performance (CPI/SPI) over time against baseline — providing the audit trail for annual cost estimate review. Formal FA update workflow, year-over-year cost delta reporting, and instrument amendment tracking not yet implemented.",
       askQ: "How often must decommissioning financial assurance be updated under 10 CFR 30.35(g)?",
+      toolLink: { label: "EVM Calculator", href: "/kojie-tools/evm-calculator" },
     },
   ],
 
@@ -426,6 +449,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "DCGL Calculator compares measured activity against DCGL_W derived from 25 mrem/yr dose constraint.",
       askQ: "What does 10 CFR 20.1402 require for unrestricted release and how is it demonstrated?",
+      toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
     },
     {
       citation: "MARSSIM Ch. 9",
@@ -434,6 +458,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "WRS and Sign Test calculators live on Kojie Tools. EMC flagging in Guardian QS MARSSIM module.",
       askQ: "What statistical tests does MARSSIM require for Final Status Survey clearance?",
+      toolLink: { label: "WRS Calculator", href: "/kojie-tools/wrs-calculator" },
     },
     {
       citation: "K.A.R. 28-35",

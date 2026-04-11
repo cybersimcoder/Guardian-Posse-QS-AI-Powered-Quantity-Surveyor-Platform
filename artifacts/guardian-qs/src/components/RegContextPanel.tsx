@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ExternalLink,
   Sparkles,
+  Calculator,
 } from "lucide-react";
 import {
   REG_CONTEXT_MAP,
@@ -90,14 +91,28 @@ function RegRow({ reg }: { reg: ContextReg }) {
             <p className="text-[9px] font-semibold text-primary uppercase tracking-wider mb-0.5">Platform</p>
             <p className="text-[10px] text-muted-foreground leading-relaxed">{reg.platformNote}</p>
           </div>
-          <a
-            href={regAssistHref}
-            className="inline-flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
-          >
-            <Sparkles className="w-2.5 h-2.5" />
-            Ask AI for full guidance
-            <ExternalLink className="w-2.5 h-2.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={regAssistHref}
+              className="inline-flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
+            >
+              <Sparkles className="w-2.5 h-2.5" />
+              Ask AI for full guidance
+              <ExternalLink className="w-2.5 h-2.5" />
+            </a>
+            {reg.toolLink && (
+              <a
+                href={reg.toolLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[10px] text-teal-400 hover:text-teal-300 transition-colors font-medium border border-teal-400/25 bg-teal-400/8 hover:bg-teal-400/15 px-1.5 py-0.5 rounded"
+              >
+                <Calculator className="w-2.5 h-2.5" />
+                {reg.toolLink.label}
+                <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+            )}
+          </div>
         </div>
       )}
     </div>
