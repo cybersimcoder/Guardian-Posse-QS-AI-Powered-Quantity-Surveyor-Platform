@@ -43,6 +43,9 @@ import SupplyChain from "@/pages/project/supply-chain";
 import IntelNotes from "@/pages/project/intel-notes";
 import BaselinesPage from "@/pages/project/baselines";
 import BaselineComparePage from "@/pages/project/baseline-compare";
+import FSSRPage from "@/pages/project/fssr";
+import RwpPage from "@/pages/project/rwp";
+import PSDARBuilder from "@/pages/psdar-builder";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
@@ -95,8 +98,11 @@ function Router() {
         <Route path="/projects/:id/intel-notes" component={IntelNotes} />
         <Route path="/projects/:id/baselines" component={BaselinesPage} />
         <Route path="/projects/:id/baseline-compare" component={BaselineComparePage} />
+        <Route path="/projects/:id/fssr" component={FSSRPage} />
+        <Route path="/projects/:id/rwp" component={RwpPage} />
 
         {/* Global Routes */}
+        <Route path="/psdar-builder" component={PSDARBuilder} />
         <Route path="/program" component={ProgramDashboard} />
         <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />

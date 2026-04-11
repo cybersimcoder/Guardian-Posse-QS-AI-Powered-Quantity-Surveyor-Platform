@@ -245,3 +245,39 @@ export const hotZonesTable = pgTable("marssim_hot_zones", {
 export const insertHotZoneSchema = createInsertSchema(hotZonesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertHotZone = z.infer<typeof insertHotZoneSchema>;
 export type HotZone = typeof hotZonesTable.$inferSelect;
+
+// ─── Radiation Work Permits (RWP) ────────────────────────────────────────────
+// NRC 10 CFR 20.1101 — ALARA work control mechanism.
+// Each permit covers a defined task in a radiological area.
+
+export const rwpPermitsTable = pgTable("marssim_rwp_permits", {
+  id:                serial("id").primaryKey(),
+  projectId:         integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  permitNumber:      text("permit_number").notNull(),
+  workTitle:         text("work_title").notNull(),
+  workLocation:      text("work_location").notNull(),
+  surveyUnitRef:     text("survey_unit_ref"),
+  hazardType:        text("hazard_type").notNull().default("radiological"),
+  radiologicalHazards: text("radiological_hazards"),
+  contaminationClass: text("contamination_class").notNull().default("Class 3"),
+  ppe:               text("ppe").notNull().default(""),
+  dosimeterRequired: boolean("dosimeter_required").notNull().default(true),
+  doseRateLimitMremHr: doublePrecision("dose_rate_limit_mrem_hr"),
+  doseLimitMrem:     doublePrecision("dose_limit_mrem"),
+  issuedBy:          text("issued_by").notNull(),
+  approvedBy:        text("approved_by"),
+  workStartDate:     text("work_start_date"),
+  workEndDate:       text("work_end_date"),
+  workers:           text("workers"),
+  status:            text("status").notNull().default("open"),
+  closedBy:          text("closed_by"),
+  closedAt:          timestamp("closed_at"),
+  closureNotes:      text("closure_notes"),
+  actualDoseMrem:    doublePrecision("actual_dose_mrem"),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+  updatedAt:         timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertRwpPermitSchema = createInsertSchema(rwpPermitsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertRwpPermit = z.infer<typeof insertRwpPermitSchema>;
+export type RwpPermit = typeof rwpPermitsTable.$inferSelect;

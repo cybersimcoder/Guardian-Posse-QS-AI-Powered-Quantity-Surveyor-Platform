@@ -41,6 +41,7 @@ const INDEXES: { name: string; ddl: string }[] = [
   { name: "qs_projects_client_name_idx",         ddl: "CREATE INDEX IF NOT EXISTS qs_projects_client_name_idx          ON qs_projects          (client_name)" },
   // Calc sessions: lookup by project (cross-platform Kojie Tools → Guardian QS bridge)
   { name: "calc_sessions_project_id_idx",        ddl: "CREATE INDEX IF NOT EXISTS calc_sessions_project_id_idx         ON calc_sessions        (project_id, created_at DESC)" },
+  { name: "marssim_rwp_permits_project_id_idx",  ddl: "CREATE INDEX IF NOT EXISTS marssim_rwp_permits_project_id_idx   ON marssim_rwp_permits  (project_id, created_at DESC)" },
 ];
 
 export async function createIndexes(): Promise<void> {

@@ -57,6 +57,7 @@ import intelNotesRouter from "./intel-notes";
 import baselinesRouter from "./baselines";
 import commandLogRouter from "./command-log";
 import gmailRouter from "./gmail";
+import rwpRouter from "./rwp";
 
 const router: IRouter = Router();
 
@@ -125,6 +126,7 @@ protectedRouter.use(intelNotesRouter);
 protectedRouter.use(baselinesRouter);
 protectedRouter.use(commandLogRouter);
 protectedRouter.use(gmailRouter);
+protectedRouter.use(rwpRouter);
 
 router.use(protectedRouter);
 

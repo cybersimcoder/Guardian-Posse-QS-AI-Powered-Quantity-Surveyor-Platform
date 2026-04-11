@@ -1,5 +1,28 @@
 # Guardian Posse / Kojie.works / AutoSpec — Multi-Product Platform
 
+## Recent Additions (April 2026 — NRC D&D Workflow Automation Session)
+
+**Guardian Posse QS — New NRC Project Pages:**
+- `fssr.tsx` → `/projects/:id/fssr` — Final Status Survey Report (NUREG-1757 Vol. 2). Assembles all MARSSIM survey data, units, measurements, NCRs, field scans, smears into a print-ready FSSR. Includes Section 1-7 structure, cover page, signature blocks, statistical test summary, and field data appendices. Printable via `window.print()`.
+- `rwp.tsx` → `/projects/:id/rwp` — Radiation Work Permit management (10 CFR 20.1101 ALARA). Full CRUD with issue/close workflow. Per-permit print function generates a standalone permit document. DB-backed via `marssim_rwp_permits` table. API route: `artifacts/api-server/src/routes/rwp.ts`.
+- `psdar-builder.tsx` → `/psdar-builder` (global) — Post-Shutdown Decommissioning Activities Report builder (10 CFR 50.82(a)(4)). 6-section form covering facility info, D&D activities, schedule, cost estimate, environmental impact, and certification. Print-mode generates a formal PSDAR document.
+
+**Kojie-Tools — New NRC Calculators:**
+- `GroundwaterDoseModel.tsx` → `/groundwater-dose-model` — Groundwater ingestion pathway dose calculator. RESRAD methodology: soil pore water (Kd sorption), retardation factor, travel time, DAF, well concentration, annual dose. 12-isotope library (H-3 through Am-241). DCGL back-calculation. References: NUREG-1757 Vol. 2 App. F, ICRP-72, EPA FGR-13.
+- `DecomCostEstimate.tsx` → `/decom-cost-estimate` — Structured WBS cost estimator (10 CFR 50.75, NUREG/CR-6174). 8 WBS categories with NRC references, line-item entry, benchmark quick-start (NUREG/CR-6174 % splits for PWR/BWR/Research), escalation to future year, trust fund comparison, pie chart distribution.
+
+**DB Changes:**
+- `marssim_rwp_permits` table created in Postgres (also defined in `lib/db/src/schema/marssim.ts`)
+- Index `marssim_rwp_permits_project_id_idx` added in `createIndexes.ts`
+- API routes in `artifacts/api-server/src/routes/rwp.ts` mounted as protected in `routes/index.ts`
+
+**Wiring:**
+- Guardian QS `App.tsx`: new imports/routes for FSSRPage, RwpPage, PSDARBuilder
+- Guardian QS `Sidebar.tsx`: "Radiation Work Permits" and "Final Status Survey Rpt" added to project nav; "PSDAR Builder" added to global nav
+- Kojie-Tools `App.tsx`: routes for GroundwaterDoseModel, DecomCostEstimate
+- Kojie-Tools `Nav.tsx`: both tools added to Nuclear D&D category
+- Guardian QS Sidebar also shows new Kojie-tools links (Groundwater Dose Model, Decom Cost Estimate) in the Nuclear D&D calc category
+
 ## Overview
 
 This is a multi-product platform comprising Guardian Posse QS (an AI-powered quantity surveying and MARSSIM radiation survey management system), AutoSpec (a brand-agnostic automation engineering calculator suite), and Kojie.works (a collection of free engineering tools).

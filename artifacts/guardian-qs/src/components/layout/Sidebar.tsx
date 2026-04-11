@@ -64,6 +64,8 @@ const CALC_CATEGORIES = [
       { name: "Radioactive Storage",       path: "/kojie-tools/decay-storage",                    icon: Timer },
       { name: "Data Normalizer",           path: "/kojie-tools/data-normalizer",                  icon: Database },
       { name: "Decon Method Selector",     path: "/kojie-tools/decon-method-selector",            icon: Droplets },
+      { name: "Groundwater Dose Model",    path: "/kojie-tools/groundwater-dose-model",           icon: Droplets },
+      { name: "Decom Cost Estimate",       path: "/kojie-tools/decom-cost-estimate",              icon: DollarSign },
     ],
   },
   {
@@ -284,6 +286,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     { name: "Knowledge Graph",        path: "/knowledge-graph",      icon: Network,         highlight: "teal" },
     { name: "Database Intelligence",  path: "/database-intelligence",icon: Database,        highlight: "teal" },
     { name: "Regulatory Intelligence", path: "/reg-assist",           icon: Sparkles,    highlight: "teal" },
+    { name: "PSDAR Builder",           path: "/psdar-builder",        icon: BookOpen,     highlight: "orange" },
     { name: "Blog",                   path: "/blogs",                icon: BookOpen },
     { name: "Community Hub",          path: "/community",            icon: Users },
     ...(isAdminUser ? [
@@ -305,6 +308,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     { name: "Progress Claims",         path: `/projects/${projectId}/claims`,           icon: FileSpreadsheet },
     { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,          icon: Shield,         highlight: "orange" },
     { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,            icon: Zap,            highlight: "orange" },
+    { name: "Radiation Work Permits",  path: `/projects/${projectId}/rwp`,              icon: ShieldCheck,    highlight: "orange" },
+    { name: "Final Status Survey Rpt", path: `/projects/${projectId}/fssr`,             icon: FileText,       highlight: "orange" },
     { name: "Project Timeline",        path: `/projects/${projectId}/timeline`,         icon: CalendarDays,   highlight: "teal" },
     { name: "Monte Carlo Analysis",    path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,     highlight: "orange" },
     { name: "Supply Chain Intel",      path: `/projects/${projectId}/supply-chain`,     icon: Network,        highlight: "orange" },

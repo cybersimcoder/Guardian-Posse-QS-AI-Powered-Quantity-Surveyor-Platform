@@ -143,6 +143,8 @@ import GasZFactor from "@/pages/GasZFactor";
 import BlogList from "@/pages/BlogList";
 import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
+import GroundwaterDoseModel from "@/pages/GroundwaterDoseModel";
+import DecomCostEstimate from "@/pages/DecomCostEstimate";
 import NotFound from "@/pages/not-found";
 import ReportBuilder from "@/pages/ReportBuilder";
 import ScenarioComparator from "@/pages/ScenarioComparator";
@@ -246,6 +248,8 @@ function Router() {
           <Route path="/soil-profile" component={SoilProfile} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
+          <Route path="/groundwater-dose-model" component={GroundwaterDoseModel} />
+          <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
           <Route path="/marssim-software" component={MarsSimLanding} />

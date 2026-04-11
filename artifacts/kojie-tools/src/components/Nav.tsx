@@ -35,6 +35,8 @@ const CATEGORIES = [
       { label: "Radioactive Storage",       path: "/decay-storage",                 desc: "Decay-in-storage — NRC exempt release" },
       { label: "Data Normalizer",           path: "/data-normalizer",               desc: "Lab CSV → net dpm/100cm² + DCGL check" },
       { label: "Decon Method Selector",     path: "/decon-method-selector",         desc: "Required DF → recommended technique" },
+      { label: "Groundwater Dose Model",   path: "/groundwater-dose-model",        desc: "Soil → leachate → well dose · RESRAD · NUREG-1757" },
+      { label: "Decom Cost Estimate",      path: "/decom-cost-estimate",           desc: "10 CFR 50.75 · NUREG/CR-6174 WBS cost estimator" },
     ],
   },
   {
