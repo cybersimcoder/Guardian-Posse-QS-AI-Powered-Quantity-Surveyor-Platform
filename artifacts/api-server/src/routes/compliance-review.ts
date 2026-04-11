@@ -25,7 +25,7 @@ import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
-import { sanitizeAiInput, sanitizeForPrompt, PromptInjectionError } from "../lib/promptSanitizer.js";
+import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 
 const router = Router();
 

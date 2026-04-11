@@ -20,7 +20,7 @@ import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable, auditLogsTable } from "@workspace/db/schema";
 import { desc, or, eq, isNull } from "drizzle-orm";
-import { sanitizeAiInput, sanitizeForPrompt, PromptInjectionError } from "../lib/promptSanitizer.js";
+import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 import { getUserEmail } from "../middleware/security.js";
 
 const router = Router();
@@ -81,10 +81,17 @@ const SECTION_GUIDANCE: Record<string, Record<string, string>> = {
     alaraHighDoseActions:       "10 CFR 20.1101(b) — workers approaching 1 rem in a quarter: notifications made, dose reduction actions, RWP modifications, administrative controls implemented.",
   },
   dwp: {
-    workScopeDescription:       "10 CFR 50 App. B + NUREG-1757 §8 — describe all D&D work to be performed: scope, sequence, radiological hazards, ALARA controls, work planning methodology.",
-    radiologicalHazardAnalysis: "10 CFR 20.1201 + 10 CFR 20.1501 — identify contamination levels, dose rates, airborne potential, hot spots. Basis for RWP requirements and dosimetry selection.",
-    emergencyProcedures:        "10 CFR 50.47 + 10 CFR 20.1601 — emergency response for contamination events, elevated exposures, criticality (if applicable), evacuation procedures, emergency contacts.",
-    wasteSegregation:           "10 CFR 61.55 + NUREG-1780 — waste stream identification, segregation plan, container types, labeling, storage requirements before shipment.",
+    workScopeDescription:         "10 CFR 50 App. B + NUREG-1757 §8 — describe all D&D work to be performed: scope, sequence, radiological hazards, ALARA controls, work planning methodology.",
+    radiologicalHazardAnalysis:   "10 CFR 20.1201 + 10 CFR 20.1501 — identify contamination levels, dose rates, airborne potential, hot spots. Basis for RWP requirements and dosimetry selection.",
+    emergencyProcedures:          "10 CFR 50.47 + 10 CFR 20.1601 — emergency response for contamination events, elevated exposures, criticality (if applicable), evacuation procedures, emergency contacts.",
+    wasteSegregation:             "10 CFR 61.55 + NUREG-1780 — waste stream identification, segregation plan, container types, labeling, storage requirements before shipment.",
+    activityDescription:          "NUREG-1757 Vol. 2 §5 + 10 CFR 50 App. B — provide a complete activity description: what D&D work is being performed, why, the radiological driving hazard, the physical scope boundaries, and how this specific activity contributes to achieving the site DCGLs and license termination.",
+    operationsSequence:           "NRC IP 71124.06 + 10 CFR 50 App. B §XV — write a detailed, numbered step-by-step sequence of operations. Include specific HOLD POINT markers (with required signatories) before critical HP surveys, waste packaging milestones, and before dismantling engineering controls. Each step should be a discrete, verifiable action.",
+    engineeringControls:          "10 CFR 20.1101 ALARA + 10 CFR 20.1501 — describe all physical engineering controls: HEPA filtration (specify CFM), plastic barriers, step-off pads, negative pressure enclosures, and utility isolations (LOTO). Reference specific specifications that ensure worker and public dose rates remain ALARA.",
+    alaraReview:                  "10 CFR 20.1101 + NUREG-0933 — document the ALARA analysis: describe the radiological work conditions, time/distance/shielding optimization measures applied, collective dose goal, dose rate action levels, and any site-specific constraints on dose reduction. Must demonstrate management review per 10 CFR 50.4.",
+    alaraAlternativesConsidered:  "10 CFR 20.1101 ALARA — describe all remote handling, automated tooling, or alternative decontamination methods considered for this activity. For each alternative, state the reason it was rejected or accepted and quantify the dose benefit achieved by the selected approach.",
+    completionCriteria:           "NUREG-1575 (MARSSIM) + NUREG-1757 — state measurable radiological and non-radiological completion/acceptance criteria: specific HP scan survey pass conditions relative to DCGL_EMDC, surface contamination limits vs DCGL_EW, area release criteria, and the name/title of the authorized verifier (RP Supervisor or RSO).",
+    documentationRequired:        "10 CFR 50 App. B + 10 CFR 20.2101 — list all records that must be generated and retained for this activity: completed DWP with all hold point sign-offs, post-activity survey report (formatted per NUREG-1575), waste shipping manifests (NRC Form 541/542), individual dose records, air sampling and bioassay results, and lessons-learned report.",
   },
 };
 

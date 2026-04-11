@@ -15,6 +15,7 @@
 
 import { Router } from "express";
 import { analyzeImageWithTriad } from "../lib/visionAnalysis.js";
+import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
@@ -118,6 +119,21 @@ router.post("/qs/ask", async (req, res) => {
     return res.status(400).json({ error: "question is required" });
   }
 
+  // ── Sanitize user question before passing to AI ──────────────────────────────
+  let safeQuestion: string;
+  try {
+    safeQuestion = sanitizeAiInput(question, "question", 1_000);
+  } catch (err) {
+    if (err instanceof PromptInjectionError) {
+      console.warn(JSON.stringify({
+        ts: new Date().toISOString(), type: "PROMPT_INJECTION_BLOCKED",
+        route: "vision-question", field: err.fieldName, attackType: err.attackType,
+      }));
+      return res.status(400).json({ error: "Input contains disallowed content." });
+    }
+    return res.status(400).json({ error: "Invalid input." });
+  }
+
   const imageUrls = photo_urls?.length
     ? photo_urls
     : photo_url
@@ -128,12 +144,12 @@ router.post("/qs/ask", async (req, res) => {
 
   try {
     // Step 1: parse intent
-    const intent = await parseQuestionIntent(question);
+    const intent = await parseQuestionIntent(safeQuestion);
 
     // Step 2: if no photo provided, return an intent-only response
     if (imageUrls.length === 0) {
       return res.json({
-        question,
+        question: safeQuestion,
         intent,
         answer: null,
         message: "Question parsed — please attach one or more photos to run vision analysis.",
@@ -156,7 +172,7 @@ router.post("/qs/ask", async (req, res) => {
 
     if (valid.length === 0) {
       return res.status(502).json({
-        question,
+        question: safeQuestion,
         intent,
         answer: null,
         error: "Vision analysis failed for all provided photos. Check agent connectivity.",
@@ -178,7 +194,7 @@ router.post("/qs/ask", async (req, res) => {
     const aggHash = valid.length === 1
       ? valid[0].sovereign144Hash
       : "S144-AGG-" + createHash("sha256")
-          .update(JSON.stringify({ totalValue, question, photoCount: valid.length }))
+          .update(JSON.stringify({ totalValue, question: safeQuestion, photoCount: valid.length }))
           .digest("hex").toUpperCase().slice(0, 32);
 
     const overallAgreement = valid.every(r => r.agreementLevel === "UNANIMOUS") ? "UNANIMOUS"
@@ -193,7 +209,7 @@ router.post("/qs/ask", async (req, res) => {
       : `Detected **${totalValue} ${unitLabel}** of ${intent.target_item}${intent.location ? ` in ${intent.location}` : ""}. Consensus: ${overallAgreement} at ${Math.round(avgConf * 100)}% confidence.`;
 
     return res.json({
-      question,
+      question: safeQuestion,
       intent,
       answer: {
         value:            totalValue,
@@ -229,7 +245,7 @@ router.post("/qs/ask", async (req, res) => {
   } catch (err) {
     console.error("[VisionQ] Unexpected error:", err);
     return res.status(500).json({
-      question,
+      question: safeQuestion,
       error: "Internal error during vision analysis",
       processing_time_ms: Date.now() - t0,
     });

@@ -15,6 +15,7 @@
 
 import { useState } from "react";
 import { useParams } from "wouter";
+import { AIAssistButton } from "@/components/AIAssistButton";
 import {
   HardHat, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Shield, Trash2, ClipboardList, Activity, AlertTriangle, Layers, Info, Plus,
@@ -251,7 +252,10 @@ export default function DWPPage() {
 
                 {sec.id === "scope" && (
                   <>
-                    <div><Label>Activity Description *</Label><Textarea value={d.activityDescription} onChange={set("activityDescription")} rows={4} placeholder="Describe the D&D activity in detail: what is being done, why, and the expected outcome. Include the extent of the work, the radiological driving hazard, and how this activity contributes to meeting the DCGL..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Activity Description *</Label><AIAssistButton documentType="dwp" sectionId="activityDescription" fieldLabel="Activity Description" currentContent={d.activityDescription} onApply={v => setVal("activityDescription", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.activityDescription} onChange={set("activityDescription")} rows={4} placeholder="Describe the D&D activity in detail: what is being done, why, and the expected outcome. Include the extent of the work, the radiological driving hazard, and how this activity contributes to meeting the DCGL..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Affected Systems/Components</Label><Input value={d.affectedSystems} onChange={set("affectedSystems")} placeholder="RHR piping, building floor slab (reactor building Elev. 0 ft, rooms 101–108)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Location *</Label><Input value={d.worksiteLocation} onChange={set("worksiteLocation")} placeholder="Reactor Building, Elev. 0 ft, accessible areas (no confined space entry required)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -292,7 +296,10 @@ export default function DWPPage() {
                     <div><Label>Required Training / Qualifications</Label><Input value={d.safetyTraining} onChange={set("safetyTraining")} placeholder="Radiation Worker II, Scarification Equipment Operator, Site Safety Orientation (2026)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>Tools & Equipment Required</Label><Textarea value={d.toolsEquipment} onChange={set("toolsEquipment")} rows={2} placeholder="Scarification machine (Blastrac 1-15D), HEPA vacuum (Nilfisk GM 80H), plastic sheeting (6 mil), duct tape, HP survey kit..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div><Label>PPE Required *</Label><Input value={d.ppe} onChange={set("ppe")} placeholder="Anti-Cs coveralls (Tyvek), inner/outer gloves, booties, safety glasses, hard hat; half-face P100 during cutting" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Engineering Controls *</Label><Textarea value={d.engineeringControls} onChange={set("engineeringControls")} rows={2} placeholder="Install temporary HEPA filtration unit (4000 CFM minimum); erect plastic barrier at room entry; post Contamination Area signs; establish step-off pad; continuous air sampling during active work..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Engineering Controls *</Label><AIAssistButton documentType="dwp" sectionId="engineeringControls" fieldLabel="Engineering Controls" currentContent={d.engineeringControls} onApply={v => setVal("engineeringControls", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.engineeringControls} onChange={set("engineeringControls")} rows={2} placeholder="Install temporary HEPA filtration unit (4000 CFM minimum); erect plastic barrier at room entry; post Contamination Area signs; establish step-off pad; continuous air sampling during active work..." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Utility Isolations / Lockout-Tagout</Label><Input value={d.utilityIsolations} onChange={set("utilityIsolations")} placeholder="Electrical: Panels L-1A, L-1B (LOTO per MWO-2026-044). Drain isolation: DW-101 valve closed and tagged." className="bg-slate-800 border-slate-600 mt-1" /></div>
                     <div className="flex items-center gap-2 mt-2">
                       <Checkbox checked={d.preJobBriefRequired} onCheckedChange={c => setVal("preJobBriefRequired", !!c)} />
@@ -307,7 +314,10 @@ export default function DWPPage() {
                       <Info className="h-3 w-3 inline mr-1" />
                       Number each step clearly. Insert HOLD POINT markers where QA sign-off is required before proceeding.
                     </div>
-                    <div><Label>Sequence of Operations *</Label><Textarea value={d.operationsSequence} onChange={set("operationsSequence")} rows={14} placeholder={"1. Conduct pre-job briefing with all crew members and HP technicians. Verify all prerequisites met.\n2. Erect plastic sheeting barrier at room 101 entry. Verify HEPA unit operational and airflow established.\n3. Set up step-off pad at room entry. HP surveys entry point — baseline reading recorded.\n4. Scarification: Begin at far end of room 101, work toward exit. HP conducts scan survey after each 100 ft² pass.\n[HOLD POINT 1 — HP verification of scan results before proceeding to next room]\n5. HEPA vacuum all scarified debris into 30-gallon poly liner bags. Seal, label, and move to staging area.\n6. Conduct post-scarification direct survey of floor. Compare to DCGL_EW. If results exceed 10% of DCGL_EW, perform second scarification pass.\n7. Final HP scan and direct measurements per DWP acceptance criteria.\n[HOLD POINT 2 — RP Supervisor sign-off before plastic barrier removal]\n8. Remove engineering controls. Conduct final area survey. Step-off pad removed and packaged as waste.\n9. Complete DWP documentation. Notify Decommissioning Manager of completion."} className="bg-slate-800 border-slate-600 mt-1 font-mono text-xs" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Sequence of Operations *</Label><AIAssistButton documentType="dwp" sectionId="operationsSequence" fieldLabel="Sequence of Operations" currentContent={d.operationsSequence} onApply={v => setVal("operationsSequence", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.operationsSequence} onChange={set("operationsSequence")} rows={14} placeholder={"1. Conduct pre-job briefing with all crew members and HP technicians. Verify all prerequisites met.\n2. Erect plastic sheeting barrier at room 101 entry. Verify HEPA unit operational and airflow established.\n3. Set up step-off pad at room entry. HP surveys entry point — baseline reading recorded.\n4. Scarification: Begin at far end of room 101, work toward exit. HP conducts scan survey after each 100 ft² pass.\n[HOLD POINT 1 — HP verification of scan results before proceeding to next room]\n5. HEPA vacuum all scarified debris into 30-gallon poly liner bags. Seal, label, and move to staging area.\n6. Conduct post-scarification direct survey of floor. Compare to DCGL_EW. If results exceed 10% of DCGL_EW, perform second scarification pass.\n7. Final HP scan and direct measurements per DWP acceptance criteria.\n[HOLD POINT 2 — RP Supervisor sign-off before plastic barrier removal]\n8. Remove engineering controls. Conduct final area survey. Step-off pad removed and packaged as waste.\n9. Complete DWP documentation. Notify Decommissioning Manager of completion."} className="bg-slate-800 border-slate-600 font-mono text-xs" />
+                    </div>
                   </>
                 )}
 
@@ -441,8 +451,14 @@ export default function DWPPage() {
 
                 {sec.id === "alara" && (
                   <>
-                    <div><Label>ALARA Review Summary *</Label><Textarea value={d.alaraReview} onChange={set("alaraReview")} rows={3} placeholder="This activity was reviewed for ALARA optimization. Key considerations: remote tooling not feasible due to room geometry; time limits enforced at 30 mrem/worker/shift; two-person rule; maximum shielding from portable lead blankets on adjacent walls..." className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Alternatives Considered</Label><Textarea value={d.alaraAlternativesConsidered} onChange={set("alaraAlternativesConsidered")} rows={2} placeholder="Remote-operated scarification machine evaluated — not suitable for 200 ft² room. Chemical decontamination evaluated — would require hazardous waste licensing." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>ALARA Review Summary *</Label><AIAssistButton documentType="dwp" sectionId="alaraReview" fieldLabel="ALARA Review Summary" currentContent={d.alaraReview} onApply={v => setVal("alaraReview", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.alaraReview} onChange={set("alaraReview")} rows={3} placeholder="This activity was reviewed for ALARA optimization. Key considerations: remote tooling not feasible due to room geometry; time limits enforced at 30 mrem/worker/shift; two-person rule; maximum shielding from portable lead blankets on adjacent walls..." className="bg-slate-800 border-slate-600" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Alternatives Considered</Label><AIAssistButton documentType="dwp" sectionId="alaraAlternativesConsidered" fieldLabel="ALARA Alternatives Considered" currentContent={d.alaraAlternativesConsidered} onApply={v => setVal("alaraAlternativesConsidered", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.alaraAlternativesConsidered} onChange={set("alaraAlternativesConsidered")} rows={2} placeholder="Remote-operated scarification machine evaluated — not suitable for 200 ft² room. Chemical decontamination evaluated — would require hazardous waste licensing." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div><Label>Estimated Total Work Dose (person-rem) *</Label><Input value={d.estimatedWorkDose} onChange={set("estimatedWorkDose")} placeholder="0.72 person-rem" className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>ALARA Objective *</Label><Input value={d.alaraObjective} onChange={set("alaraObjective")} placeholder="Complete work within 0.8 person-rem collective dose goal" className="bg-slate-800 border-slate-600 mt-1" /></div>
@@ -452,9 +468,15 @@ export default function DWPPage() {
 
                 {sec.id === "completion" && (
                   <>
-                    <div><Label>Completion / Acceptance Criteria *</Label><Textarea value={d.completionCriteria} onChange={set("completionCriteria")} rows={3} placeholder="All survey units in the work area pass HP scan survey with readings below DCGL_EMDC. No removable contamination above 1000 dpm/100cm² on step-off pad or adjacent uncontrolled areas. All waste packaged, labeled, and staged per waste management plan. All temporary engineering controls removed and area cleaned." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Completion / Acceptance Criteria *</Label><AIAssistButton documentType="dwp" sectionId="completionCriteria" fieldLabel="Completion / Acceptance Criteria" currentContent={d.completionCriteria} onApply={v => setVal("completionCriteria", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.completionCriteria} onChange={set("completionCriteria")} rows={3} placeholder="All survey units in the work area pass HP scan survey with readings below DCGL_EMDC. No removable contamination above 1000 dpm/100cm² on step-off pad or adjacent uncontrolled areas. All waste packaged, labeled, and staged per waste management plan. All temporary engineering controls removed and area cleaned." className="bg-slate-800 border-slate-600" />
+                    </div>
                     <div><Label>Post-Activity Survey Requirement *</Label><Input value={d.postActivitySurvey} onChange={set("postActivitySurvey")} placeholder="HP survey immediately upon work completion; results documented in Post-Activity Survey Report within 48 hours" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>Documentation Required</Label><Textarea value={d.documentationRequired} onChange={set("documentationRequired")} rows={2} placeholder="Completed DWP with all hold point sign-offs, post-activity survey report, waste manifest records, individual dose records, air sample results, lesson learned report" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><Label>Documentation Required</Label><AIAssistButton documentType="dwp" sectionId="documentationRequired" fieldLabel="Documentation Required" currentContent={d.documentationRequired} onApply={v => setVal("documentationRequired", v)} projectId={projectId ? Number(projectId) : undefined} /></div>
+                      <Textarea value={d.documentationRequired} onChange={set("documentationRequired")} rows={2} placeholder="Completed DWP with all hold point sign-offs, post-activity survey report, waste manifest records, individual dose records, air sample results, lesson learned report" className="bg-slate-800 border-slate-600" />
+                    </div>
                   </>
                 )}
               </CardContent>
