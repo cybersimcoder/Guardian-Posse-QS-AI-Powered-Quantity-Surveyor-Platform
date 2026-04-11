@@ -396,14 +396,14 @@ export default function MachinistGCodeScanner() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(212,168,67,0.12)", border: "1px solid rgba(212,168,67,0.3)" }}>
-                <Shield className="w-5 h-5" style={{ color: "#d4a843" }} />
+                style={{ background: "var(--clr-gold-bg)", border: "1px solid var(--clr-gold-border)" }}>
+                <Shield className="w-5 h-5" style={{ color: "var(--clr-gold)" }} />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">G-Code Security Scanner</h1>
                   <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+                    style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Cybersecurity
                   </span>
                 </div>

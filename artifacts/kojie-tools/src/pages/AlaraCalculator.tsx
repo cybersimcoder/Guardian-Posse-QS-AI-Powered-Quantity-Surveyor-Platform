@@ -59,7 +59,7 @@ function newEntry(id: number, defaults?: Partial<DoseEntry>): DoseEntry {
   return { id, name: `Location ${id}`, doseRateMremHr: "", hoursPerWeek: "40", weeksPerYear: "50", ...defaults };
 }
 
-const ENTRY_COLORS = ["#00ffc8","#d4a843","#7c3aed","#f97316","#06b6d4","#ec4899","#84cc16","#ef4444"];
+const ENTRY_COLORS = ["var(--clr-ok)","var(--clr-gold)","#7c3aed","#f97316","#06b6d4","#ec4899","#84cc16","#ef4444"];
 
 function pct(v: number, limit: number) { return Math.min((v / limit) * 100, 100); }
 
@@ -186,8 +186,8 @@ export default function AlaraCalculator() {
   const statusConfig = {
     EXCEED: { label: "Limit Exceeded", color: "#ef4444", bg: "#ef444415", icon: AlertTriangle },
     ACTION: { label: "ALARA Action Required", color: "#f97316", bg: "#f9731615", icon: AlertTriangle },
-    INVEST: { label: "ALARA Investigation", color: "#ffd43b", bg: "#ffd43b15", icon: AlertTriangle },
-    OK:     { label: "Within ALARA Limits", color: "#00ffc8", bg: "#00ffc815", icon: CheckCircle2 },
+    INVEST: { label: "ALARA Investigation", color: "var(--clr-warning)", bg: "var(--clr-warning-bg)", icon: AlertTriangle },
+    OK:     { label: "Within ALARA Limits", color: "var(--clr-ok)",      bg: "var(--clr-ok-bg)",      icon: CheckCircle2 },
   }[alaraStatus];
 
   const StatusIcon = statusConfig.icon;
@@ -447,7 +447,7 @@ export default function AlaraCalculator() {
 
               {/* Progress bars */}
               <div className="space-y-3">
-                <DoseBar label={`ALARA Investigation Level (${limits.alara_inv.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.alara_inv} color="#ffd43b" />
+                <DoseBar label={`ALARA Investigation Level (${limits.alara_inv.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.alara_inv} color="var(--clr-warning)" />
                 <DoseBar label={`ALARA Action Level (${limits.alara_act.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.alara_act} color="#f97316" />
                 <DoseBar label={`Annual Dose Limit — ${limits.reg} (${limits.annual.toLocaleString()} mrem/yr)`} value={totalAnnual} limit={limits.annual} color="#ef4444" />
               </div>
@@ -559,10 +559,10 @@ export default function AlaraCalculator() {
                   <h3 className="font-display font-bold mb-4">Dose by Location (mrem/yr)</h3>
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={barData} margin={{ top: 5, right: 10, left: 0, bottom: 20 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                       <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 10 }} angle={-20} textAnchor="end" />
                       <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}`} />
-                      <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                      <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                         formatter={(v: number) => [`${v} mrem/yr`, "Annual Dose"]} />
                       <Bar dataKey="annual" radius={[6, 6, 0, 0]}>
                         {barData.map((d, i) => <Cell key={i} fill={d.color} />)}
@@ -575,7 +575,7 @@ export default function AlaraCalculator() {
                   <ResponsiveContainer width="100%" height={220}>
                     <PieChart>
                       <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`} labelLine={false} fontSize={9} />
-                      <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                      <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                         formatter={(v: number) => [`${v} mrem/yr`]} />
                     </PieChart>
                   </ResponsiveContainer>

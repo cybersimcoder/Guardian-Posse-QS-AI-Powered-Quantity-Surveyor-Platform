@@ -370,18 +370,18 @@ export default function MachinistGCodeTranslator() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Plain English → G-Code</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Plain English → G-Code</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Plain English → G-Code</h1>
           <p className="text-sm text-muted-foreground">Describe the cut in plain English — get G-code, conversational setup steps, and Mazatrol output</p>
         </div>
 
-        <div className="rounded-xl border p-4 space-y-3" style={{ borderColor: "rgba(212,168,67,0.25)", background: "rgba(212,168,67,0.04)" }}>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: "#d4a843" }}>Quick Examples — Click to Load</p>
+        <div className="rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Quick Examples — Click to Load</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map(e => (
               <button key={e.label} onClick={() => { setInput(e.text); setResult(null); }}
                 className="px-3 py-1.5 rounded-lg text-xs font-mono transition-all hover:opacity-80"
-                style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+                style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
                 {e.label}
               </button>
             ))}
@@ -396,7 +396,7 @@ export default function MachinistGCodeTranslator() {
           <div className="flex gap-3">
             <button onClick={run} disabled={!input.trim()}
               className="flex-1 py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-              style={{ background: input.trim() ? "#d4a843" : undefined, color: input.trim() ? "#0d0d0d" : undefined, border: input.trim() ? "none" : "1px solid rgba(255,255,255,0.15)" }}>
+              style={{ background: input.trim() ? "var(--clr-gold)" : undefined, color: input.trim() ? "#0d0d0d" : undefined, border: input.trim() ? "none" : "1px solid rgba(255,255,255,0.15)" }}>
               <Zap className="w-4 h-4" /> Translate to G-Code <ChevronRight className="w-4 h-4" />
             </button>
             <button onClick={() => { setInput(""); setResult(null); }} className="px-4 py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground">
@@ -409,15 +409,15 @@ export default function MachinistGCodeTranslator() {
           <div className="space-y-4">
             {result.summary && (
               <div className="rounded-xl px-4 py-3 flex items-center gap-3" style={{ background: "rgba(0,204,160,0.08)", border: "1px solid rgba(0,204,160,0.25)" }}>
-                <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "#00cca0" }} />
+                <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "var(--clr-ok)" }} />
                 <p className="text-sm font-mono font-semibold text-foreground">{result.summary}</p>
               </div>
             )}
 
             {result.warnings.map((w, i) => (
-              <div key={i} className="rounded-xl px-4 py-3 flex items-start gap-3" style={{ background: "rgba(212,168,67,0.08)", border: "1px solid rgba(212,168,67,0.3)" }}>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 mt-0.5" style={{ color: "#d4a843" }}>⚠ Verify</span>
-                <p className="text-xs font-mono" style={{ color: "#d4a843" }}>{w}</p>
+              <div key={i} className="rounded-xl px-4 py-3 flex items-start gap-3" style={{ background: "var(--clr-gold-bg)", border: "1px solid rgba(212,168,67,0.3)" }}>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 mt-0.5" style={{ color: "var(--clr-gold)" }}>⚠ Verify</span>
+                <p className="text-xs font-mono" style={{ color: "var(--clr-gold)" }}>{w}</p>
               </div>
             ))}
 
@@ -434,7 +434,7 @@ export default function MachinistGCodeTranslator() {
               </div>
 
               <pre className="w-full rounded-xl p-4 text-[11px] leading-relaxed whitespace-pre font-mono overflow-x-auto border border-border bg-card"
-                style={{ color: outTab === "gcode" ? "#00cca0" : outTab === "mazatrol" ? "#d4a843" : "#e2e8f0", minHeight: "200px" }}>
+                style={{ color: outTab === "gcode" ? "var(--clr-ok)" : outTab === "mazatrol" ? "var(--clr-gold)" : "#e2e8f0", minHeight: "200px" }}>
                 {outText}
               </pre>
 

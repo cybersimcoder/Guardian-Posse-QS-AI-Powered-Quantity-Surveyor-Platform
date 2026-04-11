@@ -46,7 +46,7 @@ const DISPOSAL_COST: Record<string, { low: number; high: number }> = {
   "GTCC":    { low: 10000,high: 50000},
 };
 
-const STREAM_COLORS = ["#00ffc8","#d4a843","#7c3aed","#10b981","#f97316","#06b6d4","#ec4899","#84cc16"];
+const STREAM_COLORS = ["var(--clr-ok)","var(--clr-gold)","#7c3aed","#10b981","#f97316","#06b6d4","#ec4899","#84cc16"];
 
 interface Surface {
   id: string;
@@ -411,11 +411,11 @@ export default function VolumeEstimator() {
                 <h3 className="font-display font-bold mb-5">Volume by Material Stream (ft³)</h3>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={streamResults} layout="vertical" margin={{ left: 160, right: 20, top: 5, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                     <XAxis type="number" tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v.toFixed(0)}`} />
                     <YAxis type="category" dataKey="name" tick={{ fill: "#aaa", fontSize: 10 }} width={150} />
                     <Tooltip
-                      contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                      contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
                       formatter={(v: number) => [`${v.toFixed(2)} ft³`, "Volume"]}
                     />
                     <Bar dataKey="vol" radius={[0, 6, 6, 0]}>

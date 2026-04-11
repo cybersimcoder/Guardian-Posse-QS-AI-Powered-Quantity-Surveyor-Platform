@@ -46,8 +46,8 @@ type InputMode = "dpm" | "cpm" | "bq";
 
 const CLASS_COLOR: Record<string, string> = {
   "Exempt":   "#51cf66",
-  "Class A":  "#00ffc8",
-  "Class B":  "#ffd43b",
+  "Class A":  "var(--clr-ok)",
+  "Class B":  "var(--clr-warning)",
   "Class C":  "#FF6B00",
   "GTCC":     "#ff4757",
 };

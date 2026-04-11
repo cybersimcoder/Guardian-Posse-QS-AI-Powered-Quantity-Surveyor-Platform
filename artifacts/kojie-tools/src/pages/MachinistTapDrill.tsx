@@ -167,7 +167,7 @@ function FracConverter() {
         </div>
         <div>
           <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Millimeters</label>
-          <input value={mm} readOnly placeholder="9.525" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono focus:outline-none cursor-default" style={{ color: "#00cca0" }} />
+          <input value={mm} readOnly placeholder="9.525" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono focus:outline-none cursor-default" style={{ color: "var(--clr-ok)" }} />
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -213,7 +213,7 @@ export default function MachinistTapDrill() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-5">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Tap & Drill Master</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Tap & Drill Master</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Tap & Drill Size Chart</h1>
           <p className="text-sm text-muted-foreground">UNC · UNF · Metric · Number Drills · Letter Drills · Fraction ↔ Decimal ↔ mm</p>
         </div>
@@ -263,9 +263,9 @@ export default function MachinistTapDrill() {
                     const drillDec = engagement === "75" ? r.tap75d : r.tap50d;
                     return (
                       <tr key={i} className="hover:bg-primary/5 transition-colors">
-                        <td className={`${hiClass} text-foreground`} style={{ color: isUNF ? "#00cca0" : undefined }}>{r.thread}</td>
+                        <td className={`${hiClass} text-foreground`} style={{ color: isUNF ? "var(--clr-ok)" : undefined }}>{r.thread}</td>
                         <td className={tdClass}>{r.tpi}</td>
-                        <td className={`${hiClass}`} style={{ color: "#d4a843" }}>{drill}</td>
+                        <td className={`${hiClass}`} style={{ color: "var(--clr-gold)" }}>{drill}</td>
                         <td className={`${tdClass}`}>{drillDec.toFixed(4)}"</td>
                         <td className={tdClass}>{r.clr}</td>
                         <td className={tdClass}>{r.clrd.toFixed(4)}"</td>
@@ -303,7 +303,7 @@ export default function MachinistTapDrill() {
                       <tr key={i} className="hover:bg-primary/5 transition-colors">
                         <td className={`${hiClass} text-foreground`}>{r.thread}</td>
                         <td className={tdClass}>{r.pitch}</td>
-                        <td className={`${hiClass}`} style={{ color: "#d4a843" }}>{tapMm.toFixed(2)} mm</td>
+                        <td className={`${hiClass}`} style={{ color: "var(--clr-gold)" }}>{tapMm.toFixed(2)} mm</td>
                         <td className={tdClass}>{tapDec.toFixed(4)}"</td>
                         <td className={tdClass}>{r.clrmm.toFixed(1)} mm</td>
                         <td className={tdClass}>{r.clrd.toFixed(4)}"</td>
@@ -323,7 +323,7 @@ export default function MachinistTapDrill() {
           <div className="grid sm:grid-cols-2 gap-5">
             <div className="rounded-xl border border-border overflow-hidden">
               <div className="px-4 py-2 bg-card border-b border-border">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#d4a843" }}>Number Drills — #{allDrills.nums.length} shown</p>
+                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Number Drills — #{allDrills.nums.length} shown</p>
               </div>
               <div className="overflow-y-auto max-h-[50vh]">
                 <table className="w-full">
@@ -334,7 +334,7 @@ export default function MachinistTapDrill() {
                     {allDrills.nums.map((d, i) => (
                       <tr key={i} className="hover:bg-primary/5">
                         <td className={`${hiClass} text-foreground`}>{d.n}</td>
-                        <td className={tdClass} style={{ color: "#00cca0" }}>{d.d.toFixed(4)}"</td>
+                        <td className={tdClass} style={{ color: "var(--clr-ok)" }}>{d.d.toFixed(4)}"</td>
                         <td className={tdClass}>{(d.d * 25.4).toFixed(3)}</td>
                       </tr>
                     ))}
@@ -344,7 +344,7 @@ export default function MachinistTapDrill() {
             </div>
             <div className="rounded-xl border border-border overflow-hidden">
               <div className="px-4 py-2 bg-card border-b border-border">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#d4a843" }}>Letter Drills A–Z</p>
+                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Letter Drills A–Z</p>
               </div>
               <table className="w-full">
                 <thead className="bg-card">
@@ -356,9 +356,9 @@ export default function MachinistTapDrill() {
                     return (
                       <tr key={i} className="hover:bg-primary/5">
                         <td className={`${hiClass} text-foreground`}>{d.n}</td>
-                        <td className={tdClass} style={{ color: "#00cca0" }}>{d.d.toFixed(4)}"</td>
+                        <td className={tdClass} style={{ color: "var(--clr-ok)" }}>{d.d.toFixed(4)}"</td>
                         <td className={tdClass}>{(d.d * 25.4).toFixed(3)}</td>
-                        <td className={tdClass} style={{ color: "#d4a843" }}>{nearest.frac}</td>
+                        <td className={tdClass} style={{ color: "var(--clr-gold)" }}>{nearest.frac}</td>
                       </tr>
                     );
                   })}

@@ -21,12 +21,12 @@ const MARSSIM_CLASSES = [
   {
     cls: 2, label: "Class 2", coverage: 0.50,
     desc: "50% scan coverage — lower probability but not expected to be clean without survey",
-    color: "#ffd43b", textColor: "text-yellow-400",
+    color: "var(--clr-warning)", textColor: "text-yellow-400",
   },
   {
     cls: 3, label: "Class 3", coverage: 0.25,
     desc: "25% scan coverage — very low probability of contamination at or above DCGL_W",
-    color: "#00ffc8", textColor: "text-primary",
+    color: "var(--clr-ok)", textColor: "text-primary",
   },
 ];
 

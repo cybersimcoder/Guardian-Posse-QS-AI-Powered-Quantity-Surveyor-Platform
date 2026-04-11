@@ -251,7 +251,7 @@ export default function SeismicHazard() {
                       const y1 = 200 - (prev.Sa / (maxSa * 1.1)) * 190;
                       const x2 = (p.T / maxT) * 800;
                       const y2 = 200 - (p.Sa / (maxSa * 1.1)) * 190;
-                      return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#00ffc8" strokeWidth="2" />;
+                      return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--clr-ok)" strokeWidth="2" />;
                     })}
                   </svg>
                   <div className="absolute bottom-0 left-0 right-0 flex justify-between px-1 text-[9px] font-mono text-muted-foreground translate-y-4">

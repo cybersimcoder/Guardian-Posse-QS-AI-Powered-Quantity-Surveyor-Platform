@@ -30,7 +30,7 @@ function Stat({ label, value, sub, accent }: { label: string; value: string; sub
   return (
     <div>
       <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">{label}</p>
-      <p className={`text-2xl font-display font-black ${accent ? "text-[#d4a843]" : "text-foreground"}`}>{value}</p>
+      <p className={`text-2xl font-display font-black ${accent ? "" : "text-foreground"}`} style={accent ? { color: "var(--clr-gold)" } : undefined}>{value}</p>
       {sub && <p className="text-[11px] text-muted-foreground font-mono">{sub}</p>}
     </div>
   );
@@ -213,7 +213,7 @@ function CompressionTab() {
                   <div className="flex-1 h-2 rounded-full bg-border overflow-hidden">
                     <div className="h-full rounded-full transition-all" style={{
                       width: `${Math.min((mps / 25) * 100, 100)}%`,
-                      background: danger ? "#ef4444" : warn ? "#eab308" : "#00cca0",
+                      background: danger ? "#ef4444" : warn ? "#eab308" : "var(--clr-ok)",
                     }} />
                   </div>
                   <span className={`text-xs font-mono w-16 text-right ${danger ? "text-red-400" : warn ? "text-yellow-400" : "text-foreground"}`}>
@@ -657,14 +657,14 @@ export default function MachinistEngineBuilder() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(212,168,67,0.12)", border: "1px solid rgba(212,168,67,0.3)" }}>
-                <Wrench className="w-5 h-5" style={{ color: "#d4a843" }} />
+                style={{ background: "var(--clr-gold-bg)", border: "1px solid var(--clr-gold-border)" }}>
+                <Wrench className="w-5 h-5" style={{ color: "var(--clr-gold)" }} />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">Moto Engine Builder</h1>
                   <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+                    style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Motorsport
                   </span>
                 </div>

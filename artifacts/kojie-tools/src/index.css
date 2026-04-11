@@ -33,6 +33,21 @@
 }
 
 :root {
+  /* ── Semantic theme tokens used in inline styles & chart colors ─────────────
+     These change with the .light class so inline style={{ color: "var(...)" }}
+     and SVG stroke/fill attributes automatically shift in light mode.          */
+  --clr-warning:        #ffd43b;              /* ALARA investigation / Class B / hot-spot yellow */
+  --clr-warning-bg:     rgba(255,212,59,.08);
+  --clr-warning-border: rgba(255,212,59,.30);
+  --clr-ok:             #00ffc8;              /* within-limits teal / Class A */
+  --clr-ok-bg:          rgba(0,255,200,.08);
+  --clr-gold:           #d4a843;              /* machinist accent gold */
+  --clr-gold-bg:        rgba(212,168,67,.12);
+  --clr-gold-border:    rgba(212,168,67,.25);
+  --clr-chart-bg:       #0f1626;              /* recharts tooltip background */
+  --clr-chart-border:   rgba(255,255,255,.09);/* recharts tooltip border */
+  --clr-chart-grid:     rgba(255,255,255,.05);/* recharts CartesianGrid stroke */
+
   --background: 223 48% 7%;
   --foreground: 0 0% 100%;
   --card: 222 47% 11%;
@@ -56,6 +71,19 @@
 }
 
 .light {
+  /* ── Light-mode overrides for semantic theme tokens ─────────────────────── */
+  --clr-warning:        #b45309;              /* amber-700 — readable on light bg */
+  --clr-warning-bg:     rgba(180,83,9,.10);
+  --clr-warning-border: rgba(180,83,9,.30);
+  --clr-ok:             #0f766e;              /* teal-700 */
+  --clr-ok-bg:          rgba(15,118,110,.10);
+  --clr-gold:           #92400e;              /* amber-800 */
+  --clr-gold-bg:        rgba(146,64,14,.10);
+  --clr-gold-border:    rgba(146,64,14,.25);
+  --clr-chart-bg:       #f0ede8;              /* light cream tooltip */
+  --clr-chart-border:   rgba(0,0,0,.12);
+  --clr-chart-grid:     rgba(0,0,0,.06);
+
   --background: 220 22% 91%;
   --foreground: 222 47% 8%;
   --card: 220 18% 97%;

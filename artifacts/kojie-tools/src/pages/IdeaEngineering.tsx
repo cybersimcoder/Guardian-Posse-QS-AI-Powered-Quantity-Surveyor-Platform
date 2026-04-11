@@ -110,7 +110,7 @@ const ARCHETYPES: Record<ArchetypeKey, {
     name: "The Field Optimizer",
     tagline: "You don't chase moonshots. You make what exists 30% better — at scale.",
     description: "Your power is pattern recognition. You look at a process that works 'well enough' and see exactly what 'well enough' is costing. You build incremental improvements that compound. Other engineers build things. You build systems that make things run reliably. The difference shows up in KPIs and client renewal rates.",
-    color: "#d4a843", accent: "rgba(212,168,67,0.12)", badge: "⚡",
+    color: "var(--clr-gold)", accent: "var(--clr-gold-bg)", badge: "⚡",
     tools: [
       { label: "EVM Dashboard", path: "/evm-dashboard" },
       { label: "Unit Rate & Productivity", path: "/unit-rate-calculator" },
@@ -242,11 +242,11 @@ function SecurityBanner({ keyReady }: { keyReady: boolean }) {
                 </div>
               ))}
             </div>
-            <div className="rounded-lg p-3 space-y-1" style={{ background: "rgba(212,168,67,0.06)", borderColor: "rgba(212,168,67,0.2)" }}>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#d4a843" }}>What is audit-logged (no PII)</p>
+            <div className="rounded-lg p-3 space-y-1" style={{ background: "var(--clr-gold-bg)", borderColor: "var(--clr-gold-border)" }}>
+              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>What is audit-logged (no PII)</p>
               {["Anonymous session ID (UUID, not linked to you)", "Event type (page opened, assessment completed)", "Your archetype result (public category only)", "Timestamp + browser agent string"].map(t => (
                 <div key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Eye className="w-2.5 h-2.5 shrink-0" style={{ color: "#d4a843" }} /> {t}
+                  <Eye className="w-2.5 h-2.5 shrink-0" style={{ color: "var(--clr-gold)" }} /> {t}
                 </div>
               ))}
             </div>
@@ -370,7 +370,7 @@ Encrypted on device · Not transmitted to any server
             <div className="flex items-center gap-2">
               <label className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">{f.label}</label>
               {PII_FIELDS.has(f.key) && (
-                <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded" style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+                <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
                   <Lock className="w-2 h-2" /> Encrypted on device
                 </span>
               )}
@@ -644,7 +644,7 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
         <div className="flex items-start gap-2">
           <h3 className="text-base font-semibold text-foreground leading-snug flex-1">{q.label}</h3>
           {q.pii && (
-            <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+            <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
               <Lock className="w-2 h-2" /> Encrypted
             </span>
           )}

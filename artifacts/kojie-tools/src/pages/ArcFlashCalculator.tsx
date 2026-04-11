@@ -502,13 +502,13 @@ export default function ArcFlashCalculator() {
             </p>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={arcChartData} margin={{ top: 4, right: 20, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="dist_in" stroke="#6b7280" tick={{ fontSize: 11 }}
                   label={{ value: "Working Distance (inches)", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
                 <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} tickFormatter={v => `${v}`}
                   label={{ value: "cal/cm²", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
                 <Tooltip
-                  contentStyle={{ background: "#0f1117", border: "1px solid #f97316", borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #f97316", borderRadius: 8, fontSize: 12 }}
                   formatter={(val: number, name: string) => [`${val.toFixed(3)} cal/cm²`, name]}
                   labelFormatter={l => `${l}" from equipment`}
                 />

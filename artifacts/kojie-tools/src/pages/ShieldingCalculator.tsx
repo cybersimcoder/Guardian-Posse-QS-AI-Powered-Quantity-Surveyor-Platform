@@ -317,10 +317,10 @@ export default function ShieldingCalculator() {
               <p className="text-xs text-muted-foreground mb-5">Required thickness to achieve {targetMremHr} mrem/hr at {r} m from {activityCi} Ci {nuclideSymbol}</p>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                   <XAxis dataKey="material" tick={{ fill: "#888", fontSize: 12 }} />
                   <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v} cm`} />
-                  <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                  <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
                     formatter={(v: number) => [`${v.toFixed(1)} cm`, "Thickness"]} />
                   <Bar dataKey="thickness" radius={[6, 6, 0, 0]}>
                     {chartData.map((d, i) => <Cell key={i} fill={d.color} />)}

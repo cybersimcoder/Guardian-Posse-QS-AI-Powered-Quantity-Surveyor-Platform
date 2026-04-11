@@ -378,14 +378,14 @@ export default function MachinistAlaraCalculator() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "rgba(212,168,67,0.12)", border: "1px solid rgba(212,168,67,0.3)" }}>
-                <Atom className="w-5 h-5" style={{ color: "#d4a843" }} />
+                style={{ background: "var(--clr-gold-bg)", border: "1px solid var(--clr-gold-border)" }}>
+                <Atom className="w-5 h-5" style={{ color: "var(--clr-gold)" }} />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">ALARA Machining Risk Calculator</h1>
                   <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: "rgba(212,168,67,0.12)", color: "#d4a843", border: "1px solid rgba(212,168,67,0.25)" }}>
+                    style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Nuclear D&amp;D
                   </span>
                 </div>
@@ -563,7 +563,7 @@ export default function MachinistAlaraCalculator() {
                 {/* TEDE */}
                 <div className="bg-card border border-border rounded-xl p-4">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">TEDE (Total)</p>
-                  <p className="text-2xl font-display font-black" style={{ color: "#00cca0" }}>{fmtMrem(results.tedeMrem)}</p>
+                  <p className="text-2xl font-display font-black" style={{ color: "var(--clr-ok)" }}>{fmtMrem(results.tedeMrem)}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {results.tedeAnnualPct.toFixed(3)}% of 5 rem/yr limit
                   </p>

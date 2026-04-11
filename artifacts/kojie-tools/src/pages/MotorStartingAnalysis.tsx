@@ -428,14 +428,14 @@ export default function MotorStartingAnalysis() {
             </p>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={motorChartData} margin={{ top: 4, right: 20, left: 0, bottom: 16 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="speed_pct" stroke="#6b7280" tick={{ fontSize: 11 }}
                   label={{ value: "% Synchronous Speed", position: "insideBottom", offset: -8, fontSize: 11, fill: "#6b7280" }}
                   tickFormatter={v => `${v}%`} />
                 <YAxis stroke="#6b7280" tick={{ fontSize: 11 }}
                   label={{ value: "Current (% FLA)", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
                 <Tooltip
-                  contentStyle={{ background: "#0f1117", border: "1px solid #f97316", borderRadius: 8, fontSize: 11 }}
+                  contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #f97316", borderRadius: 8, fontSize: 11 }}
                   formatter={(val: number, name: string) => [`${val.toFixed(1)}% FLA`, name]}
                   labelFormatter={v => `${v}% speed`}
                 />

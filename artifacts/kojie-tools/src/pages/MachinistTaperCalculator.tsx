@@ -75,8 +75,8 @@ function TaperSVG({ large, small, length, name }: { large: number; small: number
       {/* Center line */}
       <line x1={cx - L - 10} y1={cy} x2={cx + 10} y2={cy} stroke="rgba(255,255,255,0.15)" strokeWidth="0.5" strokeDasharray="4,4" />
       {/* Dimension lines */}
-      <line x1={cx - L} y1={cy - halfLD - 8} x2={cx} y2={cy - halfLD - 8} stroke="rgba(212,168,67,0.5)" strokeWidth="0.5" />
-      <text x={cx - L / 2} y={cy - halfLD - 12} textAnchor="middle" fontSize="7" fill="rgba(212,168,67,0.8)" fontFamily="monospace">{length.toFixed(3)}"</text>
+      <line x1={cx - L} y1={cy - halfLD - 8} x2={cx} y2={cy - halfLD - 8} stroke="var(--clr-gold)" strokeWidth="0.5" />
+      <text x={cx - L / 2} y={cy - halfLD - 12} textAnchor="middle" fontSize="7" fill="var(--clr-gold)" fontFamily="monospace">{length.toFixed(3)}"</text>
       {/* Large dia label */}
       <text x={cx - L - 4} y={cy + halfLD + 14} textAnchor="end" fontSize="7" fill="rgba(0,204,160,0.9)" fontFamily="monospace">Ø{large.toFixed(4)}"</text>
       {/* Small dia label */}
@@ -134,8 +134,8 @@ function CustomTaperCalc() {
         <>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
-              { label:"Taper Per Inch (TPI)",    val:`${L.tpi.toFixed(5)}"`, color:"#00cca0" },
-              { label:"Taper Per Foot (TPF)",    val:`${L.tpf.toFixed(4)}"`, color:"#00cca0" },
+              { label:"Taper Per Inch (TPI)",    val:`${L.tpi.toFixed(5)}"`, color:"var(--clr-ok)" },
+              { label:"Taper Per Foot (TPF)",    val:`${L.tpf.toFixed(4)}"`, color:"var(--clr-ok)" },
               { label:"Half-Included Angle",     val:`${L.halfAngleDeg.toFixed(4)}°`, color:"#818cf8" },
               { label:"Full Included Angle",     val:`${L.inclAngle.toFixed(4)}°`, color:"#818cf8" },
             ].map(r => (
@@ -164,7 +164,7 @@ function CustomTaperCalc() {
           {ballOffset && (
             <div className="rounded-lg px-4 py-2 text-right" style={{ background: "rgba(0,204,160,0.1)", border: "1px solid rgba(0,204,160,0.3)" }}>
               <p className="text-[10px] font-mono text-muted-foreground">Ball Center Offset</p>
-              <p className="text-xl font-black font-mono" style={{ color: "#00cca0" }}>{ballOffset.toFixed(4)}"</p>
+              <p className="text-xl font-black font-mono" style={{ color: "var(--clr-ok)" }}>{ballOffset.toFixed(4)}"</p>
               <p className="text-[10px] font-mono text-muted-foreground">{(ballOffset * 25.4).toFixed(3)} mm</p>
             </div>
           )}
@@ -188,7 +188,7 @@ export default function MachinistTaperCalculator() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Taper Reference</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Taper Reference</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Taper Reference & Calculator</h1>
           <p className="text-sm text-muted-foreground">Morse · CAT/BT · HSK · R8 · 5C · Jacobs · Brown & Sharpe · Custom taper angle · Ball gauge offset</p>
         </div>
@@ -217,8 +217,8 @@ export default function MachinistTaperCalculator() {
                   {filtered.map(t => (
                     <tr key={t.key} onClick={() => setSelected(t)} className={`cursor-pointer transition-colors hover:bg-primary/5 ${selected?.key === t.key ? "bg-primary/10" : ""}`}>
                       <td className="px-3 py-2.5 text-xs font-mono font-bold text-foreground border-t border-border/50">{t.name}</td>
-                      <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{t.large_d.toFixed(4)}</td>
-                      <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{t.small_d.toFixed(4)}</td>
+                      <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-ok)" }}>{t.large_d.toFixed(4)}</td>
+                      <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-ok)" }}>{t.small_d.toFixed(4)}</td>
                       <td className="px-3 py-2.5 text-xs font-mono text-muted-foreground border-t border-border/50">{t.length.toFixed(3)}</td>
                       <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#818cf8" }}>{t.angle_incl > 0 ? t.angle_incl.toFixed(3) + "°" : "Dual Contact"}</td>
                       <td className="px-3 py-2.5 text-xs font-mono text-muted-foreground border-t border-border/50">{t.tpf > 0 ? t.tpf.toFixed(4) : "N/A"}</td>
@@ -233,7 +233,7 @@ export default function MachinistTaperCalculator() {
           {selected && (
             <div className="lg:w-64 space-y-4">
               <div className="rounded-xl border border-border p-4 space-y-3 bg-card">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#d4a843" }}>{selected.name}</p>
+                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>{selected.name}</p>
                 <TaperSVG large={selected.large_d} small={selected.small_d} length={selected.length} name={selected.name} />
                 <div className="space-y-1.5">
                   {[
@@ -252,7 +252,7 @@ export default function MachinistTaperCalculator() {
                   ))}
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-relaxed border-t border-border pt-2">{selected.notes}</p>
-                <p className="text-[10px] font-mono leading-relaxed" style={{ color: "#d4a843" }}>{selected.used_in}</p>
+                <p className="text-[10px] font-mono leading-relaxed" style={{ color: "var(--clr-gold)" }}>{selected.used_in}</p>
               </div>
             </div>
           )}

@@ -114,7 +114,7 @@ export default function MachinistFeedsAndSpeeds() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Feeds & Speeds</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Feeds & Speeds</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Feeds & Speeds Calculator</h1>
           <p className="text-sm text-muted-foreground">24 materials · HSS & carbide · End mill, drilling, turning, reaming, tapping</p>
         </div>
@@ -166,7 +166,7 @@ export default function MachinistFeedsAndSpeeds() {
                 <span className="text-[10px] font-mono text-muted-foreground">Range: {sfmRange[0]}–{sfmRange[1]} SFM ({toolMat.toUpperCase()})</span>
               </div>
               <input type="range" min={40} max={100} value={sfmPct} onChange={e => setSfmPct(Number(e.target.value))}
-                className="w-full h-2 rounded-full appearance-none cursor-pointer" style={{ accentColor: "#00cca0" }} />
+                className="w-full h-2 rounded-full appearance-none cursor-pointer" style={{ accentColor: "var(--clr-ok)" }} />
               <div className="flex justify-between text-[9px] font-mono text-muted-foreground mt-0.5">
                 <span>Conservative (40%)</span><span>Mid-point (70%)</span><span>Aggressive (100%)</span>
               </div>
@@ -201,15 +201,15 @@ export default function MachinistFeedsAndSpeeds() {
             <div className="rounded-2xl border border-border p-4 bg-card space-y-2">
               <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-center">Calculated Values</p>
               <div className="flex justify-around">
-                <GaugeArc value={isFinite(rpm) ? Math.round(rpm) : 0} max={Math.round(rpm * 1.5) || 5000} label="RPM" unit="rev/min" color="#00cca0" />
-                <GaugeArc value={isFinite(feedRate) ? Math.round(feedRate * 10) / 10 : 0} max={(isFinite(feedRate) ? feedRate * 1.5 : 50) || 50} label="FEED" unit="in/min" color="#d4a843" />
+                <GaugeArc value={isFinite(rpm) ? Math.round(rpm) : 0} max={Math.round(rpm * 1.5) || 5000} label="RPM" unit="rev/min" color="var(--clr-ok)" />
+                <GaugeArc value={isFinite(feedRate) ? Math.round(feedRate * 10) / 10 : 0} max={(isFinite(feedRate) ? feedRate * 1.5 : 50) || 50} label="FEED" unit="in/min" color="var(--clr-gold)" />
               </div>
               <div className="space-y-2 border-t border-border pt-3 mt-1">
                 {[
-                  { label:"Target SFM",    val: isFinite(sfm) ? sfm.toFixed(0) + " SFM" : "—",   color:"#00cca0" },
+                  { label:"Target SFM",    val: isFinite(sfm) ? sfm.toFixed(0) + " SFM" : "—",   color:"var(--clr-ok)" },
                   { label:"Chip Load",     val: (chipLoad * 1000).toFixed(1) + " thou/tooth", color:"#818cf8" },
-                  { label:"RPM",           val: isFinite(rpm) ? Math.round(rpm).toLocaleString() : "—", color:"#00cca0" },
-                  { label:"Feed Rate",     val: isFinite(feedRate) ? feedRate.toFixed(1) + " IPM" : "—", color:"#d4a843" },
+                  { label:"RPM",           val: isFinite(rpm) ? Math.round(rpm).toLocaleString() : "—", color:"var(--clr-ok)" },
+                  { label:"Feed Rate",     val: isFinite(feedRate) ? feedRate.toFixed(1) + " IPM" : "—", color:"var(--clr-gold)" },
                 ].map(r => (
                   <div key={r.label} className="flex justify-between items-center">
                     <span className="text-[10px] font-mono text-muted-foreground">{r.label}</span>
@@ -220,10 +220,10 @@ export default function MachinistFeedsAndSpeeds() {
             </div>
 
             {mat && (
-              <div className="rounded-xl border p-3 space-y-2" style={{ borderColor: "rgba(212,168,67,0.25)", background: "rgba(212,168,67,0.05)" }}>
-                <p className="text-[9px] font-mono font-bold uppercase tracking-widest" style={{ color: "#d4a843" }}>Shop Notes · {mat.name}</p>
+              <div className="rounded-xl border p-3 space-y-2" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
+                <p className="text-[9px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Shop Notes · {mat.name}</p>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">{mat.note}</p>
-                <p className="text-[10px] font-mono" style={{ color: "#d4a843" }}>Coolant: {mat.coolant}</p>
+                <p className="text-[10px] font-mono" style={{ color: "var(--clr-gold)" }}>Coolant: {mat.coolant}</p>
               </div>
             )}
 
@@ -256,8 +256,8 @@ export default function MachinistFeedsAndSpeeds() {
                   <tr key={i} onClick={() => setMatIdx(i)} className={`cursor-pointer transition-colors hover:bg-primary/5 ${i === matIdx ? "bg-primary/10" : ""}`}>
                     <td className="px-3 py-2 text-xs font-mono text-foreground border-t border-border/50">{m.name}</td>
                     <td className="px-3 py-2 text-[10px] font-mono text-muted-foreground border-t border-border/50">{m.group}</td>
-                    <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#d4a843" }}>{m.sfm_hss[0]}–{m.sfm_hss[1]}</td>
-                    <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#00cca0" }}>{m.sfm_carbide[0]}–{m.sfm_carbide[1]}</td>
+                    <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-gold)" }}>{m.sfm_hss[0]}–{m.sfm_hss[1]}</td>
+                    <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-ok)" }}>{m.sfm_carbide[0]}–{m.sfm_carbide[1]}</td>
                     <td className="px-3 py-2 text-[10px] font-mono text-muted-foreground border-t border-border/50">{(m.chip_load[0]*1000).toFixed(1)}–{(m.chip_load[1]*1000).toFixed(1)} thou</td>
                   </tr>
                 ))}

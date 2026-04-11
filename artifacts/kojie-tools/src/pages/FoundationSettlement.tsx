@@ -209,7 +209,7 @@ export default function FoundationSettlement() {
       chart: {
         xAxis: { key: "time_days", label: "Time (days)" },
         series: [
-          { key: "U_pct",        label: "% Primary Consolidation", color: "#d4a843" },
+          { key: "U_pct",        label: "% Primary Consolidation", color: "var(--clr-gold)" },
           { key: "settlement_mm", label: "Consolidation Settlement (mm)", color: "#f97316" },
         ],
         milestones: [
@@ -410,16 +410,16 @@ export default function FoundationSettlement() {
             </p>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={consolChartData} margin={{ top: 4, right: 20, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff0d" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="time_days" stroke="#6b7280" tick={{ fontSize: 10 }}
                   tickFormatter={v => v < 365 ? `${Math.round(v)}d` : `${(v / 365).toFixed(1)}yr`}
                   label={{ value: "Time", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
-                <YAxis yAxisId="left" stroke="#d4a843" tick={{ fontSize: 11 }} domain={[0, 100]}
-                  label={{ value: "% Consolidation", angle: -90, position: "insideLeft", fontSize: 11, fill: "#d4a843" }} />
+                <YAxis yAxisId="left" stroke="var(--clr-gold)" tick={{ fontSize: 11 }} domain={[0, 100]}
+                  label={{ value: "% Consolidation", angle: -90, position: "insideLeft", fontSize: 11, fill: "var(--clr-gold)" }} />
                 <YAxis yAxisId="right" orientation="right" stroke="#f97316" tick={{ fontSize: 11 }}
                   label={{ value: "Settlement (mm)", angle: 90, position: "insideRight", fontSize: 10, fill: "#f97316" }} />
                 <Tooltip
-                  contentStyle={{ background: "#0f1117", border: "1px solid #d4a843", borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #d4a843", borderRadius: 8, fontSize: 12 }}
                   labelFormatter={v => {
                     const d = parseFloat(String(v));
                     return d < 365 ? `${Math.round(d)} days` : `${(d / 365).toFixed(2)} years`;
@@ -431,16 +431,16 @@ export default function FoundationSettlement() {
                 />
                 <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
                 {r.t50_days != null && (
-                  <ReferenceLine yAxisId="left" x={r.t50_days} stroke="#d4a843" strokeDasharray="4 3" strokeWidth={1.5}
-                    label={{ value: "T50", fontSize: 10, fill: "#d4a843", position: "insideTopRight" }} />
+                  <ReferenceLine yAxisId="left" x={r.t50_days} stroke="var(--clr-gold)" strokeDasharray="4 3" strokeWidth={1.5}
+                    label={{ value: "T50", fontSize: 10, fill: "var(--clr-gold)", position: "insideTopRight" }} />
                 )}
                 {r.t90_days != null && (
                   <ReferenceLine yAxisId="left" x={r.t90_days} stroke="#f97316" strokeDasharray="4 3" strokeWidth={1.5}
                     label={{ value: "T90", fontSize: 10, fill: "#f97316", position: "insideTopRight" }} />
                 )}
                 <ReferenceLine yAxisId="left" y={90} stroke="#f9731640" strokeDasharray="3 4" strokeWidth={1} />
-                <ReferenceLine yAxisId="left" y={50} stroke="#d4a84340" strokeDasharray="3 4" strokeWidth={1} />
-                <Line yAxisId="left"  type="monotone" dataKey="U_pct"        name="% Primary Consolidation" stroke="#d4a843" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <ReferenceLine yAxisId="left" y={50} stroke="var(--clr-gold-border)" strokeDasharray="3 4" strokeWidth={1} />
+                <Line yAxisId="left"  type="monotone" dataKey="U_pct"        name="% Primary Consolidation" stroke="var(--clr-gold)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                 <Line yAxisId="right" type="monotone" dataKey="settlement_mm" name="Consol. Settlement (mm)"  stroke="#f97316" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>

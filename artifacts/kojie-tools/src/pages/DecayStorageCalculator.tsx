@@ -59,8 +59,8 @@ type WasteClass = "Exempt" | "Class A" | "Class B" | "Class C" | "GTCC";
 
 const CLASS_COLOR: Record<WasteClass, string> = {
   Exempt:   "#51cf66",
-  "Class A":"#00ffc8",
-  "Class B":"#ffd43b",
+  "Class A":"var(--clr-ok)",
+  "Class B":"var(--clr-warning)",
   "Class C":"#FF6B00",
   GTCC:     "#ff4757",
 };
@@ -341,11 +341,11 @@ export default function DecayStorageCalculator() {
               </p>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                   <XAxis dataKey="yr" tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}yr`} label={{ value: "Years in storage", position: "insideBottom", offset: -5, fill: "#666", fontSize: 10 }} />
                   <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => fmtConc(v)} />
                   <Tooltip
-                    contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                    contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                     formatter={(v: number) => [`${fmtConc(v)} Ci/m³`, "Concentration"]}
                     labelFormatter={v => `Year ${v}`}
                   />

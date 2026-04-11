@@ -6,7 +6,7 @@ import SiteMeta from "@/components/SiteMeta";
 type Tier = "elite" | "high" | "medium" | "low";
 
 const TIER_META: Record<Tier, { label: string; color: string; bg: string; border: string; icon: typeof CheckCircle2; textColor: string }> = {
-  elite:  { label: "Elite",  color: "text-primary",    bg: "bg-primary/10",   border: "border-primary/30",   icon: Rocket,        textColor: "#00ffc8" },
+  elite:  { label: "Elite",  color: "text-primary",    bg: "bg-primary/10",   border: "border-primary/30",   icon: Rocket,        textColor: "var(--clr-ok)" },
   high:   { label: "High",   color: "text-green-400",  bg: "bg-green-500/10", border: "border-green-500/30", icon: CheckCircle2,  textColor: "#4ade80" },
   medium: { label: "Medium", color: "text-yellow-400", bg: "bg-yellow-500/10",border: "border-yellow-500/30",icon: Minus,         textColor: "#facc15" },
   low:    { label: "Low",    color: "text-red-400",    bg: "bg-red-500/10",   border: "border-red-500/30",   icon: XCircle,       textColor: "#f87171" },

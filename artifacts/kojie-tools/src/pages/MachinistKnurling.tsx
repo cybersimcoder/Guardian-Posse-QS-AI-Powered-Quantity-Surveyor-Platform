@@ -93,7 +93,7 @@ function KnurlPreview({ type, grooves }: { type: string; grooves: number }) {
     const y1 = cy + (r - 4) * Math.sin(a);
     const x2 = cx + (r + 2) * Math.cos(a);
     const y2 = cy + (r + 2) * Math.sin(a);
-    return <line key={`d${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(212,168,67,0.5)" strokeWidth="1" />;
+    return <line key={`d${i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--clr-gold)" strokeWidth="1" />;
   }) : [];
 
   return (
@@ -130,7 +130,7 @@ export default function MachinistKnurling() {
     return calculateKnurl(d, pitch, dp);
   }, [targetDia, pitch, dp, unit]);
 
-  const errColor = result ? (result.latheError < 0.5 ? "#00cca0" : result.latheError < 2.0 ? "#d4a843" : "#f97316") : "#00cca0";
+  const errColor = result ? (result.latheError < 0.5 ? "var(--clr-ok)" : result.latheError < 2.0 ? "var(--clr-gold)" : "#f97316") : "var(--clr-ok)";
 
   return (
     <>
@@ -138,13 +138,13 @@ export default function MachinistKnurling() {
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(212,168,67,0.8)" }}>Machine Shop · Precision Knurling</p>
+          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Precision Knurling</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Knurling Tracker Calculator</h1>
           <p className="text-sm text-muted-foreground leading-relaxed">Fix the drunken knurl — find the exact diameter where your knurl pitch tracks cleanly. The knurl wheel must return to the same groove it started in, or it double-tracks.</p>
         </div>
 
-        <div className="rounded-xl border p-4 space-y-1" style={{ borderColor: "rgba(212,168,67,0.25)", background: "rgba(212,168,67,0.05)" }}>
-          <p className="text-xs font-mono font-bold" style={{ color: "#d4a843" }}>The Problem Most Machinists Solve By Trial and Error</p>
+        <div className="rounded-xl border p-4 space-y-1" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
+          <p className="text-xs font-mono font-bold" style={{ color: "var(--clr-gold)" }}>The Problem Most Machinists Solve By Trial and Error</p>
           <p className="text-[11px] text-muted-foreground leading-relaxed">For a knurl pattern to track cleanly, the circumference of the workpiece must be an exact integer multiple of the knurl pitch. If it's not, the wheel wanders — creating a "drunken" or double-pattern knurl. The formula: <span className="text-foreground font-mono">Good Diameter = (n × pitch) / π</span> for any integer n. This calculator finds the nearest clean diameters above and below your target.</p>
         </div>
 
@@ -214,9 +214,9 @@ export default function MachinistKnurling() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl p-3 border border-border text-center">
                       <p className="text-[10px] font-mono text-muted-foreground mb-1">Turn DOWN to</p>
-                      <p className="text-xl font-black font-mono" style={{ color: "#00cca0" }}>{result.nearestBelow.dia.toFixed(4)}"</p>
+                      <p className="text-xl font-black font-mono" style={{ color: "var(--clr-ok)" }}>{result.nearestBelow.dia.toFixed(4)}"</p>
                       <p className="text-[10px] font-mono text-muted-foreground">{(result.nearestBelow.dia * 25.4).toFixed(3)} mm</p>
-                      <p className="text-[10px] font-mono mt-1" style={{ color: "#00cca0" }}>{result.nearestBelow.grooves} grooves</p>
+                      <p className="text-[10px] font-mono mt-1" style={{ color: "var(--clr-ok)" }}>{result.nearestBelow.grooves} grooves</p>
                       <p className="text-[9px] text-muted-foreground">{Math.abs(result.nearestBelow.variance * 1000).toFixed(1)} thou from target</p>
                     </div>
                     <div className="rounded-xl p-3 border border-border text-center">
@@ -249,10 +249,10 @@ export default function MachinistKnurling() {
                           const isNearest = r.grooves === result.nearestBelow.grooves || r.grooves === result.nearestAbove.grooves;
                           return (
                             <tr key={i} className={isNearest ? "bg-primary/10" : "hover:bg-primary/5"}>
-                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "#d4a843" }}>{r.grooves}</td>
+                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-gold)" }}>{r.grooves}</td>
                               <td className="px-3 py-2 text-xs font-mono border-t border-border/50 text-foreground">{r.dia.toFixed(4)}"</td>
                               <td className="px-3 py-2 text-xs font-mono border-t border-border/50 text-muted-foreground">{(r.dia * 25.4).toFixed(3)}</td>
-                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: isTarget ? "#00cca0" : r.variance > 0 ? "#818cf8" : "#f97316" }}>
+                              <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: isTarget ? "var(--clr-ok)" : r.variance > 0 ? "#818cf8" : "#f97316" }}>
                                 {r.variance >= 0 ? "+" : ""}{(r.variance * 1000).toFixed(2)} thou
                               </td>
                             </tr>

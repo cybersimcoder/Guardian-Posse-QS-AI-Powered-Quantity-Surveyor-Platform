@@ -37,8 +37,8 @@ function newRow(id: number): MeasRow {
 }
 
 const STATUS_CONFIG: Record<Status, { label: string; color: string; bg: string; icon: any; desc: string }> = {
-  CLEAR:             { label: "CLEAR",              color: "#00ffc8", bg: "#00ffc815", icon: CheckCircle2, desc: "All measurements within limits. Area-weighted average ≤ DCGL_W. No EMC exceedances." },
-  HOTSPOT_OK:        { label: "HOT SPOT — CLEAR",  color: "#ffd43b", bg: "#ffd43b15", icon: CheckCircle2, desc: "Elevated measurements present but area-weighted average ≤ DCGL_W and no EMC exceedances. May clear with documentation." },
+  CLEAR:             { label: "CLEAR",              color: "var(--clr-ok)", bg: "var(--clr-ok-bg)", icon: CheckCircle2, desc: "All measurements within limits. Area-weighted average ≤ DCGL_W. No EMC exceedances." },
+  HOTSPOT_OK:        { label: "HOT SPOT — CLEAR",  color: "var(--clr-warning)", bg: "var(--clr-warning-bg)", icon: CheckCircle2, desc: "Elevated measurements present but area-weighted average ≤ DCGL_W and no EMC exceedances. May clear with documentation." },
   REMEDIATE_HOTSPOT: { label: "REMEDIATE HOT SPOT",color: "#f97316", bg: "#f9731615", icon: AlertTriangle, desc: "EMC exceeded at one or more measurement points. Those locations require remediation before clearance survey." },
   FAIL_AVG:          { label: "FAIL — AVERAGE",    color: "#ef4444", bg: "#ef444415", icon: XCircle,      desc: "Area-weighted average exceeds DCGL_W. Entire survey unit requires remediation." },
   FAIL_EMC:          { label: "FAIL — EMC",         color: "#ff4757", bg: "#ff475715", icon: XCircle,      desc: "One or more measurements exceed DCGL_EMC (Elevated Measurement Comparison). Immediate remediation required." },
@@ -211,7 +211,7 @@ export default function HotspotEvaluator() {
             {[
               { step: "1", title: "EMC Check", desc: "If any measurement > DCGL_EMC → that point MUST be remediated. No exceptions.", color: "#ef4444" },
               { step: "2", title: "Average Check", desc: "If area-weighted average > DCGL_W → entire survey unit fails and needs remediation.", color: "#f97316" },
-              { step: "3", title: "Hot Spot Rule", desc: "If individual measurements > DCGL_W but weighted average ≤ DCGL_W → may clear with documentation.", color: "#ffd43b" },
+              { step: "3", title: "Hot Spot Rule", desc: "If individual measurements > DCGL_W but weighted average ≤ DCGL_W → may clear with documentation.", color: "var(--clr-warning)" },
             ].map(s => (
               <div key={s.step} className="rounded-xl border border-border bg-muted/10 p-3">
                 <div className="font-black text-2xl mb-1" style={{ color: s.color }}>Step {s.step}</div>
@@ -370,10 +370,10 @@ export default function HotspotEvaluator() {
               <p className="text-xs text-muted-foreground mb-5">Red dashed = DCGL_EMC · Orange dashed = DCGL_W · Orange bars = above DCGL_W · Red bars = above DCGL_EMC</p>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                   <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 11 }} />
                   <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => fmt(v)} />
-                  <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
+                  <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                     formatter={(v: number) => [`${fmt(v)} ${unitLabel}`, "Value"]} />
                   {DCGL_W > 0 && (
                     <ReferenceLine y={DCGL_W} stroke="#f97316" strokeDasharray="5 3"
@@ -389,7 +389,7 @@ export default function HotspotEvaluator() {
                   )}
                   <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                     {chartData.map((d, i) => (
-                      <Cell key={i} fill={d.overEmc ? "#ef4444" : d.overDcglW ? "#f97316" : "#00ffc8"} />
+                      <Cell key={i} fill={d.overEmc ? "#ef4444" : d.overDcglW ? "#f97316" : "var(--clr-ok)"} />
                     ))}
                   </Bar>
                 </BarChart>

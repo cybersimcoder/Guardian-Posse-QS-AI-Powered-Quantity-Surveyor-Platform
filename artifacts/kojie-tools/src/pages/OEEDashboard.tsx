@@ -175,10 +175,10 @@ export default function OEEDashboard() {
               <div className="p-6">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={DEMO_TREND}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                     <XAxis dataKey="shift" tick={{ fill: "#888", fontSize: 9 }} interval={1} />
                     <YAxis domain={[60, 100]} tick={{ fill: "#888", fontSize: 10 }} unit="%" />
-                    <Tooltip contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8 }}
+                    <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #ffffff15", borderRadius: 8 }}
                       formatter={(v: any) => [`${v}%`, "OEE"]} />
                     <Bar dataKey="oee" radius={[4,4,0,0]}>
                       {DEMO_TREND.map((d, i) => <Cell key={i} fill={d.oee >= 85 ? "#16a34a" : d.oee >= 77 ? "#f59e0b" : "#dc2626"} />)}

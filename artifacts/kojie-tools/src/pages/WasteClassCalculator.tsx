@@ -147,16 +147,16 @@ const DISPOSAL_COSTS: Record<WasteClass, { low: number; high: number; facility: 
 
 const CLASS_COLOR: Record<WasteClass, string> = {
   "Exempt":  "#51cf66",
-  "Class A": "#00ffc8",
-  "Class B": "#ffd43b",
+  "Class A": "var(--clr-ok)",
+  "Class B": "var(--clr-warning)",
   "Class C": "#FF6B00",
   "GTCC":    "#ff4757",
 };
 
 const CLASS_BG: Record<WasteClass, string> = {
   "Exempt":  "#51cf6615",
-  "Class A": "#00ffc815",
-  "Class B": "#ffd43b15",
+  "Class A": "var(--clr-ok-bg)",
+  "Class B": "var(--clr-warning-bg)",
   "Class C": "#FF6B0015",
   "GTCC":    "#ff475715",
 };
@@ -520,11 +520,11 @@ export default function WasteClassCalculator() {
               <p className="text-xs text-muted-foreground mb-5">Values above 1.0 indicate the nuclide exceeds its Class A limit and raises the waste classification.</p>
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                   <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 11, fontFamily: "monospace" }} />
                   <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => v.toFixed(1)} />
                   <Tooltip
-                    contentStyle={{ background: "#0f1626", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 12 }}
                     formatter={(v: number, _: string, props: any) => [
                       props.payload.rawFracA >= 1000
                         ? `${props.payload.rawFracA.toExponential(2)} (capped at 10)`
@@ -535,7 +535,7 @@ export default function WasteClassCalculator() {
                   <ReferenceLine y={1} stroke="#ff4757" strokeDasharray="4 3" label={{ value: "Class A limit", fill: "#ff4757", fontSize: 10, position: "insideTopRight" }} />
                   <Bar dataKey="fracA" radius={[6, 6, 0, 0]} name="Fraction of Class A">
                     {chartData.map((d, i) => (
-                      <Cell key={i} fill={d.rawFracA > 1 ? "#FF6B00" : "#00ffc8"} />
+                      <Cell key={i} fill={d.rawFracA > 1 ? "#FF6B00" : "var(--clr-ok)"} />
                     ))}
                   </Bar>
                 </BarChart>

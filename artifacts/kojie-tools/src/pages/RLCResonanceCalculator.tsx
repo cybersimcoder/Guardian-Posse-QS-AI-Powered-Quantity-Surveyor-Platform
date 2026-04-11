@@ -136,7 +136,7 @@ export default function RLCResonanceCalculator() {
       <div className="mt-4">
         <p className="text-xs text-muted-foreground mb-1 uppercase tracking-widest">Impedance |Z| vs Frequency</p>
         <svg viewBox={viewBox} className="w-full h-24 rounded-lg bg-black/30" preserveAspectRatio="none">
-          <polyline points={polyline} fill="none" stroke="#00ffc8" strokeWidth="1.5"/>
+          <polyline points={polyline} fill="none" stroke="var(--clr-ok)" strokeWidth="1.5"/>
           <line x1={f0idx} y1={0} x2={f0idx} y2={H} stroke="#facc15" strokeWidth="1" strokeDasharray="3,2"/>
         </svg>
         <div className="flex justify-between text-xs text-muted-foreground mt-1">
