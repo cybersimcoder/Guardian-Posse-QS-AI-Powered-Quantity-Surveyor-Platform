@@ -303,10 +303,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     {
       label: "NRC Document Builders",
       items: [
-        { name: "PSDAR Builder",           path: "/psdar-builder", icon: BookOpen,    highlight: "orange" },
-        { name: "LTP Builder",             path: "/ltp-builder",   icon: FileText,    highlight: "orange" },
-        { name: "Funding Plan Report",     path: "/funding-plan",  icon: DollarSign,  highlight: "orange" },
-        { name: "LT Readiness Checklist",  path: "/lt-checklist",  icon: CheckSquare, highlight: "orange" },
+        { name: "PSDAR Builder",           path: "/psdar-builder",       icon: BookOpen,    highlight: "orange" },
+        { name: "LTP Builder",             path: "/ltp-builder",         icon: FileText,    highlight: "orange" },
+        { name: "Funding Plan Report",     path: "/funding-plan",        icon: DollarSign,  highlight: "orange" },
+        { name: "LT Readiness Checklist",  path: "/lt-checklist",        icon: CheckSquare, highlight: "orange" },
+        { name: "50.82 Certifications",    path: "/certifications-5082", icon: FileCode2,   highlight: "orange" },
       ],
     },
     {
@@ -344,13 +345,19 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     {
       label: "Radiation & NRC Compliance",
       items: [
-        { name: "MARSSIM Surveys",         path: `/projects/${projectId}/marssim`,       icon: Shield,        highlight: "orange" },
-        { name: "ALARA Dose Tracking",     path: `/projects/${projectId}/alara`,         icon: Zap,           highlight: "orange" },
-        { name: "Radiation Work Permits",  path: `/projects/${projectId}/rwp`,           icon: ShieldCheck,   highlight: "orange" },
-        { name: "Survey Unit Classes",     path: `/projects/${projectId}/survey-units`,  icon: Grid3x3,       highlight: "orange" },
-        { name: "Survey Plan & DQO",       path: `/projects/${projectId}/survey-plan`,   icon: ClipboardList, highlight: "orange" },
-        { name: "D&D Work Plan (DWP)",     path: `/projects/${projectId}/dwp`,           icon: HardHat,       highlight: "orange" },
-        { name: "Final Status Survey Rpt", path: `/projects/${projectId}/fssr`,          icon: FileText,      highlight: "orange" },
+        { name: "Historical Site Assessment", path: `/projects/${projectId}/hsa`,              icon: BookOpen,      highlight: "orange" },
+        { name: "MARSSIM Surveys",            path: `/projects/${projectId}/marssim`,          icon: Shield,        highlight: "orange" },
+        { name: "ALARA Dose Tracking",        path: `/projects/${projectId}/alara`,            icon: Zap,           highlight: "orange" },
+        { name: "Radiation Work Permits",     path: `/projects/${projectId}/rwp`,              icon: ShieldCheck,   highlight: "orange" },
+        { name: "Survey Unit Classes",        path: `/projects/${projectId}/survey-units`,     icon: Grid3x3,       highlight: "orange" },
+        { name: "Survey Plan & DQO",          path: `/projects/${projectId}/survey-plan`,      icon: ClipboardList, highlight: "orange" },
+        { name: "D&D Work Plan (DWP)",        path: `/projects/${projectId}/dwp`,              icon: HardHat,       highlight: "orange" },
+        { name: "Char Survey Report",         path: `/projects/${projectId}/char-survey`,      icon: FlaskConical,  highlight: "orange" },
+        { name: "Waste Char Report",          path: `/projects/${projectId}/waste-char`,       icon: Trash2,        highlight: "orange" },
+        { name: "Remediation Verification",   path: `/projects/${projectId}/remediation-verify`, icon: CheckSquare, highlight: "orange" },
+        { name: "Final Status Survey Rpt",    path: `/projects/${projectId}/fssr`,             icon: FileText,      highlight: "orange" },
+        { name: "Contingency Plan",           path: `/projects/${projectId}/contingency-plan`, icon: ShieldAlert,   highlight: "orange" },
+        { name: "RP Annual Report",           path: `/projects/${projectId}/rp-annual-report`, icon: Activity,      highlight: "orange" },
       ],
     },
     {

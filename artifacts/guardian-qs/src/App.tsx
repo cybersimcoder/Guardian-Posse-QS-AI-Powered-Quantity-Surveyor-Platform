@@ -48,10 +48,17 @@ import RwpPage from "@/pages/project/rwp";
 import SurveyPlan from "@/pages/project/survey-plan";
 import DWPPage from "@/pages/project/dwp";
 import SurveyUnitsReport from "@/pages/project/survey-units";
+import HSABuilder from "@/pages/project/hsa";
+import WasteChar from "@/pages/project/waste-char";
+import CharSurvey from "@/pages/project/char-survey";
+import RemediationVerify from "@/pages/project/remediation-verify";
+import ContingencyPlan from "@/pages/project/contingency-plan";
+import RPAnnualReport from "@/pages/project/rp-annual-report";
 import PSDARBuilder from "@/pages/psdar-builder";
 import LTPBuilder from "@/pages/ltp-builder";
 import FundingPlan from "@/pages/funding-plan";
 import LTChecklist from "@/pages/lt-checklist";
+import Certifications5082 from "@/pages/certifications-5082";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
@@ -109,12 +116,19 @@ function Router() {
         <Route path="/projects/:id/survey-plan" component={SurveyPlan} />
         <Route path="/projects/:id/dwp" component={DWPPage} />
         <Route path="/projects/:id/survey-units" component={SurveyUnitsReport} />
+        <Route path="/projects/:id/hsa" component={HSABuilder} />
+        <Route path="/projects/:id/waste-char" component={WasteChar} />
+        <Route path="/projects/:id/char-survey" component={CharSurvey} />
+        <Route path="/projects/:id/remediation-verify" component={RemediationVerify} />
+        <Route path="/projects/:id/contingency-plan" component={ContingencyPlan} />
+        <Route path="/projects/:id/rp-annual-report" component={RPAnnualReport} />
 
         {/* Global Routes */}
         <Route path="/psdar-builder" component={PSDARBuilder} />
         <Route path="/ltp-builder" component={LTPBuilder} />
         <Route path="/funding-plan" component={FundingPlan} />
         <Route path="/lt-checklist" component={LTChecklist} />
+        <Route path="/certifications-5082" component={Certifications5082} />
         <Route path="/program" component={ProgramDashboard} />
         <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />
