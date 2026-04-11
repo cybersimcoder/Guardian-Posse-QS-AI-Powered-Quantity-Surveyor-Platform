@@ -59,6 +59,11 @@ import LTPBuilder from "@/pages/ltp-builder";
 import FundingPlan from "@/pages/funding-plan";
 import LTChecklist from "@/pages/lt-checklist";
 import Certifications5082 from "@/pages/certifications-5082";
+import LicenseTerminationReport from "@/pages/license-termination-report";
+import LicenseAmendmentRequest from "@/pages/license-amendment-request";
+import PSDARannualUpdate from "@/pages/psdar-annual-update";
+import RestrictedRelease from "@/pages/project/restricted-release";
+import LLRWManifest from "@/pages/project/llrw-manifest";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
@@ -122,6 +127,8 @@ function Router() {
         <Route path="/projects/:id/remediation-verify" component={RemediationVerify} />
         <Route path="/projects/:id/contingency-plan" component={ContingencyPlan} />
         <Route path="/projects/:id/rp-annual-report" component={RPAnnualReport} />
+        <Route path="/projects/:id/restricted-release" component={RestrictedRelease} />
+        <Route path="/projects/:id/llrw-manifest" component={LLRWManifest} />
 
         {/* Global Routes */}
         <Route path="/psdar-builder" component={PSDARBuilder} />
@@ -129,6 +136,9 @@ function Router() {
         <Route path="/funding-plan" component={FundingPlan} />
         <Route path="/lt-checklist" component={LTChecklist} />
         <Route path="/certifications-5082" component={Certifications5082} />
+        <Route path="/license-termination-report" component={LicenseTerminationReport} />
+        <Route path="/license-amendment-request" component={LicenseAmendmentRequest} />
+        <Route path="/psdar-annual-update" component={PSDARannualUpdate} />
         <Route path="/program" component={ProgramDashboard} />
         <Route path="/calendar" component={ProjectCalendar} />
         <Route path="/reports" component={Reports} />
