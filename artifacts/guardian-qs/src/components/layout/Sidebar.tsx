@@ -288,13 +288,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "All Projects",           path: "/",              icon: LayoutDashboard },
         { name: "System Reports",         path: "/reports",       icon: FileText },
         { name: "Project Calendar",       path: "/calendar",      icon: CalendarDays,  highlight: "teal" },
-        { name: "Command Log",            path: "/command-log",   icon: NotebookPen,   highlight: "orange" },
+        { name: "Command Log",            path: "/command-log",   icon: NotebookPen },
       ],
     },
     {
       label: "AI Intelligence",
       items: [
-        { name: "Project Data Hub",        path: "/project-data-hub",      icon: Database,    highlight: "orange" },
+        { name: "Project Data Hub",        path: "/project-data-hub",      icon: Database },
         { name: "Document Intelligence",   path: "/documents",             icon: FileCode2 },
         { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network,   highlight: "teal" },
         { name: "Database Intelligence",   path: "/database-intelligence", icon: Database,  highlight: "teal" },
