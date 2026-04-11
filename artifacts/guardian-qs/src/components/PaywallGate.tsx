@@ -981,21 +981,22 @@ export function PaywallGate({ children }: PaywallGateProps) {
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16 relative">
-          {/* Guardian Posse Nuclear Logo — top-right */}
-          <div className="absolute top-4 right-5 hidden lg:block">
-            <img
-              src="/guardian-posse-nuclear-logo.png?v=4"
-              alt="Guardian Posse Nuclear"
-              className="w-40 h-40 object-contain rounded-xl"
-              loading="eager"
-              style={{
-                filter: "drop-shadow(0 0 8px rgba(255,255,255,0.35))",
-              }}
-            />
-          </div>
-
+        <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16">
           <div className="w-full max-w-md mx-auto">
+
+            {/* Guardian Posse Nuclear Logo — centered above login */}
+            <div className="flex justify-center mb-6 hidden lg:flex">
+              <img
+                src="/guardian-posse-nuclear-logo.png?v=4"
+                alt="Guardian Posse Nuclear"
+                className="w-36 h-36 object-contain rounded-xl"
+                loading="eager"
+                style={{
+                  filter: "drop-shadow(0 0 8px rgba(255,255,255,0.35))",
+                }}
+              />
+            </div>
+
             <div className="flex items-center gap-3 mb-8 lg:hidden">
               <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
                 <Atom className="w-4 h-4 text-primary" />
