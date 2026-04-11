@@ -1,10 +1,10 @@
 import { useLocation } from "wouter";
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, Zap, Atom, ChevronDown, Sun, Moon } from "lucide-react";
+import { Menu, X, Zap, Atom, ChevronDown, Sun, Moon, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 import { useTheme } from "@/hooks/useTheme";
 
-const CATEGORIES = [
+export const CATEGORIES = [
   {
     key: "nuclear",
     label: "NUCLEAR",
@@ -519,6 +519,17 @@ export default function Nav() {
             </a>
           </div>
 
+          {/* Search trigger — desktop */}
+          <button
+            onClick={() => document.dispatchEvent(new CustomEvent("open-global-search"))}
+            title="Search calculators (⌘K)"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 text-muted-foreground hover:text-foreground hover:border-border hover:bg-white/5 transition-colors ml-1 text-[11px] font-mono"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Search</span>
+            <kbd className="hidden xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[9px]">⌘K</kbd>
+          </button>
+
           {/* Theme toggle — desktop */}
           <button
             onClick={toggleTheme}
@@ -526,6 +537,15 @@ export default function Nav() {
             className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors ml-1"
           >
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          {/* Mobile search icon */}
+          <button
+            onClick={() => document.dispatchEvent(new CustomEvent("open-global-search"))}
+            title="Search calculators"
+            className="lg:hidden p-2 text-muted-foreground hover:text-foreground"
+          >
+            <Search className="w-5 h-5" />
           </button>
 
           {/* Mobile hamburger */}

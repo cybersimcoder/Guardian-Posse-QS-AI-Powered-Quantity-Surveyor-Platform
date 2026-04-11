@@ -109,6 +109,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
 import Nav from "@/components/Nav";
+import GlobalSearch from "@/components/GlobalSearch";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
 import DacCalculator from "@/pages/DacCalculator";
@@ -230,6 +231,7 @@ function Router() {
   return (
     <div className="min-h-screen bg-background">
       <ScrollToTop />
+      <GlobalSearch />
       <Nav />
       <main>
         <Switch>
