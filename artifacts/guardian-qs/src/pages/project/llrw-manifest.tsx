@@ -21,6 +21,7 @@
 
 import { useState } from "react";
 import { useParams } from "wouter";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   Truck, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Info, AlertTriangle, Plus, Trash2, Package, Shield, FileText,
@@ -139,6 +140,18 @@ export default function LLRWManifest() {
   const { id: projectId } = useParams<{ id: string }>();
   const [d, setD] = useState<ManifestState>(defaultState);
   const [open, setOpen] = useState<Record<string, boolean>>({ gen: true });
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    setD(p => ({
+      ...p,
+      generatorName:        hub.facilityName     || p.generatorName,
+      generatorLicenseNo:   hub.licenseNumber    || p.generatorLicenseNo,
+      generatorState:       hub.state            || p.generatorState,
+      generatorAddress:     hub.address          || p.generatorAddress,
+      disposalFacilityName: hub.disposalFacility ? hub.disposalFacility.split(" (")[0] : p.disposalFacilityName,
+    }));
+    setHubApplied(p => p + 1);
+  };
 
   const set = (k: keyof ManifestState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -236,6 +249,13 @@ export default function LLRWManifest() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Generator Name", "License No.", "State", "Disposal Facility"]}
+        projectId={projectId ? Number(projectId) : null}
+        appliedCount={hubApplied}
+      />
 
       {SECTIONS.map(sec => {
         const done = secComplete(sec.id, d);

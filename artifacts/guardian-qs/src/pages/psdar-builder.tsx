@@ -13,6 +13,7 @@
  */
 
 import { useState, useRef } from "react";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   FileText, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   BookOpen, DollarSign, CalendarDays, Leaf, Building2, Shield, Info,
@@ -171,6 +172,34 @@ export default function PSDARBuilder() {
   const envComplete = !!env.noSignificantImpactStatement;
   const certsComplete = !!(certs.certifierName && certs.executiveSignerName);
 
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    if (hub.facilityName || hub.docketNumber || hub.licenseNumber) {
+      setFacility(p => ({
+        ...p,
+        facilityName:    hub.facilityName    || p.facilityName,
+        docketNumber:    hub.docketNumber    || p.docketNumber,
+        licenseNumber:   hub.licenseNumber   || p.licenseNumber,
+        reactorType:     hub.reactorType     || p.reactorType,
+        shutdownDate:    hub.shutdownDate    || p.shutdownDate,
+        nrcRegion:       hub.nrcRegion       || p.nrcRegion,
+        contactEmail:    hub.contactEmail    || p.contactEmail,
+        facilityAddress: hub.address         || p.facilityAddress,
+      }));
+    }
+    if (hub.decommAlternative) {
+      setActivities(p => ({ ...p, decommissioningOption: hub.decommAlternative || p.decommissioningOption }));
+    }
+    if (hub.totalCostEstimate || hub.trustFundBalance) {
+      setCosts(p => ({
+        ...p,
+        totalEstimate:     hub.totalCostEstimate  || p.totalEstimate,
+        trustFundBalance:  hub.trustFundBalance   || p.trustFundBalance,
+      }));
+    }
+    setHubApplied(p => p + 1);
+  };
+
   const sections = [facilityComplete, activitiesComplete, scheduleComplete, costsComplete, envComplete, certsComplete];
   const completedCount = sections.filter(Boolean).length;
   const completionPct = Math.round((completedCount / sections.length) * 100);
@@ -227,6 +256,13 @@ export default function PSDARBuilder() {
             ))}
           </div>
         </div>
+
+        <HubAutoFill
+          onApply={applyHub}
+          fields={["Facility Name", "Docket No.", "License No.", "Reactor Type", "Shutdown Date", "Decomm. Alternative", "Cost Estimate", "Trust Fund"]}
+          projectId={null}
+          appliedCount={hubApplied}
+        />
 
         {/* Regulatory Reminder */}
         <div className="bg-muted/20 border border-border/40 rounded-lg p-3 text-xs text-muted-foreground">

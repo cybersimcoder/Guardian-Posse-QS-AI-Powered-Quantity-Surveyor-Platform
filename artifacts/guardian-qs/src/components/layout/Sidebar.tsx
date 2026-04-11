@@ -294,6 +294,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     {
       label: "AI Intelligence",
       items: [
+        { name: "Project Data Hub",        path: "/project-data-hub",      icon: Database,    highlight: "orange" },
         { name: "Document Intelligence",   path: "/documents",             icon: FileCode2 },
         { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network,   highlight: "teal" },
         { name: "Database Intelligence",   path: "/database-intelligence", icon: Database,  highlight: "teal" },

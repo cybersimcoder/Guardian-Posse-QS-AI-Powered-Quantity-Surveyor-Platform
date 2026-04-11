@@ -16,6 +16,7 @@
 
 import { useState } from "react";
 import { useParams } from "wouter";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   Activity, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Users, Zap, Wind, FileText, BarChart3, Info, Shield,
@@ -164,6 +165,19 @@ export default function RPAnnualReport() {
       }),
     }));
 
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    setD(p => ({
+      ...p,
+      facilityName:  hub.facilityName    || p.facilityName,
+      licenseNumber: hub.licenseNumber   || p.licenseNumber,
+      docketNumber:  hub.docketNumber    || p.docketNumber,
+      preparedBy:    hub.rpManager || hub.rpsName || p.preparedBy,
+      certName:      hub.siteVP          || p.certName,
+    }));
+    setHubApplied(p => p + 1);
+  };
+
   const completedCount = SECTIONS.filter(s => secComplete(s.id, d)).length;
   const pct = Math.round((completedCount / SECTIONS.length) * 100);
 
@@ -212,6 +226,13 @@ export default function RPAnnualReport() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Facility Name", "License No.", "Docket No.", "Prepared By", "Certifying Official"]}
+        projectId={projectId ? Number(projectId) : null}
+        appliedCount={hubApplied}
+      />
 
       {SECTIONS.map(sec => {
         const done = secComplete(sec.id, d);

@@ -17,6 +17,7 @@
 
 import { useState, useMemo } from "react";
 import { useParams } from "wouter";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   Trash2, Printer, Plus, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Info, AlertTriangle, FileText, FlaskConical, BarChart3, Layers,
@@ -151,6 +152,18 @@ export default function WasteChar() {
   const removeNuclide = (sid: string, idx: number) =>
     setD(p => ({ ...p, wasteStreams: p.wasteStreams.map(s => s.id === sid ? { ...s, nuclides: s.nuclides.filter((_, i) => i !== idx) } : s) }));
 
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    setD(p => ({
+      ...p,
+      facilityName:    hub.facilityName     || p.facilityName,
+      docketNumber:    hub.docketNumber     || p.docketNumber,
+      licenseeName:    hub.licenseeName     || hub.clientOrg || p.licenseeName,
+      preparedBy:      hub.rpsName          || p.preparedBy,
+    }));
+    setHubApplied(p => p + 1);
+  };
+
   const completedCount = SECTIONS.filter(s => secComplete(s.id, d)).length;
   const pct = Math.round((completedCount / SECTIONS.length) * 100);
 
@@ -227,6 +240,13 @@ export default function WasteChar() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Facility Name", "Docket No.", "Licensee", "Prepared By"]}
+        projectId={projectId ? Number(projectId) : null}
+        appliedCount={hubApplied}
+      />
 
       {SECTIONS.map(sec => {
         const done = secComplete(sec.id, d);

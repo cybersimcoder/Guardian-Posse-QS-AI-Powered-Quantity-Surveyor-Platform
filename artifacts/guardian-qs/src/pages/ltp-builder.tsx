@@ -18,6 +18,7 @@
  */
 
 import { useState } from "react";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   FileText, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Building2, Shield, ClipboardList, FlaskConical, CalendarDays,
@@ -152,6 +153,21 @@ export default function LTPBuilder() {
   const setVal = (k: keyof LTPState, v: string) => setD(prev => ({ ...prev, [k]: v }));
   const toggle = (id: string) => setOpen(prev => ({ ...prev, [id]: !prev[id] }));
 
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    setD(p => ({
+      ...p,
+      facilityName:   hub.facilityName    || p.facilityName,
+      docketNumber:   hub.docketNumber    || p.docketNumber,
+      licenseNumber:  hub.licenseNumber   || p.licenseNumber,
+      licenseeName:   hub.licenseeName || hub.clientOrg || p.licenseeName,
+      reactorType:    hub.reactorType     || p.reactorType,
+      shutdownDate:   hub.shutdownDate    || p.shutdownDate,
+      currentStatus:  hub.phase           || p.currentStatus,
+    }));
+    setHubApplied(p => p + 1);
+  };
+
   const completedCount = SECTIONS.filter(s => sectionComplete(s.id, d)).length;
   const pct = Math.round((completedCount / SECTIONS.length) * 100);
   const allDone = completedCount === SECTIONS.length;
@@ -210,6 +226,13 @@ export default function LTPBuilder() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Facility Name", "Docket No.", "License No.", "Licensee", "Reactor Type", "Shutdown Date", "Phase"]}
+        projectId={null}
+        appliedCount={hubApplied}
+      />
 
       {SECTIONS.map(sec => {
         const done = sectionComplete(sec.id, d);

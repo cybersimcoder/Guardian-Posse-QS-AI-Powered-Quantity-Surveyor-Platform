@@ -12,6 +12,7 @@
  */
 
 import { useState, useMemo } from "react";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   DollarSign, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   TrendingUp, TrendingDown, AlertTriangle, Info, Building2, CalendarDays,
@@ -95,6 +96,25 @@ function secComplete(id: string, d: DFPState): boolean {
 export default function FundingPlan() {
   const [d, setD] = useState<DFPState>(defaultState);
   const [open, setOpen] = useState<Record<string, boolean>>({ facility: true });
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    const termYear = hub.projectedTerminationDate ? hub.projectedTerminationDate.split("-")[0] : "";
+    setD(p => ({
+      ...p,
+      facilityName:               hub.facilityName       || p.facilityName,
+      docketNumber:               hub.docketNumber       || p.docketNumber,
+      licenseNumber:              hub.licenseNumber      || p.licenseNumber,
+      nrcRegion:                  hub.nrcRegion          || p.nrcRegion,
+      licenseeName:               hub.licenseeName || hub.clientOrg || p.licenseeName,
+      reactorType:                hub.reactorType        || p.reactorType,
+      shutdownDate:               hub.shutdownDate       || p.shutdownDate,
+      contactEmail:               hub.contactEmail       || p.contactEmail,
+      currentDCETotal:            hub.totalCostEstimate  || p.currentDCETotal,
+      trustFundBalance:           hub.trustFundBalance   || p.trustFundBalance,
+      projectedCompletionYear:    termYear               || p.projectedCompletionYear,
+    }));
+    setHubApplied(p => p + 1);
+  };
 
   const set = (k: keyof DFPState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -192,6 +212,13 @@ export default function FundingPlan() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Facility Name", "Docket No.", "License No.", "NRC Region", "Licensee", "Reactor Type", "Shutdown Date", "DCE Total", "Trust Fund Balance", "Projected Completion Year"]}
+        projectId={null}
+        appliedCount={hubApplied}
+      />
 
       {SECTIONS.map(sec => {
         const done = secComplete(sec.id, d);

@@ -233,19 +233,50 @@ export type UserSession = typeof userSessionsTable.$inferSelect;
 export const siteBriefTable = pgTable("qs_site_brief", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").references(() => projectsTable.id, { onDelete: "cascade" }),
+  // ── Core Identifiers ───────────────────────────────────────────────────────
   facilityName: text("facility_name"),
   licenseNumber: text("license_number"),
+  docketNumber: text("docket_number"),
+  licenseeName: text("licensee_name"),
   address: text("address"),
+  state: text("state"),
+  nrcRegion: text("nrc_region"),
+  reactorType: text("reactor_type"),
+  shutdownDate: text("shutdown_date"),
+  // ── Radiological ──────────────────────────────────────────────────────────
   isotopes: jsonb("isotopes").$type<string[]>(),
   dcglValues: jsonb("dcgl_values").$type<Record<string, number>>(),
+  dcglUnits: text("dcgl_units"),
+  dcglMethodology: text("dcgl_methodology"),
+  backgroundLevel: text("background_level"),
+  // ── Decommissioning Program ───────────────────────────────────────────────
+  phase: text("phase"),
+  decommAlternative: text("decomm_alternative"),
+  projectedTerminationDate: text("projected_termination_date"),
+  dsarStatus: text("dsar_status"),
+  // ── Financial ─────────────────────────────────────────────────────────────
+  totalCostEstimate: text("total_cost_estimate"),
+  contingencyPct: text("contingency_pct"),
+  trustFundBalance: text("trust_fund_balance"),
+  // ── Waste ─────────────────────────────────────────────────────────────────
+  disposalFacility: text("disposal_facility"),
+  wasteVolumeEstimate: text("waste_volume_estimate"),
+  primaryWasteClass: text("primary_waste_class"),
+  // ── Facility Details ──────────────────────────────────────────────────────
   hotRooms: jsonb("hot_rooms").$type<string[]>(),
   sqft: integer("sqft"),
   floors: integer("floors"),
+  // ── Personnel ─────────────────────────────────────────────────────────────
   rpsName: text("rps_name"),
+  rpManager: text("rp_manager"),
+  rpSupervisor: text("rp_supervisor"),
+  rso: text("rso"),
+  siteVP: text("site_vp"),
+  contactEmail: text("contact_email"),
+  // ── Organizations ─────────────────────────────────────────────────────────
   clientOrg: text("client_org"),
   consultantOrg: text("consultant_org"),
-  phase: text("phase"),
-  dsarStatus: text("dsar_status"),
+  // ── Metadata ──────────────────────────────────────────────────────────────
   ncrCount: integer("ncr_count").default(0),
   answers: jsonb("answers").$type<Record<string, { answer: string; source: string }>>(),
   documentSources: jsonb("document_sources").$type<string[]>(),

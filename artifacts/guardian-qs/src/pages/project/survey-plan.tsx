@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import { useParams } from "wouter";
+import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   FileText, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Grid3x3, FlaskConical, Target, BookOpen, BarChart3, Layers, Info, Plus, Trash2,
@@ -130,6 +131,21 @@ export default function SurveyPlan() {
   const setUnit = (uid: string, k: keyof SurveyUnit, v: string) =>
     setD(prev => ({ ...prev, surveyUnits: prev.surveyUnits.map(u => u.id === uid ? { ...u, [k]: v } : u) }));
 
+  const [hubApplied, setHubApplied] = useState(0);
+  const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
+    const firstDcgl = Object.values(hub.dcglValues)[0];
+    const firstDcglNuclide = Object.keys(hub.dcglValues)[0];
+    setD(p => ({
+      ...p,
+      facilityName:          hub.facilityName          || p.facilityName,
+      preparedBy:            hub.rpsName               || p.preparedBy,
+      contaminantsOfConcern: hub.isotopes.length > 0 ? hub.isotopes.join(", ") : p.contaminantsOfConcern,
+      dcglEW:                firstDcgl != null ? String(firstDcgl) : p.dcglEW,
+      dcglEWUnits:           hub.dcglUnits             || p.dcglEWUnits,
+    }));
+    setHubApplied(p => p + 1);
+  };
+
   const completedCount = STEPS.filter(s => stepComplete(s.id, d)).length;
   const pct = Math.round((completedCount / STEPS.length) * 100);
 
@@ -182,6 +198,13 @@ export default function SurveyPlan() {
           </CardContent>
         </Card>
       </div>
+
+      <HubAutoFill
+        onApply={applyHub}
+        fields={["Facility Name", "Prepared By (RPS)", "Contaminants of Concern", "DCGL Value"]}
+        projectId={projectId ? Number(projectId) : null}
+        appliedCount={hubApplied}
+      />
 
       {STEPS.map(sec => {
         const done = stepComplete(sec.id, d);
