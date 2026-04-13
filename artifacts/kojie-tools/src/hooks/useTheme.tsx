@@ -16,6 +16,9 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
+    const urlParam = new URLSearchParams(window.location.search).get("theme");
+    if (urlParam === "light") return "light";
+    if (urlParam === "dark") return "dark";
     try {
       const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
       if (stored === "light" || stored === "dark") return stored;

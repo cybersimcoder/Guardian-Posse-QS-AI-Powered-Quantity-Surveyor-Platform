@@ -72,39 +72,44 @@
 
 .light {
   /* ── Light-mode overrides for semantic theme tokens ─────────────────────── */
-  --clr-warning:        #b45309;              /* amber-700 — readable on light bg */
-  --clr-warning-bg:     rgba(180,83,9,.10);
-  --clr-warning-border: rgba(180,83,9,.30);
-  --clr-ok:             #0f766e;              /* teal-700 */
-  --clr-ok-bg:          rgba(15,118,110,.10);
-  --clr-gold:           #92400e;              /* amber-800 */
-  --clr-gold-bg:        rgba(146,64,14,.10);
-  --clr-gold-border:    rgba(146,64,14,.25);
-  --clr-chart-bg:       #f0ede8;              /* light cream tooltip */
-  --clr-chart-border:   rgba(0,0,0,.12);
-  --clr-chart-grid:     rgba(0,0,0,.06);
+  --clr-warning:        #92400e;
+  --clr-warning-bg:     rgba(146,64,14,.08);
+  --clr-warning-border: rgba(146,64,14,.25);
+  --clr-ok:             #0f766e;
+  --clr-ok-bg:          rgba(15,118,110,.08);
+  --clr-gold:           #78350f;
+  --clr-gold-bg:        rgba(120,53,15,.08);
+  --clr-gold-border:    rgba(120,53,15,.22);
+  --clr-chart-bg:       #ffffff;
+  --clr-chart-border:   rgba(0,0,0,.10);
+  --clr-chart-grid:     rgba(0,0,0,.05);
 
-  --background: 220 22% 91%;
-  --foreground: 222 47% 8%;
-  --card: 220 18% 97%;
-  --card-foreground: 222 47% 8%;
-  --popover: 220 18% 97%;
-  --popover-foreground: 222 47% 8%;
-  --primary: 20 90% 36%;
+  /* ── Palette — warm neutral, clean elevation ─────────────────────────────
+     Background: neutral warm gray (not cold blue-gray)
+     Card:       pure white  → clear lift off background
+     Border:     light, subtle — not heavy outlines
+     Muted fg:   dark enough for 4.5:1 contrast on white               */
+  --background: 40 12% 94%;
+  --foreground: 220 25% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 25% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 25% 12%;
+  --primary: 20 90% 34%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 42 55% 38%;
+  --secondary: 38 50% 35%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 220 16% 84%;
-  --muted-foreground: 220 18% 30%;
-  --accent: 20 90% 36%;
+  --muted: 40 10% 90%;
+  --muted-foreground: 220 14% 40%;
+  --accent: 20 90% 34%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 55%;
+  --destructive: 0 80% 50%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 16% 72%;
-  --input: 220 16% 84%;
-  --ring: 20 90% 36%;
+  --border: 40 10% 84%;
+  --input: 40 10% 90%;
+  --ring: 20 90% 34%;
 
-  /* Burnt orange/bronze overrides for all amber, yellow, orange utilities */
+  /* ── Warm amber/orange palette for light mode ────────────────────────── */
   --color-amber-300: oklch(0.62 0.14 68);
   --color-amber-400: oklch(0.56 0.16 58);
   --color-amber-500: oklch(0.50 0.17 50);
@@ -314,3 +319,147 @@
 .light nav .text-yellow-200,
 .light nav .text-yellow-300,
 .light nav .text-yellow-400 { color: #fde047; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT MODE — DESIGN SYSTEM REFINEMENTS
+   Ensuring the light theme looks intentional, not inverted-dark.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Card elevation: white cards lift off the warm-gray background ──────── */
+.light .bg-card,
+.light [class~="bg-card"] {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* ── Input fields: slight inset shadow in light mode ───────────────────── */
+.light input[type="text"],
+.light input[type="number"],
+.light input[type="email"],
+.light input[type="search"],
+.light select,
+.light textarea {
+  background-color: hsl(var(--card));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+}
+
+/* ── bg-white/8 becomes invisible in light mode — make it a real surface ── */
+.light [class*="bg-white/8"],
+.light [class*="bg-white\/8"] {
+  background-color: rgba(0,0,0,0.04) !important;
+}
+.light [class*="bg-white/5"],
+.light [class*="bg-white\/5"] {
+  background-color: rgba(0,0,0,0.03) !important;
+}
+.light [class*="bg-white/10"],
+.light [class*="bg-white\/10"] {
+  background-color: rgba(0,0,0,0.06) !important;
+}
+
+/* ── Blue family — enforce readable dark blue in light mode ─────────────── */
+.light .text-blue-300  { color: #1e3a8a; }
+.light .text-blue-400  { color: #1e40af; }
+.light .text-blue-500  { color: #1d4ed8; }
+.light .text-blue-600  { color: #2563eb; }
+
+/* ── Sky family ─────────────────────────────────────────────────────────── */
+.light .text-sky-300   { color: #0c4a6e; }
+.light .text-sky-400   { color: #075985; }
+.light .text-sky-500   { color: #0369a1; }
+
+/* ── Teal / Cyan family ─────────────────────────────────────────────────── */
+.light .text-teal-300  { color: #134e4a; }
+.light .text-teal-400  { color: #0f766e; }
+.light .text-teal-500  { color: #0d9488; }
+.light .text-cyan-300  { color: #164e63; }
+.light .text-cyan-400  { color: #155e75; }
+.light .text-cyan-500  { color: #0e7490; }
+
+/* ── Emerald / Green family ─────────────────────────────────────────────── */
+.light .text-emerald-300 { color: #064e3b; }
+.light .text-emerald-400 { color: #065f46; }
+.light .text-emerald-500 { color: #047857; }
+.light .text-green-300   { color: #14532d; }
+.light .text-green-400   { color: #15803d; }
+.light .text-green-500   { color: #16a34a; }
+
+/* ── Lime — darkened to olive-green for light bg ────────────────────────── */
+.light .text-lime-300  { color: #3f6212; }
+.light .text-lime-400  { color: #365314; }
+.light .text-lime-500  { color: #3f6212; }
+
+/* ── Violet / Purple family ─────────────────────────────────────────────── */
+.light .text-violet-300 { color: #4c1d95; }
+.light .text-violet-400 { color: #5b21b6; }
+.light .text-violet-500 { color: #6d28d9; }
+.light .text-purple-300 { color: #581c87; }
+.light .text-purple-400 { color: #6b21a8; }
+.light .text-purple-500 { color: #7e22ce; }
+
+/* ── Indigo family ──────────────────────────────────────────────────────── */
+.light .text-indigo-300 { color: #312e81; }
+.light .text-indigo-400 { color: #3730a3; }
+.light .text-indigo-500 { color: #4338ca; }
+
+/* ── Rose / Pink family ─────────────────────────────────────────────────── */
+.light .text-rose-300  { color: #9f1239; }
+.light .text-rose-400  { color: #be123c; }
+.light .text-rose-500  { color: #e11d48; }
+.light .text-pink-300  { color: #9d174d; }
+.light .text-pink-400  { color: #be185d; }
+
+/* ── Red family ─────────────────────────────────────────────────────────── */
+.light .text-red-300   { color: #b91c1c; }
+.light .text-red-400   { color: #991b1b; }
+.light .text-red-500   { color: #dc2626; }
+
+/* ── Nav specificity restore (always-dark nav keeps bright vivid colors) ──
+   .light nav .text-* wins over .light .text-* due to higher specificity    */
+.light nav .text-blue-400   { color: #60a5fa; }
+.light nav .text-emerald-400 { color: #34d399; }
+.light nav .text-violet-400 { color: #a78bfa; }
+.light nav .text-indigo-400 { color: #818cf8; }
+.light nav .text-cyan-400   { color: #22d3ee; }
+.light nav .text-teal-400   { color: #2dd4bf; }
+.light nav .text-rose-400   { color: #fb7185; }
+.light nav .text-lime-400   { color: #a3e635; }
+.light nav .text-green-400  { color: #4ade80; }
+.light nav .text-sky-400    { color: #38bdf8; }
+.light nav .text-red-400    { color: #f87171; }
+.light nav .text-purple-400 { color: #c084fc; }
+
+/* ── GlobalSearch palette — invert badge backgrounds for light mode ──────── */
+.light .bg-teal-400\/10   { background-color: rgba(13,148,136,.10); }
+.light .bg-blue-400\/10   { background-color: rgba(37,99,235,.08); }
+.light .bg-amber-400\/10  { background-color: rgba(146,64,14,.08); }
+.light .bg-orange-400\/10 { background-color: rgba(180,83,9,.08); }
+.light .bg-sky-400\/10    { background-color: rgba(7,89,133,.08); }
+.light .bg-yellow-400\/10 { background-color: rgba(120,83,9,.08); }
+.light .bg-purple-400\/10 { background-color: rgba(107,33,168,.08); }
+.light .bg-green-400\/10  { background-color: rgba(21,128,61,.08); }
+.light .bg-rose-400\/10   { background-color: rgba(190,18,60,.08); }
+.light .bg-cyan-400\/10   { background-color: rgba(21,94,117,.08); }
+.light .bg-zinc-400\/10   { background-color: rgba(0,0,0,.06); }
+
+/* ── Category colored tinted card backgrounds — readable on white ─────── */
+.light .bg-blue-500\/10   { background-color: rgba(37,99,235,.07); }
+.light .bg-emerald-500\/10 { background-color: rgba(5,150,105,.07); }
+.light .bg-violet-500\/10  { background-color: rgba(109,40,217,.07); }
+.light .bg-indigo-500\/10  { background-color: rgba(67,56,202,.07); }
+.light .bg-lime-400\/10    { background-color: rgba(77,124,15,.07); }
+.light .bg-amber-500\/10   { background-color: rgba(146,64,14,.07); }
+.light .bg-orange-500\/10  { background-color: rgba(180,83,9,.07); }
+
+/* ── Muted/card subtle background overlays ───────────────────────────────── */
+.light .bg-muted\/10   { background-color: rgba(0,0,0,.04); }
+.light .bg-muted\/20   { background-color: rgba(0,0,0,.06); }
+.light .bg-muted\/30   { background-color: rgba(0,0,0,.08); }
+.light .bg-muted\/60   { background-color: rgba(0,0,0,.06); }
+
+/* ── Primary tinted backgrounds — keep readable on light bg ──────────────── */
+.light .bg-primary\/5   { background-color: rgba(180,83,9,.05); }
+.light .bg-primary\/10  { background-color: rgba(180,83,9,.09); }
+.light .bg-primary\/20  { background-color: rgba(180,83,9,.14); }
+
+/* ── Border color restore for sections that are always dark ─────────────── */
+.regulations-page { background-color: hsl(223, 48%, 7%); }
