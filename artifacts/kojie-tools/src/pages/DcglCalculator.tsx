@@ -8,6 +8,7 @@ import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl } from "@/lib/calcDataBridge";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
+import PrintButton from "@/components/PrintButton";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 const ISOTOPES = [
@@ -320,15 +321,20 @@ export default function DcglCalculator() {
               )}
             </div>
 
-            {/* Save to Project */}
+            {/* Save to Project + Print */}
             {hasResult && (
-              <SaveToProject
-                tool="dcgl-calculator"
-                toolLabel="DCGL Calculator"
-                inputs={{ isotope: isotopeId, dcglW, measured, method, area: areaInput }}
-                outputs={{ pass, ratio, scaledDcgl, measuredVal, ...(dcglEngNote ? { engineeringNote: dcglEngNote } : {}) }}
-                resultSummary={`${isotopeId} ${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL_W`}
-              />
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex-1">
+                  <SaveToProject
+                    tool="dcgl-calculator"
+                    toolLabel="DCGL Calculator"
+                    inputs={{ isotope: isotopeId, dcglW, measured, method, area: areaInput }}
+                    outputs={{ pass, ratio, scaledDcgl, measuredVal, ...(dcglEngNote ? { engineeringNote: dcglEngNote } : {}) }}
+                    resultSummary={`${isotopeId} ${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL_W`}
+                  />
+                </div>
+                <PrintButton />
+              </div>
             )}
 
             {/* Dose Projection */}

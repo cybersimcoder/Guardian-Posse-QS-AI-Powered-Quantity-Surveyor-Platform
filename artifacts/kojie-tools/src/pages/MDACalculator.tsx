@@ -2,29 +2,59 @@ import { useState, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
+import PrintButton from "@/components/PrintButton";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Info, Activity } from "lucide-react";
+import { AlertTriangle, Info, Activity, FlaskConical, ScanLine, CheckCircle2 } from "lucide-react";
 import { bridgeMda } from "@/lib/calcDataBridge";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}mda-calculator`;
 
+// ── Scan probe presets ───────────────────────────────────────────────────────
+const PROBE_PRESETS = [
+  { label: "Ludlum 44-9 Pancake GM (15.5 cm²)", area: 15.5, eff: 0.25, note: "Standard MARSSIM beta scan probe. C-14 beta ≤ 156 keV max — use at ≤1 cm from surface." },
+  { label: "LND-489 Gas-flow Proportional (14.5 cm²)", area: 14.5, eff: 0.30, note: "Alpha/beta proportional counter. Alpha efficiency ~30%, beta ~35% for most geometries." },
+  { label: "Bicron Scint. 2×2 NaI (gamma, 20.3 cm²)", area: 20.3, eff: 0.15, note: "For gamma emitters (Cs-137, Co-60). Quoted efficiency is geometry-dependent." },
+  { label: "ZnS(Ag) Alpha Scintillation (50 cm²)", area: 50, eff: 0.45, note: "Alpha-only. ~45% efficiency for Pu-239, Am-241 if surface is dry and accessible." },
+  { label: "Custom (enter below)", area: 0, eff: 0, note: "" },
+];
+
 export default function MDACalculator() {
+  const [activeTab, setActiveTab] = useState<"lab" | "scan">("lab");
+
+  // ── Lab MDA state ──────────────────────────────────────────────────────────
   const [background, setBackground] = useState("");
   const [countTime,  setCountTime]  = useState("");
   const [efficiency, setEfficiency] = useState("");
   const [yield_,     setYield_]     = useState("1.0");
   const [blanks,     setBlanks]     = useState("1");
 
-  type Result = {
+  type LabResult = {
     Nb: number; Ld: number; Lc: number; MDA_cpm: number;
     MDA_dpm: number; MDA_Bq: number; MDA_pCi: number;
     decisCpm: number; decisDpm: number;
   };
-  const [result, setResult] = useState<null | Result>(null);
-  const [error,  setError]  = useState("");
+  const [labResult, setLabResult] = useState<null | LabResult>(null);
+  const [labError,  setLabError]  = useState("");
+
+  // ── Scan MDC state ─────────────────────────────────────────────────────────
+  const [scanBgCpm,     setScanBgCpm]     = useState("40");
+  const [scanTimeMin,   setScanTimeMin]   = useState("1");
+  const [scanEffPct,    setScanEffPct]    = useState("25");
+  const [scanProbeArea, setScanProbeArea] = useState("15.5");
+  const [scanPreset,    setScanPreset]    = useState(0);
+  const [scanDcglW,     setScanDcglW]     = useState("5000");
+
+  type ScanResult = {
+    Nb: number; Ld: number; Lc: number;
+    MDC_dpm100: number; Lc_dpm100: number;
+    Af: number; dcglW: number;
+    surveyAdequate: boolean; ratio: number;
+  };
+  const [scanResult, setScanResult] = useState<null | ScanResult>(null);
+  const [scanError,  setScanError]  = useState("");
 
   const [dcglBridge, setDcglBridge] = useState<null | { isotope: string; dcglW: number; unit: string }>(null);
 
@@ -34,68 +64,97 @@ export default function MDACalculator() {
       if (raw) {
         const parsed = JSON.parse(raw);
         setDcglBridge(parsed);
+        if (parsed.dcglW) setScanDcglW(String(parsed.dcglW));
       }
     } catch {}
   }, []);
 
-  function calculate() {
-    setError(""); setResult(null);
+  // ── Preset handler ─────────────────────────────────────────────────────────
+  function applyPreset(idx: number) {
+    setScanPreset(idx);
+    const p = PROBE_PRESETS[idx];
+    if (p.area > 0) setScanProbeArea(String(p.area));
+    if (p.eff > 0) setScanEffPct(String(p.eff * 100));
+  }
+
+  // ── Lab MDA calculation ────────────────────────────────────────────────────
+  function calcLab() {
+    setLabError(""); setLabResult(null);
     const Rb  = parseFloat(background);
     const t   = parseFloat(countTime);
     const E   = parseFloat(efficiency) / 100;
     const Y   = parseFloat(yield_);
     const n   = parseInt(blanks) || 1;
 
-    if (!Rb || Rb < 0)  { setError("Enter a non-negative background count rate."); return; }
-    if (!t  || t <= 0)  { setError("Enter a positive counting time."); return; }
-    if (!E  || E <= 0 || E > 1) { setError("Detector efficiency must be between 0 and 100%."); return; }
-    if (!Y  || Y <= 0 || Y > 1) { setError("Radiation yield must be between 0.01 and 1.0."); return; }
+    if (isNaN(Rb) || Rb < 0)      { setLabError("Enter a non-negative background count rate."); return; }
+    if (isNaN(t)  || t <= 0)      { setLabError("Enter a positive counting time."); return; }
+    if (isNaN(E) || E <= 0 || E > 1) { setLabError("Detector efficiency must be 0.1–100%."); return; }
+    if (isNaN(Y) || Y <= 0 || Y > 1) { setLabError("Radiation yield must be between 0.01 and 1.0."); return; }
 
     const Nb = Rb * t;
     const Lc = 2.33 * Math.sqrt(Nb * (1 + 1/n));
     const Ld = 4.65 * Math.sqrt(Nb * (1 + 1/n)) + 2.71;
-
     const MDA_cpm = Ld / t;
     const MDA_dpm = MDA_cpm / (E * Y);
     const MDA_Bq  = MDA_dpm / 60;
     const MDA_pCi = MDA_dpm / 2.22;
-
     const decisCpm = Lc / t;
     const decisDpm = decisCpm / (E * Y);
 
-    const r = { Nb, Ld, Lc, MDA_cpm, MDA_dpm, MDA_Bq, MDA_pCi, decisCpm, decisDpm };
-    setResult(r);
-
+    setLabResult({ Nb, Ld, Lc, MDA_cpm, MDA_dpm, MDA_Bq, MDA_pCi, decisCpm, decisDpm });
     bridgeMda.save({ mdaDpm: MDA_dpm, lcDpm: decisDpm, efficiency: E, yieldFraction: Y });
   }
+
+  // ── Scan MDC calculation ───────────────────────────────────────────────────
+  // Formula per NUREG-1757 §6.6 / MARSSIM §6.3.2 (Currie method, static frisk):
+  //   L_D = 2.71 + 4.65 × √(R_B × t)       [counts — detection limit]
+  //   L_c = 2.33 × √(R_B × t)               [counts — decision threshold]
+  //   MDC (dpm/100cm²) = L_D / (E × t × A_f)
+  //   Survey adequate if MDC ≤ DCGL_W / 3   [NUREG-1575 §6.6]
+  function calcScan() {
+    setScanError(""); setScanResult(null);
+    const Rb    = parseFloat(scanBgCpm);
+    const t     = parseFloat(scanTimeMin);
+    const E     = parseFloat(scanEffPct) / 100;
+    const Araw  = parseFloat(scanProbeArea);
+    const dcgl  = parseFloat(scanDcglW);
+
+    if (isNaN(Rb) || Rb < 0)        { setScanError("Enter a non-negative background count rate (cpm)."); return; }
+    if (isNaN(t)  || t <= 0)        { setScanError("Enter a positive static count time (minutes)."); return; }
+    if (isNaN(E)  || E <= 0 || E > 1) { setScanError("Detector efficiency must be between 0.1 and 100%."); return; }
+    if (isNaN(Araw) || Araw <= 0)   { setScanError("Probe active area must be greater than 0 cm²."); return; }
+    if (isNaN(dcgl) || dcgl <= 0)   { setScanError("Enter a positive DCGL_W for the survey adequacy check."); return; }
+
+    const Af     = Araw / 100;          // area factor (normalizes to 100 cm² standard)
+    const Nb     = Rb * t;              // background counts
+    const Ld     = 2.71 + 4.65 * Math.sqrt(Nb);
+    const Lc     = 2.33 * Math.sqrt(Nb);
+    const MDC_dpm100 = Ld / (E * t * Af);
+    const Lc_dpm100  = Lc / (E * t * Af);
+    const ratio  = MDC_dpm100 / (dcgl / 3);
+    const surveyAdequate = MDC_dpm100 <= dcgl / 3;
+
+    setScanResult({ Nb, Ld, Lc, MDC_dpm100, Lc_dpm100, Af, dcglW: dcgl, surveyAdequate, ratio });
+  }
+
+  const tabCls = (t: "lab" | "scan") =>
+    `flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all border ${
+      activeTab === t
+        ? "bg-primary/10 border-primary/30 text-primary"
+        : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/20"
+    }`;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "Radiation Detector MDA Calculator (Minimum Detectable Activity)",
+        "name": "Radiation Detector MDA & Scan MDC Calculator",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "url": canonical,
-        "description": "Calculate Minimum Detectable Activity (MDA) and decision threshold (Lc) for radiation detectors using the Currie/ANSI N13.30 method. Results in dpm, Bq, and pCi.",
+        "description": "Calculate MDA (Minimum Detectable Activity) for lab detectors and Scan MDC for MARSSIM field surveys using Currie/ANSI N13.30 method. Survey adequacy check per NUREG-1575 §6.6.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kojie.works/kojie-tools/" },
-          { "@type": "ListItem", "position": 2, "name": "MDA Calculator", "item": canonical },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          { "@type": "Question", "name": "What is Minimum Detectable Activity (MDA)?", "acceptedAnswer": { "@type": "Answer", "text": "MDA is the smallest amount of radioactive material that a measurement system can reliably detect. It is defined statistically as the activity level that would yield a true positive detection result at least 95% of the time (95% detection probability), with a 5% false positive rate. The MDA depends on background count rate, counting time, detector efficiency, and radiation yield." } },
-          { "@type": "Question", "name": "How is MDA calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Using the Currie (1968) formula standardized in ANSI N13.30 and MARLAP (EPA 402-B-04-001C): MDA counts = 4.65 × √(Nb) + 2.71, where Nb is the number of background counts during the counting period. Convert to activity: MDA (dpm) = (MDA count rate in cpm) ÷ (detector efficiency × radiation yield)." } },
-          { "@type": "Question", "name": "What is the difference between MDA and decision threshold (Lc)?", "acceptedAnswer": { "@type": "Answer", "text": "The decision threshold (Lc, also called the critical level) is the net count above which you declare a detection — it controls the false positive rate. MDA (Ld, also called the detection limit) is the activity level that your system can reliably detect — it controls the false negative rate. Every measurement system has both: Lc is for deciding if something is present; Ld/MDA is for characterizing the system's sensitivity." } },
-        ],
       },
     ],
   };
@@ -103,139 +162,268 @@ export default function MDACalculator() {
   return (
     <>
       <SiteMeta
-        title="Radiation Detector MDA Calculator (Minimum Detectable Activity) | Kojie"
-        description="Calculate MDA and decision threshold (Lc) for radiation detectors using Currie/ANSI N13.30. Results in dpm, Bq, and pCi — free, no login."
-        keywords="MDA calculator, minimum detectable activity, radiation detector sensitivity, Currie MDA formula, ANSI N13.30 MDA, MARLAP detection limit"
+        title="MDA & Scan MDC Calculator — MARSSIM Survey Adequacy | Kojie"
+        description="Calculate Minimum Detectable Activity (MDA) for lab detectors and scan MDC for MARSSIM field surveys. Survey adequacy check (MDC ≤ DCGL_W/3) per NUREG-1575 §6.6. Free, no login."
+        keywords="MDA calculator, scan MDC calculator, MARSSIM survey adequacy, NUREG-1575 MDC, minimum detectable concentration, radiation detector sensitivity, Currie MDA, ANSI N13.30"
         canonical={canonical}
         jsonLd={jsonLd}
       />
 
       <NuclearAIPanel
         calculator="mda-calculator"
-        inputs={{ background_cpm: background, countTime_min: countTime, efficiency_pct: efficiency, yieldFraction: yield_, blanks }}
-        outputs={result ? { MDA_dpm: result.MDA_dpm, MDA_Bq: result.MDA_Bq, MDA_pCi: result.MDA_pCi, Lc_dpm: result.decisDpm } : {}}
+        inputs={{ activeTab, background_cpm: background, countTime_min: countTime, efficiency_pct: efficiency }}
+        outputs={labResult ? { MDA_dpm: labResult.MDA_dpm, MDA_Bq: labResult.MDA_Bq } : {}}
       />
 
-      <div className="max-w-2xl mx-auto px-4 py-10">
-        <div className="mb-6">
+      <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
+
+        {/* Header */}
+        <div>
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
             <Activity className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
-            MDA Calculator<br />
-            <span className="text-primary">Minimum Detectable Activity</span>
+            MDA &amp; Scan MDC<br />
+            <span className="text-primary">Detection Limit Calculators</span>
           </h1>
           <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-            Currie (1968) / ANSI N13.30 / MARLAP method. Enter detector background, counting time,
-            and efficiency to calculate MDA and decision threshold (Lc) in dpm, Bq, and pCi.
+            <strong className="text-foreground">Lab MDA</strong> — Currie (1968) / ANSI N13.30 / MARLAP for counting systems.{" "}
+            <strong className="text-foreground">Scan MDC</strong> — MARSSIM NUREG-1575 §6.6 for field survey instruments, with survey adequacy check (MDC ≤ DCGL_W / 3).
           </p>
+        </div>
+
+        {/* Tab selector */}
+        <div className="flex gap-2 flex-wrap">
+          <button className={tabCls("lab")} onClick={() => setActiveTab("lab")}>
+            <FlaskConical className="w-4 h-4" />
+            Lab MDA
+          </button>
+          <button className={tabCls("scan")} onClick={() => setActiveTab("scan")}>
+            <ScanLine className="w-4 h-4" />
+            Scan MDC
+          </button>
         </div>
 
         {dcglBridge && (
           <CrossCalcBanner
             tool="DCGL Calculator"
-            detail={`${dcglBridge.isotope} DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit} — compare your MDA against this clearance limit`}
+            detail={`${dcglBridge.isotope} DCGL_W = ${dcglBridge.dcglW.toLocaleString()} ${dcglBridge.unit} — scan MDC pre-filled`}
             storageKey="mda_dcgl_banner"
             onLoad={() => {}}
           />
         )}
 
-        <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Background Count Rate (cpm)</Label>
-              <Input type="number" min="0" step="any" placeholder="e.g. 40"
-                value={background} onChange={e => setBackground(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Gross count rate with no sample present.</p>
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Count Time (minutes)</Label>
-              <Input type="number" min="0" step="any" placeholder="e.g. 1"
-                value={countTime} onChange={e => setCountTime(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Sample counting time in minutes.</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Detector Efficiency (%)</Label>
-              <Input type="number" min="0" max="100" step="any" placeholder="e.g. 25"
-                value={efficiency} onChange={e => setEfficiency(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Absolute or intrinsic efficiency for the geometry being used.</p>
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Radiation Yield (fraction)</Label>
-              <Input type="number" min="0.001" max="1" step="0.001" placeholder="1.0"
-                value={yield_} onChange={e => setYield_(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Emissions per disintegration (0–1). Beta/gamma abundance.</p>
-            </div>
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Background Blanks (n)</Label>
-              <Input type="number" min="1" step="1" placeholder="1"
-                value={blanks} onChange={e => setBlanks(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Number of blank measurements for background estimate.</p>
-            </div>
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-400 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-              {error}
-            </div>
-          )}
-
-          <Button onClick={calculate} className="w-full font-semibold">
-            Calculate MDA →
-          </Button>
-        </div>
-
-        {result && (
-          <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-primary/30 bg-primary/10 px-6 py-5">
-              <p className="text-xs font-mono text-primary uppercase tracking-widest mb-3">Minimum Detectable Activity (MDA)</p>
-              <div className="flex flex-wrap gap-6">
-                <Stat label="MDA (dpm)"  value={result.MDA_dpm.toFixed(1)}  />
-                <Stat label="MDA (Bq)"   value={result.MDA_Bq.toFixed(3)}   />
-                <Stat label="MDA (pCi)"  value={result.MDA_pCi.toFixed(3)}  />
+        {/* ── LAB MDA TAB ─────────────────────────────────────────────────── */}
+        {activeTab === "lab" && (
+          <>
+            <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Background Count Rate (cpm)</Label>
+                  <Input type="number" min="0" step="any" placeholder="e.g. 40"
+                    value={background} onChange={e => setBackground(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Gross count rate with no sample present.</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Count Time (minutes)</Label>
+                  <Input type="number" min="0" step="any" placeholder="e.g. 1"
+                    value={countTime} onChange={e => setCountTime(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Sample counting time in minutes.</p>
+                </div>
               </div>
-            </div>
-
-            <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-6 py-4">
-              <p className="text-xs font-mono text-orange-400 uppercase tracking-widest mb-3">Decision Threshold (Lc)</p>
-              <div className="flex flex-wrap gap-6">
-                <Stat label="Lc (dpm)"  value={result.decisDpm.toFixed(1)} color="text-orange-400" />
-                <Stat label="Lc (cpm net)" value={result.decisCpm.toFixed(2)} color="text-orange-400" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Detector Efficiency (%)</Label>
+                  <Input type="number" min="0.1" max="100" step="any" placeholder="e.g. 25"
+                    value={efficiency} onChange={e => setEfficiency(e.target.value)} />
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Radiation Yield (fraction)</Label>
+                  <Input type="number" min="0.001" max="1" step="0.001" placeholder="1.0"
+                    value={yield_} onChange={e => setYield_(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Emissions per disintegration.</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Background Blanks (n)</Label>
+                  <Input type="number" min="1" step="1" placeholder="1"
+                    value={blanks} onChange={e => setBlanks(e.target.value)} />
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Any net count rate above Lc triggers a positive detection declaration (α = 5%).</p>
+              {labError && (
+                <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-400 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />{labError}
+                </div>
+              )}
+              <Button onClick={calcLab} className="w-full font-semibold">Calculate Lab MDA →</Button>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card/60 p-5 space-y-3">
-              <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">Currie Formula Calculation</p>
-              <Row label="Background count time"             value={`${background} cpm × ${countTime} min = ${result.Nb.toFixed(1)} counts`} />
-              <Row label="Decision threshold Lc"            value={`2.33 × √(${result.Nb.toFixed(1)}) = ${result.Lc.toFixed(2)} counts`} />
-              <Row label="MDA count signal (Ld)"            value={`4.65 × √(${result.Nb.toFixed(1)}) + 2.71 = ${result.Ld.toFixed(2)} counts`} />
-              <Row label="MDA net count rate"               value={`${result.Ld.toFixed(2)} ÷ ${countTime} min = ${result.MDA_cpm.toFixed(3)} cpm`} />
-              <Row label="MDA activity"                     value={`${result.MDA_cpm.toFixed(3)} ÷ (E=${parseFloat(efficiency)/100} × Y=${yield_}) = ${result.MDA_dpm.toFixed(2)} dpm`} highlight />
-            </div>
+            {labResult && (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-primary/30 bg-primary/10 px-6 py-5">
+                  <p className="text-xs font-mono text-primary uppercase tracking-widest mb-3">Minimum Detectable Activity (MDA)</p>
+                  <div className="flex flex-wrap gap-6">
+                    <Stat label="MDA (dpm)"  value={labResult.MDA_dpm.toFixed(1)} />
+                    <Stat label="MDA (Bq)"   value={labResult.MDA_Bq.toFixed(3)} />
+                    <Stat label="MDA (pCi)"  value={labResult.MDA_pCi.toFixed(3)} />
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-6 py-4">
+                  <p className="text-xs font-mono text-orange-400 uppercase tracking-widest mb-3">Decision Threshold (Lc)</p>
+                  <div className="flex flex-wrap gap-6">
+                    <Stat label="Lc (dpm)"     value={labResult.decisDpm.toFixed(1)} color="text-orange-400" />
+                    <Stat label="Lc (cpm net)" value={labResult.decisCpm.toFixed(2)} color="text-orange-400" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">Any net count rate above Lc triggers a positive detection declaration (α = 5%).</p>
+                </div>
+                <div className="rounded-2xl border border-border bg-card/60 p-5 space-y-3">
+                  <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Currie Formula Steps</p>
+                  <Row label="Background counts (Nb)"  value={`${background} cpm × ${countTime} min = ${labResult.Nb.toFixed(1)} counts`} />
+                  <Row label="Decision threshold (Lc)" value={`2.33 × √(${labResult.Nb.toFixed(1)}) = ${labResult.Lc.toFixed(2)} counts`} />
+                  <Row label="MDA count signal (Ld)"   value={`4.65 × √(${labResult.Nb.toFixed(1)}) + 2.71 = ${labResult.Ld.toFixed(2)} counts`} />
+                  <Row label="MDA net count rate"      value={`${labResult.Ld.toFixed(2)} ÷ ${countTime} min = ${labResult.MDA_cpm.toFixed(3)} cpm`} />
+                  <Row label="MDA activity"            value={`${labResult.MDA_cpm.toFixed(3)} ÷ (E=${parseFloat(efficiency)/100} × Y=${yield_}) = ${labResult.MDA_dpm.toFixed(2)} dpm`} highlight />
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <a href={`${BASE}dcgl-calculator`}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap">
+                    DCGL Calculator →
+                  </a>
+                  <PrintButton />
+                </div>
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
+                  <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                  Currie (1968) equal count time model. Reference: MARLAP (EPA 402-B-04-001C) Ch.20, ANSI N13.30.
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
-            <div className="rounded-xl border border-secondary/20 bg-secondary/5 px-4 py-3 flex items-center justify-between gap-4">
+        {/* ── SCAN MDC TAB ─────────────────────────────────────────────────── */}
+        {activeTab === "scan" && (
+          <>
+            <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
+
+              {/* Probe presets */}
               <div>
-                <p className="text-xs font-bold text-foreground">Compare MDA to your site DCGL_W</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">NUREG-1575 §6.6 requires MDA ≤ DCGL_W / 3 for MARSSIM clearance surveys. Use the DCGL Calculator to determine your site-specific limit.</p>
+                <Label className="text-xs text-muted-foreground mb-1 block">Survey Instrument Preset</Label>
+                <select
+                  value={scanPreset}
+                  onChange={e => applyPreset(Number(e.target.value))}
+                  className="w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-foreground"
+                >
+                  {PROBE_PRESETS.map((p, i) => (
+                    <option key={i} value={i}>{p.label}</option>
+                  ))}
+                </select>
+                {PROBE_PRESETS[scanPreset].note && (
+                  <p className="text-[10px] text-muted-foreground mt-1">{PROBE_PRESETS[scanPreset].note}</p>
+                )}
               </div>
-              <a
-                href={`${BASE}dcgl-calculator`}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap"
-              >
-                DCGL Calculator →
-              </a>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Background Count Rate (cpm)</Label>
+                  <Input type="number" min="0" step="any" placeholder="e.g. 40"
+                    value={scanBgCpm} onChange={e => setScanBgCpm(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Gross CPM in the reference/uncontaminated area.</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Static Count Time (minutes)</Label>
+                  <Input type="number" min="0.1" step="any" placeholder="e.g. 1"
+                    value={scanTimeMin} onChange={e => setScanTimeMin(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Dwell time per grid center. Class 1: ≥1 min per NUREG-1575 §5.5.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Detector Efficiency (%)</Label>
+                  <Input type="number" min="0.1" max="100" step="any" placeholder="e.g. 25"
+                    value={scanEffPct} onChange={e => setScanEffPct(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Absolute efficiency for the specific geometry (source-to-detector distance).</p>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1 block">Probe Active Area (cm²)</Label>
+                  <Input type="number" min="1" step="any" placeholder="e.g. 15.5"
+                    value={scanProbeArea} onChange={e => setScanProbeArea(e.target.value)} />
+                  <p className="text-[10px] text-muted-foreground mt-1">Active window area. Result normalised to 100 cm² standard (MARSSIM).</p>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1 block">DCGL_W (dpm/100cm²)</Label>
+                <Input type="number" min="0.1" step="any" placeholder="e.g. 5000"
+                  value={scanDcglW} onChange={e => setScanDcglW(e.target.value)} />
+                <p className="text-[10px] text-muted-foreground mt-1">Site-specific DCGL_W. Survey is adequate if MDC ≤ DCGL_W / 3 per NUREG-1575 §6.6.</p>
+              </div>
+
+              {scanError && (
+                <div className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-400 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />{scanError}
+                </div>
+              )}
+              <Button onClick={calcScan} className="w-full font-semibold">Calculate Scan MDC →</Button>
             </div>
 
-            <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
-              <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Currie (1968) paired observation model with equal sample and background count times. Reference: MARLAP (EPA 402-B-04-001C) Chapter 20, ANSI N13.30. For paired counting (separate sample and background counts with different count times), use the paired-count variant of the formula.
-            </div>
-          </div>
+            {scanResult && (
+              <div className="space-y-4">
+
+                {/* Survey adequacy verdict */}
+                <div className={`rounded-2xl border px-6 py-5 ${scanResult.surveyAdequate ? "border-primary/30 bg-primary/10" : "border-red-500/30 bg-red-500/10"}`}>
+                  <div className="flex items-center gap-3 mb-3">
+                    {scanResult.surveyAdequate
+                      ? <CheckCircle2 className="w-8 h-8 text-primary shrink-0" />
+                      : <AlertTriangle className="w-8 h-8 text-red-400 shrink-0" />}
+                    <div>
+                      <p className={`text-2xl font-display font-bold ${scanResult.surveyAdequate ? "text-primary" : "text-red-400"}`}>
+                        {scanResult.surveyAdequate ? "SURVEY ADEQUATE" : "SURVEY NOT ADEQUATE"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        MDC = {scanResult.MDC_dpm100.toFixed(1)} dpm/100cm² vs. DCGL_W / 3 = {(scanResult.dcglW / 3).toFixed(1)} dpm/100cm²
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {scanResult.surveyAdequate
+                      ? `MDC (${scanResult.MDC_dpm100.toFixed(1)}) ≤ DCGL_W/3 (${(scanResult.dcglW/3).toFixed(1)}) — instrument configuration is adequate for MARSSIM Class 1 survey per NUREG-1575 §6.6.`
+                      : `MDC (${scanResult.MDC_dpm100.toFixed(1)}) > DCGL_W/3 (${(scanResult.dcglW/3).toFixed(1)}) — instrument sensitivity is insufficient. Increase count time, choose a higher-efficiency probe, or use a larger-area detector.`}
+                  </p>
+                </div>
+
+                {/* MDC results */}
+                <div className="rounded-2xl border border-border bg-card/60 p-5 space-y-3">
+                  <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Scan MDC Results</p>
+                  <div className="flex flex-wrap gap-6 mb-2">
+                    <Stat label="Scan MDC (dpm/100cm²)" value={scanResult.MDC_dpm100.toFixed(1)} />
+                    <Stat label="Decision Threshold Lc (dpm/100cm²)" value={scanResult.Lc_dpm100.toFixed(1)} color="text-orange-400" />
+                    <Stat label="MDC / (DCGL_W/3)" value={`${(scanResult.ratio * 100).toFixed(0)}%`} color={scanResult.surveyAdequate ? "text-primary" : "text-red-400"} />
+                  </div>
+                  <div className="space-y-2 pt-3 border-t border-border/40">
+                    <Row label="Background counts (Nb)"   value={`${scanBgCpm} cpm × ${scanTimeMin} min = ${scanResult.Nb.toFixed(2)} counts`} />
+                    <Row label="Detection limit Ld"       value={`2.71 + 4.65 × √(${scanResult.Nb.toFixed(2)}) = ${scanResult.Ld.toFixed(3)} counts`} />
+                    <Row label="Decision threshold Lc"    value={`2.33 × √(${scanResult.Nb.toFixed(2)}) = ${scanResult.Lc.toFixed(3)} counts`} />
+                    <Row label="Area factor A_f"          value={`${scanProbeArea} cm² ÷ 100 = ${scanResult.Af.toFixed(4)}`} />
+                    <Row label="MDC (dpm/100cm²)"         value={`${scanResult.Ld.toFixed(3)} ÷ (E=${parseFloat(scanEffPct)/100} × ${scanTimeMin} min × ${scanResult.Af.toFixed(4)}) = ${scanResult.MDC_dpm100.toFixed(1)}`} highlight />
+                    <Row label="Survey adequacy criterion" value={`MDC ≤ DCGL_W / 3 = ${(scanResult.dcglW / 3).toFixed(1)} dpm/100cm²`} highlight={scanResult.surveyAdequate} />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <a href={`${BASE}dcgl-calculator`}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold hover:bg-secondary/20 transition-colors whitespace-nowrap">
+                    DCGL Calculator →
+                  </a>
+                  <PrintButton />
+                </div>
+
+                <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-xs text-muted-foreground flex gap-2">
+                  <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                  Formula: MDC (dpm/100cm²) = (2.71 + 4.65√(R_B × t)) / (E × t × A_f) where A_f = probe area / 100 cm². Per NUREG-1757 Vol.2 §6.6 and MARSSIM NUREG-1575 Rev.1 §6.3.2. Static-frisk model — for scanning surveys, calculate dwell time from scan speed and probe width.
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </>

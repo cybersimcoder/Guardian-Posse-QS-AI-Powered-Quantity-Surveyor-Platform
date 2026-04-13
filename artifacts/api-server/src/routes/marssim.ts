@@ -86,7 +86,7 @@ router.get("/marssim/surveys/:id/units", async (req, res) => {
 router.post("/marssim/surveys/:id/units", async (req, res) => {
   try {
     const surveyId = Number(req.params.id);
-    const { unitName, classification, unitType, areaM2, location, notes } = req.body;
+    const { unitName, classification, unitType, areaM2, location, notes, isReferenceArea, nuclideType } = req.body;
 
     if (!unitName || !classification || !unitType) {
       return res.status(400).json({ error: "unitName, classification, and unitType are required" });
@@ -102,6 +102,8 @@ router.post("/marssim/surveys/:id/units", async (req, res) => {
       areaM2: areaM2 ? Number(areaM2) : undefined,
       location,
       notes,
+      isReferenceArea: Boolean(isReferenceArea),
+      nuclideType: nuclideType ?? null,
       minSampleCount,
       actualSampleCount: 0,
       status: "planned",
@@ -223,6 +225,8 @@ router.post("/marssim/units/:unitId/measurements", async (req, res) => {
 });
 
 // ─── Statistical Test (MARSSIM Wilcoxon Rank Sum) ──────────────────────────
+// Full 2-sample WRS per NUREG-1575 §9.3.3: survey unit vs reference area.
+// Falls back to Sign Test for Class 2/3 or when no reference area is defined.
 
 router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
   try {
@@ -242,55 +246,154 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
         eq(radiationMeasurementsTable.scanOrSample, "sample")
       ));
 
-    if (measurements.length < unit.minSampleCount) {
+    const svValues = measurements.map(m => m.netValue ?? m.value);
+    const m_count = svValues.length;
+    const mean = m_count > 0 ? svValues.reduce((a, b) => a + b, 0) / m_count : 0;
+    const max  = m_count > 0 ? Math.max(...svValues) : 0;
+    const exceedances = measurements.filter(m => m.exceededDcglW).length;
+    const dcglW   = survey?.dcglW   ?? Infinity;
+    const dcglEmc = survey?.dcglEmc ?? Infinity;
+    const alpha   = survey?.alphaValue ?? 0.05;
+
+    if (m_count < unit.minSampleCount) {
       return res.json({
         surveyUnitId: unitId,
-        testType: "Wilcoxon Rank Sum (WRS)",
-        sampleCount: measurements.length,
+        testType: unit.classification === "class_1" ? "Wilcoxon Rank Sum (WRS)" : "Sign Test",
+        sampleCount: m_count,
         referenceAreaCount: 0,
         passed: false,
-        decisionBasis: `Insufficient samples: ${measurements.length}/${unit.minSampleCount} required. Cannot perform statistical test.`,
-        dcglWComparison: {
-          mean: measurements.length > 0 ? measurements.reduce((a, m) => a + (m.netValue ?? m.value), 0) / measurements.length : 0,
-          max: measurements.length > 0 ? Math.max(...measurements.map(m => m.netValue ?? m.value)) : 0,
-          exceedances: measurements.filter(m => m.exceededDcglW).length,
-        },
-        recommendation: `Collect at least ${unit.minSampleCount - measurements.length} more samples before running statistical test.`,
+        decisionBasis: `Insufficient samples: ${m_count}/${unit.minSampleCount} required. Cannot run statistical test.`,
+        dcglWComparison: { mean, max, exceedances },
+        recommendation: `Collect at least ${unit.minSampleCount - m_count} more samples before running the statistical test.`,
         regulatoryReference: getRegulatoryReference(survey?.regulatoryFramework || "epa_nirma"),
       });
     }
 
-    const netValues = measurements.map(m => m.netValue ?? m.value);
-    const mean = netValues.reduce((a, b) => a + b, 0) / netValues.length;
-    const max = Math.max(...netValues);
-    const exceedances = measurements.filter(m => m.exceededDcglW).length;
-    const dcglW = survey?.dcglW ?? Infinity;
-    const dcglEmc = survey?.dcglEmc ?? Infinity;
+    // ── Look for a reference area unit within the same survey ─────────────────
+    const refAreaUnits = await db.select().from(surveyUnitsTable)
+      .where(and(
+        eq(surveyUnitsTable.surveyId, unit.surveyId),
+        eq(surveyUnitsTable.isReferenceArea, true),
+      ));
 
-    // Simplified WRS test: compare distribution against DCGL as reference
-    // In full implementation this uses reference area measurements
-    const sorted = [...netValues].sort((a, b) => a - b);
-    const n = sorted.length;
-    const alpha = survey?.alphaValue ?? 0.05;
+    let testType: string;
+    let passed: boolean;
+    let wrsStatistic: number;
+    let wrsThreshold: number;
+    let referenceAreaCount = 0;
+    let testDetails: Record<string, unknown> = {};
 
-    // Sign test as proxy when no reference area available
-    const signsAboveDcgl = netValues.filter(v => v > dcglW).length;
-    const signTestPValue = 1 - binomialCDF(signsAboveDcgl, n, 0.5);
-    const passed = signsAboveDcgl === 0 && max <= dcglW;
+    if (unit.classification === "class_1" && refAreaUnits.length > 0) {
+      // ── Full 2-sample WRS (NUREG-1575 §9.3.3) ────────────────────────────
+      const refUnit = refAreaUnits[0];
+      const refMeasurements = await db.select().from(radiationMeasurementsTable)
+        .where(and(
+          eq(radiationMeasurementsTable.surveyUnitId, refUnit.id),
+          eq(radiationMeasurementsTable.scanOrSample, "sample")
+        ));
 
-    // EMC (Elevated Measurement Comparison) check
+      const bgValues = refMeasurements.map(r => r.netValue ?? r.value);
+      referenceAreaCount = bgValues.length;
+
+      const wrs = wrsTest(bgValues, svValues);
+      testType = "Wilcoxon Rank Sum (WRS) — NUREG-1575 §9.3.3";
+      passed = wrs.pass;
+      wrsStatistic = wrs.W_s;
+      wrsThreshold = wrs.W_critical;
+      testDetails = {
+        n_background: wrs.n,
+        m_survey: wrs.m,
+        N_combined: wrs.N,
+        W_s: +wrs.W_s.toFixed(2),
+        W_critical: +wrs.W_critical.toFixed(2),
+        Z_score: +wrs.Z.toFixed(3),
+        Z_critical: wrs.Z_critical,
+        pValue: +wrs.pValue.toFixed(4),
+        mu_W: +wrs.mu_W.toFixed(2),
+        sigma_W: +wrs.sigma_W.toFixed(2),
+        referenceUnitName: refUnit.unitName,
+        testBasis: "2-sample Wilcoxon Rank Sum with mid-rank tie correction (NUREG-1575 Rev.1 Appendix I)",
+      };
+
+    } else if (unit.classification === "class_1" && refAreaUnits.length === 0) {
+      // ── WRS with no ref area — use sign test as documented fallback ────────
+      const sMinus = svValues.filter(v => v < dcglW).length;
+      const sPlus  = svValues.filter(v => v > dcglW).length;
+      const nTied  = svValues.filter(v => v === dcglW).length;
+      const nEff   = m_count - nTied;
+      const mu_st  = nEff * 0.5;
+      const sd_st  = Math.sqrt(nEff * 0.25);
+      const Z_st   = nEff > 0 ? (sMinus - 0.5 - mu_st) / sd_st : 0;
+      const pSign  = nEff > 0 ? 1 - normCDF(Z_st) : 1;
+
+      testType = "Sign Test (NUREG-1575 §9.3.4) — no Reference Area defined";
+      passed = pSign <= alpha && max <= dcglW;
+      wrsStatistic = pSign;
+      wrsThreshold = alpha;
+      testDetails = {
+        sMinus, sPlus, nTied, nEff,
+        Z_score: +Z_st.toFixed(3),
+        pValue: +pSign.toFixed(4),
+        alpha,
+        warning: "Class 1 area requires a Background Reference Area for the WRS test per NUREG-1575 §5.5.2. Designate a reference area unit and re-run the test for a statistically valid clearance decision.",
+      };
+
+    } else {
+      // ── Sign Test for Class 2/3 (NUREG-1575 §9.3.4) ──────────────────────
+      const sMinus = svValues.filter(v => v < dcglW).length;
+      const sPlus  = svValues.filter(v => v > dcglW).length;
+      const nTied  = svValues.filter(v => v === dcglW).length;
+      const nEff   = m_count - nTied;
+      const mu_st  = nEff * 0.5;
+      const sd_st  = Math.sqrt(nEff * 0.25);
+      const Z_st   = nEff > 0 ? (sMinus - 0.5 - mu_st) / sd_st : 0;
+      const pSign  = nEff > 0 ? 1 - normCDF(Z_st) : 1;
+
+      testType = `Sign Test (NUREG-1575 §9.3.4) — ${unit.classification.toUpperCase()}`;
+      passed = pSign <= alpha;
+      wrsStatistic = pSign;
+      wrsThreshold = alpha;
+      testDetails = { sMinus, sPlus, nTied, nEff, Z_score: +Z_st.toFixed(3), pValue: +pSign.toFixed(4), alpha };
+    }
+
+    // ── EMC (Elevated Measurement Comparison) ─────────────────────────────────
     const hotspots = measurements.filter(m => m.exceededDcglEmc);
+    const emcFail  = hotspots.length > 0;
+    const finalPass = passed && !emcFail;
 
-    // Update unit status
-    const newStatus = passed ? "pass" : (max > dcglEmc ? "fail" : "inconclusive");
-    const testResultJson = JSON.stringify({ passed, mean, max, exceedances, signTestPValue });
+    // ── SOF check (multi-nuclide, if nuclideType is set on measurements) ──────
+    // Group measurements by nuclide and compute SOF = Σ(mean_i / DCGL_i)
+    const NUCLIDE_DCGL: Record<string, number> = {
+      "C-14": 5000, "H-3": 15000, "Co-60": 3700, "Cs-137": 8300,
+      "Sr-90": 4200, "Tc-99": 1100, "Ni-63": 18000, "Fe-55": 50000,
+      "Eu-152": 2000, "Eu-154": 1000, "Mn-54": 4000,
+    };
+    const byNuclide: Record<string, number[]> = {};
+    for (const m of measurements) {
+      const nuc = m.measurementType ?? "unknown";
+      if (!byNuclide[nuc]) byNuclide[nuc] = [];
+      byNuclide[nuc].push(m.netValue ?? m.value);
+    }
+    const sofTerms: { nuclide: string; meanConc: number; dcglW: number; fraction: number }[] = [];
+    let sof = 0;
+    for (const [nuc, vals] of Object.entries(byNuclide)) {
+      const nucDcgl = NUCLIDE_DCGL[nuc] ?? dcglW;
+      const meanConc = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const fraction = nucDcgl > 0 ? meanConc / nucDcgl : 0;
+      sof += fraction;
+      sofTerms.push({ nuclide: nuc, meanConc: +meanConc.toFixed(1), dcglW: nucDcgl, fraction: +fraction.toFixed(4) });
+    }
+    const sofPass = sof <= 1.0;
+
+    // ── Persist result ────────────────────────────────────────────────────────
+    const newStatus = finalPass ? "pass" : (emcFail || max > dcglEmc ? "fail" : "inconclusive");
+    const testResultJson = JSON.stringify({ passed: finalPass, mean, max, exceedances, wrsStatistic, testType, ...testDetails });
 
     await db.update(surveyUnitsTable).set({
       status: newStatus,
       testResult: testResultJson,
     }).where(eq(surveyUnitsTable.id, unitId));
 
-    // Update survey counters
     const allUnits = await db.select().from(surveyUnitsTable)
       .where(eq(surveyUnitsTable.surveyId, unit.surveyId));
     const passing = allUnits.filter(u => u.status === "pass").length;
@@ -298,34 +401,32 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
     const inconclusive = allUnits.filter(u => u.status === "inconclusive").length;
 
     await db.update(marssimSurveysTable).set({
-      passingUnits: passing,
-      failingUnits: failing,
-      inconclusiveUnits: inconclusive,
-      updatedAt: new Date(),
+      passingUnits: passing, failingUnits: failing, inconclusiveUnits: inconclusive, updatedAt: new Date(),
     }).where(eq(marssimSurveysTable.id, unit.surveyId));
 
+    const classification = unit.classification.toUpperCase();
     return res.json({
       surveyUnitId: unitId,
-      testType: "Wilcoxon Rank Sum (WRS) / Sign Test",
-      sampleCount: n,
-      referenceAreaCount: 0,
-      wrsStatistic: signTestPValue,
-      wrsThreshold: alpha,
-      passed,
-      decisionBasis: passed
-        ? `All ${n} measurements are at or below DCGL_W (${dcglW} ${survey?.dcglUnit || ""}). No exceedances detected. Unit PASSES.`
-        : `${exceedances} of ${n} measurements exceed DCGL_W (${dcglW} ${survey?.dcglUnit || ""}). ${hotspots.length > 0 ? `${hotspots.length} potential hot spots detected.` : ""} Unit FAILS.`,
-      dcglWComparison: { mean, max, exceedances },
-      emcCheck: {
-        hotspotCount: hotspots.length,
-        maxValue: max,
-        dcglEmc: survey?.dcglEmc ?? null,
-      },
-      recommendation: passed
-        ? "Survey unit meets release criteria. Documentation and final report can be prepared."
-        : exceedances === 0 && max <= dcglW
-          ? "Borderline result. Consider collecting additional samples in areas of concern."
-          : "Remediation required before re-survey. Identify and remediate areas exceeding DCGL_W.",
+      testType,
+      sampleCount: m_count,
+      referenceAreaCount,
+      wrsStatistic: +wrsStatistic.toFixed(4),
+      wrsThreshold: +wrsThreshold.toFixed(4),
+      passed: finalPass,
+      testDetails,
+      dcglWComparison: { mean: +mean.toFixed(2), max: +max.toFixed(2), exceedances },
+      emcCheck: { hotspotCount: hotspots.length, maxValue: +max.toFixed(2), dcglEmc: survey?.dcglEmc ?? null, passed: !emcFail },
+      sofCheck: sofTerms.length > 1 ? { sof: +sof.toFixed(4), passed: sofPass, terms: sofTerms, note: "Sum of Fractions per NUREG-1575 §4.4.2" } : null,
+      decisionBasis: finalPass
+        ? `${classification} survey unit ${testType.split("—")[0].trim()} PASS. ${referenceAreaCount > 0 ? `W_s ≤ W_critical at n=${referenceAreaCount} background, m=${m_count} survey measurements.` : `p-value ≤ α, m=${m_count} measurements.`} No EMC violations. Unit may proceed to Final Status Survey documentation.`
+        : emcFail
+          ? `EMC FAIL — ${hotspots.length} measurement(s) exceed DCGL_EMC (${survey?.dcglEmc ?? "—"} ${survey?.dcglUnit ?? ""}). Hot spot investigation required per NUREG-1575 §5.5.2 before re-survey.`
+          : `${testType.split("—")[0].trim()} FAIL — ${m_count} survey measurements statistically elevated. Remediation required per NUREG-1757 §3.7.`,
+      recommendation: finalPass
+        ? "Survey unit meets MARSSIM clearance criteria. Prepare Survey Unit Summary Report and include in FSSR."
+        : emcFail
+          ? "Identify and bound the elevated area. Apply decontamination, re-survey the hot spot grid, and re-run EMC check."
+          : "Remediate elevated areas, augment sampling in high-reading locations, and re-run statistical test after remediation.",
       regulatoryReference: getRegulatoryReference(survey?.regulatoryFramework || "epa_nirma"),
     });
   } catch (err) {
@@ -526,6 +627,62 @@ router.post("/marssim/ai-assist", async (req, res) => {
     return res.status(500).json({ error: "Failed to generate AI assistance" });
   }
 });
+
+// ─── Math Helpers ─────────────────────────────────────────────────────────────
+
+// Standard normal CDF (Abramowitz & Stegun rational approximation)
+function normCDF(z: number): number {
+  if (z < -8) return 0;
+  if (z > 8) return 1;
+  const a1 = 0.319381530, a2 = -0.356563782, a3 = 1.781477937;
+  const a4 = -1.821255978, a5 = 1.330274429;
+  const k = 1 / (1 + 0.2316419 * Math.abs(z));
+  const poly = k * (a1 + k * (a2 + k * (a3 + k * (a4 + k * a5))));
+  const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  const p = 1 - pdf * poly;
+  return z >= 0 ? p : 1 - p;
+}
+
+// 2-sample Wilcoxon Rank Sum with mid-rank tie correction (NUREG-1575 App.I)
+function wrsTest(background: number[], survey: number[]) {
+  const n = background.length;
+  const m = survey.length;
+  const N = n + m;
+
+  const all = [
+    ...background.map(v => ({ v, type: "B" as const })),
+    ...survey.map(v => ({ v, type: "S" as const })),
+  ].sort((a, b) => a.v - b.v || (a.type === "B" ? -1 : 1));
+
+  // Assign mid-ranks for ties
+  const ranked: { v: number; type: string; rank: number }[] = [];
+  let i = 0;
+  while (i < all.length) {
+    let j = i;
+    while (j < all.length && all[j].v === all[i].v) j++;
+    const midRank = (i + 1 + j) / 2;
+    for (let k = i; k < j; k++) ranked.push({ ...all[k], rank: midRank });
+    i = j;
+  }
+
+  const W_s = ranked.filter(r => r.type === "S").reduce((s, r) => s + r.rank, 0);
+  const mu_W = m * (N + 1) / 2;
+
+  // Tie correction to variance
+  const tieGroups: Record<number, number> = {};
+  for (const r of all) tieGroups[r.v] = (tieGroups[r.v] || 0) + 1;
+  const tieCorr = Object.values(tieGroups).reduce((s, t) => s + (t ** 3 - t), 0);
+  const sigma2_W = (n * m / 12) * (N + 1 - tieCorr / (N * (N - 1)));
+  const sigma_W = Math.sqrt(Math.max(sigma2_W, 0.001));
+
+  const Z = (W_s - mu_W) / sigma_W;
+  const Z_critical = 1.645; // one-sided α = 0.05
+  const W_critical = mu_W + Z_critical * sigma_W;
+  const pValue = 1 - normCDF(Z);
+  const pass = W_s <= W_critical;
+
+  return { W_s, W_critical, Z, Z_critical, mu_W, sigma_W, pass, pValue, n, m, N };
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

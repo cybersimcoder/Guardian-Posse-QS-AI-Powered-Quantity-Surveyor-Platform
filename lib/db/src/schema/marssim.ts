@@ -43,6 +43,8 @@ export const surveyUnitsTable = pgTable("marssim_survey_units", {
   status: text("status").notNull().default("planned"),
   testResult: text("test_result_json"),
   notes: text("notes"),
+  isReferenceArea: boolean("is_reference_area").notNull().default(false),
+  nuclideType: text("nuclide_type"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

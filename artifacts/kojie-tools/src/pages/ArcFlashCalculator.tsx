@@ -6,6 +6,7 @@ import SaveToProject from "@/components/SaveToProject";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { bridgeFaultCurrent } from "@/lib/calcDataBridge";
 import ChartExportPanel from "@/components/ChartExportPanel";
+import PrintButton from "@/components/PrintButton";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ReferenceLine, ReferenceArea, ResponsiveContainer,
@@ -453,6 +454,9 @@ export default function ArcFlashCalculator() {
                 }}
                 resultSummary={`${cfg.key} · ${vLL} kV · ${results.E_2018.toFixed(2)} cal/cm² · PPE ${results.ppe.cat}`}
               />
+              <div className="flex justify-end mt-2">
+                <PrintButton />
+              </div>
             </div>
 
             {/* Lee Method Comparison */}
