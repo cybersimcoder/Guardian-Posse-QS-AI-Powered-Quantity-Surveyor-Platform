@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Info, Activity, FlaskConical, ScanLine, CheckCircle2 } from "lucide-react";
-import { bridgeMda } from "@/lib/calcDataBridge";
+import { bridgeMda, bridgeScanMdc } from "@/lib/calcDataBridge";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}mda-calculator`;
@@ -135,6 +135,15 @@ export default function MDACalculator() {
     const surveyAdequate = MDC_dpm100 <= dcgl / 3;
 
     setScanResult({ Nb, Ld, Lc, MDC_dpm100, Lc_dpm100, Af, dcglW: dcgl, surveyAdequate, ratio });
+
+    bridgeScanMdc.save({
+      mdc_dpm100: MDC_dpm100,
+      lc_dpm100: Lc_dpm100,
+      dcglW: dcgl,
+      surveyAdequate,
+      probeLabel: PROBE_PRESETS[scanPreset].label,
+      ratio,
+    });
   }
 
   const tabCls = (t: "lab" | "scan") =>

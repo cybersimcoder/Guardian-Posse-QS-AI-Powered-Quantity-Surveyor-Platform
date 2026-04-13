@@ -4,7 +4,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeDcgl, bridgeSampleSize } from "@/lib/calcDataBridge";
+import { bridgeDcgl, bridgeSampleSize, bridgeScanMdc } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 
 // Standard normal quantile (inverse CDF) — rational approximation
@@ -95,6 +95,7 @@ export default function SampleSizeCalculator() {
   const [result, setResult]   = useState<Result | null>(null);
   const [error, setError]     = useState("");
   const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
+  const [scanMdcBridge] = useState(() => bridgeScanMdc.load());
 
   useEffect(() => {
     if (result) {
@@ -220,6 +221,31 @@ export default function SampleSizeCalculator() {
             storageKey="kojie_xc_ss_dcgl"
             onLoad={() => { setDcglW(String(dcglBridge.dcglW)); setDcglBridge(null); }}
           />
+        )}
+
+        {/* Scan MDC adequacy confirmation — closes the MARSSIM §6.6 ↔ §9.3 loop */}
+        {scanMdcBridge && (
+          <div className={`rounded-xl border px-4 py-3.5 flex items-start gap-3 text-sm ${
+            scanMdcBridge.surveyAdequate
+              ? "border-primary/30 bg-primary/8"
+              : "border-red-500/30 bg-red-500/8"
+          }`}>
+            {scanMdcBridge.surveyAdequate
+              ? <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              : <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />}
+            <div>
+              <p className={`font-bold text-xs uppercase tracking-widest mb-0.5 ${scanMdcBridge.surveyAdequate ? "text-primary" : "text-red-400"}`}>
+                Scan MDC Adequacy — {scanMdcBridge.surveyAdequate ? "SURVEY ADEQUATE" : "SENSITIVITY INSUFFICIENT"}
+              </p>
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {scanMdcBridge.probeLabel.split("(")[0].trim()}: MDC = <strong className="text-foreground">{scanMdcBridge.mdc_dpm100.toFixed(1)} dpm/100cm²</strong>
+                {" "}vs. DCGL_W/3 = <strong className="text-foreground">{(scanMdcBridge.dcglW / 3).toFixed(1)} dpm/100cm²</strong>.
+                {scanMdcBridge.surveyAdequate
+                  ? " Instrument sensitivity meets NUREG-1575 §6.6 — the N_min calculated below is statistically valid."
+                  : " Instrument cannot detect contamination at DCGL_W/3. Increase count time or choose a higher-efficiency probe before using N_min from this calculator."}
+              </p>
+            </div>
+          </div>
         )}
 
         {/* Inputs */}

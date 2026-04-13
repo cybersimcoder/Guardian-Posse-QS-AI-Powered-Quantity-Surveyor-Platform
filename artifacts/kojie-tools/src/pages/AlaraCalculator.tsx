@@ -9,6 +9,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw, Info } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDoseRate, bridgeAlara } from "@/lib/calcDataBridge";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import {
@@ -116,7 +117,17 @@ export default function AlaraCalculator() {
   const [personType, setPersonType] = useState<PersonType>(
     params.person && params.person in LIMITS ? (params.person as PersonType) : "worker"
   );
-  const [entries, setEntries] = useState<DoseEntry[]>([newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })]);
+  const [doseRateBridge] = useState(() => bridgeDoseRate.load());
+  const [entries, setEntries] = useState<DoseEntry[]>(() => {
+    const dr = bridgeDoseRate.load();
+    if (dr) {
+      return [newEntry(1, {
+        name: dr.locationName || "Survey area (from Dose Rate Calculator)",
+        doseRateMremHr: String(dr.doseRateMremHr),
+      })];
+    }
+    return [newEntry(1, { name: "Lab area", doseRateMremHr: "0.5" })];
+  });
   const [nextId, setNextId] = useState(2);
 
   const [radnetState,   setRadnetState]   = useState("KS");

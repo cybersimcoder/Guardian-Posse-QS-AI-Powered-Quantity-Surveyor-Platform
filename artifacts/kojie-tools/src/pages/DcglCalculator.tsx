@@ -5,7 +5,7 @@ import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeDcgl } from "@/lib/calcDataBridge";
+import { bridgeDcgl, bridgeNuclide } from "@/lib/calcDataBridge";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import PrintButton from "@/components/PrintButton";
@@ -78,7 +78,10 @@ export default function DcglCalculator() {
   }, [hasResult]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (hasResult) bridgeDcgl.save({ isotope: isotopeId, dcglW, unit: "dpm/100cm²" });
+    if (hasResult) {
+      bridgeDcgl.save({ isotope: isotopeId, dcglW, unit: "dpm/100cm²" });
+      bridgeNuclide.save({ isotope: isotopeId, dcglW: typeof dcglW === "number" ? dcglW : parseFloat(String(dcglW)), dcglUnit: "dpm/100cm²", source: "dcgl-calculator" });
+    }
   }, [hasResult, isotopeId, dcglW]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

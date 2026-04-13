@@ -16,7 +16,8 @@ import { useState } from "react";
 import { useParams } from "wouter";
 import {
   Grid3x3, Printer, Plus, Trash2, Info, CheckCircle2, Download,
-  MapPin, Layers, BarChart3,
+  MapPin, Layers, BarChart3, Zap, FlaskConical, Truck,
+  Package, Calculator, ExternalLink, AlertTriangle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -92,6 +93,138 @@ const defaultState: ReportState = {
 };
 
 const MEDIA_OPTIONS = ["concrete","painted concrete","structural steel","soil (0–15 cm)","soil (15–30 cm)","soil (subsurface)","metal surface","epoxy-coated surface","drain/trench","outdoor paved area","groundwater","sediment"];
+
+// ── Nuclide → Supply Chain vendor category intelligence map ────────────────
+const NUCLIDE_SC_MAP: Record<string, { label: string; category: string; icon: any; color: string; rationale: string }[]> = {
+  "Cs-137":  [{ label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "Gamma emitter — chemical decontamination or electropolishing required" },
+              { label: "RAM Transport",   category: "transport-ram",        icon: Truck,        color: "text-red-400",    rationale: "Type A or B container for Cs-137 LSA material" }],
+  "Co-60":   [{ label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "High-energy gamma — mechanical decon + chemical treatment" },
+              { label: "Waste Container", category: "waste-container",      icon: Package,      color: "text-orange-400", rationale: "Class B/C waste classification for Co-60 depending on activity" }],
+  "C-14":    [{ label: "RAM Transport",   category: "transport-ram",        icon: Truck,        color: "text-red-400",    rationale: "Liquid scintillation waste — segregated beta transport required" },
+              { label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "Surface decontamination with EDTA or chemical stripping" }],
+  "H-3":     [{ label: "RAM Transport",   category: "transport-ram",        icon: Truck,        color: "text-red-400",    rationale: "Tritiated water transport requires compliant packaging" },
+              { label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "Isotopic exchange / desiccation for tritium surface removal" }],
+  "Sr-90":   [{ label: "Waste Container", category: "waste-container",      icon: Package,      color: "text-orange-400", rationale: "High-energy beta, bone seeker — Class B/C container required" },
+              { label: "RAM Transport",   category: "transport-ram",        icon: Truck,        color: "text-red-400",    rationale: "Sr-90 shipment requires Type A or B container" }],
+  "Tc-99":   [{ label: "RAM Transport",   category: "transport-ram",        icon: Truck,        color: "text-red-400",    rationale: "Low-energy beta, liquid waste — transport segregation required" },
+              { label: "Waste Container", category: "waste-container",      icon: Package,      color: "text-orange-400", rationale: "Class A/B waste depending on specific activity" }],
+  "Eu-152":  [{ label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "Mixed gamma — electropolishing or chemical decon needed" }],
+  "Eu-154":  [{ label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "High-energy gamma — priority decon target" }],
+  "Ni-63":   [{ label: "Instrument Supplier", category: "instrument-supplier", icon: Zap,     color: "text-yellow-400", rationale: "Low-energy beta — specialised LSC or windowless proportional counter required" }],
+  "Fe-55":   [{ label: "Instrument Supplier", category: "instrument-supplier", icon: Zap,     color: "text-yellow-400", rationale: "Very low-energy X-ray — XRF or proportional counting instrumentation needed" }],
+  "Mn-54":   [{ label: "Decon Chemical",  category: "decon-chemical",      icon: FlaskConical, color: "text-purple-400", rationale: "Gamma emitter — chemical decon, short half-life allows decay-in-storage option" }],
+};
+
+const KOJIE_BASE = (() => {
+  try { return window.location.origin + "/kojie-tools"; } catch { return "/kojie-tools"; }
+})();
+
+function KojieIntelPanel({ unit }: { unit: SurveyUnit }) {
+  const dcglVal = unit.dcglEW ? parseFloat(unit.dcglEW) : null;
+  const nuclides = unit.radionuclides
+    ? unit.radionuclides.split(/[,;/]+/).map(s => s.trim()).filter(Boolean)
+    : [];
+  const firstNuclide = nuclides[0] ?? "";
+  const isFail = unit.status === "fail";
+
+  const calcLinks = [
+    {
+      label: "Calculate n_min",
+      desc: "MARSSIM N_min per NUREG-1575 App. B",
+      href: `${KOJIE_BASE}/sample-size-calculator${dcglVal ? `?dcglW=${dcglVal}` : ""}`,
+      show: unit.classification === "1",
+      urgent: false,
+    },
+    {
+      label: "Check Scan MDC",
+      desc: "Verify instrument sensitivity vs DCGL_W/3",
+      href: `${KOJIE_BASE}/mda-calculator${dcglVal ? `?dcglW=${dcglVal}&tab=scan` : "?tab=scan"}`,
+      show: !!dcglVal,
+      urgent: isFail,
+    },
+    {
+      label: "Run WRS Analysis",
+      desc: "2-sample Wilcoxon Rank Sum offline check",
+      href: `${KOJIE_BASE}/wrs-calculator${dcglVal ? `?dcglW=${dcglVal}` : ""}`,
+      show: unit.classification === "1",
+      urgent: isFail,
+    },
+    {
+      label: "DCGL Calculator",
+      desc: firstNuclide ? `DCGL_W lookup for ${firstNuclide}` : "Verify release criteria",
+      href: `${KOJIE_BASE}/dcgl-calculator${firstNuclide ? `?isotope=${encodeURIComponent(firstNuclide)}` : ""}`,
+      show: true,
+      urgent: false,
+    },
+    {
+      label: "Smear → Waste Class",
+      desc: "Route contaminated material to 10 CFR 61 class",
+      href: `${KOJIE_BASE}/smear-analysis`,
+      show: isFail,
+      urgent: false,
+    },
+  ].filter(l => l.show);
+
+  const scLinks = nuclides.flatMap(n => NUCLIDE_SC_MAP[n] ?? []);
+  const uniqueSc = scLinks.filter((v, i, a) => a.findIndex(x => x.category === v.category) === i);
+
+  if (calcLinks.length === 0 && uniqueSc.length === 0) return null;
+
+  return (
+    <div className={`rounded-xl border p-3 space-y-3 ${isFail ? "border-red-700/40 bg-red-950/20" : "border-slate-600/40 bg-slate-800/30"}`}>
+      <div className="flex items-center gap-2">
+        <Calculator className="h-3.5 w-3.5 text-orange-400" />
+        <span className="text-xs font-mono font-bold uppercase tracking-widest text-orange-400/80">Kojie Tools Survey Intelligence</span>
+        {isFail && <span className="ml-auto text-[10px] bg-red-500/20 border border-red-500/30 text-red-300 px-2 py-0.5 rounded font-bold">REMEDIATION REQUIRED</span>}
+      </div>
+
+      {isFail && (
+        <div className="flex items-start gap-2 bg-red-950/40 border border-red-700/30 rounded px-3 py-2 text-xs text-red-300">
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-red-400" />
+          <span>WRS FAIL — Survey unit did not pass clearance criteria. Use the tools below to diagnose: recalculate DCGL, check instrument sensitivity, or run an offline WRS analysis before re-survey.</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-1.5">
+        {calcLinks.map(l => (
+          <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer"
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded text-xs font-medium border transition-colors ${
+              l.urgent
+                ? "border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20"
+                : "border-slate-600/50 bg-slate-800/60 text-slate-300 hover:border-orange-500/40 hover:text-orange-300"
+            }`}>
+            <ExternalLink className="h-3 w-3 shrink-0" />
+            <div>
+              <div className="font-semibold leading-tight">{l.label}</div>
+              <div className="text-[10px] text-slate-500 leading-tight">{l.desc}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      {uniqueSc.length > 0 && (
+        <div className="border-t border-slate-700/40 pt-2.5 space-y-1.5">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500">Supply Chain Links — {nuclides.join(", ")}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {uniqueSc.map(sc => {
+              const Icon = sc.icon;
+              return (
+                <div key={sc.category} className="flex items-start gap-1.5 px-2 py-1.5 rounded border border-slate-700/50 bg-slate-900/60 text-xs max-w-[210px]">
+                  <Icon className={`h-3 w-3 mt-0.5 shrink-0 ${sc.color}`} />
+                  <div>
+                    <span className={`font-semibold ${sc.color}`}>{sc.label}</span>
+                    <p className="text-[10px] text-slate-500 leading-tight mt-0.5">{sc.rationale}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-slate-600">Go to Supply Chain Intelligence to find and qualify vendors for these categories.</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function SurveyUnitsReport() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -347,6 +480,9 @@ export default function SurveyUnitsReport() {
                       <div><strong className="text-white">Test:</strong> <span>{req.test}</span></div>
                     </div>
                     <div><Label className="text-xs">Notes</Label><Input value={u.notes} onChange={e => setUnit(u.id, "notes", e.target.value)} className="bg-slate-900 border-slate-600 mt-1 text-sm" /></div>
+
+                    {/* ── Kojie Tools Survey Intelligence ─────────────────── */}
+                    <KojieIntelPanel unit={u} />
                   </CardContent>
                 )}
               </Card>

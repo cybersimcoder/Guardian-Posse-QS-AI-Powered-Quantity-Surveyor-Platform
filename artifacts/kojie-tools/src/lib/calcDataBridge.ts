@@ -133,3 +133,61 @@ export const bridgeMda = {
   load: () => load<MdaBridgeData>(K_MDA),
   clear: () => { try { localStorage.removeItem(K_MDA); } catch {} },
 };
+
+// ── Scan MDC (MARSSIM NUREG-1575 §6.6 field survey adequacy) ─────────────────
+// Written by: MDA Calculator (Scan MDC tab)
+// Read by:    Sample Size Calculator (MARSSIM adequacy confirmation banner)
+export interface ScanMdcBridgeData {
+  mdc_dpm100: number;
+  lc_dpm100: number;
+  dcglW: number;
+  surveyAdequate: boolean;
+  probeLabel: string;
+  ratio: number;
+}
+
+const K_SCAN_MDC = "kojie_bridge_scan_mdc";
+
+export const bridgeScanMdc = {
+  save: (data: ScanMdcBridgeData) => save(K_SCAN_MDC, data),
+  load: () => load<ScanMdcBridgeData>(K_SCAN_MDC),
+  clear: () => { try { localStorage.removeItem(K_SCAN_MDC); } catch {} },
+};
+
+// ── Active Nuclide context (propagates isotope across all calculators) ────────
+// Written by: DCGL Calculator, Smear Analysis Calculator
+// Read by:    MDA, Sample Size, WRS, Sign Test, Waste Class, Guardian QS
+export interface NuclideBridgeData {
+  isotope: string;
+  dcglW?: number;
+  dcglUnit?: string;
+  source: string; // "dcgl-calculator" | "smear-analysis" | etc.
+}
+
+const K_NUCLIDE = "kojie_bridge_nuclide";
+
+export const bridgeNuclide = {
+  save: (data: NuclideBridgeData) => save(K_NUCLIDE, data),
+  load: () => load<NuclideBridgeData>(K_NUCLIDE),
+  clear: () => { try { localStorage.removeItem(K_NUCLIDE); } catch {} },
+};
+
+// ── ALARA / Annual Dose result (dose management circular link) ────────────────
+// Written by: ALARA Annual Dose Calculator
+// Read by:    Guardian QS ALARA Dose Tracker (future), DoseRateStayTime
+export interface AlaraBridgeData {
+  totalMremYr: number;
+  personType: string;
+  pctOfLimit: number;
+  locationCount: number;
+  topLocationName: string;
+  topLocationMremYr: number;
+}
+
+const K_ALARA = "kojie_bridge_alara";
+
+export const bridgeAlara = {
+  save: (data: AlaraBridgeData) => save(K_ALARA, data),
+  load: () => load<AlaraBridgeData>(K_ALARA),
+  clear: () => { try { localStorage.removeItem(K_ALARA); } catch {} },
+};
