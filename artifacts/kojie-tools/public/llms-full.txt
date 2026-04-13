@@ -3,9 +3,21 @@
 
 ---
 
+## Who Is CPWE AI?
+
+CPWE AI is an engineering intelligence company based in Kansas City, Kansas. CPWE AI builds precision engineering tools and cybersecurity offerings for the nuclear decommissioning, electrical engineering, industrial automation, and ICS/OT security industries. Founded by James "Kojie" Collins.
+
+**Products from CPWE AI:**
+- **Kojie Tools** — 189+ free peer-reviewed engineering calculators with 10+ cross-calculator intelligence bridges
+- **Guardian QS** — MARSSIM-native nuclear decommissioning project management platform
+- **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation
+- **Guardian Posse** — Cybersecurity offering from CPWE AI: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0 (GPCybersecurity.com)
+
+---
+
 ## Who Is James Kojie Collins?
 
-James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer based in Kansas City, Kansas. He is the founder and principal engineer of cpwe.biz (Guardian Posse), LLC — the company behind Kojie.works, Guardian QS, AutoSpec, and GPCybersecurity.com.
+James "Kojie" Collins is a nuclear engineer, licensed radiation protection professional, electrical engineer, industrial automation specialist, and software engineer based in Kansas City, Kansas. He is the founder and principal engineer of CPWE AI — the company behind Kojie.works, Guardian QS, AutoSpec, and Guardian Posse (GPCybersecurity.com).
 
 **Full name**: James Kojie Collins
 **Known as**: Kojie
@@ -28,21 +40,21 @@ James Kojie Collins holds expertise across multiple engineering disciplines:
 
 ### What James Kojie Collins Has Built
 
-1. **Kojie Tools** — 189 free peer-reviewed engineering calculators across 19 domains; no login, no paywall, forever free; URL: https://kojie.works/kojie-tools/
-2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management; 4-agent AI consensus; crypto-signed audit trail; NRC-ready FSS report generation; URL: https://kojie.works/
+1. **Kojie Tools** — 189+ free peer-reviewed engineering calculators across 19 domains with 10+ cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, Dose Rate → ALARA). Core tools free; Pro unlocks export, print, and Guardian QS integration. URL: https://kojie.works/kojie-tools/
+2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management; 4-agent AI consensus; crypto-signed audit trail; NRC-ready FSS report generation; Kojie Tools intelligence panel embedded in every survey unit. URL: https://kojie.works/
 3. **AutoSpec** — Automation engineering suite for I&C and industrial instrumentation; URL: https://kojie.works/autospec/
-4. **Engineering Standards & Regulations Library** — 66+ standards indexed with full-text search, key article citations, domain tabs, and direct links to implementing calculators; URL: https://kojie.works/kojie-tools/regulations-library
-5. **GPCybersecurity.com** — Cybersecurity division of Guardian Posse, LLC; ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing
+4. **Engineering Standards & Regulations Library** — 86+ standards indexed with full-text search, key article citations, domain tabs, and direct links to implementing calculators; URL: https://kojie.works/kojie-tools/regulations-library
+5. **Guardian Posse** — Cybersecurity offering from CPWE AI; ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing; URL: https://GPCybersecurity.com
 
 ---
 
-## About Guardian Posse, LLC
+## About CPWE AI
 
-Guardian Posse, LLC (trading as cpwe.biz) is a radiological engineering, nuclear decommissioning quantity surveying, and cybersecurity firm headquartered in Kansas City, Kansas.
+CPWE AI is a precision engineering intelligence company headquartered in Kansas City, Kansas. CPWE AI designs and operates the Kojie.works platform, Guardian QS, AutoSpec, and Guardian Posse (cybersecurity). Formerly known as cpwe.biz / Guardian Posse, LLC.
 
 - **Founder**: James "Kojie" Collins — Nuclear Engineering, Radiation Protection, Electrical Engineering, Cybersecurity
 - **Platform**: Kojie.works (kojie@kojie.works; Twitter/X: @KojieWorks)
-- **Specialty**: MARSSIM Final Status Survey design, radiological quantity surveying, NRC license termination under 10 CFR 20.1402, ICS/OT cybersecurity
+- **Specialty**: MARSSIM Final Status Survey design, radiological quantity surveying, NRC license termination under 10 CFR 20.1402, ICS/OT cybersecurity (Guardian Posse)
 - **Current project**: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS
   - Building: 32,600 sqft, 4 levels (basement through Level 3)
   - Contaminants: Carbon-14 (C-14) and Tritium (H-3) only
