@@ -253,11 +253,14 @@ export default function ArcFlashCalculator() {
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
 
-        <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
-          <h1 className="text-4xl font-display font-black text-foreground tracking-tight">Arc Flash Calculator</h1>
-          <p className="text-lg font-display text-primary mt-1">IEEE 1584-2018 · NFPA 70E · PPE Category</p>
-          <p className="text-muted-foreground mt-3 leading-relaxed text-sm">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
+            <Zap className="w-3.5 h-3.5" />
+            Precision Tool · Free Access · Pro: Print &amp; Export
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground tracking-tight">Arc Flash Calculator</h1>
+          <p className="text-lg font-display text-primary">IEEE 1584-2018 · NFPA 70E · PPE Category</p>
+          <p className="text-muted-foreground mt-1 leading-relaxed text-sm max-w-2xl">
             Incident energy, PPE category, arc flash boundary, and approach distances using the IEEE 1584-2018 empirical model with electrode configuration, gap, and enclosure correction. Also shows the legacy Lee method for comparison.
           </p>
         </div>

@@ -536,10 +536,10 @@ const TOOL_COUNT = new Set(CATEGORY_META.flatMap(c => c.tools.map(t => t.slug)))
 const BLOG_COUNT = BLOG_POSTS.length;
 
 const STATS = [
-  { value: String(TOOL_COUNT), label: "Free engineering calculators" },
+  { value: String(TOOL_COUNT), label: "Engineering calculators" },
   { value: String(BLOG_COUNT), label: "Expert technical articles" },
-  { value: String(CATEGORY_META.length), label: "Engineering domains covered" },
-  { value: "0",                label: "Login required — ever" },
+  { value: String(CATEGORY_META.length), label: "Disciplines covered" },
+  { value: "10+",              label: "Cross-calculator intelligence bridges" },
 ];
 
 export default function Home() {
@@ -606,15 +606,15 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              {TOOL_COUNT} Free Calculators · No Login · No Paywall
+              Precision Tools · Connected · Protected
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
               Engineering Calculators<br />
               <span className="text-primary">Built for the Field</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Industrial Automation · Mechanical · Computer &amp; Electronics · Civil &amp; Structural · Data center · Project controls · Oil &amp; Gas · Software Engineering &amp; DevOps.
-              Free, peer-reviewed tools built by licensed engineers — no account needed.
+              Nuclear decommissioning · Electrical &amp; I&amp;C · Civil &amp; Structural · Data center · Project controls.
+              Calculators built by licensed engineers that share data across disciplines — DCGL flows to Sample Size, Scan MDC confirms adequacy, dose rates pre-fill ALARA. Core tools free. Pro unlocks export, print, and Guardian QS integration.
             </p>
 
             {/* CTA row — wraps to 2×2 on small phones */}

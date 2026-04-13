@@ -141,7 +141,7 @@ export default function DcglCalculator() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
             <Calculator className="w-3.5 h-3.5" />
-            Free Tool · No Login Required
+            Precision Tool · Free Access · Pro: Print &amp; Export
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">DCGL Calculator</h1>
           <p className="text-muted-foreground leading-relaxed max-w-2xl">

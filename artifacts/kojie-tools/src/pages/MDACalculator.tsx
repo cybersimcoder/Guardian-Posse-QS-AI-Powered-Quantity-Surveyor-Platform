@@ -189,7 +189,7 @@ export default function MDACalculator() {
         {/* Header */}
         <div>
           <p className="text-xs font-mono text-primary uppercase tracking-widest mb-2 flex items-center gap-1.5">
-            <Activity className="w-3 h-3" /> FREE TOOL · NO LOGIN REQUIRED
+            <Activity className="w-3 h-3" /> Precision Tool · Free Access · Pro: Print &amp; Export
           </p>
           <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground leading-tight">
             MDA &amp; Scan MDC<br />

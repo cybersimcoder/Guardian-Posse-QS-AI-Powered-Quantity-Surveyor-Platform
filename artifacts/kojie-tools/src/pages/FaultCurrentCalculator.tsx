@@ -108,11 +108,14 @@ export default function FaultCurrentCalculator() {
       />
 
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
-        <div>
-          <p className="text-xs font-mono tracking-widest text-primary/70 uppercase mb-1">FREE TOOL · NO LOGIN REQUIRED</p>
-          <h1 className="text-4xl font-display font-black text-foreground tracking-tight">Fault Current Calculator</h1>
-          <p className="text-lg font-display text-primary mt-1">Available Short Circuit Current · NEC 110.9</p>
-          <p className="text-muted-foreground mt-3 leading-relaxed">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
+            <Zap className="w-3.5 h-3.5" />
+            Precision Tool · Free Access · Pro: Print &amp; Export
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground tracking-tight">Fault Current Calculator</h1>
+          <p className="text-lg font-display text-primary">Available Short Circuit Current · NEC 110.9</p>
+          <p className="text-muted-foreground mt-1 leading-relaxed text-sm max-w-2xl">
             Calculate available fault current (kA) at the transformer secondary and at any downstream panel.
             Required for NEC 110.9 fault withstand ratings on switchgear, breakers, and bus. Used for every data center switchgear specification and nuclear facility electrical design.
           </p>
