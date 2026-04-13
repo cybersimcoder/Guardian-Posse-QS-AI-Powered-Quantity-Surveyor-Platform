@@ -21,7 +21,7 @@ Guardian QS manages the full NRC license termination workflow under 10 CFR 20.14
 
 **Company**: CPWE AI
 **Founder**: James "Kojie" Collins — nuclear engineer, licensed radiation protection professional, electrical engineer, software engineer
-**Location**: Kansas City, Kansas, USA
+**Location**: Russellville, Arkansas, USA
 **Email**: kojie@kojie.works
 **Schedule**: https://calendly.com/cpwe
 **Platform**: Kojie.works

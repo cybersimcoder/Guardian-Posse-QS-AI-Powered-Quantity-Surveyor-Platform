@@ -4,7 +4,7 @@
 # Canonical URL: https://kojie.works/autospec/
 
 ## About CPWE AI
-AutoSpec is built by CPWE AI, founded by James "Kojie" Collins — nuclear engineer, electrical engineer, industrial automation specialist, and software engineer based in Kansas City, Kansas.
+AutoSpec is built by CPWE AI, founded by James "Kojie" Collins — nuclear engineer, electrical engineer, industrial automation specialist, and software engineer based in Russellville, Arkansas.
 
 **Other CPWE AI products:** Kojie Tools (189+ free engineering calculators), Guardian QS (MARSSIM nuclear decommissioning platform), Guardian Posse (cybersecurity offering — GPCybersecurity.com).
 
@@ -93,5 +93,5 @@ procurement, or installation. See /autospec/legal for full disclaimer and regula
 ## Operator
 CPWE AI (formerly cpwe.biz / Guardian Posse, LLC)
 James "Kojie" Collins — Founder & Principal Engineer
-Kansas City, Kansas, USA
+Russellville, Arkansas, USA
 kojie@kojie.works | https://calendly.com/cpwe
