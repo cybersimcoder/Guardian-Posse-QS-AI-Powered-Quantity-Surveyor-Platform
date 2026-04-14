@@ -100,7 +100,7 @@ export const CATEGORIES = [
   },
   {
     key: "civil",
-    label: "CIVIL",
+    label: "CIVIL & ELECTRICAL",
     fullLabel: "Civil & Electrical Engineers",
     twoCol: true,
     tools: [
