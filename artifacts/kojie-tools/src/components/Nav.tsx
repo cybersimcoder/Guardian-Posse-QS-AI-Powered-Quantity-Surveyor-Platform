@@ -45,6 +45,7 @@ export const CATEGORIES = [
     fullLabel: "Data Center Infrastructure",
     twoCol: true,
     tools: [
+      { label: "Grid Feasibility Suite",          path: "/dc-grid-feasibility",           desc: "Can your data center connect to the grid? Capacity · voltage · fault · PF · IEEE 519" },
       { label: "PUE Calculator",                  path: "/pue-calculator",                desc: "Power usage effectiveness + energy waste $" },
       { label: "Cooling Load Calc",               path: "/dc-cooling-calculator",         desc: "BTU/hr + tons · CRAC/CRAH sizing" },
       { label: "UPS Runtime Calc",                path: "/ups-runtime-calculator",        desc: "Battery Ah + kW → runtime in minutes" },

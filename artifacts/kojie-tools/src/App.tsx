@@ -17,6 +17,7 @@ import TimelineEstimator from "@/pages/TimelineEstimator";
 import PUECalculator from "@/pages/PUECalculator";
 import DCCoolingCalculator from "@/pages/DCCoolingCalculator";
 import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
+import GridFeasibilityCalculator from "@/pages/GridFeasibilityCalculator";
 import GeneratorSizingCalculator from "@/pages/GeneratorSizingCalculator";
 import RackCapacityPlanner from "@/pages/RackCapacityPlanner";
 import DataCenterTCO from "@/pages/DataCenterTCO";
@@ -273,6 +274,7 @@ function Router() {
           <Route path="/ups-runtime-calculator" component={UPSRuntimeCalculator} />
           <Route path="/generator-sizing-calculator" component={GeneratorSizingCalculator} />
           <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
+          <Route path="/dc-grid-feasibility" component={GridFeasibilityCalculator} />
           <Route path="/data-center-tco" component={DataCenterTCO} />
           <Route path="/dc-load-bank-sizing" component={DCLoadBankSizing} />
           <Route path="/construction-feasibility" component={ConstructionFeasibility} />
