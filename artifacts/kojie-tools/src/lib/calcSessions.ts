@@ -5,7 +5,29 @@
  */
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
-export const SESSIONS_API = BASE.replace("/kojie-tools", "/api-server") + "/api/calc-sessions";
+export const SESSIONS_API    = BASE.replace("/kojie-tools", "/api-server") + "/api/calc-sessions";
+export const PROJECTS_API    = BASE.replace("/kojie-tools", "/api-server") + "/api/projects";
+
+export interface GuardianProject {
+  id:   number;
+  name: string;
+  clientName: string | null;
+  status: string;
+}
+
+export async function fetchUserProjects(email: string): Promise<GuardianProject[]> {
+  if (!email.trim()) return [];
+  try {
+    const res = await fetch(PROJECTS_API, {
+      headers: { "x-user-email": email.trim() },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
 
 export interface CalcSessionPayload {
   projectId:    number;
