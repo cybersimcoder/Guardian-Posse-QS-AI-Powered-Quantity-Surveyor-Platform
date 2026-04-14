@@ -83,9 +83,10 @@ export const CATEGORIES = [
   {
     key: "ogp",
     label: "OIL & GAS",
-    fullLabel: "Oil, Gas & Process",
+    fullLabel: "Oil, Gas, Process & Pipefitting",
     twoCol: false,
     tools: [
+      { header: "OIL, GAS & PROCESS" } as any,
       { label: "Pipeline Pressure Drop",    path: "/pipeline-pressure-drop",        desc: "Darcy-Weisbach ΔP · Churchill friction factor" },
       { label: "Pump BHP / Motor HP",       path: "/pump-calculator",               desc: "Centrifugal BHP, motor HP, specific speed" },
       { label: "Compressor Power",          path: "/compressor-calculator",         desc: "Adiabatic BHP, discharge temp, stage count" },
@@ -96,6 +97,15 @@ export const CATEGORIES = [
       { label: "API Gravity & Density",     path: "/api-gravity-converter",         desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · temp correction" },
       { label: "Gas Z-Factor (Hall-Y)",     path: "/gas-z-factor",                  desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ · Bg" },
       { label: "Steam Pipe Sizing",         path: "/steam-pipe-sizing",             desc: "ASME B31.1/B31.3 · NPS from mass flow · velocity limits · Darcy-Weisbach ΔP" },
+      { header: "PIPEFITTERS & PLUMBERS" } as any,
+      { label: "Rolling Offset Calculator",    path: "/pipefitter-rolling-offset",   desc: "True offset · travel · run for 22½°/30°/45°/60° fittings — rise + spread to pipe cut length" },
+      { label: "Pipe Slope / Grade",           path: "/pipefitter-pipe-slope",       desc: "Total drop · slope % · ratio · IPC minimum slope code check · Manning's half-full velocity" },
+      { label: "Fitting Makeup & Spool Length",path: "/pipefitter-fitting-makeup",   desc: "NPT thread engagement · center-to-face dimensions · cut pipe length from C-to-C measurements" },
+      { label: "Water Supply Pipe Sizing",     path: "/pipefitter-pipe-sizing",      desc: "Hunter's method: fixture units → design GPM → copper type L pipe size (velocity + head loss)" },
+      { label: "Pipe Offset Calculator",       path: "/pipefitter-pipe-offset",      desc: "Standard and rolling offsets — travel & run for any fitting angle, with all-angle comparison table" },
+      { label: "Drain Rough-In Dimensions",    path: "/pipefitter-drain-roughin",    desc: "Toilet/lav/sink/tub rough-in heights · trap arm limits · IPC 2021" },
+      { label: "Pipe Hanger Spacing",          path: "/pipefitter-hanger-spacing",   desc: "Max span by material · IPC Table 308.5 · MSS SP-58 hanger types" },
+      { label: "Pipe Expansion Loop",          path: "/pipe-expansion-loop",          desc: "ASME B31.1/B31.3 guided cantilever · ΔL thermal growth · L/U/Z-loop leg length" },
     ],
   },
   {
@@ -104,51 +114,56 @@ export const CATEGORIES = [
     fullLabel: "Civil & Electrical Engineers",
     twoCol: true,
     tools: [
+      { header: "STRUCTURAL & GEOTECHNICAL" } as any,
       { label: "ASCE 7 Seismic Hazard",    path: "/seismic-hazard",                desc: "Live USGS · Ss, S1, SDS, SD1, SDC · design spectrum · any US site" },
-      { label: "Soil Profile — SSURGO",   path: "/soil-profile",                  desc: "Live USDA · horizon texture, Ksat, pH, AWC · any US address" },
+      { label: "Soil Profile — SSURGO",    path: "/soil-profile",                  desc: "Live USDA · horizon texture, Ksat, pH, AWC · any US address" },
+      { label: "Soil Bearing Capacity",     path: "/soil-bearing-capacity",         desc: "Terzaghi qu · strip, square, circular footings" },
       { label: "Concrete Mix Design",       path: "/concrete-mix-design",           desc: "ACI 211.1 · w/c → f'c + mix proportions/yd³" },
       { label: "Beam Load & Deflection",    path: "/beam-calculator",               desc: "Simple · cantilever · fixed-fixed · UDL + point" },
-      { label: "Soil Bearing Capacity",     path: "/soil-bearing-capacity",         desc: "Terzaghi qu · strip, square, circular footings" },
-      { label: "Earthwork Cut & Fill",      path: "/earthwork-volume",              desc: "Average-end-area · swell + shrinkage factors" },
+      { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
+      { label: "Column Buckling (AISC 360)",path: "/column-buckling",               desc: "KL/r · Fcr · Pn · φcPn (LRFD) · Pn/Ωc (ASD) — 20 W-shapes + custom" },
       { label: "Retaining Wall Stability",  path: "/retaining-wall",                desc: "Rankine Ka · OT, sliding, bearing + kern check" },
       { label: "Foundation Settlement",     path: "/foundation-settlement",         desc: "Terzaghi consolidation + elastic Si · t50/t90 · NC/OC clay" },
+      { label: "Earthwork Cut & Fill",      path: "/earthwork-volume",              desc: "Average-end-area · swell + shrinkage factors" },
+      { header: "CIVIL, DRAINAGE & HYDROLOGY" } as any,
       { label: "Manning's Flow Equation",   path: "/mannings-equation",             desc: "Open channel + pipe flow · Q, V, slope" },
       { label: "Hazen-Williams Pipe Size",  path: "/hazen-williams",                desc: "hf, Q, or D · GPM ↔ L/s · water supply" },
-      { label: "Steel Section Properties",  path: "/steel-section-properties",      desc: "Ix, Sx, rx · W-shapes + HSS + custom sections" },
       { label: "Precipitation IDF — NOAA",  path: "/precipitation-idf",             desc: "Live NOAA Atlas 14 · design rainfall intensity · Rational Method Q=CiA" },
-      { label: "Column Buckling (AISC 360)",path: "/column-buckling",               desc: "KL/r · Fcr · Pn · φcPn (LRFD) · Pn/Ωc (ASD) — 20 W-shapes + custom · AISC 360-22 §E3" },
+      { label: "Construction Feasibility",  path: "/construction-feasibility",      desc: "Budget range (low/mid/high), cost/SF, soft costs, schedule — 11 project types · RSMeans" },
+      { header: "HVAC" } as any,
       { label: "Duct Sizing — Equal Friction",   path: "/hvac-duct-sizing",         desc: "Round duct diameter · velocity · rect equivalent from CFM + friction rate — ASHRAE · SMACNA" },
-      { label: "Sheet Metal Bend Allowance",     path: "/hvac-bend-allowance",      desc: "BA · BD · flat pattern length · K-factor by material & gauge · galvanized/SS/alum/copper · SMACNA" },
-      { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",      desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation equation" },
-      { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",  desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure — ACCA Manual D" },
-      { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation", desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B · EPA 608" },
-      { label: "Cooling Load Calculator",        path: "/hvac-cooling-load",        desc: "Manual J simplified · envelope + solar + internal gains → BTU/hr · tons · SHR · unit size" },
+      { label: "Sheet Metal Bend Allowance",     path: "/hvac-bend-allowance",      desc: "BA · BD · flat pattern length · K-factor by material & gauge — SMACNA" },
+      { label: "CFM & Air Changes per Hour",     path: "/hvac-cfm-calculator",      desc: "ACH ↔ CFM conversion · room type targets · ASHRAE 62.2 whole-house ventilation" },
+      { label: "Duct Static Pressure Loss",      path: "/hvac-duct-pressure-drop",  desc: "Friction loss · SMACNA fitting equivalent lengths · total static pressure" },
+      { label: "Refrigerant Saturation Chart",   path: "/hvac-refrigerant-saturation", desc: "Sat temp ↔ pressure · superheat · subcooling · R-410A/R-22/R-32/R-134a/R-454B" },
+      { label: "Cooling Load Calculator",        path: "/hvac-cooling-load",        desc: "Manual J simplified · envelope + solar + internal gains → BTU/hr · tons · SHR" },
+      { header: "ELECTRICAL" } as any,
       { label: "Arc Flash Calculator",      path: "/arc-flash-calculator",          desc: "NFPA 70E incident energy · PPE category · IEEE 1584-2018" },
       { label: "Fault Current Calc",        path: "/fault-current-calculator",      desc: "Available kA · NEC 110.9 compliance" },
       { label: "Wire Sizing (NEC 310)",     path: "/wire-sizing-calculator",        desc: "AWG from NEC 310.15(B)(16) with derating" },
       { label: "Voltage Drop Calc",         path: "/voltage-drop-calculator",       desc: "Branch + feeder VD · NEC 3%/5% check" },
       { label: "Conduit Fill (NEC Ch. 9)",  path: "/conduit-fill-calculator",       desc: "EMT/RMC/PVC · 40% rule + THHN tables" },
+      { label: "Motor Circuit (NEC 430)",   path: "/motor-circuit-calculator",      desc: "FLA · 125% conductor · breaker max · NEMA starter · OL setting" },
+      { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
+      { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
+      { label: "Panel Schedule Builder",    path: "/panel-schedule-builder",        desc: "Branch-circuit load schedule · per-phase kVA · demand · NEC 220" },
+      { label: "Grounding System Design",   path: "/grounding-system-design",       desc: "IEEE 80 · Sverak grid resistance · GPR · step/touch voltage" },
+      { label: "Motor Starting Analysis",   path: "/motor-starting-analysis",       desc: "LRA · NEMA code letter · voltage dip · DOL/SD/AT/VFD comparison" },
       { label: "4-20 mA Loop Budget",       path: "/loop-power-budget",             desc: "Compliance V + max cable distance by AWG" },
       { label: "RTD Calculator",            path: "/rtd-calculator",                desc: "PT100/PT1000 · Callendar–Van Dusen" },
       { label: "Thermocouple Calculator",   path: "/thermocouple-calculator",       desc: "mV ↔ °C · J, K, T, E, N, R, S, B types" },
       { label: "Loop Scaling Calculator",   path: "/loop-scaling-calculator",       desc: "4-20mA ↔ engineering units · LRV/URV" },
       { label: "DP Flow Calculator",        path: "/dp-flow-calculator",            desc: "ΔP → flow · orifice sizing · ISO 5167" },
-      { label: "Motor Circuit (NEC 430)",   path: "/motor-circuit-calculator",      desc: "FLA · 125% conductor · breaker max · NEMA starter · OL setting" },
-      { label: "Power Factor Correction",   path: "/power-factor-correction",       desc: "kVAR to target PF · cap bank size · μF · demand savings" },
-      { label: "Transformer Sizing",        path: "/transformer-sizing",            desc: "NEC 450 · kVA standard size · primary/secondary OCP · LV fault kA" },
-      { label: "Panel Schedule Builder",    path: "/panel-schedule-builder",        desc: "Branch-circuit load schedule · per-phase kVA · demand · NEC 220" },
-      { label: "Grounding System Design",   path: "/grounding-system-design",       desc: "IEEE 80 · Sverak grid resistance · GPR · step/touch voltage" },
-      { label: "Motor Starting Analysis",   path: "/motor-starting-analysis",       desc: "LRA · NEMA code letter · voltage dip · DOL/SD/AT/VFD comparison" },
-      { label: "Construction Feasibility",  path: "/construction-feasibility",      desc: "C-suite: budget range (low/mid/high), cost/SF, soft costs, schedule — 11 project types · RSMeans" },
+      { header: "CARPENTRY & CONSTRUCTION" } as any,
       { label: "Stair Calculator",          path: "/carpenter-stair-calculator",    desc: "Riser count · height · tread · stringer length · IRC 7¾\"/10\" code check" },
       { label: "Rafter Calculator",         path: "/carpenter-rafter-calculator",   desc: "Common · hip · valley · jack lengths · unit-length method · plumb & seat cut" },
       { label: "Crown Molding Angles",      path: "/carpenter-crown-molding",       desc: "Compound miter + bevel — flat-on-table & nested · 38°/45°/52° spring · any corner" },
       { label: "Board Feet Calculator",     path: "/carpenter-board-feet",          desc: "BF per piece · total BF · waste factor · cost estimate · nominal-to-actual table" },
       { label: "Post Footing Calculator",   path: "/carpenter-post-footing",        desc: "Tributary area · total load · soil bearing · tube form size · frost depth · bags" },
-      { label: "Joist Notching & Boring",   path: "/carpenter-joist-boring",        desc: "Carpentry × Pipefitters · max hole dia · notch zones · pipe clearance check · IRC 2021 §R502.8" },
-      { label: "Structural Fastener Torque",path: "/carpenter-fastener-torque",     desc: "Carpentry × Machine Shop · lag screw withdrawal (NDS 2018) · pre-drill · structural bolt torque (AISC)" },
-      { label: "Paint & Primer Calculator", path: "/carpenter-paint-calculator",    desc: "Gallons of paint or Kilz from room measurements · wall/ceiling area · deduct doors/windows · coats · waste" },
-      { label: "Wall Framing Calculator",   path: "/wall-framing-calculator",       desc: "Stud count · top/bottom plates · IRC header sizes · cripple studs · corners · total LF & board feet" },
+      { label: "Joist Notching & Boring",   path: "/carpenter-joist-boring",        desc: "Max hole dia · notch zones · pipe clearance check · IRC 2021 §R502.8" },
+      { label: "Structural Fastener Torque",path: "/carpenter-fastener-torque",     desc: "Lag screw withdrawal (NDS 2018) · pre-drill · structural bolt torque (AISC)" },
+      { label: "Paint & Primer Calculator", path: "/carpenter-paint-calculator",    desc: "Gallons of paint/Kilz from room measurements · wall/ceiling area · coats · waste" },
+      { label: "Wall Framing Calculator",   path: "/wall-framing-calculator",       desc: "Stud count · top/bottom plates · IRC header sizes · cripple studs · corners" },
     ],
   },
   {
@@ -253,22 +268,6 @@ export const CATEGORIES = [
       { label: "Sprint Velocity Planner",   path: "/sprint-planner",               desc: "Velocity history · capacity · commitment · forecast" },
     ],
   },
-  {
-    key: "pipefitters",
-    label: "PIPEFITTERS",
-    fullLabel: "Pipefitters & Plumbers",
-    twoCol: false,
-    tools: [
-      { label: "Rolling Offset Calculator",    path: "/pipefitter-rolling-offset",   desc: "True offset · travel · run for 22½°/30°/45°/60° fittings — rise + spread to pipe cut length" },
-      { label: "Pipe Slope / Grade",           path: "/pipefitter-pipe-slope",       desc: "Total drop · slope % · ratio · IPC minimum slope code check · Manning's half-full velocity" },
-      { label: "Fitting Makeup & Spool Length",path: "/pipefitter-fitting-makeup",   desc: "NPT thread engagement · center-to-face dimensions · cut pipe length from C-to-C measurements" },
-      { label: "Water Supply Pipe Sizing",     path: "/pipefitter-pipe-sizing",      desc: "Hunter's method: fixture units → design GPM → copper type L pipe size (velocity + head loss)" },
-      { label: "Pipe Offset Calculator",       path: "/pipefitter-pipe-offset",      desc: "Standard and rolling offsets — travel & run for any fitting angle, with all-angle comparison table" },
-      { label: "Drain Rough-In Dimensions",    path: "/pipefitter-drain-roughin",    desc: "Pipefitters × Carpentry · toilet/lav/sink/tub rough-in heights · trap arm limits · IPC 2021" },
-      { label: "Pipe Hanger Spacing",          path: "/pipefitter-hanger-spacing",   desc: "Max span by material · IPC Table 308.5 · MSS SP-58 hanger types · structural attachment guide" },
-      { label: "Pipe Expansion Loop",          path: "/pipe-expansion-loop",          desc: "ASME B31.1/B31.3 guided cantilever · ΔL thermal growth · L/U/Z-loop leg length · 7 materials · 19 NPS" },
-    ],
-  },
 ];
 
 const TOP_LINKS = [
@@ -356,7 +355,7 @@ export default function Nav() {
                     className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-medium rounded-lg transition-all duration-150 ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-white hover:text-primary hover:bg-primary/10"
+                        : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
                     }`}
                   >
                     {cat.label}
@@ -375,8 +374,15 @@ export default function Nav() {
                           {cat.fullLabel} · {cat.tools.length} tools
                         </p>
                         <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
-                          {cat.tools.map(tool => (
-                            tool.href ? (
+                          {cat.tools.map((tool, i) => (
+                            (tool as any).header ? (
+                              <div
+                                key={`header-${i}`}
+                                className="col-span-2 px-2 pt-3 pb-1 text-[9px] font-mono font-bold text-orange-400 uppercase tracking-widest border-b border-orange-400/20 mb-1 mt-1 first:mt-0"
+                              >
+                                {(tool as any).header}
+                              </div>
+                            ) : tool.href ? (
                               <a
                                 key={tool.path}
                                 href={tool.href}
@@ -549,7 +555,7 @@ export default function Nav() {
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
                     activeCategoryKey === cat.key
                       ? "text-primary bg-primary/10"
-                      : "text-white hover:text-primary hover:bg-primary/10"
+                      : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
                   }`}
                 >
                   {cat.label}
@@ -557,8 +563,12 @@ export default function Nav() {
                 </button>
                 {expandedMobile === cat.key && (
                   <div className="pl-3 mt-0.5 space-y-0.5">
-                    {cat.tools.map(tool => (
-                      tool.href ? (
+                    {cat.tools.map((tool, i) => (
+                      (tool as any).header ? (
+                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[9px] font-mono font-bold text-orange-400 uppercase tracking-widest border-b border-orange-400/20">
+                          {(tool as any).header}
+                        </div>
+                      ) : tool.href ? (
                         <a
                           key={tool.path}
                           href={tool.href}
