@@ -335,7 +335,7 @@ const CATEGORY_META = [
   },
   {
     key: "civil",
-    label: "Civil, Structural, HVAC & Electrical",
+    label: "Civil & Electrical Engineers",
     color: "text-emerald-400",
     bg: "bg-emerald-500/10",
     border: "border-emerald-500/20 hover:border-emerald-500/50",
@@ -361,7 +361,7 @@ const CATEGORY_META = [
   },
   {
     key: "computer",
-    label: "Computer, Electronics & Software Eng.",
+    label: "Computer & Software",
     color: "text-violet-400",
     bg: "bg-violet-500/10",
     border: "border-violet-500/20 hover:border-violet-500/50",

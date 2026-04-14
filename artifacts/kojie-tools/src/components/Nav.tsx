@@ -101,7 +101,7 @@ export const CATEGORIES = [
   {
     key: "civil",
     label: "CIVIL",
-    fullLabel: "Civil, Structural, HVAC & Electrical",
+    fullLabel: "Civil & Electrical Engineers",
     twoCol: true,
     tools: [
       { label: "ASCE 7 Seismic Hazard",    path: "/seismic-hazard",                desc: "Live USGS · Ss, S1, SDS, SD1, SDC · design spectrum · any US site" },
@@ -186,8 +186,8 @@ export const CATEGORIES = [
   },
   {
     key: "computer",
-    label: "COMPUTER & ELECTRONICS",
-    fullLabel: "Computer, Electronics & Software Eng.",
+    label: "COMPUTER & SOFTWARE",
+    fullLabel: "Computer & Software",
     twoCol: true,
     tools: [
       { label: "IP Subnet / CIDR",           path: "/subnet-calculator",             desc: "Network · broadcast · host range · usable count" },
