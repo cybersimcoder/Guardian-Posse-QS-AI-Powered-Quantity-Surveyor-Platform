@@ -483,10 +483,10 @@ export default function Nav() {
               <button
                 key={l.path}
                 onClick={() => navigate(l.path)}
-                className={`px-3 py-2 text-xs font-mono rounded-lg transition-all duration-200 ${
+                className={`px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-200 ${
                   isTopActive(l.path)
                     ? "text-primary bg-primary/10"
-                    : "text-primary hover:text-white hover:bg-primary/10"
+                    : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
                 }`}
               >
                 {l.label}
@@ -494,7 +494,7 @@ export default function Nav() {
             ))}
             <a
               href="/autospec/"
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/25 text-primary/80 hover:text-primary hover:bg-primary/10 hover:border-primary/50 transition-all"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-orange-400/30 text-orange-400 hover:text-orange-300 hover:bg-primary/10 hover:border-orange-400/60 transition-all"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC ↗
