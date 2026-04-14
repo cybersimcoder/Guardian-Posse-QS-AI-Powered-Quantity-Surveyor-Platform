@@ -73,6 +73,7 @@ const CALC_CATEGORIES = [
     key: "datacenter",
     label: "Data Center",
     tools: [
+      { name: "Grid Feasibility Suite",    path: "/kojie-tools/dc-grid-feasibility",              icon: Zap },
       { name: "PUE Calculator",            path: "/kojie-tools/pue-calculator",                   icon: Gauge },
       { name: "Cooling Load Calc",         path: "/kojie-tools/dc-cooling-calculator",            icon: Thermometer },
       { name: "UPS Runtime Calc",          path: "/kojie-tools/ups-runtime-calculator",           icon: BatteryCharging },
