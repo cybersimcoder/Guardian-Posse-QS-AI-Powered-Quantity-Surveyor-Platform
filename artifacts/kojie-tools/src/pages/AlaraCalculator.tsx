@@ -194,6 +194,20 @@ export default function AlaraCalculator() {
     totalAnnual > limits.alara_act  ? "ACTION"  :
     totalAnnual > limits.alara_inv  ? "INVEST"  : "OK";
 
+  // Write ALARA results to the intelligence bridge so other calcs can read them
+  useEffect(() => {
+    if (totalAnnual <= 0) return;
+    const top = computed.reduce((a, b) => (b.annual > a.annual ? b : a), computed[0]);
+    bridgeAlara.save({
+      totalMremYr: +totalAnnual.toFixed(2),
+      personType,
+      pctOfLimit: +((totalAnnual / limits.annual) * 100).toFixed(2),
+      locationCount: computed.length,
+      topLocationName: top?.name ?? "",
+      topLocationMremYr: +(top?.annual ?? 0).toFixed(2),
+    });
+  }, [totalAnnual, personType, computed, limits]);
+
   const statusConfig = {
     EXCEED: { label: "Limit Exceeded", color: "#ef4444", bg: "#ef444415", icon: AlertTriangle },
     ACTION: { label: "ALARA Action Required", color: "#f97316", bg: "#f9731615", icon: AlertTriangle },
