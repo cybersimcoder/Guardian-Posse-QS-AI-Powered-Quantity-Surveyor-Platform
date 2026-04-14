@@ -76,6 +76,16 @@ const aiLimiter = rateLimit({
     (req.headers["x-user-email"] as string) || req.ip || req.socket?.remoteAddress || "unknown",
 });
 
+// External API proxy endpoints — 30 req / minute per IP
+// Prevents a single client from hammering downstream services (NuDat, NOAA, USGS, EIA, FRED).
+const externalApiLimiter = rateLimit({
+  windowMs:        60 * 1000,
+  max:             30,
+  standardHeaders: "draft-7",
+  legacyHeaders:   false,
+  message:         { error: "external_api_rate_limit", retryAfterMs: 60000 },
+});
+
 app.use(generalLimiter);
 
 // ── Health check (before body parsers — fast path) ──────────────────────────
@@ -163,7 +173,24 @@ app.use([
   "/api/compliance-review",
   "/api-server/api/document-assist",
   "/api-server/api/compliance-review",
+  // Compute-intensive simulation
+  "/api/projects/:id/monte-carlo",
+  "/api-server/api/projects/:id/monte-carlo",
+  "/api/data/normalize",
+  "/api-server/api/data/normalize",
 ], aiLimiter);
+
+// External API proxy rate limiter
+app.use([
+  "/api/nudat",        "/api-server/api/nudat",
+  "/api/seismic",      "/api-server/api/seismic",
+  "/api/noaa",         "/api-server/api/noaa",
+  "/api/eia",          "/api-server/api/eia",
+  "/api/fred",         "/api-server/api/fred",
+  "/api/radnet",       "/api-server/api/radnet",
+  "/api/envirofacts",  "/api-server/api/envirofacts",
+  "/api/nist",         "/api-server/api/nist",
+], externalApiLimiter);
 
 // ── Application routes ──────────────────────────────────────────────────────
 app.use("/api", router);

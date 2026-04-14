@@ -46,9 +46,11 @@ export function getUserEmail(req: Request): string | null {
     return payload ? payload.email : null;
   }
   // No token — honour X-User-Email header (legacy / public callers)
+  // Prefix with "unverified:" so audit logs clearly distinguish claimed vs proven identity.
   const h = req.headers["x-user-email"];
   if (!h) return null;
-  return (Array.isArray(h) ? h[0] : h).trim().toLowerCase();
+  const raw = (Array.isArray(h) ? h[0] : h).trim().toLowerCase();
+  return raw ? `unverified:${raw}` : null;
 }
 
 // ── requireAuth middleware ────────────────────────────────────────────────────

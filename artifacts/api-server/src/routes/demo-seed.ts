@@ -35,7 +35,7 @@ function daysAgo(n: number) {
 
 router.post("/demo/seed", async (req, res) => {
   try {
-    const userEmail: string = (req.body?.email as string) || "demo@kojie.works";
+    const userEmail: string = (req as any).verifiedEmail || "demo@kojie.works";
 
     // ── Idempotency: return existing demo project for this email ──────────
     const existing = await db.select().from(projectsTable)

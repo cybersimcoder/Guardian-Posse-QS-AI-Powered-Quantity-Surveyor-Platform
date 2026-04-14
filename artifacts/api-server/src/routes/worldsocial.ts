@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { communityRepliesTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import * as ws from "../lib/worldsocialService";
+import { requireAuth } from "../middleware/security.js";
 
 const router = Router();
 
@@ -227,12 +228,13 @@ router.post("/worldsocial/post/:id/like", async (req, res) => {
   }
 });
 
-// ─── POST /api/worldsocial/share-tip ─────────────────────────────────────────
+// ─── POST /api/worldsocial/share-tip — admin only, JWT required ──────────────
 
-router.post("/worldsocial/share-tip", async (req, res) => {
-  const { content, category, author_email } = req.body;
+router.post("/worldsocial/share-tip", requireAuth, async (req, res) => {
+  const verifiedEmail = (req as any).verifiedEmail as string;
+  const { content, category } = req.body;
 
-  if (!isAdminOrManager(author_email)) {
+  if (!isAdminOrManager(verifiedEmail)) {
     return res.status(403).json({ error: "Admin or manager role required" });
   }
   if (!content) return res.status(400).json({ error: "content is required" });
@@ -246,12 +248,13 @@ router.post("/worldsocial/share-tip", async (req, res) => {
   }
 });
 
-// ─── POST /api/worldsocial/generate-tip ──────────────────────────────────────
+// ─── POST /api/worldsocial/generate-tip — admin only, JWT required ───────────
 
-router.post("/worldsocial/generate-tip", async (req, res) => {
-  const { category, tone, author_email, post_to_community } = req.body;
+router.post("/worldsocial/generate-tip", requireAuth, async (req, res) => {
+  const verifiedEmail = (req as any).verifiedEmail as string;
+  const { category, tone, post_to_community } = req.body;
 
-  if (!isAdminOrManager(author_email)) {
+  if (!isAdminOrManager(verifiedEmail)) {
     return res.status(403).json({ error: "Admin or manager role required" });
   }
 

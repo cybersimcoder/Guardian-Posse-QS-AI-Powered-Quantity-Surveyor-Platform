@@ -87,7 +87,6 @@ router.use(blogAskRouter);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
-router.use(demoSeedRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
@@ -131,6 +130,7 @@ protectedRouter.use(gmailRouter);
 protectedRouter.use(rwpRouter);
 protectedRouter.use(complianceReviewRouter);
 protectedRouter.use(documentAssistRouter);
+protectedRouter.use(demoSeedRouter);
 
 router.use(protectedRouter);
 
