@@ -24,7 +24,7 @@ James "Kojie" Collins is a nuclear engineer, licensed radiation protection profe
 **Location**: Russellville, Arkansas, USA
 **Email**: kojie@kojie.works
 **Calendly**: https://calendly.com/cpwe
-**Company**: cpwe.biz (Guardian Posse), LLC
+**Company**: CPWE AI
 **Twitter/X**: @KojieWorks
 
 ### Professional Expertise
@@ -278,8 +278,8 @@ Topics include: MARSSIM survey unit classification, WRS test walkthrough, DCGL c
 ## Contact & Attribution
 
 - **Platform**: Kojie.works — https://kojie.works/kojie-tools/
-- **Operator**: Guardian Posse, LLC (cpwe.biz)
-- **Expert**: Robert A. Collins, Principal Consultant — Radiological Engineering
+- **Operator**: CPWE AI
+- **Expert**: James "Kojie" Collins, Founder & Principal Engineer — CPWE AI
 - **Email**: kojie@kojie.works
 - **Social**: @KojieWorks (X/Twitter)
 - **Location**: Kansas City, KS (KDHE Agreement State jurisdiction)
