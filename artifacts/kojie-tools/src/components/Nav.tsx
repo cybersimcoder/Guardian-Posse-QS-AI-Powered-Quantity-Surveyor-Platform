@@ -46,6 +46,9 @@ export const CATEGORIES = [
     twoCol: true,
     tools: [
       { label: "Grid Feasibility Suite",          path: "/dc-grid-feasibility",           desc: "Can your data center connect to the grid? Capacity · voltage · fault · PF · IEEE 519" },
+      { label: "Chilled Water System",            path: "/chilled-water-system",           desc: "CHW flow (GPM), pipe sizing, pump TDH & HP from IT load + PUE — hyperscale CHW design" },
+      { label: "Cooling Tower Sizing",            path: "/cooling-tower-sizing",           desc: "Tower tons, condenser GPM, cell count, makeup water (GPM & MGD), water balance" },
+      { label: "Economizer / Free Cooling",       path: "/economizer-analysis",            desc: "Hours/yr at free cooling, energy savings & payback — waterside, airside, indirect evap" },
       { label: "PUE Calculator",                  path: "/pue-calculator",                desc: "Power usage effectiveness + energy waste $" },
       { label: "Cooling Load Calc",               path: "/dc-cooling-calculator",         desc: "BTU/hr + tons · CRAC/CRAH sizing" },
       { label: "UPS Runtime Calc",                path: "/ups-runtime-calculator",        desc: "Battery Ah + kW → runtime in minutes" },

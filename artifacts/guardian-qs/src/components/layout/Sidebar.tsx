@@ -74,6 +74,9 @@ const CALC_CATEGORIES = [
     label: "Data Center",
     tools: [
       { name: "Grid Feasibility Suite",    path: "/kojie-tools/dc-grid-feasibility",              icon: Zap },
+      { name: "Chilled Water System",      path: "/kojie-tools/chilled-water-system",             icon: Thermometer },
+      { name: "Cooling Tower Sizing",      path: "/kojie-tools/cooling-tower-sizing",             icon: Thermometer },
+      { name: "Economizer / Free Cooling", path: "/kojie-tools/economizer-analysis",              icon: Gauge },
       { name: "PUE Calculator",            path: "/kojie-tools/pue-calculator",                   icon: Gauge },
       { name: "Cooling Load Calc",         path: "/kojie-tools/dc-cooling-calculator",            icon: Thermometer },
       { name: "UPS Runtime Calc",          path: "/kojie-tools/ups-runtime-calculator",           icon: BatteryCharging },

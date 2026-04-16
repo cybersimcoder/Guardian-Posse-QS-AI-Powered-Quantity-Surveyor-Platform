@@ -18,6 +18,9 @@ import PUECalculator from "@/pages/PUECalculator";
 import DCCoolingCalculator from "@/pages/DCCoolingCalculator";
 import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
 import GridFeasibilityCalculator from "@/pages/GridFeasibilityCalculator";
+import ChilledWaterSystemCalc from "@/pages/ChilledWaterSystemCalc";
+import CoolingTowerSizing from "@/pages/CoolingTowerSizing";
+import EconomizerAnalysis from "@/pages/EconomizerAnalysis";
 import GeneratorSizingCalculator from "@/pages/GeneratorSizingCalculator";
 import RackCapacityPlanner from "@/pages/RackCapacityPlanner";
 import DataCenterTCO from "@/pages/DataCenterTCO";
@@ -275,6 +278,9 @@ function Router() {
           <Route path="/generator-sizing-calculator" component={GeneratorSizingCalculator} />
           <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
           <Route path="/dc-grid-feasibility" component={GridFeasibilityCalculator} />
+          <Route path="/chilled-water-system" component={ChilledWaterSystemCalc} />
+          <Route path="/cooling-tower-sizing" component={CoolingTowerSizing} />
+          <Route path="/economizer-analysis" component={EconomizerAnalysis} />
           <Route path="/data-center-tco" component={DataCenterTCO} />
           <Route path="/dc-load-bank-sizing" component={DCLoadBankSizing} />
           <Route path="/construction-feasibility" component={ConstructionFeasibility} />
