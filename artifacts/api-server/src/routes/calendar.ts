@@ -8,7 +8,7 @@ import {
   marssimSurveysTable,
   projectsTable,
 } from "@workspace/db";
-import { eq, and, gte, lte, sql } from "drizzle-orm";
+import { eq, and, gte, lte, sql, inArray } from "drizzle-orm";
 
 const router = Router();
 
@@ -53,9 +53,13 @@ router.get("/calendar/events", async (req, res) => {
       )
     );
 
-    // 3. Auto-derive from NCR events
+    // 3. Auto-derive from NCR events — filter by date range in SQL
     const ncrQ = db.select().from(ncrEventsTable).where(
-      pFilter ? eq(ncrEventsTable.projectId, pFilter) : sql`1=1`
+      and(
+        gte(sql`${ncrEventsTable.createdAt}::date`, rangeStartStr),
+        lte(sql`${ncrEventsTable.createdAt}::date`, rangeEndStr),
+        ...(pFilter ? [eq(ncrEventsTable.projectId, pFilter)] : []),
+      )
     );
 
     // 4. Auto-derive from photo sessions
@@ -67,9 +71,13 @@ router.get("/calendar/events", async (req, res) => {
       )
     );
 
-    // 5. Auto-derive from MARSSIM surveys
+    // 5. Auto-derive from MARSSIM surveys — filter by date range in SQL
     const surveysQ = db.select().from(marssimSurveysTable).where(
-      pFilter ? eq(marssimSurveysTable.projectId, pFilter) : sql`1=1`
+      and(
+        gte(sql`${marssimSurveysTable.createdAt}::date`, rangeStartStr),
+        lte(sql`${marssimSurveysTable.createdAt}::date`, rangeEndStr),
+        ...(pFilter ? [eq(marssimSurveysTable.projectId, pFilter)] : []),
+      )
     );
 
     const [claims, ncr, photos, surveys] = await Promise.all([claimsQ, ncrQ, photoQ, surveysQ]);
@@ -250,6 +258,15 @@ router.post("/calendar/extract-document", async (req, res) => {
       return res.status(400).json({ error: "entries array required" });
     }
 
+    // Load existing events for these source documents to prevent duplicate insertion
+    const sourceDocIds = entries.map(e => e.id).filter(Boolean);
+    const existingEvents = sourceDocIds.length
+      ? await db.select({ sourceDocumentId: calendarEventsTable.sourceDocumentId, date: calendarEventsTable.date })
+          .from(calendarEventsTable)
+          .where(inArray(calendarEventsTable.sourceDocumentId, sourceDocIds))
+      : [];
+    const existingKey = new Set(existingEvents.map(e => `${e.sourceDocumentId}|${e.date}`));
+
     const created: typeof calendarEventsTable.$inferSelect[] = [];
 
     for (const entry of entries) {
@@ -259,6 +276,9 @@ router.post("/calendar/extract-document", async (req, res) => {
           if (!m.date) continue;
           const d = normaliseDate(m.date);
           if (!d) continue;
+          // Skip if already extracted from this document
+          if (existingKey.has(`${entry.id}|${d}`)) continue;
+          existingKey.add(`${entry.id}|${d}`);
           const [ev] = await db.insert(calendarEventsTable).values({
             projectId: projectId ?? null,
             title: m.name || `Milestone ${m.code}`,
@@ -288,6 +308,9 @@ router.post("/calendar/extract-document", async (req, res) => {
         const d = normaliseDate(rawDate);
         if (!d || seen.has(d)) continue;
         seen.add(d);
+        // Skip if already extracted from this document on this date
+        if (existingKey.has(`${entry.id}|${d}`)) continue;
+        existingKey.add(`${entry.id}|${d}`);
 
         // Only keep dates within a plausible project range (2023–2030)
         const y = parseInt(d.slice(0, 4));

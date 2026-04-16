@@ -91,7 +91,7 @@ export default function ProjectCalendar() {
     queryFn: async () => {
       const params = new URLSearchParams({ year: String(year), month: String(month) });
       if (projectFilter) params.set("projectId", String(projectFilter));
-      const r = await fetch(`${API_BASE}/api/calendar/events?${params}`);
+      const r = await fetch(`${API_BASE}/api/calendar/events?${params}`, { headers: apiHeaders() });
       if (!r.ok) throw new Error("Failed to load");
       return r.json();
     },
@@ -130,6 +130,13 @@ export default function ProjectCalendar() {
     if (m > 12) { m = 1; y++; }
     setMonth(m);
     setYear(y);
+    // Reset selection to today if navigating to today's month, else to the 1st
+    const newMonthIsToday = m === today.getMonth() + 1 && y === today.getFullYear();
+    if (newMonthIsToday) {
+      setSelectedDate(todayStr);
+    } else {
+      setSelectedDate(`${y}-${String(m).padStart(2, "0")}-01`);
+    }
   };
 
   const todayStr = today.toISOString().split("T")[0];
@@ -218,11 +225,16 @@ export default function ProjectCalendar() {
     }
   }, [projectFilter, toast, queryClient]);
 
-  // Stats
-  const overdue = events.filter(e => e.date < todayStr && (e.type === "claim-end" || e.type === "regulatory") && e.status !== "approved" && e.status !== "resolved").length;
+  // Stats — use noon UTC to avoid timezone-induced off-by-one on date comparisons
+  const overdue = events.filter(e =>
+    e.date < todayStr &&
+    (e.type === "claim-end" || e.type === "regulatory") &&
+    e.status !== "approved" && e.status !== "resolved"
+  ).length;
   const thisWeek = events.filter(e => {
-    const d = new Date(e.date);
-    const diff = (d.getTime() - today.getTime()) / 86400000;
+    const d = new Date(e.date + "T12:00:00"); // noon prevents TZ boundary issues
+    const todayNoon = new Date(todayStr + "T12:00:00");
+    const diff = (d.getTime() - todayNoon.getTime()) / 86400000;
     return diff >= 0 && diff <= 7;
   }).length;
 

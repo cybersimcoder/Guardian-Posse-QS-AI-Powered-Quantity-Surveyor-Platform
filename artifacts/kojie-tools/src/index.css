@@ -84,30 +84,30 @@
   --clr-chart-border:   rgba(0,0,0,.10);
   --clr-chart-grid:     rgba(0,0,0,.05);
 
-  /* ── Palette — warm neutral, clean elevation ─────────────────────────────
-     Background: neutral warm gray (not cold blue-gray)
+  /* ── Palette — clean neutral, professional light ─────────────────────────
+     Background: near-white with faint cool undertone (no heavy warm gray)
      Card:       pure white  → clear lift off background
-     Border:     light, subtle — not heavy outlines
-     Muted fg:   dark enough for 4.5:1 contrast on white               */
-  --background: 40 12% 94%;
-  --foreground: 220 25% 12%;
+     Border:     visible but not heavy — cool gray for clear structure
+     Muted fg:   dark enough for 4.5:1 at 9px font sizes                */
+  --background: 220 18% 96%;
+  --foreground: 220 22% 10%;
   --card: 0 0% 100%;
-  --card-foreground: 220 25% 12%;
+  --card-foreground: 220 22% 10%;
   --popover: 0 0% 100%;
-  --popover-foreground: 220 25% 12%;
-  --primary: 20 90% 34%;
+  --popover-foreground: 220 22% 10%;
+  --primary: 20 68% 36%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 38 50% 35%;
+  --secondary: 38 45% 38%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 40 10% 90%;
-  --muted-foreground: 220 14% 40%;
-  --accent: 20 90% 34%;
+  --muted: 220 14% 92%;
+  --muted-foreground: 220 14% 34%;
+  --accent: 20 68% 36%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 80% 50%;
+  --destructive: 0 78% 46%;
   --destructive-foreground: 0 0% 100%;
-  --border: 40 10% 84%;
-  --input: 40 10% 90%;
-  --ring: 20 90% 34%;
+  --border: 220 14% 80%;
+  --input: 0 0% 99%;
+  --ring: 20 68% 36%;
 
   /* ── Warm amber/orange palette for light mode ────────────────────────── */
   --color-amber-300: oklch(0.62 0.14 68);
@@ -325,13 +325,13 @@
    Ensuring the light theme looks intentional, not inverted-dark.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Card elevation: white cards lift off the warm-gray background ──────── */
+/* ── Card elevation: white cards lift off the cool near-white background ─ */
 .light .bg-card,
 .light [class~="bg-card"] {
-  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
 }
 
-/* ── Input fields: slight inset shadow in light mode ───────────────────── */
+/* ── Input fields: clean white with visible border ──────────────────────── */
 .light input[type="text"],
 .light input[type="number"],
 .light input[type="email"],
@@ -339,7 +339,22 @@
 .light select,
 .light textarea {
   background-color: hsl(var(--card));
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+  border-color: hsl(220 14% 74%) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+}
+
+/* ── Focused inputs — slightly deeper border ring ────────────────────────── */
+.light input:focus,
+.light select:focus,
+.light textarea:focus {
+  border-color: hsl(20 68% 36%) !important;
+  box-shadow: 0 0 0 2px rgba(160,74,30,.14), inset 0 1px 2px rgba(0,0,0,0.04) !important;
+}
+
+/* ── bg-card/60 — visible surface on light bg ───────────────────────────── */
+.light .bg-card\/60 {
+  background-color: rgba(255,255,255,0.88) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07);
 }
 
 /* ── bg-white/8 becomes invisible in light mode — make it a real surface ── */
@@ -456,10 +471,31 @@
 .light .bg-muted\/30   { background-color: rgba(0,0,0,.08); }
 .light .bg-muted\/60   { background-color: rgba(0,0,0,.06); }
 
-/* ── Primary tinted backgrounds — keep readable on light bg ──────────────── */
-.light .bg-primary\/5   { background-color: rgba(180,83,9,.05); }
-.light .bg-primary\/10  { background-color: rgba(180,83,9,.09); }
-.light .bg-primary\/20  { background-color: rgba(180,83,9,.14); }
+/* ── Primary tinted backgrounds — clearly visible on light bg ────────────── */
+/* Calibrated for primary: hsl(20, 68%, 36%) ≈ rgba(155,70,25,…)             */
+.light .bg-primary\/5   { background-color: rgba(155,70,25,.07); }
+.light .bg-primary\/8,
+.light [class*="bg-primary\/8"] { background-color: rgba(155,70,25,.10); }
+.light .bg-primary\/10  { background-color: rgba(155,70,25,.12); }
+.light .bg-primary\/20  { background-color: rgba(155,70,25,.17); }
+
+/* ── Border primary tints — more visible on light backgrounds ────────────── */
+.light .border-primary\/20  { border-color: rgba(155,70,25,.30) !important; }
+.light .border-primary\/30  { border-color: rgba(155,70,25,.40) !important; }
+.light .border-primary\/40  { border-color: rgba(155,70,25,.50) !important; }
+.light .border-primary\/50  { border-color: rgba(155,70,25,.60) !important; }
+
+/* ── Mono label readability — darker for very small text in light mode ────── */
+.light .text-muted-foreground {
+  color: hsl(220 14% 32%);
+}
+
+/* ── Rounded border elements (tags, badges) — add visible stroke in light ─── */
+.light .rounded-full.border,
+.light .rounded-lg.border,
+.light .rounded-xl.border {
+  border-color: hsl(220 14% 80%);
+}
 
 /* ── Border color restore for sections that are always dark ─────────────── */
 .regulations-page { background-color: hsl(223, 48%, 7%); }
