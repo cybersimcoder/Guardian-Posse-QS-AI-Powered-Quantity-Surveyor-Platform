@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { CitationExport } from "@/components/citation-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -353,6 +354,14 @@ export default function SilPfd() {
               </Card>
             </CollapsibleContent>
           </Collapsible>
+          <div className="flex justify-end pt-1">
+            <CitationExport
+              toolName="SIL / PFD Calculator"
+              standard="Functional Safety — Safety Instrumented Systems for the Process Industry Sector"
+              standardCode="ISA-61511 / IEC 61511"
+              calcSummary={result ? `Architecture ${arch}, PFDavg=${result.pfdTotal.toExponential(2)}, RRF=${result.rrf.toFixed(0)}, SIL ${result.sil} achieved` : undefined}
+            />
+          </div>
         </div>
       </div>
 

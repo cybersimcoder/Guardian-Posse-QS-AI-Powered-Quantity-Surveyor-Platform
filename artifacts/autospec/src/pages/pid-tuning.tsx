@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { CitationExport } from "@/components/citation-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -305,6 +306,14 @@ export default function PidTuning() {
               </Card>
             </CollapsibleContent>
           </Collapsible>
+          <div className="flex justify-end pt-1">
+            <CitationExport
+              toolName="PID Loop Tuning Calculator"
+              standard="Instrumentation, Systems, and Automation — PID Tuning Methodologies"
+              standardCode="ISA-5.1 / Ziegler-Nichols / IMC / SIMC"
+              calcSummary={valid && results.length > 0 ? `FOPDT Kp=${Kp}, θ=${theta}s, τ=${tau}s; ${results[0].method}: Kc=${results[0].Kc.toFixed(3)}` : undefined}
+            />
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { CitationExport } from "@/components/citation-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -369,6 +370,14 @@ export default function ControlValveCv() {
               </Card>
             </CollapsibleContent>
           </Collapsible>
+          <div className="flex justify-end pt-1">
+            <CitationExport
+              toolName="Control Valve Cv Sizing"
+              standard="Flow Equations for Sizing Control Valves"
+              standardCode="ANSI/ISA 75.01.01 / IEC 60534-2-1"
+              calcSummary={requiredCv > 0 ? `Fluid=${fluid}, required Cv=${requiredCv.toFixed(2)}, selected Cv=${selectedCv}, opening=${openingPct.toFixed(0)}%` : undefined}
+            />
+          </div>
         </div>
       </div>
 

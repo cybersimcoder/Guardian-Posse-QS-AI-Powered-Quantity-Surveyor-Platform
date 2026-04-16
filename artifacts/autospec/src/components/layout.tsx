@@ -36,9 +36,12 @@ const categories = [
   {
     title: "PROCESS & SAFETY",
     tools: [
-      { name: "PID Loop Tuning", route: "/pid-tuning" },
-      { name: "Control Valve Cv", route: "/control-valve-cv" },
-      { name: "SIL / PFD Calculator", route: "/sil-pfd" }
+      { name: "PID Loop Tuning",       route: "/pid-tuning" },
+      { name: "Control Valve Cv",      route: "/control-valve-cv" },
+      { name: "SIL / PFD Calculator",  route: "/sil-pfd" },
+      { name: "LOPA",                  route: "/lopa" },
+      { name: "Alarm Rationalization", route: "/alarm-rationalization" },
+      { name: "PSV / Relief Valve",    route: "/psv-sizing" }
     ]
   }
 ];

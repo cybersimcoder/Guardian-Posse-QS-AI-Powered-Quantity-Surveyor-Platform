@@ -261,6 +261,8 @@ export const CATEGORIES = [
       { label: "PID Loop Tuning",            path: "/pid-tuning",        href: "/autospec/pid-tuning",       desc: "FOPDT step test → Z-N · Cohen-Coon · IMC · SIMC · DCS/PLC parameter translation" },
       { label: "Control Valve Cv Sizing",    path: "/control-valve-cv",  href: "/autospec/control-valve-cv", desc: "ANSI/ISA 75.01 liquid · gas · steam · choked flow detection · standard Cv selection" },
       { label: "SIL / PFD Calculator",       path: "/sil-pfd",           href: "/autospec/sil-pfd",          desc: "ISA-61511 PFDavg · 1oo1/1oo2/2oo3 voting · RRF · IEC 61511 architectural constraints" },
+      { label: "LOPA Calculator",            path: "/lopa",              href: "/autospec/lopa",             desc: "ISA-61511 §9/§10 layers of protection · IPL credits · SIL demand rate determination" },
+      { label: "Alarm Rationalization",      path: "/alarm-rationalization", href: "/autospec/alarm-rationalization", desc: "ISA-18.2 alarm worksheet · priority distribution audit · PST validation · ISA-5.1 tag check" },
     ],
   },
   {

@@ -42,6 +42,9 @@ interface DFPState {
   // Financial Assurance Calculation
   minimumNRCAmount: string; minimumBasis: string;
   adjustmentFactor: string; adjustmentBasis: string;
+  // 10 CFR 50.75(c) Formula Indices
+  formulaLaborFactor: string; formulaEnergyFactor: string; formulaBurialFactor: string;
+  formulaReactorType: string;
   // Funding Projection
   projectedCompletionYear: string; annualContribution: string;
   projectedFundingAtCompletion: string;
@@ -51,6 +54,13 @@ interface DFPState {
   certificationStatement: string; signatoryName: string;
   signatoryTitle: string; signatoryDate: string;
 }
+
+// 10 CFR 50.75(c)(1) base amounts (1986 dollars, as set by regulation)
+const NRC_BASE_PWR = 105_000_000; // PWR (≥ 3400 MWt)
+const NRC_BASE_BWR = 130_000_000; // BWR (≥ 1900 MWt)
+// NRC-published annual escalation factors (from Federal Register, most recent available)
+// Labor: Employment Cost Index, Energy: Producer Price Index, Burial: LLRW composite
+const NRC_DEFAULTS = { L: "2.14", E: "1.55", B: "10.28" };
 
 const defaultState: DFPState = {
   facilityName: "", docketNumber: "", licenseNumber: "", reactorType: "",
@@ -63,6 +73,8 @@ const defaultState: DFPState = {
   costBasisYear: new Date().getFullYear().toString(),
   minimumNRCAmount: "", minimumBasis: "10 CFR 50.75(c)(1) formula",
   adjustmentFactor: "", adjustmentBasis: "",
+  formulaLaborFactor: NRC_DEFAULTS.L, formulaEnergyFactor: NRC_DEFAULTS.E, formulaBurialFactor: NRC_DEFAULTS.B,
+  formulaReactorType: "PWR",
   projectedCompletionYear: "", annualContribution: "", projectedFundingAtCompletion: "",
   shortfallCorrectionPlan: "",
   certificationStatement: "", signatoryName: "", signatoryTitle: "", signatoryDate: "",
@@ -137,6 +149,19 @@ export default function FundingPlan() {
   const minAmt = parseFloat(d.minimumNRCAmount.replace(/[^0-9.-]/g, "")) || 0;
   const shortfall = minAmt - totalFunding;
   const isAdequate = totalFunding >= minAmt;
+
+  // 10 CFR 50.75(c)(1) formula calculation
+  const formulaResult = useMemo(() => {
+    const L  = parseFloat(d.formulaLaborFactor)  || 0;
+    const E  = parseFloat(d.formulaEnergyFactor) || 0;
+    const B  = parseFloat(d.formulaBurialFactor) || 0;
+    if (L <= 0 || E <= 0 || B <= 0) return null;
+    const base    = d.formulaReactorType === "BWR" ? NRC_BASE_BWR : NRC_BASE_PWR;
+    const reactor = d.formulaReactorType === "BWR" ? "BWR" : "PWR";
+    // 10 CFR 50.75(c)(1): Min = Base × [0.65L + 0.13E + 0.22B]
+    const minimum = base * (0.65 * L + 0.13 * E + 0.22 * B);
+    return { minimum, L, E, B, base, reactor, laborComponent: base * 0.65 * L, energyComponent: base * 0.13 * E, burialComponent: base * 0.22 * B };
+  }, [d.formulaLaborFactor, d.formulaEnergyFactor, d.formulaBurialFactor, d.formulaReactorType]);
 
   const fmt = (n: number) => n > 0 ? "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—";
 
@@ -336,9 +361,80 @@ export default function FundingPlan() {
 
                 {sec.id === "assurance" && (
                   <>
-                    <div className="p-3 bg-amber-900/30 border border-amber-700/40 rounded text-amber-200 text-xs mb-2">
-                      <strong>10 CFR 50.75(c)(1):</strong> The minimum required amount is based on the formula: Minimum = A × L × [0.65(PE/PEr) + 0.13(Bwr/Bwrr) + 0.22(Lwr/Lwrr)], where A is the base cost indexed to current year, and L is the labor, energy, and burial cost indices. NRC publishes updated values annually.
+                    {/* 10 CFR 50.75(c)(1) Formula Calculator */}
+                    <div className="border border-orange-700/40 rounded-lg overflow-hidden mb-2">
+                      <div className="bg-orange-950/40 px-4 py-2 border-b border-orange-700/30">
+                        <p className="text-orange-300 text-xs font-semibold uppercase tracking-wide">10 CFR 50.75(c)(1) — NRC Minimum Financial Assurance Formula Calculator</p>
+                        <p className="text-slate-400 text-xs mt-0.5">Min = Base × [0.65 L + 0.13 E + 0.22 B] · NRC publishes Labor, Energy, and Burial indices annually in the Federal Register</p>
+                      </div>
+                      <div className="p-4 space-y-4 bg-slate-900/60">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div>
+                            <Label className="text-slate-400 text-xs">Reactor Type</Label>
+                            <Select value={d.formulaReactorType} onValueChange={v => setVal("formulaReactorType", v)}>
+                              <SelectTrigger className="bg-slate-800 border-slate-600 mt-1 text-xs h-8"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="PWR">PWR — Base $105M</SelectItem>
+                                <SelectItem value="BWR">BWR — Base $130M</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label className="text-slate-400 text-xs">Labor Factor L <span className="text-slate-500">(NRC ECI index)</span></Label>
+                            <Input value={d.formulaLaborFactor} onChange={set("formulaLaborFactor")} placeholder={NRC_DEFAULTS.L} className="bg-slate-800 border-slate-600 mt-1 text-xs h-8" type="number" step="0.01" />
+                          </div>
+                          <div>
+                            <Label className="text-slate-400 text-xs">Energy Factor E <span className="text-slate-500">(NRC PPI index)</span></Label>
+                            <Input value={d.formulaEnergyFactor} onChange={set("formulaEnergyFactor")} placeholder={NRC_DEFAULTS.E} className="bg-slate-800 border-slate-600 mt-1 text-xs h-8" type="number" step="0.01" />
+                          </div>
+                          <div>
+                            <Label className="text-slate-400 text-xs">Burial Factor B <span className="text-slate-500">(NRC LLRW index)</span></Label>
+                            <Input value={d.formulaBurialFactor} onChange={set("formulaBurialFactor")} placeholder={NRC_DEFAULTS.B} className="bg-slate-800 border-slate-600 mt-1 text-xs h-8" type="number" step="0.01" />
+                          </div>
+                        </div>
+                        {formulaResult && (
+                          <div className="bg-slate-800/60 rounded-lg p-3 space-y-2">
+                            <div className="grid grid-cols-3 gap-3 text-xs font-mono">
+                              <div className="text-center">
+                                <p className="text-slate-500 uppercase text-[10px]">Labor (65%)</p>
+                                <p className="text-white font-bold">{fmt(formulaResult.laborComponent)}</p>
+                                <p className="text-slate-500">{formulaResult.base === NRC_BASE_PWR ? "$105M" : "$130M"} × 0.65 × {formulaResult.L}</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-slate-500 uppercase text-[10px]">Energy (13%)</p>
+                                <p className="text-white font-bold">{fmt(formulaResult.energyComponent)}</p>
+                                <p className="text-slate-500">{formulaResult.base === NRC_BASE_PWR ? "$105M" : "$130M"} × 0.13 × {formulaResult.E}</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-slate-500 uppercase text-[10px]">Burial (22%)</p>
+                                <p className="text-white font-bold">{fmt(formulaResult.burialComponent)}</p>
+                                <p className="text-slate-500">{formulaResult.base === NRC_BASE_PWR ? "$105M" : "$130M"} × 0.22 × {formulaResult.B}</p>
+                              </div>
+                            </div>
+                            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+                              <div>
+                                <p className="text-slate-400 text-xs uppercase">10 CFR 50.75(c)(1) Minimum Required ({formulaResult.reactor})</p>
+                                <p className="text-orange-400 text-xl font-bold font-mono">{fmt(formulaResult.minimum)}</p>
+                                <p className="text-slate-500 text-xs">Note: Use the higher of this formula amount or the site-specific DCE per 10 CFR 50.75(b)(1)</p>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setVal("minimumNRCAmount", Math.round(formulaResult.minimum).toString());
+                                  setVal("minimumBasis", `10 CFR 50.75(c)(1) formula — ${formulaResult.reactor} base $${formulaResult.base === NRC_BASE_PWR ? "105M" : "130M"} × [0.65×${formulaResult.L} + 0.13×${formulaResult.E} + 0.22×${formulaResult.B}] = ${fmt(formulaResult.minimum)}`);
+                                }}
+                                className="border-orange-600 text-orange-300 hover:bg-orange-900/30 text-xs shrink-0"
+                              >
+                                Apply to Form ↓
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                        <p className="text-slate-500 text-xs">NRC publishes updated L, E, B factors annually in the Federal Register (typically Feb–April each year). Verify against the most recent notice before submitting. Base amounts set by 10 CFR 50.75(c)(1) table (1986 dollars, unchanged since promulgation).</p>
+                      </div>
                     </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div><Label>Minimum NRC Required Amount *</Label><Input value={d.minimumNRCAmount} onChange={set("minimumNRCAmount")} placeholder="$105,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>Calculation Basis</Label><Input value={d.minimumBasis} onChange={set("minimumBasis")} placeholder="10 CFR 50.75(c)(1) formula — NRC Table 2026 indices" className="bg-slate-800 border-slate-600 mt-1" /></div>

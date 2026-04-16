@@ -127,6 +127,24 @@ export default function Home() {
           name: "SIL / PFD Calculator",
           description: "ISA-61511 PFDavg per channel · 1oo1/1oo2/2oo3 voting · RRF · architectural constraints",
           route: "/sil-pfd"
+        },
+        {
+          id: "lopa",
+          name: "LOPA — Layer of Protection Analysis",
+          description: "ISA-61511 §9 initiating event frequency × IPL credits → required SIF PFD & SIL determination",
+          route: "/lopa"
+        },
+        {
+          id: "alarm-rationalization",
+          name: "Alarm Rationalization",
+          description: "ISA-18.2 alarm priority · process safety time · corrective action · priority distribution audit",
+          route: "/alarm-rationalization"
+        },
+        {
+          id: "psv-sizing",
+          name: "PSV / Relief Valve Sizing",
+          description: "API 520 Part I gas · steam · liquid sizing · backpressure correction · API orifice letter selection",
+          route: "/psv-sizing"
         }
       ]
     }

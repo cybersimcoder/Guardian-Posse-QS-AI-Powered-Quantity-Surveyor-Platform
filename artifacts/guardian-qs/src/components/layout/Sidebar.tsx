@@ -11,7 +11,7 @@ import {
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
-  ClipboardList,
+  ClipboardList, Search,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -308,6 +308,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network,   highlight: "teal" },
         { name: "Database Intelligence",   path: "/database-intelligence", icon: Database,  highlight: "teal" },
         { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles,  highlight: "teal" },
+        { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search,     highlight: "blue"  },
         { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck, highlight: "orange" },
       ],
     },

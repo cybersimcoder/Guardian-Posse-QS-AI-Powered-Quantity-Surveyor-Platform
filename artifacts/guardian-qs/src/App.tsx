@@ -69,6 +69,7 @@ import LLRWManifest from "@/pages/project/llrw-manifest";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
+import AdamsSearch from "@/pages/adams-search";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -158,6 +159,7 @@ function Router() {
         <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
         <Route path="/reg-assist" component={RegAssist} />
         <Route path="/command-log" component={CommandLog} />
+        <Route path="/adams-search" component={AdamsSearch} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />

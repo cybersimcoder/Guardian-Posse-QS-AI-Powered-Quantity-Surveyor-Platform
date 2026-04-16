@@ -20,6 +20,9 @@ import PanelHeat from "@/pages/panel-heat";
 import PidTuning from "@/pages/pid-tuning";
 import ControlValveCv from "@/pages/control-valve-cv";
 import SilPfd from "@/pages/sil-pfd";
+import Lopa from "@/pages/lopa";
+import AlarmRationalization from "@/pages/alarm-rationalization";
+import PsvSizing from "@/pages/psv-sizing";
 import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
@@ -43,6 +46,9 @@ function Router() {
         <Route path="/pid-tuning" component={PidTuning} />
         <Route path="/control-valve-cv" component={ControlValveCv} />
         <Route path="/sil-pfd" component={SilPfd} />
+        <Route path="/lopa" component={Lopa} />
+        <Route path="/alarm-rationalization" component={AlarmRationalization} />
+        <Route path="/psv-sizing" component={PsvSizing} />
         <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>
