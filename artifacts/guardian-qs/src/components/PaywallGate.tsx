@@ -34,45 +34,45 @@ const FEATURES = [
   {
     icon: Brain,
     text: "4-Agent AI Consensus",
-    sub: "Classifier, DCGL Engine, Remediation Advisor, and Release Agent debate every determination before it touches your report — no single-point-of-failure guidance",
+    sub: "Classifier, DCGL Engine, Remediation Advisor, and Release Agent independently evaluate every survey determination — four agents must agree before any result is recorded",
   },
   {
     icon: FileCheck,
     text: "MARSSIM FSS — NRC Ready",
-    sub: "Auto-classified Class 1/2/3 scan sheets, WRS & Sign Test at α = 0.05, EMC flags, crypto-signed audit trail formatted for NUREG-1757 submission",
-  },
-  {
-    icon: Camera,
-    text: "GPS Photo Evidence Chain",
-    sub: "Every site photo geotagged, AI-analyzed for radiation anomalies, and automatically linked to its survey unit with full chain of custody maintained",
-  },
-  {
-    icon: BookOpen,
-    text: "60+ Regulations Always Present",
-    sub: "NRC, MARSSIM, KDHE, OSHA, DOT, NESHAPs mapped live to every page you're working on — compliance context without asking for it",
+    sub: "Auto-classified Class 1/2/3 scan sheets, WRS & Sign Test at α = 0.05, EMC flagging, and crypto-signed audit trail formatted for NUREG-1757 submission",
   },
   {
     icon: TrendingUp,
     text: "Monte Carlo Risk — P50 to P95",
-    sub: "10,000-iteration cost and schedule simulations produce defensible contingency budgets and completion date confidence intervals, not gut-feel estimates",
+    sub: "10,000-iteration cost and schedule simulations produce defensible contingency budgets and completion-date confidence intervals — not gut-feel estimates",
+  },
+  {
+    icon: Building2,
+    text: "Stranded Gas → AI Data Center Power",
+    sub: "Wellhead MSCFD-to-MW conversion, containerized GPU rack revenue modeling, and 5-topology generator fleet comparison with real 8–20 month delivery lead times — built for Permian Basin and TX Mission Critical operators",
+  },
+  {
+    icon: BookOpen,
+    text: "86 Regulations, Always Present",
+    sub: "NRC 10 CFR 20, MARSSIM, KDHE, OSHA, DOT, NESHAPs mapped live to every active page — compliance context surfaced without asking for it",
   },
   {
     icon: DollarSign,
     text: "Certified Payment Applications",
-    sub: "BOQ-driven progress claims with SPI/CPI/EAC indices — issuer-ready the same day the crew finishes, no separate Excel rebuild required",
+    sub: "BOQ-driven progress claims with SPI/CPI/EAC indices — issuer-ready the same day the crew finishes, no separate Excel rebuild",
   },
   {
     icon: FileText,
-    text: "Print-Ready Calculation Reports",
-    sub: "Save any DCGL, WRS, or ALARA result to a professional report with engineering interpretation, regulatory basis, inputs, outputs, and a certification sign-off block — no Word doc, no Excel rebuild",
+    text: "Print-Ready Engineering Reports",
+    sub: "Every DCGL, WRS, ALARA, or power calculation saves to a signed report with engineering basis, inputs, outputs, and NRC-acceptable certification block",
   },
 ];
 
 const HERO_STATS = [
-  { value: "189",  label: "Free calculators", sub: "across 19 engineering domains" },
-  { value: "4×",   label: "AI agents",         sub: "consensus per survey decision" },
-  { value: "86",   label: "regulations live",  sub: "NRC · MARSSIM · IEEE · ASME · OSHA" },
-  { value: "0",    label: "Word docs needed",  sub: "print-ready NRC reports in minutes" },
+  { value: "200+", label: "Free calculators", sub: "spanning 22 engineering disciplines" },
+  { value: "4×",   label: "AI agents",        sub: "consensus per every survey decision" },
+  { value: "86",   label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs" },
+  { value: "0",    label: "Word docs needed", sub: "NRC-ready reports generated in minutes" },
 ];
 
 interface ExitResource {
@@ -126,8 +126,8 @@ const EXIT_RESOURCES: ExitResource[] = [
   {
     value: "free-calculators",
     emoji: "🔢",
-    label: "All 189 Free Calculators — No Account",
-    sub: "Nuclear · Electrical · Civil · Cyber · Construction · 19 domains",
+    label: "All 200+ Free Calculators — No Account",
+    sub: "Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · 22 disciplines",
     apiPath: null,
     link: KOJIE_TOOLS_BASE,
     filename: null,
@@ -239,6 +239,9 @@ const SEARCHABLE_ITEMS: SearchItem[] = [
   { label: "DNA Profiler",                cat: "Innovation Forge", tier: "free", path: "/idea-engineering" },
   { label: "Meta-Prompt Builder",         cat: "Innovation Forge", tier: "free", path: "/meta-prompt-builder" },
   { label: "Tech Stack Advisor",          cat: "Innovation Forge", tier: "free", path: "/tech-stack-advisor" },
+  { label: "Wellhead Gas to Power",       cat: "Data Center",      tier: "free", path: "/wellhead-gas-to-power" },
+  { label: "Containerized DC Power Balance", cat: "Data Center",   tier: "free", path: "/containerized-dc-power-balance" },
+  { label: "Gas Generator Fleet Topology",cat: "Data Center",      tier: "free", path: "/gas-generator-fleet-topology" },
   // ── Pro (Guardian QS) ─────────────────────────────────────────────────────
   { label: "MARSSIM Final Status Survey", cat: "Guardian QS",     tier: "pro",  path: null },
   { label: "4-Agent AI Consensus Engine", cat: "Guardian QS",     tier: "pro",  path: null },
@@ -779,7 +782,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   </h2>
                   <p className="text-muted-foreground text-sm mb-5">
                     {selectedRes.value === "free-calculators"
-                      ? <>Your <span className="text-primary font-semibold">189 free calculators</span> are just a click away — no account, no gate, ever.</>
+                      ? <>Your <span className="text-primary font-semibold">200+ free calculators</span> are just a click away — no account, no gate, ever.</>
                       : <>Your <span className="text-primary font-semibold">{selectedRes.label}</span> is downloading. Check your downloads folder.</>
                     }
                   </p>
@@ -920,10 +923,10 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <span className="text-foreground">Accept First Time.</span>
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
-              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team keeps 189 free calculators, no account needed.
+              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team gets 200+ free engineering calculators, no account ever needed.
             </p>
 
-            <div className="grid grid-cols-2 gap-2.5 mb-8">
+            <div className="grid grid-cols-2 gap-2.5 mb-6">
               {HERO_STATS.map(({ value, label, sub }) => (
                 <div key={label} className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center">
                   <p className="text-primary font-display font-black text-lg leading-none">{value}</p>
@@ -931,6 +934,22 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <p className="text-muted-foreground text-[9px] mt-0.5">{sub}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Hero photo — nuclear + AI data center */}
+            <div className="mb-7 rounded-xl overflow-hidden border border-primary/15 relative">
+              <img
+                src="/nuclear-datacenter-hero.png"
+                alt="Stranded gas-powered AI data center — NRC decommissioning and mission-critical compute infrastructure"
+                className="w-full object-cover"
+                style={{ aspectRatio: "16/9" }}
+                loading="lazy"
+              />
+              <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/80 to-transparent">
+                <p className="text-[10px] font-mono text-white/70 uppercase tracking-wider">
+                  Stranded Gas → AI Compute · Nuclear Decommission → Mission Critical Infrastructure
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
@@ -955,8 +974,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">189 Free Engineering Calculators</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Construction · Machine Shop · Carpentry · Pipefitters · 19 domains. No account, no gate, ever.</p>
+                  <p className="text-sm font-bold text-primary group-hover:underline leading-tight">200+ Free Engineering Calculators</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">kojie.works/kojie-tools — Nuclear · Electrical · Civil · Cybersecurity · Stranded Gas · DC Power · Machine Shop · 22 disciplines. No account, no gate, ever.</p>
                 </div>
               </a>
               <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-3 rounded-xl border hover:bg-emerald-500/5 transition-colors group" style={{ borderColor: "rgba(0,200,160,0.2)" }}>
@@ -1019,7 +1038,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
                   onFocus={() => setSearchOpen(true)}
                   onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                  placeholder="Search 189 calculators, tools &amp; features…"
+                  placeholder="Search 200+ calculators, tools &amp; features…"
                   className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
                 />
                 {toolSearch && (
@@ -1072,7 +1091,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
                 >
                   <FlaskConical className="w-3 h-3" />
-                  Browse 189 free calculators — no account needed
+                  Browse 200+ free calculators — no account needed
                 </a>
               )}
             </div>
@@ -1328,8 +1347,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <Zap className="w-3.5 h-3.5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-primary">189 free calculators — no account needed</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Construction, Network Engineering, and more — 19 domains. Free forever at kojie.works/kojie-tools.</p>
+                  <p className="text-sm font-bold text-primary">200+ free calculators — no account needed</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Stranded Gas, Data Center, Machine Shop, and more — 22 disciplines. Free forever at kojie.works/kojie-tools.</p>
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -1746,7 +1765,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-5">Everything included — no asterisks, no add-ons</p>
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-4">
                 {([
-                  ["Unlimited calculation runs across all 19 domains", "189 calculators, every module — nothing gated behind a tier"],
+                  ["Unlimited calculation runs across all 22 disciplines", "200+ calculators, every module — nothing gated behind a tier"],
                   ["4-Agent AI consensus on every D&D determination", "DCGL, MARSSIM, remediation, and release decisions — all AI-verified"],
                   ["Unlimited users within your seat count", "Add, remove, and reassign seats freely throughout the year"],
                   ["Custom onboarding for every power user", "Project-specific setup aligned to your active site and NRC schedule"],

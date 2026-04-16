@@ -312,6 +312,12 @@ uri = "file://artifacts/kojie-tools/public/blog-gas-z-factor.png"
 type = "image"
 title = "natural gas compressor station pipeline"
 
+[[generated]]
+id = "TMYrzA_t_QVvGVJbWMUdV"
+uri = "file://artifacts/guardian-qs/public/nuclear-datacenter-hero.png"
+type = "image"
+title = "nuclear data center hero"
+
 [[outputs]]
 id = "4ZbGlFAvrDV0xRBmd7ig8"
 uri = "file://exports/linkedin-post.md"
