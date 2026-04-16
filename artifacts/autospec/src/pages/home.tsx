@@ -4,14 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const KOJIE_TOOLS_LINK = "/kojie-tools";
 
 const ALSO_ON_KOJIE = [
-  { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay — full MARSSIM suite",                        href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
-  { label: "Electrical & I&C",           desc: "Arc flash (NFPA 70E), fault current (NEC 110.9), wire sizing, conduit fill",                href: `${KOJIE_TOOLS_LINK}/arc-flash-calculator` },
-  { label: "Mechanical Engineering",     desc: "Gear ratios, bearing L10 life, hydraulic cylinder force, spring design, LMTD, fastener torque", href: `${KOJIE_TOOLS_LINK}/gear-drive-calculator` },
-  { label: "Computer & Electronics",     desc: "IP subnetting, binary/hex/decimal, RAID capacity, RC time constant, op-amp gain, voltage divider", href: `${KOJIE_TOOLS_LINK}/subnet-calculator` },
-  { label: "Civil & Structural",         desc: "Beam deflection, concrete mix (ACI 211), soil bearing, retaining wall, AISC steel",          href: `${KOJIE_TOOLS_LINK}/beam-calculator` },
-  { label: "Data Center Infrastructure", desc: "PUE, cooling load, UPS runtime, generator sizing, rack capacity, TCO",                      href: `${KOJIE_TOOLS_LINK}/pue-calculator` },
-  { label: "EVM & Project Controls",     desc: "SPI, CPI, EAC, TCPI, float burn rate, S-curve, labor burden rate",                         href: `${KOJIE_TOOLS_LINK}/evm-calculator` },
-  { label: "Oil, Gas & Process",         desc: "Darcy-Weisbach ΔP, pump BHP, compressor power, ASME B31.3 pipe wall",                      href: `${KOJIE_TOOLS_LINK}/pipeline-pressure-drop` },
+  { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay, survey unit design — full MARSSIM suite",     href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
+  { label: "Electrical & Power Systems", desc: "Arc flash (NFPA 70E / IEEE 1584), fault current, NEC wire & conduit, motor circuit (430), transformer sizing, power factor", href: `${KOJIE_TOOLS_LINK}/arc-flash-calculator` },
+  { label: "Mechanical Engineering",     desc: "Gear ratios, bearing L10 life, hydraulic cylinder force, spring design, LMTD heat exchangers, fastener torque, flex coupling", href: `${KOJIE_TOOLS_LINK}/gear-drive-calculator` },
+  { label: "Computer & Electronics",     desc: "IP subnetting, binary/hex/decimal, RAID capacity, RC time constant, op-amp gain, voltage divider, BJT bias", href: `${KOJIE_TOOLS_LINK}/subnet-calculator` },
+  { label: "Civil & Structural",         desc: "Beam deflection, concrete mix (ACI 211), soil bearing, retaining wall, AISC steel section",  href: `${KOJIE_TOOLS_LINK}/beam-calculator` },
+  { label: "Stranded Gas & Data Center", desc: "Wellhead MSCFD→MW, containerized GPU rack revenue, 5-topology gas generator fleet — Permian Basin and TX Mission Critical", href: `${KOJIE_TOOLS_LINK}/wellhead-gas-to-power` },
+  { label: "EVM & Project Controls",     desc: "SPI, CPI, EAC, TCPI, float burn rate, S-curve, labor burden rate, schedule compression",    href: `${KOJIE_TOOLS_LINK}/evm-calculator` },
+  { label: "Oil, Gas & Process",         desc: "Darcy-Weisbach ΔP, pump BHP, compressor power, ASME B31.3 pipe wall, gas expansion",        href: `${KOJIE_TOOLS_LINK}/pipeline-pressure-drop` },
 ];
 
 export default function Home() {
@@ -106,6 +106,29 @@ export default function Home() {
           route: "/accel-time"
         }
       ]
+    },
+    {
+      title: "PROCESS & SAFETY",
+      tools: [
+        {
+          id: "pid-tuning",
+          name: "PID Loop Tuning",
+          description: "FOPDT step-test → Z-N · Cohen-Coon · IMC · SIMC · DCS/PLC parameter translation",
+          route: "/pid-tuning"
+        },
+        {
+          id: "control-valve-cv",
+          name: "Control Valve Cv Sizing",
+          description: "ANSI/ISA 75.01 liquid, gas & steam sizing · choked flow detection · standard Cv selection",
+          route: "/control-valve-cv"
+        },
+        {
+          id: "sil-pfd",
+          name: "SIL / PFD Calculator",
+          description: "ISA-61511 PFDavg per channel · 1oo1/1oo2/2oo3 voting · RRF · architectural constraints",
+          route: "/sil-pfd"
+        }
+      ]
     }
   ];
 
@@ -114,7 +137,7 @@ export default function Home() {
       <div>
         <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-4 uppercase">Tool Directory</h1>
         <p className="text-muted-foreground text-lg border-l-2 border-primary pl-4 py-1 font-mono">
-          Precision engineering calculators for industrial automation. Brand-agnostic physics, no guesses.
+          Industrial automation calculators for drives, motion, process control, and functional safety. Brand-agnostic physics — no black boxes, no guesses.
         </p>
       </div>
 
@@ -155,10 +178,10 @@ export default function Home() {
       <section className="border-t border-border pt-10">
         <div className="flex items-center gap-4 mb-2">
           <h2 className="text-xl font-mono font-bold tracking-tight text-foreground uppercase">Also on Kojie Tools</h2>
-          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">84 FREE CALCULATORS</span>
+          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">200+ FREE CALCULATORS</span>
         </div>
         <p className="text-muted-foreground font-mono text-sm mb-6 border-l-2 border-primary/40 pl-4">
-          AutoSpec is part of the Kojie.works engineering platform. The same no-login, no-paywall policy covers all six domains below.
+          AutoSpec is part of the Kojie.works engineering platform — 200+ free calculators across 22 disciplines. No login, no paywall, ever.
         </p>
         <hr className="border-border mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

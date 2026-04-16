@@ -17,6 +17,9 @@ import MotionProfile from "@/pages/motion-profile";
 import HarmonicThd from "@/pages/harmonic-thd";
 import AccelTime from "@/pages/accel-time";
 import PanelHeat from "@/pages/panel-heat";
+import PidTuning from "@/pages/pid-tuning";
+import ControlValveCv from "@/pages/control-valve-cv";
+import SilPfd from "@/pages/sil-pfd";
 import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
@@ -37,6 +40,9 @@ function Router() {
         <Route path="/harmonic-thd" component={HarmonicThd} />
         <Route path="/accel-time" component={AccelTime} />
         <Route path="/panel-heat" component={PanelHeat} />
+        <Route path="/pid-tuning" component={PidTuning} />
+        <Route path="/control-valve-cv" component={ControlValveCv} />
+        <Route path="/sil-pfd" component={SilPfd} />
         <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>

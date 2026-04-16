@@ -258,6 +258,9 @@ export const CATEGORIES = [
       { label: "Harmonic THD (IEEE 519)",    path: "/harmonic-thd",      href: "/autospec/harmonic-thd",     desc: "VFD harmonic current distortion · TDD vs IEEE 519 limits" },
       { label: "Acceleration Time",          path: "/accel-time",        href: "/autospec/accel-time",       desc: "Motor run-up time from WK² · breakdown torque · load torque curve" },
       { label: "Panel Heat Dissipation",     path: "/panel-heat",        href: "/autospec/panel-heat",       desc: "NEMA 12 enclosure Qgen → ΔT rise · fan or A/C sizing (Hoffman method)" },
+      { label: "PID Loop Tuning",            path: "/pid-tuning",        href: "/autospec/pid-tuning",       desc: "FOPDT step test → Z-N · Cohen-Coon · IMC · SIMC · DCS/PLC parameter translation" },
+      { label: "Control Valve Cv Sizing",    path: "/control-valve-cv",  href: "/autospec/control-valve-cv", desc: "ANSI/ISA 75.01 liquid · gas · steam · choked flow detection · standard Cv selection" },
+      { label: "SIL / PFD Calculator",       path: "/sil-pfd",           href: "/autospec/sil-pfd",          desc: "ISA-61511 PFDavg · 1oo1/1oo2/2oo3 voting · RRF · IEC 61511 architectural constraints" },
     ],
   },
   {

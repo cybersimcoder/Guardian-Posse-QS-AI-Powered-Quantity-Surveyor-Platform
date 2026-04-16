@@ -32,6 +32,14 @@ const categories = [
       { name: "Harmonic THD / IEEE 519", route: "/harmonic-thd" },
       { name: "Panel Heat Dissipation", route: "/panel-heat" }
     ]
+  },
+  {
+    title: "PROCESS & SAFETY",
+    tools: [
+      { name: "PID Loop Tuning", route: "/pid-tuning" },
+      { name: "Control Valve Cv", route: "/control-valve-cv" },
+      { name: "SIL / PFD Calculator", route: "/sil-pfd" }
+    ]
   }
 ];
 
