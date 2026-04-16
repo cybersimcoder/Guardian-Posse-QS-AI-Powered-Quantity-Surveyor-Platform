@@ -40,8 +40,11 @@ const categories = [
       { name: "Control Valve Cv",      route: "/control-valve-cv" },
       { name: "SIL / PFD Calculator",  route: "/sil-pfd" },
       { name: "LOPA",                  route: "/lopa" },
-      { name: "Alarm Rationalization", route: "/alarm-rationalization" },
-      { name: "PSV / Relief Valve",    route: "/psv-sizing" }
+      { name: "Alarm Rationalization",   route: "/alarm-rationalization" },
+      { name: "PSV / Relief Valve",      route: "/psv-sizing" },
+      { name: "PSM Applicability",       route: "/psm-applicability" },
+      { name: "Haz. Area Classification",route: "/haz-area-class" },
+      { name: "SFF / HFT (IEC 61508)",  route: "/sff-hft" }
     ]
   }
 ];

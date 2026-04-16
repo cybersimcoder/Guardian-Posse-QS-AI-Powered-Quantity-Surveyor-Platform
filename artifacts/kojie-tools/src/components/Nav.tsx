@@ -263,6 +263,9 @@ export const CATEGORIES = [
       { label: "SIL / PFD Calculator",       path: "/sil-pfd",           href: "/autospec/sil-pfd",          desc: "ISA-61511 PFDavg · 1oo1/1oo2/2oo3 voting · RRF · IEC 61511 architectural constraints" },
       { label: "LOPA Calculator",            path: "/lopa",              href: "/autospec/lopa",             desc: "ISA-61511 §9/§10 layers of protection · IPL credits · SIL demand rate determination" },
       { label: "Alarm Rationalization",      path: "/alarm-rationalization", href: "/autospec/alarm-rationalization", desc: "ISA-18.2 alarm worksheet · priority distribution audit · PST validation · ISA-5.1 tag check" },
+      { label: "PSM Applicability",          path: "/psm-applicability", href: "/autospec/psm-applicability", desc: "OSHA 29 CFR 1910.119 · Appendix A TQ check · all 14 PSM elements · EPA RMP 40 CFR 68 cross-check" },
+      { label: "Haz. Area Classification",  path: "/haz-area-class",    href: "/autospec/haz-area-class",    desc: "IEC 60079-10-1 · NEC 500/505 Div/Zone · gas group · T-class from AIT · ATEX/IECEx EPL" },
+      { label: "SFF / HFT (IEC 61508)",     path: "/sff-hft",           href: "/autospec/sff-hft",           desc: "IEC 61508-2 Tables 3&4 · Safe Failure Fraction · Hardware Fault Tolerance · Type A/B subsystems" },
     ],
   },
   {

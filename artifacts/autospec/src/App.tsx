@@ -23,6 +23,9 @@ import SilPfd from "@/pages/sil-pfd";
 import Lopa from "@/pages/lopa";
 import AlarmRationalization from "@/pages/alarm-rationalization";
 import PsvSizing from "@/pages/psv-sizing";
+import PsmApplicability from "@/pages/psm-applicability";
+import HazAreaClass from "@/pages/haz-area-class";
+import SffHft from "@/pages/sff-hft";
 import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
@@ -49,6 +52,9 @@ function Router() {
         <Route path="/lopa" component={Lopa} />
         <Route path="/alarm-rationalization" component={AlarmRationalization} />
         <Route path="/psv-sizing" component={PsvSizing} />
+        <Route path="/psm-applicability" component={PsmApplicability} />
+        <Route path="/haz-area-class" component={HazAreaClass} />
+        <Route path="/sff-hft" component={SffHft} />
         <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>

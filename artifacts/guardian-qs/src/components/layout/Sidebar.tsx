@@ -326,6 +326,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
+      label: "ALARA & Dose Compliance",
+      items: [
+        { name: "Occupational Dose / ALARA",  path: "/occupational-dose",  icon: Radiation,   highlight: "orange" },
+      ],
+    },
+    {
       label: "Community",
       items: [
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
