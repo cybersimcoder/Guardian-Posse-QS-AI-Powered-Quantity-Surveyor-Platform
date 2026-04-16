@@ -155,6 +155,9 @@ import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
 import GroundwaterDoseModel from "@/pages/GroundwaterDoseModel";
 import DecomCostEstimate from "@/pages/DecomCostEstimate";
+import WellheadGasToPower from "@/pages/WellheadGasToPower";
+import ContainerizedDCPowerBalance from "@/pages/ContainerizedDCPowerBalance";
+import GasGeneratorFleetTopology from "@/pages/GasGeneratorFleetTopology";
 import NotFound from "@/pages/not-found";
 import ReportBuilder from "@/pages/ReportBuilder";
 import ScenarioComparator from "@/pages/ScenarioComparator";
@@ -399,6 +402,9 @@ function Router() {
           <Route path="/load-test-calculator" component={LoadTestCalculator} />
           <Route path="/api-retry-backoff" component={ApiRetryBackoff} />
           <Route path="/sprint-planner" component={SprintPlanner} />
+          <Route path="/wellhead-gas-to-power" component={WellheadGasToPower} />
+          <Route path="/containerized-dc-power-balance" component={ContainerizedDCPowerBalance} />
+          <Route path="/gas-generator-fleet-topology" component={GasGeneratorFleetTopology} />
           <Route path="/report-builder" component={ReportBuilder} />
           <Route path="/scenario-comparator" component={ScenarioComparator} />
           <Route path="/plc-io-sizing" component={PLCIOSizing} />

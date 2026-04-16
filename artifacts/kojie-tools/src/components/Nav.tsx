@@ -66,6 +66,9 @@ export const CATEGORIES = [
       { label: "Commissioning Load Step Planner", path: "/dc-commissioning-planner",      desc: "L3–L5 thermal τ hold times · cooling headroom · step plan · total duration" },
       { label: "Redundancy Sizing (N+1 / 2N)",    path: "/dc-redundancy-sizing",          desc: "Tier II/III/IV UPS + cooling module counts · annual overhead cost" },
       { label: "System Availability & MTBF",      path: "/dc-availability-mtbf",          desc: "MTBF/MTTR → series/parallel availability → Uptime Tier → downtime cost" },
+      { label: "Wellhead Gas to Power",            path: "/wellhead-gas-to-power",          desc: "MSCFD + BTU/SCF → MW output · H₂S/CO₂ conditioning · compression · flare-offset CO₂ · gen-set sizing" },
+      { label: "Containerized DC Power Balance",   path: "/containerized-dc-power-balance", desc: "Gen MW → rack count → GPU count → TFLOPS → revenue potential · H100/H200/GB200/MI300X" },
+      { label: "Gas Generator Fleet Topology",     path: "/gas-generator-fleet-topology",   desc: "5-way comparison: small/mid/large recip vs turbines · lead time · CapEx · part-load efficiency · backorder alert" },
     ],
   },
   {
