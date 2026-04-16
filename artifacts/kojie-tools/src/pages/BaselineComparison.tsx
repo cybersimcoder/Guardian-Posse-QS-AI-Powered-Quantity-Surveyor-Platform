@@ -306,7 +306,7 @@ function diffBaselines(a: BaselineFile, b: BaselineFile): DiffItem[] {
         return diffs.some(d => d.severity !== "none") ? "modified" : "unchanged";
       })();
 
-    if (changeType === "unchanged") return;
+    if (changeType === "unchanged") continue;
 
     const fields: FieldDiff[] = [
       strField("Activity Name",    "name",            ra, rb),

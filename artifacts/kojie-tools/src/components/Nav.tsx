@@ -46,6 +46,11 @@ export const CATEGORIES = [
     twoCol: true,
     tools: [
       { label: "Grid Feasibility Suite",          path: "/dc-grid-feasibility",           desc: "Can your data center connect to the grid? Capacity · voltage · fault · PF · IEEE 519" },
+      { label: "BESS Sizing",                      path: "/bess-sizing",                    desc: "Battery storage MWh · LFP/NMC/NaS/VRFB · C-rate · container count · CapEx" },
+      { label: "Direct Liquid Cooling (DLC)",      path: "/direct-liquid-cooling",          desc: "GPU rack kW · H100/H200/GB200 · CDU sizing · GPM · cold plate · RDHX · immersion" },
+      { label: "On-Site Power Generation",         path: "/on-site-generation",             desc: "Gas turbine / CCGT / diesel sizing · MMBTU/hr · fuel cost · CO₂ · LCOE" },
+      { label: "Water Consumption & TX Rights",    path: "/water-consumption-estimator",    desc: "MGD → acre-feet/yr · TCEQ threshold · Taylor County GCD · WUE metric" },
+      { label: "WBGT / Heat Stress",               path: "/wbgt-heat-stress",               desc: "Construction site safety · OSHA/ACGIH work-rest · Abilene TX monthly reference" },
       { label: "Chilled Water System",            path: "/chilled-water-system",           desc: "CHW flow (GPM), pipe sizing, pump TDH & HP from IT load + PUE — hyperscale CHW design" },
       { label: "Cooling Tower Sizing",            path: "/cooling-tower-sizing",           desc: "Tower tons, condenser GPM, cell count, makeup water (GPM & MGD), water balance" },
       { label: "Economizer / Free Cooling",       path: "/economizer-analysis",            desc: "Hours/yr at free cooling, energy savings & payback — waterside, airside, indirect evap" },

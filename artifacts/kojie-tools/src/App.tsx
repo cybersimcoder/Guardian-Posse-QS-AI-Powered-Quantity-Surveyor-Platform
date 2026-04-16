@@ -18,6 +18,11 @@ import PUECalculator from "@/pages/PUECalculator";
 import DCCoolingCalculator from "@/pages/DCCoolingCalculator";
 import UPSRuntimeCalculator from "@/pages/UPSRuntimeCalculator";
 import GridFeasibilityCalculator from "@/pages/GridFeasibilityCalculator";
+import BessSizingCalculator from "@/pages/BessSizingCalculator";
+import DirectLiquidCoolingCalc from "@/pages/DirectLiquidCoolingCalc";
+import WbgtHeatStressCalc from "@/pages/WbgtHeatStressCalc";
+import OnSiteGenerationCalc from "@/pages/OnSiteGenerationCalc";
+import WaterConsumptionEstimator from "@/pages/WaterConsumptionEstimator";
 import ChilledWaterSystemCalc from "@/pages/ChilledWaterSystemCalc";
 import CoolingTowerSizing from "@/pages/CoolingTowerSizing";
 import EconomizerAnalysis from "@/pages/EconomizerAnalysis";
@@ -278,6 +283,11 @@ function Router() {
           <Route path="/generator-sizing-calculator" component={GeneratorSizingCalculator} />
           <Route path="/rack-capacity-planner" component={RackCapacityPlanner} />
           <Route path="/dc-grid-feasibility" component={GridFeasibilityCalculator} />
+          <Route path="/bess-sizing" component={BessSizingCalculator} />
+          <Route path="/direct-liquid-cooling" component={DirectLiquidCoolingCalc} />
+          <Route path="/wbgt-heat-stress" component={WbgtHeatStressCalc} />
+          <Route path="/on-site-generation" component={OnSiteGenerationCalc} />
+          <Route path="/water-consumption-estimator" component={WaterConsumptionEstimator} />
           <Route path="/chilled-water-system" component={ChilledWaterSystemCalc} />
           <Route path="/cooling-tower-sizing" component={CoolingTowerSizing} />
           <Route path="/economizer-analysis" component={EconomizerAnalysis} />

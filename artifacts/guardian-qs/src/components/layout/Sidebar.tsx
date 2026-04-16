@@ -74,6 +74,11 @@ const CALC_CATEGORIES = [
     label: "Data Center",
     tools: [
       { name: "Grid Feasibility Suite",    path: "/kojie-tools/dc-grid-feasibility",              icon: Zap },
+      { name: "BESS Sizing",               path: "/kojie-tools/bess-sizing",               icon: Zap },
+      { name: "Direct Liquid Cooling",     path: "/kojie-tools/direct-liquid-cooling",      icon: Thermometer },
+      { name: "On-Site Generation",        path: "/kojie-tools/on-site-generation",          icon: Zap },
+      { name: "Water Consumption & Rights",path: "/kojie-tools/water-consumption-estimator", icon: Gauge },
+      { name: "WBGT / Heat Stress",        path: "/kojie-tools/wbgt-heat-stress",            icon: Activity },
       { name: "Chilled Water System",      path: "/kojie-tools/chilled-water-system",             icon: Thermometer },
       { name: "Cooling Tower Sizing",      path: "/kojie-tools/cooling-tower-sizing",             icon: Thermometer },
       { name: "Economizer / Free Cooling", path: "/kojie-tools/economizer-analysis",              icon: Gauge },
