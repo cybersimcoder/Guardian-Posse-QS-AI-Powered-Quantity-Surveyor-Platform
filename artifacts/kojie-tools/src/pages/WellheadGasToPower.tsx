@@ -280,7 +280,7 @@ export default function WellheadGasToPower() {
               </section>
             )}
 
-            <SaveToProject calcName={label} inputs={{ flowMscfd, btuPerScf, wellPsi, deliveryPsi, h2sPpm, co2Pct, wet, genType: genKey }} results={{ netMw: r.netMw, unitCount: r.unitsNPlus1, capex: r.capexTotal, annualPowerValue: r.annualPowerValue }} />
+            <SaveToProject tool="wellhead-gas-to-power" toolLabel={label} inputs={{ flowMscfd, btuPerScf, wellPsi, deliveryPsi, h2sPpm, co2Pct, wet, genType: genKey }} outputs={{ netMw: r.netMw, unitCount: r.unitsNPlus1, capex: r.capexTotal, annualPowerValue: r.annualPowerValue }} />
           </div>
         </div>
       </div>

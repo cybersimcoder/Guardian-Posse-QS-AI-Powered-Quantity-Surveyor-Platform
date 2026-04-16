@@ -158,6 +158,7 @@ import DecomCostEstimate from "@/pages/DecomCostEstimate";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
 import ContainerizedDCPowerBalance from "@/pages/ContainerizedDCPowerBalance";
 import GasGeneratorFleetTopology from "@/pages/GasGeneratorFleetTopology";
+import AdminAnalytics from "@/pages/AdminAnalytics";
 import NotFound from "@/pages/not-found";
 import ReportBuilder from "@/pages/ReportBuilder";
 import ScenarioComparator from "@/pages/ScenarioComparator";
@@ -405,6 +406,7 @@ function Router() {
           <Route path="/wellhead-gas-to-power" component={WellheadGasToPower} />
           <Route path="/containerized-dc-power-balance" component={ContainerizedDCPowerBalance} />
           <Route path="/gas-generator-fleet-topology" component={GasGeneratorFleetTopology} />
+          <Route path="/admin/analytics" component={AdminAnalytics} />
           <Route path="/report-builder" component={ReportBuilder} />
           <Route path="/scenario-comparator" component={ScenarioComparator} />
           <Route path="/plc-io-sizing" component={PLCIOSizing} />

@@ -212,7 +212,7 @@ export default function ContainerizedDCPowerBalance() {
               </p>
             </section>
 
-            <SaveToProject calcName="Containerized DC Power Balance" inputs={{ genMw, deratePct, reservePct, pue, rackType: rackKey, utilPct, gasCostMmbtu }} results={{ rackCount: r.rackCount, gpuCount: r.gpuCount, annualNetRevenue: r.annualNetRevenue, paybackYrs: r.paybackYrs }} />
+            <SaveToProject tool="containerized-dc-power-balance" toolLabel="Containerized DC Power Balance" inputs={{ genMw, deratePct, reservePct, pue, rackType: rackKey, utilPct, gasCostMmbtu }} outputs={{ rackCount: r.rackCount, gpuCount: r.gpuCount, annualNetRevenue: r.annualNetRevenue, paybackYrs: r.paybackYrs }} />
           </div>
         </div>
       </div>

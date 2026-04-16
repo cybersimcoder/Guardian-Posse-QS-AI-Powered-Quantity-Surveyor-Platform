@@ -431,7 +431,7 @@ export default function GasGeneratorFleetTopology() {
           })()}
         </section>
 
-        <SaveToProject calcName="Gas Generator Fleet Topology" inputs={{ targetMw, redundancy, gasCostMmbtu }} results={{ recommendedFleet: sortedFleets[0]?.label, leadTimeMonths: sortedFleets[0]?.leadTimeMonths, capexTotal: sortedFleets[0]?.capexTotal }} />
+        <SaveToProject tool="gas-generator-fleet-topology" toolLabel="Gas Generator Fleet Topology" inputs={{ targetMw, redundancy, gasCostMmbtu }} outputs={{ recommendedFleet: sortedFleets[0]?.label, leadTimeMonths: sortedFleets[0]?.leadTimeMonths, capexTotal: sortedFleets[0]?.capexTotal }} />
       </div>
     </div>
   );

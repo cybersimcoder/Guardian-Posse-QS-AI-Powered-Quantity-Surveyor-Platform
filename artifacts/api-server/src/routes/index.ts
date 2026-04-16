@@ -60,6 +60,7 @@ import gmailRouter from "./gmail";
 import rwpRouter from "./rwp";
 import complianceReviewRouter from "./compliance-review";
 import documentAssistRouter from "./document-assist";
+import analyticsRouter from "./analytics";
 
 const router: IRouter = Router();
 
@@ -76,6 +77,7 @@ router.use(siteBriefRouter);
 router.use(relayRouter);
 router.use(calcEventsRouter);
 router.use(calcSessionsRouter);
+router.use(analyticsRouter);
 router.use(nudatRouter);
 router.use(seismicRouter);
 router.use(nistRouter);
