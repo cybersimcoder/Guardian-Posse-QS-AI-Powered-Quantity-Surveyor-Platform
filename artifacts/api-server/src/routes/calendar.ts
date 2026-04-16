@@ -297,7 +297,13 @@ router.post("/calendar/extract-document", async (req, res) => {
       const text = entry.extractedText ?? entry.keyFindings?.join(" ") ?? "";
       if (!text) continue;
 
-      const datePattern = /\b(\d{4}[-\/]\d{2}[-\/]\d{2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})\b/g;
+      // Matches: 2026-04-15, 04/15/2026, 4/15/2026
+      //          March 15, 2026 | March 15 2026 | 15 March 2026 | Mar 15, 2026 | 15 Mar 2026
+      const MONTHS_RE = "(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+      const datePattern = new RegExp(
+        `\\b(\\d{4}[-\\/]\\d{2}[-\\/]\\d{2}|\\d{1,2}[-\\/]\\d{1,2}[-\\/]\\d{4}|${MONTHS_RE}\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+${MONTHS_RE}\\s+\\d{4})\\b`,
+        "gi"
+      );
       const contextWindow = 80;
 
       let match;
@@ -352,6 +358,7 @@ router.post("/calendar/extract-document", async (req, res) => {
 });
 
 // ── Upcoming events (next 14 days) ─────────────────────────────────────────
+// Returns stored events + auto-derived from claims, photos, NCRs, and surveys.
 // Pass ?projectId=1 to filter to a single project (omit for all projects).
 router.get("/calendar/upcoming", async (req, res) => {
   try {
@@ -361,29 +368,39 @@ router.get("/calendar/upcoming", async (req, res) => {
     const todayStr = today.toISOString().split("T")[0];
     const in14Str = in14.toISOString().split("T")[0];
     const projectIdFilter = req.query.projectId ? parseInt(req.query.projectId as string) : null;
+    const pf = projectIdFilter;
 
-    const storedQuery = projectIdFilter
-      ? and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str), eq(calendarEventsTable.projectId, projectIdFilter))
-      : and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str));
-
-    const stored = await db.select().from(calendarEventsTable).where(storedQuery);
-
-    const claimQuery = projectIdFilter
-      ? and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str), eq(progressClaimsTable.projectId, projectIdFilter))
-      : and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str));
-
-    const claims = await db.select().from(progressClaimsTable).where(claimQuery);
-
-    const photoQuery = projectIdFilter
-      ? and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str), eq(photoSetsTable.projectId, projectIdFilter))
-      : and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str));
-
-    const photos = await db.select().from(photoSetsTable).where(photoQuery);
+    const [stored, claims, photos, ncr, surveys] = await Promise.all([
+      db.select().from(calendarEventsTable).where(
+        and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in14Str),
+          ...(pf ? [eq(calendarEventsTable.projectId, pf)] : []))
+      ),
+      db.select().from(progressClaimsTable).where(
+        and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in14Str),
+          ...(pf ? [eq(progressClaimsTable.projectId, pf)] : []))
+      ),
+      db.select().from(photoSetsTable).where(
+        and(gte(photoSetsTable.captureDate, todayStr), lte(photoSetsTable.captureDate, in14Str),
+          ...(pf ? [eq(photoSetsTable.projectId, pf)] : []))
+      ),
+      db.select().from(ncrEventsTable).where(
+        and(gte(sql`${ncrEventsTable.createdAt}::date`, todayStr),
+          lte(sql`${ncrEventsTable.createdAt}::date`, in14Str),
+          ...(pf ? [eq(ncrEventsTable.projectId, pf)] : []))
+      ),
+      db.select().from(marssimSurveysTable).where(
+        and(gte(sql`${marssimSurveysTable.createdAt}::date`, todayStr),
+          lte(sql`${marssimSurveysTable.createdAt}::date`, in14Str),
+          ...(pf ? [eq(marssimSurveysTable.projectId, pf)] : []))
+      ),
+    ]);
 
     const upcoming = [
       ...stored.map(e => ({ id: `stored-${e.id}`, type: e.type, date: e.date, title: e.title, projectId: e.projectId })),
       ...claims.map(c => ({ id: `claim-${c.id}`, type: "claim-end", date: c.periodEnd, title: `Claim #${c.claimNumber} due`, projectId: c.projectId })),
       ...photos.filter(p => p.captureDate).map(p => ({ id: `photo-${p.id}`, type: "photo", date: p.captureDate!, title: `Photo session — ${p.photoCount} photos`, projectId: p.projectId })),
+      ...ncr.map(n => ({ id: `ncr-${n.id}`, type: "ncr", date: n.createdAt.toISOString().split("T")[0], title: `NCR — ${n.unitName} (${n.status})`, projectId: n.projectId })),
+      ...surveys.map(s => ({ id: `survey-${s.id}`, type: "survey", date: s.createdAt.toISOString().split("T")[0], title: `Survey: ${s.surveyName}`, projectId: s.projectId })),
     ].sort((a, b) => a.date.localeCompare(b.date));
 
     return res.json({ upcoming });
@@ -392,17 +409,145 @@ router.get("/calendar/upcoming", async (req, res) => {
   }
 });
 
+// ── Deadline notification digest (email via nodemailer + Gmail App Password) ──
+// POST /calendar/notify-deadlines  body: { projectId? }
+// Sends an email summary of regulatory/milestone/claim-end events in next 7 days.
+router.post("/calendar/notify-deadlines", async (req, res) => {
+  try {
+    const gmailEmail    = process.env.GMAIL_EMAIL ?? "";
+    const gmailPassword = process.env.GMAIL_APP_PASSWORD ?? "";
+    if (!gmailEmail || !gmailPassword) {
+      return res.status(400).json({
+        error: "Gmail not configured. Add GMAIL_EMAIL and GMAIL_APP_PASSWORD secrets to enable email notifications.",
+      });
+    }
+
+    const projectIdFilter = req.body?.projectId ? parseInt(req.body.projectId) : null;
+    const today = new Date();
+    const in7 = new Date(today);
+    in7.setDate(in7.getDate() + 7);
+    const todayStr = today.toISOString().split("T")[0];
+    const in7Str = in7.toISOString().split("T")[0];
+    const pf = projectIdFilter;
+
+    // Load all projects for labels
+    const projects = await db.select({ id: projectsTable.id, name: projectsTable.name }).from(projectsTable);
+    const projectMap = Object.fromEntries(projects.map(p => [p.id, p.name]));
+
+    // Pull stored events (regulatory, milestone, claim-end) and claims due in 7 days
+    const [storedEvents, claims] = await Promise.all([
+      db.select().from(calendarEventsTable).where(
+        and(gte(calendarEventsTable.date, todayStr), lte(calendarEventsTable.date, in7Str),
+          ...(pf ? [eq(calendarEventsTable.projectId, pf)] : []))
+      ),
+      db.select().from(progressClaimsTable).where(
+        and(gte(progressClaimsTable.periodEnd, todayStr), lte(progressClaimsTable.periodEnd, in7Str),
+          ...(pf ? [eq(progressClaimsTable.projectId, pf)] : []))
+      ),
+    ]);
+
+    const urgentTypes = new Set(["regulatory", "milestone", "claim-end", "manual"]);
+    const allEvents = [
+      ...storedEvents
+        .filter(e => urgentTypes.has(e.type))
+        .map(e => ({ date: e.date, title: e.title, type: e.type, project: e.projectId ? (projectMap[e.projectId] ?? `Project ${e.projectId}`) : "All Projects" })),
+      ...claims.map(c => ({ date: c.periodEnd, title: `Claim #${c.claimNumber} due (${c.status})`, type: "claim-end", project: projectMap[c.projectId] ?? `Project ${c.projectId}` })),
+    ].sort((a, b) => a.date.localeCompare(b.date));
+
+    if (allEvents.length === 0) {
+      return res.json({ sent: false, count: 0, message: "No urgent events in the next 7 days." });
+    }
+
+    // Build email HTML
+    const rows = allEvents.map(e => {
+      const typeLabel = e.type === "regulatory" ? "⚠️ Regulatory" : e.type === "milestone" ? "🏁 Milestone" : e.type === "claim-end" ? "📋 Claim Due" : "📌 Manual";
+      const d = new Date(e.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      return `<tr style="border-bottom:1px solid #333"><td style="padding:8px 12px;color:#ccc;font-family:monospace;font-size:13px">${d}</td><td style="padding:8px 12px;color:#f4f4f4;font-size:13px">${e.title}</td><td style="padding:8px 12px;color:#FF6B00;font-size:12px">${typeLabel}</td><td style="padding:8px 12px;color:#999;font-size:12px">${e.project}</td></tr>`;
+    }).join("");
+
+    const projectLabel = pf && projectMap[pf] ? `Project: ${projectMap[pf]}` : "All Projects";
+    const html = `
+      <div style="background:#111;padding:32px;font-family:sans-serif;max-width:700px;margin:auto;border-radius:12px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+          <span style="background:#FF6B00;color:#fff;font-weight:900;font-size:18px;padding:8px 16px;border-radius:8px;letter-spacing:1px">GUARDIAN QS</span>
+          <span style="color:#666;font-size:13px">· Nuclear Decommissioning Platform</span>
+        </div>
+        <h2 style="color:#f4f4f4;margin:0 0 4px">Upcoming Deadline Digest</h2>
+        <p style="color:#888;margin:0 0 24px;font-size:13px">${projectLabel} · Next 7 days from ${today.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+        <table style="width:100%;border-collapse:collapse;background:#1a1a1a;border-radius:8px;overflow:hidden">
+          <thead>
+            <tr style="background:#222">
+              <th style="padding:10px 12px;text-align:left;color:#FF6B00;font-size:11px;font-family:monospace;letter-spacing:1px;text-transform:uppercase">Date</th>
+              <th style="padding:10px 12px;text-align:left;color:#FF6B00;font-size:11px;font-family:monospace;letter-spacing:1px;text-transform:uppercase">Event</th>
+              <th style="padding:10px 12px;text-align:left;color:#FF6B00;font-size:11px;font-family:monospace;letter-spacing:1px;text-transform:uppercase">Type</th>
+              <th style="padding:10px 12px;text-align:left;color:#FF6B00;font-size:11px;font-family:monospace;letter-spacing:1px;text-transform:uppercase">Project</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p style="color:#555;font-size:11px;margin-top:24px">Sent automatically by Guardian QS · CPWE AI · Russellville, AR · <em>precision to problem solving, always connected and protected</em></p>
+      </div>
+    `;
+
+    let nodemailer: any;
+    try { nodemailer = (await import("nodemailer")).default; } catch {
+      return res.status(500).json({ error: "Email module unavailable." });
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: "smtp.gmail.com", port: 465, secure: true,
+      auth: { user: gmailEmail, pass: gmailPassword },
+    });
+
+    await transporter.sendMail({
+      from: `"Guardian QS Alerts" <${gmailEmail}>`,
+      to: gmailEmail,
+      subject: `⚠️ ${allEvents.length} Upcoming Deadline${allEvents.length !== 1 ? "s" : ""} — Guardian QS Digest`,
+      html,
+    });
+
+    return res.json({ sent: true, count: allEvents.length });
+  } catch (err: any) {
+    console.error("[Calendar] notify-deadlines", err);
+    return res.status(500).json({ error: err?.message ?? "Failed to send digest" });
+  }
+});
+
 // ── Helpers ────────────────────────────────────────────────────────────────────
+const MONTH_MAP: Record<string, string> = {
+  january: "01", february: "02", march: "03", april: "04", may: "05", june: "06",
+  july: "07", august: "08", september: "09", october: "10", november: "11", december: "12",
+  jan: "01", feb: "02", mar: "03", apr: "04", jun: "06", jul: "07",
+  aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+};
+
 function normaliseDate(raw: string): string | null {
-  const cleaned = raw.replace(/\//g, "-");
+  const cleaned = raw.trim().replace(/\//g, "-");
+
   // YYYY-MM-DD already
   if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) return cleaned;
+
   // MM-DD-YYYY or D-M-YYYY
   const parts = cleaned.split("-");
   if (parts.length === 3 && parts[2].length === 4) {
     const [m, d, y] = parts;
     return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
   }
+
+  // "March 15, 2026" or "March 15 2026" or "Mar 15, 2026"
+  const mdy = raw.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/i);
+  if (mdy) {
+    const mo = MONTH_MAP[mdy[1].toLowerCase()];
+    if (mo) return `${mdy[3]}-${mo}-${mdy[2].padStart(2, "0")}`;
+  }
+
+  // "15 March 2026" or "15 Mar 2026"
+  const dmy = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/i);
+  if (dmy) {
+    const mo = MONTH_MAP[dmy[2].toLowerCase()];
+    if (mo) return `${dmy[3]}-${mo}-${dmy[1].padStart(2, "0")}`;
+  }
+
   return null;
 }
 

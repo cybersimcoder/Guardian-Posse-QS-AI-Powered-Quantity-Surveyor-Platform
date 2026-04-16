@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays, ChevronLeft, ChevronRight, Plus, X, FileCode2,
   AlertTriangle, FileText, Camera, BarChart3, Milestone, Clock,
-  CheckCircle2, AlertCircle, Sparkles, Loader2, Trash2,
+  CheckCircle2, AlertCircle, Sparkles, Loader2, Trash2, Mail, CalendarCheck2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,7 @@ export default function ProjectCalendar() {
   const [projectFilter, setProjectFilter] = useState<number | "">("");
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [extracting, setExtracting] = useState(false);
-  const [newEvent, setNewEvent] = useState({ title: "", date: "", type: "manual", notes: "", projectId: "" });
+  const [newEvent, setNewEvent] = useState({ title: "", date: "", endDate: "", type: "manual", notes: "", projectId: "" });
 
   // Projects list
   const { data: projects } = useQuery<Project[]>({
@@ -151,6 +151,7 @@ export default function ProjectCalendar() {
         body: JSON.stringify({
           title: newEvent.title,
           date: newEvent.date,
+          endDate: newEvent.endDate || null,
           type: newEvent.type,
           notes: newEvent.notes || null,
           projectId: newEvent.projectId ? parseInt(newEvent.projectId) : null,
@@ -162,7 +163,7 @@ export default function ProjectCalendar() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["calendar-events"] });
       setShowAddEvent(false);
-      setNewEvent({ title: "", date: "", type: "manual", notes: "", projectId: "" });
+      setNewEvent({ title: "", date: "", endDate: "", type: "manual", notes: "", projectId: "" });
       toast({ title: "Event added", description: "Calendar event created." });
     },
     onError: () => toast({ title: "Error", description: "Could not create event.", variant: "destructive" }),
@@ -172,7 +173,10 @@ export default function ProjectCalendar() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const numId = id.replace("stored-", "");
-      const r = await fetch(`${API_BASE}/api/calendar/events/${numId}`, { method: "DELETE" });
+      const r = await fetch(`${API_BASE}/api/calendar/events/${numId}`, {
+        method: "DELETE",
+        headers: apiHeaders(),
+      });
       if (!r.ok) throw new Error("Failed");
     },
     onSuccess: () => {
@@ -180,6 +184,31 @@ export default function ProjectCalendar() {
       toast({ title: "Deleted", description: "Event removed from calendar." });
     },
   });
+
+  // Send deadline digest email
+  const [sending, setSending] = useState(false);
+  const handleSendDigest = useCallback(async () => {
+    setSending(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/calendar/notify-deadlines`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: projectFilter || null }),
+      });
+      const result = await r.json();
+      if (!r.ok) throw new Error(result.error ?? "Failed");
+      toast({
+        title: result.sent ? "Digest sent" : "Nothing to send",
+        description: result.sent
+          ? `Deadline digest emailed for ${result.count} upcoming event${result.count !== 1 ? "s" : ""}.`
+          : result.message ?? "No urgent events in the next 7 days.",
+      });
+    } catch (err: any) {
+      toast({ title: "Email failed", description: err.message, variant: "destructive" });
+    } finally {
+      setSending(false);
+    }
+  }, [projectFilter, toast]);
 
   // Extract from document intelligence
   const handleExtract = useCallback(async () => {
@@ -261,6 +290,18 @@ export default function ProjectCalendar() {
             <option value="">All projects</option>
             {projects?.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
+          {/* Jump to today — only shown when not on current month */}
+          {(month !== today.getMonth() + 1 || year !== today.getFullYear()) && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+              onClick={() => { setMonth(today.getMonth() + 1); setYear(today.getFullYear()); setSelectedDate(todayStr); }}
+            >
+              <CalendarCheck2 className="w-4 h-4" />
+              Today
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -270,6 +311,17 @@ export default function ProjectCalendar() {
           >
             {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Extract from Docs
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2 border-primary/40 text-primary hover:bg-primary/10"
+            onClick={handleSendDigest}
+            disabled={sending}
+            title="Email a deadline digest for the next 7 days"
+          >
+            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+            Send Digest
           </Button>
           <Button
             size="sm"
@@ -474,7 +526,7 @@ export default function ProjectCalendar() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Date *</label>
+                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Start Date *</label>
                   <input
                     type="date"
                     className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -483,19 +535,29 @@ export default function ProjectCalendar() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Type</label>
-                  <select
+                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">End Date <span className="text-muted-foreground/60">(opt.)</span></label>
+                  <input
+                    type="date"
                     className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                    value={newEvent.type}
-                    onChange={e => setNewEvent(n => ({ ...n, type: e.target.value }))}
-                  >
-                    <option value="manual">Manual</option>
-                    <option value="regulatory">Regulatory</option>
-                    <option value="milestone">Milestone</option>
-                    <option value="survey">Survey</option>
-                    <option value="document">Document</option>
-                  </select>
+                    value={newEvent.endDate}
+                    min={newEvent.date || undefined}
+                    onChange={e => setNewEvent(n => ({ ...n, endDate: e.target.value }))}
+                  />
                 </div>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Type</label>
+                <select
+                  className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  value={newEvent.type}
+                  onChange={e => setNewEvent(n => ({ ...n, type: e.target.value }))}
+                >
+                  <option value="manual">Manual</option>
+                  <option value="regulatory">Regulatory</option>
+                  <option value="milestone">Milestone</option>
+                  <option value="survey">Survey</option>
+                  <option value="document">Document</option>
+                </select>
               </div>
               <div>
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Project</label>

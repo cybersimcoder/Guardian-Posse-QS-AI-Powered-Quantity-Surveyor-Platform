@@ -347,15 +347,17 @@ export default function IntelNotesPage() {
   );
 
   // Upcoming calendar deadlines (within 7 days = urgent)
+  // Use noon UTC to avoid off-by-one across time zones when comparing dates
   const today = new Date();
+  const todayNoon = new Date(today.toISOString().split("T")[0] + "T12:00:00");
   const urgentDeadlines = upcomingEvents.filter(e => {
-    const d = new Date(e.date);
-    const days = Math.floor((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const d = new Date(e.date + "T12:00:00");
+    const days = Math.floor((d.getTime() - todayNoon.getTime()) / (1000 * 60 * 60 * 24));
     return days >= 0 && days <= 7 && (e.type === "regulatory" || e.type === "milestone" || e.type === "document" || e.type === "claim-end");
   });
   const soonDeadlines = upcomingEvents.filter(e => {
-    const d = new Date(e.date);
-    const days = Math.floor((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const d = new Date(e.date + "T12:00:00");
+    const days = Math.floor((d.getTime() - todayNoon.getTime()) / (1000 * 60 * 60 * 24));
     return days > 7 && days <= 14;
   });
 
