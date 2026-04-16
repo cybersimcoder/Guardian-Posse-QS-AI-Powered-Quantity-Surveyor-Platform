@@ -7,13 +7,13 @@ const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}chilled-water-system`;
 
 /* ─── Fluid properties ───────────────────────────────────────────────────── */
-const FLUIDS: Record<string, { name: string; Cp: number; SG: number; label: string }> = {
-  water:    { name: "Water",                Cp: 1.000, SG: 1.000, label: "Pure Water" },
-  gly25:    { name: "25% Glycol",           Cp: 0.939, SG: 1.040, label: "25% Ethylene Glycol (−13 °F freeze)" },
-  gly30:    { name: "30% Glycol",           Cp: 0.918, SG: 1.048, label: "30% Ethylene Glycol (−18 °F freeze)" },
-  gly40:    { name: "40% Glycol",           Cp: 0.875, SG: 1.063, label: "40% Ethylene Glycol (−30 °F freeze)" },
-  pgly25:   { name: "25% PG",              Cp: 0.950, SG: 1.032, label: "25% Propylene Glycol (food-safe)" },
-  pgly40:   { name: "40% PG",              Cp: 0.900, SG: 1.049, label: "40% Propylene Glycol (food-safe)" },
+const FLUIDS: Record<string, { name: string; Cp: number; SG: number; visc: number; label: string }> = {
+  water:    { name: "Water",      Cp: 1.000, SG: 1.000, visc: 1.0,  label: "Pure Water" },
+  gly25:    { name: "25% EG",    Cp: 0.939, SG: 1.040, visc: 2.0,  label: "25% Ethylene Glycol (−13 °F freeze)" },
+  gly30:    { name: "30% EG",    Cp: 0.918, SG: 1.048, visc: 2.8,  label: "30% Ethylene Glycol (−18 °F freeze)" },
+  gly40:    { name: "40% EG",    Cp: 0.875, SG: 1.063, visc: 5.0,  label: "40% Ethylene Glycol (−30 °F freeze)" },
+  pgly25:   { name: "25% PG",    Cp: 0.950, SG: 1.032, visc: 2.5,  label: "25% Propylene Glycol (food-safe)" },
+  pgly40:   { name: "40% PG",    Cp: 0.900, SG: 1.049, visc: 6.0,  label: "40% Propylene Glycol (food-safe)" },
 };
 
 /* ─── Standard pipe sizes ────────────────────────────────────────────────── */
@@ -35,22 +35,23 @@ const PIPE_SIZES = [
   { nom: 36,   id: 34.500 },
 ];
 
-/* ─── Darcy-Weisbach friction loss (ft/100ft) ────────────────────────────── */
+/* ─── Darcy-Weisbach friction loss (ft of fluid per 100 ft of pipe) ─────── */
 function frictionLoss(gpm: number, idIn: number, sg: number, viscCp = 1.0): number {
-  const d   = idIn / 12;             // ft
-  const A   = Math.PI * d * d / 4;  // ft²
-  const v   = (gpm * 0.002228) / A; // ft/s
-  const mu  = viscCp * 6.72e-4;     // lb/(ft·s) @ 45°F water ~1.2cP; use 1.0 for simplicity
-  const nu  = mu / (sg * 62.4);     // ft²/s
+  const d   = idIn / 12;              // pipe ID, ft
+  const A   = Math.PI * d * d / 4;   // flow area, ft²
+  const v   = (gpm * 0.002228) / A;  // velocity, ft/s  (1 GPM = 0.002228 ft³/s)
+  const mu  = viscCp * 6.72e-4;      // dynamic viscosity, lb/(ft·s)  (1 cP = 6.72e-4)
+  const nu  = mu / (sg * 62.4);      // kinematic viscosity, ft²/s
   const Re  = v * d / nu;
-  // Colebrook-White (simplified for steel ε=0.00015ft)
+  // Colebrook-White iterative — carbon steel roughness ε = 0.00015 ft
   const eps = 0.00015;
-  let f = 0.02;
-  for (let i = 0; i < 10; i++) {
+  let f = 0.025;
+  for (let i = 0; i < 12; i++) {
     f = 1 / Math.pow(-2 * Math.log10(eps / (3.7 * d) + 2.51 / (Re * Math.sqrt(f))), 2);
   }
-  const hL = f * (1 / d) * (v * v) / (2 * 32.174); // ft per ft
-  return hL * 100 * sg; // ft/100ft (converts to pressure-equivalent)
+  // Darcy-Weisbach: hL = f × (L/D) × V²/(2g) — ft of fluid per ft of pipe; SG does NOT belong here
+  const hL = f * (1 / d) * (v * v) / (2 * 32.174);
+  return hL * 100; // ft of fluid per 100 ft of pipe
 }
 
 /* ─── Pipe velocity ──────────────────────────────────────────────────────── */
@@ -95,7 +96,7 @@ function calcSystem(
 
   const pipes: PipeOption[] = PIPE_SIZES.map(p => {
     const vel  = velocity(gpm, p.id);
-    const fric = frictionLoss(gpm, p.id, fl.SG);
+    const fric = frictionLoss(gpm, p.id, fl.SG, fl.visc); // use actual fluid viscosity
     return { ...p, vel, fric, ok: vel >= 2 && vel <= 10 && fric <= 4 };
   }).filter(p => p.nom >= 2);
 

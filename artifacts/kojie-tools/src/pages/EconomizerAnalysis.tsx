@@ -68,12 +68,14 @@ function calcEco(
     partialHrs = Math.round(freeHrs * 0.15);
   } else {
     if (ecoType === "waterside") {
-      // Free cooling when WB < CWS supply - 5°F approach
+      // Free cooling when OA WB < (CWS supply - 5°F approach temperature)
+      // Select the nearest bin at or below that threshold
       const threshold = cwsSupplyF - 5;
-      if (threshold >= 65) { freeHrs = climate.wb65; partialHrs = Math.round((climate.wb72 - climate.wb65) * 0.5); }
+      if (threshold >= 72)      { freeHrs = climate.wb72; partialHrs = Math.round((8760 - climate.wb72) * 0.3); }
+      else if (threshold >= 65) { freeHrs = climate.wb65; partialHrs = Math.round((climate.wb72 - climate.wb65) * 0.5); }
       else if (threshold >= 55) { freeHrs = climate.wb55; partialHrs = Math.round((climate.wb65 - climate.wb55) * 0.5); }
       else if (threshold >= 45) { freeHrs = climate.wb45; partialHrs = Math.round((climate.wb55 - climate.wb45) * 0.5); }
-      else { freeHrs = climate.wb35; partialHrs = Math.round((climate.wb45 - climate.wb35) * 0.5); }
+      else                      { freeHrs = climate.wb35; partialHrs = Math.round((climate.wb45 - climate.wb35) * 0.5); }
     } else if (ecoType === "airside") {
       // Airside: free cooling when OA DB < 55°F (typical DC supply air condition)
       freeHrs = climate.wb55; partialHrs = Math.round((climate.wb65 - climate.wb55) * 0.6);
