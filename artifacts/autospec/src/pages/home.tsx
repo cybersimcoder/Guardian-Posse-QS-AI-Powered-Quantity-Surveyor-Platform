@@ -30,6 +30,12 @@ export default function Home() {
           name: "Soft-Starter vs. VFD",
           description: "Which product fits: soft starter or full drive?",
           route: "/starter-selector"
+        },
+        {
+          id: "accel-time",
+          name: "Acceleration / Deceleration Time",
+          description: "NEMA WK² ramp formula · VFD Hz/s setting · kinetic energy stored",
+          route: "/accel-time"
         }
       ]
     },
@@ -97,17 +103,6 @@ export default function Home() {
       ]
     },
     {
-      title: "MOTION DYNAMICS",
-      tools: [
-        {
-          id: "accel-time",
-          name: "Acceleration / Deceleration Time",
-          description: "NEMA WK² ramp formula · VFD Hz/s setting · kinetic energy stored",
-          route: "/accel-time"
-        }
-      ]
-    },
-    {
       title: "PROCESS & SAFETY",
       tools: [
         {
@@ -145,6 +140,24 @@ export default function Home() {
           name: "PSV / Relief Valve Sizing",
           description: "API 520 Part I gas · steam · liquid sizing · backpressure correction · API orifice letter selection",
           route: "/psv-sizing"
+        },
+        {
+          id: "psm-applicability",
+          name: "PSM Applicability Checker",
+          description: "OSHA 29 CFR 1910.119 · 57-chemical Appendix A TQ table · 14 mandatory program elements · EPA RMP (40 CFR Part 68) cross-check",
+          route: "/psm-applicability"
+        },
+        {
+          id: "haz-area-class",
+          name: "Hazardous Area Classification",
+          description: "IEC 60079-10-1 · NEC Article 500 Division · NEC 505 / IEC Zone · gas group · T-class from AIT · ATEX / IECEx EPL",
+          route: "/haz-area-class"
+        },
+        {
+          id: "sff-hft",
+          name: "SFF / HFT Architectural Constraints",
+          description: "IEC 61508-2 Tables 3 & 4 · Safe Failure Fraction · Hardware Fault Tolerance · Type A/B subsystems · max achievable SIL",
+          route: "/sff-hft"
         }
       ]
     }

@@ -653,7 +653,7 @@ export default function Home() {
                     <button
                       key={tool.slug}
                       onClick={() => nav(tool.slug)}
-                      className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-white/5 transition-colors group"
+                      className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group"
                     >
                       <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
                       <div className="min-w-0">
@@ -770,7 +770,7 @@ export default function Home() {
                   <a
                     key={tool.href}
                     href={tool.href}
-                    className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-white/5 transition-colors group"
+                    className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group"
                   >
                     <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                     <div className="min-w-0">

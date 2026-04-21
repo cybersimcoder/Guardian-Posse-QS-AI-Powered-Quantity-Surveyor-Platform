@@ -211,7 +211,7 @@ export default function EACCalculator() {
 
                     {m.eac != null && (
                       <>
-                        <div className="w-full h-1.5 bg-white/5 rounded-full mb-3">
+                        <div className="w-full h-1.5 bg-border rounded-full mb-3">
                           <div className="h-full bg-primary/60 rounded-full" style={{ width: `${10 + ((m as any).pct ?? 0) * 90}%` }} />
                         </div>
                         <div className="grid grid-cols-3 gap-3 text-xs">

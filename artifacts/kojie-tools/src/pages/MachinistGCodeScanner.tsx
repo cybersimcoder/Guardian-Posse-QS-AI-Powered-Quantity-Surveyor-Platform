@@ -550,7 +550,7 @@ export default function MachinistGCodeScanner() {
                           <ChevronDown className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                         </div>
                         {isOpen && (
-                          <div className="px-4 pb-3 pt-0 border-t border-white/5">
+                          <div className="px-4 pb-3 pt-0 border-t border-border/30">
                             <p className="text-xs text-foreground/70 mt-2 leading-relaxed">{f.detail}</p>
                             {f.line && (
                               <div className="mt-2 flex items-center gap-2">

@@ -161,7 +161,7 @@ export default function HashGenerator() {
             className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs font-mono text-foreground focus:border-emerald-500 focus:outline-none"
             placeholder="Paste expected hash here…" />
           {compare.length > 10 && (
-            <div className={`rounded-lg p-3 flex gap-2 text-xs ${matchResult ? "bg-green-500/10 border border-green-500/30 text-green-300" : results.length > 0 ? "bg-red-500/10 border border-red-500/30 text-red-300" : "bg-white/5 border border-border text-muted-foreground"}`}>
+            <div className={`rounded-lg p-3 flex gap-2 text-xs ${matchResult ? "bg-green-500/10 border border-green-500/30 text-green-300" : results.length > 0 ? "bg-red-500/10 border border-red-500/30 text-red-300" : "bg-muted border border-border text-muted-foreground"}`}>
               {matchResult
                 ? <><Check className="w-3.5 h-3.5 shrink-0 mt-0.5" /> MATCH — {matchResult.algo} verified. File/value integrity confirmed.</>
                 : results.length > 0

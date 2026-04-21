@@ -334,7 +334,7 @@ export default function SCurveGenerator() {
         {/* Period Table */}
         {bacN > 0 && planned.length > 0 && (
           <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <button onClick={() => setShowTable(!showTable)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-white/5 transition-colors">
+            <button onClick={() => setShowTable(!showTable)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-foreground/5 transition-colors">
               <div className="flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" /> Period-by-Period Planned Value Table</div>
               {showTable ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -373,7 +373,7 @@ export default function SCurveGenerator() {
 
         {/* Reference */}
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <button onClick={() => setShowRef(!showRef)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-white/5 transition-colors">
+          <button onClick={() => setShowRef(!showRef)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-foreground/5 transition-colors">
             <div className="flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" /> S-Curve & EVM Reference</div>
             {showRef ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>

@@ -336,7 +336,7 @@ export default function ThermocoupleCalculator() {
 
         {/* Reference Card */}
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <button onClick={() => setShowRef(!showRef)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-white/5 transition-colors">
+          <button onClick={() => setShowRef(!showRef)} className="w-full flex items-center justify-between px-5 py-4 text-sm font-semibold text-foreground hover:bg-foreground/5 transition-colors">
             <div className="flex items-center gap-2"><Thermometer className="w-4 h-4 text-primary" /> Type Reference & Common Values</div>
             {showRef ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>

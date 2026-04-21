@@ -170,7 +170,7 @@ export default function NetworkPPSCalculator() {
                     <div key={row.bytes} className="px-4 py-2.5 flex items-center gap-4 text-sm">
                       <span className="font-mono text-foreground/60 w-32 shrink-0">{row.label}</span>
                       <span className="font-mono text-foreground font-semibold w-28 shrink-0">{mpps.toFixed(2)} Mpps</span>
-                      <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
                         <div className="h-full bg-violet-500 rounded-full" style={{ width: `${barPct}%` }} />
                       </div>
                     </div>

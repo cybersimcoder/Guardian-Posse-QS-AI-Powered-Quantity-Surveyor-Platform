@@ -191,7 +191,7 @@ export default function TechStackAdvisor() {
             {recs.slice(0, 4).map((rec, i) => (
               <div key={rec.name} className={`bg-card border rounded-xl overflow-hidden ${i === 0 ? "border-indigo-500/40" : "border-border"}`}>
                 <div className="flex items-center gap-3 p-4 cursor-pointer" onClick={() => toggle(i)}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 ${i === 0 ? "bg-indigo-500 text-foreground" : "bg-white/10 text-muted-foreground"}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 ${i === 0 ? "bg-indigo-500 text-foreground" : "bg-muted text-muted-foreground"}`}>
                     #{i+1}
                   </div>
                   <div className="flex-1">
@@ -200,7 +200,7 @@ export default function TechStackAdvisor() {
                       {i === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">Best match</span>}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden max-w-[120px]">
+                      <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden max-w-[120px]">
                         <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${rec.score}%` }} />
                       </div>
                       <span className="text-xs font-mono text-muted-foreground">{rec.score}% match</span>
@@ -225,7 +225,7 @@ export default function TechStackAdvisor() {
                     <div>
                       <p className="text-xs font-semibold text-muted-foreground mb-1.5">Deployment options</p>
                       <div className="flex flex-wrap gap-1.5">
-                        {rec.deploy.map(d => <span key={d} className="text-xs px-2 py-0.5 rounded-full bg-white/5 border border-border text-muted-foreground font-mono">{d}</span>)}
+                        {rec.deploy.map(d => <span key={d} className="text-xs px-2 py-0.5 rounded-full bg-muted border border-border text-muted-foreground font-mono">{d}</span>)}
                       </div>
                     </div>
                   </div>

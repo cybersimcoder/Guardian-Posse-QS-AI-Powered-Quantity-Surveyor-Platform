@@ -214,7 +214,7 @@ export default function HTTPSecurityHeaders() {
                   <p className="text-xs text-muted-foreground">{score.earned}/{score.total} points</p>
                 </div>
               </div>
-              <div className="mt-2 h-2 bg-white/10 rounded-full overflow-hidden">
+              <div className="mt-2 h-2 bg-border rounded-full overflow-hidden">
                 <div className={`h-full rounded-full transition-all ${grade.bg}`} style={{ width: `${score.pct}%` }} />
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function HTTPSecurityHeaders() {
             <div key={r.name} className={`bg-card border rounded-xl overflow-hidden ${r.ok && !r.warn ? "border-green-500/20" : r.ok && r.warn ? "border-yellow-500/20" : !raw.trim() ? "border-border" : "border-red-500/20"}`}>
               <div className="px-4 py-3 flex items-start gap-3">
                 <div className="shrink-0 mt-0.5">
-                  {!raw.trim() ? <div className="w-4 h-4 rounded-full bg-white/10" /> :
+                  {!raw.trim() ? <div className="w-4 h-4 rounded-full bg-muted" /> :
                    r.ok && !r.warn ? <CheckCircle className="w-4 h-4 text-green-400" /> :
                    r.ok && r.warn ? <AlertTriangle className="w-4 h-4 text-yellow-400" /> :
                    <XCircle className="w-4 h-4 text-red-400" />}

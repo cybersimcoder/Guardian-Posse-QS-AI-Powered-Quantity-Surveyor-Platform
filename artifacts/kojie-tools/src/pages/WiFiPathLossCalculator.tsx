@@ -183,7 +183,7 @@ export default function WiFiPathLossCalculator() {
                     <span className="font-mono text-foreground/50 w-20 shrink-0">{row.loss} dB loss</span>
                     <span className="font-mono text-foreground w-24 shrink-0">{row.rxPow} dBm</span>
                     <div className={`text-xs font-semibold ${row.g.color} shrink-0 w-20`}>{row.g.label}</div>
-                    <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${row.g.bar}`} style={{ width: `${Math.max(0, Math.min(100, ((parseFloat(row.margin) + 10) / 45) * 100))}%` }} />
                     </div>
                   </div>

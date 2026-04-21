@@ -31,7 +31,7 @@ function cvss(av: AV, ac: AC, pr: PR, ui: UI, s: S, c: CI, i: CI, a: CI) {
 }
 
 function severity(score: number) {
-  if (score === 0) return { label: "None",     color: "text-muted-foreground", bg: "bg-white/5",         bar: "bg-white/20" };
+  if (score === 0) return { label: "None",     color: "text-muted-foreground", bg: "bg-muted",          bar: "bg-border" };
   if (score < 4)  return { label: "Low",       color: "text-green-400",        bg: "bg-green-500/10",    bar: "bg-green-500" };
   if (score < 7)  return { label: "Medium",    color: "text-yellow-400",       bg: "bg-yellow-500/10",   bar: "bg-yellow-500" };
   if (score < 9)  return { label: "High",      color: "text-orange-400",       bg: "bg-orange-500/10",   bar: "bg-orange-500" };
@@ -146,7 +146,7 @@ export default function CVSSCalculator() {
             opts={[{ label:"None", value:"N", sub:"A:N" },{ label:"Low", value:"L", sub:"A:L" },{ label:"High", value:"H", sub:"A:H" }]} />
         </div>
 
-        <div className={`rounded-xl border p-5 ${sev.bg} border-white/10`}>
+        <div className={`rounded-xl border p-5 ${sev.bg} border-border`}>
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">CVSS v3.1 Base Score</p>
@@ -156,7 +156,7 @@ export default function CVSSCalculator() {
               </div>
             </div>
             <div className="flex-1 min-w-[200px]">
-              <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+              <div className="h-3 bg-border rounded-full overflow-hidden">
                 <div className={`h-full rounded-full transition-all duration-500 ${sev.bar}`} style={{ width: `${score * 10}%` }} />
               </div>
               <div className="flex justify-between text-[10px] text-muted-foreground mt-1 font-mono">

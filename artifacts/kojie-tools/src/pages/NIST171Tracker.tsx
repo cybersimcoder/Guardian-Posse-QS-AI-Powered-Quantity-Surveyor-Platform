@@ -93,7 +93,7 @@ export default function NIST171Tracker() {
               <span className={`text-4xl font-mono font-black ${scoreColor}`}>{r.totalScore.toFixed(0)}</span>
               <span className="text-lg text-muted-foreground font-mono">/ {r.totalPossible} ({r.overallPct}%)</span>
             </div>
-            <div className="mt-2 h-2 bg-white/10 rounded-full overflow-hidden">
+            <div className="mt-2 h-2 bg-border rounded-full overflow-hidden">
               <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${r.overallPct}%` }} />
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function NIST171Tracker() {
                     <span className="text-[10px] text-muted-foreground font-mono">{f.count} requirements</span>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${f.pct >= 100 ? "bg-green-400" : f.pct >= 50 ? "bg-yellow-400" : "bg-red-400"}`}
                         style={{ width: `${f.pct}%` }} />
                     </div>
@@ -138,7 +138,7 @@ export default function NIST171Tracker() {
                 <div className="flex gap-1.5 shrink-0">
                   {(["met", "partial", "not"] as Status[]).map(s => (
                     <button key={s} onClick={e => { e.stopPropagation(); setStatus(f.abbr, s); }}
-                      className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors ${f.s === s ? STATUS_COLORS[s] : "bg-background border-border text-muted-foreground hover:border-white/30"}`}>
+                      className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors ${f.s === s ? STATUS_COLORS[s] : "bg-background border-border text-muted-foreground hover:border-border"}`}>
                       {STATUS_LABELS[s]}
                     </button>
                   ))}

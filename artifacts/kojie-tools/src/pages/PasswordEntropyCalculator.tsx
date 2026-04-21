@@ -146,7 +146,7 @@ export default function PasswordEntropyCalculator() {
                   { k: "digits",  l: "0–9 (10)" },
                   { k: "symbols", l: "Symbols (32)" },
                 ].map(({ k, l }) => (
-                  <span key={k} className={`text-xs px-2 py-0.5 rounded-full border font-mono ${(r.sets as Record<string,boolean>)[k] ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" : "bg-white/5 border-border text-muted-foreground/40"}`}>
+                  <span key={k} className={`text-xs px-2 py-0.5 rounded-full border font-mono ${(r.sets as Record<string,boolean>)[k] ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" : "bg-muted border-border text-muted-foreground/60"}`}>
                     {(r.sets as Record<string,boolean>)[k] ? "✓" : "·"} {l}
                   </span>
                 ))}
@@ -193,7 +193,7 @@ export default function PasswordEntropyCalculator() {
 
         <div className="bg-card border border-border rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <div className="flex-1 h-2.5 bg-white/10 rounded-full overflow-hidden">
+            <div className="flex-1 h-2.5 bg-border rounded-full overflow-hidden">
               <div className={`h-full rounded-full transition-all duration-500 ${r.g.bg}`} style={{ width: `${Math.min(100, r.bits * 100/128)}%` }} />
             </div>
             <span className="text-xs font-mono text-muted-foreground">{r.bits.toFixed(1)} / 128 bits</span>

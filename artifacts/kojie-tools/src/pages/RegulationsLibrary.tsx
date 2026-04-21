@@ -1225,32 +1225,32 @@ function StandardCard({ std }: { std: Standard }) {
   const Icon = d.icon;
 
   return (
-    <div className={`rounded-xl border ${d.border} bg-white/3 hover:bg-white/5 transition-all duration-200`}>
+    <div className={`rounded-xl border ${d.border} bg-card hover:bg-card/80 transition-all duration-200`}>
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className={`mt-0.5 p-2 rounded-lg bg-white/5 shrink-0 ${d.color}`}>
+            <div className={`mt-0.5 p-2 rounded-lg bg-muted/50 shrink-0 ${d.color}`}>
               <Icon className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className={`font-mono text-sm font-bold ${d.color}`}>{std.code}</span>
-                <span className="text-xs text-white/40 bg-white/5 border border-white/10 rounded px-2 py-0.5">{std.edition}</span>
-                <span className="text-xs text-white/30 bg-white/5 rounded px-2 py-0.5">{std.publisher}</span>
+                <span className="text-xs text-muted-foreground bg-muted border border-border rounded px-2 py-0.5">{std.edition}</span>
+                <span className="text-xs text-muted-foreground/70 bg-muted rounded px-2 py-0.5">{std.publisher}</span>
               </div>
-              <h3 className="text-foreground/90 text-sm font-semibold leading-snug">{std.title}</h3>
+              <h3 className="text-foreground text-sm font-semibold leading-snug">{std.title}</h3>
             </div>
           </div>
           <button
             onClick={() => setOpen(!open)}
-            className="text-white/30 hover:text-white/60 transition-colors shrink-0 mt-1"
+            className="text-muted-foreground hover:text-foreground transition-colors shrink-0 mt-1"
             aria-label="Toggle details"
           >
             {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
         </div>
 
-        <p className="mt-3 text-sm text-white/55 leading-relaxed">{std.scope}</p>
+        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{std.scope}</p>
 
         {/* Related Tools */}
         {std.tools.length > 0 && (
@@ -1259,7 +1259,7 @@ function StandardCard({ std }: { std: Standard }) {
               <Link
                 key={t.path}
                 to={t.path}
-                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-300 hover:bg-orange-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors"
               >
                 <Calculator className="w-3 h-3" />
                 {t.name}
@@ -1270,18 +1270,18 @@ function StandardCard({ std }: { std: Standard }) {
 
         {/* Expanded details */}
         {open && (
-          <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
+          <div className="mt-4 pt-4 border-t border-border space-y-3">
             {std.keyArticles && (
               <div>
-                <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-1.5">Key Articles / Sections</p>
-                <p className="text-sm text-white/65 leading-relaxed font-mono">{std.keyArticles}</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-1.5">Key Articles / Sections</p>
+                <p className="text-sm text-muted-foreground leading-relaxed font-mono">{std.keyArticles}</p>
               </div>
             )}
             <div>
-              <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-1.5">Tags</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-1.5">Tags</p>
               <div className="flex flex-wrap gap-1.5">
                 {std.tags.map((tag) => (
-                  <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/40">
+                  <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-muted border border-border text-muted-foreground">
                     {tag}
                   </span>
                 ))}
@@ -1333,31 +1333,31 @@ export default function RegulationsLibrary() {
         canonical="/regulations-library"
       />
 
-      <div className="regulations-page min-h-screen bg-gray-950 text-white">
+      <div className="regulations-page min-h-screen bg-background text-foreground">
         {/* Hero */}
-        <div className="bg-gradient-to-b from-orange-950/30 to-transparent border-b border-white/10">
+        <div className="bg-gradient-to-b from-primary/5 to-transparent border-b border-border">
           <div className="max-w-6xl mx-auto px-4 py-14 text-center">
-            <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/20 rounded-full px-4 py-1.5 mb-5">
-              <BookOpen className="w-4 h-4 text-orange-400" />
-              <span className="text-orange-300 text-sm font-medium">{STANDARDS.length} Standards Indexed</span>
+            <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-5">
+              <BookOpen className="w-4 h-4 text-primary" />
+              <span className="text-primary text-sm font-medium">{STANDARDS.length} Standards Indexed</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-foreground">
               Engineering Standards &<br />
-              <span className="text-orange-400">Regulations Library</span>
+              <span className="text-primary">Regulations Library</span>
             </h1>
-            <p className="text-white/55 text-lg max-w-2xl mx-auto leading-relaxed">
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
               Every major code, standard, and regulation cited in Kojie.works calculators — cross-referenced, searchable, and linked to the tools that implement them. From NEC 2023 to 10 CFR 20 to ASME B31.1.
             </p>
 
             {/* Search */}
             <div className="mt-8 max-w-xl mx-auto relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by code, title, publisher, or keyword…"
-                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500/50 text-sm"
+                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 text-sm"
               />
             </div>
           </div>
@@ -1375,8 +1375,8 @@ export default function RegulationsLibrary() {
                   onClick={() => setActiveDomain(d.key)}
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all ${
                     active
-                      ? "bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/25"
-                      : "text-white/40 border-white/10 hover:border-orange-400/50 hover:text-orange-200/70"
+                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/25"
+                      : "text-muted-foreground border-border hover:border-primary/50 hover:text-primary"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -1391,14 +1391,14 @@ export default function RegulationsLibrary() {
 
           {/* Results Summary */}
           <div className="flex items-center justify-between mb-5">
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-muted-foreground">
               {filtered.length} of {STANDARDS.length} standards
               {query && <span className="ml-1">matching {'"'}{query}{'"'}</span>}
             </p>
             {query && (
               <button
                 onClick={() => setQuery("")}
-                className="text-xs text-orange-400 hover:text-orange-300 transition-colors"
+                className="text-xs text-primary hover:text-primary/80 transition-colors"
               >
                 Clear search
               </button>
@@ -1407,7 +1407,7 @@ export default function RegulationsLibrary() {
 
           {/* Grid */}
           {filtered.length === 0 ? (
-            <div className="text-center py-24 text-white/30">
+            <div className="text-center py-24 text-muted-foreground">
               <Search className="w-10 h-10 mx-auto mb-4 opacity-40" />
               <p className="text-lg">No standards match your search.</p>
               <p className="text-sm mt-1">Try a code (NEC, API, IEEE), publisher, or keyword.</p>
@@ -1421,7 +1421,7 @@ export default function RegulationsLibrary() {
           )}
 
           {/* Footer note */}
-          <div className="mt-14 p-5 rounded-xl border border-white/10 bg-white/3 text-sm text-white/40 text-center leading-relaxed">
+          <div className="mt-14 p-5 rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground text-center leading-relaxed">
             <Shield className="w-5 h-5 mx-auto mb-2 text-orange-400/50" />
             All standards summaries are for informational reference only. Always consult the current published edition of the standard and a licensed professional engineer for design decisions. Standards are revised periodically — verify editions with the issuing organization before use.
           </div>

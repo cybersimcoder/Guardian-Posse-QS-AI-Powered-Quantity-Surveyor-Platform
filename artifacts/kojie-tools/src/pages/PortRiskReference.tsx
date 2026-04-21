@@ -101,7 +101,7 @@ export default function PortRiskReference() {
           <div className="flex gap-1.5 flex-wrap">
             {(["All", ...RISK_ORDER.slice(0, 4)] as const).map(r => (
               <button key={r} onClick={() => setFilter(r as Risk | "All")}
-                className={`text-xs px-3 py-2 rounded-xl border font-mono transition-colors ${filter === r ? (r === "All" ? "bg-white/15 border-white/30 text-foreground" : `${RISK_BG[r as Risk]} ${RISK_COLORS[r as Risk]}`) : "bg-background border-border text-muted-foreground hover:border-white/20"}`}>
+                className={`text-xs px-3 py-2 rounded-xl border font-mono transition-colors ${filter === r ? (r === "All" ? "bg-muted border-border text-foreground font-semibold" : `${RISK_BG[r as Risk]} ${RISK_COLORS[r as Risk]}`) : "bg-background border-border text-muted-foreground hover:border-border"}`}>
                 {r}
               </button>
             ))}
