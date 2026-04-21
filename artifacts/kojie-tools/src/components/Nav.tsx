@@ -37,6 +37,7 @@ export const CATEGORIES = [
       { label: "Decon Method Selector",     path: "/decon-method-selector",         desc: "Required DF → recommended technique" },
       { label: "Groundwater Dose Model",   path: "/groundwater-dose-model",        desc: "Soil → leachate → well dose · RESRAD · NUREG-1757" },
       { label: "Decom Cost Estimate",      path: "/decom-cost-estimate",           desc: "10 CFR 50.75 · NUREG/CR-6174 WBS cost estimator" },
+      { label: "50.59 Change Screener",    path: "/cfr-5059-screener",             desc: "10 CFR 50.59 — 8-criterion LAR vs. NLAR evaluation" },
     ],
   },
   {

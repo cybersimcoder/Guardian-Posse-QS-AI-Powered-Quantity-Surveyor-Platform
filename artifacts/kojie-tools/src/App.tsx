@@ -155,6 +155,7 @@ import BlogPost from "@/pages/BlogPost";
 import MarsSimLanding from "@/pages/MarsSimLanding";
 import GroundwaterDoseModel from "@/pages/GroundwaterDoseModel";
 import DecomCostEstimate from "@/pages/DecomCostEstimate";
+import CFR5059Screener from "@/pages/CFR5059Screener";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
 import ContainerizedDCPowerBalance from "@/pages/ContainerizedDCPowerBalance";
 import GasGeneratorFleetTopology from "@/pages/GasGeneratorFleetTopology";
@@ -265,6 +266,7 @@ function Router() {
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/groundwater-dose-model" component={GroundwaterDoseModel} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
+          <Route path="/cfr-5059-screener" component={CFR5059Screener} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
           <Route path="/marssim-software" component={MarsSimLanding} />
