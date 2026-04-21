@@ -415,12 +415,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     }>
       {/* Logo */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
-        <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center shrink-0">
-          <Atom className="w-4 h-4 text-orange-400" />
+        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <Atom className="w-4 h-4 text-emerald-400" />
         </div>
         <div className="flex-1 min-w-0">
           <h1 className="font-display font-black leading-none tracking-wider text-base">
-            <span className="text-orange-400">KOJIE</span><span className="text-foreground">.WORKS</span>
+            <span className="text-emerald-400">KOJIE</span><span className="text-foreground">.WORKS</span>
           </h1>
           <a
             href="https://gpcybersecurity.com"
@@ -447,7 +447,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         {/* Project Nav — grouped */}
         {projectId && projectNavGroups.map((group) => (
           <div key={group.label}>
-            <h2 className="text-[10px] font-mono font-bold text-orange-400/80 uppercase tracking-widest mb-2 px-2">
+            <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
               {group.label}
             </h2>
             <nav className="space-y-0.5">
@@ -463,20 +463,20 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                       isActive
-                        ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
+                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                         : isOrange
-                        ? "text-orange-400 hover:bg-orange-500/10 hover:text-orange-300"
+                        ? "text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
                         : isTeal
-                        ? "text-zinc-200 hover:bg-orange-500/5 hover:text-orange-200"
-                        : "text-zinc-200 hover:bg-orange-500/5 hover:text-orange-200"
+                        ? "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
+                        : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
                     )}
                   >
                     <item.icon className={cn(
                       "w-4 h-4 shrink-0",
-                      isActive ? "text-orange-400"
-                      : isOrange ? "text-orange-400/80 group-hover:text-orange-300"
-                      : isTeal ? "text-zinc-400 group-hover:text-orange-300"
-                      : "text-zinc-400 group-hover:text-orange-300"
+                      isActive ? "text-emerald-400"
+                      : isOrange ? "text-emerald-400/80 group-hover:text-emerald-300"
+                      : isTeal ? "text-zinc-400 group-hover:text-emerald-300"
+                      : "text-zinc-400 group-hover:text-emerald-300"
                     )} />
                     {item.name}
                   </Link>
@@ -489,7 +489,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         {/* Global Nav — grouped */}
         {globalNavGroups.map((group) => (
           <div key={group.label}>
-            <h2 className="text-[10px] font-mono font-bold text-orange-400/80 uppercase tracking-widest mb-2 px-2">
+            <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
               {group.label}
             </h2>
             <nav className="space-y-0.5">
@@ -504,20 +504,20 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                       isActive
-                        ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
+                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                         : isOrange
-                        ? "text-orange-400 hover:bg-orange-500/10 hover:text-orange-300"
+                        ? "text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
                         : isTeal
-                        ? "text-zinc-200 hover:bg-orange-500/5 hover:text-orange-200"
-                        : "text-zinc-200 hover:bg-orange-500/5 hover:text-orange-200"
+                        ? "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
+                        : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
                     )}
                   >
                     <item.icon className={cn(
                       "w-4 h-4 shrink-0",
-                      isActive ? "text-orange-400"
-                      : isOrange ? "text-orange-400/80 group-hover:text-orange-300"
-                      : isTeal ? "text-zinc-400 group-hover:text-orange-300"
-                      : "text-zinc-400 group-hover:text-orange-300"
+                      isActive ? "text-emerald-400"
+                      : isOrange ? "text-emerald-400/80 group-hover:text-emerald-300"
+                      : isTeal ? "text-zinc-400 group-hover:text-emerald-300"
+                      : "text-zinc-400 group-hover:text-emerald-300"
                     )} />
                     {item.name}
                   </Link>
@@ -529,8 +529,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
         {/* Pro Tools */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold text-orange-400/80 uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5">
-            <Star className="w-3 h-3 text-orange-400" />
+          <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5">
+            <Star className="w-3 h-3 text-emerald-400" />
             Pro Tools
           </h2>
           <nav className="space-y-0.5">
@@ -543,12 +543,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group",
                     isActive
-                      ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
-                      : "text-orange-300 hover:bg-orange-500/10 hover:text-orange-200"
+                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                      : "text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
                   )}
                   title={item.desc}
                 >
-                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-orange-400" : "text-orange-400/70 group-hover:text-orange-300")} />
+                  <item.icon className={cn("w-3.5 h-3.5 shrink-0", isActive ? "text-emerald-400" : "text-emerald-400/70 group-hover:text-emerald-300")} />
                   <span className="flex-1 truncate">{item.name}</span>
                 </Link>
               );
@@ -560,10 +560,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                 href={item.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-orange-300 hover:bg-orange-500/10 hover:text-orange-200"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 group text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
                 title={item.desc}
               >
-                <item.icon className="w-3.5 h-3.5 shrink-0 text-orange-400/60 group-hover:text-orange-300" />
+                <item.icon className="w-3.5 h-3.5 shrink-0 text-emerald-400/60 group-hover:text-emerald-300" />
                 <span className="flex-1 truncate">{item.name}</span>
                 <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
               </a>
@@ -573,7 +573,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
         {/* Categorized Calculators */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold text-orange-400/80 uppercase tracking-widest mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
             Calculators
           </h2>
           <div className="space-y-1">
@@ -589,15 +589,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
-                        ? "text-orange-400 bg-orange-500/10"
-                        : "text-orange-400/90 hover:text-orange-300 hover:bg-orange-500/5"
+                        ? "text-emerald-400 bg-emerald-500/10"
+                        : "text-emerald-400/90 hover:text-emerald-300 hover:bg-emerald-500/5"
                     )}
                   >
                     <span>{cat.label}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-orange-400/80" : "text-orange-400/60"
+                        isCatActive ? "text-emerald-400/80" : "text-emerald-400/60"
                       )}>
                         {cat.tools.length}
                       </span>
@@ -622,13 +622,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-orange-500/10 text-orange-400"
-                                : "text-zinc-200 hover:bg-orange-500/5 hover:text-orange-200"
+                                ? "bg-emerald-500/10 text-emerald-400"
+                                : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-orange-400" : "text-zinc-400 group-hover:text-orange-300"
+                              isActive ? "text-emerald-400" : "text-zinc-400 group-hover:text-emerald-300"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />

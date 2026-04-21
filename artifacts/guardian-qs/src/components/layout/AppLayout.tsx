@@ -8,17 +8,17 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
     <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center">
-          <Atom className="w-3.5 h-3.5 text-orange-400" />
+        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+          <Atom className="w-3.5 h-3.5 text-emerald-400" />
         </div>
         <span className="font-display font-black text-sm tracking-wider leading-none">
-          <span className="text-orange-400">KOJIE</span>
+          <span className="text-emerald-400">KOJIE</span>
           <span className="text-foreground">.WORKS</span>
         </span>
       </div>
       <button
         onClick={onOpenNav}
-        className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:border-orange-500/40 hover:text-orange-400 transition-colors"
+        className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
         aria-label="Open navigation menu"
       >
         <Menu className="w-5 h-5" />
