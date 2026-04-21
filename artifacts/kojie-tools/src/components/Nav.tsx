@@ -406,7 +406,7 @@ export default function Nav() {
                     className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
-                        : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
+                        : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                     }`}
                   >
                     {cat.label}
@@ -429,7 +429,7 @@ export default function Nav() {
                             (tool as any).header ? (
                               <div
                                 key={`header-${i}`}
-                                className="col-span-2 px-2 pt-3 pb-1 text-[9px] font-mono font-bold text-orange-400 uppercase tracking-widest border-b border-orange-400/20 mb-1 mt-1 first:mt-0"
+                                className="col-span-2 px-2 pt-3 pb-1 text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
                               >
                                 {(tool as any).header}
                               </div>
@@ -537,7 +537,7 @@ export default function Nav() {
                 className={`px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-200 ${
                   isTopActive(l.path)
                     ? "text-primary bg-primary/10"
-                    : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
+                    : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                 }`}
               >
                 {l.label}
@@ -545,7 +545,7 @@ export default function Nav() {
             ))}
             <a
               href="/autospec/"
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-orange-400/30 text-orange-400 hover:text-orange-300 hover:bg-primary/10 hover:border-orange-400/60 transition-all"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-emerald-400/30 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 hover:border-emerald-400/60 transition-all"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC ↗
@@ -606,7 +606,7 @@ export default function Nav() {
                   className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg transition-all ${
                     activeCategoryKey === cat.key
                       ? "text-primary bg-primary/10"
-                      : "text-orange-400 hover:text-orange-300 hover:bg-primary/10"
+                      : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                   }`}
                 >
                   {cat.label}
@@ -616,7 +616,7 @@ export default function Nav() {
                   <div className="pl-3 mt-0.5 space-y-0.5">
                     {cat.tools.map((tool, i) => (
                       (tool as any).header ? (
-                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[9px] font-mono font-bold text-orange-400 uppercase tracking-widest border-b border-orange-400/20">
+                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20">
                           {(tool as any).header}
                         </div>
                       ) : tool.href ? (
@@ -692,7 +692,7 @@ export default function Nav() {
               onClick={toggleTheme}
               className="flex items-center gap-2 w-full mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm hover:bg-white/5 transition-colors"
             >
-              {theme === "dark" ? <Sun className="w-4 h-4 text-orange-400" /> : <Moon className="w-4 h-4 text-orange-400" />}
+              {theme === "dark" ? <Sun className="w-4 h-4 text-emerald-400" /> : <Moon className="w-4 h-4 text-emerald-400" />}
               {theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             </button>
             <a
