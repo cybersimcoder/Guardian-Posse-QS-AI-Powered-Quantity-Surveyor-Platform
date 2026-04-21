@@ -38,6 +38,8 @@ export const CATEGORIES = [
       { label: "Groundwater Dose Model",   path: "/groundwater-dose-model",        desc: "Soil → leachate → well dose · RESRAD · NUREG-1757" },
       { label: "Decom Cost Estimate",      path: "/decom-cost-estimate",           desc: "10 CFR 50.75 · NUREG/CR-6174 WBS cost estimator" },
       { label: "50.59 Change Screener",    path: "/cfr-5059-screener",             desc: "10 CFR 50.59 — 8-criterion LAR vs. NLAR evaluation" },
+      { label: "NFPA 72 Detector Spacing", path: "/nfpa72-detector-spacing",        desc: "Spot heat & smoke — NFPA 72 Table 17.6.3.5.1 · 10 CFR 50 App. R" },
+      { label: "Confined Space Classifier", path: "/confined-space-classifier",     desc: "OSHA 1910.146 — PRCS vs. NPCS · atmospheric monitoring · permit checklist" },
     ],
   },
   {

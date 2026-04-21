@@ -156,6 +156,8 @@ import MarsSimLanding from "@/pages/MarsSimLanding";
 import GroundwaterDoseModel from "@/pages/GroundwaterDoseModel";
 import DecomCostEstimate from "@/pages/DecomCostEstimate";
 import CFR5059Screener from "@/pages/CFR5059Screener";
+import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
+import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
 import ContainerizedDCPowerBalance from "@/pages/ContainerizedDCPowerBalance";
 import GasGeneratorFleetTopology from "@/pages/GasGeneratorFleetTopology";
@@ -267,6 +269,8 @@ function Router() {
           <Route path="/groundwater-dose-model" component={GroundwaterDoseModel} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />
+          <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />
+          <Route path="/confined-space-classifier" component={ConfinedSpaceClassifier} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
           <Route path="/marssim-software" component={MarsSimLanding} />
