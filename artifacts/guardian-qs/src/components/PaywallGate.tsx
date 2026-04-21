@@ -912,17 +912,19 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider mb-6">
-              <Atom className="w-3 h-3 animate-pulse" />
-              Nuclear Decommissioning Platform
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
+                <Atom className="w-3 h-3 animate-pulse" />
+                Nuclear Decommissioning Platform
+              </div>
             </div>
 
-            <h2 className="text-4xl font-display font-black leading-tight mb-4">
+            <h2 className="text-4xl font-display font-black leading-tight mb-4 text-center">
               <span style={{ color: "#d4a843" }}>The D&amp;D Report</span><br />
               <span className="text-primary">NRC Reviewers</span><br />
               <span className="text-foreground">Accept First Time.</span>
             </h2>
-            <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm">
+            <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm text-center mx-auto">
               MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team gets 200+ free engineering calculators, no account ever needed.
             </p>
 
