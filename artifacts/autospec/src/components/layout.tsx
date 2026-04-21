@@ -36,15 +36,19 @@ const categories = [
   {
     title: "PROCESS & SAFETY",
     tools: [
-      { name: "PID Loop Tuning",       route: "/pid-tuning" },
-      { name: "Control Valve Cv",      route: "/control-valve-cv" },
-      { name: "SIL / PFD Calculator",  route: "/sil-pfd" },
-      { name: "LOPA",                  route: "/lopa" },
-      { name: "Alarm Rationalization",   route: "/alarm-rationalization" },
-      { name: "PSV / Relief Valve",      route: "/psv-sizing" },
-      { name: "PSM Applicability",       route: "/psm-applicability" },
-      { name: "Haz. Area Classification",route: "/haz-area-class" },
-      { name: "SFF / HFT (IEC 61508)",  route: "/sff-hft" }
+      { name: "PID Loop Tuning",            route: "/pid-tuning" },
+      { name: "Control Valve Cv",           route: "/control-valve-cv" },
+      { name: "SIL / PFD Calculator",       route: "/sil-pfd" },
+      { name: "LOPA",                       route: "/lopa" },
+      { name: "Alarm Rationalization",      route: "/alarm-rationalization" },
+      { name: "PSV / Relief Valve",         route: "/psv-sizing" },
+      { name: "PSM Applicability",          route: "/psm-applicability" },
+      { name: "Haz. Area Classification",   route: "/haz-area-class" },
+      { name: "SFF / HFT (IEC 61508)",      route: "/sff-hft" },
+      { name: "API 521 Flare Load",         route: "/api521-flare" },
+      { name: "ISA-106 Proc. Automation",   route: "/isa106-proc-auto" },
+      { name: "IEC 60079-14 Ex Install",    route: "/iec60079-14-install" },
+      { name: "EPA RMP / 40 CFR 68",        route: "/epa-rmp-screening" }
     ]
   }
 ];

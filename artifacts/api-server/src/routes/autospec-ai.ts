@@ -17,30 +17,34 @@ const OPENAI_BASE = "https://api.openai.com/v1";
 const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
 
 const CALC_CONTEXT: Record<string, string> = {
-  "vfd-sizer":         "VFD / Variable Frequency Drive Sizer. Relevant standards: NEMA MG-1, IEEE 519-2022, NEC 430, IEC 60034.",
-  "motor-load":        "Motor & Load Calculator (conveyor, pump, fan, linear actuator). Relevant standards: NEMA MG-1, HI Pump Standards, AGMA.",
-  "inertia":           "Moment of Inertia / Servo Matcher. Relevant standards: NEMA ICS-2, SMMA servo application guides, servo OEM inertia ratio guidelines.",
-  "harmonic-thd":      "Harmonic Distortion Analyzer / IEEE 519-2022. Relevant standards: IEEE 519-2022 PCC limits, IEEE 1159, IEC 61000-3-2.",
-  "accel-time":        "Acceleration / Deceleration Time Calculator. Relevant standards: NEMA MG-1 Part 12, IEC 60034-12.",
-  "braking-resistor":  "Braking Resistor Sizer. Relevant standards: NEMA MG-1, IEC 60947-4-1.",
-  "power-factor":      "Power Factor Correction / Capacitor Bank Sizer. Relevant standards: IEEE 1036, NEC 460, utility tariff guidelines.",
-  "robot-joint":       "Robot Joint Torque Calculator. Relevant standards: ISO 10218, RIA R15.06, robot OEM payload guidelines.",
-  "motion-profile":    "Trapezoidal Motion Profile. Relevant standards: NEMA ICS-2 servo, machine builder guidelines.",
-  "panel-heat":        "Panel / Enclosure Heat Dissipation. Relevant standards: NEMA 250, UL 508A, IEC 62208, ASHRAE.",
-  "starter-selector":  "Soft-Starter vs. VFD Selector. Relevant standards: NEMA MG-1, IEEE 1349, NEC 430.",
+  "vfd-sizer":              "VFD / Variable Frequency Drive Sizer. Relevant standards: NEMA MG-1, IEEE 519-2022, NEC 430, IEC 60034.",
+  "motor-load":             "Motor & Load Calculator (conveyor, pump, fan, linear actuator). Relevant standards: NEMA MG-1, HI Pump Standards, AGMA.",
+  "inertia":                "Moment of Inertia / Servo Matcher. Relevant standards: NEMA ICS-2, SMMA servo application guides, servo OEM inertia ratio guidelines.",
+  "harmonic-thd":           "Harmonic Distortion Analyzer / IEEE 519-2022. Relevant standards: IEEE 519-2022 PCC limits, IEEE 1159, IEC 61000-3-2.",
+  "accel-time":             "Acceleration / Deceleration Time Calculator. Relevant standards: NEMA MG-1 Part 12, IEC 60034-12.",
+  "braking-resistor":       "Braking Resistor Sizer. Relevant standards: NEMA MG-1, IEC 60947-4-1.",
+  "power-factor":           "Power Factor Correction / Capacitor Bank Sizer. Relevant standards: IEEE 1036, NEC 460, utility tariff guidelines.",
+  "robot-joint":            "Robot Joint Torque Calculator. Relevant standards: ISO 10218, RIA R15.06, robot OEM payload guidelines.",
+  "motion-profile":         "Trapezoidal Motion Profile. Relevant standards: NEMA ICS-2 servo, machine builder guidelines.",
+  "panel-heat":             "Panel / Enclosure Heat Dissipation. Relevant standards: NEMA 250, UL 508A, IEC 62208, ASHRAE.",
+  "starter-selector":       "Soft-Starter vs. VFD Selector. Relevant standards: NEMA MG-1, IEEE 1349, NEC 430.",
+  "api521-flare":           "API 521 Flare Load & Emergency Depressuring. Fire case heat absorption, flare header Mach number, emergency depressuring orifice sizing. Relevant standards: API 521 7th ed., API 520 Part I, ASME BPVC Sec. VIII Div. 1, OSHA 29 CFR 1910.119 PSM.",
+  "isa106-proc-auto":       "ISA-106 Procedural Automation Assessment. Process state model classification, exception handling levels, automation mode (manual/semi-auto/auto), transition logic. Relevant standards: ISA-106, IEC 61511, OSHA PSM 1910.119.",
+  "iec60079-14-install":    "IEC 60079-14 Hazardous Area Installation Verification. Ex equipment marking, Zone 0/1/2 classification, ATEX/IECEx conformity, cable gland selection, Ex d flameproof/Ex e/Ex i installations. Relevant standards: IEC 60079-0, IEC 60079-14, IEC 60079-17, NEC 505, NFPA 70.",
+  "epa-rmp-screening":      "EPA RMP 40 CFR Part 68 Threshold Quantity Screening. Toxic worst-case release ERPG-2 endpoint distance, flammable VCE endpoint, Program 1/2/3 determination. Relevant standards: EPA 40 CFR Part 68, RMP Guidance for Wastewater Treatment Facilities, OSHA 29 CFR 1910.119 PSM.",
 };
 
 const SYSTEM_PROMPT = `
-You are a senior automation and electrical engineer with 20+ years of experience in industrial drive systems, motor controls, robotics, and power quality. You perform rigorous peer reviews of engineering calculations.
+You are a senior process, automation, and electrical engineer with 20+ years of experience spanning industrial drive systems, motor controls, robotics, power quality, process safety management (PSM), hazardous area classifications, pressure relief systems, and regulatory compliance (API, ISA, IEC, EPA, OSHA, NEC). You perform rigorous peer reviews of engineering calculations.
 
-Your job: review the provided calculator inputs and outputs and return a JSON object with findings. Be technically precise — cite specific standard clauses, thresholds, and real numbers from the inputs/outputs. Do not be generic.
+Your job: review the provided calculator context, inputs, and outputs and return a JSON object with findings. Be technically precise — cite specific standard clauses, thresholds, and real numbers. Do not be generic.
 
 Rules:
-- Only flag real engineering concerns based on the actual numbers, not hypothetical issues
+- Only flag real engineering concerns based on the actual numbers or stated context, not hypothetical issues
 - If the design looks good, say so clearly with one "info" finding
 - Maximum 4 findings total
-- Severity levels: "info" (good practice note), "warning" (worth addressing before finalizing), "critical" (must fix before commissioning)
-- relatedTool: optional path to an AutoSpec tool that would help resolve the finding (e.g. "/harmonic-thd", "/inertia", "/braking-resistor", "/panel-heat")
+- Severity levels: "info" (good practice note), "warning" (worth addressing before finalizing), "critical" (must fix before commissioning or regulatory submittal)
+- relatedTool: optional path to an AutoSpec tool that would help resolve the finding (e.g. "/harmonic-thd", "/sil-pfd", "/lopa", "/psv-sizing", "/haz-area-class", "/epa-rmp-screening")
 
 Return ONLY this JSON structure:
 {
@@ -49,7 +53,7 @@ Return ONLY this JSON structure:
     {
       "severity": "info" | "warning" | "critical",
       "title": "Short 4-6 word title",
-      "body": "Precise technical explanation citing specific numbers from the inputs/outputs and the relevant standard clause.",
+      "body": "Precise technical explanation citing specific numbers or standard clause.",
       "relatedTool": "/path-or-omit"
     }
   ]
@@ -57,29 +61,41 @@ Return ONLY this JSON structure:
 `.trim();
 
 router.post("/autospec-ai", async (req, res) => {
-  const { calculator, inputs, outputs } = req.body as {
-    calculator: string;
-    inputs: Record<string, unknown>;
-    outputs: Record<string, unknown>;
+  const { calculator, inputs, outputs, context: rawContext } = req.body as {
+    calculator?: string;
+    inputs?: Record<string, unknown>;
+    outputs?: Record<string, unknown>;
+    context?: string;
   };
 
-  if (!calculator || !outputs) {
-    return res.status(400).json({ error: "calculator and outputs are required" });
+  if (!calculator && !rawContext) {
+    return res.status(400).json({ error: "Provide either calculator+outputs or a context string" });
   }
 
-  const context = CALC_CONTEXT[calculator] ?? `${calculator} engineering calculator.`;
+  let userMsg: string;
 
-  const userMsg = `
-Calculator: ${context}
+  if (rawContext) {
+    userMsg = `
+Calculator Domain: ${rawContext}
+
+No specific numeric inputs/outputs provided — review the domain for common engineering concerns, key standard thresholds to verify, and important cross-tool checks. Be concise and technically specific.
+
+Return your findings JSON.
+`.trim();
+  } else {
+    const calcDesc = CALC_CONTEXT[calculator!] ?? `${calculator} engineering calculator.`;
+    userMsg = `
+Calculator: ${calcDesc}
 
 INPUTS:
-${JSON.stringify(inputs, null, 2)}
+${JSON.stringify(inputs ?? {}, null, 2)}
 
 CALCULATED OUTPUTS:
-${JSON.stringify(outputs, null, 2)}
+${JSON.stringify(outputs ?? {}, null, 2)}
 
 Review these results as a senior engineer and return your findings JSON.
 `.trim();
+  }
 
   if (!OPENAI_KEY) {
     return res.json({

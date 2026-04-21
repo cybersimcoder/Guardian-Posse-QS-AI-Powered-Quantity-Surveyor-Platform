@@ -1,9 +1,12 @@
 /**
  * CitationExport — Shared component for AutoSpec regulatory citation export
  *
- * Generates a formatted regulatory citation for use in engineering submittals,
- * audit packages, and OSHA/NRC/ISA compliance documentation. Follows IEEE/APA
- * reference format adapted for engineering calculation notes.
+ * Supports two call signatures:
+ *   1. Legacy (older tools): toolName + standard + standardCode + calcSummary as individual props
+ *   2. Rich data (newer tools): data={...} with toolName, inputs, outputs, and standards array
+ *
+ * Generates IEEE/APA-formatted engineering citations for regulatory submittals,
+ * audit packages, and OSHA/NRC/ISA compliance documentation.
  */
 
 import { useState } from "react";
@@ -11,29 +14,56 @@ import { Copy, CheckCircle2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-interface CitationExportProps {
+interface CitationData {
   toolName: string;
-  standard: string;
-  standardCode: string;
+  inputs?: Record<string, unknown>;
+  outputs?: Record<string, unknown>;
+  standards?: string[];
+}
+
+interface CitationExportProps {
+  toolName?: string;
+  standard?: string;
+  standardCode?: string;
   calcSummary?: string;
+  data?: CitationData;
   className?: string;
 }
 
-export function CitationExport({ toolName, standard, standardCode, calcSummary, className = "" }: CitationExportProps) {
+export function CitationExport({
+  toolName: propToolName,
+  standard: propStandard,
+  standardCode: propStandardCode,
+  calcSummary,
+  data,
+  className = "",
+}: CitationExportProps) {
   const [copied, setCopied] = useState(false);
 
   const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const isoDate = new Date().toISOString().split("T")[0];
 
+  const resolvedName       = data?.toolName ?? propToolName ?? "Engineering Calculator";
+  const resolvedStandards  = data?.standards?.join("; ") ?? (propStandard ? `${propStandard} (${propStandardCode})` : "");
+  const resolvedCode       = propStandardCode ?? data?.standards?.[0]?.replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 20) ?? "AutoSpec";
+
+  const outputSummary = data?.outputs
+    ? Object.entries(data.outputs)
+        .filter(([, v]) => v !== undefined && v !== null && v !== "")
+        .slice(0, 4)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(", ")
+    : calcSummary;
+
   const citation = [
-    `CPWE AI, "AutoSpec — ${toolName}," calculation tool, ${today}.`,
-    `Standard reference: ${standard} (${standardCode}).`,
-    calcSummary ? `Calculation summary: ${calcSummary}.` : null,
+    `CPWE AI, "AutoSpec — ${resolvedName}," calculation tool, ${today}.`,
+    resolvedStandards ? `Standard reference: ${resolvedStandards}.` : null,
+    outputSummary ? `Calculation summary: ${outputSummary}.` : null,
     `URL: https://autospec.cpweai.com · Accessed: ${today}.`,
     `Note: Results are engineering estimates only. Verify against applicable code edition and site-specific conditions before use in regulatory submittals.`,
   ].filter(Boolean).join(" ");
 
-  const footnoteCitation = `[AutoSpec/${standardCode}, ${isoDate}] CPWE AI AutoSpec — ${toolName}. ${standard} (${standardCode}). calc. note. ${isoDate}.`;
+  const footnoteCitation = `[AutoSpec/${resolvedCode}, ${isoDate}] CPWE AI AutoSpec — ${resolvedName}. ${resolvedStandards}. calc. note. ${isoDate}.`;
 
   const copy = (text: string) => {
     navigator.clipboard.writeText(text);

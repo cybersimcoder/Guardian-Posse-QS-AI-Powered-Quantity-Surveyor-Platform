@@ -219,7 +219,10 @@ export default function Cybersecurity() {
 
   const openAdd = () => { setEditId(null); setForm({ ...EMPTY_FORM }); setShowModal(true); };
   const openEdit = (f: Finding) => { setEditId(f.id); setForm({ findingRef: f.findingRef, title: f.title, category: f.category, severity: f.severity, status: f.status, affectedSystem: f.affectedSystem, description: f.description, recommendation: f.recommendation, framework: f.framework, controlRef: f.controlRef }); setShowModal(true); };
-  const submit = () => { editId ? updateMut.mutate({ id: editId, data: form }) : createMut.mutate(form); };
+  const submit = () => {
+    const clean = { ...form, framework: form.framework === "__none__" ? "" : form.framework };
+    editId ? updateMut.mutate({ id: editId, data: clean }) : createMut.mutate(clean);
+  };
 
   // ── Filtered findings ────────────────────────────────────────────────────────
   const visible = useMemo(() => findings
@@ -512,7 +515,7 @@ export default function Cybersecurity() {
               <Select value={form.framework} onValueChange={v => setForm(f => ({ ...f, framework: v }))}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Optional" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="__none__">None</SelectItem>
                   <SelectItem value="iec62443">IEC 62443</SelectItem>
                   <SelectItem value="nist80082">NIST SP 800-82</SelectItem>
                   <SelectItem value="nerc-cip">NERC CIP</SelectItem>

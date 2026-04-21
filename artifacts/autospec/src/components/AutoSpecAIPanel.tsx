@@ -1,9 +1,12 @@
 /**
  * AutoSpec AI Engineering Advisor Panel
  *
- * Drop into any calculator page. Pass the calculator slug, the raw inputs
- * object, and the computed outputs object. The panel sends them to the API
- * and displays a senior-engineer peer review with severity-coded findings.
+ * Drop into any calculator page. Supports two modes:
+ *   1. Full mode (older tools): Pass calculator slug + inputs + outputs for rich AI review.
+ *   2. Context mode (newer tools): Pass a context string describing the calculation domain.
+ *
+ * The panel sends data to /api/autospec-ai and displays a senior-engineer peer
+ * review with severity-coded findings.
  */
 
 import { useState } from "react";
@@ -26,9 +29,10 @@ interface ReviewResult {
 }
 
 interface Props {
-  calculator: string;
-  inputs: Record<string, unknown>;
-  outputs: Record<string, unknown>;
+  calculator?: string;
+  inputs?: Record<string, unknown>;
+  outputs?: Record<string, unknown>;
+  context?: string;
 }
 
 const SEVERITY_CONFIG = {
@@ -37,20 +41,30 @@ const SEVERITY_CONFIG = {
   critical: { icon: XCircle,       label: "CRITICAL", border: "border-red-500/40",  bg: "bg-red-500/5",    text: "text-red-400",     badge: "bg-red-500/10 text-red-400 border-red-500/30" },
 };
 
-export default function AutoSpecAIPanel({ calculator, inputs, outputs }: Props) {
+export default function AutoSpecAIPanel({ calculator, inputs, outputs, context }: Props) {
   const [result, setResult]   = useState<ReviewResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [open, setOpen]       = useState(true);
 
+  const isContextMode = !calculator && !!context;
+
+  const loadingMessage = isContextMode
+    ? "Reviewing against applicable process & safety standards…"
+    : "Reviewing against NEMA, IEEE, NEC standards…";
+
   async function runReview() {
     setLoading(true);
     setError(null);
     try {
+      const body = isContextMode
+        ? { context }
+        : { calculator, inputs, outputs };
+
       const res = await fetch(`${API_BASE}/api/autospec-ai`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calculator, inputs, outputs }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({ error: "Unknown error" }));
@@ -106,7 +120,7 @@ export default function AutoSpecAIPanel({ calculator, inputs, outputs }: Props) 
           {loading && (
             <div className="flex items-center gap-3 py-2">
               <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin shrink-0" />
-              <span className="text-xs font-mono text-muted-foreground">Reviewing against NEMA, IEEE, NEC standards…</span>
+              <span className="text-xs font-mono text-muted-foreground">{loadingMessage}</span>
             </div>
           )}
 
