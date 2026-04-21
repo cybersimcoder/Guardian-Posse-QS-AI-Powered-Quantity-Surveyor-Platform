@@ -32,9 +32,10 @@ router.get("/nudat/nuclide", async (req, res) => {
     if (!raw) return res.status(400).json({ error: "symbol required" });
     const nuclide = normalizeSymbol(raw);
 
+    const signal = AbortSignal.timeout(15000);
     const [gsRes, grRes] = await Promise.all([
-      fetch(`${IAEA_BASE}?fields=ground_states&nuclides=${nuclide}`),
-      fetch(`${IAEA_BASE}?fields=decay_rads&nuclides=${nuclide}&rad_types=g`),
+      fetch(`${IAEA_BASE}?fields=ground_states&nuclides=${nuclide}`, { signal }),
+      fetch(`${IAEA_BASE}?fields=decay_rads&nuclides=${nuclide}&rad_types=g`, { signal }),
     ]);
 
     const [gsCsv, grCsv] = await Promise.all([gsRes.text(), grRes.text()]);

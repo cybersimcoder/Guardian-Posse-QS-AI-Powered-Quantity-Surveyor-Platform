@@ -42,7 +42,7 @@ router.get("/eia/electricity-rate", async (req, res) => {
     });
 
     const url = `${EIA_BASE}/electricity/retail-sales/data/?${params}`;
-    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    const r = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
 
     if (!r.ok) {
       const txt = await r.text();
