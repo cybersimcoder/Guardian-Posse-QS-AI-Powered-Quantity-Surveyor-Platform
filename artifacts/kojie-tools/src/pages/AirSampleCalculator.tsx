@@ -29,6 +29,7 @@ import {
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import { useEffect } from "react";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const CF_DPM_TO_UCI = 4.5e-7;  // 1 dpm = 4.5×10⁻⁷ μCi
@@ -971,6 +972,13 @@ export default function AirSampleCalculator() {
           </div>
         </div>
 
+        {hasResult && (
+          <NuclearAIPanel
+            calculator="air-sample-calculator"
+            inputs={{ sampleHours: sampleHours.toFixed(2), totalVolumeMl: totalVolumeMl.toFixed(0), respiratorPF: PF }}
+            outputs={{ totalDacHrs, dacHrsWithPF: dacHrsWPF, aboveReportable, alphaActivity_uCi: alpha_uCi, betaActivity_uCi: beta_uCi }}
+          />
+        )}
         <CalcLeadCapture hasResult={hasResult} source="air-sample-calculator" />
       </div>
     </div>

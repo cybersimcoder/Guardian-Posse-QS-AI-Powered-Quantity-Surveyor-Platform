@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, ChevronDown } from "lucide-react";
+import { AlertTriangle, ChevronDown, RotateCcw } from "lucide-react";
 import { GearPanel } from "@/components/GearPanel";
 import { getVfds } from "@/data/gear";
 import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
@@ -50,10 +50,18 @@ export default function VfdSizer() {
 
   const gearItems = useMemo(() => getVfds(hp, voltage), [hp, voltage]);
 
+  function handleReset() {
+    setHp(10); setLoadType("CT"); setDuty("Standard");
+    setAltitude(3300); setTempF(104); setVoltage(460);
+  }
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-mono font-bold uppercase">VFD / Drive Sizer</h1>
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-lg px-2.5 py-1.5 hover:bg-card transition-colors">
+          <RotateCcw className="w-3 h-3" /> Reset
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

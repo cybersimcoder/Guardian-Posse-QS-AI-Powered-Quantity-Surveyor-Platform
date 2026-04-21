@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, CheckCircle2, ChevronDown } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, RotateCcw } from "lucide-react";
 import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 type FluidType = "liquid" | "gas" | "steam";
@@ -117,13 +117,25 @@ export default function ControlValveCv() {
   const liqRes = fluid === "liquid" ? result as LiquidResult : null;
   const gasRes = fluid === "gas"    ? result as GasResult    : null;
 
+  function handleReset() {
+    setFluid("liquid");
+    setFlowGPM(120); setSG(1.0); setDP(20); setPv(0.5); setPc(3208);
+    setFlowSCFH(50000); setP1g(150); setP2g(100); setTdegF(80); setSGgas(0.65); setKRatio(1.4);
+    setFlowLBH(5000); setP1s(150); setP2s(50); setSuperF(0);
+  }
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-3xl font-mono font-bold uppercase">Control Valve Cv Sizing</h1>
-        <p className="text-muted-foreground font-mono text-sm mt-1 border-l-2 border-primary pl-3">
-          ANSI/ISA 75.01 · liquid · gas · steam · choked flow detection
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-mono font-bold uppercase">Control Valve Cv Sizing</h1>
+          <p className="text-muted-foreground font-mono text-sm mt-1 border-l-2 border-primary pl-3">
+            ANSI/ISA 75.01 · liquid · gas · steam · choked flow detection
+          </p>
+        </div>
+        <button onClick={handleReset} className="mt-1 flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-lg px-2.5 py-1.5 hover:bg-card transition-colors shrink-0">
+          <RotateCcw className="w-3 h-3" /> Reset
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Radiation, ChevronDown, ChevronUp } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -242,6 +243,13 @@ export default function SpecificActivityCalculator() {
             <p className="text-xs text-muted-foreground/60">
               SA = ln(2) × N<sub>A</sub> / (M × t½) · N<sub>A</sub> = 6.02214076×10²³ mol⁻¹ · 1 Ci = 3.7×10¹⁰ Bq (exactly)
             </p>
+            {results && (
+              <NuclearAIPanel
+                calculator="specific-activity-calculator"
+                inputs={{ isotope: selected, mass_g: mass }}
+                outputs={{ specificActivity_Ci_g: results.units.Ci_g, specificActivity_Bq_g: results.units.Bq_g, specificActivity_GBq_g: results.units.GBq_g, totalActivity_Ci: results.totalActivity?.Ci }}
+              />
+            )}
           </div>
         )}
 

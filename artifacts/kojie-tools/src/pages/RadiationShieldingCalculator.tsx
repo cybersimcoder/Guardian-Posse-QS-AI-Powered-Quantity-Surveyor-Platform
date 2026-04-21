@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertTriangle, Info, ShieldCheck } from "lucide-react";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 const BASE = import.meta.env.BASE_URL;
 const canonical = `https://kojie.works${BASE}radiation-shielding-calculator`;
@@ -229,6 +230,11 @@ export default function RadiationShieldingCalculator() {
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               HVL values from NCRP Report No. 49 and IAEA Safety Reports. Point-source approximation — does not account for buildup factor, scatter, or source geometry. For structural shielding design, consult NCRP 151 and a qualified medical/health physicist.
             </div>
+            <NuclearAIPanel
+              calculator="radiation-shielding"
+              inputs={{ isotope, material: matKey, sourceDoseRate_mremHr: sourceRem, targetDoseRate_mremHr: targetRem }}
+              outputs={{ requiredThickness_cm: result.thicknessCm.toFixed(2), thicknessIn: result.thicknessIn.toFixed(3), halfValueLayers: result.hvlCount.toFixed(2), material: result.mat.label }}
+            />
           </div>
         )}
       </div>

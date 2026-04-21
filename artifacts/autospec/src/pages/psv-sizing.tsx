@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, CheckCircle2, ChevronDown, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Info, RotateCcw } from "lucide-react";
 import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 // API 520 standard orifice designations and areas (in²)
@@ -235,13 +235,25 @@ export default function PsvSizing() {
     return { requiredArea, selected, areaRatio, openingPct, openingStatus, openingColor, details, bpClass, bpWarn, bpRatio, P1_psia, Kb, dP_liquid };
   }, [service, W, setPressure, backPressure, overpressure, M, k, Z, T, Tsh, Q, G, mu, Kc, valveType]);
 
+  function handleReset() {
+    setService("gas"); setScenario(SCENARIOS[0]); setValveType("conventional");
+    setW("5000"); setSetPressure("150"); setBackPressure("15"); setOverpressure("10");
+    setM("28.0"); setK("1.4"); setZ("1.0"); setT("100"); setTsh("0");
+    setQ("200"); setG("1.0"); setMu("1.0"); setKc("1.0");
+  }
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <div className="mb-6">
-        <h1 className="text-3xl font-mono font-bold tracking-tighter uppercase">PSV / Relief Valve Sizing</h1>
-        <p className="text-muted-foreground mt-1 font-mono text-sm border-l-2 border-primary pl-3">
-          API 520 Part I · gas · steam · liquid · choked flow · API orifice letter selection
-        </p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-mono font-bold tracking-tighter uppercase">PSV / Relief Valve Sizing</h1>
+          <p className="text-muted-foreground mt-1 font-mono text-sm border-l-2 border-primary pl-3">
+            API 520 Part I · gas · steam · liquid · choked flow · API orifice letter selection
+          </p>
+        </div>
+        <button onClick={handleReset} className="mt-1 flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-lg px-2.5 py-1.5 hover:bg-card transition-colors shrink-0">
+          <RotateCcw className="w-3 h-3" /> Reset
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

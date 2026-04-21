@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 // ── 10 CFR 835 Appendix D Surface Contamination Limits ────────────────────────
 // Values in dpm/100cm²
@@ -785,6 +786,11 @@ export default function SmearAnalysisCalculator() {
           </div>
         </div>
 
+        <NuclearAIPanel
+          calculator="smear-converter"
+          inputs={{ nuclideGroup: selectedGroup, measurementPoints: results.length }}
+          outputs={{ avgSurfaceConc_dpm100cm2: summary.avg, maxSurfaceConc_dpm100cm2: summary.max, aboveRemovableLimit: summary.aboveRemovable, aboveTotalLimit: summary.aboveTotal, nonDetects: summary.nonDetects }}
+        />
         <CalcLeadCapture hasResult={hasResults} source="smear-analysis-calculator" />
 
         {hasResults && stats.max > 0 && (

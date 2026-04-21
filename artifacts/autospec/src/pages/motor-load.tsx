@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, ChevronDown, Info } from "lucide-react";
+import { AlertTriangle, ChevronDown, Info, RotateCcw } from "lucide-react";
 
 export default function MotorLoad() {
   useEffect(() => { trackCalcUse("motor-load"); }, []);
@@ -58,10 +58,19 @@ export default function MotorLoad() {
     return { torque, speed, hp, jLoad };
   }, [force, velocity, lead, linEff, mass]);
 
+  function handleReset() {
+    setBeltSpeed(100); setLoadWeight(2000); setAngle(0); setFriction(0.05); setEfficiency(90); setPulleyRadius(6);
+    setN1(1800); setN2(1440); setQ1(500); setH1(100); setP1(25);
+    setForce(500); setVelocity(120); setLead(0.5); setLinEff(90); setMass(200);
+  }
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-mono font-bold uppercase">Motor & Load Calc</h1>
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground border border-border/50 rounded-lg px-2.5 py-1.5 hover:bg-card transition-colors">
+          <RotateCcw className="w-3 h-3" /> Reset
+        </button>
       </div>
 
       <Tabs defaultValue="conveyor" className="w-full">

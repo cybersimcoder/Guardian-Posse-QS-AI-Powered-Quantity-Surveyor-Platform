@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocation } from "wouter";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { CheckCircle, AlertTriangle, Info, ArrowRight } from "lucide-react";
 
 type Method = {
@@ -305,6 +306,11 @@ export default function DeconMethodSelector() {
                 Decontamination Methods Guide →
               </button>
             </div>
+            <NuclearAIPanel
+              calculator="decon-method-selector"
+              inputs={{ substrate, requiredDF: requiredDf, contaminationDepth: depth }}
+              outputs={{ recommendedMethod: result.primary.name, achievableDF_range: result.primary.achievableDF, costPerSqft_range: result.primary.costPerSqft, wasteType: result.primary.wasteType }}
+            />
           </div>
         )}
       </div>
