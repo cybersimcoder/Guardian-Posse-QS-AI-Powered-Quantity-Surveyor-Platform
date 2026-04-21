@@ -39,7 +39,7 @@ function calcLiquid(
   flowGPM: number, SG: number, dP_psi: number, Pv_psia: number, Pc_psia: number
 ): LiquidResult {
   const FL = 0.9;
-  const Ff = 0.96 - 0.28 * Math.sqrt(Pv_psia / Pc_psia);
+  const Ff = 0.96 - 0.28 * Math.sqrt(Pv_psia / Math.max(Pc_psia, 0.01));
   const Pvc = Ff * Pv_psia;
   const deltaP_choked = FL * FL * (dP_psi - Pvc);
   const chokedWarning = dP_psi > deltaP_choked;
@@ -54,11 +54,12 @@ function calcGas(
 ): GasResult {
   const Fk = k / 1.4;
   const xT = 0.7;
-  const x = (P1_psia - P2_psia) / P1_psia;
+  const safeP1 = Math.max(P1_psia, 0.01);
+  const x = (safeP1 - P2_psia) / safeP1;
   const choked = x >= Fk * xT;
-  const xEff = Math.min(x, Fk * xT);
+  const xEff = Math.min(Math.max(x, 0.0001), Fk * xT);
   const Y = 1 - xEff / (3 * Fk * xT);
-  const Cv = flowSCFH / (963 * P1_psia * Y * Math.sqrt(xEff / (SG * T_R)));
+  const Cv = flowSCFH / (963 * safeP1 * Y * Math.sqrt(xEff / (SG * T_R)));
   return { Cv: Math.max(Cv, 0.001), choked, xT, Fk };
 }
 

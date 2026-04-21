@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import SiteMeta from "@/components/SiteMeta";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -341,6 +342,13 @@ export default function RadioactiveDecayCalculator() {
               Simple exponential decay — single isotope, no ingrowth of progeny. For decay chain calculations (e.g. U-238 → Th-234 → Pa-234m, or Ra-226 → Rn-222 ingrowth) use the Bateman equations or ORIGEN/MicroShield.
             </div>
           </div>
+        )}
+        {result && (
+          <NuclearAIPanel
+            calculator="radioactive-decay-calculator"
+            inputs={{ isotope, activityUnit: a0Unit, elapsedTime: elapsed, timeUnit }}
+            outputs={{ percentRemaining: result.pctRemain, decayFactor: result.decayFactor, activityAt_Bq: result.At_Bq, halfLife_sec: result.t_half }}
+          />
         )}
       </div>
     </>

@@ -18,6 +18,7 @@
  */
 import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   AlertTriangle, CheckCircle2, Printer, Info,
@@ -817,6 +818,13 @@ export default function DoseRateStayTime() {
           </div>
         </div>
 
+        {hasResult && (
+          <NuclearAIPanel
+            calculator="dose-rate-stay-time"
+            inputs={{ measRate, bgRate, distance_cm: measDist, budgetMrem }}
+            outputs={{ netRate_mremHr: netMeasRate, rateAt30cm_mremHr: rateAt30cm, posting: posting.label }}
+          />
+        )}
         <CalcLeadCapture hasResult={hasResult} source="dose-rate-stay-time" />
       </div>
     </div>

@@ -45,7 +45,18 @@ export function CitationExport({
 
   const resolvedName       = data?.toolName ?? propToolName ?? "Engineering Calculator";
   const resolvedStandards  = data?.standards?.join("; ") ?? (propStandard ? `${propStandard} (${propStandardCode})` : "");
-  const resolvedCode       = propStandardCode ?? data?.standards?.[0]?.replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 20) ?? "AutoSpec";
+  const resolvedCode       = propStandardCode ??
+    (data?.standards?.[0]
+      ? data.standards[0]
+          .replace(/\s*[\(（][^)）]*[\)）]/g, "")
+          .trim()
+          .split(/[\s,]+/)
+          .filter(Boolean)
+          .slice(0, 3)
+          .join("-")
+          .replace(/[^A-Za-z0-9-]/g, "")
+          .slice(0, 20)
+      : "AutoSpec");
 
   const outputSummary = data?.outputs
     ? Object.entries(data.outputs)

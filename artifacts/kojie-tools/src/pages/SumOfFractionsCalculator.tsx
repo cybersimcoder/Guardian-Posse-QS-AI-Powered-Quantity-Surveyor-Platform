@@ -14,6 +14,7 @@
 import { useState, useEffect, useRef } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   AlertTriangle, CheckCircle2, FileText, Printer, Info,
@@ -951,6 +952,16 @@ export default function SumOfFractionsCalculator() {
           </div>
         </div>
 
+        <NuclearAIPanel
+          calculator="sum-of-fractions"
+          inputs={{ mode, nuclideCount: mode === "volumetric" ? volRows.length : rows.length }}
+          outputs={mode === "volumetric"
+            ? { sumOfFractions: sofVol, pass: volPass, mode: "Volumetric Release Screening" }
+            : mode === "marssim"
+            ? { sumOfFractions: sofMars, pass: marsPass, mode: "MARSSIM Survey Unit" }
+            : { mode: "Waste Classification / DAC" }
+          }
+        />
         <FailCTA
           show={(mode === "marssim" && sofMars > 1.0) || (mode === "volumetric" && sofVol > 1.0)}
           context={

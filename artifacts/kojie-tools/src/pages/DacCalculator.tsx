@@ -19,6 +19,7 @@
  */
 import { useState, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   Wind, Plus, Trash2, AlertTriangle, CheckCircle2,
@@ -1149,6 +1150,11 @@ export default function DacCalculator() {
           </p>
         </div>
 
+        <NuclearAIPanel
+          calculator="dac-calculator"
+          inputs={{ inputMode, nuclideCount: inputMode === "field" ? 2 : analyticalRows.length, respirator: respiratorId }}
+          outputs={{ totalDacFraction: totalFraction, effectiveFraction, isAirborneRadioactivityArea: isARA }}
+        />
         <CalcLeadCapture hasResult={true} source="dac-calculator" />
       </div>
     </div>
