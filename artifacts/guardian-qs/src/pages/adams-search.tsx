@@ -75,7 +75,7 @@ const PRECEDENT_LIBRARY = [
 ];
 
 const DOCUMENT_TYPES = [
-  { value: "", label: "All Document Types" },
+  { value: "all", label: "All Document Types" },
   { value: "LTR", label: "Letter" },
   { value: "RPT", label: "Report" },
   { value: "NURE", label: "NUREG" },
@@ -98,7 +98,7 @@ const ADAMS_BASE = "https://www.nrc.gov/reading-rm/adams/web-based-adams.html";
 export default function AdamsSearch() {
   const [docketNumber,  setDocketNumber]  = useState("");
   const [keywords,      setKeywords]      = useState("");
-  const [docType,       setDocType]       = useState("");
+  const [docType,       setDocType]       = useState("all");
   const [dateFrom,      setDateFrom]      = useState("");
   const [dateTo,        setDateTo]        = useState("");
   const [accessionNum,  setAccessionNum]  = useState("");
@@ -115,10 +115,10 @@ export default function AdamsSearch() {
     params.set("mode", "simple");
     if (keywords.trim()) params.set("criteria.comKeyWords", keywords.trim());
     if (docketNumber.trim()) params.set("criteria.comDocket", docketNumber.trim().replace("50-", "05000"));
-    if (docType) params.set("criteria.comDocType", docType);
+    if (docType && docType !== "all") params.set("criteria.comDocType", docType);
     if (dateFrom) params.set("criteria.comStartDate", dateFrom.replace(/-/g, "/"));
     if (dateTo)   params.set("criteria.comEndDate",   dateTo.replace(/-/g, "/"));
-    const hasQuery = keywords.trim() || docketNumber.trim() || docType;
+    const hasQuery = keywords.trim() || docketNumber.trim() || (docType && docType !== "all");
     if (!hasQuery) return null;
     return `${ADAMS_BASE}?${params.toString()}`;
   }, [searchMode, accessionNum, keywords, docketNumber, docType, dateFrom, dateTo]);
@@ -137,11 +137,11 @@ export default function AdamsSearch() {
   const QUICK_SEARCHES = [
     { label: "License Termination Plans",          kw: "license termination plan decommissioning",       docType: "RPT" },
     { label: "PSDAR Submissions",                  kw: "post-shutdown decommissioning activities report", docType: "LTR" },
-    { label: "MARSSIM Final Status Surveys",        kw: "final status survey MARSSIM",                   docType: "" },
+    { label: "MARSSIM Final Status Surveys",        kw: "final status survey MARSSIM",                   docType: "all" },
     { label: "Financial Assurance Status Reports", kw: "financial assurance decommissioning trust fund", docType: "LTR" },
-    { label: "ALARA Records / Dose Reports",       kw: "ALARA occupational dose decommissioning",        docType: "" },
+    { label: "ALARA Records / Dose Reports",       kw: "ALARA occupational dose decommissioning",        docType: "all" },
     { label: "NRC RAI Responses",                  kw: "response to request for additional information decommissioning", docType: "LTR" },
-    { label: "LLRW Waste Manifests",               kw: "low-level radioactive waste manifests decommissioning", docType: "" },
+    { label: "LLRW Waste Manifests",               kw: "low-level radioactive waste manifests decommissioning", docType: "all" },
     { label: "Inspection Reports — Decommissioning", kw: "inspection decommissioning",                  docType: "RPT" },
   ];
 
