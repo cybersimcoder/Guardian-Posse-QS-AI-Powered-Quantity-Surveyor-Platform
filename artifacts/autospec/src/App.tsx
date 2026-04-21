@@ -26,6 +26,10 @@ import PsvSizing from "@/pages/psv-sizing";
 import PsmApplicability from "@/pages/psm-applicability";
 import HazAreaClass from "@/pages/haz-area-class";
 import SffHft from "@/pages/sff-hft";
+import Api521Flare from "@/pages/api521-flare";
+import Isa106ProcAuto from "@/pages/isa106-proc-auto";
+import Iec6007914Install from "@/pages/iec60079-14-install";
+import EpaRmpScreening from "@/pages/epa-rmp-screening";
 import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
@@ -55,6 +59,10 @@ function Router() {
         <Route path="/psm-applicability" component={PsmApplicability} />
         <Route path="/haz-area-class" component={HazAreaClass} />
         <Route path="/sff-hft" component={SffHft} />
+        <Route path="/api521-flare" component={Api521Flare} />
+        <Route path="/isa106-proc-auto" component={Isa106ProcAuto} />
+        <Route path="/iec60079-14-install" component={Iec6007914Install} />
+        <Route path="/epa-rmp-screening" component={EpaRmpScreening} />
         <Route path="/legal" component={Legal} />
         <Route component={NotFound} />
       </Switch>

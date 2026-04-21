@@ -158,6 +158,30 @@ export default function Home() {
           name: "SFF / HFT Architectural Constraints",
           description: "IEC 61508-2 Tables 3 & 4 · Safe Failure Fraction · Hardware Fault Tolerance · Type A/B subsystems · max achievable SIL",
           route: "/sff-hft"
+        },
+        {
+          id: "api521-flare",
+          name: "API 521 Flare Load & Emergency Depressuring",
+          description: "API 521 §5.15 fire case Q & vapor rate · §5.4 flare header Mach/momentum check · §5.16 15-min blowdown orifice area",
+          route: "/api521-flare"
+        },
+        {
+          id: "isa106-proc-auto",
+          name: "ISA-106 Procedural Automation Assessment",
+          description: "ISA-106.00.01 §5.4 automation mode scoring · process state model validation · ISA-18.2 exception handling matrix",
+          route: "/isa106-proc-auto"
+        },
+        {
+          id: "iec60079-14-install",
+          name: "IEC 60079-14 Ex Installation Verification",
+          description: "IEC 60079-14 Ed. 5 · Ex marking EPL/zone/T-class/gas group verification · cable gland selection · 55-item initial inspection checklist",
+          route: "/iec60079-14-install"
+        },
+        {
+          id: "epa-rmp-screening",
+          name: "EPA RMP / 40 CFR Part 68 Threshold Screening",
+          description: "40 CFR §68.130 TQ screening · Program 1/2/3 classification · worst-case release qty · ERPG-2 toxic endpoints · VCE flammable radius reference",
+          route: "/epa-rmp-screening"
         }
       ]
     }
