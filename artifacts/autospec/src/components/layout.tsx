@@ -21,8 +21,10 @@ const categories = [
   {
     title: "ROBOTICS & MOTION",
     tools: [
-      { name: "Robot Joint Torque", route: "/robot-joint" },
-      { name: "Motion Profile", route: "/motion-profile" }
+      { name: "Robot Joint Torque",     route: "/robot-joint" },
+      { name: "Motion Profile",         route: "/motion-profile" },
+      { name: "ISO 13855 Safety Dist.", route: "/robot-safety-distance" },
+      { name: "Cobot PFL Checker",      route: "/cobot-pfl" }
     ]
   },
   {
@@ -88,21 +90,22 @@ export function Layout({ children }: { children: ReactNode }) {
             </a>
           </div>
           
-          <div className="hidden md:flex gap-6 items-center">
+          <div className="hidden md:flex gap-5 items-center">
             {categories.map((cat) => {
               const isActive = cat.tools.some(t => t.route === location);
               return (
                 <div key={cat.title} className="relative group">
-                  <button className={`font-mono text-xs font-bold py-4 cursor-default transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                  <button className={`font-mono text-[11px] font-bold tracking-wider py-4 cursor-default transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`}>
                     {cat.title}
                   </button>
-                  <div className="absolute top-full left-0 w-48 pt-2 opacity-0 translate-y-[-10px] invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-200">
-                    <ul className="flex flex-col p-2 bg-card border border-border shadow-lg rounded-md overflow-hidden">
+                  {isActive && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary/60 rounded-full" />}
+                  <div className="absolute top-full left-0 w-56 pt-1.5 opacity-0 translate-y-[-6px] invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-150">
+                    <ul className="flex flex-col p-1.5 bg-card border border-border/80 shadow-xl shadow-black/30 rounded-lg overflow-hidden">
                       {cat.tools.map((tool) => (
                         <li key={tool.route}>
-                          <Link 
-                            href={tool.route} 
-                            className={`block px-3 py-2 text-sm font-mono rounded-sm hover:bg-accent hover:text-accent-foreground transition-colors ${location === tool.route ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}
+                          <Link
+                            href={tool.route}
+                            className={`block px-3 py-2 text-xs font-mono rounded-md transition-colors ${location === tool.route ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                           >
                             {tool.name}
                           </Link>

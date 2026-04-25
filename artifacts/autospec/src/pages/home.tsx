@@ -76,6 +76,18 @@ export default function Home() {
           name: "Trapezoidal Motion Profile",
           description: "How long does the move take, really?",
           route: "/motion-profile"
+        },
+        {
+          id: "robot-safety-distance",
+          name: "ISO 13855 Safety Distance",
+          description: "Minimum safety device placement for light curtains, scanners, and mats — per ISO 13855:2010.",
+          route: "/robot-safety-distance"
+        },
+        {
+          id: "cobot-pfl",
+          name: "Cobot PFL Checker",
+          description: "ISO/TS 15066 power & force limiting — transient and quasi-static contact force vs. biomechanical limits by body region.",
+          route: "/cobot-pfl"
         }
       ]
     },
@@ -188,37 +200,38 @@ export default function Home() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12">
+    <div className="max-w-5xl mx-auto space-y-14">
       <div>
-        <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-4 uppercase">Tool Directory</h1>
-        <p className="text-muted-foreground text-lg border-l-2 border-primary pl-4 py-1 font-mono">
-          Industrial automation calculators for drives, motion, process control, and functional safety. Brand-agnostic physics — no black boxes, no guesses.
+        <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-3 uppercase">Tool Directory</h1>
+        <p className="text-muted-foreground text-base border-l-2 border-primary pl-4 py-1 leading-relaxed">
+          Industrial automation calculators for drives, motion, process control, and functional safety.
+          Brand-agnostic physics — no black boxes, no guesses.
         </p>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-14">
         {categories.map(category => (
           <section key={category.title}>
-            <div className="flex items-center gap-4 mb-4">
-              <h2 className="text-xl font-mono font-bold tracking-tight text-foreground uppercase">{category.title}</h2>
-              <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">{category.tools.length} TOOLS</span>
+            <div className="flex items-center gap-3 mb-5">
+              <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">{category.title}</h2>
+              <span className="bg-primary/10 text-primary text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">{category.tools.length} TOOLS</span>
+              <div className="flex-1 h-px bg-border/60" />
             </div>
-            <hr className="border-border mb-6" />
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {category.tools.map(tool => (
                 <Link key={tool.id} href={tool.route} className="block group">
-                  <Card className="h-full transition-all duration-200 border-border bg-card group-hover:border-primary group-hover:bg-card/80 cursor-pointer flex flex-col justify-between">
-                    <CardHeader>
-                      <CardTitle className="font-mono text-lg text-primary">{tool.name}</CardTitle>
-                      <CardDescription className="text-muted-foreground mt-2 leading-relaxed text-sm font-mono">
+                  <Card className="h-full transition-all duration-200 border-border/60 bg-card hover:bg-card hover:border-primary/50 hover:shadow-[0_0_0_1px_hsl(var(--primary)/0.15)] cursor-pointer flex flex-col justify-between">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="font-mono text-base font-semibold text-primary group-hover:text-primary/90 leading-snug">{tool.name}</CardTitle>
+                      <CardDescription className="text-muted-foreground mt-1.5 leading-relaxed text-sm">
                         {tool.description}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                      <div className="text-xs font-mono text-muted-foreground flex items-center">
-                        <span>LAUNCH_TOOL &gt;</span>
-                        <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0 duration-200">_</span>
+                    <CardContent className="pt-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground/50 group-hover:text-primary/60 transition-colors">
+                        <span className="tracking-wider">OPEN</span>
+                        <span className="translate-x-0 group-hover:translate-x-1 transition-transform duration-150">→</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -230,29 +243,29 @@ export default function Home() {
       </div>
 
       {/* ── Also on Kojie Tools ─────────────────────────────────────────────── */}
-      <section className="border-t border-border pt-10">
-        <div className="flex items-center gap-4 mb-2">
-          <h2 className="text-xl font-mono font-bold tracking-tight text-foreground uppercase">Also on Kojie Tools</h2>
-          <span className="bg-primary/10 text-primary text-xs font-mono px-2 py-1 rounded-full">200+ FREE CALCULATORS</span>
+      <section className="border-t border-border/50 pt-12">
+        <div className="flex items-center gap-3 mb-4">
+          <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">Also on Kojie Tools</h2>
+          <span className="bg-primary/10 text-primary text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">200+ FREE</span>
+          <div className="flex-1 h-px bg-border/60" />
         </div>
-        <p className="text-muted-foreground font-mono text-sm mb-6 border-l-2 border-primary/40 pl-4">
+        <p className="text-muted-foreground text-sm mb-6 border-l-2 border-primary/30 pl-4 leading-relaxed">
           AutoSpec is part of the Kojie.works engineering platform — 200+ free calculators across 22 disciplines. No login, no paywall, ever.
         </p>
-        <hr className="border-border mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {ALSO_ON_KOJIE.map(item => (
             <a key={item.label} href={item.href} className="block group">
-              <Card className="h-full transition-all duration-200 border-border bg-card group-hover:border-primary group-hover:bg-card/80 cursor-pointer flex flex-col justify-between">
-                <CardHeader>
-                  <CardTitle className="font-mono text-base text-primary">{item.label}</CardTitle>
-                  <CardDescription className="text-muted-foreground mt-2 leading-relaxed text-sm font-mono">
+              <Card className="h-full transition-all duration-200 border-border/60 bg-card hover:border-primary/50 hover:shadow-[0_0_0_1px_hsl(var(--primary)/0.15)] cursor-pointer flex flex-col justify-between">
+                <CardHeader className="pb-3">
+                  <CardTitle className="font-mono text-base font-semibold text-primary group-hover:text-primary/90 leading-snug">{item.label}</CardTitle>
+                  <CardDescription className="text-muted-foreground mt-1.5 leading-relaxed text-sm">
                     {item.desc}
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-xs font-mono text-muted-foreground flex items-center">
-                    <span>OPEN_KOJIE_TOOLS &gt;</span>
-                    <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity translate-x-[-10px] group-hover:translate-x-0 duration-200">_</span>
+                <CardContent className="pt-0">
+                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground/50 group-hover:text-primary/60 transition-colors">
+                    <span className="tracking-wider">OPEN KOJIE.WORKS</span>
+                    <span className="translate-x-0 group-hover:translate-x-1 transition-transform duration-150">→</span>
                   </div>
                 </CardContent>
               </Card>
