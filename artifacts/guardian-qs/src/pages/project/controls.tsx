@@ -71,46 +71,50 @@ type ChangeItem = {
 const EMPTY_SNAP = { periodLabel: "", periodDate: new Date().toISOString().slice(0, 10), plannedPct: "", earnedPct: "", actualCost: "", notes: "" };
 const EMPTY_CHANGE = { changeRef: "", title: "", description: "", requestedBy: "", status: "pending", costImpact: "", scheduleImpactDays: "", dateSubmitted: new Date().toISOString().slice(0, 10), dateDecided: "", notes: "" };
 
-function IntelligenceBrief({ spi, cpi, tcpi, eac, bac, vac, ev, ac, pv, snaps, changes, pendingCostImpact, approvedCostImpact }: {
+type BriefAction = "changes" | "regs" | "addSnap" | "logChange";
+type BriefBullet = { type: "critical"|"warning"|"good"|"info"; msg: string; cta?: string; action?: BriefAction };
+
+function IntelligenceBrief({ spi, cpi, tcpi, eac, bac, vac, ev, ac, pv, snaps, changes, pendingCostImpact, approvedCostImpact, onAction }: {
   spi: number|null; cpi: number|null; tcpi: number|null; eac: number|null; bac: number;
   vac: number|null; ev: number; ac: number|null; pv: number|null; snaps: Snapshot[]; changes: ChangeItem[];
   pendingCostImpact: number; approvedCostImpact: number;
+  onAction: (a: BriefAction) => void;
 }) {
-  const bullets: { type: "critical"|"warning"|"good"|"info"; msg: string }[] = [];
+  const bullets: BriefBullet[] = [];
 
   if (bac === 0) {
     bullets.push({ type: "info", msg: "Add BOQ line items with unit rates to populate the EVM budget (BAC) and unlock all intelligence." });
   } else {
     if (cpi != null) {
-      if (cpi < 0.80) bullets.push({ type: "critical", msg: `CPI ${cpi.toFixed(3)}: Severe cost overrun. EAC projects ${fmt$(eac)} against BAC ${fmt$(bac)} — a ${fmt$(vac ? -vac : null)} overrun. Immediate corrective action required.` });
-      else if (cpi < 0.95) bullets.push({ type: "warning", msg: `CPI ${cpi.toFixed(3)}: Cost trending over plan. Review unit rates and productivity assumptions.` });
+      if (cpi < 0.80) bullets.push({ type: "critical", msg: `CPI ${cpi.toFixed(3)}: Severe cost overrun. EAC projects ${fmt$(eac)} against BAC ${fmt$(bac)} — a ${fmt$(vac ? -vac : null)} overrun. Immediate corrective action required.`, cta: "Log Recovery CO", action: "logChange" });
+      else if (cpi < 0.95) bullets.push({ type: "warning", msg: `CPI ${cpi.toFixed(3)}: Cost trending over plan. Review unit rates and productivity assumptions.`, cta: "Review Changes", action: "changes" });
       else bullets.push({ type: "good", msg: `CPI ${cpi.toFixed(3)}: Cost performance healthy — under or on budget.` });
     }
     if (spi != null) {
-      if (spi < 0.80) bullets.push({ type: "critical", msg: `SPI ${spi.toFixed(3)}: Schedule critically behind. Earned value is ${fmtPct(snaps[snaps.length-1]?.earnedPct)} vs planned ${fmtPct(snaps[snaps.length-1]?.plannedPct)}.` });
-      else if (spi < 0.95) bullets.push({ type: "warning", msg: `SPI ${spi.toFixed(3)}: Schedule lagging. Consider crashing or resource reallocation.` });
+      if (spi < 0.80) bullets.push({ type: "critical", msg: `SPI ${spi.toFixed(3)}: Schedule critically behind. Earned value is ${fmtPct(snaps[snaps.length-1]?.earnedPct)} vs planned ${fmtPct(snaps[snaps.length-1]?.plannedPct)}.`, cta: "Add Snapshot", action: "addSnap" });
+      else if (spi < 0.95) bullets.push({ type: "warning", msg: `SPI ${spi.toFixed(3)}: Schedule lagging. Consider crashing or resource reallocation.`, cta: "Add Snapshot", action: "addSnap" });
       else bullets.push({ type: "good", msg: `SPI ${spi.toFixed(3)}: Schedule on or ahead of plan.` });
     }
     if (tcpi != null) {
-      if (tcpi > 1.20) bullets.push({ type: "critical", msg: `TCPI ${tcpi.toFixed(3)}: Remaining work must be performed ${((tcpi-1)*100).toFixed(0)}% more efficiently than planned. Recovery plan essential.` });
-      else if (tcpi > 1.05) bullets.push({ type: "warning", msg: `TCPI ${tcpi.toFixed(3)}: Moderate recovery required — achievable with focused productivity improvement.` });
+      if (tcpi > 1.20) bullets.push({ type: "critical", msg: `TCPI ${tcpi.toFixed(3)}: Remaining work must be performed ${((tcpi-1)*100).toFixed(0)}% more efficiently than planned. Recovery plan essential.`, cta: "View Compliance", action: "regs" });
+      else if (tcpi > 1.05) bullets.push({ type: "warning", msg: `TCPI ${tcpi.toFixed(3)}: Moderate recovery required — achievable with focused productivity improvement.`, cta: "View Compliance", action: "regs" });
       else bullets.push({ type: "good", msg: `TCPI ${tcpi.toFixed(3)}: Remaining work within achievable performance range to meet BAC.` });
     }
   }
 
   const pending = changes.filter(c => c.status === "pending");
-  if (pending.length > 0) bullets.push({ type: "warning", msg: `${pending.length} change order${pending.length > 1 ? "s" : ""} pending — ${fmt$(pendingCostImpact)} unresolved cost exposure. Decisions needed.` });
-  if (approvedCostImpact > 0) bullets.push({ type: "info", msg: `Approved scope growth: +${fmt$(approvedCostImpact)} above original contract. Confirm BAC has been updated.` });
-  if (snaps.length === 0) bullets.push({ type: "info", msg: "No period snapshots yet. Add your first reporting period to enable trend analysis and EAC forecasting." });
-  else if (snaps.length < 3) bullets.push({ type: "info", msg: `${snaps.length} period${snaps.length > 1 ? "s" : ""} captured — trend charts become actionable at 3+ periods.` });
+  if (pending.length > 0) bullets.push({ type: "warning", msg: `${pending.length} change order${pending.length > 1 ? "s" : ""} pending — ${fmt$(pendingCostImpact)} unresolved cost exposure. Decisions needed.`, cta: "Review Changes", action: "changes" });
+  if (approvedCostImpact > 0) bullets.push({ type: "info", msg: `Approved scope growth: +${fmt$(approvedCostImpact)} above original contract. Confirm BAC has been updated.`, cta: "View Changes", action: "changes" });
+  if (snaps.length === 0) bullets.push({ type: "info", msg: "No period snapshots yet. Add your first reporting period to enable trend analysis and EAC forecasting.", cta: "Add Snapshot", action: "addSnap" });
+  else if (snaps.length < 3) bullets.push({ type: "info", msg: `${snaps.length} period${snaps.length > 1 ? "s" : ""} captured — trend charts become actionable at 3+ periods.`, cta: "Add Snapshot", action: "addSnap" });
 
   if (bullets.length === 0) return null;
 
   const cfg = {
-    critical: { border: "border-red-500/30",    bg: "bg-red-500/5",    dot: "bg-red-400",    text: "text-red-300",    label: "CRITICAL", icon: AlertTriangle },
-    warning:  { border: "border-yellow-500/30",  bg: "bg-yellow-500/5", dot: "bg-yellow-400", text: "text-yellow-300", label: "WARNING",  icon: AlertTriangle },
-    good:     { border: "border-green-500/30",   bg: "bg-green-500/5",  dot: "bg-green-400",  text: "text-green-300",  label: "GOOD",     icon: CheckCircle2 },
-    info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   dot: "bg-blue-400",   text: "text-blue-300",   label: "INFO",     icon: Info },
+    critical: { border: "border-red-500/30",    bg: "bg-red-500/5",    text: "text-red-300",    btn: "border-red-500/30 text-red-300 hover:bg-red-500/10",   icon: AlertTriangle },
+    warning:  { border: "border-yellow-500/30",  bg: "bg-yellow-500/5", text: "text-yellow-300", btn: "border-yellow-500/30 text-yellow-300 hover:bg-yellow-500/10", icon: AlertTriangle },
+    good:     { border: "border-green-500/30",   bg: "bg-green-500/5",  text: "text-green-300",  btn: "border-green-500/30 text-green-300 hover:bg-green-500/10",  icon: CheckCircle2 },
+    info:     { border: "border-blue-500/30",    bg: "bg-blue-500/5",   text: "text-blue-300",   btn: "border-blue-500/30 text-blue-300 hover:bg-blue-500/10",    icon: Info },
   };
 
   return (
@@ -125,9 +129,17 @@ function IntelligenceBrief({ spi, cpi, tcpi, eac, bac, vac, ev, ac, pv, snaps, c
           const c = cfg[b.type];
           const Icon = c.icon;
           return (
-            <div key={i} className={cn("flex gap-3 p-3 rounded-lg border", c.border, c.bg)}>
+            <div key={i} className={cn("flex items-start gap-3 p-3 rounded-lg border", c.border, c.bg)}>
               <Icon className={cn("w-3.5 h-3.5 mt-0.5 flex-shrink-0", c.text)} />
-              <p className={cn("text-xs leading-relaxed", c.text)}>{b.msg}</p>
+              <p className={cn("text-xs leading-relaxed flex-1", c.text)}>{b.msg}</p>
+              {b.cta && b.action && (
+                <button
+                  onClick={() => onAction(b.action!)}
+                  className={cn("flex-shrink-0 text-[10px] font-mono font-bold px-2 py-1 rounded border transition-colors whitespace-nowrap", c.btn)}
+                >
+                  {b.cta} →
+                </button>
+              )}
             </div>
           );
         })}
@@ -148,6 +160,7 @@ export default function ProjectControls() {
   const [editingChange, setEditingChange] = useState<ChangeItem | null>(null);
   const [showChangeForm, setShowChangeForm] = useState(false);
   const [activeTab, setActiveTab] = useState<"evm" | "trends" | "changes" | "regs">("evm");
+  const [changeFilter, setChangeFilter] = useState<ChangeStatus | "all">("all");
 
   const boqQ = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
@@ -192,6 +205,15 @@ export default function ProjectControls() {
   const vac  = eac != null ? bac - eac : null;
   const tcpi = (bac > 0 && ac != null && ev != null)
     ? (bac - ev) / (bac - ac) : null;
+
+  // ── Cost Burn Rate ── avg actual cost incurred per snapshot period
+  const burnRate = useMemo(() => {
+    if (snaps.length < 2) return null;
+    const sorted = [...snaps].sort((a, b) => new Date(a.periodDate).getTime() - new Date(b.periodDate).getTime());
+    const diffs = sorted.slice(1).map((s, i) => s.actualCost - sorted[i].actualCost).filter(d => d > 0);
+    if (diffs.length === 0) return null;
+    return Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length);
+  }, [snaps]);
 
   const approvedCostImpact = changes
     .filter(c => c.status === "approved" && c.costImpact != null)
@@ -453,6 +475,12 @@ export default function ProjectControls() {
         spi={spi} cpi={cpi} tcpi={tcpi} eac={eac} bac={bac} vac={vac}
         ev={ev} ac={ac} pv={pv} snaps={snaps} changes={changes}
         pendingCostImpact={pendingCostImpact} approvedCostImpact={approvedCostImpact}
+        onAction={(action) => {
+          if (action === "changes")   { setActiveTab("changes"); }
+          if (action === "regs")      { setActiveTab("regs"); }
+          if (action === "addSnap")   { setActiveTab("evm"); setTimeout(() => setShowSnapForm(true), 50); }
+          if (action === "logChange") { setActiveTab("changes"); setTimeout(() => { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); setShowChangeForm(true); }, 50); }
+        }}
       />
 
       {/* 4 BAC/EV/PV/AC cards */}
@@ -482,6 +510,23 @@ export default function ProjectControls() {
           </div>
         ))}
       </div>
+
+      {/* Burn rate supplemental metric */}
+      {burnRate != null && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border/60 bg-card text-xs">
+          <Zap className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+          <span className="text-muted-foreground">Avg cost burn rate:</span>
+          <span className="font-mono font-bold text-amber-400">{fmt$(burnRate)} / period</span>
+          {eac != null && ac != null && burnRate > 0 && (
+            <>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground">Periods to EAC:</span>
+              <span className="font-mono font-bold">{Math.ceil((eac - ac) / burnRate)}</span>
+            </>
+          )}
+          <span className="text-muted-foreground/40 ml-auto font-mono text-[10px]">ANSI EIA-748 §5 — cost per reporting period</span>
+        </div>
+      )}
 
       {/* Variances */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -621,6 +666,35 @@ export default function ProjectControls() {
                   <Label className="text-xs">Notes (optional)</Label>
                   <Input placeholder="Any variances…" value={snapForm.notes} onChange={e => setSnapForm(f => ({ ...f, notes: e.target.value }))} className="mt-1" />
                 </div>
+                {/* Live preview — shows computed EVM values before saving */}
+                {(snapForm.plannedPct !== "" || snapForm.earnedPct !== "" || snapForm.actualCost !== "") && bac > 0 && (() => {
+                  const previewPV  = (Number(snapForm.plannedPct) / 100) * bac;
+                  const previewEV  = (Number(snapForm.earnedPct)  / 100) * bac;
+                  const previewAC  = Number(snapForm.actualCost) || 0;
+                  const previewSV  = previewEV - previewPV;
+                  const previewSPI = previewPV > 0 ? previewEV / previewPV : null;
+                  const previewCPI = previewAC > 0 ? previewEV / previewAC : null;
+                  return (
+                    <div className="col-span-full p-3 rounded-lg border border-primary/20 bg-primary/5 space-y-1">
+                      <p className="text-[10px] font-mono uppercase text-primary/70 tracking-wider mb-2">Live Preview — computed from entered values</p>
+                      <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+                        {[
+                          { label: "PV",  val: fmt$(previewPV),  cls: "text-blue-400" },
+                          { label: "EV",  val: fmt$(previewEV),  cls: "text-teal-400" },
+                          { label: "AC",  val: previewAC > 0 ? fmt$(previewAC) : "—", cls: "text-violet-400" },
+                          { label: "SV",  val: fmt$(previewSV),  cls: previewSV >= 0 ? "text-green-400" : "text-red-400" },
+                          { label: "SPI", val: previewSPI != null ? previewSPI.toFixed(3) : "—", cls: previewSPI == null ? "text-muted-foreground" : previewSPI >= 1 ? "text-green-400" : previewSPI >= 0.85 ? "text-yellow-400" : "text-red-400" },
+                          { label: "CPI", val: previewCPI != null ? previewCPI.toFixed(3) : "—", cls: previewCPI == null ? "text-muted-foreground" : previewCPI >= 1 ? "text-green-400" : previewCPI >= 0.85 ? "text-yellow-400" : "text-red-400" },
+                        ].map(m => (
+                          <div key={m.label} className="text-center">
+                            <div className="text-[9px] font-mono text-muted-foreground">{m.label}</div>
+                            <div className={cn("text-xs font-mono font-bold", m.cls)}>{m.val}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
                 <div className="col-span-full flex justify-end gap-2 pt-1">
                   <Button variant="ghost" size="sm" onClick={() => setShowSnapForm(false)}>Cancel</Button>
                   <Button size="sm" onClick={submitSnap} disabled={addSnapMut.isPending} className="bg-primary text-background">
@@ -974,10 +1048,29 @@ export default function ProjectControls() {
               </div>
             )}
 
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold flex items-center gap-2">
-                <FileText className="w-4 h-4 text-primary" /> Change Register
-              </h3>
+            {/* Filter chips */}
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h3 className="font-semibold flex items-center gap-2 mr-2">
+                  <FileText className="w-4 h-4 text-primary" /> Change Register
+                </h3>
+                {(["all", ...CHANGE_STATUSES] as const).map(f => {
+                  const count = f === "all" ? changes.length : changes.filter(c => c.status === f).length;
+                  const active = changeFilter === f;
+                  return (
+                    <button key={f} onClick={() => setChangeFilter(f)}
+                      className={cn(
+                        "px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border transition-colors",
+                        active
+                          ? f === "all" ? "border-primary bg-primary/20 text-primary"
+                            : cn(STATUS_META[f as ChangeStatus]?.cls, "border-current")
+                          : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                      )}>
+                      {f === "all" ? "All" : STATUS_META[f as ChangeStatus].label} {count > 0 && <span className="ml-0.5">({count})</span>}
+                    </button>
+                  );
+                })}
+              </div>
               <Button size="sm" onClick={() => { setEditingChange(null); setChangeForm({ ...EMPTY_CHANGE }); setShowChangeForm(true); }}
                 variant="outline" className="border-primary/30 text-primary">
                 <Plus className="w-3.5 h-3.5 mr-1" /> Log Change
@@ -998,13 +1091,18 @@ export default function ProjectControls() {
                       <th className="text-right pr-3">Cost</th>
                       <th className="text-right pr-3">Days</th>
                       <th className="text-right pr-3">Submitted</th>
-                      <th className="w-16"></th>
+                      <th className="w-28 text-right pr-1 text-[10px]">CCB</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
-                    {changes.map(c => {
+                    {changes
+                      .filter(c => changeFilter === "all" || c.status === changeFilter)
+                      .map(c => {
                       const sm = STATUS_META[c.status as ChangeStatus] ?? STATUS_META.pending;
                       const StatusIcon = sm.icon;
+                      const today = new Date().toISOString().slice(0, 10);
+                      const quickDecide = (newStatus: ChangeStatus) =>
+                        upsertChangeMut.mutate({ id: c.id, body: { ...c, status: newStatus, dateDecided: today } });
                       return (
                         <tr key={c.id} className="hover:bg-muted/10">
                           <td className="py-2 pr-3 font-mono font-bold text-primary text-xs">{c.changeRef}</td>
@@ -1025,7 +1123,23 @@ export default function ProjectControls() {
                           </td>
                           <td className="text-right pr-3 text-muted-foreground font-mono text-[10px]">{c.dateSubmitted}</td>
                           <td>
-                            <div className="flex gap-1">
+                            <div className="flex gap-1 justify-end">
+                              {c.status === "pending" && (
+                                <>
+                                  <button title="Approve" onClick={() => quickDecide("approved")}
+                                    className="px-1.5 py-0.5 rounded text-[9px] font-bold border border-green-500/30 bg-green-500/10 text-green-400 hover:bg-green-500/20 transition-colors">
+                                    ✓
+                                  </button>
+                                  <button title="Reject" onClick={() => quickDecide("rejected")}
+                                    className="px-1.5 py-0.5 rounded text-[9px] font-bold border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors">
+                                    ✗
+                                  </button>
+                                  <button title="On Hold" onClick={() => quickDecide("on-hold")}
+                                    className="px-1.5 py-0.5 rounded text-[9px] font-bold border border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors">
+                                    ⏸
+                                  </button>
+                                </>
+                              )}
                               <button onClick={() => openEditChange(c)} className="p-1 text-muted-foreground hover:text-primary">
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
@@ -1039,6 +1153,11 @@ export default function ProjectControls() {
                     })}
                   </tbody>
                 </table>
+                {changeFilter !== "all" && changes.filter(c => c.status === changeFilter).length === 0 && (
+                  <div className="text-center py-6 text-muted-foreground text-xs font-mono">
+                    No {STATUS_META[changeFilter as ChangeStatus]?.label.toLowerCase()} change orders.
+                  </div>
+                )}
               </div>
             )}
           </div>
