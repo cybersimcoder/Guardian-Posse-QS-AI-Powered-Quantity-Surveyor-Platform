@@ -74,20 +74,35 @@ const ELECTRICAL_TOOLS: ToolDef[] = [
 ];
 
 const DATACENTER_TOOLS: ToolDef[] = [
-  { slug: "pue-calculator",                label: "PUE Calculator",                desc: "Power usage effectiveness, annual waste energy cost, cooling efficiency ratio", icon: <Gauge className="w-5 h-5" />, hot: true },
-  { slug: "dc-cooling-calculator",         label: "Cooling Load Calculator",       desc: "BTU/hr and tons of cooling from kW IT load — CRAC/CRAH sizing with 15% margin", icon: <Thermometer className="w-5 h-5" />, hot: true },
-  { slug: "ups-runtime-calculator",        label: "UPS Runtime Calculator",        desc: "Battery runtime (min) from load kW, Ah capacity, voltage string, efficiency", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
-  { slug: "generator-sizing-calculator",   label: "Generator Sizing Calc",         desc: "Standby kVA/kW with starting surge, power factor, fuel consumption and tank runtime", icon: <Zap className="w-5 h-5" /> },
-  { slug: "rack-capacity-planner",         label: "Rack Capacity Planner",         desc: "U space utilization, power draw vs NEC 80% circuit limit, rack weight budget", icon: <Server className="w-5 h-5" /> },
-  { slug: "data-center-tco",              label: "Data Center TCO Calc",          desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
-  { slug: "dc-load-bank-sizing",           label: "Generator Load Bank Sizing",    desc: "NFPA 110 step-load plan — 25%→50%→100% with kW/kVAR per step, fuel per step, and 72-hr test fuel total", icon: <Zap className="w-5 h-5" />, hot: true },
-  { slug: "ups-transfer-time",             label: "UPS Transfer Time & Ride-Through", desc: "ITIC/CBEMA compliance — double-conversion vs static bypass transfer time, battery bridge vs generator start window", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
+  { slug: "dc-grid-feasibility",           label: "Grid Feasibility Suite",          desc: "Can your data center connect to the grid? Capacity, voltage, fault kA, PF, and IEEE 519 harmonic compliance", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "bess-sizing",                   label: "BESS Sizing",                     desc: "Battery storage MWh, LFP/NMC/NaS/VRFB chemistry, C-rate, container count, and CapEx estimate", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
+  { slug: "direct-liquid-cooling",         label: "Direct Liquid Cooling (DLC)",     desc: "GPU rack kW — H100/H200/GB200 — CDU sizing, GPM, cold plate ΔT, rear-door heat exchanger, immersion options", icon: <Thermometer className="w-5 h-5" />, hot: true },
+  { slug: "on-site-generation",            label: "On-Site Power Generation",        desc: "Gas turbine / CCGT / diesel gen-set sizing — MMBTU/hr, fuel cost/MWh, CO₂ intensity, LCOE", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "wellhead-gas-to-power",         label: "Wellhead Gas to Power",           desc: "MSCFD + BTU/SCF → MW output · H₂S/CO₂ conditioning · compression · flare-offset CO₂ · gen-set sizing", icon: <Flame className="w-5 h-5" />, hot: true },
+  { slug: "containerized-dc-power-balance",label: "Containerized DC Power Balance",  desc: "Gen MW → rack count → GPU count → TFLOPS → revenue potential · H100/H200/GB200/MI300X", icon: <Server className="w-5 h-5" />, hot: true },
+  { slug: "gas-generator-fleet-topology",  label: "Gas Generator Fleet Topology",    desc: "5-way comparison: small/mid/large recip vs turbines · lead time · CapEx · part-load efficiency · backorder alert", icon: <Network className="w-5 h-5" />, hot: true },
+  { slug: "water-consumption-estimator",   label: "Water Consumption & TX Rights",   desc: "MGD → acre-feet/yr · TCEQ threshold · Taylor County GCD · WUE metric for hyperscale sites", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "wbgt-heat-stress",              label: "WBGT / Heat Stress",              desc: "Construction site safety — OSHA/ACGIH work-rest ratios, Abilene TX monthly reference, heat index watch", icon: <Thermometer className="w-5 h-5" /> },
+  { slug: "chilled-water-system",          label: "Chilled Water System",            desc: "CHW flow GPM, pipe sizing, pump TDH & HP from IT load + PUE — hyperscale chilled water loop design", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "cooling-tower-sizing",          label: "Cooling Tower Sizing",            desc: "Tower tons, condenser GPM, cell count, makeup water GPM & MGD, water balance for evaporative cooling", icon: <Wind className="w-5 h-5" /> },
+  { slug: "economizer-analysis",           label: "Economizer / Free Cooling",       desc: "Hours/yr at free cooling, energy savings & payback — waterside, airside, and indirect evaporative analysis", icon: <Gauge className="w-5 h-5" /> },
+  { slug: "pue-calculator",                label: "PUE Calculator",                  desc: "Power usage effectiveness, annual waste energy cost, cooling efficiency ratio", icon: <Gauge className="w-5 h-5" />, hot: true },
+  { slug: "dc-cooling-calculator",         label: "Cooling Load Calculator",         desc: "BTU/hr and tons of cooling from kW IT load — CRAC/CRAH sizing with 15% margin", icon: <Thermometer className="w-5 h-5" />, hot: true },
+  { slug: "ups-runtime-calculator",        label: "UPS Runtime Calculator",          desc: "Battery runtime (min) from load kW, Ah capacity, voltage string, efficiency", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
+  { slug: "generator-sizing-calculator",   label: "Generator Sizing Calc",           desc: "Standby kVA/kW with starting surge, power factor, fuel consumption and tank runtime", icon: <Zap className="w-5 h-5" /> },
+  { slug: "rack-capacity-planner",         label: "Rack Capacity Planner",           desc: "U space utilization, power draw vs NEC 80% circuit limit, rack weight budget", icon: <Server className="w-5 h-5" /> },
+  { slug: "data-center-tco",               label: "Data Center TCO Calc",            desc: "5-year total cost of ownership: energy at PUE, maintenance, staffing, depreciation", icon: <DollarSign className="w-5 h-5" /> },
+  { slug: "dc-tier-classifier",            label: "Tier Classifier",                 desc: "Uptime Institute Tier I–IV compliance check — redundancy gap analysis and certification readiness", icon: <BarChart2 className="w-5 h-5" /> },
+  { slug: "dc-load-bank-sizing",           label: "Generator Load Bank Sizing",      desc: "NFPA 110 step-load plan — 25%→50%→100% with kW/kVAR per step, fuel per step, and 72-hr test fuel total", icon: <Zap className="w-5 h-5" />, hot: true },
+  { slug: "ups-transfer-time",             label: "UPS Transfer Time & Ride-Through",desc: "ITIC/CBEMA compliance — double-conversion vs static bypass transfer time, battery bridge vs generator start window", icon: <BatteryCharging className="w-5 h-5" />, hot: true },
   { slug: "dc-commissioning-planner",      label: "Commissioning Load Step Planner", desc: "L3–L5 step-load plan — thermal τ, hold times to equilibrium, cooling headroom per step, total test duration", icon: <Activity className="w-5 h-5" />, hot: true },
-  { slug: "dc-redundancy-sizing",          label: "Power & Cooling Redundancy",    desc: "N, N+1, and 2N module counts for UPS and cooling — Tier II/III/IV concurrent maintenance headroom, annual overhead cost", icon: <Server className="w-5 h-5" />, hot: true },
-  { slug: "dc-availability-mtbf",          label: "System Availability & MTBF",    desc: "MTBF/MTTR → series/parallel system availability → Uptime Tier mapping → annual downtime hours and cost", icon: <BarChart2 className="w-5 h-5" />, hot: true },
+  { slug: "dc-redundancy-sizing",          label: "Power & Cooling Redundancy",      desc: "N, N+1, and 2N module counts for UPS and cooling — Tier II/III/IV concurrent maintenance headroom, annual overhead cost", icon: <Server className="w-5 h-5" />, hot: true },
+  { slug: "dc-availability-mtbf",          label: "System Availability & MTBF",      desc: "MTBF/MTTR → series/parallel system availability → Uptime Tier mapping → annual downtime hours and cost", icon: <BarChart2 className="w-5 h-5" />, hot: true },
 ];
 
 const PROJECT_CONTROLS_TOOLS: ToolDef[] = [
+  { slug: "evm-dashboard",               label: "EVM Dashboard",                desc: "Multi-WP rollup — all 4 EAC methods, portfolio CPI/SPI, CPR report, and VAC% trend", icon: <BarChart3 className="w-5 h-5" />, hot: true },
+  { slug: "unit-rate-calculator",        label: "Unit Rate & Productivity",     desc: "Tons/hr, sq-ft/day, PI — cost-to-complete from field productivity and D&D EAC", icon: <TrendingUp className="w-5 h-5" />, hot: true },
   { slug: "evm-calculator",              label: "EVM Calculator",               desc: "SPI, CPI, EAC, ETC, TCPI — full earned value metrics with RAG status", icon: <TrendingUp className="w-5 h-5" />, hot: true },
   { slug: "tcpi-calculator",             label: "TCPI Calculator",              desc: "To-Complete Performance Index — achievability analysis for BAC and revised EAC targets", icon: <TrendingUp className="w-5 h-5" />, hot: true },
   { slug: "eac-calculator",              label: "EAC Method Selector",          desc: "All four EAC forecasting methods compared: CPI, remaining at budget, CPI×SPI composite", icon: <BarChart3 className="w-5 h-5" />, hot: true, onlyFree: true },
@@ -96,21 +111,25 @@ const PROJECT_CONTROLS_TOOLS: ToolDef[] = [
   { slug: "s-curve-generator",           label: "S-Curve Generator",            desc: "Project spend curve from BAC and distribution — EVM-ready baseline", icon: <BarChart2 className="w-5 h-5" /> },
   { slug: "labor-rate-calculator",       label: "Labor Rate / Burden Calc",     desc: "Fully burdened rate: FICA, FUTA, SUTA, workers comp, benefits, overhead, profit", icon: <DollarSign className="w-5 h-5" /> },
   { slug: "timeline-estimator",          label: "Timeline Estimator",           desc: "Phase-based project duration from scope, crew size, and productivity factors", icon: <CalendarClock className="w-5 h-5" /> },
+  { slug: "baseline-comparison",         label: "Baseline Comparison",          desc: "Compare CSV, XER, XLSX, PDF baselines — structured diff of schedule and cost plan", icon: <GitBranch className="w-5 h-5" /> },
   { slug: "report-builder",              label: "Calculation Report Builder",    desc: "Multi-discipline engineering report assembler — voltage drop, arc flash, DCGL, WRS, and any other calc assembled into one printable package with narratives and code citations", icon: <FileText className="w-5 h-5" /> },
   { slug: "project-workspace",           label: "Project Workspace",             desc: "Save and organize calculation results by project and client — localStorage-based calculation project manager, no account required, exportable JSON report", icon: <Database className="w-5 h-5" /> },
 ];
 
 const OGP_TOOLS: ToolDef[] = [
-  { slug: "pipeline-pressure-drop",      label: "Pipeline Pressure Drop",       desc: "Darcy-Weisbach ΔP for liquids, gases, crude oil, natural gas, steam — Churchill friction factor", icon: <Waves className="w-5 h-5" />, hot: true },
-  { slug: "pump-calculator",             label: "Pump BHP / Motor HP Calc",     desc: "Centrifugal pump brake horsepower, motor HP, shaft kW, specific speed and pump type recommendation", icon: <Activity className="w-5 h-5" />, hot: true },
-  { slug: "compressor-calculator",       label: "Compressor Power Calc",        desc: "Adiabatic compression BHP, shaft kW, stage count, discharge temperature for natural gas, CO₂, air", icon: <Wind className="w-5 h-5" />, hot: true },
-  { slug: "pipe-wall-thickness",         label: "ASME B31.3 Wall Thickness",    desc: "Minimum pipe wall thickness per ASME B31.3 with CA, mill tolerance, weld factor, and MAWP", icon: <Layers className="w-5 h-5" />, hot: true },
-  { slug: "dp-flow-calculator",          label: "DP Flow Calculator",           desc: "Differential pressure → volumetric flow, orifice sizing, ISO 5167 — liquids and gases", icon: <Droplets className="w-5 h-5" /> },
-  { slug: "h2s-safety-calculator",       label: "H₂S Safety Zones",             desc: "OSHA PEL, ACGIH TLV, IDLH, LEL exposure limits — dilution ventilation CFM", icon: <Wind className="w-5 h-5" />, hot: true },
-  { slug: "psv-sizing",                  label: "PSV Sizing — API 520",          desc: "Required orifice area for gas/vapor/liquid relief — D through T letter designation", icon: <Layers className="w-5 h-5" /> },
-  { slug: "api-gravity-converter",       label: "API Gravity & Density",        desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · ASTM D1250 temp correction", icon: <Droplets className="w-5 h-5" /> },
-  { slug: "gas-z-factor",               label: "Gas Z-Factor (Hall-Y)",         desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ correction · Bg", icon: <Wind className="w-5 h-5" />, hot: true },
-  { slug: "steam-pipe-sizing",          label: "Steam Pipe Sizing",             desc: "ASME B31.1/B31.3 steam pipe NPS selection — mass flow to velocity and pressure drop for all standard schedules, saturated steam at any pressure", icon: <Flame className="w-5 h-5" />, hot: true },
+  { slug: "hazop-worksheet",             label: "HAZOP Deviation Worksheet",     desc: "IEC 61882 guideword × parameter matrix · severity × likelihood risk ranking · action tracking register", icon: <ShieldAlert className="w-5 h-5" />, hot: true },
+  { slug: "bow-tie-analyzer",            label: "Bow-Tie Risk Analyzer",         desc: "Threats → prevention barriers → top event → mitigation barriers → consequences with PFD/RRF scoring", icon: <GitBranch className="w-5 h-5" />, hot: true },
+  { slug: "api-754-classifier",          label: "API 754 Incident Classifier",   desc: "Process safety event tier classification — Tier 1–4 thresholds, LOPC criteria, reporting timelines", icon: <Shield className="w-5 h-5" />, hot: true },
+  { slug: "pipeline-pressure-drop",      label: "Pipeline Pressure Drop",        desc: "Darcy-Weisbach ΔP for liquids, gases, crude oil, natural gas, steam — Churchill friction factor", icon: <Waves className="w-5 h-5" />, hot: true },
+  { slug: "pump-calculator",             label: "Pump BHP / Motor HP Calc",      desc: "Centrifugal pump brake horsepower, motor HP, shaft kW, specific speed and pump type recommendation", icon: <Activity className="w-5 h-5" />, hot: true },
+  { slug: "compressor-calculator",       label: "Compressor Power Calc",         desc: "Adiabatic compression BHP, shaft kW, stage count, discharge temperature for natural gas, CO₂, air", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "pipe-wall-thickness",         label: "ASME B31.3 Wall Thickness",     desc: "Minimum pipe wall thickness per ASME B31.3 with CA, mill tolerance, weld factor, and MAWP", icon: <Layers className="w-5 h-5" />, hot: true },
+  { slug: "dp-flow-calculator",          label: "DP Flow Calculator",            desc: "Differential pressure → volumetric flow, orifice sizing, ISO 5167 — liquids and gases", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "h2s-safety-calculator",       label: "H₂S Safety Zones",              desc: "OSHA PEL, ACGIH TLV, IDLH, LEL exposure limits — dilution ventilation CFM", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "psv-sizing",                  label: "PSV Sizing — API 520",           desc: "Required orifice area for gas/vapor/liquid relief — D through T letter designation", icon: <Layers className="w-5 h-5" /> },
+  { slug: "api-gravity-converter",       label: "API Gravity & Density",         desc: "°API ↔ SG ↔ lb/gal ↔ kg/m³ · crude classification · ASTM D1250 temp correction", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "gas-z-factor",               label: "Gas Z-Factor (Hall-Y)",          desc: "Real gas compressibility · Hall-Yarborough · Wichert-Aziz H₂S/CO₂ correction · Bg", icon: <Wind className="w-5 h-5" />, hot: true },
+  { slug: "steam-pipe-sizing",          label: "Steam Pipe Sizing",              desc: "ASME B31.1/B31.3 steam pipe NPS selection — mass flow to velocity and pressure drop for all standard schedules, saturated steam at any pressure", icon: <Flame className="w-5 h-5" />, hot: true },
 ];
 
 const CIVIL_TOOLS: ToolDef[] = [
@@ -303,8 +322,8 @@ const CATEGORY_META = [
     glow: "from-secondary/10 to-transparent",
     badge: "bg-secondary/10 text-secondary border-secondary/20",
     icon: <Server className="w-6 h-6" />,
-    headline: "PUE · Cooling · UPS Runtime · TCO · Load Bank · ITIC/CBEMA · Commissioning · N+1/2N · MTBF",
-    desc: "11 tools covering the full data center design and commissioning lifecycle — PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, NFPA 110 load bank testing, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
+    headline: "Grid · BESS · DLC · On-Site Gen · Wellhead Gas · PUE · Cooling · UPS · TCO · Load Bank · ITIC/CBEMA · N+1/2N · MTBF",
+    desc: "24 tools covering the full data center design and commissioning lifecycle — grid feasibility, BESS sizing, direct liquid cooling, on-site generation, wellhead gas-to-power, containerized DC power balance, gas generator fleet topology, water consumption & TX rights, WBGT heat stress, chilled water, cooling tower, economizer analysis, PUE, cooling load, UPS runtime, generator sizing, rack capacity, 5-year TCO, Tier classifier, NFPA 110 load bank, ITIC/CBEMA UPS transfer, commissioning load step planning, N/N+1/2N redundancy sizing, and MTBF/MTTR system availability.",
     tools: DATACENTER_TOOLS,
   },
   {
@@ -316,8 +335,8 @@ const CATEGORY_META = [
     glow: "from-blue-500/10 to-transparent",
     badge: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     icon: <TrendingUp className="w-6 h-6" />,
-    headline: "EVM · TCPI · EAC · Float · S-Curve · Report Builder · Workspace",
-    desc: "10 tools for project controls professionals — full EVM suite (SPI, CPI, EAC, TCPI), schedule float burn rate, crashing vs fast-tracking analysis, S-curve generation, labor burden rates, multi-discipline calculation report builder, and project calculation workspace.",
+    headline: "EVM Dashboard · Unit Rate · TCPI · EAC · Float · Baseline Compare · S-Curve · Report Builder · Workspace",
+    desc: "13 tools for project controls professionals — multi-WP EVM Dashboard with CPR report, unit rate & field productivity, full EVM suite (SPI, CPI, EAC, TCPI), schedule float burn rate, crashing vs fast-tracking analysis, baseline comparison (CSV/XER/XLSX/PDF), S-curve generation, labor burden rates, multi-discipline calculation report builder, and project calculation workspace.",
     tools: PROJECT_CONTROLS_TOOLS,
   },
   {
@@ -329,8 +348,8 @@ const CATEGORY_META = [
     glow: "from-amber-500/10 to-transparent",
     badge: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     icon: <Waves className="w-6 h-6" />,
-    headline: "Pressure Drop · Pump BHP · PSV · H₂S · Rolling Offset · Pipe Slope · Fitting Makeup · Spool Length",
-    desc: "18 tools covering O&G process engineering and field pipefitting. Process: Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, steam pipe sizing, DP flow, H₂S safety zones, API 520 PSV sizing, API gravity, and gas Z-factor. Pipefitting: rolling offset, pipe slope & grade, fitting makeup & spool length, water supply sizing (Hunter's method), pipe offset, drain rough-in dimensions, pipe hanger spacing, and thermal expansion loop sizing.",
+    headline: "HAZOP · Bow-Tie · API 754 · Pressure Drop · Pump BHP · PSV · H₂S · Rolling Offset · Pipe Slope · Fitting Makeup",
+    desc: "21 process & pipefitting tools. Process safety: HAZOP deviation worksheet, bow-tie risk analyzer, and API 754 incident classifier. O&G: Darcy-Weisbach pressure drop, pump BHP/motor sizing, gas compressor power, ASME B31.3 pipe wall thickness, steam pipe sizing, DP flow, H₂S safety zones, API 520 PSV sizing, API gravity, and gas Z-factor. Pipefitting: rolling offset, pipe slope & grade, fitting makeup & spool length, water supply sizing (Hunter's method), pipe offset, drain rough-in dimensions, pipe hanger spacing, and thermal expansion loop sizing.",
     tools: [...OGP_TOOLS, ...PIPEFITTER_TOOLS],
   },
   {
@@ -356,7 +375,7 @@ const CATEGORY_META = [
     badge: "bg-orange-500/10 text-orange-400 border-orange-500/20",
     icon: <Settings className="w-6 h-6" />,
     headline: "Gears · Bearings · Hydraulics · OEE · Takt Time · PID Tuning · SCADA · VFD · Feeds & Speeds · G-Code",
-    desc: "60+ tools spanning the full mechanical and industrial engineering spectrum. Mechanical: gear & belt drives, L10 bearing life, shaft torsion & key sizing, hydraulic cylinder, spring design, thermal expansion, LMTD heat exchanger, bolt torque, ASME VIII pressure vessel, fan/blower sizing, psychrometrics. Machine shop: tap/drill, feeds & speeds, taper reference, G-code translator, knurling, ALARA machining risk. Industrial engineering: OEE, takt time, Cp/Cpk, NIOSH lifting, MTBF/MTTR, EOQ, queuing theory, line balancing. Maintenance & controls: ISA 5.1 loop docs, SCADA tag register, PID tuning, Modbus RTU, RS-485, DP flow, RTD, thermocouple, loop scaling. Drives & motion via AutoSpec: VFD sizing, servo inertia ratio, braking resistor, harmonic THD, panel heat.",
+    desc: "60+ tools spanning the full mechanical and industrial engineering spectrum. Mechanical: gear & belt drives, L10 bearing life, shaft torsion & key sizing, hydraulic cylinder, spring design, thermal expansion, LMTD heat exchanger, bolt torque, ASME VIII pressure vessel, fan/blower sizing, psychrometrics. Machine shop: tap/drill, feeds & speeds, taper reference, G-code translator, knurling, ALARA machining risk. Industrial engineering: OEE, takt time, Cp/Cpk, NIOSH lifting, MTBF/MTTR, EOQ, queuing theory, line balancing. Maintenance & controls: ISA 5.1 loop docs, SCADA tag register, PID tuning, Modbus RTU, RS-485, DP flow, RTD, thermocouple, loop scaling. See the AutoSpec card below for 26 dedicated drive, servo, SIL/LOPA, and process safety calculators.",
     tools: [...MECH_TOOLS, ...MACHINE_SHOP_TOOLS, ...INDUSTRIAL_ENGINEERING_TOOLS, ...INDUSTRIAL_MAINTENANCE_TOOLS, ...SCADA_TOOLS, ...INDUSTRIAL_AUTOMATION_TOOLS],
   },
   {
@@ -737,11 +756,11 @@ export default function Home() {
                   <Cpu className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-base sm:text-lg font-bold text-blue-400">AutoSpec — Industrial Automation</h3>
-                  <p className="text-xs text-muted-foreground font-mono mt-0.5">VFD · SERVO · HARMONICS · ENCLOSURE · MOTION</p>
+                  <h3 className="text-base sm:text-lg font-bold text-blue-400">AutoSpec — Industrial Automation & Process Safety</h3>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">VFD · SERVO · SIL/PFD · LOPA · HAZOP · IEC 60079 · API 521 · PSM · CONTROL VALVE · PID · MOTION</p>
                 </div>
                 <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">
-                  Brand-agnostic automation suite — 11 physics-first calculators for drive selection, servo sizing, harmonic compliance, and thermal design.
+                  26 physics-first calculators — drives, robotics, harmonic compliance, process safety (ISA-61511, IEC 61508, API 520/521), and hazardous area classification.
                 </p>
                 <a
                   href="/autospec/"
@@ -751,39 +770,84 @@ export default function Home() {
                 </a>
               </div>
               <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 sm:hidden leading-relaxed">
-                Brand-agnostic automation suite — 11 physics-first calculators for drive selection, servo sizing, harmonic compliance, and thermal design.
+                26 physics-first calculators — drives, robotics, harmonic compliance, process safety (ISA-61511, IEC 61508, API 520/521), and hazardous area classification.
               </p>
-              <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {[
-                  { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
-                  { href: "/autospec/motor-load",        label: "Motor & Load Calculator",        desc: "Torque, current, efficiency, power factor from nameplate data",    icon: <Activity className="w-4 h-4" /> },
-                  { href: "/autospec/inertia",           label: "Inertia / Servo Match",          desc: "Load-to-motor inertia ratio — NEMA & IEC servo sizing",            icon: <Cpu className="w-4 h-4" /> },
-                  { href: "/autospec/braking-resistor",  label: "Braking Resistor Sizer",         desc: "Minimum Ω and continuous watt rating from DC bus & duty cycle",    icon: <Flame className="w-4 h-4" /> },
-                  { href: "/autospec/starter-selector",  label: "Soft-Starter vs VFD Selector",   desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
-                  { href: "/autospec/power-factor",      label: "Power Factor Correction",        desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
-                  { href: "/autospec/harmonic-thd",      label: "Harmonic THD / IEEE 519-2022",   desc: "TDD compliance check, line reactor & multipulse mitigation guide", icon: <Zap className="w-4 h-4" />,        hot: true },
-                  { href: "/autospec/accel-time",        label: "Acceleration / Decel Time",      desc: "NEMA MG-1 WK² ramp formula, VFD Hz/s setting, speed profile SVG", icon: <Activity className="w-4 h-4" />,   hot: true },
-                  { href: "/autospec/panel-heat",        label: "Panel / Enclosure Heat",         desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",    icon: <Thermometer className="w-4 h-4" />, hot: true },
-                  { href: "/autospec/robot-joint",       label: "Robot Joint Torque",             desc: "Gravity + inertial torque demand per axis — ISO 9283 method",     icon: <Cpu className="w-4 h-4" /> },
-                  { href: "/autospec/motion-profile",    label: "Trapezoidal Motion Profile",     desc: "Move time, peak velocity, acceleration distance, torque RMS",     icon: <TrendingUp className="w-4 h-4" /> },
-                ].map(tool => (
-                  <a
-                    key={tool.href}
-                    href={tool.href}
-                    className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group"
-                  >
-                    <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight">{tool.label}</span>
-                        {tool.hot && (
-                          <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 bg-blue-500/10 text-blue-400 border-blue-500/20">new</span>
-                        )}
+
+              {/* Motion & Drives */}
+              <div className="px-4 sm:px-6 pt-4 pb-1">
+                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Motion & Drives</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[
+                    { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
+                    { href: "/autospec/starter-selector",  label: "Soft-Starter vs VFD Selector",   desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
+                    { href: "/autospec/accel-time",        label: "Acceleration / Decel Time",       desc: "NEMA MG-1 WK² ramp formula, VFD Hz/s setting, speed profile SVG", icon: <Activity className="w-4 h-4" /> },
+                    { href: "/autospec/motor-load",        label: "Motor & Load Calculator",         desc: "Torque, current, efficiency, power factor from nameplate data",    icon: <Activity className="w-4 h-4" /> },
+                    { href: "/autospec/inertia",           label: "Inertia / Servo Match",           desc: "Load-to-motor inertia ratio — NEMA & IEC servo sizing",            icon: <Cpu className="w-4 h-4" /> },
+                    { href: "/autospec/braking-resistor",  label: "Braking Resistor Sizer",          desc: "Minimum Ω and continuous watt rating from DC bus & duty cycle",    icon: <Flame className="w-4 h-4" /> },
+                    { href: "/autospec/harmonic-thd",      label: "Harmonic THD / IEEE 519-2022",    desc: "TDD compliance check, line reactor & multipulse mitigation guide", icon: <Zap className="w-4 h-4" /> },
+                    { href: "/autospec/power-factor",      label: "Power Factor Correction",         desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
+                    { href: "/autospec/panel-heat",        label: "Panel / Enclosure Heat",          desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",    icon: <Thermometer className="w-4 h-4" /> },
+                  ].map(tool => (
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                      <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
-                    </div>
-                  </a>
-                ))}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Robotics & Motion */}
+              <div className="px-4 sm:px-6 pt-3 pb-1">
+                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Robotics & Motion</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[
+                    { href: "/autospec/robot-joint",          label: "Robot Joint Torque",              desc: "Gravity + inertial torque demand per axis — ISO 9283 method",                                                    icon: <Cpu className="w-4 h-4" /> },
+                    { href: "/autospec/motion-profile",        label: "Trapezoidal Motion Profile",      desc: "Move time, peak velocity, acceleration distance, torque RMS",                                                     icon: <TrendingUp className="w-4 h-4" /> },
+                    { href: "/autospec/robot-safety-distance", label: "ISO 13855 Safety Distance",       desc: "Min safety device placement for light curtains, scanners, and mats — ISO 13855:2010",                             icon: <ShieldCheck className="w-4 h-4" /> },
+                    { href: "/autospec/cobot-pfl",             label: "Cobot PFL Checker",               desc: "ISO/TS 15066 power & force limiting — transient and quasi-static contact force vs. biomechanical limits by body region", icon: <Shield className="w-4 h-4" /> },
+                  ].map(tool => (
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                      <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Process Control & Safety */}
+              <div className="px-4 sm:px-6 pt-3 pb-4">
+                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Process Control & Functional Safety</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[
+                    { href: "/autospec/pid-tuning",          label: "PID Loop Tuning",                     desc: "FOPDT step-test → Z-N, Cohen-Coon, IMC, SIMC — DCS/PLC parameter translation",                                   icon: <Settings className="w-4 h-4" /> },
+                    { href: "/autospec/control-valve-cv",    label: "Control Valve Cv Sizing",             desc: "ANSI/ISA 75.01 liquid, gas & steam sizing · choked flow detection · standard Cv selection",                       icon: <Gauge className="w-4 h-4" /> },
+                    { href: "/autospec/sil-pfd",             label: "SIL / PFD Calculator",                desc: "ISA-61511 PFDavg per channel · 1oo1/1oo2/2oo3 voting · RRF · architectural constraints",                         icon: <ShieldCheck className="w-4 h-4" /> },
+                    { href: "/autospec/lopa",                label: "LOPA — Layer of Protection Analysis", desc: "ISA-61511 §9 initiating event frequency × IPL credits → required SIF PFD & SIL determination",                    icon: <Layers className="w-4 h-4" /> },
+                    { href: "/autospec/alarm-rationalization",label: "Alarm Rationalization",              desc: "ISA-18.2 alarm priority · process safety time · corrective action · priority distribution audit",                  icon: <Activity className="w-4 h-4" /> },
+                    { href: "/autospec/psv-sizing",          label: "PSV / Relief Valve Sizing",           desc: "API 520 Part I gas, steam & liquid sizing · backpressure correction · API orifice letter selection",               icon: <Layers className="w-4 h-4" /> },
+                    { href: "/autospec/psm-applicability",   label: "PSM Applicability Checker",           desc: "OSHA 29 CFR 1910.119 · 57-chemical TQ table · 14 mandatory program elements · EPA RMP cross-check",               icon: <ShieldAlert className="w-4 h-4" /> },
+                    { href: "/autospec/haz-area-class",      label: "Hazardous Area Classification",       desc: "IEC 60079-10-1 · NEC Art. 500 Division / 505 Zone · gas group · T-class from AIT · ATEX/IECEx EPL",               icon: <Flame className="w-4 h-4" /> },
+                    { href: "/autospec/sff-hft",             label: "SFF / HFT Architectural Constraints", desc: "IEC 61508-2 Tables 3 & 4 · Safe Failure Fraction · Hardware Fault Tolerance · max achievable SIL",                icon: <Shield className="w-4 h-4" /> },
+                    { href: "/autospec/api521-flare",        label: "API 521 Flare Load & Depressuring",   desc: "API 521 §5.15 fire case Q & vapor rate · §5.4 flare header Mach/momentum check · §5.16 blowdown orifice area",    icon: <Flame className="w-4 h-4" /> },
+                    { href: "/autospec/isa106-proc-auto",    label: "ISA-106 Procedural Automation",       desc: "ISA-106.00.01 §5.4 automation mode scoring · process state model validation · ISA-18.2 exception handling matrix", icon: <Settings className="w-4 h-4" /> },
+                    { href: "/autospec/iec60079-14-install", label: "IEC 60079-14 Ex Installation",        desc: "IEC 60079-14 Ed. 5 · Ex marking EPL/zone/T-class/gas group · cable gland selection · 55-item inspection checklist",icon: <ShieldCheck className="w-4 h-4" /> },
+                    { href: "/autospec/epa-rmp-screening",   label: "EPA RMP / 40 CFR Part 68 Screening",  desc: "40 CFR §68.130 TQ screening · Program 1/2/3 classification · worst-case release qty · ERPG-2 toxic endpoints",      icon: <ShieldAlert className="w-4 h-4" /> },
+                  ].map(tool => (
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                      <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
 
