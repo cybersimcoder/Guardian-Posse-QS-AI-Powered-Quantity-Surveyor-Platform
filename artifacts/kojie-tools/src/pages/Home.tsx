@@ -369,8 +369,8 @@ const CATEGORY_META = [
     glow: "from-emerald-500/10 to-transparent",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Building2 className="w-6 h-6" />,
-    headline: "Concrete · Beam · Foundation · Seismic · AISC Steel · Duct Sizing · Arc Flash · NEC Wire Sizing · Transformer",
-    desc: "37 tools spanning civil, structural, HVAC, and electrical engineering — ACI 211.1 concrete mix, beam deflection, Terzaghi soil bearing, Rankine retaining wall, AISC 360-22 column buckling, earthwork cut/fill, Manning's flow, Hazen-Williams pipe sizing, live USGS seismic hazard, NOAA IDF stormwater, ASHRAE duct sizing (equal friction), sheet metal bend allowance, CFM & ACH, duct static pressure loss, refrigerant saturation chart, Manual J cooling load, IEEE 1584-2018 arc flash, IEEE 80 grounding, motor starting analysis, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, panel schedule, and loop signal calculations.",
+    headline: "Concrete · Beam · Foundation · Seismic · Arc Flash · Duct Sizing · Stair & Rafter · Construction Feasibility · NEC Wire",
+    desc: "48 tools spanning civil, structural, HVAC, electrical, and construction engineering — ACI 211.1 concrete mix, beam deflection, Terzaghi soil bearing, Rankine retaining wall, AISC 360-22 column buckling, earthwork cut/fill, Manning's flow, Hazen-Williams pipe sizing, live USGS seismic hazard, NOAA IDF stormwater, ASHRAE duct sizing (equal friction), sheet metal bend allowance, CFM & ACH, duct static pressure loss, refrigerant saturation chart, Manual J cooling load, IEEE 1584-2018 arc flash, IEEE 80 grounding, motor starting analysis, NEC wire sizing, motor circuit (NEC 430), transformer sizing (NEC 450), power factor correction, voltage drop, conduit fill, panel schedule, loop signal calculations. Construction & carpentry: IRC 2021 stair riser/tread layout, rafter and hip/valley lengths, crown molding compound miter angles, board feet & lumber estimator, deck post footing (concrete bag count), wall framing stud & plate count, joist notching/boring limits, lag screw withdrawal capacity, paint & primer gallons, and C-suite construction feasibility estimator (RSMeans budget range, schedule, and phase plan).",
     tools: [...CIVIL_TOOLS, ...HVAC_TOOLS, ...ELECTRICAL_TOOLS, ...CARPENTER_TOOLS],
   },
   {
@@ -396,7 +396,7 @@ const CATEGORY_META = [
     badge: "bg-violet-500/10 text-violet-400 border-violet-500/20",
     icon: <Network className="w-6 h-6" />,
     headline: "Subnets · VLSM · PCB Trace · RAID · SLA · Cron · K8s · DORA · SemVer · Jenkins",
-    desc: "23 tools spanning hardware and software. Electronics: resistor color code, RC time constant, op-amp gain, voltage divider, 555 timer, RLC resonance, PCB trace width. Networking: IP subnet/CIDR, VLSM, TCP throughput, Wi-Fi path loss, VoIP bandwidth, PPS sizing, RAID, base converter. DevOps: SLA uptime, cron builder, K8s resource planner, load test, API retry/backoff, sprint velocity, DORA metrics, SemVer, CI/CD critical path, Jenkins capacity, Git command builder, Jenkinsfile generator.",
+    desc: "28 tools spanning hardware and software. Electronics: resistor color code, RC time constant, op-amp gain, voltage divider, 555 timer, RLC resonance, PCB trace width. Networking: IP subnet/CIDR, VLSM, TCP throughput, Wi-Fi path loss, VoIP bandwidth, PPS sizing, RAID, base converter, data transfer time. DevOps: SLA uptime, cron builder, K8s resource planner, load test, API retry/backoff, sprint velocity, DORA metrics, SemVer, CI/CD critical path, Jenkins capacity, Git command builder, Jenkinsfile generator.",
     tools: [...COMP_TOOLS, ...SOFTWARE_TOOLS],
   },
   {

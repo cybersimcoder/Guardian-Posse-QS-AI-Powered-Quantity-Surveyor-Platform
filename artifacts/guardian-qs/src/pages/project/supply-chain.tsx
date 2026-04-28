@@ -80,6 +80,26 @@ interface Summary {
 
 type Tab = "overview" | "vendors" | "todos" | "gaps" | "impact";
 
+// ── Arc Flash localStorage bridge (written by Kojie Tools Arc Flash Calculator) ─
+interface ArcFlashBridgeData {
+  incidentEnergy_cal: number;
+  ppeCat: string;
+  ppeLabel: string;
+  afbM: number;
+  voltage_kV: number;
+  cfgKey: string;
+  _ts: number;
+}
+function loadArcFlashBridge(): ArcFlashBridgeData | null {
+  try {
+    const raw = localStorage.getItem("kojie_bridge_arc_flash");
+    if (!raw) return null;
+    const d = JSON.parse(raw) as ArcFlashBridgeData;
+    if (Date.now() - d._ts > 86400000) { localStorage.removeItem("kojie_bridge_arc_flash"); return null; }
+    return d;
+  } catch { return null; }
+}
+
 const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
 
 export default function SupplyChainPage() {
@@ -102,6 +122,9 @@ export default function SupplyChainPage() {
   const [showTodoForm, setShowTodoForm] = useState(false);
   const [newTodo, setNewTodo]           = useState({ title: "", description: "", priority: "medium", dueDate: "", gap: "", createCalendarEvent: false });
   const [addingTodo, setAddingTodo]     = useState(false);
+  const [arcFlashBridge, setArcFlashBridge] = useState<ArcFlashBridgeData | null>(null);
+
+  useEffect(() => { setArcFlashBridge(loadArcFlashBridge()); }, []);
 
   async function load() {
     setLoading(true); setError(null);
@@ -720,6 +743,34 @@ export default function SupplyChainPage() {
         {/* ── ACTION ITEMS TAB ─────────────────────────────────────────── */}
         {tab === "todos" && (
           <div className="space-y-4">
+            {arcFlashBridge && ["2", "3", "4", "DNG"].includes(arcFlashBridge.ppeCat) && (
+              <div className="flex items-start gap-3 p-3 rounded-xl border border-yellow-500/30 bg-yellow-500/10">
+                <Zap className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-yellow-300 text-xs">Arc Flash result from Kojie Tools</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {arcFlashBridge.ppeLabel} · {arcFlashBridge.incidentEnergy_cal.toFixed(2)} cal/cm² · {arcFlashBridge.cfgKey} · {arcFlashBridge.voltage_kV} kV — boundary {arcFlashBridge.afbM.toFixed(2)} m
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    const cat = arcFlashBridge.ppeCat;
+                    setNewTodo(v => ({
+                      ...v,
+                      title: `Procure ${arcFlashBridge.ppeLabel} PPE (${arcFlashBridge.incidentEnergy_cal.toFixed(1)} cal/cm²)`,
+                      description: `Arc flash study: ${arcFlashBridge.cfgKey} electrode, ${arcFlashBridge.voltage_kV} kV, ${arcFlashBridge.incidentEnergy_cal.toFixed(2)} cal/cm² — boundary ${arcFlashBridge.afbM.toFixed(2)} m. Ensure all workers have compliant arc-rated PPE per NFPA 70E before energized work begins.`,
+                      priority: cat === "DNG" || cat === "4" ? "critical" : cat === "3" ? "high" : "medium",
+                      gap: "Arc flash PPE procurement",
+                    }));
+                    setShowTodoForm(true);
+                  }}
+                  className="flex-shrink-0 px-2.5 py-1.5 rounded-lg border border-yellow-500/40 bg-yellow-500/20 text-yellow-300 text-[10px] font-semibold hover:bg-yellow-500/30 whitespace-nowrap"
+                >
+                  + Create Action Item
+                </button>
+              </div>
+            )}
+
             <div className="flex justify-end">
               <button onClick={() => setShowTodoForm(v => !v)}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/30 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20">

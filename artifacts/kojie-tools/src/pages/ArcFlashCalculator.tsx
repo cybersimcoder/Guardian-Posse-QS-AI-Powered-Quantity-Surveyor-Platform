@@ -1,10 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Zap, AlertTriangle, Shield, ChevronDown, ChevronUp, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
-import { bridgeFaultCurrent } from "@/lib/calcDataBridge";
+import { bridgeFaultCurrent, bridgeArcFlash } from "@/lib/calcDataBridge";
 import ChartExportPanel from "@/components/ChartExportPanel";
 import PrintButton from "@/components/PrintButton";
 import {
@@ -186,6 +186,20 @@ export default function ArcFlashCalculator() {
     const ratio    = E_lee > 0 ? E_2018 / E_lee : 1;
     return { Ia_kA, E_2018, afb_2018, E_lee, afb_lee, ppe, approach, ratio };
   }, [ready, cfg, vLL, ibfN, G_mm, D_mm, t_sec]);
+
+  // Bridge: write arc flash results to localStorage for Guardian QS Supply Chain
+  useEffect(() => {
+    if (results) {
+      bridgeArcFlash.save({
+        incidentEnergy_cal: results.E_2018,
+        ppeCat: results.ppe.cat,
+        ppeLabel: results.ppe.label,
+        afbM: results.afb_2018 / 1000,
+        voltage_kV: vLL,
+        cfgKey: cfg.key,
+      });
+    }
+  }, [results]);
 
   // Chart: incident energy vs working distance (6" to 120")
   const arcChartData = useMemo(() => {

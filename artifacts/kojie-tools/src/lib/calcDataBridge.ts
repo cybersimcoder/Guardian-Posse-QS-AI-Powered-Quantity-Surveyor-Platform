@@ -172,6 +172,27 @@ export const bridgeNuclide = {
   clear: () => { try { localStorage.removeItem(K_NUCLIDE); } catch {} },
 };
 
+// ── Arc Flash result (civil/electrical → Guardian QS Supply Chain bridge) ─────
+// Written by: Arc Flash Calculator (ArcFlashCalculator.tsx) on every compute
+// Read by:    Guardian QS Supply Chain Intelligence → Action Items tab
+//             Shows a "Create PPE Procurement Action Item" banner when PPE Cat ≥ 2
+export interface ArcFlashBridgeData {
+  incidentEnergy_cal: number;
+  ppeCat: string;
+  ppeLabel: string;
+  afbM: number;
+  voltage_kV: number;
+  cfgKey: string;
+}
+
+const K_ARC_FLASH = "kojie_bridge_arc_flash";
+
+export const bridgeArcFlash = {
+  save: (data: ArcFlashBridgeData) => save(K_ARC_FLASH, data),
+  load: () => load<ArcFlashBridgeData>(K_ARC_FLASH),
+  clear: () => { try { localStorage.removeItem(K_ARC_FLASH); } catch {} },
+};
+
 // ── ALARA / Annual Dose result (dose management circular link) ────────────────
 // Written by: ALARA Annual Dose Calculator
 // Read by:    Guardian QS ALARA Dose Tracker (future), DoseRateStayTime
