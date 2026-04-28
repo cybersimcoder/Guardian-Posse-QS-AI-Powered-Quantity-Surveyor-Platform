@@ -85,6 +85,10 @@ function IntelligenceBrief({ spi, cpi, tcpi, eac, bac, vac, ev, ac, pv, snaps, c
   if (bac === 0) {
     bullets.push({ type: "info", msg: "Add BOQ line items with unit rates to populate the EVM budget (BAC) and unlock all intelligence." });
   } else {
+    // Death march detection — dual breach is a categorically different condition requiring escalation
+    if (cpi != null && spi != null && cpi < 0.85 && spi < 0.85) {
+      bullets.push({ type: "critical", msg: `Dual performance failure: CPI ${cpi.toFixed(3)} and SPI ${spi.toFixed(3)} are simultaneously below the 0.85 critical threshold. This triggers a mandatory written recovery plan and briefing to the DOE Acquisition Executive within 30 days per 413.3B §14(d). FAR 34.203 notification to contracting officer is also required.`, cta: "View Compliance", action: "regs" });
+    }
     if (cpi != null) {
       if (cpi < 0.80) bullets.push({ type: "critical", msg: `CPI ${cpi.toFixed(3)}: Severe cost overrun. EAC projects ${fmt$(eac)} against BAC ${fmt$(bac)} — a ${fmt$(vac ? -vac : null)} overrun. Immediate corrective action required.`, cta: "Log Recovery CO", action: "logChange" });
       else if (cpi < 0.95) bullets.push({ type: "warning", msg: `CPI ${cpi.toFixed(3)}: Cost trending over plan. Review unit rates and productivity assumptions.`, cta: "Review Changes", action: "changes" });
@@ -161,6 +165,15 @@ export default function ProjectControls() {
   const [showChangeForm, setShowChangeForm] = useState(false);
   const [activeTab, setActiveTab] = useState<"evm" | "trends" | "changes" | "regs">("evm");
   const [changeFilter, setChangeFilter] = useState<ChangeStatus | "all">("all");
+  const [cdOverrides, setCdOverrides] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(localStorage.getItem(`gqs-cd-${projectId}`) ?? "{}"); }
+    catch { return {}; }
+  });
+  const markCdComplete = (cd: string) => {
+    const next = { ...cdOverrides, [cd]: "complete" };
+    setCdOverrides(next);
+    localStorage.setItem(`gqs-cd-${projectId}`, JSON.stringify(next));
+  };
 
   const boqQ = useQuery<BoqItem[]>({
     queryKey: ["boq", projectId],
@@ -200,7 +213,14 @@ export default function ProjectControls() {
   const cpi  = ac && ac > 0 ? ev / ac : null;
   const sv   = pv != null ? ev - pv : null;
   const cv   = ac != null ? ev - ac : null;
+  // Method 1 — CPI-based (pessimistic when CPI < 1: assumes remaining work at current efficiency)
   const eac  = cpi && cpi > 0 ? bac / cpi : null;
+  // Method 2 — SPI×CPI composite (BCWS re-schedule-weighted; most common DOE / FAR basis)
+  const eacM2 = (spi && cpi && spi > 0 && cpi > 0 && ac != null)
+    ? ac + (bac - ev) / (spi * cpi) : null;
+  // Method 3 — Remaining at plan rate (optimistic: sunk cost is lost, rest at BAC rate)
+  const eacM3 = ac != null ? ac + (bac - ev) : null;
+
   const etc  = eac != null && ac != null ? eac - ac : null;
   const vac  = eac != null ? bac - eac : null;
   const tcpi = (bac > 0 && ac != null && ev != null)
@@ -221,6 +241,15 @@ export default function ProjectControls() {
   const pendingCostImpact = changes
     .filter(c => c.status === "pending" && c.costImpact != null)
     .reduce((s, c) => s + (c.costImpact ?? 0), 0);
+
+  // ── Change Scope Growth Ratio — DOE 413.3B materiality test (>10% significant; >20% requires reauthorization)
+  const totalChangeExposure = approvedCostImpact + pendingCostImpact;
+  const changeGrowthPct = bac > 0 ? (totalChangeExposure / bac) * 100 : null;
+
+  // ── Sorted snapshots for period-delta computation ──
+  const sortedSnaps = useMemo(() =>
+    [...snaps].sort((a, b) => new Date(a.periodDate).getTime() - new Date(b.periodDate).getTime())
+  , [snaps]);
 
   // S-Curve data with EAC forecast projection
   const chartData = snaps.map(s => ({
@@ -249,6 +278,21 @@ export default function ProjectControls() {
     const scpi = s.actualCost > 0 ? Number((sev / s.actualCost).toFixed(3)) : null;
     return { label: s.periodLabel, SPI: sspi, CPI: scpi };
   }), [snaps, bac]);
+
+  // ── Performance Trajectory — slope of CPI/SPI over last 3 periods (+ = improving, − = declining)
+  const perfTraj = useMemo(() => {
+    if (performanceTrend.length < 2) return null;
+    const recent = performanceTrend.slice(-Math.min(3, performanceTrend.length));
+    const slope = (vals: (number | null)[]) => {
+      const valid = vals.filter(v => v != null) as number[];
+      if (valid.length < 2) return 0;
+      return valid[valid.length - 1] - valid[0];
+    };
+    return {
+      spi: slope(recent.map(p => p.SPI)),
+      cpi: slope(recent.map(p => p.CPI)),
+    };
+  }, [performanceTrend]);
 
   // EV vs AC area chart for cost divergence view
   const divergenceData = useMemo(() => snaps.map(s => ({
@@ -437,12 +481,21 @@ export default function ProjectControls() {
     { label: "AC",  value: fmt$(ac),          desc: "Actual Cost (ACWP)",   icon: DollarSign, cls: "text-violet-400" },
   ];
 
-  type EvmIndex = { label: string; value: number | null; formatted?: string; desc: string; note: string; cls?: string };
+  const trajStr = (s: number) => Math.abs(s) < 0.005 ? "→ Stable" : s > 0 ? "↑ Improving" : "↓ Declining";
+  const trajCls = (s: number) => Math.abs(s) < 0.005 ? "" : s > 0 ? "text-green-400" : "text-red-400";
+
+  type EvmIndex = { label: string; value: number | null; formatted?: string; desc: string; note: string; traj?: string; trajCls?: string; cls?: string };
   const evmIndices: EvmIndex[] = [
-    { label: "SPI",  value: spi,  desc: "Schedule Performance Index", note: spi  != null ? (spi  >= 1 ? "Ahead / On Schedule" : "Behind Schedule") : "Needs PV data" },
-    { label: "CPI",  value: cpi,  desc: "Cost Performance Index",     note: cpi  != null ? (cpi  >= 1 ? "Under / On Budget"   : "Over Budget")     : "Needs AC data" },
-    { label: "EAC",  value: null, formatted: fmt$(eac), desc: "Estimate at Completion",    note: eac  != null ? `ETC: ${fmt$(etc)}`                            : "Needs CPI",  cls: "text-orange-400" },
-    { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",    note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery") : "Needs data" },
+    { label: "SPI",  value: spi,  desc: "Schedule Performance Index",
+      note: spi != null ? (spi >= 1 ? "Ahead / On Schedule" : "Behind Schedule") : "Needs PV data",
+      traj: perfTraj ? trajStr(perfTraj.spi) : undefined, trajCls: perfTraj ? trajCls(perfTraj.spi) : undefined },
+    { label: "CPI",  value: cpi,  desc: "Cost Performance Index",
+      note: cpi != null ? (cpi >= 1 ? "Under / On Budget" : "Over Budget") : "Needs AC data",
+      traj: perfTraj ? trajStr(perfTraj.cpi) : undefined, trajCls: perfTraj ? trajCls(perfTraj.cpi) : undefined },
+    { label: "EAC",  value: null, formatted: fmt$(eac), desc: "Estimate at Completion (Method 1)",
+      note: eac != null ? `ETC: ${fmt$(etc)}` : "Needs CPI", cls: "text-orange-400" },
+    { label: "TCPI", value: tcpi, desc: "To-Complete Perf. Index",
+      note: tcpi != null ? (tcpi <= 1 ? "Achievable" : "Aggressive recovery") : "Needs data" },
   ];
 
   const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
@@ -506,7 +559,12 @@ export default function ProjectControls() {
               {"formatted" in k ? k.formatted : fmtIdx(k.value)}
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">{k.desc}</div>
-            <div className={cn("text-[10px] mt-1 font-mono", k.value !== undefined ? spiCpiColor(k.value) : "text-orange-400/70")}>{k.note}</div>
+            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+              <span className={cn("text-[10px] font-mono", k.value !== undefined ? spiCpiColor(k.value) : "text-orange-400/70")}>{k.note}</span>
+              {k.traj && (
+                <span className={cn("text-[10px] font-mono font-bold", k.trajCls ?? "text-muted-foreground")}>{k.traj}</span>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -628,6 +686,42 @@ export default function ProjectControls() {
             </div>
           )}
 
+          {/* EAC Three-Method Range — ANSI EIA-748 §9.5 */}
+          {bac > 0 && (eac || eacM2 || eacM3) && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="font-semibold mb-1 flex items-center gap-2">
+                <Target className="w-4 h-4 text-orange-400" /> EAC Forecast Range — ANSI EIA-748 §9.5 Three-Method Analysis
+              </h3>
+              <p className="text-[11px] text-muted-foreground mb-4">
+                ANSI EIA-748 requires at least two independent EAC methods. The spread between them quantifies forecast uncertainty. Method 3 is optimistic; Method 1 is pessimistic when CPI &lt; 1.
+              </p>
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { id: "M3", label: "Method 3 — Optimistic", val: eacM3, sub: "Remaining work at planned rate (BAC rate)", cls: "text-green-400", border: "border-green-500/20 bg-green-500/5" },
+                  { id: "M2", label: "Method 2 — Composite", val: eacM2, sub: "Remaining work at SPI × CPI rate (most cited)", cls: "text-blue-400", border: "border-blue-500/20 bg-blue-500/5" },
+                  { id: "M1", label: "Method 1 — Pessimistic", val: eac, sub: "All remaining work at current CPI rate", cls: "text-orange-400", border: "border-orange-500/20 bg-orange-500/5" },
+                ].map(m => (
+                  <div key={m.id} className={cn("p-4 rounded-xl border", m.border)}>
+                    <div className="text-[9px] font-mono uppercase text-muted-foreground tracking-wider mb-1">{m.label}</div>
+                    <div className={cn("text-xl font-bold font-mono", m.cls)}>{m.val != null ? fmt$(m.val) : "—"}</div>
+                    <div className="text-[9px] text-muted-foreground mt-1">{m.sub}</div>
+                    {m.val != null && bac > 0 && (
+                      <div className={cn("text-[9px] font-mono mt-1.5", m.val > bac ? "text-red-400/70" : "text-green-400/70")}>
+                        VAC: {m.val > bac ? "-" : "+"}{fmt$(Math.abs(bac - m.val))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {eac != null && eacM3 != null && (
+                <div className="mt-3 px-3 py-2 rounded-lg border border-border/40 bg-muted/5 text-[10px] text-muted-foreground font-mono">
+                  Forecast spread: {fmt$(Math.abs(eac - eacM3))} — range between most optimistic and pessimistic EAC.
+                  {Math.abs(eac - eacM3) / bac > 0.15 && <span className="text-yellow-400 ml-1">⚠ Spread &gt; 15% of BAC — high forecast uncertainty.</span>}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Period Snapshot Table */}
           <div className="bg-card border border-border rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
@@ -717,18 +811,21 @@ export default function ProjectControls() {
                       <th className="text-right pr-4">Date</th>
                       <th className="text-right pr-4">PV%</th>
                       <th className="text-right pr-4">EV%</th>
-                      <th className="text-right pr-4">AC</th>
+                      <th className="text-right pr-4">AC (Cum.)</th>
+                      <th className="text-right pr-4">Δ AC</th>
                       <th className="text-right pr-4">SPI</th>
                       <th className="text-right pr-4">CPI</th>
                       <th className="w-8"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
-                    {snaps.map(s => {
+                    {sortedSnaps.map((s, idx) => {
                       const spv = bac > 0 ? (s.plannedPct / 100) * bac : null;
                       const sev = bac > 0 ? (s.earnedPct  / 100) * bac : null;
                       const sspi = spv && spv > 0 && sev != null ? sev / spv : null;
                       const scpi = s.actualCost > 0 && sev != null ? sev / s.actualCost : null;
+                      const prevAC = idx > 0 ? sortedSnaps[idx - 1].actualCost : 0;
+                      const deltaAC = s.actualCost - prevAC;
                       return (
                         <tr key={s.id} className="hover:bg-muted/10">
                           <td className="py-2 pr-4 font-medium">{s.periodLabel}</td>
@@ -736,6 +833,9 @@ export default function ProjectControls() {
                           <td className="text-right pr-4 font-mono">{fmtPct(s.plannedPct)}</td>
                           <td className="text-right pr-4 font-mono">{fmtPct(s.earnedPct)}</td>
                           <td className="text-right pr-4 font-mono">{fmt$(s.actualCost)}</td>
+                          <td className={cn("text-right pr-4 font-mono text-xs", idx === 0 ? "text-muted-foreground/40" : deltaAC > 0 ? "text-amber-400" : "text-muted-foreground")}>
+                            {idx === 0 ? "—" : (deltaAC >= 0 ? "+" : "") + fmt$(deltaAC)}
+                          </td>
                           <td className={cn("text-right pr-4 font-mono font-bold", spiCpiColor(sspi))}>{fmtIdx(sspi)}</td>
                           <td className={cn("text-right pr-4 font-mono font-bold", spiCpiColor(scpi))}>{fmtIdx(scpi)}</td>
                           <td>
@@ -968,22 +1068,36 @@ export default function ProjectControls() {
                   <DollarSign className="w-4 h-4 text-primary" /> Change Cost Exposure
                 </h3>
                 {[
-                  { label: "Approved Impact", value: approvedCostImpact, color: "text-green-400", bg: "bg-green-500/10 border-green-500/20" },
-                  { label: "Pending Exposure", value: pendingCostImpact, color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
-                  { label: "Total Exposure", value: approvedCostImpact + pendingCostImpact, color: "text-primary", bg: "bg-primary/5 border-primary/20" },
+                  { label: "Approved Impact", value: approvedCostImpact, pct: bac > 0 ? approvedCostImpact / bac * 100 : null, color: "text-green-400", bg: "bg-green-500/10 border-green-500/20" },
+                  { label: "Pending Exposure", value: pendingCostImpact, pct: bac > 0 ? pendingCostImpact / bac * 100 : null, color: "text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20" },
+                  { label: "Total Exposure", value: totalChangeExposure, pct: changeGrowthPct, color: "text-primary", bg: "bg-primary/5 border-primary/20" },
                 ].map(r => (
                   <div key={r.label} className={cn("flex items-center justify-between p-3 rounded-lg border", r.bg)}>
                     <span className="text-xs text-muted-foreground">{r.label}</span>
-                    <span className={cn("font-mono font-bold text-sm", r.color)}>
-                      {r.value > 0 ? "+" : ""}{fmt$(r.value)}
-                    </span>
+                    <div className="text-right">
+                      <span className={cn("font-mono font-bold text-sm", r.color)}>
+                        {r.value > 0 ? "+" : ""}{fmt$(r.value)}
+                      </span>
+                      {r.pct != null && bac > 0 && (
+                        <span className={cn("text-[10px] font-mono ml-1.5", Math.abs(r.pct) > 20 ? "text-red-400" : Math.abs(r.pct) > 10 ? "text-yellow-400" : "text-muted-foreground")}>
+                          ({r.pct > 0 ? "+" : ""}{r.pct.toFixed(1)}% BAC{Math.abs(r.pct) > 20 ? " ⚠⚠" : Math.abs(r.pct) > 10 ? " ⚠" : ""})
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))}
+                {changeGrowthPct != null && Math.abs(changeGrowthPct) > 10 && (
+                  <div className={cn("px-3 py-2 rounded-lg border text-[10px] leading-relaxed", Math.abs(changeGrowthPct) > 20 ? "border-red-500/20 bg-red-500/5 text-red-300" : "border-yellow-500/20 bg-yellow-500/5 text-yellow-300")}>
+                    {Math.abs(changeGrowthPct) > 20
+                      ? `⚠⚠ Scope growth exceeds 20% of BAC (${changeGrowthPct.toFixed(1)}%). DOE Order 413.3B §14 requires Performance Measurement Baseline re-authorization.`
+                      : `⚠ Scope growth exceeds 10% of BAC (${changeGrowthPct.toFixed(1)}%). Material threshold — document in project baseline review.`}
+                  </div>
+                )}
                 {changes.filter(c => c.scheduleImpactDays != null && c.scheduleImpactDays !== 0).length > 0 && (
                   <div className="flex items-center justify-between p-3 rounded-lg border border-orange-500/20 bg-orange-500/10">
-                    <span className="text-xs text-muted-foreground">Schedule Impact</span>
+                    <span className="text-xs text-muted-foreground">Schedule Impact (approved)</span>
                     <span className="font-mono font-bold text-sm text-orange-400">
-                      {changes.filter(c => c.status === "approved").reduce((s, c) => s + (c.scheduleImpactDays ?? 0), 0)} days approved
+                      +{changes.filter(c => c.status === "approved").reduce((s, c) => s + (c.scheduleImpactDays ?? 0), 0)} days
                     </span>
                   </div>
                 )}
@@ -1174,11 +1288,11 @@ export default function ProjectControls() {
         const highImpact = impactMatrix.filter(c => c.regFlag);
 
         const cdGates = [
-          { cd: "CD-0", name: "Approve Mission Need",          status: "complete", note: "Mission need documented per DOE Order 413.3B §4. No further action unless project scope changes." },
-          { cd: "CD-1", name: "Approve Alternative Selection", status: "complete", note: "Cost range and alternative selection approved. Conceptual design underway." },
-          { cd: "CD-2", name: "Approve Performance Baseline",  status: (cpiWarn || spiWarn || vacNeg) ? "at-risk" : "active", note: (cpiWarn || spiWarn) ? "Current CPI/SPI below 0.85 threshold — written recovery plan required within 30 days per DOE 413.3B §14(d)." : vacNeg ? "VAC is negative — Performance Measurement Baseline review recommended." : "Performance baseline active. Maintain monthly EVMS reporting per ANSI EIA-748." },
-          { cd: "CD-3", name: "Approve Start of Construction", status: "pending",  note: "Pre-start checklist: safety analysis, environmental permits, OSHA PSM, NRC notification if applicable." },
-          { cd: "CD-4", name: "Approve Project Completion",    status: "pending",  note: "Final: material disposal certifications, license termination (10 CFR 50.82), site release criteria met." },
+          { cd: "CD-0", name: "Approve Mission Need",          status: cdOverrides["CD-0"] ?? "complete", note: "Mission need documented per DOE Order 413.3B §4. No further action unless project scope changes." },
+          { cd: "CD-1", name: "Approve Alternative Selection", status: cdOverrides["CD-1"] ?? "complete", note: "Cost range and alternative selection approved. Conceptual design underway." },
+          { cd: "CD-2", name: "Approve Performance Baseline",  status: cdOverrides["CD-2"] ?? ((cpiWarn || spiWarn || vacNeg) ? "at-risk" : "active"), note: (cpiWarn || spiWarn) ? "Current CPI/SPI below 0.85 threshold — written recovery plan required within 30 days per DOE 413.3B §14(d)." : vacNeg ? "VAC is negative — Performance Measurement Baseline review recommended." : "Performance baseline active. Maintain monthly EVMS reporting per ANSI EIA-748." },
+          { cd: "CD-3", name: "Approve Start of Construction", status: cdOverrides["CD-3"] ?? "pending",  note: "Pre-start checklist: safety analysis, environmental permits, OSHA PSM, NRC notification if applicable." },
+          { cd: "CD-4", name: "Approve Project Completion",    status: cdOverrides["CD-4"] ?? "pending",  note: "Final: material disposal certifications, license termination (10 CFR 50.82), site release criteria met." },
         ];
 
         const evmChecklist = [
@@ -1265,6 +1379,14 @@ export default function ProjectControls() {
                       <p className="text-sm font-semibold">{g.name}</p>
                       <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">{g.note}</p>
                     </div>
+                    {g.status !== "complete" && (
+                      <button
+                        onClick={() => markCdComplete(g.cd)}
+                        className="flex-shrink-0 self-center text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg border border-green-500/30 bg-green-500/5 text-green-400 hover:bg-green-500/15 transition-colors whitespace-nowrap"
+                      >
+                        ✓ Mark Complete
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
