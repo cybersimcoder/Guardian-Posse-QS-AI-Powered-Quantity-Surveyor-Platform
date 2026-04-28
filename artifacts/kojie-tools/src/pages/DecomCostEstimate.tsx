@@ -126,6 +126,10 @@ export default function DecomCostEstimate() {
   const [showBenchmark, setShowBenchmark] = useState(false);
   const [escalationRate, setEscalationRate] = useState(3.5);
   const [baseYear, setBaseYear] = useState(new Date().getFullYear());
+  // Funding sensitivity inputs
+  const [sensTrust, setSensTrust]   = useState("");
+  const [sensContrib, setSensContrib] = useState("");
+  const [sensYears, setSensYears]   = useState("");
 
   const toggleCat = (id: string) => setExpandedCats(prev => ({ ...prev, [id]: !prev[id] }));
 
@@ -177,6 +181,31 @@ export default function DecomCostEstimate() {
   const pieData = WBS_CATEGORIES.filter(c => catTotals[c.id] > 0).map(c => ({
     name: c.label, value: catTotals[c.id], color: c.color,
   }));
+
+  // ── Funding Adequacy Sensitivity ──────────────────────────────────────────
+  const SENS_RATES = [1, 2, 3, 4, 5, 6, 7, 8];
+  const sensitivityRows = useMemo(() => {
+    const trust  = parseFloat(sensTrust.replace(/[^0-9.-]/g, ""))   || 0;
+    const contrib = parseFloat(sensContrib.replace(/[^0-9.-]/g, "")) || 0;
+    const n      = parseFloat(sensYears) || 0;
+    const dce    = escalatedTotal > 0 ? escalatedTotal : grandTotal;
+    if (trust === 0 && contrib === 0) return null;
+    if (n <= 0) return null;
+    return SENS_RATES.map(pct => {
+      const r = pct / 100;
+      const fvBal    = trust * Math.pow(1 + r, n);
+      const fvContrib = r > 0 ? contrib * (Math.pow(1 + r, n) - 1) / r : contrib * n;
+      const fvTotal  = fvBal + fvContrib;
+      const coverage = dce > 0 ? fvTotal / dce : null;
+      const net      = dce > 0 ? fvTotal - dce : null;
+      return { pct, fvTotal, fvBal, fvContrib, coverage, net };
+    });
+  }, [sensTrust, sensContrib, sensYears, escalatedTotal, grandTotal]);
+
+  // Break-even rate (first rate where coverage >= 1.0)
+  const breakEvenRate = sensitivityRows
+    ? sensitivityRows.find(r => r.coverage != null && r.coverage >= 1)?.pct ?? null
+    : null;
 
   function handlePrint() { window.print(); }
 
@@ -439,6 +468,109 @@ export default function DecomCostEstimate() {
           <p className="text-xs mt-1">Use the <strong>Benchmark Quick-Start</strong> above or add items to each WBS category.</p>
         </div>
       )}
+
+      {/* Funding Adequacy Sensitivity Analysis */}
+      <Card className="border-emerald-500/20">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-orange-400" />
+            Funding Adequacy Sensitivity — Investment Return Rate Analysis
+          </CardTitle>
+          <p className="text-[11px] text-muted-foreground">
+            Enter your trust fund parameters to see how different investment return rates affect funding adequacy at completion.
+            Formula: FV = PV×(1+r)ⁿ + PMT×[(1+r)ⁿ−1]/r compared to escalated DCE target above.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <Label className="text-xs">Trust Fund Balance ($)</Label>
+              <input
+                type="text" value={sensTrust} onChange={e => setSensTrust(e.target.value)}
+                placeholder="e.g. 150,000,000" className="mt-1 w-full text-xs h-8 rounded-md border border-border bg-muted/20 px-3 text-foreground"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">Annual Contribution ($)</Label>
+              <input
+                type="text" value={sensContrib} onChange={e => setSensContrib(e.target.value)}
+                placeholder="e.g. 12,000,000" className="mt-1 w-full text-xs h-8 rounded-md border border-border bg-muted/20 px-3 text-foreground"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">Years to Completion</Label>
+              <input
+                type="number" value={sensYears} onChange={e => setSensYears(e.target.value)}
+                placeholder="e.g. 7" min="1" max="30" className="mt-1 w-full text-xs h-8 rounded-md border border-border bg-muted/20 px-3 text-foreground"
+              />
+            </div>
+          </div>
+
+          {sensitivityRows ? (
+            <div>
+              {breakEvenRate != null ? (
+                <div className="mb-2 flex items-center gap-2 text-xs">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+                  <span className="text-green-400 font-semibold">Break-even return rate: {breakEvenRate}%/yr</span>
+                  <span className="text-muted-foreground">— minimum investment return needed to fully fund the DCE</span>
+                </div>
+              ) : (
+                <div className="mb-2 flex items-center gap-2 text-xs">
+                  <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span className="text-red-400 font-semibold">No break-even found within 1–8% — additional contributions or timeline changes required</span>
+                </div>
+              )}
+              <div className="overflow-x-auto rounded-lg border border-border/40">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border/40 bg-muted/10 text-[10px] font-mono text-muted-foreground uppercase">
+                      <th className="text-left px-3 py-2">Return Rate</th>
+                      <th className="text-right px-3 py-2">FV of Balance</th>
+                      <th className="text-right px-3 py-2">FV of Contributions</th>
+                      <th className="text-right px-3 py-2">Total Projected Fund</th>
+                      <th className="text-right px-3 py-2">DCE Target</th>
+                      <th className="text-right px-3 py-2">Coverage %</th>
+                      <th className="text-right px-3 py-2">Surplus / (Shortfall)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/30">
+                    {sensitivityRows.map(row => {
+                      const isBreakEven = row.pct === breakEvenRate;
+                      const dceTarget = escalatedTotal > 0 ? escalatedTotal : grandTotal;
+                      const coverageOk = row.coverage != null && row.coverage >= 1;
+                      return (
+                        <tr key={row.pct} className={isBreakEven ? "bg-green-950/30" : "hover:bg-muted/5"}>
+                          <td className={`px-3 py-2 font-mono font-bold ${isBreakEven ? "text-green-400" : ""}`}>
+                            {row.pct}%{isBreakEven ? " ← break-even" : ""}
+                          </td>
+                          <td className="text-right px-3 py-2 font-mono text-blue-400/80">{fmt$(row.fvBal)}</td>
+                          <td className="text-right px-3 py-2 font-mono text-violet-400/80">{fmt$(row.fvContrib)}</td>
+                          <td className="text-right px-3 py-2 font-mono font-semibold text-emerald-400">{fmt$(row.fvTotal)}</td>
+                          <td className="text-right px-3 py-2 font-mono text-muted-foreground">{dceTarget > 0 ? fmt$(dceTarget) : "—"}</td>
+                          <td className={`text-right px-3 py-2 font-mono font-bold ${coverageOk ? "text-green-400" : "text-red-400"}`}>
+                            {row.coverage != null ? (row.coverage * 100).toFixed(1) + "%" : "—"}
+                          </td>
+                          <td className={`text-right px-3 py-2 font-mono font-bold ${row.net == null ? "text-muted-foreground" : row.net >= 0 ? "text-green-400" : "text-red-400"}`}>
+                            {row.net == null ? "—" : (row.net >= 0 ? "+" : "") + fmt$(row.net)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1.5">
+                DCE target uses escalated total ({escalationRate}%/yr) from the line items above.
+                NUREG-1757 Vol. 3 recommends a conservative 2%/yr net real return assumption for trust fund adequacy reporting.
+              </p>
+            </div>
+          ) : (
+            <div className="py-4 text-center text-sm text-muted-foreground border border-dashed border-border/40 rounded-lg">
+              Enter trust fund balance and years to completion above to see the return rate sensitivity table.
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Regulatory info */}
       <div className="bg-muted/20 border border-border/40 rounded-lg p-3 text-xs text-muted-foreground">

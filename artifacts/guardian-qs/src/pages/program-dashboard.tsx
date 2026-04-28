@@ -246,19 +246,31 @@ export default function ProgramDashboard() {
 
   const stats = useMemo(() => {
     const withData = summaries.filter(s => s.spi != null || s.cpi != null);
+    const totalBac = summaries.reduce((s, p) => s + (p.bac ?? 0), 0);
+    const totalEv  = summaries.reduce((s, p) => s + (p.ev  ?? 0), 0);
+    const totalAc  = summaries.reduce((s, p) => s + (p.ac  ?? 0), 0);
+    const totalPv  = summaries.reduce((s, p) => s + (p.pv  ?? 0), 0);
+    const totalEac = summaries.reduce((s, p) => s + (p.eac ?? 0), 0);
+    // Portfolio performance indexes
+    const portfolioCPI = totalAc  > 0 ? totalEv / totalAc  : null;
+    const portfolioSPI = totalPv  > 0 ? totalEv / totalPv  : null;
+    // Return efficiency = % of budget earned (EV/BAC)
+    const earnedPct    = totalBac > 0 ? (totalEv / totalBac) * 100 : null;
+    // VAC at portfolio level (positive = under budget, negative = overrun)
+    const portfolioVac    = totalEac > 0 && totalBac > 0 ? totalBac - totalEac : null;
+    const portfolioVacPct = portfolioVac != null && totalBac > 0 ? (portfolioVac / totalBac) * 100 : null;
     return {
       total: summaries.length,
       onTrack: withData.filter(s => health(s.spi, s.cpi) === "green").length,
       watch:   withData.filter(s => health(s.spi, s.cpi) === "yellow").length,
       atRisk:  withData.filter(s => health(s.spi, s.cpi) === "red").length,
       noData:  summaries.filter(s => s.spi == null && s.cpi == null).length,
-      totalBac: summaries.reduce((s, p) => s + (p.bac ?? 0), 0),
-      totalEv:  summaries.reduce((s, p) => s + (p.ev ?? 0), 0),
-      totalAc:  summaries.reduce((s, p) => s + (p.ac ?? 0), 0),
+      totalBac, totalEv, totalAc, totalPv, totalEac,
+      portfolioCPI, portfolioSPI, earnedPct, portfolioVac, portfolioVacPct,
       pendingChanges: summaries.reduce((s, p) => s + p.pendingChanges, 0),
-      fssTotalUnits:   summaries.reduce((s, p) => s + (p.fssTotal ?? 0), 0),
+      fssTotalUnits:   summaries.reduce((s, p) => s + (p.fssTotal   ?? 0), 0),
       fssPassingUnits: summaries.reduce((s, p) => s + (p.fssPassing ?? 0), 0),
-      openRisksTotal:  summaries.reduce((s, p) => s + (p.openRisks ?? 0), 0),
+      openRisksTotal:  summaries.reduce((s, p) => s + (p.openRisks  ?? 0), 0),
     };
   }, [summaries]);
 
@@ -378,6 +390,78 @@ export default function ProgramDashboard() {
           </div>
         ))}
       </div>
+
+      {/* Portfolio Return Rate Panel */}
+      {(stats.portfolioCPI != null || stats.earnedPct != null || stats.portfolioVacPct != null) && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold text-sm">Portfolio Return Rate & Cost Performance</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">ANSI EIA-748 · EVM portfolio roll-up</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border/40 bg-card/50">
+            {[
+              {
+                label: "Portfolio CPI",
+                value: stats.portfolioCPI != null ? stats.portfolioCPI.toFixed(3) : "—",
+                sub: stats.portfolioCPI != null
+                  ? stats.portfolioCPI >= 1 ? "Cost efficient — earning more than spending" : "Cost overrun — spending more than earned"
+                  : "Enter AC snapshots in Controls",
+                cls: stats.portfolioCPI == null ? "text-muted-foreground"
+                  : stats.portfolioCPI >= 1 ? "text-green-400"
+                  : stats.portfolioCPI >= 0.85 ? "text-yellow-400" : "text-red-400",
+                tip: "Cost Performance Index (portfolio) = Σ EV / Σ AC. Values > 1.0 mean you are earning more work than dollars spent — positive return on cost.",
+              },
+              {
+                label: "Portfolio SPI",
+                value: stats.portfolioSPI != null ? stats.portfolioSPI.toFixed(3) : "—",
+                sub: stats.portfolioSPI != null
+                  ? stats.portfolioSPI >= 1 ? "Ahead of schedule" : "Behind schedule"
+                  : "Enter PV baselines in Controls",
+                cls: stats.portfolioSPI == null ? "text-muted-foreground"
+                  : stats.portfolioSPI >= 1 ? "text-green-400"
+                  : stats.portfolioSPI >= 0.85 ? "text-yellow-400" : "text-red-400",
+                tip: "Schedule Performance Index (portfolio) = Σ EV / Σ PV. Values > 1.0 mean work is being completed faster than planned.",
+              },
+              {
+                label: "Earned % of BAC",
+                value: stats.earnedPct != null ? stats.earnedPct.toFixed(1) + "%" : "—",
+                sub: stats.earnedPct != null ? `${fmt$(stats.totalEv)} earned of ${fmt$(stats.totalBac)} budgeted` : "Enter BOQ and EVM data",
+                cls: stats.earnedPct == null ? "text-muted-foreground"
+                  : stats.earnedPct >= 75 ? "text-green-400"
+                  : stats.earnedPct >= 40 ? "text-yellow-400" : "text-primary",
+                tip: "Return efficiency = Σ EV / Σ BAC × 100%. Shows what percentage of the total contracted budget has been earned (accomplished) across the portfolio.",
+              },
+              {
+                label: "Portfolio VAC %",
+                value: stats.portfolioVacPct != null ? (stats.portfolioVacPct >= 0 ? "+" : "") + stats.portfolioVacPct.toFixed(1) + "%" : "—",
+                sub: stats.portfolioVacPct != null
+                  ? stats.portfolioVacPct >= 0
+                    ? `${fmt$(stats.portfolioVac ?? 0)} under budget at completion`
+                    : `${fmt$(Math.abs(stats.portfolioVac ?? 0))} projected overrun`
+                  : "Enter EAC in Controls to compute",
+                cls: stats.portfolioVacPct == null ? "text-muted-foreground"
+                  : stats.portfolioVacPct >= 0 ? "text-green-400" : "text-red-400",
+                tip: "Variance At Completion % = (Σ BAC − Σ EAC) / Σ BAC × 100%. Positive = projected to finish under budget; negative = overrun expected. EAC updates from the three EAC methods in Project Controls.",
+              },
+            ].map(k => (
+              <div key={k.label} className="p-4 text-center group relative">
+                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                <p className={cn("text-2xl font-bold font-mono", k.cls)}>{k.value}</p>
+                <p className="text-[10px] text-muted-foreground mt-1 leading-tight">{k.sub}</p>
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-60 bg-popover border border-border rounded-xl shadow-xl p-3 text-[11px] text-muted-foreground opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10 text-left">
+                  {k.tip}
+                </div>
+              </div>
+            ))}
+          </div>
+          {stats.portfolioCPI == null && stats.totalBac === 0 && (
+            <div className="px-5 py-3 border-t border-border/30 text-[11px] text-muted-foreground">
+              Enter EVM Snapshots in Project Controls to populate CPI, SPI, and VAC% — hover any metric for instructions.
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Project table */}
       <div className="bg-card border border-border rounded-xl overflow-hidden">
