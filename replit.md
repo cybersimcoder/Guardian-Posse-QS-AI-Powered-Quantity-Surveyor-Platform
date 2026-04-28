@@ -101,6 +101,15 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 14 — 3-Week Look-Ahead Panel (Complete)**:
+  New component `LookAheadPanel.tsx` built and wired into the project page (appears between Navigation Cards and Kojie Tools Calculator panel).
+  - **Data**: localStorage, key `gqs-lookahead-{projectId}`, no TTL (persists until cleared). Each activity: `id`, `title`, `responsible`, `plannedStart` (YYYY-MM-DD), `plannedEnd`, `actualPct` (0-100), `status` (not-started / in-progress / complete / at-risk).
+  - **Display**: 3 columns — "This Week / Next Week / Week 3", Monday-anchored calendar weeks. Activities sorted by `plannedStart` into their correct week bucket. Overdue items (end < today, not complete) carry forward into Week 1 with an "Overdue — carry forward" red badge.
+  - **Activity cards**: status left-border color (zinc/blue/green/red), responsible person with user icon, progress bar + % for non-complete items, inline edit (Pencil) and delete (Trash) buttons per card.
+  - **Add/Edit form**: inline (no modal) — title, responsible/crew, planned start, planned end, % complete, status dropdown. Pre-fills dates to the target week when "Add activity" is clicked on a column.
+  - **Header strip**: collapsed/expanded toggle, live badge counts for overdue and at-risk, X/Y complete count, global "Add Activity" button.
+  - `slugMeta()` regex updated to cover 20 DC tool slugs (was 6): all DC sidebar tools now get `<Server>` icon + slate color in the calc launch panel.
+
 - **Pass 13 — Data Center Tab End-to-End Audit (Complete)**:
   Full audit of all Data Center tooling across Kojie Tools, Guardian QS Sidebar, and the bridge layer. Four issues found and corrected:
   1. **Sidebar DC group missing 3 stranded-gas → data center tools**: `Wellhead Gas to Power`, `Containerized DC Power Balance`, and `Gas Generator Fleet Topology` all have page files, App.tsx routes, and DATACENTER_TOOLS entries in Home.tsx but were absent from the GQS Sidebar's `datacenter` group. Added all three at the top of the DC section (Flame / Server / Network icons respectively).

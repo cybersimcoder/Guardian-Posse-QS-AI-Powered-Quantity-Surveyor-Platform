@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import WatchdogPanel from "@/components/WatchdogPanel";
 import TriadPanel from "@/components/TriadPanel";
+import LookAheadPanel from "@/components/LookAheadPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -56,7 +57,7 @@ function slugMeta(slug: string): {
     return { icon: <TrendingUp className="w-5 h-5" />,   color: "from-blue-950/40 to-card",   border: "hover:border-blue-500/40",   iconBg: "bg-blue-500/10 text-blue-400" };
   if (/arc-flash|fault-current|wire-sizing|voltage-drop|conduit|motor-circuit|power-factor|transformer|loop-power|loop-scal|dp-flow|rtd|thermocouple|decon-method/.test(slug))
     return { icon: <Zap className="w-5 h-5" />,          color: "from-orange-950/40 to-card", border: "hover:border-orange-500/40", iconBg: "bg-orange-500/10 text-orange-400" };
-  if (/pue|dc-cool|ups-run|generator|rack-cap|data-center-tco/.test(slug))
+  if (/pue|dc-cool|ups-run|generator|rack-cap|data-center-tco|wellhead|containerized|gas-gen|bess|direct-liquid|dc-grid|on-site|dc-tier|dc-load|dc-avail|dc-redund|dc-commission|chilled|cooling-tower|economizer|water-con|wbgt|network-pps/.test(slug))
     return { icon: <Server className="w-5 h-5" />,       color: "from-slate-950/40 to-card",  border: "hover:border-slate-500/40",  iconBg: "bg-slate-500/10 text-slate-400" };
   if (/pipeline|pump|compress|pipe-wall|h2s|psv|api-grav|gas-z/.test(slug))
     return { icon: <Gauge className="w-5 h-5" />,        color: "from-amber-950/40 to-card",  border: "hover:border-amber-500/40",  iconBg: "bg-amber-500/10 text-amber-400" };
@@ -819,6 +820,9 @@ export default function ProjectDetail() {
           </div>
         ))}
       </div>
+
+      {/* ── 3-Week Look-Ahead ─────────────────────────────────────────── */}
+      <LookAheadPanel projectId={id!} />
 
       {/* ── Kojie Tools — Calculator Launch Panel ────────────────────── */}
       <KojieToolsPanel projectId={id!} projectName={project?.name ?? ""} />
