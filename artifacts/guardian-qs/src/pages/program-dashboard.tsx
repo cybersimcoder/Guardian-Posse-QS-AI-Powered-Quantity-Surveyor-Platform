@@ -314,13 +314,21 @@ interface SlaBridge  { slaPercent: number; downtimeYearMin: number; downtimeMont
 function readMtbfBridge(): MtbfBridge | null { return loadBridgeItem<MtbfBridge>("kojie_bridge_mtbf"); }
 function readSlaBridge(): SlaBridge | null    { return loadBridgeItem<SlaBridge>("kojie_bridge_sla"); }
 
+interface MotorBridge { totalMotors: number; running: number; down: number; standby: number; vfdCount: number; pmDueSoon: number; pmOverdue: number; }
+interface ComplianceBridge { totalChecks: number; passCount: number; failCount: number; failedChecks: { checkId: string; label: string; standard: string; citation: string }[]; }
+
+function readMotorBridge(): MotorBridge | null       { return loadBridgeItem<MotorBridge>("kojie_bridge_motors"); }
+function readComplianceBridge(): ComplianceBridge | null { return loadBridgeItem<ComplianceBridge>("kojie_bridge_compliance"); }
+
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
   const [portfolioRisk, setPortfolioRisk] = useState<{ emv: number; costExposure: number; open: number; high: number } | null>(readPortfolioRisk);
   const [bdAnalytics, setBdAnalytics] = useState<BdAnalytics | null>(readBdAnalytics);
   const [scPortfolio, setScPortfolio] = useState<ScPortfolio | null>(readScPortfolio);
-  const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(readMtbfBridge);
-  const [slaBridge, setSlaBridge]   = useState<SlaBridge | null>(readSlaBridge);
+  const [mtbfBridge, setMtbfBridge]         = useState<MtbfBridge | null>(readMtbfBridge);
+  const [slaBridge, setSlaBridge]           = useState<SlaBridge | null>(readSlaBridge);
+  const [motorBridge, setMotorBridge]       = useState<MotorBridge | null>(readMotorBridge);
+  const [complianceBridge, setComplianceBridge] = useState<ComplianceBridge | null>(readComplianceBridge);
 
   // Refresh localStorage-backed data whenever the tab becomes visible (user may have updated the Risk Register or Funding Plan)
   useEffect(() => {
@@ -331,6 +339,8 @@ export default function ProgramDashboard() {
       setScPortfolio(readScPortfolio());
       setMtbfBridge(readMtbfBridge());
       setSlaBridge(readSlaBridge());
+      setMotorBridge(readMotorBridge());
+      setComplianceBridge(readComplianceBridge());
     };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
@@ -949,6 +959,135 @@ export default function ProgramDashboard() {
               {mtbfBridge == null && slaBridge == null
                 ? "Open Kojie Tools to populate reliability benchmarks."
                 : "Benchmarks refresh automatically when this tab regains focus."}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Operations Intelligence Panel */}
+      {(motorBridge != null || complianceBridge != null) && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-violet-400" />
+            <h2 className="font-semibold text-sm">Operations Intelligence</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+              Live from Kojie Tools · updates on data entry
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/50">
+            {/* Motor & Drive Fleet */}
+            <div className="p-5">
+              <div className="flex items-center gap-1.5 mb-3">
+                <Activity className="w-3.5 h-3.5 text-orange-400" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Motor & Drive Fleet (Automation)</span>
+              </div>
+              {motorBridge != null ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Total</p>
+                      <p className="text-xl font-bold font-mono text-foreground">{motorBridge.totalMotors}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{motorBridge.vfdCount} VFD-driven</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Running</p>
+                      <p className={cn("text-xl font-bold font-mono", motorBridge.down > 0 ? "text-yellow-400" : "text-emerald-400")}>{motorBridge.running}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{motorBridge.standby} standby · {motorBridge.down} down</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">PM Status</p>
+                      <p className={cn("text-xl font-bold font-mono",
+                        motorBridge.pmOverdue > 0 ? "text-red-400" :
+                        motorBridge.pmDueSoon > 0 ? "text-yellow-400" : "text-emerald-400"
+                      )}>
+                        {motorBridge.pmOverdue > 0 ? `${motorBridge.pmOverdue} late` :
+                         motorBridge.pmDueSoon > 0 ? `${motorBridge.pmDueSoon} due` : "OK"}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">
+                        {motorBridge.pmOverdue > 0 ? "Overdue PM — schedule immediately" :
+                         motorBridge.pmDueSoon > 0 ? "PM due within 30 days" : "All PMs current"}
+                      </p>
+                    </div>
+                  </div>
+                  {(motorBridge.pmOverdue > 0 || motorBridge.down > 0) && (
+                    <div className={cn("flex items-start gap-2 px-3 py-2 rounded-lg text-xs",
+                      motorBridge.pmOverdue > 0 ? "bg-red-500/10 border border-red-500/20 text-red-300" : "bg-yellow-500/10 border border-yellow-500/20 text-yellow-300"
+                    )}>
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>
+                        {motorBridge.pmOverdue > 0
+                          ? `${motorBridge.pmOverdue} motor${motorBridge.pmOverdue > 1 ? "s" : ""} have overdue PMs — update in Kojie Tools Motor & Drive Assets.`
+                          : `${motorBridge.down} motor${motorBridge.down > 1 ? "s" : ""} down — review in Kojie Tools Motor & Drive Assets.`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">
+                  Add motors in Kojie Tools — Mechanical tab → Motor & Drive Assets to populate.
+                </p>
+              )}
+            </div>
+            {/* Regulatory Compliance Health */}
+            <div className="p-5">
+              <div className="flex items-center gap-1.5 mb-3">
+                <CheckCircle2 className="w-3.5 h-3.5 text-violet-400" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Regulatory Compliance Health (Pro Tools)</span>
+              </div>
+              {complianceBridge != null ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Checks Run</p>
+                      <p className="text-xl font-bold font-mono text-foreground">{complianceBridge.totalChecks}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Passing</p>
+                      <p className="text-xl font-bold font-mono text-emerald-400">{complianceBridge.passCount}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Failing</p>
+                      <p className={cn("text-xl font-bold font-mono", complianceBridge.failCount > 0 ? "text-red-400" : "text-emerald-400")}>
+                        {complianceBridge.failCount}
+                      </p>
+                    </div>
+                  </div>
+                  {complianceBridge.failCount > 0 && (
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-mono text-red-400 uppercase tracking-wider">Failing checks — add to Risk Register:</p>
+                      {complianceBridge.failedChecks.slice(0, 3).map(fc => (
+                        <div key={fc.checkId} className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-red-500/8 border border-red-500/15 text-xs">
+                          <AlertCircle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
+                          <div>
+                            <span className="text-red-300 font-medium">[{fc.standard}] </span>
+                            <span className="text-foreground/80">{fc.label}</span>
+                          </div>
+                        </div>
+                      ))}
+                      {complianceBridge.failedChecks.length > 3 && (
+                        <p className="text-[10px] text-muted-foreground italic pl-2">
+                          +{complianceBridge.failedChecks.length - 3} more — open Compliance Checker in Kojie Pro Tools.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {complianceBridge.failCount === 0 && (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      All {complianceBridge.totalChecks} checked standards are passing.
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">
+                  Run checks in Kojie Pro Tools → Compliance Checker to populate.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="px-5 py-2 border-t border-border/30 bg-muted/5">
+            <span className="text-[10px] font-mono text-muted-foreground">
+              Benchmarks refresh automatically when this tab regains focus. Motor data from Motor & Drive Assets · Compliance from Compliance Checker.
             </span>
           </div>
         </div>

@@ -701,7 +701,7 @@ export default function Home() {
                 </div>
 
                 {/* Automation → AutoSpec crosslink */}
-                {cat.key === "automation" && (
+                {cat.key === "mechanical" && (
                   <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-amber-400/25 bg-amber-400/5 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">VFD · SERVO · HARMONICS · BRAKING · MOTION PROFILE → AutoSpec</p>

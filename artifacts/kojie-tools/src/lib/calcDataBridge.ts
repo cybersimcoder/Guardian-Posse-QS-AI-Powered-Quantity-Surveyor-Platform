@@ -247,3 +247,49 @@ export const bridgeSla = {
   load: () => load<SlaBridgeData>(K_SLA),
   clear: () => { try { localStorage.removeItem(K_SLA); } catch {} },
 };
+
+// ── Motor & Drive Asset Fleet (automation/controls → Guardian QS Program Dashboard) ──
+// Written by: MotorDriveAssets.tsx whenever motors list changes
+// Read by:    Guardian QS Program Dashboard → Operations Intelligence panel
+export interface MotorBridgeData {
+  totalMotors: number;
+  running: number;
+  down: number;
+  standby: number;
+  vfdCount: number;
+  pmDueSoon: number;   // nextPM within 30 days
+  pmOverdue: number;   // nextPM before today
+}
+
+const K_MOTORS = "kojie_bridge_motors";
+
+export const bridgeMotors = {
+  save: (data: MotorBridgeData) => save(K_MOTORS, data),
+  load: () => load<MotorBridgeData>(K_MOTORS),
+  clear: () => { try { localStorage.removeItem(K_MOTORS); } catch {} },
+};
+
+// ── Compliance Checker results (Pro Tools → Guardian QS Program Dashboard) ───
+// Written by: ComplianceChecker.tsx whenever any check is run
+// Read by:    Guardian QS Program Dashboard → Operations Intelligence panel
+export interface FailedCheck {
+  checkId: string;
+  label: string;
+  standard: string;
+  citation: string;
+}
+
+export interface ComplianceBridgeData {
+  totalChecks: number;
+  passCount: number;
+  failCount: number;
+  failedChecks: FailedCheck[];
+}
+
+const K_COMPLIANCE = "kojie_bridge_compliance";
+
+export const bridgeCompliance = {
+  save: (data: ComplianceBridgeData) => save(K_COMPLIANCE, data),
+  load: () => load<ComplianceBridgeData>(K_COMPLIANCE),
+  clear: () => { try { localStorage.removeItem(K_COMPLIANCE); } catch {} },
+};

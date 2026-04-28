@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { bridgeCompliance } from "@/lib/calcDataBridge";
 import { ShieldCheck, CheckCircle2, XCircle, AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -1134,6 +1135,27 @@ export default function ComplianceChecker() {
   const [inputVals, setInputVals] = useState<Record<string, number>>({});
   const [results, setResults] = useState<Record<string, CheckResult>>({});
   const [checkDef, setCheckDef] = useState<CheckDef | null>(null);
+
+  useEffect(() => {
+    const checkedIds = Object.keys(results);
+    if (checkedIds.length === 0) return;
+    const failedChecks: import("@/lib/calcDataBridge").FailedCheck[] = [];
+    for (const std of STANDARDS) {
+      for (const c of std.checks) {
+        const r = results[c.id];
+        if (r && !r.pass) {
+          failedChecks.push({ checkId: c.id, label: c.label, standard: std.shortLabel, citation: r.citation });
+        }
+      }
+    }
+    const passCount = checkedIds.filter(id => results[id].pass).length;
+    bridgeCompliance.save({
+      totalChecks: checkedIds.length,
+      passCount,
+      failCount: checkedIds.length - passCount,
+      failedChecks,
+    });
+  }, [results]);
 
   const std = STANDARDS.find(s => s.key === selectedStd)!;
   const currentResult = selectedCheck ? results[selectedCheck] : null;

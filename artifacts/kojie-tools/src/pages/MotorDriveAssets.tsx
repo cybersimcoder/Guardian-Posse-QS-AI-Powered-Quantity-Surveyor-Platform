@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { bridgeMotors } from "@/lib/calcDataBridge";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Settings, Zap, Thermometer, BarChart2, Clock,
@@ -96,6 +97,24 @@ export default function MotorDriveAssets() {
   const [pmForm, setPMForm]   = useState({ ...EMPTY_PM });
   const [expanded, setExpanded] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+
+  useEffect(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const in30 = new Date(today); in30.setDate(today.getDate() + 30);
+    let running = 0, down = 0, standby = 0, vfdCount = 0, pmDueSoon = 0, pmOverdue = 0;
+    for (const m of motors) {
+      if (m.status === "Running")       running++;
+      else if (m.status === "Down")     down++;
+      else if (m.status === "Standby")  standby++;
+      if (m.vfd) vfdCount++;
+      if (m.nextPM) {
+        const d = new Date(m.nextPM);
+        if (d < today)        pmOverdue++;
+        else if (d <= in30)   pmDueSoon++;
+      }
+    }
+    bridgeMotors.save({ totalMotors: motors.length, running, down, standby, vfdCount, pmDueSoon, pmOverdue });
+  }, [motors]);
 
   const fld = <K extends keyof typeof EMPTY_MOTOR>(k: K, v: typeof EMPTY_MOTOR[K]) => setForm(p => ({ ...p, [k]: v }));
   const fpd = <K extends keyof typeof EMPTY_PM>(k: K, v: typeof EMPTY_PM[K]) => setPMForm(p => ({ ...p, [k]: v }));
