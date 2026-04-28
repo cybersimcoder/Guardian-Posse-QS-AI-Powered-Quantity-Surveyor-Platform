@@ -68,6 +68,12 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Auto-computed TOOL_COUNT on the home page stat strip updated from 208 to 216.
   - NUCLEAR nav dropdown is a toggle (not a page link) — the `/nuclear` route 404 observed during URL navigation is not a user-facing issue.
   - Guardian QS landing page stats (200+, 4×, 86, 0) confirmed accurate (216 > 200, so "200+" is correct).
+- **Pass 9 — Supply Chain Intelligence → Program Dashboard Bridge**:
+  - **Supply Chain localStorage bridge** (`gqs-sc-{projectId}`): The Supply Chain Intelligence page now writes a health snapshot to localStorage on every data load. Payload: `{ healthScore, totalVendors, criticalCount, flaggedCount, openTodos, overdueTodos, gapCount, projectId, ts }`. Health score formula: starts at 100, deducts up to 40 for critical vendor ratio, 20 for flagged vendor ratio, 25 for overdue todos, 15 for open gaps.
+  - **Program Dashboard Supply Chain Risk Portfolio panel**: The Program Dashboard reads all `gqs-sc-*` localStorage keys via `readScPortfolio()` and aggregates them. A new 5-column panel ("Supply Chain Risk Portfolio") appears once any project has been visited on the Supply Chain Intelligence page. Columns: Avg SC Health (color-coded green/yellow/red), Total Vendors, Critical Vendors, Overdue Actions, Supply Gaps. Footer shows contextual alert when critical vendors or overdue actions exist, with link back to Supply Chain Intelligence.
+  - **Getting Started panel** footer legend updated from 3-column to 4-column to include "SC Health" explanation.
+  - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
+  - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
 ## External Dependencies
 

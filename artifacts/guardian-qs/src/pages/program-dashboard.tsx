@@ -6,6 +6,7 @@ import {
   CheckCircle2, AlertCircle, DollarSign, Loader2, ExternalLink,
   Radiation, ShieldAlert, Info, ChevronDown, ChevronUp,
   ArrowRight, BookOpen, CalendarDays, Layers, FileBarChart2,
+  Network, Truck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -221,10 +222,11 @@ function GettingStartedPanel({ hasAnyData }: { hasAnyData: boolean }) {
               );
             })}
           </div>
-          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-muted-foreground">
+          <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-1 sm:grid-cols-4 gap-3 text-[11px] text-muted-foreground">
             <div><span className="font-semibold text-foreground">SPI / CPI</span> — calculated from EVM Snapshot (PV%, AC) vs. BOQ-derived EV and BAC</div>
             <div><span className="font-semibold text-foreground">FSS Units</span> — updated from the MARSSIM Surveys module when survey results are entered</div>
             <div><span className="font-semibold text-foreground">Pending Δ</span> — count of unapproved Change Log entries across all active projects</div>
+            <div><span className="font-semibold text-foreground">SC Health</span> — aggregated from Supply Chain Intelligence when you track vendors and gaps per project</div>
           </div>
         </div>
       )}
@@ -247,6 +249,15 @@ interface BdAnalytics {
   winCount: number; lostCount: number; decidedCount: number; totalLeads: number;
   updatedAt: string;
 }
+interface ScEntry {
+  healthScore: number | null; totalVendors: number; criticalCount: number;
+  flaggedCount: number; openTodos: number; overdueTodos: number; gapCount: number;
+  projectId: string; ts: string;
+}
+interface ScPortfolio {
+  projectCount: number; totalVendors: number; totalCritical: number;
+  totalFlagged: number; totalOverdue: number; totalGaps: number; avgHealth: number | null;
+}
 
 function readDfpCoverage(): DfpCoverage | null {
   try { return JSON.parse(localStorage.getItem("gqs-dfp-coverage") ?? "null"); } catch { return null; }
@@ -266,11 +277,31 @@ function readPortfolioRisk(): { emv: number; costExposure: number; open: number;
     }, { emv: 0, costExposure: 0, open: 0, high: 0 });
   } catch { return null; }
 }
+function readScPortfolio(): ScPortfolio | null {
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith("gqs-sc-"));
+    if (keys.length === 0) return null;
+    let totalVendors = 0, totalCritical = 0, totalFlagged = 0, totalOverdue = 0, totalGaps = 0, healthSum = 0, healthCount = 0;
+    for (const k of keys) {
+      try {
+        const v: ScEntry = JSON.parse(localStorage.getItem(k) ?? "{}");
+        totalVendors  += v.totalVendors  ?? 0;
+        totalCritical += v.criticalCount ?? 0;
+        totalFlagged  += v.flaggedCount  ?? 0;
+        totalOverdue  += v.overdueTodos  ?? 0;
+        totalGaps     += v.gapCount      ?? 0;
+        if (v.healthScore != null) { healthSum += v.healthScore; healthCount++; }
+      } catch {}
+    }
+    return { projectCount: keys.length, totalVendors, totalCritical, totalFlagged, totalOverdue, totalGaps, avgHealth: healthCount > 0 ? Math.round(healthSum / healthCount) : null };
+  } catch { return null; }
+}
 
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
   const [portfolioRisk, setPortfolioRisk] = useState<{ emv: number; costExposure: number; open: number; high: number } | null>(readPortfolioRisk);
   const [bdAnalytics, setBdAnalytics] = useState<BdAnalytics | null>(readBdAnalytics);
+  const [scPortfolio, setScPortfolio] = useState<ScPortfolio | null>(readScPortfolio);
 
   // Refresh localStorage-backed data whenever the tab becomes visible (user may have updated the Risk Register or Funding Plan)
   useEffect(() => {
@@ -278,6 +309,7 @@ export default function ProgramDashboard() {
       setDfpCoverage(readDfpCoverage());
       setPortfolioRisk(readPortfolioRisk());
       setBdAnalytics(readBdAnalytics());
+      setScPortfolio(readScPortfolio());
     };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
@@ -717,6 +749,78 @@ export default function ProgramDashboard() {
             </Link>
             <span className="text-muted-foreground/40">·</span>
             <span>Value win rate: {bdAnalytics.winValueRatePct != null ? bdAnalytics.winValueRatePct.toFixed(0) + "%" : "—"} (won $ ÷ decided $)</span>
+          </div>
+        </div>
+      )}
+
+      {/* Supply Chain Risk Portfolio Panel */}
+      {scPortfolio != null && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <Network className="w-4 h-4 text-cyan-400" />
+            <h2 className="font-semibold text-sm">Supply Chain Risk Portfolio</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+              Live from Supply Chain Intelligence · {scPortfolio.projectCount} project{scPortfolio.projectCount !== 1 ? "s" : ""} tracked
+            </span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/50">
+            {/* Avg Health Score */}
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Avg SC Health</p>
+              <p className={cn("text-2xl font-bold font-mono",
+                scPortfolio.avgHealth == null ? "text-muted-foreground"
+                : scPortfolio.avgHealth >= 75 ? "text-green-400"
+                : scPortfolio.avgHealth >= 50 ? "text-yellow-400"
+                : "text-red-400"
+              )}>
+                {scPortfolio.avgHealth != null ? scPortfolio.avgHealth + "/100" : "—"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Portfolio average score</p>
+            </div>
+            {/* Total Vendors */}
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Total Vendors</p>
+              <p className="text-2xl font-bold font-mono text-foreground">{scPortfolio.totalVendors}</p>
+              <p className="text-xs text-muted-foreground mt-1">Across {scPortfolio.projectCount} project{scPortfolio.projectCount !== 1 ? "s" : ""}</p>
+            </div>
+            {/* Critical Vendors */}
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Critical Vendors</p>
+              <p className={cn("text-2xl font-bold font-mono", scPortfolio.totalCritical > 0 ? "text-red-400" : "text-green-400")}>
+                {scPortfolio.totalCritical}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {scPortfolio.totalCritical > 0 ? "Require immediate action" : "None — supply chain clear"}
+              </p>
+            </div>
+            {/* Overdue Actions */}
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Overdue Actions</p>
+              <p className={cn("text-2xl font-bold font-mono", scPortfolio.totalOverdue > 0 ? "text-orange-400" : "text-green-400")}>
+                {scPortfolio.totalOverdue}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {scPortfolio.totalOverdue > 0 ? "Past due — creates schedule risk" : "No overdue items"}
+              </p>
+            </div>
+            {/* Open Gaps */}
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Supply Gaps</p>
+              <p className={cn("text-2xl font-bold font-mono", scPortfolio.totalGaps > 0 ? "text-purple-400" : "text-green-400")}>
+                {scPortfolio.totalGaps}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {scPortfolio.totalGaps > 0 ? "Unresolved — procurement needed" : "No open gaps"}
+              </p>
+            </div>
+          </div>
+          <div className="px-5 py-2.5 bg-muted/5 border-t border-border/30 flex items-center gap-3 text-xs text-muted-foreground">
+            <Truck className="w-3 h-3 text-cyan-400/60" />
+            <span>
+              {scPortfolio.totalCritical > 0 || scPortfolio.totalOverdue > 0
+                ? `⚠ ${scPortfolio.totalCritical} critical vendor${scPortfolio.totalCritical !== 1 ? "s" : ""} + ${scPortfolio.totalOverdue} overdue action${scPortfolio.totalOverdue !== 1 ? "s" : ""} require attention — open a project's Supply Chain Intelligence to resolve.`
+                : "Supply chain portfolio is healthy. Visit Supply Chain Intelligence on any project to maintain vendor qualifications."}
+            </span>
           </div>
         </div>
       )}

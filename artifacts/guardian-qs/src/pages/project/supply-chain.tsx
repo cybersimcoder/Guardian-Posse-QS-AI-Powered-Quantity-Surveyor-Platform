@@ -239,6 +239,24 @@ export default function SupplyChainPage() {
     : healthScore >= 50 ? "text-yellow-400"
     : "text-red-400";
 
+  // ── localStorage bridge → Program Dashboard ──────────────────────────────
+  useEffect(() => {
+    if (!summary || !projectId) return;
+    try {
+      localStorage.setItem(`gqs-sc-${projectId}`, JSON.stringify({
+        healthScore: healthScore ?? null,
+        totalVendors:  summary.totalVendors,
+        criticalCount: summary.criticalCount,
+        flaggedCount:  summary.flaggedCount,
+        openTodos:     summary.openTodos,
+        overdueTodos:  summary.overdueTodos,
+        gapCount:      summary.gapCount,
+        projectId,
+        ts: new Date().toISOString(),
+      }));
+    } catch {}
+  }, [summary, healthScore, projectId]);
+
   // Intelligence bullets
   const intelligenceBullets = useMemo(() => {
     const bullets: { type: "critical"|"warning"|"good"|"info"; msg: string }[] = [];
