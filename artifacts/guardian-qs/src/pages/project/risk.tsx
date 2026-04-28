@@ -299,6 +299,8 @@ export default function RiskRegister() {
     return list;
   }, [risks, heatFilter, statusFilter, catFilter, sortBy, sortAsc]);
 
+  const PROB_FRAC: Record<number, number> = { 1: 0.05, 2: 0.2, 3: 0.5, 4: 0.75, 5: 0.95 };
+
   const summary = useMemo(() => ({
     total: risks.length,
     high: risks.filter(r => score(r) >= 15).length,
@@ -308,6 +310,10 @@ export default function RiskRegister() {
     overdue: risks.filter(r => isOverdue(r.reviewDate) && r.status !== "closed").length,
     totalCostExposure: risks.filter(r => r.status !== "closed").reduce((s, r) => s + (r.costImpact ?? 0), 0),
     totalScheduleExposure: risks.filter(r => r.status !== "closed").reduce((s, r) => s + (r.scheduleImpact ?? 0), 0),
+    emv: risks.filter(r => r.status !== "closed" && r.costImpact).reduce((s, r) => s + (PROB_FRAC[r.probability] ?? 0.5) * (r.costImpact ?? 0), 0),
+    worsening: risks.filter(r => r.trend === "worsening" && r.status !== "closed").length,
+    improving: risks.filter(r => r.trend === "improving" && r.status !== "closed").length,
+    stable:    risks.filter(r => r.trend === "stable"    && r.status !== "closed").length,
   }), [risks]);
 
   const risksByCell = useMemo(() => {
@@ -369,6 +375,9 @@ export default function RiskRegister() {
             <Button variant="outline" size="sm" onClick={exportCsv} className="text-xs border-border text-muted-foreground hover:text-foreground gap-1.5">
               <Download className="w-3.5 h-3.5" /> Export CSV
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/projects/${projectId}/monte-carlo`)} className="text-xs border-primary/30 text-primary hover:text-primary hover:bg-primary/5 gap-1.5">
+              <BarChart3 className="w-3.5 h-3.5" /> Monte Carlo
+            </Button>
             <Button onClick={openAdd} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 text-sm">
               <Plus className="w-4 h-4" /> Add Risk
             </Button>
@@ -376,7 +385,7 @@ export default function RiskRegister() {
         </div>
 
         {/* Summary tiles */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mt-5 relative z-10">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 mt-5 relative z-10">
           {[
             { label: "Total", value: summary.total, cls: "text-foreground" },
             { label: "High", value: summary.high, cls: "text-red-400" },
@@ -392,8 +401,13 @@ export default function RiskRegister() {
           ))}
           {/* Cost exposure tile */}
           <div className="p-3 bg-background/50 rounded-xl border border-border text-center col-span-1">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Cost Exposure</p>
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Max Exposure</p>
             <p className="text-base font-mono font-bold text-violet-400 leading-tight">{fmtMoney(summary.totalCostExposure) ?? "—"}</p>
+          </div>
+          {/* EMV tile */}
+          <div className="p-3 bg-background/50 rounded-xl border border-border text-center col-span-1" title="Expected Monetary Value — probability-weighted cost exposure">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">EMV</p>
+            <p className="text-base font-mono font-bold text-cyan-400 leading-tight">{summary.emv > 0 ? fmtMoney(summary.emv) : "—"}</p>
           </div>
         </div>
 
@@ -408,6 +422,32 @@ export default function RiskRegister() {
           </div>
         )}
       </div>
+
+      {/* ── Worsening risk alert strip ────────────────────────────── */}
+      {risks.filter(r => r.trend === "worsening" && r.status !== "closed" && score(r) >= 5).length > 0 && (
+        <div className="border border-red-500/30 bg-red-500/5 rounded-xl p-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-red-400 flex-shrink-0" />
+            <p className="text-xs font-bold text-red-400 uppercase tracking-wider">
+              {risks.filter(r => r.trend === "worsening" && r.status !== "closed" && score(r) >= 5).length} Worsening Risks — Immediate Review Required
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {risks.filter(r => r.trend === "worsening" && r.status !== "closed" && score(r) >= 5).map(r => {
+              const rag = ragClass(score(r));
+              return (
+                <button key={r.id} onClick={() => setExpandedId(r.id === expandedId ? null : r.id)}
+                  className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-mono", rag.border, score(r) >= 15 ? "bg-red-500/10" : "bg-yellow-500/10")}>
+                  <TrendingUp className="w-3 h-3 text-red-400" />
+                  <span className={rag.text}>{score(r)}</span>
+                  <span className="text-foreground/80 max-w-[16ch] truncate">{r.title}</span>
+                  {r.costImpact && <span className="text-muted-foreground">· {fmtMoney(r.costImpact)}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* ── Two-column layout ─────────────────────────────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-[340px_1fr] gap-5">
@@ -497,6 +537,32 @@ export default function RiskRegister() {
             </div>
           </div>
           <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider text-center">↑ Probability</p>
+
+          {/* Risk velocity */}
+          {risks.filter(r => r.status !== "closed").length > 0 && (
+            <div className="border-t border-border/40 pt-3">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Trend Velocity</p>
+              <div className="space-y-1.5">
+                {[
+                  { label: "Worsening", count: summary.worsening, icon: TrendingUp, cls: "text-red-400", bar: "bg-red-500/60" },
+                  { label: "Stable",    count: summary.stable,    icon: Minus,      cls: "text-muted-foreground", bar: "bg-muted/60" },
+                  { label: "Improving", count: summary.improving, icon: TrendingDown, cls: "text-green-400", bar: "bg-green-500/60" },
+                ].map(row => {
+                  const Icon = row.icon;
+                  const total = risks.filter(r => r.status !== "closed").length;
+                  return (
+                    <div key={row.label} className="flex items-center gap-2">
+                      <Icon className={cn("w-3 h-3 flex-shrink-0", row.cls)} />
+                      <div className="flex-1 h-1 bg-muted/30 rounded-full overflow-hidden">
+                        <div className={cn("h-full rounded-full", row.bar)} style={{ width: `${total > 0 ? (row.count / total) * 100 : 0}%` }} />
+                      </div>
+                      <span className={cn("text-[9px] font-mono w-12 text-right", row.cls)}>{row.count} {row.label.toLowerCase()}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Category breakdown */}
           {risks.length > 0 && (

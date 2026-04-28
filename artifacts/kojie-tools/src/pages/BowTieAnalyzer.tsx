@@ -19,7 +19,21 @@ const SEV_DOT: Record<Severity, string> = {
   Low:      "bg-green-400",
 };
 
-interface Barrier { id: string; label: string; type: "prevention" | "mitigation"; degraded?: boolean; }
+interface Barrier { id: string; label: string; type: "prevention" | "mitigation"; degraded?: boolean; pfd?: number; }
+
+const PFD_OPTIONS: Array<{ label: string; value: number }> = [
+  { label: "SIL 3 — 1×10⁻³", value: 0.001 },
+  { label: "SIL 2 — 1×10⁻²", value: 0.01 },
+  { label: "SIL 1 — 0.1",    value: 0.1   },
+  { label: "BPCS — 0.5",     value: 0.5   },
+  { label: "Procedure — 0.9", value: 0.9  },
+];
+function effectivePfd(barriers: Barrier[]): number | null {
+  const active = barriers.filter(b => !b.degraded && b.pfd !== undefined);
+  if (active.length === 0) return null;
+  return active.reduce((p, b) => p * b.pfd!, 1);
+}
+function fmtPfd(v: number) { return v < 0.001 ? "≤1E-3" : v <= 0.01 ? "1E-2" : v.toFixed(1); }
 interface Threat { id: string; label: string; barriers: Barrier[]; }
 interface Consequence { id: string; label: string; severity: Severity; barriers: Barrier[]; }
 
@@ -110,6 +124,16 @@ export default function BowTieAnalyzer() {
   function toggleConseqBarrierDegraded(conseqId: string, barrierId: string) {
     setState(s => ({ ...s, consequences: s.consequences.map(c => c.id === conseqId
       ? { ...c, barriers: c.barriers.map(b => b.id === barrierId ? { ...b, degraded: !b.degraded } : b) }
+      : c) }));
+  }
+  function setThreatBarrierPfd(threatId: string, barrierId: string, pfd: number | undefined) {
+    setState(s => ({ ...s, threats: s.threats.map(t => t.id === threatId
+      ? { ...t, barriers: t.barriers.map(b => b.id === barrierId ? { ...b, pfd } : b) }
+      : t) }));
+  }
+  function setConseqBarrierPfd(conseqId: string, barrierId: string, pfd: number | undefined) {
+    setState(s => ({ ...s, consequences: s.consequences.map(c => c.id === conseqId
+      ? { ...c, barriers: c.barriers.map(b => b.id === barrierId ? { ...b, pfd } : b) }
       : c) }));
   }
 
@@ -243,7 +267,14 @@ export default function BowTieAnalyzer() {
                     <div key={b.id} className={`flex items-center gap-2 rounded px-2 py-1 border ${b.degraded ? "border-amber-500/40 bg-amber-500/10" : "border-blue-500/20 bg-blue-500/5"}`}>
                       <Shield className={`w-3 h-3 flex-shrink-0 ${b.degraded ? "text-amber-400" : "text-blue-400"}`} />
                       <span className={`text-[10px] flex-1 ${b.degraded ? "text-amber-300" : "text-foreground/80"}`}>{b.label}</span>
+                      {b.pfd !== undefined && !b.degraded && <span className="text-[8px] font-mono text-blue-300/70 border border-blue-500/20 rounded px-1">PFD {fmtPfd(b.pfd)}</span>}
                       {b.degraded && <span className="text-[8px] font-mono uppercase tracking-wider text-amber-400 border border-amber-500/40 rounded px-1">degraded</span>}
+                      <select value={b.pfd !== undefined ? b.pfd : ""} title="Assign ISA-84 PFD credit"
+                        onChange={e => setThreatBarrierPfd(threat.id, b.id, e.target.value === "" ? undefined : Number(e.target.value))}
+                        className="text-[8px] font-mono bg-background border border-border rounded px-1 py-0.5 text-muted-foreground focus:outline-none print:hidden max-w-[8rem]">
+                        <option value="">PFD…</option>
+                        {PFD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
                       <button onClick={() => toggleThreatBarrierDegraded(threat.id, b.id)} title="Toggle degraded" className="text-[8px] text-muted-foreground/40 hover:text-amber-400 transition-colors print:hidden">⚠</button>
                       <button onClick={() => removeThreatBarrier(threat.id, b.id)} className="text-muted-foreground/30 hover:text-red-400 transition-colors print:hidden"><Trash2 className="w-2.5 h-2.5" /></button>
                     </div>
@@ -315,7 +346,14 @@ export default function BowTieAnalyzer() {
                     <div key={b.id} className={`flex items-center gap-2 rounded px-2 py-1 border ${b.degraded ? "border-amber-500/40 bg-amber-500/10" : "border-current/10 bg-current/5"}`}>
                       <Shield className={`w-3 h-3 flex-shrink-0 ${b.degraded ? "text-amber-400" : "text-orange-400"}`} />
                       <span className={`text-[10px] flex-1 ${b.degraded ? "text-amber-300" : "text-foreground/80"}`}>{b.label}</span>
+                      {b.pfd !== undefined && !b.degraded && <span className="text-[8px] font-mono text-orange-300/70 border border-orange-500/20 rounded px-1">PFD {fmtPfd(b.pfd)}</span>}
                       {b.degraded && <span className="text-[8px] font-mono uppercase tracking-wider text-amber-400 border border-amber-500/40 rounded px-1">degraded</span>}
+                      <select value={b.pfd !== undefined ? b.pfd : ""} title="Assign ISA-84 PFD credit"
+                        onChange={e => setConseqBarrierPfd(conseq.id, b.id, e.target.value === "" ? undefined : Number(e.target.value))}
+                        className="text-[8px] font-mono bg-background border border-border rounded px-1 py-0.5 text-muted-foreground focus:outline-none print:hidden max-w-[8rem]">
+                        <option value="">PFD…</option>
+                        {PFD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
                       <button onClick={() => toggleConseqBarrierDegraded(conseq.id, b.id)} title="Toggle degraded" className="text-[8px] text-muted-foreground/40 hover:text-amber-400 transition-colors print:hidden">⚠</button>
                       <button onClick={() => removeConseqBarrier(conseq.id, b.id)} className="text-muted-foreground/30 hover:text-red-400 transition-colors print:hidden"><Trash2 className="w-2.5 h-2.5" /></button>
                     </div>
@@ -345,11 +383,48 @@ export default function BowTieAnalyzer() {
                 </div>
               ))}
             </div>
+            {/* Quantified Risk Reduction — ISA-84 / IEC 61511 */}
+            {(state.threats.some(t => t.barriers.some(b => b.pfd !== undefined)) ||
+              state.consequences.some(c => c.barriers.some(b => b.pfd !== undefined))) && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider">Quantified Risk Reduction — ISA-84 / IEC 61511</p>
+                {state.threats.map(threat => {
+                  const pfd = effectivePfd(threat.barriers);
+                  if (pfd === null) return null;
+                  const rrf = 1 / pfd;
+                  const strength = pfd < 0.01 ? { label: "Strong (SIL 2+)", cls: "text-green-400" } : pfd < 0.1 ? { label: "Adequate (SIL 1)", cls: "text-amber-400" } : { label: "Weak — enhance barriers", cls: "text-red-400" };
+                  return (
+                    <div key={threat.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-blue-500/20 bg-blue-500/5">
+                      <Shield className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+                      <span className="text-[10px] flex-1 text-foreground/80 truncate">{threat.label}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground whitespace-nowrap">Combined PFD: {fmtPfd(pfd)}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground whitespace-nowrap">RRF: {rrf >= 1000 ? "≥1000" : rrf.toFixed(0)}×</span>
+                      <span className={`text-[9px] font-mono font-bold whitespace-nowrap ${strength.cls}`}>{strength.label}</span>
+                    </div>
+                  );
+                })}
+                {state.consequences.map(conseq => {
+                  const pfd = effectivePfd(conseq.barriers);
+                  if (pfd === null) return null;
+                  const rrf = 1 / pfd;
+                  const strength = pfd < 0.01 ? { label: "Strong (SIL 2+)", cls: "text-green-400" } : pfd < 0.1 ? { label: "Adequate (SIL 1)", cls: "text-amber-400" } : { label: "Weak — enhance barriers", cls: "text-red-400" };
+                  return (
+                    <div key={conseq.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-orange-500/20 bg-orange-500/5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
+                      <span className="text-[10px] flex-1 text-foreground/80 truncate">{conseq.label}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground whitespace-nowrap">Combined PFD: {fmtPfd(pfd)}</span>
+                      <span className="text-[9px] font-mono text-muted-foreground whitespace-nowrap">RRF: {rrf >= 1000 ? "≥1000" : rrf.toFixed(0)}×</span>
+                      <span className={`text-[9px] font-mono font-bold whitespace-nowrap ${strength.cls}`}>{strength.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="flex items-start gap-2 p-3 rounded-lg border border-orange-500/20 bg-orange-500/5">
               <Info className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
-              <p className="text-[10px] text-muted-foreground leading-relaxed">
-                Bow-tie barriers must be independent and effective. Mark barriers as <strong className="text-amber-400">degraded</strong> when they are weakened — under maintenance, inspection overdue, or procedure not followed. Each degraded barrier reduces your actual IPL count. Run a LOPA study to verify the remaining barriers achieve the required risk reduction.
-                </p>
+              <div className="text-[10px] text-muted-foreground leading-relaxed">
+                <p>Bow-tie barriers must be independent and effective. Mark barriers as <strong className="text-amber-400">degraded</strong> when weakened. Assign ISA-84 PFD credits via the dropdown on each barrier to see quantified risk reduction. Run a LOPA study to verify the remaining barriers achieve the required SIL.</p>
                 <div className="flex items-center gap-2 mt-2">
                   <a href="/autospec/lopa"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/30 text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">
@@ -360,8 +435,7 @@ export default function BowTieAnalyzer() {
                     HAZOP Worksheet →
                   </a>
                 </div>
-                <p className="text-[10px] text-muted-foreground/60 mt-1 hidden">placeholder
-              </p>
+              </div>
             </div>
           </div>
         )}
