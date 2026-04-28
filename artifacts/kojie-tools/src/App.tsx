@@ -159,6 +159,9 @@ import CFR5059Screener from "@/pages/CFR5059Screener";
 import NFPA72DetectorSpacing from "@/pages/NFPA72DetectorSpacing";
 import ConfinedSpaceClassifier from "@/pages/ConfinedSpaceClassifier";
 import WellheadGasToPower from "@/pages/WellheadGasToPower";
+import HazopWorksheet from "@/pages/HazopWorksheet";
+import BowTieAnalyzer from "@/pages/BowTieAnalyzer";
+import Api754Classifier from "@/pages/Api754Classifier";
 import ContainerizedDCPowerBalance from "@/pages/ContainerizedDCPowerBalance";
 import GasGeneratorFleetTopology from "@/pages/GasGeneratorFleetTopology";
 import AdminAnalytics from "@/pages/AdminAnalytics";
@@ -332,6 +335,9 @@ function Router() {
           <Route path="/float-burn-rate" component={FloatBurnRateCalculator} />
           <Route path="/schedule-compression" component={ScheduleCompressionCalculator} />
           <Route path="/pipeline-pressure-drop" component={PipelinePressureDrop} />
+          <Route path="/hazop-worksheet" component={HazopWorksheet} />
+          <Route path="/bow-tie-analyzer" component={BowTieAnalyzer} />
+          <Route path="/api-754-classifier" component={Api754Classifier} />
           <Route path="/pump-calculator" component={PumpCalculator} />
           <Route path="/compressor-calculator" component={CompressorCalculator} />
           <Route path="/steam-pipe-sizing" component={SteamPipeSizing} />

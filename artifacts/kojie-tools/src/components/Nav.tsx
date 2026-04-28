@@ -102,6 +102,9 @@ export const CATEGORIES = [
     twoCol: false,
     tools: [
       { header: "OIL, GAS & PROCESS" } as any,
+      { label: "HAZOP Deviation Worksheet", path: "/hazop-worksheet",               desc: "IEC 61882 guideword × parameter matrix · severity × likelihood · action tracking" },
+      { label: "Bow-Tie Risk Analyzer",     path: "/bow-tie-analyzer",              desc: "Threats → prevention barriers → top event → mitigation barriers → consequences" },
+      { label: "API 754 Incident Classifier",path: "/api-754-classifier",           desc: "Process safety event tier classification · Tier 1–4 thresholds · reporting timelines" },
       { label: "Pipeline Pressure Drop",    path: "/pipeline-pressure-drop",        desc: "Darcy-Weisbach ΔP · Churchill friction factor" },
       { label: "Pump BHP / Motor HP",       path: "/pump-calculator",               desc: "Centrifugal BHP, motor HP, specific speed" },
       { label: "Compressor Power",          path: "/compressor-calculator",         desc: "Adiabatic BHP, discharge temp, stage count" },
