@@ -101,6 +101,13 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 16 — PCO / Change Log Summary Panel (Complete)**:
+  Item #3 from the project-controller priority backlog. The full PCO CRUD already existed in `controls.tsx` (EVM page); this pass surfaces it on the project overview for at-a-glance daily monitoring.
+  1. **New `ChangeLogSummaryPanel.tsx`**: Self-contained component that fetches `/api/projects/:id/change-log` from the DB (not localStorage — real persistent data). Renders 4 KPI cards (Pending count / Approved cost Δ / Pending cost exposure / Schedule days at risk), a collapsible PCO list (pending first, most-recent-decided second, up to 5 visible with "show all"), and a Quick-add inline form with 6 fields (ref, title, status, cost impact $, schedule days, requested-by, date submitted). POST/invalidate wired to both `change-log-summary` and `change-log` query keys so the Controls page stays in sync. "Full Controls →" button navigates to `/projects/:id/controls`.
+  2. **`project/index.tsx` — "Project Controls" nav card added**: Was completely absent from navCards despite being a core PM page. Now appears (blue, TrendingUp icon) after the MARSSIM card and before the Risk Register. Subtitle: "EVM · BOQ · PCO Log".
+  3. **Injection order updated**: ChangeLogSummaryPanel (glass-panel wrapper) is placed immediately above EVMBridgePanel — PCOs drive cost/schedule variance that EVM then measures.
+  4. **No schema changes**: `qs_change_log` table and all CRUD API endpoints pre-existed from earlier passes. Panel is purely additive frontend.
+
 - **Pass 15 — EVM Bridge: Kojie Tools → Guardian QS (Complete)**:
   Full end-to-end wire-up so that running the EVM Calculator in Kojie Tools auto-populates a live EVM dashboard on every Guardian QS project page.
   1. **`calcDataBridge.ts` (`EvmBridgeData` expanded)**: Was `{ bac, periods? }`. Now carries all 12 EVM fields: raw inputs (`bac`, `pv`, `ev`, `ac`) + all derived metrics (`spi`, `cpi`, `eac`, `etc`, `vac`, `tcpi`, `sv`, `cv`, `pctComplete`). Backward-compatible (SCurveGenerator.tsx still loads fine).

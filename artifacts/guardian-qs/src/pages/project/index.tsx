@@ -24,6 +24,7 @@ import WatchdogPanel from "@/components/WatchdogPanel";
 import TriadPanel from "@/components/TriadPanel";
 import LookAheadPanel from "@/components/LookAheadPanel";
 import EVMBridgePanel from "@/components/EVMBridgePanel";
+import ChangeLogSummaryPanel from "@/components/ChangeLogSummaryPanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -573,6 +574,16 @@ export default function ProjectDetail() {
       stat: "C-14 · H-3",
     }] : []),
     {
+      title: "Project Controls",
+      desc: "EVM snapshots, Bill of Quantities, S-curve, and full change order log with DOE 413.3B materiality testing.",
+      path: `/projects/${id}/controls`,
+      icon: <TrendingUp className="w-6 h-6" />,
+      color: "from-blue-500/20 to-transparent",
+      border: "hover:border-blue-500/50",
+      iconBg: "bg-blue-500/10 text-blue-400",
+      stat: "EVM · BOQ · PCO Log",
+    },
+    {
       title: "Risk Register",
       desc: "Probability × impact matrix, RAG status, mitigation tracking, and trend indicators for upper management.",
       path: `/projects/${id}/risk`,
@@ -820,6 +831,11 @@ export default function ProjectDetail() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* ── Change Log · PCO Summary ─────────────────────────────────── */}
+      <div className="glass-panel rounded-2xl border border-border p-6">
+        <ChangeLogSummaryPanel projectId={id!} />
       </div>
 
       {/* ── EVM Bridge — live from Kojie Tools EVM Calculator ────────── */}
