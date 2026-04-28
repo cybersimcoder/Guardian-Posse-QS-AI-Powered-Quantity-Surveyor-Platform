@@ -99,7 +99,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>
           <p className="text-muted-foreground mt-1">
-            Kojie command center — nuclear D&D project management and gateway to 189 free engineering calculators across 19 domains.
+            Kojie command center — nuclear D&D project management and gateway to 216+ free engineering calculators across 22 domains.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-display font-bold text-foreground">Engineering Quick Start</h2>
-            <p className="text-xs text-muted-foreground mt-0.5 font-mono">189 free calculators across 19 engineering domains — click any card to open that category</p>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">216+ free calculators across 22 engineering domains — click any card to open that category</p>
           </div>
           <a
             href={KOJIE_BASE}

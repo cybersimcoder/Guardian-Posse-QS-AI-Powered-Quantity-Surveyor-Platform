@@ -101,6 +101,14 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 11 — Guardian QS Post-Login UI Audit (Complete)**:
+  Five issues identified and corrected across `Sidebar.tsx` and `dashboard.tsx`:
+  1. **Sidebar orange highlight was broken** — items with `highlight: "orange"` (all Radiation & NRC Compliance and NRC Document Builder nav items) were rendering in emerald green, identical to plain nav items. Fixed: orange-flagged items now render `text-orange-300/80` with `hover:bg-orange-500/10` amber tones; icons show `text-orange-400/60` instead of emerald. Active orange-group items use `bg-orange-500/10 border-orange-500/20 text-orange-400`. The nuclear compliance zone is now visually distinct from the general platform zone.
+  2. **Dead `isTeal` branch removed** — in project nav, the `isTeal` and default branches were bit-for-bit identical. Cleaned up.
+  3. **`highlight: "blue"` for ADAMS Search was unhandled** — fell through to zinc default. Added `isBlue` branch in global nav: `text-sky-300/80 hover:bg-sky-500/10` with `text-sky-400/60` icon.
+  4. **Dashboard stale calculator count** — "189 free calculators across 19 engineering domains" (two occurrences: page header + Engineering Quick Start subtext) updated to "216+ free calculators across 22 engineering domains", consistent with PaywallGate HERO_STATS.
+  5. **Project nav group label now shows project ID** — first group label changed from static `"Project"` to dynamic `` `Project #${projectId}` `` so users always know which project context the sidebar is scoped to.
+
 - **Pass 10 — MARSSIM Module End-to-End Regulatory Audit (Complete)**:
   Full read-through of all MARSSIM-related pages: marssim.tsx (2580 lines), survey-plan.tsx, fssr.tsx, char-survey.tsx, hsa.tsx, remediation-verify.tsx, SampleCountValidator.tsx, export-reports.ts. Six regulatory accuracy issues identified and corrected:
   1. **Scan speed — tab info strip** (`marssim.tsx`): "≤0.1 m/s" → "≤0.05 m/s (Class 1) · ≤0.1 m/s (Class 2–3)" per NUREG-1575 §5.5.2.

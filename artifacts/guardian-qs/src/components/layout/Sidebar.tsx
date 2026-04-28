@@ -348,7 +348,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
   const projectNavGroups: NavGroup[] = projectId ? [
     {
-      label: "Project",
+      label: `Project #${projectId}`,
       items: [
         { name: "Project Overview",      path: `/projects/${projectId}`,              icon: HardHat },
         { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`,  icon: NotebookPen, highlight: "orange" },
@@ -457,7 +457,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                 const isActive = location === item.path ||
                   (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
                 const isOrange = item.highlight === "orange";
-                const isTeal = item.highlight === "teal";
                 return (
                   <Link
                     key={item.path}
@@ -465,19 +464,16 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                        ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
                         : isOrange
-                        ? "text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
-                        : isTeal
-                        ? "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
+                        ? "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
                         : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
                     )}
                   >
                     <item.icon className={cn(
                       "w-4 h-4 shrink-0",
-                      isActive ? "text-emerald-400"
-                      : isOrange ? "text-emerald-400/80 group-hover:text-emerald-300"
-                      : isTeal ? "text-zinc-400 group-hover:text-emerald-300"
+                      isActive ? "text-orange-400"
+                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
                       : "text-zinc-400 group-hover:text-emerald-300"
                     )} />
                     {item.name}
@@ -498,7 +494,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               {group.items.map((item) => {
                 const isActive = location === item.path;
                 const isOrange = item.highlight === "orange";
-                const isTeal = item.highlight === "teal";
+                const isBlue = item.highlight === "blue";
                 return (
                   <Link
                     key={item.path}
@@ -508,17 +504,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                       isActive
                         ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                         : isOrange
-                        ? "text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
-                        : isTeal
-                        ? "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
+                        ? "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
+                        : isBlue
+                        ? "text-sky-300/80 hover:bg-sky-500/10 hover:text-sky-200"
                         : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
                     )}
                   >
                     <item.icon className={cn(
                       "w-4 h-4 shrink-0",
                       isActive ? "text-emerald-400"
-                      : isOrange ? "text-emerald-400/80 group-hover:text-emerald-300"
-                      : isTeal ? "text-zinc-400 group-hover:text-emerald-300"
+                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
+                      : isBlue ? "text-sky-400/60 group-hover:text-sky-300"
                       : "text-zinc-400 group-hover:text-emerald-300"
                     )} />
                     {item.name}
