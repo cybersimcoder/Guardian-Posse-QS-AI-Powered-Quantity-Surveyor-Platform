@@ -501,6 +501,45 @@ router.post("/projects/:projectId/boq", async (req, res) => {
   res.status(201).json(item);
 });
 
+// ── Payment Structure (configurable tranches) ──────────────────────────────
+
+router.get("/projects/:projectId/payment-structure", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const project = await checkProjectAccess(projectId, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
+
+  res.json({
+    contractValue: project.contractValue ?? null,
+    tranches: project.paymentTranches ?? null,
+  });
+});
+
+router.put("/projects/:projectId/payment-structure", async (req, res) => {
+  const projectId = Number(req.params.projectId);
+  const project = await checkProjectAccess(projectId, req);
+  if (!project) return res.status(404).json({ error: "not_found" });
+
+  const { contractValue, tranches } = req.body;
+
+  if (typeof contractValue !== "number" || contractValue <= 0) {
+    return res.status(400).json({ error: "contractValue must be a positive number" });
+  }
+  if (!Array.isArray(tranches) || tranches.length === 0) {
+    return res.status(400).json({ error: "tranches must be a non-empty array" });
+  }
+
+  const [updated] = await db
+    .update(projectsTable)
+    .set({ contractValue, paymentTranches: tranches })
+    .where(eq(projectsTable.id, projectId))
+    .returning();
+
+  res.json({
+    contractValue: updated.contractValue,
+    tranches: updated.paymentTranches,
+  });
+});
+
 router.get("/projects/:projectId/claims", async (req, res) => {
   const projectId = Number(req.params.projectId);
   const claims = await db

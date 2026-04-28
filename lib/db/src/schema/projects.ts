@@ -18,6 +18,8 @@ export const projectsTable = pgTable("qs_projects", {
   status: text("status").notNull().default("active"),
   overallCompletion: integer("overall_completion").notNull().default(0),
   ownerEmail: text("owner_email"),
+  contractValue: doublePrecision("contract_value"),
+  paymentTranches: jsonb("payment_tranches"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

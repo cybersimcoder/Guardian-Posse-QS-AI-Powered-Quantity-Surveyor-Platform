@@ -101,6 +101,26 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 19 — Claims Page: Project-Configurable Payment Structure (Complete)**:
+  Removed all KUMC-hardcoded payment tranche data from the Progress Claims page and replaced it with a per-project configurable structure stored in the database.
+  1. **DB schema** (`lib/db/src/schema/projects.ts`): Added two nullable columns to `projectsTable`:
+     - `contractValue: doublePrecision("contract_value")` — total contract value
+     - `paymentTranches: jsonb("payment_tranches")` — array of `{tranche, milestone, value, pct}` objects
+     - Applied via `pnpm --filter @workspace/db push-force`
+  2. **New API routes** (`artifacts/api-server/src/routes/projects.ts`):
+     - `GET /api/projects/:id/payment-structure` — returns `{ contractValue, tranches }` from DB; `null` values if not yet configured
+     - `PUT /api/projects/:id/payment-structure` — validates and saves `contractValue` + `tranches` to the project row; returns saved structure
+  3. **Claims page rewrite** (`artifacts/guardian-qs/src/pages/project/claims.tsx`):
+     - On load: fetches payment structure from API alongside project + claims data (single `Promise.all`)
+     - **Defaults active**: if no custom structure in DB, KUMC 5-tranche values are used as fallback with a yellow "Using KUMC default payment structure" banner and "Configure →" action
+     - **Configured**: green "Custom structure active" status pill shows tranche count + contract value
+     - **"Configure Structure" button** (top-right, gear icon): toggles an inline `ConfigurePanel` component
+     - **ConfigurePanel**: editable table — tranche #, milestone text input, value ($), pct (%) — plus "Add Tranche" / remove row buttons; live balance validation (value sum vs contract value, pct sum vs 100%); "Save Structure" calls PUT API and closes panel with toast confirmation
+     - **Tranche grid**: dynamically sized grid (`repeat(N, 1fr)`) based on actual tranche count; header pulls from `project.name`/`project.clientName` instead of hardcoded "KUMC Smith-East Lab"
+     - **Empty state**: first-tranche milestone + value in the "Generate First Claim" prompt is now dynamic from configured structure
+     - **Claim cards**: milestone label and contract-pct annotation now driven by the live configured structure
+     - KUMC defaults are still available as a useful starting template — never silently broken
+
 - **Pass 18 — Monthly PM Report + Documentation Pipeline Audit (Complete)**:
   Completed the first and most impactful gap identified in the end-to-end documentation pipeline audit.
   1. **New `monthly-report.tsx`** — Full project controller's monthly deliverable, 400+ lines. Pulls real data from 6 API endpoints simultaneously: project meta, EVM snapshots, BOQ (for BAC), change log, risk register, and issue log. Also reads look-ahead activities from localStorage (`gqs-lookahead-{id}`). Sections:
