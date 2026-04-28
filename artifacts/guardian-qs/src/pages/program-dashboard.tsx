@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
@@ -232,7 +232,43 @@ function GettingStartedPanel({ hasAnyData }: { hasAnyData: boolean }) {
   );
 }
 
+interface DfpCoverage {
+  coverageRatio: number; coveragePct: number; fvTotal: number;
+  dceAtCompletion: number; netAtCompletion: number; capitalGains: number;
+  facilityName: string; completionYear: string; updatedAt: string;
+}
+interface RiskEmvEntry {
+  emv: number; totalCostExposure: number; totalScheduleExposure: number;
+  openCount: number; highCount: number; updatedAt: string;
+}
+
+function readDfpCoverage(): DfpCoverage | null {
+  try { return JSON.parse(localStorage.getItem("gqs-dfp-coverage") ?? "null"); } catch { return null; }
+}
+function readPortfolioRisk(): { emv: number; costExposure: number; open: number; high: number } | null {
+  try {
+    const keys = Object.keys(localStorage).filter(k => k.startsWith("gqs-risk-emv-"));
+    if (keys.length === 0) return null;
+    return keys.reduce((acc, k) => {
+      try {
+        const v: RiskEmvEntry = JSON.parse(localStorage.getItem(k) ?? "{}");
+        return { emv: acc.emv + (v.emv ?? 0), costExposure: acc.costExposure + (v.totalCostExposure ?? 0), open: acc.open + (v.openCount ?? 0), high: acc.high + (v.highCount ?? 0) };
+      } catch { return acc; }
+    }, { emv: 0, costExposure: 0, open: 0, high: 0 });
+  } catch { return null; }
+}
+
 export default function ProgramDashboard() {
+  const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
+  const [portfolioRisk, setPortfolioRisk] = useState<{ emv: number; costExposure: number; open: number; high: number } | null>(readPortfolioRisk);
+
+  // Refresh localStorage-backed data whenever the tab becomes visible (user may have updated the Risk Register or Funding Plan)
+  useEffect(() => {
+    const refresh = () => { setDfpCoverage(readDfpCoverage()); setPortfolioRisk(readPortfolioRisk()); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
+
   const summaryQ = useQuery<ProjectSummary[]>({
     queryKey: ["program-evm"],
     queryFn: async () => {
@@ -295,7 +331,7 @@ export default function ProgramDashboard() {
       )}
 
       {/* Portfolio KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-8 gap-4">
         <MetricTooltip metricKey="onTrack">
           <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4 pr-8">
             <div className="flex items-center gap-2 mb-1">
@@ -358,6 +394,42 @@ export default function ProgramDashboard() {
             <div className="text-xs text-muted-foreground">Across portfolio</div>
           </div>
         </MetricTooltip>
+
+        {/* Fund Coverage — from Funding Plan localStorage bridge */}
+        <div className={cn("border rounded-xl p-4 relative", dfpCoverage
+          ? dfpCoverage.coverageRatio >= 1
+            ? "bg-green-500/5 border-green-500/20"
+            : "bg-red-500/5 border-red-500/20"
+          : "bg-card border-border")}>
+          <div className="flex items-center gap-2 mb-1">
+            <DollarSign className={cn("w-4 h-4", dfpCoverage ? dfpCoverage.coverageRatio >= 1 ? "text-green-400" : "text-red-400" : "text-muted-foreground")} />
+            <span className={cn("text-xs font-mono uppercase tracking-wider", dfpCoverage ? dfpCoverage.coverageRatio >= 1 ? "text-green-400" : "text-red-400" : "text-muted-foreground")}>Fund Coverage</span>
+          </div>
+          <div className={cn("text-3xl font-bold font-mono", dfpCoverage ? dfpCoverage.coverageRatio >= 1 ? "text-green-400" : "text-red-400" : "text-muted-foreground")}>
+            {dfpCoverage ? dfpCoverage.coveragePct.toFixed(0) + "%" : "—"}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {dfpCoverage ? (dfpCoverage.coverageRatio >= 1 ? "Fully funded at " : "Shortfall by ") + dfpCoverage.completionYear : "Open Funding Plan to populate"}
+          </div>
+        </div>
+
+        {/* Risk EMV — from Risk Register localStorage bridge */}
+        <div className={cn("border rounded-xl p-4 relative", portfolioRisk && portfolioRisk.emv > 0 ? "bg-yellow-500/5 border-yellow-500/20" : "bg-card border-border")}>
+          <div className="flex items-center gap-2 mb-1">
+            <AlertTriangle className={cn("w-4 h-4", portfolioRisk && portfolioRisk.emv > 0 ? "text-yellow-400" : "text-muted-foreground")} />
+            <span className={cn("text-xs font-mono uppercase tracking-wider", portfolioRisk && portfolioRisk.emv > 0 ? "text-yellow-400" : "text-muted-foreground")}>Risk EMV</span>
+          </div>
+          <div className={cn("text-xl font-bold font-mono mt-1", portfolioRisk && portfolioRisk.emv > 0 ? "text-yellow-400" : "text-muted-foreground")}>
+            {portfolioRisk && portfolioRisk.emv > 0
+              ? portfolioRisk.emv >= 1_000_000
+                ? "$" + (portfolioRisk.emv / 1_000_000).toFixed(1) + "M"
+                : portfolioRisk.emv >= 1_000 ? "$" + (portfolioRisk.emv / 1_000).toFixed(0) + "K" : "$" + portfolioRisk.emv.toFixed(0)
+              : "—"}
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {portfolioRisk && portfolioRisk.emv > 0 ? `${portfolioRisk.open} open · ${portfolioRisk.high} high-score` : "Open Risk Register to populate"}
+          </div>
+        </div>
       </div>
 
       {/* Portfolio financials */}
@@ -460,6 +532,118 @@ export default function ProgramDashboard() {
               Enter EVM Snapshots in Project Controls to populate CPI, SPI, and VAC% — hover any metric for instructions.
             </div>
           )}
+        </div>
+      )}
+
+      {/* Financial Assurance vs Risk Exposure Panel */}
+      {(dfpCoverage != null || (portfolioRisk != null && portfolioRisk.emv > 0)) && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-yellow-400" />
+            <h2 className="font-semibold text-sm">Financial Assurance vs Risk Exposure</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">10 CFR 50.75 · Funding Plan ↔ Risk Register</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/50">
+            {/* Fund Coverage */}
+            <div className="p-5 group relative">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Fund Coverage @ Completion</p>
+              {dfpCoverage ? (
+                <>
+                  <p className={cn("text-3xl font-bold font-mono", dfpCoverage.coverageRatio >= 1 ? "text-green-400" : "text-red-400")}>
+                    {dfpCoverage.coveragePct.toFixed(1)}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {dfpCoverage.facilityName || "Facility"} · Target year {dfpCoverage.completionYear}
+                  </p>
+                  <p className="text-xs mt-1">
+                    <span className="text-muted-foreground">Projected fund: </span>
+                    <span className="font-mono font-semibold text-foreground">
+                      ${(dfpCoverage.fvTotal / 1_000_000).toFixed(1)}M
+                    </span>
+                    {dfpCoverage.dceAtCompletion > 0 && (
+                      <> <span className="text-muted-foreground">vs DCE: </span>
+                      <span className="font-mono font-semibold text-foreground">
+                        ${(dfpCoverage.dceAtCompletion / 1_000_000).toFixed(1)}M
+                      </span></>
+                    )}
+                  </p>
+                  <p className={cn("text-xs font-semibold mt-1", dfpCoverage.netAtCompletion >= 0 ? "text-green-400" : "text-red-400")}>
+                    {dfpCoverage.netAtCompletion >= 0 ? "✓" : "⚠"} {dfpCoverage.netAtCompletion >= 0 ? "Surplus" : "Shortfall"}: ${(Math.abs(dfpCoverage.netAtCompletion) / 1_000_000).toFixed(1)}M
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">Capital gains: ${(dfpCoverage.capitalGains / 1_000_000).toFixed(1)}M earned from trust investment</p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground mt-2">
+                  Open <Link href="/funding-plan" className="text-primary hover:underline">Funding Plan</Link> and enter trust fund balance + DCE to compute coverage.
+                </p>
+              )}
+              <div className="absolute bottom-full left-0 mb-2 w-64 bg-popover border border-border rounded-xl shadow-xl p-3 text-[11px] text-muted-foreground opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10">
+                Fund Coverage = Projected Trust Fund at Completion ÷ Escalated DCE. Populated when you enter investment return rate, DCE, and projected completion year in the Funding Plan.
+              </div>
+            </div>
+
+            {/* Risk EMV */}
+            <div className="p-5 group relative">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Portfolio Risk EMV</p>
+              {portfolioRisk && portfolioRisk.emv > 0 ? (
+                <>
+                  <p className="text-3xl font-bold font-mono text-yellow-400">
+                    ${(portfolioRisk.emv / 1_000_000).toFixed(1)}M
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Expected monetary value · {portfolioRisk.open} open risks · {portfolioRisk.high} high-score
+                  </p>
+                  <p className="text-xs mt-1">
+                    <span className="text-muted-foreground">Max cost exposure: </span>
+                    <span className="font-mono font-semibold text-foreground">${(portfolioRisk.costExposure / 1_000_000).toFixed(1)}M</span>
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">EMV = Σ(probability × cost impact) for each open risk. Updated from Risk Register.</p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground mt-2">
+                  Open a project → <span className="text-primary">Risk Register</span> and enter cost impacts to populate EMV.
+                </p>
+              )}
+              <div className="absolute bottom-full left-0 mb-2 w-64 bg-popover border border-border rounded-xl shadow-xl p-3 text-[11px] text-muted-foreground opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-10">
+                Risk EMV (Expected Monetary Value) = Σ(P(occurrence) × cost impact) across all open risks in all projects. Auto-synced when you visit the Risk Register.
+              </div>
+            </div>
+
+            {/* Combined: EMV vs Coverage gap */}
+            <div className="p-5 group relative">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Risk-Adjusted Adequacy</p>
+              {dfpCoverage != null && portfolioRisk != null && portfolioRisk.emv > 0 ? (
+                (() => {
+                  const surplus = dfpCoverage.netAtCompletion;
+                  const riskGap = surplus - portfolioRisk.emv;
+                  const isOk = riskGap >= 0;
+                  return (
+                    <>
+                      <p className={cn("text-3xl font-bold font-mono", isOk ? "text-green-400" : "text-red-400")}>
+                        {isOk ? "✓" : "⚠"}
+                      </p>
+                      <p className={cn("text-sm font-semibold mt-1", isOk ? "text-green-400" : "text-red-400")}>
+                        {isOk ? "Adequate after risk" : "Exposed after risk"}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Fund surplus ({surplus >= 0 ? "+" : ""}{(surplus / 1_000_000).toFixed(1)}M) minus Risk EMV ({(portfolioRisk.emv / 1_000_000).toFixed(1)}M)
+                      </p>
+                      <p className={cn("text-xs font-mono font-bold mt-1", isOk ? "text-green-400" : "text-red-400")}>
+                        Net = {riskGap >= 0 ? "+" : ""}{(riskGap / 1_000_000).toFixed(1)}M
+                      </p>
+                      <p className="text-[10px] text-muted-foreground mt-1">
+                        {isOk ? "Trust fund fully covers projected cost and risk exposure." : "Risk exposure exceeds fund surplus — consider contingency contribution or risk mitigation."}
+                      </p>
+                    </>
+                  );
+                })()
+              ) : (
+                <p className="text-sm text-muted-foreground mt-2">
+                  Populate both the Funding Plan and a Risk Register to see risk-adjusted adequacy.
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

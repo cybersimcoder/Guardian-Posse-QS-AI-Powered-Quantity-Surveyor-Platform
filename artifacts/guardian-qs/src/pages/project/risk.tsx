@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -315,6 +315,21 @@ export default function RiskRegister() {
     improving: risks.filter(r => r.trend === "improving" && r.status !== "closed").length,
     stable:    risks.filter(r => r.trend === "stable"    && r.status !== "closed").length,
   }), [risks]);
+
+  // Persist risk EMV to localStorage so Program Dashboard and Funding Plan can read it
+  useEffect(() => {
+    if (risks.length === 0) return;
+    try {
+      localStorage.setItem(`gqs-risk-emv-${projectId}`, JSON.stringify({
+        emv: summary.emv,
+        totalCostExposure: summary.totalCostExposure,
+        totalScheduleExposure: summary.totalScheduleExposure,
+        openCount: summary.open,
+        highCount: summary.high,
+        updatedAt: new Date().toISOString(),
+      }));
+    } catch { /* localStorage unavailable */ }
+  }, [summary.emv, summary.totalCostExposure, summary.totalScheduleExposure, summary.open, summary.high, projectId]);
 
   const risksByCell = useMemo(() => {
     const map: Record<string, Risk[]> = {};

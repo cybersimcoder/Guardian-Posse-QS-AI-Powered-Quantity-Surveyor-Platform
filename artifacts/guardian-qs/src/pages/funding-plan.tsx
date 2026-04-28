@@ -11,7 +11,7 @@
  *   - NEI 07-07 — Industry Financial Assurance Guidance
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   DollarSign, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
@@ -172,6 +172,19 @@ export default function FundingPlan() {
   const fmt = (n: number) => n > 0 ? "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—";
   const fmtPct = (n: number) => n.toFixed(1) + "%";
 
+  // ── Portfolio Risk EMV — read from Risk Register localStorage bridge ──────
+  const portfolioRiskEmv = useMemo(() => {
+    try {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith("gqs-risk-emv-"));
+      return keys.reduce((acc, k) => {
+        try {
+          const v = JSON.parse(localStorage.getItem(k) ?? "{}");
+          return { emv: acc.emv + (v.emv ?? 0), costExposure: acc.costExposure + (v.totalCostExposure ?? 0), open: acc.open + (v.openCount ?? 0), high: acc.high + (v.highCount ?? 0) };
+        } catch { return acc; }
+      }, { emv: 0, costExposure: 0, open: 0, high: 0 });
+    } catch { return null; }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── Section 5 — Live Funding Projection Calculator ────────────────────────
   const projectionCalc = useMemo(() => {
     const trust     = parseFloat(d.trustFundBalance.replace(/[^0-9.-]/g, ""))   || 0;
@@ -218,6 +231,24 @@ export default function FundingPlan() {
 
     return { n, totalNow, fvBalance, fvContrib, fvTotal, capitalGains, capitalGainsPct, totalContributions, dceAtCompletion, coverageRatio, netAtCompletion, realNetReturn, schedule };
   }, [d.trustFundBalance, d.internalReserveFund, d.surety, d.govtAssurance, d.annualContribution, d.investmentReturnRate, d.escalationRate, d.currentDCETotal, d.projectedCompletionYear]);
+
+  // Persist coverage ratio to localStorage → Program Dashboard reads it
+  useEffect(() => {
+    if (projectionCalc?.coverageRatio == null) return;
+    try {
+      localStorage.setItem("gqs-dfp-coverage", JSON.stringify({
+        coverageRatio: projectionCalc.coverageRatio,
+        coveragePct: projectionCalc.coverageRatio * 100,
+        fvTotal: projectionCalc.fvTotal,
+        dceAtCompletion: projectionCalc.dceAtCompletion,
+        netAtCompletion: projectionCalc.netAtCompletion,
+        capitalGains: projectionCalc.capitalGains,
+        facilityName: d.facilityName,
+        completionYear: d.projectedCompletionYear,
+        updatedAt: new Date().toISOString(),
+      }));
+    } catch { /* localStorage unavailable */ }
+  }, [projectionCalc?.coverageRatio, projectionCalc?.fvTotal, projectionCalc?.dceAtCompletion, projectionCalc?.netAtCompletion, projectionCalc?.capitalGains, d.facilityName, d.projectedCompletionYear]);
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6 print:p-0">
@@ -659,6 +690,47 @@ export default function FundingPlan() {
                       </div>
                     ) : (
                       <p className="text-slate-500 text-sm">Complete Sections 2 and 4 to see the shortfall/surplus analysis.</p>
+                    )}
+
+                    {/* ── Risk Contingency Reserve — bridged from Risk Register ── */}
+                    {portfolioRiskEmv && portfolioRiskEmv.emv > 0 && (
+                      <div className={`p-4 rounded border ${(portfolioRiskEmv.emv > Math.abs(shortfall) || portfolioRiskEmv.emv > totalFunding * 0.05) ? "bg-yellow-950/30 border-yellow-700/40" : "bg-slate-800/60 border-slate-700/40"}`}>
+                        <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 font-mono">Risk Register — Portfolio Contingency Reserve Check</p>
+                        <div className="flex items-center gap-2 mb-2">
+                          <AlertTriangle className={`h-4 w-4 ${portfolioRiskEmv.emv > Math.abs(shortfall) ? "text-yellow-400" : "text-slate-400"}`} />
+                          <span className="text-slate-300 font-semibold text-sm">
+                            {portfolioRiskEmv.open} open risk{portfolioRiskEmv.open !== 1 ? "s" : ""} ({portfolioRiskEmv.high} high-score) from linked Risk Register{portfolioRiskEmv.open > 1 ? "s" : ""}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                          <div>
+                            <span className="text-slate-400">Expected Monetary Value (EMV):</span>
+                            <strong className="text-yellow-400 font-mono block">{fmt(Math.round(portfolioRiskEmv.emv))}</strong>
+                            <span className="text-[10px] text-slate-500">Σ(probability × cost impact) per open risk</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400">Max Cost Exposure:</span>
+                            <strong className="text-orange-400 font-mono block">{fmt(portfolioRiskEmv.costExposure)}</strong>
+                            <span className="text-[10px] text-slate-500">Sum of all open risk cost impacts</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400">Contingency Gap:</span>
+                            {minAmt > 0 ? (
+                              <>
+                                <strong className={`font-mono block ${isAdequate && portfolioRiskEmv.emv <= Math.abs(shortfall) ? "text-green-400" : "text-red-400"}`}>
+                                  {fmt(Math.max(0, portfolioRiskEmv.emv - Math.abs(isAdequate ? shortfall * -1 : shortfall)))}
+                                </strong>
+                                <span className="text-[10px] text-slate-500">EMV not covered by surplus / reserve</span>
+                              </>
+                            ) : (
+                              <strong className="text-slate-500 block">Enter NRC minimum to compute</strong>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-slate-500 mt-2">
+                          Risk data auto-synced from the Risk Register. Open a project → Risk Register to update. EMV methodology: P(occurrence) × cost impact.
+                        </p>
+                      </div>
                     )}
 
                     {/* ── Projected at Completion ── */}

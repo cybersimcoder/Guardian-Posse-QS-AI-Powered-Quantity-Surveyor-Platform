@@ -199,6 +199,8 @@ export default function Home() {
     }
   ];
 
+  const totalTools = categories.reduce((s, c) => s + c.tools.length, 0);
+
   return (
     <div className="max-w-5xl mx-auto space-y-14">
       <div>
@@ -207,6 +209,22 @@ export default function Home() {
           Industrial automation calculators for drives, motion, process control, and functional safety.
           Brand-agnostic physics — no black boxes, no guesses.
         </p>
+      </div>
+
+      {/* Stats strip */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Physics-First Tools", value: totalTools.toString(), sub: "No black boxes" },
+          { label: "Discipline Areas", value: categories.length.toString(), sub: "Motion · Robotics · Safety" },
+          { label: "Standards Covered", value: "30+", sub: "ISA · IEC · NEMA · API · OSHA" },
+          { label: "Vendor Bias", value: "Zero", sub: "All calculations brand-agnostic" },
+        ].map(s => (
+          <div key={s.label} className="border border-border/60 rounded-xl p-4 bg-card/50">
+            <p className="text-2xl font-mono font-bold text-primary">{s.value}</p>
+            <p className="text-xs font-semibold text-foreground mt-0.5">{s.label}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{s.sub}</p>
+          </div>
+        ))}
       </div>
 
       <div className="space-y-14">
