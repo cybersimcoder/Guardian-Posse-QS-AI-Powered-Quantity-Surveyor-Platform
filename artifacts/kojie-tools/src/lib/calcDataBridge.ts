@@ -77,8 +77,23 @@ export const bridgeSampleSize = {
 };
 
 export interface EvmBridgeData {
-  bac: number;
-  periods?: number;
+  // Inputs
+  bac:         number;
+  pv:          number;
+  ev:          number;
+  ac:          number;
+  // Derived metrics
+  spi:         number;
+  cpi:         number;
+  eac:         number;
+  etc:         number;
+  vac:         number;
+  tcpi:        number;
+  sv:          number;
+  cv:          number;
+  pctComplete: number;
+  // Legacy / optional
+  periods?:    number;
 }
 
 const K_EVM = "kojie_bridge_evm";

@@ -23,6 +23,7 @@ import { apiHeaders, getApiBase } from "@/lib/api";
 import WatchdogPanel from "@/components/WatchdogPanel";
 import TriadPanel from "@/components/TriadPanel";
 import LookAheadPanel from "@/components/LookAheadPanel";
+import EVMBridgePanel from "@/components/EVMBridgePanel";
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -820,6 +821,9 @@ export default function ProjectDetail() {
           </div>
         ))}
       </div>
+
+      {/* ── EVM Bridge — live from Kojie Tools EVM Calculator ────────── */}
+      <EVMBridgePanel projectId={id!} />
 
       {/* ── 3-Week Look-Ahead ─────────────────────────────────────────── */}
       <LookAheadPanel projectId={id!} />

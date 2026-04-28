@@ -100,8 +100,19 @@ export default function EVMCalculator() {
   }, [ready, bacN, pvN, evN, acN]);
 
   useEffect(() => {
-    if (ready && bacN > 0) bridgeEvm.save({ bac: bacN });
-  }, [ready, bacN]);
+    if (ready && bacN > 0 && pvN > 0 && evN > 0 && acN > 0) {
+      const spi  = pvN > 0 ? evN / pvN : 0;
+      const cpi  = acN > 0 ? evN / acN : 0;
+      const eac  = cpi > 0 ? bacN / cpi : bacN;
+      const etc  = eac - acN;
+      const vac  = bacN - eac;
+      const tcpi = (bacN - evN) > 0 ? (bacN - evN) / (bacN - acN) : 0;
+      const sv   = evN - pvN;
+      const cv   = evN - acN;
+      const pctComplete = bacN > 0 ? evN / bacN : 0;
+      bridgeEvm.save({ bac: bacN, pv: pvN, ev: evN, ac: acN, spi, cpi, eac, etc, vac, tcpi, sv, cv, pctComplete });
+    }
+  }, [ready, bacN, pvN, evN, acN]);
 
   const REF_ROWS = [
     { term: "BAC", full: "Budget at Completion", def: "The total authorized budget for the project." },

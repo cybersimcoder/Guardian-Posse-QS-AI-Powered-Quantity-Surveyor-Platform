@@ -101,6 +101,13 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 15 — EVM Bridge: Kojie Tools → Guardian QS (Complete)**:
+  Full end-to-end wire-up so that running the EVM Calculator in Kojie Tools auto-populates a live EVM dashboard on every Guardian QS project page.
+  1. **`calcDataBridge.ts` (`EvmBridgeData` expanded)**: Was `{ bac, periods? }`. Now carries all 12 EVM fields: raw inputs (`bac`, `pv`, `ev`, `ac`) + all derived metrics (`spi`, `cpi`, `eac`, `etc`, `vac`, `tcpi`, `sv`, `cv`, `pctComplete`). Backward-compatible (SCurveGenerator.tsx still loads fine).
+  2. **`EVMCalculator.tsx` bridge write upgraded**: Was `bridgeEvm.save({ bac: bacN })`. Now saves full metric set on every input change when all 4 inputs are non-zero. Dependency array updated to `[ready, bacN, pvN, evN, acN]`.
+  3. **New `EVMBridgePanel.tsx` in Guardian QS**: Reads `kojie_bridge_evm` from localStorage. Empty state = soft prompt with a direct link to the EVM Calculator. With data: 6 KPI cards in 2×3 grid — CPI, SPI, VAC, TCPI, EAC vs BAC, % Work Complete — each with RAG coloring and contextual sub-text. Stale warning appears if data > 4 hours old. Auto-refreshes on `window.focus` (when user switches back from Kojie Tools tab). Manual refresh button. Footer shows age and external link to EVM Calculator.
+  4. **`project/index.tsx`**: `EVMBridgePanel` injected above `LookAheadPanel` — EVM data is the first project controls section below the navigation cards.
+
 - **Pass 14 — 3-Week Look-Ahead Panel (Complete)**:
   New component `LookAheadPanel.tsx` built and wired into the project page (appears between Navigation Cards and Kojie Tools Calculator panel).
   - **Data**: localStorage, key `gqs-lookahead-{projectId}`, no TTL (persists until cleared). Each activity: `id`, `title`, `responsible`, `plannedStart` (YYYY-MM-DD), `plannedEnd`, `actualPct` (0-100), `status` (not-started / in-progress / complete / at-risk).
