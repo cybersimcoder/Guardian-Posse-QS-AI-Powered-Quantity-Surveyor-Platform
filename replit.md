@@ -62,6 +62,12 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 - **Program Dashboard — BD Pipeline Health Panel (Pass 7)**: A 4-column panel appears on the Program Dashboard whenever BD pipeline analytics are available (populated by visiting the BD Pipeline page). Columns: Active Pipeline Value, Win Rate (count-based), Revenue Won, Avg Deal Size. Footer shows value win rate and links to the full pipeline page.
 - **Funding Plan — DCE Prefill Banner (Pass 7)**: On load, reads `gqs-dce-prefill` from localStorage. If data exists (sent from Kojie Tools DCE), shows a green banner with the escalated DCE amount and facility name. One-click "Apply" button pre-fills currentDCETotal, facilityName, and escalationRate in the Funding Plan form.
 - **Kojie Tools DCE — Send to Guardian QS button (Pass 7)**: An emerald-colored card appears at the bottom of the Decommissioning Cost Estimate once cost items have been entered. Shows the escalated DCE total, facility name, and escalation rate. Clicking opens the Guardian QS Funding Plan with all DCE data pre-loaded via localStorage.
+- **Pass 8 — End-to-End Check & Count Fixes**: Confirmed all three apps load cleanly (AutoSpec, Kojie Tools, Guardian QS). Fixed stale stats on Kojie Tools Home:
+  - "10+ Cross-calculator intelligence bridges" updated to "20+" (reflects all localStorage bridges built in Passes 6–7).
+  - 8 nuclear tools present in the nav dropdown but missing from the home page NUCLEAR_TOOLS array were added: Smear Analysis Calculator, Dose Rate & Stay Time, Point & Line Source, Groundwater Dose Model, Decom Cost Estimate, 50.59 Change Screener, NFPA 72 Detector Spacing, Confined Space Classifier. Nuclear section description updated from "20 free tools" to "28 free tools".
+  - Auto-computed TOOL_COUNT on the home page stat strip updated from 208 to 216.
+  - NUCLEAR nav dropdown is a toggle (not a page link) — the `/nuclear` route 404 observed during URL navigation is not a user-facing issue.
+  - Guardian QS landing page stats (200+, 4×, 86, 0) confirmed accurate (216 > 200, so "200+" is correct).
 
 ## External Dependencies
 

@@ -49,6 +49,14 @@ const NUCLEAR_TOOLS: ToolDef[] = [
   { slug: "radiation-shielding-calculator",label: "Radiation Shielding",          desc: "Buildup factor shielding — point source, slab geometry, mixed energies", icon: <ShieldCheck className="w-5 h-5" /> },
   { slug: "air-sample-calculator",         label: "Air Sample Calculator",         desc: "HP field air sample chain: flow × time → sample volume → net CPM → activity (dpm/μCi) → DAC fraction → DAC-Hours — 10 CFR 835.209 / NRC RP Handbook", icon: <Wind className="w-5 h-5" />, onlyFree: true },
   { slug: "nudat-lookup",                  label: "NuDat Nuclear Data",            desc: "Live IAEA/NuDat2: gamma lines, intensities, half-life, decay modes, atomic mass, gamma constant — 3,300+ nuclides, 15 D&D presets, custom search", icon: <Atom className="w-5 h-5" /> },
+  { slug: "smear-analysis-calculator",     label: "Smear Analysis Calculator",     desc: "HP field smear/swipe report: gross CPM → net dpm/100cm² → removable contamination fraction — 10 CFR 835 & NRC RP Handbook pass/fail", icon: <FlaskConical className="w-5 h-5" />, onlyFree: true },
+  { slug: "dose-rate-stay-time",           label: "Dose Rate & Stay Time",         desc: "ISL from instrument reading · stay time to dose limit · 10 CFR 835.603 area posting threshold — RCA entry planning", icon: <Timer className="w-5 h-5" />, onlyFree: true },
+  { slug: "source-geometry-calculator",   label: "Point & Line Source",           desc: "Gamma dose rate: point source Γ×A/r² and line source geometry for 30+ medical & D&D isotopes", icon: <Crosshair className="w-5 h-5" /> },
+  { slug: "groundwater-dose-model",       label: "Groundwater Dose Model",        desc: "Soil contamination → leachate → well dose pathway — RESRAD & NUREG-1757 Vol. 2 screening for unrestricted release", icon: <Droplets className="w-5 h-5" /> },
+  { slug: "decom-cost-estimate",          label: "Decom Cost Estimate",           desc: "10 CFR 50.75 PSDAR cost estimator — NUREG/CR-6174 WBS benchmarks for all major D&D cost elements with Guardian QS bridge", icon: <DollarSign className="w-5 h-5" />, hot: true },
+  { slug: "cfr-5059-screener",            label: "50.59 Change Screener",         desc: "10 CFR 50.59 evaluation: 8-criterion LAR vs. NLAR determination for design changes at operating or decommissioning reactors", icon: <ShieldCheck className="w-5 h-5" /> },
+  { slug: "nfpa72-detector-spacing",      label: "NFPA 72 Detector Spacing",      desc: "Spot heat & smoke detector spacing per NFPA 72 Table 17.6.3.5.1 — 10 CFR 50 App. R fire protection compliance", icon: <Flame className="w-5 h-5" /> },
+  { slug: "confined-space-classifier",    label: "Confined Space Classifier",     desc: "OSHA 1910.146 PRCS vs. NPCS determination — atmospheric monitoring requirements and entry permit checklist", icon: <AlertTriangle className="w-5 h-5" />, onlyFree: true },
 ];
 
 const ELECTRICAL_TOOLS: ToolDef[] = [
@@ -310,7 +318,7 @@ const CATEGORY_META = [
     badge: "bg-primary/10 text-primary border-primary/20",
     icon: <Radiation className="w-6 h-6" />,
     headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
-    desc: "20 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, decay storage, live NuDat nuclide data, and HP air sample reporting.",
+    desc: "28 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
   },
   {
@@ -519,7 +527,7 @@ const STATS = [
   { value: String(TOOL_COUNT), label: "Engineering calculators" },
   { value: String(BLOG_COUNT), label: "Expert technical articles" },
   { value: String(CATEGORY_META.length), label: "Disciplines covered" },
-  { value: "10+",              label: "Cross-calculator intelligence bridges" },
+  { value: "20+",              label: "Cross-calculator intelligence bridges" },
 ];
 
 export default function Home() {
