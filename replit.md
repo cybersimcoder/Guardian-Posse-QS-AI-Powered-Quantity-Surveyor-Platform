@@ -101,6 +101,13 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 12 — Program Dashboard & Project Overview Audit (Complete)**:
+  Full read of `program-dashboard.tsx` (1260 lines) and `project/index.tsx` (933 lines). Four issues identified and corrected:
+  1. **Risk-Adjusted Adequacy cell: raw `✓`/`⚠` Unicode at `text-3xl`** (`program-dashboard.tsx` line 700) — replaced with `<CheckCircle2 w-8 h-8>` / `<AlertTriangle w-8 h-8>` Lucide icons for visual consistency with the rest of the UI.
+  2. **Compliance check rows: non-standard opacity values `bg-red-500/8 border-red-500/15`** (`program-dashboard.tsx` line 1059) — corrected to `bg-red-500/10 border-red-500/20` to match the design system; previous values made the red highlight nearly invisible.
+  3. **Schedule SPI proxy: hardcoded `totalDays = 365`** (`project/index.tsx` line 726) — any nuclear D&D project active for more than 12 months would always register "Behind plan." Changed to `totalDays = 1095` (3-year baseline, typical for nuclear decommissioning). Sub-label on the KPI card updated to show "· est. 3-yr baseline" for transparency.
+  4. **No issues found** in the KPI strip (green/yellow/red health), portfolio financials, bridge panels (BD, SC, MTBF, SLA, Motor, Compliance), project table, or project hero card — all color logic and data rendering verified correct.
+
 - **Pass 11 — Guardian QS Post-Login UI Audit (Complete)**:
   Five issues identified and corrected across `Sidebar.tsx` and `dashboard.tsx`:
   1. **Sidebar orange highlight was broken** — items with `highlight: "orange"` (all Radiation & NRC Compliance and NRC Document Builder nav items) were rendering in emerald green, identical to plain nav items. Fixed: orange-flagged items now render `text-orange-300/80` with `hover:bg-orange-500/10` amber tones; icons show `text-orange-400/60` instead of emerald. Active orange-group items use `bg-orange-500/10 border-orange-500/20 text-orange-400`. The nuclear compliance zone is now visually distinct from the general platform zone.

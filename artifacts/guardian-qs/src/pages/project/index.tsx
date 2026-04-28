@@ -723,7 +723,7 @@ export default function ProjectDetail() {
         const created = project.lastUpdateDate ? new Date(project.lastUpdateDate) : new Date(project.createdAt ?? Date.now());
         const now = new Date();
         const elapsed = Math.max(0, now.getTime() - created.getTime());
-        const totalDays = 365;
+        const totalDays = 1095; // 3-year baseline — typical nuclear D&D project duration
         const elapsedPct = Math.min(100, (elapsed / (totalDays * 86400000)) * 100);
         const spiProxy = elapsedPct > 0 ? (completion / elapsedPct) : 1;
         const scheduleHealth = spiProxy >= 1.05 ? "good" : spiProxy >= 0.90 ? "warn" : "bad";
@@ -732,7 +732,7 @@ export default function ProjectDetail() {
           {
             label: "Schedule Index",
             value: spiProxy.toFixed(2),
-            sub: scheduleHealth === "good" ? "Ahead of plan" : scheduleHealth === "warn" ? "On track" : "Behind plan",
+            sub: (scheduleHealth === "good" ? "Ahead of plan" : scheduleHealth === "warn" ? "On track" : "Behind plan") + " · est. 3-yr baseline",
             health: scheduleHealth,
             icon: scheduleHealth === "good" ? TrendingUp : scheduleHealth === "warn" ? Minus : TrendingDown,
           },

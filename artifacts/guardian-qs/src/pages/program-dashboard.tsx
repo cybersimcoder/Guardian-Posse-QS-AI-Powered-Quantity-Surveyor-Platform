@@ -696,8 +696,8 @@ export default function ProgramDashboard() {
                   const isOk = riskGap >= 0;
                   return (
                     <>
-                      <p className={cn("text-3xl font-bold font-mono", isOk ? "text-green-400" : "text-red-400")}>
-                        {isOk ? "✓" : "⚠"}
+                      <p className={cn("text-3xl font-bold font-mono flex items-center gap-2", isOk ? "text-green-400" : "text-red-400")}>
+                        {isOk ? <CheckCircle2 className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
                       </p>
                       <p className={cn("text-sm font-semibold mt-1", isOk ? "text-green-400" : "text-red-400")}>
                         {isOk ? "Adequate after risk" : "Exposed after risk"}
@@ -1056,7 +1056,7 @@ export default function ProgramDashboard() {
                     <div className="space-y-1">
                       <p className="text-[10px] font-mono text-red-400 uppercase tracking-wider">Failing checks — add to Risk Register:</p>
                       {complianceBridge.failedChecks.slice(0, 3).map(fc => (
-                        <div key={fc.checkId} className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-red-500/8 border border-red-500/15 text-xs">
+                        <div key={fc.checkId} className="flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs">
                           <AlertCircle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
                           <div>
                             <span className="text-red-300 font-medium">[{fc.standard}] </span>
