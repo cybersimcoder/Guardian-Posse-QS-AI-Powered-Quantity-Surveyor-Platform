@@ -101,6 +101,14 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 13 — Data Center Tab End-to-End Audit (Complete)**:
+  Full audit of all Data Center tooling across Kojie Tools, Guardian QS Sidebar, and the bridge layer. Four issues found and corrected:
+  1. **Sidebar DC group missing 3 stranded-gas → data center tools**: `Wellhead Gas to Power`, `Containerized DC Power Balance`, and `Gas Generator Fleet Topology` all have page files, App.tsx routes, and DATACENTER_TOOLS entries in Home.tsx but were absent from the GQS Sidebar's `datacenter` group. Added all three at the top of the DC section (Flame / Server / Network icons respectively).
+  2. **"Construction Feasibility" misplaced in Data Center**: It is an RSMeans-based budget estimator for any of 11 construction types — it is NOT a data center tool. Removed from the datacenter group and added to the bottom of the Project Controls group.
+  3. **Bridge connections verified fully intact** — `kojie_bridge_mtbf` written by `MTBFCalculator.tsx`, `kojie_bridge_sla` by `SlaUptimeCalculator.tsx`, `kojie_bridge_motors` by `MotorDriveAssets.tsx`, `kojie_bridge_compliance` by `ComplianceChecker.tsx` — all four live in `calcDataBridge.ts` with 24h TTL, and all four are read by `program-dashboard.tsx`. No broken bridge ends.
+  4. **All DC routes confirmed routed** — 22 DC tools in App.tsx including `dc-tier-classifier` (line 348) and `wellhead-gas-to-power` (line 418) which appeared absent from a partial route scan but were confirmed present. No 404-dead links.
+  **Data Center sidebar** now has 25 tools (was 22). Project Controls has 11 tools (was 10).
+
 - **Pass 12 — Program Dashboard & Project Overview Audit (Complete)**:
   Full read of `program-dashboard.tsx` (1260 lines) and `project/index.tsx` (933 lines). Four issues identified and corrected:
   1. **Risk-Adjusted Adequacy cell: raw `✓`/`⚠` Unicode at `text-3xl`** (`program-dashboard.tsx` line 700) — replaced with `<CheckCircle2 w-8 h-8>` / `<AlertTriangle w-8 h-8>` Lucide icons for visual consistency with the rest of the UI.

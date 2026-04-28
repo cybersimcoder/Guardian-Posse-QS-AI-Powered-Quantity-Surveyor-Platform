@@ -73,6 +73,9 @@ const CALC_CATEGORIES = [
     key: "datacenter",
     label: "Data Center",
     tools: [
+      { name: "Wellhead Gas to Power",     path: "/kojie-tools/wellhead-gas-to-power",            icon: Flame },
+      { name: "Containerized DC Balance",  path: "/kojie-tools/containerized-dc-power-balance",   icon: Server },
+      { name: "Gas Gen Fleet Topology",    path: "/kojie-tools/gas-generator-fleet-topology",     icon: Network },
       { name: "Grid Feasibility Suite",    path: "/kojie-tools/dc-grid-feasibility",              icon: Zap },
       { name: "BESS Sizing",               path: "/kojie-tools/bess-sizing",               icon: Zap },
       { name: "Direct Liquid Cooling",     path: "/kojie-tools/direct-liquid-cooling",      icon: Thermometer },
@@ -87,7 +90,6 @@ const CALC_CATEGORIES = [
       { name: "UPS Runtime Calc",          path: "/kojie-tools/ups-runtime-calculator",           icon: BatteryCharging },
       { name: "Generator Sizing",          path: "/kojie-tools/generator-sizing-calculator",      icon: Zap },
       { name: "Rack Capacity Planner",     path: "/kojie-tools/rack-capacity-planner",            icon: Server },
-      { name: "Construction Feasibility",  path: "/kojie-tools/construction-feasibility",         icon: Building2 },
       { name: "Data Center TCO",           path: "/kojie-tools/data-center-tco",                 icon: DollarSign },
       { name: "Tier Classifier",           path: "/kojie-tools/dc-tier-classifier",               icon: Server },
       { name: "Load Bank Sizing",          path: "/kojie-tools/dc-load-bank-sizing",              icon: Zap },
@@ -111,6 +113,7 @@ const CALC_CATEGORIES = [
       { name: "S-Curve Generator",         path: "/kojie-tools/s-curve-generator",                icon: Activity },
       { name: "Labor Rate / Burden",       path: "/kojie-tools/labor-rate-calculator",            icon: DollarSign },
       { name: "Timeline Estimator",        path: "/kojie-tools/timeline-estimator",               icon: CalendarClock },
+      { name: "Construction Feasibility",  path: "/kojie-tools/construction-feasibility",         icon: Building2 },
     ],
   },
   {
