@@ -409,7 +409,7 @@ const CATEGORY_META = [
     glow: "from-emerald-500/10 to-transparent",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     icon: <Shield className="w-6 h-6" />,
-    headline: "CVSS v3.1 · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
+    headline: "CVSS v3.1 · Password Entropy · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
   },
