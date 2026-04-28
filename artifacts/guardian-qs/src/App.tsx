@@ -16,6 +16,8 @@ import ProgressClaims from "@/pages/project/claims";
 import MarssimSurvey from "@/pages/project/marssim";
 import ALARADashboard from "@/pages/project/alara";
 import RiskRegister from "@/pages/project/risk";
+import IssueLog from "@/pages/project/issue-log";
+import RiskReport from "@/pages/project/risk-report";
 import LoopDatasheets from "@/pages/project/loop-datasheets";
 import TagRegister from "@/pages/project/tag-register";
 import LoopPerformance from "@/pages/project/loop-performance";
@@ -107,6 +109,8 @@ function Router() {
         <Route path="/projects/:id/alara" component={ALARADashboard} />
         <Route path="/projects/:id/timeline" component={ProjectTimeline} />
         <Route path="/projects/:id/risk" component={RiskRegister} />
+        <Route path="/projects/:id/issue-log" component={IssueLog} />
+        <Route path="/projects/:id/risk-report" component={RiskReport} />
         <Route path="/projects/:id/report" component={ProjectReport} />
         <Route path="/projects/:id/loop-datasheets" component={LoopDatasheets} />
         <Route path="/projects/:id/tag-register" component={TagRegister} />

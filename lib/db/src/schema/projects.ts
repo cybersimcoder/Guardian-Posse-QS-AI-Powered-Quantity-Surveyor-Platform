@@ -766,3 +766,30 @@ export const commandLogTable = pgTable("command_log", {
   updatedAt:          timestamp("updated_at").defaultNow().notNull(),
 });
 export type CommandLogEntry = typeof commandLogTable.$inferSelect;
+
+// ── Issue Log ─────────────────────────────────────────────────────────────────
+// Formal escalation pathway for risks that have materialized into active issues.
+// ISO 31000 / PMI PMBOK Issue Management discipline.
+export const issueLogTable = pgTable("qs_issue_log", {
+  id:                serial("id").primaryKey(),
+  projectId:         integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  issueRef:          text("issue_ref").notNull(),                           // e.g. ISS-001
+  title:             text("title").notNull(),
+  description:       text("description").notNull().default(""),
+  category:          text("category").notNull().default("schedule"),        // schedule | cost | safety | regulatory | technical | environmental | resource
+  severity:          text("severity").notNull().default("medium"),          // low | medium | high | critical
+  status:            text("status").notNull().default("open"),              // open | investigating | action_required | resolved | closed
+  linkedRiskId:      text("linked_risk_id"),                               // UUID of originating risk register entry
+  rootCause:         text("root_cause").notNull().default(""),
+  correctiveAction:  text("corrective_action").notNull().default(""),
+  owner:             text("owner").notNull().default(""),
+  dueDate:           text("due_date").notNull().default(""),
+  closedDate:        text("closed_date").notNull().default(""),
+  closingEvidence:   text("closing_evidence").notNull().default(""),
+  costImpact:        doublePrecision("cost_impact"),
+  scheduleImpact:    integer("schedule_impact"),                            // calendar days
+  raisedBy:          text("raised_by").notNull().default(""),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+  updatedAt:         timestamp("updated_at").defaultNow().notNull(),
+});
+export type IssueItem = typeof issueLogTable.$inferSelect;

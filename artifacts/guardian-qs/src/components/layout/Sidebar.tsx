@@ -11,7 +11,7 @@ import {
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
-  ClipboardList, Search,
+  ClipboardList, Search, AlertTriangle,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -388,6 +388,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Cybersecurity",       path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,   highlight: "orange" },
         { name: "Risk Register",       path: `/projects/${projectId}/risk`,             icon: ShieldAlert,   highlight: "orange" },
+        { name: "Issue Log",           path: `/projects/${projectId}/issue-log`,        icon: AlertTriangle, highlight: "orange" },
+        { name: "Risk Report",         path: `/projects/${projectId}/risk-report`,      icon: FileText,      highlight: "orange" },
         { name: "Project Timeline",    path: `/projects/${projectId}/timeline`,         icon: CalendarDays,  highlight: "teal" },
         { name: "Monte Carlo Analysis",path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,    highlight: "orange" },
         { name: "Supply Chain Intel",  path: `/projects/${projectId}/supply-chain`,     icon: Network,       highlight: "orange" },

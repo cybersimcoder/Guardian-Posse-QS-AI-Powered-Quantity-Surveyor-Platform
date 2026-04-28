@@ -11,6 +11,7 @@ import {
   analysisJobsTable,
   riskRegisterTable,
   projectPhasesTable,
+  issueLogTable,
 } from "@workspace/db";
 import {
   marssimSurveysTable,
@@ -1360,6 +1361,86 @@ router.delete("/projects/:projectId/marssim/hot-zones/:zoneId", async (req, res)
   const zoneId = Number(req.params.zoneId);
   await db.delete(hotZonesTable).where(and(eq(hotZonesTable.id, zoneId), eq(hotZonesTable.projectId, projectId)));
   res.status(204).end();
+});
+
+// ── Issue Log ─────────────────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/issues", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(issueLogTable)
+      .where(eq(issueLogTable.projectId, projectId))
+      .orderBy(issueLogTable.createdAt);
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[Issues GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/issues", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const {
+      issueRef, title, description, category, severity, status,
+      linkedRiskId, rootCause, correctiveAction, owner, dueDate,
+      closedDate, closingEvidence, costImpact, scheduleImpact, raisedBy,
+    } = req.body;
+    if (!issueRef || !title) return res.status(400).json({ error: "issueRef and title required" });
+    const [row] = await db.insert(issueLogTable).values({
+      projectId, issueRef, title,
+      description: description ?? "",
+      category: category ?? "schedule",
+      severity: severity ?? "medium",
+      status: status ?? "open",
+      linkedRiskId: linkedRiskId ?? null,
+      rootCause: rootCause ?? "",
+      correctiveAction: correctiveAction ?? "",
+      owner: owner ?? "",
+      dueDate: dueDate ?? "",
+      closedDate: closedDate ?? "",
+      closingEvidence: closingEvidence ?? "",
+      costImpact: costImpact != null ? Number(costImpact) : null,
+      scheduleImpact: scheduleImpact != null ? Number(scheduleImpact) : null,
+      raisedBy: raisedBy ?? "",
+    }).returning();
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[Issues POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.patch("/projects/:projectId/issues/:issueId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const issueId = Number(req.params.issueId);
+    const updates = { ...req.body, updatedAt: new Date() };
+    delete updates.id; delete updates.projectId; delete updates.createdAt;
+    if (updates.costImpact != null) updates.costImpact = Number(updates.costImpact);
+    if (updates.scheduleImpact != null) updates.scheduleImpact = Number(updates.scheduleImpact);
+    const [row] = await db.update(issueLogTable).set(updates)
+      .where(and(eq(issueLogTable.id, issueId), eq(issueLogTable.projectId, projectId)))
+      .returning();
+    if (!row) return res.status(404).json({ error: "not_found" });
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[Issues PATCH]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.delete("/projects/:projectId/issues/:issueId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const issueId = Number(req.params.issueId);
+    await db.delete(issueLogTable)
+      .where(and(eq(issueLogTable.id, issueId), eq(issueLogTable.projectId, projectId)));
+    res.status(204).end();
+  } catch (err: any) {
+    console.error("[Issues DELETE]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
 });
 
 export default router;
