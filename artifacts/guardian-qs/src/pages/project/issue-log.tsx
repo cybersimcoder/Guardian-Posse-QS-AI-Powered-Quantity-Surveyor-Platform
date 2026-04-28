@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -101,6 +101,20 @@ export default function IssueLog() {
   const [expanded, setExpanded]   = useState<number | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSev,    setFilterSev]    = useState<string>("all");
+  const [pendingPrefill, setPendingPrefill] = useState<Record<string, any> | null>(null);
+
+  // Read sessionStorage prefill from Risk Register "Escalate to Issue"
+  useEffect(() => {
+    const raw = sessionStorage.getItem("gqs_prefill_issue");
+    if (!raw) return;
+    try {
+      const prefill = JSON.parse(raw);
+      sessionStorage.removeItem("gqs_prefill_issue");
+      setPendingPrefill(prefill);
+    } catch {
+      sessionStorage.removeItem("gqs_prefill_issue");
+    }
+  }, []);
 
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ["issues", projectId],
@@ -111,6 +125,27 @@ export default function IssueLog() {
     },
     enabled: !!projectId,
   });
+
+  // Once issues load, apply any pending prefill and open the form
+  useEffect(() => {
+    if (!pendingPrefill || isLoading) return;
+    const nextRef = `ISS-${String(issues.length + 1).padStart(3, "0")}`;
+    setForm(f => ({
+      ...f,
+      issueRef: nextRef,
+      title: pendingPrefill.title ?? "",
+      description: pendingPrefill.description ?? "",
+      category: pendingPrefill.category ?? "schedule",
+      linkedRiskId: pendingPrefill.linkedRiskId ?? null,
+      costImpact: pendingPrefill.costImpact ?? null,
+      scheduleImpact: pendingPrefill.scheduleImpact ?? null,
+      owner: pendingPrefill.owner ?? "",
+      raisedBy: pendingPrefill.raisedBy ?? "",
+    }));
+    setEditing(null);
+    setShowForm(true);
+    setPendingPrefill(null);
+  }, [pendingPrefill, isLoading, issues.length]);
 
   const { data: risks = [] } = useQuery<{ id: string; title: string }[]>({
     queryKey: ["risks", projectId],

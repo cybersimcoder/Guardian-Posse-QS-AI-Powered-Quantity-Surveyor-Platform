@@ -859,15 +859,54 @@ export default function MonteCarloAnalysis() {
                 </div>
               </div>
 
-              {/* Risk events */}
+              {/* Risk events — named list from tornado data */}
               <div>
                 <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
-                  {result.inputs.openRiskCount} Risk Events (Bernoulli sampling)
+                  {result.inputs.openRiskCount} Risk Events Fed Into Simulation (Bernoulli Sampling)
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Each open risk in the register is modelled as a discrete event: sampled at its probability score (1–5 mapped to 0–100%),
-                  with cost impact derived from its impact score × category weight × remaining BAC.
-                  Open the Risk Register to review or add risks.
+                {result.tornado.filter((t: any) => t.type === "risk").length > 0 ? (
+                  <div className="overflow-x-auto rounded-lg border border-border/50">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-border/40 bg-muted/10">
+                          <th className="text-left px-3 py-2 text-muted-foreground font-medium">Risk Register Entry</th>
+                          <th className="text-right px-3 py-2 text-muted-foreground font-medium w-24">Fired Rate</th>
+                          <th className="text-right px-3 py-2 text-muted-foreground font-medium w-32">Cost Variance</th>
+                          <th className="text-right px-3 py-2 text-muted-foreground font-medium w-32">Sched Variance</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.tornado
+                          .filter((t: any) => t.type === "risk")
+                          .sort((a: any, b: any) => (b.costVariance + b.schedVariance) - (a.costVariance + a.schedVariance))
+                          .map((t: any, i: number) => (
+                          <tr key={i} className="border-b border-border/30 hover:bg-muted/10">
+                            <td className="px-3 py-2 text-foreground/80">{t.label}</td>
+                            <td className="px-3 py-2 text-right font-mono">
+                              <span className={t.firedRate > 50 ? "text-red-400" : t.firedRate > 20 ? "text-amber-400" : "text-muted-foreground"}>
+                                {t.firedRate != null ? `${t.firedRate.toFixed(1)}%` : "—"}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono text-violet-400">
+                              {fmt$(Math.sqrt(t.costVariance), true)}
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono text-orange-400">
+                              {t.schedVariance > 0 ? `${Math.sqrt(t.schedVariance).toFixed(0)} d` : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Each open risk in the register is modelled as a discrete Bernoulli event, sampled at its probability score with cost impact derived from impact × category weight × remaining BAC.
+                    Open the Risk Register to add risks.
+                  </p>
+                )}
+                <p className="text-[10px] text-muted-foreground mt-2">
+                  Fired rate = % of {result.iterations.toLocaleString()} iterations where the risk materialised.
+                  Cost/schedule variance = σ of that risk's individual contribution across all runs.
                 </p>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,7 +7,7 @@ import {
   ShieldAlert, CheckCircle2, Clock, ChevronDown, ChevronUp,
   BarChart3, Edit2, Trash2, Filter, ArrowUpDown, Loader2,
   Download, BookOpen, DollarSign, Calendar, ChevronRight,
-  CheckSquare, Square, Info, ArrowRight,
+  CheckSquare, Square, Info, ArrowRight, FileWarning, GitBranch, ExternalLink,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -122,16 +122,66 @@ const NRC_LIBRARY: Array<Omit<Risk, "id" | "createdAt" | "updatedAt">> = [
   { title: "PSDAR Public Comment Period — Community Opposition", category: "regulatory", description: "Local community groups file objections to PSDAR / restrict-release option prolonging NRC 30-day FOIA period.", probability: 2, impact: 3, residualProbability: 1, residualImpact: 2, costImpact: 120000, scheduleImpact: 60, owner: "Community Liaison", reviewDate: "", status: "open", trend: "stable", mitigation: "Public meeting 90 days before PSDAR filing; FAQ materials; local stakeholder advisory committee.", actions: [] },
 ];
 
+interface LinkedIssue { id: number; issueRef: string; title: string; status: string; severity: string; }
+
 export default function RiskRegister() {
   const [, params] = useRoute("/projects/:id/risk");
   const projectId = params?.id ?? "1";
   const { toast } = useToast();
   const qc = useQueryClient();
+  const [, navigate] = useLocation();
 
   const { data: risks = [], isLoading } = useQuery<Risk[]>({
     queryKey: ["risks", projectId],
     queryFn: () => fetch(`${API_BASE}/api/projects/${projectId}/risks`, { headers: apiHeaders() }).then(r => r.json()),
     enabled: !!projectId,
+  });
+
+  // Fetch linked issues so each risk card shows escalation status
+  const { data: allIssues = [] } = useQuery<LinkedIssue[]>({
+    queryKey: ["issues", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/issues`, { headers: apiHeaders() });
+      if (!r.ok) return [];
+      return r.json();
+    },
+    enabled: !!projectId,
+  });
+  const issuesByRisk = useMemo(() => {
+    const map: Record<string, LinkedIssue[]> = {};
+    allIssues.forEach(i => { if (i.status !== "closed" && typeof i === "object" && (i as any).linkedRiskId) { const k = (i as any).linkedRiskId; map[k] = [...(map[k] ?? []), i]; } });
+    return map;
+  }, [allIssues]);
+
+  // Raise a Change Order from a risk
+  const raiseChangeMut = useMutation({
+    mutationFn: async (r: Risk) => {
+      const today = new Date().toISOString().split("T")[0];
+      const changeCount = await fetch(`${API_BASE}/api/projects/${projectId}/change-log`, { headers: apiHeaders() })
+        .then(res => res.json()).then((d: any[]) => d.length).catch(() => 0);
+      const changeRef = `CCN-${String(changeCount + 1).padStart(3, "0")}`;
+      const res = await fetch(`${API_BASE}/api/projects/${projectId}/change-log`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders() },
+        body: JSON.stringify({
+          changeRef,
+          title: `Risk Materialisation — ${r.title}`,
+          description: `Change request raised from Risk Register. Risk score: ${r.probability * r.impact} (P${r.probability}×I${r.impact}).\n\nOriginal risk description: ${r.description}\n\nMitigation plan: ${r.mitigation}`,
+          requestedBy: r.owner || "Risk Controller",
+          status: "pending",
+          costImpact: r.costImpact ?? null,
+          scheduleImpactDays: r.scheduleImpact ?? null,
+          dateSubmitted: today,
+          notes: `Linked Risk ID: ${r.id} · Category: ${r.category} · Trend: ${r.trend}`,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+    onSuccess: (_, r) => {
+      toast({ title: "Change request raised", description: `CCN logged for "${r.title}" — view in Project Controls.` });
+    },
+    onError: () => toast({ title: "Error", description: "Could not raise change request.", variant: "destructive" }),
   });
 
   const createRisk = useMutation({
@@ -561,6 +611,16 @@ export default function RiskRegister() {
                               <AlertTriangle className="w-2.5 h-2.5" /> OVERDUE
                             </Badge>
                           )}
+                          {(issuesByRisk[r.id] ?? []).map(iss => {
+                            const sevCls = iss.severity === "critical" ? "bg-red-500/10 text-red-400 border-red-500/30" : iss.severity === "high" ? "bg-orange-500/10 text-orange-400 border-orange-500/30" : "bg-amber-500/10 text-amber-400 border-amber-500/25";
+                            return (
+                              <button key={iss.id} onClick={() => navigate(`/projects/${projectId}/issue-log`)}
+                                className={`text-[9px] font-mono px-1.5 py-0.5 rounded border flex items-center gap-0.5 transition-opacity hover:opacity-80 ${sevCls}`}
+                                title={`Escalated issue: ${iss.title}`}>
+                                <FileWarning className="w-2.5 h-2.5" /> {iss.issueRef}
+                              </button>
+                            );
+                          })}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -678,6 +738,62 @@ export default function RiskRegister() {
                                 {a.dueDate && <span className="text-[10px] font-mono text-muted-foreground">{fmtDate(a.dueDate)}</span>}
                               </button>
                             ))}
+                          </div>
+                        )}
+
+                        {/* ── Risk pathway actions ────────────────────────── */}
+                        {r.status !== "closed" && (
+                          <div className="flex flex-wrap gap-2 pt-1 border-t border-border/30">
+                            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider w-full">Risk Pathways</p>
+                            {/* Escalate to Issue Log */}
+                            {(issuesByRisk[r.id] ?? []).length === 0 ? (
+                              <button
+                                onClick={() => {
+                                  sessionStorage.setItem("gqs_prefill_issue", JSON.stringify({
+                                    title: r.title,
+                                    description: r.description,
+                                    category: r.category,
+                                    linkedRiskId: r.id,
+                                    costImpact: r.costImpact,
+                                    scheduleImpact: r.scheduleImpact,
+                                    owner: r.owner,
+                                    raisedBy: r.owner,
+                                  }));
+                                  navigate(`/projects/${projectId}/issue-log`);
+                                }}
+                                className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-400 hover:bg-amber-500/15 transition-colors"
+                              >
+                                <FileWarning className="w-3 h-3" /> Escalate to Issue Log
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => navigate(`/projects/${projectId}/issue-log`)}
+                                className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-colors"
+                              >
+                                <FileWarning className="w-3 h-3" />
+                                {(issuesByRisk[r.id] ?? []).length} issue{(issuesByRisk[r.id] ?? []).length !== 1 ? "s" : ""} logged → View
+                              </button>
+                            )}
+                            {/* Raise Change Order */}
+                            {(r.costImpact || r.scheduleImpact || r.probability * r.impact >= 9) && (
+                              <button
+                                onClick={() => raiseChangeMut.mutate(r)}
+                                disabled={raiseChangeMut.isPending}
+                                className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-lg border border-violet-500/30 bg-violet-500/5 text-violet-400 hover:bg-violet-500/15 transition-colors disabled:opacity-50"
+                              >
+                                {raiseChangeMut.isPending
+                                  ? <Loader2 className="w-3 h-3 animate-spin" />
+                                  : <GitBranch className="w-3 h-3" />}
+                                Raise Change Order
+                              </button>
+                            )}
+                            {/* Jump to risk report */}
+                            <button
+                              onClick={() => navigate(`/projects/${projectId}/risk-report`)}
+                              className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-lg border border-border/40 bg-muted/10 text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors ml-auto"
+                            >
+                              <ExternalLink className="w-3 h-3" /> Risk Report
+                            </button>
                           </div>
                         )}
                       </div>
