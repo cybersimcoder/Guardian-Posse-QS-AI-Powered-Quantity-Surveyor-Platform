@@ -101,6 +101,17 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 17 — Real SPI/CPI on KPI Strip + EVM Snapshot Entry Form (Complete)**:
+  Items #2 and #1 from the project-controller priority backlog, implemented together since CPI data requires the same snapshot infrastructure as the SPI fix.
+  1. **2 new queries on project overview** (`snapQ` + `boqQ`): Fetches real EVM snapshots and BOQ items from the DB. Computes `bac` (sum of BOQ quantities × unit rates), `latestSnap`, `realSPI` (latestSnap.earnedPct / latestSnap.plannedPct), and `realCPI` (earnedPct/100 × BAC / actualCost). All computed outside the IIFE as component-level memos for React hook compliance.
+  2. **KPI strip upgraded from 4 → 5 cards**:
+     - **Schedule Index**: Now uses `realSPI ?? spiProxy`. When real data exists, shows "Ahead of plan · Week 18" with the actual period label. When no snapshots yet, shows proxy value with "est. 3-yr proxy" label and a yellow "SPI proxy" badge in the header.
+     - **Cost Index (NEW)**: Shows real CPI when data available ("Under budget / Near target / Over budget · period label"); shows "—" with "Log a snapshot to enable" sub-text before first entry. RAG colored identically to SPI.
+     - **Risk Level, Completion, Project Status**: Unchanged.
+     - Grid updated to `grid-cols-2 sm:grid-cols-3 lg:grid-cols-5`.
+  3. **"Log EVM Period" button** inline in the KPI strip header — triggers a slide-in form below.
+  4. **EVM Snapshot entry form** (glass-panel card, appears/hides on toggle): 6 fields — Period Label, Period Date, Planned % (BCWS), Earned % (BCWP), Actual Cost (ACWP $), Notes. On save: POSTs to `/api/projects/:id/evm-snapshots`, invalidates `evm-snaps` query, KPI strip immediately reflects real SPI & CPI. Cancel/pending states handled. Shows period count + Controls deep-link in footer.
+
 - **Pass 16 — PCO / Change Log Summary Panel (Complete)**:
   Item #3 from the project-controller priority backlog. The full PCO CRUD already existed in `controls.tsx` (EVM page); this pass surfaces it on the project overview for at-a-glance daily monitoring.
   1. **New `ChangeLogSummaryPanel.tsx`**: Self-contained component that fetches `/api/projects/:id/change-log` from the DB (not localStorage — real persistent data). Renders 4 KPI cards (Pending count / Approved cost Δ / Pending cost exposure / Schedule days at risk), a collapsible PCO list (pending first, most-recent-decided second, up to 5 visible with "show all"), and a Quick-add inline form with 6 fields (ref, title, status, cost impact $, schedule days, requested-by, date submitted). POST/invalidate wired to both `change-log-summary` and `change-log` query keys so the Controls page stays in sync. "Full Controls →" button navigates to `/projects/:id/controls`.

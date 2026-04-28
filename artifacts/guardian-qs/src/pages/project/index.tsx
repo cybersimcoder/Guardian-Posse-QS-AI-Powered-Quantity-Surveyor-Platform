@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -6,7 +6,7 @@ import {
   MessageSquare, FileText, DollarSign, Pencil, CheckCircle2,
   Activity, ChevronRight, Building2, Shield, Trash2, AlertTriangle,
   ShieldAlert, TrendingUp, TrendingDown, Minus, CalendarDays,
-  Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock,
+  Calculator, ExternalLink, FlaskConical, Zap, BookOpen, Save, Clock, Plus, X,
   ChevronDown as ChevDown, Sparkles, RefreshCw, Loader2, Info,
   Cpu, Layers, Server, Gauge, PlugZap, Wrench, Brain, ArrowRight,
 } from "lucide-react";
@@ -429,6 +429,71 @@ export default function ProjectDetail() {
     };
   }, [riskData]);
 
+  // ── EVM Snapshot queries ───────────────────────────────────────────────────
+  type Snapshot = { id: number; periodLabel: string; periodDate: string; plannedPct: number; earnedPct: number; actualCost: number; notes: string };
+  type BOQItem  = { plannedQuantity: number; unitRate: number | null };
+
+  const { data: snaps = [] } = useQuery<Snapshot[]>({
+    queryKey: ["evm-snaps", id],
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/projects/${id}/evm-snapshots`, { headers: apiHeaders() });
+      return r.ok ? r.json() : [];
+    },
+    enabled: !!id,
+    staleTime: 30_000,
+  });
+
+  const { data: boqItems = [] } = useQuery<BOQItem[]>({
+    queryKey: ["boq", id],
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/projects/${id}/boq`, { headers: apiHeaders() });
+      return r.ok ? r.json() : [];
+    },
+    enabled: !!id,
+    staleTime: 60_000,
+  });
+
+  const bac = useMemo(() => boqItems.reduce((s, b) => s + b.plannedQuantity * (b.unitRate ?? 0), 0), [boqItems]);
+  const latestSnap = snaps.length > 0 ? snaps[snaps.length - 1] : null;
+  const realSPI = latestSnap && latestSnap.plannedPct > 0 ? latestSnap.earnedPct / latestSnap.plannedPct : null;
+  const realCPI = latestSnap && latestSnap.actualCost > 0 && bac > 0
+    ? (latestSnap.earnedPct / 100 * bac) / latestSnap.actualCost : null;
+
+  const [showSnapForm, setShowSnapForm] = useState(false);
+  const [snapForm, setSnapForm] = useState({
+    periodLabel: "", periodDate: new Date().toISOString().slice(0, 10),
+    plannedPct: "", earnedPct: "", actualCost: "", notes: "",
+  });
+
+  const addSnapMut = useMutation({
+    mutationFn: async (body: object) => {
+      const r = await fetch(`${getApiBase()}/api/projects/${id}/evm-snapshots`, {
+        method: "POST", headers: apiHeaders(), body: JSON.stringify(body),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["evm-snaps", id] });
+      setShowSnapForm(false);
+      setSnapForm({ periodLabel: "", periodDate: new Date().toISOString().slice(0, 10), plannedPct: "", earnedPct: "", actualCost: "", notes: "" });
+      toast({ title: "EVM period logged" });
+    },
+    onError: () => toast({ title: "Error saving snapshot", variant: "destructive" }),
+  });
+
+  const submitSnap = useCallback(() => {
+    if (!snapForm.periodLabel || !snapForm.periodDate || snapForm.plannedPct === "" || snapForm.earnedPct === "" || snapForm.actualCost === "") return;
+    addSnapMut.mutate({
+      periodLabel: snapForm.periodLabel,
+      periodDate: snapForm.periodDate,
+      plannedPct: Number(snapForm.plannedPct),
+      earnedPct: Number(snapForm.earnedPct),
+      actualCost: Number(snapForm.actualCost),
+      notes: snapForm.notes,
+    });
+  }, [snapForm, addSnapMut]);
+
   const { data: project, isLoading } = useQuery({
     queryKey: [`/api/projects/${id}`],
     queryFn: async () => {
@@ -736,18 +801,32 @@ export default function ProjectDetail() {
         const created = project.lastUpdateDate ? new Date(project.lastUpdateDate) : new Date(project.createdAt ?? Date.now());
         const now = new Date();
         const elapsed = Math.max(0, now.getTime() - created.getTime());
-        const totalDays = 1095; // 3-year baseline — typical nuclear D&D project duration
+        const totalDays = 1095;
         const elapsedPct = Math.min(100, (elapsed / (totalDays * 86400000)) * 100);
         const spiProxy = elapsedPct > 0 ? (completion / elapsedPct) : 1;
-        const scheduleHealth = spiProxy >= 1.05 ? "good" : spiProxy >= 0.90 ? "warn" : "bad";
+        // Use real EVM snapshot SPI when available; fall back to time-elapsed proxy
+        const spi = realSPI ?? spiProxy;
+        const spiIsProxy = realSPI == null;
+        const scheduleHealth = spi >= 1.05 ? "good" : spi >= 0.90 ? "warn" : "bad";
+        const cpiHealth: "good"|"warn"|"bad" = realCPI == null ? "warn" : realCPI >= 1.05 ? "good" : realCPI >= 0.90 ? "warn" : "bad";
         const riskHealth = riskSummary.high > 0 ? "bad" : riskSummary.medium > 0 ? "warn" : "good";
         const kpis = [
           {
             label: "Schedule Index",
-            value: spiProxy.toFixed(2),
-            sub: (scheduleHealth === "good" ? "Ahead of plan" : scheduleHealth === "warn" ? "On track" : "Behind plan") + " · est. 3-yr baseline",
+            value: spi.toFixed(2),
+            sub: (scheduleHealth === "good" ? "Ahead of plan" : scheduleHealth === "warn" ? "On track" : "Behind plan")
+              + (spiIsProxy ? " · est. 3-yr proxy" : ` · ${latestSnap?.periodLabel ?? ""}`),
             health: scheduleHealth,
             icon: scheduleHealth === "good" ? TrendingUp : scheduleHealth === "warn" ? Minus : TrendingDown,
+          },
+          {
+            label: "Cost Index",
+            value: realCPI != null ? realCPI.toFixed(2) : "—",
+            sub: realCPI != null
+              ? (realCPI >= 1.05 ? "Under budget" : realCPI >= 0.90 ? "Near target" : "Over budget") + ` · ${latestSnap?.periodLabel ?? ""}`
+              : "Log a snapshot to enable",
+            health: cpiHealth,
+            icon: realCPI == null ? Minus : realCPI >= 1.0 ? TrendingUp : TrendingDown,
           },
           {
             label: "Risk Level",
@@ -781,9 +860,19 @@ export default function ProjectDetail() {
             <div className="flex items-center gap-2 mb-3">
               <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Executive KPIs</span>
               <div className="flex-1 h-px bg-border/40" />
-              <span className="text-[10px] font-mono text-muted-foreground">For upper management</span>
+              {spiIsProxy && (
+                <span className="text-[9px] font-mono text-yellow-500/70 bg-yellow-500/10 border border-yellow-500/20 px-1.5 py-0.5 rounded">
+                  SPI proxy · log data for real CPI/SPI
+                </span>
+              )}
+              <button
+                onClick={() => setShowSnapForm(s => !s)}
+                className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground hover:text-primary transition-colors px-2 py-1 rounded hover:bg-primary/5 border border-transparent hover:border-primary/20"
+              >
+                <Plus className="w-3 h-3" /> Log EVM Period
+              </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {kpis.map(kpi => {
                 const c = healthCls[kpi.health];
                 const KIcon = kpi.icon;
@@ -802,6 +891,69 @@ export default function ProjectDetail() {
           </div>
         );
       })()}
+
+      {/* ── Log EVM Period Form ───────────────────────────────────────── */}
+      {showSnapForm && (
+        <div className="glass-panel rounded-2xl border border-primary/20 bg-primary/5 p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-mono font-bold text-primary uppercase tracking-wider">Log EVM Period</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                Earned value data for this period — drives real SPI &amp; CPI on the KPI strip
+              </p>
+            </div>
+            <button onClick={() => setShowSnapForm(false)} className="text-muted-foreground hover:text-foreground transition-colors p-1">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Period Label</Label>
+              <Input value={snapForm.periodLabel} onChange={e => setSnapForm(f => ({ ...f, periodLabel: e.target.value }))}
+                placeholder="e.g. Week 18 / Q2-2026" className="h-8 text-xs bg-background/60 border-border" autoFocus />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Period Date</Label>
+              <Input type="date" value={snapForm.periodDate} onChange={e => setSnapForm(f => ({ ...f, periodDate: e.target.value }))}
+                className="h-8 text-xs bg-background/60 border-border" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Planned % (BCWS)</Label>
+              <Input type="number" min={0} max={100} value={snapForm.plannedPct} onChange={e => setSnapForm(f => ({ ...f, plannedPct: e.target.value }))}
+                placeholder="0 – 100" className="h-8 text-xs bg-background/60 border-border" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Earned % (BCWP)</Label>
+              <Input type="number" min={0} max={100} value={snapForm.earnedPct} onChange={e => setSnapForm(f => ({ ...f, earnedPct: e.target.value }))}
+                placeholder="0 – 100" className="h-8 text-xs bg-background/60 border-border" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Actual Cost (ACWP, $)</Label>
+              <Input type="number" min={0} value={snapForm.actualCost} onChange={e => setSnapForm(f => ({ ...f, actualCost: e.target.value }))}
+                placeholder="e.g. 125000" className="h-8 text-xs bg-background/60 border-border" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Notes (optional)</Label>
+              <Input value={snapForm.notes} onChange={e => setSnapForm(f => ({ ...f, notes: e.target.value }))}
+                placeholder="e.g. Partial ROB included" className="h-8 text-xs bg-background/60 border-border" />
+            </div>
+          </div>
+          <div className="flex items-center justify-between pt-1 border-t border-border/20">
+            <p className="text-[10px] text-muted-foreground">
+              {snaps.length > 0 ? `${snaps.length} period${snaps.length !== 1 ? "s" : ""} logged · Full S-curve in Project Controls` : "First snapshot — KPI strip will show real SPI & CPI immediately"}
+            </p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setShowSnapForm(false)} className="h-7 text-xs">Cancel</Button>
+              <Button size="sm" onClick={submitSnap}
+                disabled={!snapForm.periodLabel || !snapForm.periodDate || snapForm.plannedPct === "" || snapForm.earnedPct === "" || snapForm.actualCost === "" || addSnapMut.isPending}
+                className="h-7 text-xs gap-1.5">
+                <Save className="w-3 h-3" />
+                {addSnapMut.isPending ? "Saving…" : "Log Period"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Navigation Cards ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
