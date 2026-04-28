@@ -101,6 +101,24 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 18 — Monthly PM Report + Documentation Pipeline Audit (Complete)**:
+  Completed the first and most impactful gap identified in the end-to-end documentation pipeline audit.
+  1. **New `monthly-report.tsx`** — Full project controller's monthly deliverable, 400+ lines. Pulls real data from 6 API endpoints simultaneously: project meta, EVM snapshots, BOQ (for BAC), change log, risk register, and issue log. Also reads look-ahead activities from localStorage (`gqs-lookahead-{id}`). Sections:
+     - **Toolbar (no-print)**: Reporting period input, "Prepared by" field, Print/Export PDF button
+     - **Report Header**: Project name, client, location, status, date, preparer
+     - **Executive KPIs**: 5-card strip — SPI, CPI, Completion %, Risk Level, PCO Exposure — all RAG-colored
+     - **Executive Narrative**: Editable textarea (controller fills before printing)
+     - **EVM Performance**: Derived metrics row (EAC/ETC/VAC/TCPI) + last-8-period snapshot table with per-row SPI/CPI in green/red
+     - **Change Order Status**: Full PCO table sorted pending-first; pending day-exposure warning if >0
+     - **3-Week Look-Ahead**: 3-column grid (This Week / Next Week / Week 3), activities with status left-border color
+     - **Risk Register Summary**: Top-5 open risks by P×I score — title, category, score, cost/schedule impact, status
+     - **Open Issues**: If any open issues exist, shows table with ref, title, severity, owner, due date (overdue in red)
+     - **Certification Block**: 6-field sign-off grid (same standard as Calculation Report)
+     - **Footer**: Generation timestamp, project ID, platform attribution
+  2. **Route registered** in `App.tsx`: `/projects/:id/monthly-report`
+  3. **Nav card added** to `project/index.tsx`: Emerald-colored "Monthly PM Report" card appears last in nav grid — subtitle: "EVM · PCO · Risk · Look-Ahead"
+  4. **Documentation pipeline audit**: Confirmed all 37 project pages are registered in App.tsx (the 10 "orphaned" pages visible in the import list are all routed — they just appeared after the lines we originally read). Gaps identified and now resolved: Monthly PM Report was the primary missing deliverable.
+
 - **Pass 17 — Real SPI/CPI on KPI Strip + EVM Snapshot Entry Form (Complete)**:
   Items #2 and #1 from the project-controller priority backlog, implemented together since CPI data requires the same snapshot infrastructure as the SPI fix.
   1. **2 new queries on project overview** (`snapQ` + `boqQ`): Fetches real EVM snapshots and BOQ items from the DB. Computes `bac` (sum of BOQ quantities × unit rates), `latestSnap`, `realSPI` (latestSnap.earnedPct / latestSnap.plannedPct), and `realCPI` (earnedPct/100 × BAC / actualCost). All computed outside the IIFE as component-level memos for React hook compliance.

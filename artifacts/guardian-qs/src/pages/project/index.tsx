@@ -678,6 +678,16 @@ export default function ProjectDetail() {
       iconBg: "bg-primary/10 text-primary",
       stat: null,
     },
+    {
+      title: "Monthly PM Report",
+      desc: "Full period package — EVM performance, PCO log, 3-week look-ahead, risk summary, and certification block. Print or export to PDF.",
+      path: `/projects/${id}/monthly-report`,
+      icon: <BarChart2 className="w-6 h-6" />,
+      color: "from-emerald-500/20 to-transparent",
+      border: "hover:border-emerald-500/50",
+      iconBg: "bg-emerald-500/10 text-emerald-400",
+      stat: "EVM · PCO · Risk · Look-Ahead",
+    },
   ];
 
   const isDemo = project.clientName === "DEMO_PROJECT";

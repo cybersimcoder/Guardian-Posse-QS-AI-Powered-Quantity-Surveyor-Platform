@@ -73,6 +73,7 @@ import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
 import AdamsSearch from "@/pages/adams-search";
 import OccupationalDose from "@/pages/occupational-dose";
+import MonthlyReport from "@/pages/project/monthly-report";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -137,6 +138,7 @@ function Router() {
         <Route path="/projects/:id/rp-annual-report" component={RPAnnualReport} />
         <Route path="/projects/:id/restricted-release" component={RestrictedRelease} />
         <Route path="/projects/:id/llrw-manifest" component={LLRWManifest} />
+        <Route path="/projects/:id/monthly-report" component={MonthlyReport} />
 
         {/* Global Routes */}
         <Route path="/psdar-builder" component={PSDARBuilder} />
