@@ -1,5 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useRoute, useLocation } from "wouter";
+import SCurvePanel from "@/components/SCurvePanel";
+import ForecastPanel from "@/components/ForecastPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   MapPin, Calendar, HardHat, Camera, Radiation, BarChart2,
@@ -688,6 +690,26 @@ export default function ProjectDetail() {
       iconBg: "bg-emerald-500/10 text-emerald-400",
       stat: "EVM · PCO · Risk · Look-Ahead",
     },
+    {
+      title: "Submittal Register",
+      desc: "Track NRC packages, KDHE reports, engineering drawings, safety procedures, and QA records. Monitor approval status and overdue items.",
+      path: `/projects/${id}/submittals`,
+      icon: <FileText className="w-6 h-6" />,
+      color: "from-violet-500/20 to-transparent",
+      border: "hover:border-violet-500/50",
+      iconBg: "bg-violet-500/10 text-violet-400",
+      stat: "ISO 9001 · Appendix B",
+    },
+    {
+      title: "RFI Log",
+      desc: "Request for Information register — track questions to designers, NRC, KDHE, and other parties with response due dates and PCO linkage.",
+      path: `/projects/${id}/rfi-log`,
+      icon: <MessageSquare className="w-6 h-6" />,
+      color: "from-sky-500/20 to-transparent",
+      border: "hover:border-sky-500/50",
+      iconBg: "bg-sky-500/10 text-sky-400",
+      stat: "RFI · PCO Link · Response Tracking",
+    },
   ];
 
   const isDemo = project.clientName === "DEMO_PROJECT";
@@ -964,6 +986,10 @@ export default function ProjectDetail() {
           </div>
         </div>
       )}
+
+      {/* ── EVM S-Curve + Completion Forecast ───────────────────────── */}
+      <SCurvePanel projectId={id} />
+      <ForecastPanel projectId={id} />
 
       {/* ── Navigation Cards ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">

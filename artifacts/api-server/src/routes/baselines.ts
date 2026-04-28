@@ -27,6 +27,7 @@ import {
   intelNotesTable,
   supplyTodosTable,
   projectsTable,
+  boqItemsTable,
 } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { relayState } from "../lib/guardianPosseRelay.js";
@@ -67,12 +68,18 @@ router.post("/projects/:id/baselines", async (req, res) => {
       baselineCode = `B${existing.length}`;
     }
 
+    // Snapshot the current BOQ BAC (Budget at Completion) at baseline creation
+    const boqItems = await db.select({ plannedQuantity: boqItemsTable.plannedQuantity, unitRate: boqItemsTable.unitRate })
+      .from(boqItemsTable).where(eq(boqItemsTable.projectId, projectId));
+    const snapshotBac = boqItems.reduce((sum, item) => sum + item.plannedQuantity * (Number(item.unitRate) || 0), 0) || null;
+
     const [baseline] = await db.insert(baselinesTable).values({
       projectId,
       code:        baselineCode,
       name,
       description: description ?? null,
       status:      status ?? "active",
+      snapshotBac,
     }).returning();
 
     res.json(baseline);

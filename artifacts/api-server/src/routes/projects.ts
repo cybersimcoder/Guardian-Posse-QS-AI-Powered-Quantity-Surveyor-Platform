@@ -12,6 +12,8 @@ import {
   riskRegisterTable,
   projectPhasesTable,
   issueLogTable,
+  submittalsTable,
+  rfisTable,
 } from "@workspace/db";
 import {
   marssimSurveysTable,
@@ -1478,6 +1480,152 @@ router.delete("/projects/:projectId/issues/:issueId", async (req, res) => {
     res.status(204).end();
   } catch (err: any) {
     console.error("[Issues DELETE]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Submittal Register ──────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/submittals", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(submittalsTable)
+      .where(eq(submittalsTable.projectId, projectId))
+      .orderBy(submittalsTable.createdAt);
+    res.json(rows);
+  } catch (err: any) {
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/submittals", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    // Auto-number: count existing submittals and increment
+    const [{ cnt }] = await db.select({ cnt: count() }).from(submittalsTable).where(eq(submittalsTable.projectId, projectId));
+    const nextNum = String(Number(cnt) + 1).padStart(3, "0");
+    const ref = `SUB-${nextNum}`;
+    const [row] = await db.insert(submittalsTable).values({
+      projectId,
+      submittalRef:  req.body.submittalRef  ?? ref,
+      title:         req.body.title         ?? "Untitled Submittal",
+      description:   req.body.description   ?? "",
+      category:      req.body.category      ?? "technical",
+      status:        req.body.status        ?? "draft",
+      requiredDate:  req.body.requiredDate  ?? "",
+      submittedDate: req.body.submittedDate ?? "",
+      approvedDate:  req.body.approvedDate  ?? "",
+      preparedBy:    req.body.preparedBy    ?? "",
+      reviewedBy:    req.body.reviewedBy    ?? "",
+      notes:         req.body.notes         ?? "",
+    }).returning();
+    res.status(201).json(row);
+  } catch (err: any) {
+    console.error("[Submittals POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.patch("/projects/:projectId/submittals/:submittalId", async (req, res) => {
+  try {
+    const projectId   = Number(req.params.projectId);
+    const submittalId = Number(req.params.submittalId);
+    const updates = { ...req.body, updatedAt: new Date() };
+    delete updates.id; delete updates.projectId; delete updates.createdAt;
+    const [row] = await db.update(submittalsTable).set(updates)
+      .where(and(eq(submittalsTable.id, submittalId), eq(submittalsTable.projectId, projectId)))
+      .returning();
+    if (!row) return res.status(404).json({ error: "not_found" });
+    res.json(row);
+  } catch (err: any) {
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.delete("/projects/:projectId/submittals/:submittalId", async (req, res) => {
+  try {
+    const projectId   = Number(req.params.projectId);
+    const submittalId = Number(req.params.submittalId);
+    await db.delete(submittalsTable)
+      .where(and(eq(submittalsTable.id, submittalId), eq(submittalsTable.projectId, projectId)));
+    res.status(204).end();
+  } catch (err: any) {
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── RFI Log ─────────────────────────────────────────────────────────────────
+
+router.get("/projects/:projectId/rfis", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(rfisTable)
+      .where(eq(rfisTable.projectId, projectId))
+      .orderBy(rfisTable.createdAt);
+    res.json(rows);
+  } catch (err: any) {
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/rfis", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const [{ cnt }] = await db.select({ cnt: count() }).from(rfisTable).where(eq(rfisTable.projectId, projectId));
+    const nextNum = String(Number(cnt) + 1).padStart(3, "0");
+    const ref = `RFI-${nextNum}`;
+    const [row] = await db.insert(rfisTable).values({
+      projectId,
+      rfiRef:         req.body.rfiRef        ?? ref,
+      subject:        req.body.subject       ?? "Untitled RFI",
+      question:       req.body.question      ?? "",
+      category:       req.body.category      ?? "technical",
+      status:         req.body.status        ?? "open",
+      priority:       req.body.priority      ?? "normal",
+      directedTo:     req.body.directedTo    ?? "",
+      raisedBy:       req.body.raisedBy      ?? "",
+      dateRaised:     req.body.dateRaised    ?? "",
+      responseDue:    req.body.responseDue   ?? "",
+      dateAnswered:   req.body.dateAnswered  ?? "",
+      response:       req.body.response      ?? "",
+      linkedPcoRef:   req.body.linkedPcoRef  ?? "",
+      costImpact:     req.body.costImpact    != null ? Number(req.body.costImpact)    : null,
+      scheduleImpact: req.body.scheduleImpact != null ? Number(req.body.scheduleImpact) : null,
+      notes:          req.body.notes         ?? "",
+    }).returning();
+    res.status(201).json(row);
+  } catch (err: any) {
+    console.error("[RFIs POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.patch("/projects/:projectId/rfis/:rfiId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rfiId     = Number(req.params.rfiId);
+    const updates = { ...req.body, updatedAt: new Date() };
+    delete updates.id; delete updates.projectId; delete updates.createdAt;
+    if (updates.costImpact     != null) updates.costImpact     = Number(updates.costImpact);
+    if (updates.scheduleImpact != null) updates.scheduleImpact = Number(updates.scheduleImpact);
+    const [row] = await db.update(rfisTable).set(updates)
+      .where(and(eq(rfisTable.id, rfiId), eq(rfisTable.projectId, projectId)))
+      .returning();
+    if (!row) return res.status(404).json({ error: "not_found" });
+    res.json(row);
+  } catch (err: any) {
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.delete("/projects/:projectId/rfis/:rfiId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rfiId     = Number(req.params.rfiId);
+    await db.delete(rfisTable)
+      .where(and(eq(rfisTable.id, rfiId), eq(rfisTable.projectId, projectId)));
+    res.status(204).end();
+  } catch (err: any) {
     res.status(500).json({ error: "internal_error" });
   }
 });

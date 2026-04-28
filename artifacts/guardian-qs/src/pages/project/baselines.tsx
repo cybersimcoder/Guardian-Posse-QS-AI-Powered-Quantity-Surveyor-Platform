@@ -33,8 +33,8 @@ const APPROVAL_CFG: Record<string, { label: string; color: string; bg: string; i
 
 interface Baseline {
   id: number; projectId: number; code: string; name: string;
-  description?: string; status: string; lockedAt?: string; lockedBy?: string;
-  createdAt: string; updatedAt: string;
+  description?: string; status: string; snapshotBac?: number | null;
+  lockedAt?: string; lockedBy?: string; createdAt: string; updatedAt: string;
 }
 
 interface Approval {
@@ -52,7 +52,8 @@ interface ComplianceScan {
   dispatchId?: string;
 }
 
-type View = "baselines" | "approvals" | "compliance" | "drift";
+type View = "baselines" | "approvals" | "compliance" | "drift" | "variance";
+type BOQItem = { plannedQuantity: number; unitRate: number | null; description: string };
 
 const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };
 
@@ -62,6 +63,7 @@ export default function BaselinesPage() {
   const [baselines, setBaselines]     = useState<Baseline[]>([]);
   const [approvals, setApprovals]     = useState<Approval[]>([]);
   const [scans, setScans]             = useState<ComplianceScan[]>([]);
+  const [boqItems, setBoqItems]       = useState<BOQItem[]>([]);
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState<string | null>(null);
 
@@ -92,14 +94,16 @@ export default function BaselinesPage() {
   async function load() {
     setLoading(true); setError(null);
     try {
-      const [blRes, apvRes, scanRes] = await Promise.all([
+      const [blRes, apvRes, scanRes, boqRes] = await Promise.all([
         fetch(`${API_BASE}/api/projects/${projectId}/baselines`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/projects/${projectId}/approvals`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/projects/${projectId}/compliance-scans`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/projects/${projectId}/boq`, { headers: apiHeaders() }),
       ]);
       if (blRes.ok)   setBaselines(await blRes.json());
       if (apvRes.ok)  setApprovals(await apvRes.json());
       if (scanRes.ok) setScans(await scanRes.json());
+      if (boqRes.ok)  setBoqItems(await boqRes.json());
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }
@@ -502,7 +506,7 @@ export default function BaselinesPage() {
 
         {/* Tabs */}
         <div className="flex gap-1 p-1 rounded-xl bg-card border border-border/50 flex-wrap">
-          {(["baselines", "approvals", "compliance", "drift"] as View[]).map(v => (
+          {(["baselines", "approvals", "compliance", "drift", "variance"] as View[]).map(v => (
             <button key={v} onClick={() => setView(v)}
               className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold capitalize transition-colors relative ${
                 view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
@@ -510,6 +514,7 @@ export default function BaselinesPage() {
               {v === "baselines"  ? `Baselines (${baselines.length})` :
                v === "approvals"  ? `Approvals ${pendingApprovals.length > 0 ? `(${pendingApprovals.length} pending)` : `(${approvals.length})`}` :
                v === "compliance" ? `Compliance (${scans.length})` :
+               v === "variance"   ? "BOQ Variance" :
                "Drift Analysis"}
             </button>
           ))}
@@ -990,6 +995,123 @@ export default function BaselinesPage() {
 
           </div>
         )}
+
+        {/* ── BOQ VARIANCE ─────────────────────────────────────────── */}
+        {view === "variance" && (() => {
+          const currentBac = boqItems.reduce((s, b) => s + b.plannedQuantity * (Number(b.unitRate) || 0), 0);
+          const withBac    = baselines.filter(b => b.snapshotBac != null).sort((a, b) => a.code.localeCompare(b.code));
+          return (
+            <div className="space-y-5">
+              {/* Summary strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="bg-card border border-border rounded-xl px-4 py-3">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Current BOQ BAC</p>
+                  <p className="text-xl font-mono font-bold text-foreground">
+                    {currentBac > 0 ? `$${(currentBac / 1e6).toFixed(2)}M` : "$0"}
+                  </p>
+                </div>
+                <div className="bg-card border border-border rounded-xl px-4 py-3">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Baselines w/ Snapshot</p>
+                  <p className="text-xl font-mono font-bold text-foreground">{withBac.length}</p>
+                </div>
+                {withBac.length > 0 && currentBac > 0 && (
+                  <div className="bg-card border border-border rounded-xl px-4 py-3">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                      vs {withBac[0].code} Baseline
+                    </p>
+                    <p className={`text-xl font-mono font-bold ${currentBac >= (withBac[0].snapshotBac ?? 0) ? "text-red-400" : "text-emerald-400"}`}>
+                      {currentBac > 0 && withBac[0].snapshotBac != null
+                        ? `${currentBac >= withBac[0].snapshotBac ? "+" : ""}${(((currentBac - withBac[0].snapshotBac) / withBac[0].snapshotBac) * 100).toFixed(1)}%`
+                        : "—"}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Variance table */}
+              {withBac.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">
+                  <BarChart2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm font-medium text-foreground mb-1">No baseline BAC snapshots yet</p>
+                  <p className="text-xs leading-relaxed max-w-sm mx-auto">
+                    BOQ BAC is captured automatically when you create a new baseline — as long as BOQ line items are configured with quantities and unit rates.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-border overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-card/80">
+                        <th className="text-left text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3 w-16">Code</th>
+                        <th className="text-left text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3">Name</th>
+                        <th className="text-right text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3">Snapshot BAC</th>
+                        <th className="text-right text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3">Current BAC</th>
+                        <th className="text-right text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3">Variance $</th>
+                        <th className="text-right text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-4 py-3">Variance %</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {withBac.map(b => {
+                        const snap     = b.snapshotBac ?? 0;
+                        const delta    = currentBac - snap;
+                        const deltaPct = snap > 0 ? (delta / snap) * 100 : 0;
+                        const isOver   = delta > 0;
+                        const fmtM     = (v: number) => `$${(Math.abs(v) / 1e6).toFixed(3)}M`;
+                        return (
+                          <tr key={b.id} className="border-b border-border/40 hover:bg-card/40">
+                            <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{b.code}</td>
+                            <td className="px-4 py-3">
+                              <p className="font-medium text-foreground">{b.name}</p>
+                              {b.description && <p className="text-[10px] text-muted-foreground">{b.description}</p>}
+                            </td>
+                            <td className="px-4 py-3 text-right font-mono text-xs text-muted-foreground">{snap > 0 ? fmtM(snap) : "—"}</td>
+                            <td className="px-4 py-3 text-right font-mono text-xs text-foreground">{currentBac > 0 ? fmtM(currentBac) : "—"}</td>
+                            <td className="px-4 py-3 text-right font-mono text-xs">
+                              <span className={delta !== 0 ? (isOver ? "text-red-400 font-bold" : "text-emerald-400 font-bold") : "text-muted-foreground"}>
+                                {delta !== 0 ? `${isOver ? "+" : "−"}${fmtM(Math.abs(delta))}` : "$0"}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
+                                Math.abs(deltaPct) < 1 ? "text-muted-foreground" :
+                                isOver ? "text-red-400 bg-red-400/10 border border-red-400/30" :
+                                "text-emerald-400 bg-emerald-400/10 border border-emerald-400/30"
+                              }`}>
+                                {deltaPct !== 0 ? `${isOver ? "+" : ""}${deltaPct.toFixed(1)}%` : "—"}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Chart if data available */}
+              {withBac.length > 0 && currentBac > 0 && (
+                <div className="rounded-xl border border-border/50 bg-card/40 p-4">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">BAC Trend Across Baselines</p>
+                  <ResponsiveContainer width="100%" height={140}>
+                    <BarChart
+                      data={[...withBac.map(b => ({ label: b.code, bac: b.snapshotBac ?? 0 })), { label: "Now", bac: currentBac }]}
+                      margin={{ top: 4, right: 8, bottom: 4, left: -16 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: "#94a3b8", fontSize: 9 }} tickFormatter={(v: number) => `$${(v/1e6).toFixed(1)}M`} />
+                      <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${(v/1e6).toFixed(3)}M`, "BAC"]} />
+                      <Bar dataKey="bac" name="BAC" radius={[4,4,0,0]} fill="#00ffc8" fillOpacity={0.75} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                BOQ BAC is automatically captured when each baseline is created. Use this view to track how your Budget at Completion has evolved across baseline revisions. Positive variance indicates scope growth or cost escalation relative to that baseline.
+              </p>
+            </div>
+          );
+        })()}
 
       </div>
     </div>

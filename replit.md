@@ -206,6 +206,14 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   6. **Post-remediation scan speed placeholder** (`remediation-verify.tsx`): "0.5 m/s" is well outside MARSSIM bounds → corrected to "≤0.05 m/s (Class 1) / ≤0.1 m/s (Class 2–3)".
   All other MARSSIM pages verified clean: SampleCountValidator correctly maps Class 1 → §8.4, Class 2/3 → §8.5; DCGL_W values (C-14=5,000 dpm/100cm², H-3=facility-specific 10,000–20,000 dpm/100cm²) confirmed accurate; WRS test parameters (α=0.05, β=0.10) consistent throughout; char-survey.tsx, hsa.tsx, and remediation-verify.tsx section structures and regulatory citations verified correct.
 
+- **Pass 20 — 5-Feature Project Controller Sprint (Complete)**:
+  All five project controller features built and wired end-to-end:
+  1. **SCurvePanel.tsx** — Self-contained EVM S-Curve component using Recharts ComposedChart. Shows PV (dashed blue), EV (teal), AC (orange) curves + dashed forecast extension to EAC. Variance pills: SV, CV, TCPI, VAC. Embedded in `project/index.tsx` between EVM logging form and nav cards.
+  2. **Baseline BOQ Variance** — `snapshotBac: doublePrecision` column added to `qs_baselines` table (schema push complete). Baseline creation route (`baselines.ts`) now auto-computes and stores the current BOQ BAC at creation time. "BOQ Variance" 5th tab added to `baselines.tsx` page with summary strip, variance table ($, %), and BAC trend bar chart.
+  3. **Submittal Register** — New `qs_submittals` table (schema push complete). Full CRUD API (GET/POST/PATCH/DELETE `/api/projects/:id/submittals` with auto-numbering). `submittals.tsx` page with KPI strip, filter bar, add/edit form, responsive table with overdue highlighting. Route registered in `App.tsx`, violet nav card added to project overview.
+  4. **RFI Log** — New `qs_rfis` table (schema push complete). Full CRUD API (GET/POST/PATCH/DELETE `/api/projects/:id/rfis` with auto-numbering, priority sort). `rfi-log.tsx` page with KPI strip, priority filter, add/edit form, expandable row for question/response detail. Route registered in `App.tsx`, sky-blue nav card added to project overview.
+  5. **ForecastPanel.tsx** — Self-contained completion forecast card. Shows EAC (CPI-based), ETC, VAC, TCPI metric cards + planned vs earned progress bar + plain-English CPI/SPI interpretation with corrective language. Embedded in `project/index.tsx` below SCurvePanel.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.

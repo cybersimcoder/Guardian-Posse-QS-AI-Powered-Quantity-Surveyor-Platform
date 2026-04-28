@@ -693,6 +693,7 @@ export const baselinesTable = pgTable("qs_baselines", {
   name:        text("name").notNull(),                         // "Original Contract", "Owner Change #1"
   description: text("description"),
   status:      text("status").notNull().default("active"),     // draft | active | locked | superseded
+  snapshotBac: doublePrecision("snapshot_bac"),                // BAC captured at baseline creation
   lockedAt:    timestamp("locked_at"),
   lockedBy:    text("locked_by"),
   createdAt:   timestamp("created_at").defaultNow().notNull(),
@@ -795,3 +796,53 @@ export const issueLogTable = pgTable("qs_issue_log", {
   updatedAt:         timestamp("updated_at").defaultNow().notNull(),
 });
 export type IssueItem = typeof issueLogTable.$inferSelect;
+
+// ── Submittal Register ────────────────────────────────────────────────────────
+// Tracks all formal project submittals — NRC, KDHE, engineering, safety docs.
+// ISO 9001 / 10 CFR 50 Appendix B QA documentation discipline.
+export const submittalsTable = pgTable("qs_submittals", {
+  id:                serial("id").primaryKey(),
+  projectId:         integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  submittalRef:      text("submittal_ref").notNull().default("SUB-001"),
+  title:             text("title").notNull(),
+  description:       text("description").notNull().default(""),
+  category:          text("category").notNull().default("technical"),   // technical | safety | regulatory | environmental | quality | design
+  status:            text("status").notNull().default("draft"),          // draft | submitted | under_review | approved | rejected | resubmit | superseded
+  requiredDate:      text("required_date").notNull().default(""),
+  submittedDate:     text("submitted_date").notNull().default(""),
+  approvedDate:      text("approved_date").notNull().default(""),
+  linkedClaimNumber: integer("linked_claim_number"),
+  preparedBy:        text("prepared_by").notNull().default(""),
+  reviewedBy:        text("reviewed_by").notNull().default(""),
+  notes:             text("notes").notNull().default(""),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+  updatedAt:         timestamp("updated_at").defaultNow().notNull(),
+});
+export type Submittal = typeof submittalsTable.$inferSelect;
+
+// ── RFI Log ───────────────────────────────────────────────────────────────────
+// Request for Information register — tracks questions directed to designers,
+// clients, regulators, or other parties, with response tracking and PCO linkage.
+export const rfisTable = pgTable("qs_rfis", {
+  id:              serial("id").primaryKey(),
+  projectId:       integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  rfiRef:          text("rfi_ref").notNull().default("RFI-001"),
+  subject:         text("subject").notNull(),
+  question:        text("question").notNull().default(""),
+  category:        text("category").notNull().default("technical"),      // technical | regulatory | design | constructability | safety | environmental
+  status:          text("status").notNull().default("open"),              // open | answered | closed | withdrawn | on_hold
+  priority:        text("priority").notNull().default("normal"),         // low | normal | high | urgent
+  directedTo:      text("directed_to").notNull().default(""),
+  raisedBy:        text("raised_by").notNull().default(""),
+  dateRaised:      text("date_raised").notNull().default(""),
+  responseDue:     text("response_due").notNull().default(""),
+  dateAnswered:    text("date_answered").notNull().default(""),
+  response:        text("response").notNull().default(""),
+  linkedPcoRef:    text("linked_pco_ref").notNull().default(""),
+  costImpact:      doublePrecision("cost_impact"),
+  scheduleImpact:  integer("schedule_impact"),                           // calendar days
+  notes:           text("notes").notNull().default(""),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at").defaultNow().notNull(),
+});
+export type RFI = typeof rfisTable.$inferSelect;
