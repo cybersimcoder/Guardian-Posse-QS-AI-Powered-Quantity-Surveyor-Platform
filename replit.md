@@ -101,6 +101,16 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   - Full audit of Supply Chain Intelligence 5-tab component confirmed: Overview (KPI cards + Vendor Risk donut + Intelligence Brief + health score), Vendors (full CRUD, 10 categories, risk/status controls), Action Items (priority/status/due date/gap field), Gaps (action items with a gap field, overdue highlighting), Procurement Impact (30/60/90-day threat horizon, Expediting Priority Queue with urgency score formula, Risk Concentration by Category, 90-Day Cash Exposure chart).
   - All Guardian QS PM routes confirmed: `/program`, `/leads`, `/projects/:id/supply-chain`, `/projects/:id/controls`, `/funding-plan` — all registered in App.tsx router.
 
+- **Pass 10 — MARSSIM Module End-to-End Regulatory Audit (Complete)**:
+  Full read-through of all MARSSIM-related pages: marssim.tsx (2580 lines), survey-plan.tsx, fssr.tsx, char-survey.tsx, hsa.tsx, remediation-verify.tsx, SampleCountValidator.tsx, export-reports.ts. Six regulatory accuracy issues identified and corrected:
+  1. **Scan speed — tab info strip** (`marssim.tsx`): "≤0.1 m/s" → "≤0.05 m/s (Class 1) · ≤0.1 m/s (Class 2–3)" per NUREG-1575 §5.5.2.
+  2. **Scan speed — modal dialog selector** (`marssim.tsx`): Same generic "≤0.1 m/s" corrected to class-specific speeds in the scan type card description.
+  3. **Hot-room classification badge** (`marssim.tsx`): "NUREG-1575 §5.5.2 — adjacent rooms also Class 1" was wrong (adjacent rooms are Class 2 per §5.4) → updated to "NUREG-1575 §5.4 — classify adjacent areas ≥ Class 2; reassign to Class 1 if contamination confirmed".
+  4. **FSSR WRS citation** (`fssr.tsx`): "MARSSIM §5.5" (Survey Design chapter) → "MARSSIM §8.4 (WRS) / §8.5 (Sign Test)" — the correct statistical test chapter.
+  5. **DCGL_EMDC typo** (`remediation-verify.tsx`): Placeholder showed "DCGL_EMDC" — correct MARSSIM term is DCGL_EMC (Elevated Measurement Comparison). Fixed to "DCGL_EMC" with corrected companion term "DCGL_W" (was "DCGL_EW").
+  6. **Post-remediation scan speed placeholder** (`remediation-verify.tsx`): "0.5 m/s" is well outside MARSSIM bounds → corrected to "≤0.05 m/s (Class 1) / ≤0.1 m/s (Class 2–3)".
+  All other MARSSIM pages verified clean: SampleCountValidator correctly maps Class 1 → §8.4, Class 2/3 → §8.5; DCGL_W values (C-14=5,000 dpm/100cm², H-3=facility-specific 10,000–20,000 dpm/100cm²) confirmed accurate; WRS test parameters (α=0.05, β=0.10) consistent throughout; char-survey.tsx, hsa.tsx, and remediation-verify.tsx section structures and regulatory citations verified correct.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.

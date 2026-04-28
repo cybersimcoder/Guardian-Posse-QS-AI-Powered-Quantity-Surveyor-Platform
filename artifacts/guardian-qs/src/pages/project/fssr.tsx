@@ -437,7 +437,7 @@ export default function FSSRPage() {
           <CardContent className="space-y-3 text-sm">
             <p className="text-muted-foreground text-xs leading-relaxed">
               Each survey unit was evaluated using the Wilcoxon Rank Sum (WRS) Test or Sign Test per
-              MARSSIM §5.5. The null hypothesis H₀ states that the survey unit median residual
+              MARSSIM §8.4 (WRS) / §8.5 (Sign Test). The null hypothesis H₀ states that the survey unit median residual
               radioactivity is greater than the DCGL<sub>W</sub>. Rejection of H₀ at α = {activeSurvey.alphaValue}
               indicates the unit meets release criteria.
             </p>

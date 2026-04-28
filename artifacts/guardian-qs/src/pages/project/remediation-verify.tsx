@@ -259,7 +259,7 @@ export default function RemediationVerify() {
                       <div><Label>Remediation End Date *</Label><Input type="date" value={d.remediationEndDate} onChange={set("remediationEndDate")} className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
                     <div><Label>Radionuclides Targeted</Label><Input value={d.radionuclides} onChange={set("radionuclides")} placeholder="Cs-137 (primary), Co-60 (secondary)" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                    <div><Label>DWP Acceptance Criteria</Label><Input value={d.dwpAcceptanceCriteria} onChange={set("dwpAcceptanceCriteria")} placeholder="All scan readings < DCGL_EMDC = 12,000 dpm/100cm²; static measurements < DCGL_EW = 8,300 dpm/100cm²" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div><Label>DWP Acceptance Criteria</Label><Input value={d.dwpAcceptanceCriteria} onChange={set("dwpAcceptanceCriteria")} placeholder="All scan readings < DCGL_EMC = 12,000 dpm/100cm²; static measurements < DCGL_W = 8,300 dpm/100cm²" className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
                 )}
 
@@ -287,7 +287,7 @@ export default function RemediationVerify() {
                       <div><Label>Scan Coverage</Label><Input value={d.postRemScanCoverage} onChange={set("postRemScanCoverage")} placeholder="100%" className="bg-slate-800 border-slate-600 mt-1" /></div>
                       <div><Label>MDC Achieved *</Label><Input value={d.postRemMDC} onChange={set("postRemMDC")} placeholder="420 dpm/100cm² (5% of DCGL_EW)" className="bg-slate-800 border-slate-600 mt-1" /></div>
                     </div>
-                    <div><Label>Survey Method Description</Label><Textarea value={d.postRemMethod} onChange={set("postRemMethod")} rows={2} placeholder="100% scan coverage at 0.5 m/s, 25 cm detector height. Direct measurements at 1 m grid spacing over entire remediated area. Replicate measurements at 4 elevated scan alarm locations. Background measurements taken from reference area REF-01 at start and end of survey..." className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    <div><Label>Survey Method Description</Label><Textarea value={d.postRemMethod} onChange={set("postRemMethod")} rows={2} placeholder="100% scan coverage at ≤0.05 m/s (Class 1) / ≤0.1 m/s (Class 2–3), 25 cm detector height. Direct measurements at 1 m grid spacing over entire remediated area. Replicate measurements at 4 elevated scan alarm locations. Background measurements taken from reference area REF-01 at start and end of survey..." className="bg-slate-800 border-slate-600 mt-1" /></div>
                   </>
                 )}
 

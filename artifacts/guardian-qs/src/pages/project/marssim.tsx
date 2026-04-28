@@ -797,7 +797,7 @@ export default function MarssimSurvey() {
                 </div>
               ))}
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-border/50 border border-border text-[9px] text-muted-foreground font-mono">
-                NUREG-1575 §5.5.2 — adjacent rooms also Class 1
+                NUREG-1575 §5.4 — classify adjacent areas ≥ Class 2; reassign to Class 1 if contamination confirmed
               </div>
             </div>
           </div>
@@ -1028,7 +1028,7 @@ export default function MarssimSurvey() {
           <div className="grid grid-cols-3 gap-3 text-[10px] font-mono">
             <div className="p-2.5 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400">
               <p className="font-bold mb-0.5">Direct Scan</p>
-              <p className="text-orange-300 opacity-80">Continuous scan, ≤0.1 m/s. Record grid centre reading. 3 m² per grid.</p>
+              <p className="text-orange-300 opacity-80">Continuous scan ≤0.05 m/s (Class 1) · ≤0.1 m/s (Class 2–3). Record grid centre reading. 3 m² per grid.</p>
             </div>
             <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-primary">
               <p className="font-bold mb-0.5">Time Direct Frisk</p>
@@ -1588,7 +1588,7 @@ export default function MarssimSurvey() {
               {/* Scan type */}
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { value: "direct_scan", label: "Direct Scan", desc: "Continuous scan ≤0.1 m/s · full grid" },
+                  { value: "direct_scan", label: "Direct Scan", desc: "Continuous scan ≤0.05 m/s (Cl.1) / ≤0.1 m/s (Cl.2–3) · full grid" },
                   { value: "time_frisk", label: "Time Direct Frisk", desc: "1-min static at grid centre · cpm avg" },
                 ].map(t => (
                   <button key={t.value} onClick={() => setScanForm(p => ({ ...p, scanType: t.value as any }))}
