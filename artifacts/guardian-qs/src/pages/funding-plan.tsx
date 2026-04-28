@@ -48,6 +48,7 @@ interface DFPState {
   // Funding Projection
   projectedCompletionYear: string; annualContribution: string;
   projectedFundingAtCompletion: string;
+  investmentReturnRate: string;
   // Shortfall / Surplus
   shortfallCorrectionPlan: string;
   // Certification
@@ -76,6 +77,7 @@ const defaultState: DFPState = {
   formulaLaborFactor: NRC_DEFAULTS.L, formulaEnergyFactor: NRC_DEFAULTS.E, formulaBurialFactor: NRC_DEFAULTS.B,
   formulaReactorType: "PWR",
   projectedCompletionYear: "", annualContribution: "", projectedFundingAtCompletion: "",
+  investmentReturnRate: "2.0",
   shortfallCorrectionPlan: "",
   certificationStatement: "", signatoryName: "", signatoryTitle: "", signatoryDate: "",
 };
@@ -98,7 +100,11 @@ function secComplete(id: string, d: DFPState): boolean {
     case "status":     return [d.trustFundBalance, d.fundType, d.trusteeBank].every(isComplete);
     case "estimate":   return [d.currentDCETotal, d.dceDate, d.escalationRate].every(isComplete);
     case "assurance":  return [d.minimumNRCAmount, d.minimumBasis].every(isComplete);
-    case "projection": return [d.projectedCompletionYear, d.projectedFundingAtCompletion].every(isComplete);
+    case "projection": {
+      const yr = parseInt(d.projectedCompletionYear);
+      const hasFormula = !isNaN(yr) && yr > new Date().getFullYear();
+      return isComplete(d.projectedCompletionYear) && (isComplete(d.projectedFundingAtCompletion) || hasFormula);
+    }
     case "shortfall":  return true;
     case "certify":    return [d.signatoryName, d.signatoryTitle, d.signatoryDate].every(isComplete);
     default:           return false;
@@ -164,6 +170,54 @@ export default function FundingPlan() {
   }, [d.formulaLaborFactor, d.formulaEnergyFactor, d.formulaBurialFactor, d.formulaReactorType]);
 
   const fmt = (n: number) => n > 0 ? "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—";
+  const fmtPct = (n: number) => n.toFixed(1) + "%";
+
+  // ── Section 5 — Live Funding Projection Calculator ────────────────────────
+  const projectionCalc = useMemo(() => {
+    const trust     = parseFloat(d.trustFundBalance.replace(/[^0-9.-]/g, ""))   || 0;
+    const reserve   = parseFloat(d.internalReserveFund.replace(/[^0-9.-]/g, "")) || 0;
+    const surety    = parseFloat(d.surety.replace(/[^0-9.-]/g, ""))             || 0;
+    const govt      = parseFloat(d.govtAssurance.replace(/[^0-9.-]/g, ""))      || 0;
+    const totalNow  = trust + reserve + surety + govt;
+    const contrib   = parseFloat(d.annualContribution.replace(/[^0-9.-]/g, "")) || 0;
+    const r         = (parseFloat(d.investmentReturnRate) || 0) / 100;
+    const escRate   = (parseFloat(d.escalationRate) || 0) / 100;
+    const dceBase   = parseFloat(d.currentDCETotal.replace(/[^0-9.-]/g, ""))    || 0;
+    const completionYear = parseInt(d.projectedCompletionYear) || 0;
+    const currentYear    = new Date().getFullYear();
+    const n = completionYear - currentYear;
+    if (n <= 0 || completionYear === 0) return null;
+
+    // Future value of current total fund balance at investment return rate
+    const fvBalance = totalNow * Math.pow(1 + r, n);
+    // Future value of annual contributions (ordinary annuity)
+    const fvContrib = r > 0
+      ? contrib * (Math.pow(1 + r, n) - 1) / r
+      : contrib * n;
+    const fvTotal       = fvBalance + fvContrib;
+    // Capital gains = growth above contributions and principal
+    const totalContributions = contrib * n;
+    const capitalGains       = fvTotal - totalNow - totalContributions;
+    const capitalGainsPct    = totalNow > 0 ? (capitalGains / totalNow) * 100 : 0;
+    // Projected DCE at completion (cost escalation)
+    const dceAtCompletion = dceBase > 0 ? dceBase * Math.pow(1 + escRate, n) : 0;
+    // Coverage ratio (win rate)
+    const coverageRatio   = dceAtCompletion > 0 ? fvTotal / dceAtCompletion : null;
+    const netAtCompletion = dceAtCompletion > 0 ? fvTotal - dceAtCompletion : null;
+    // Real net return (investment return minus cost escalation)
+    const realNetReturn   = r - escRate;
+
+    // Year-by-year schedule (up to 15 years or n years)
+    const schedule: Array<{ year: number; fund: number; dce: number; gains: number; coverage: number }> = [];
+    let bal = totalNow;
+    for (let i = 1; i <= Math.min(n, 20); i++) {
+      bal = bal * (1 + r) + contrib;
+      const dceY = dceBase > 0 ? dceBase * Math.pow(1 + escRate, i) : 0;
+      schedule.push({ year: currentYear + i, fund: bal, dce: dceY, gains: bal - totalNow - contrib * i, coverage: dceY > 0 ? bal / dceY : 0 });
+    }
+
+    return { n, totalNow, fvBalance, fvContrib, fvTotal, capitalGains, capitalGainsPct, totalContributions, dceAtCompletion, coverageRatio, netAtCompletion, realNetReturn, schedule };
+  }, [d.trustFundBalance, d.internalReserveFund, d.surety, d.govtAssurance, d.annualContribution, d.investmentReturnRate, d.escalationRate, d.currentDCETotal, d.projectedCompletionYear]);
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6 print:p-0">
@@ -195,22 +249,24 @@ export default function FundingPlan() {
 
         {/* Funding Status Dashboard */}
         {(d.trustFundBalance || d.minimumNRCAmount) && (
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`mt-4 grid grid-cols-2 gap-4 ${projectionCalc ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
             <Card className="bg-slate-800/80 border-slate-700">
               <CardContent className="p-4 text-center">
                 <p className="text-xs text-slate-400 mb-1">Total Funds Available</p>
                 <p className="text-xl font-bold text-white">{fmt(totalFunding)}</p>
+                {projectionCalc && <p className="text-[10px] text-slate-500 mt-0.5">Today</p>}
               </CardContent>
             </Card>
             <Card className="bg-slate-800/80 border-slate-700">
               <CardContent className="p-4 text-center">
                 <p className="text-xs text-slate-400 mb-1">Min. NRC Required Amount</p>
                 <p className="text-xl font-bold text-orange-400">{fmt(minAmt)}</p>
+                {projectionCalc && <p className="text-[10px] text-slate-500 mt-0.5">10 CFR 50.75(b)–(c)</p>}
               </CardContent>
             </Card>
             <Card className={`border ${isAdequate ? "bg-green-950/40 border-green-700/50" : "bg-red-950/40 border-red-700/50"}`}>
               <CardContent className="p-4 text-center">
-                <p className="text-xs text-slate-400 mb-1">{isAdequate ? "Funding Surplus" : "Funding Shortfall"}</p>
+                <p className="text-xs text-slate-400 mb-1">{isAdequate ? "Current Surplus" : "Current Shortfall"}</p>
                 <div className="flex items-center justify-center gap-1">
                   {isAdequate
                     ? <TrendingUp className="h-5 w-5 text-green-400" />
@@ -224,6 +280,21 @@ export default function FundingPlan() {
                 )}
               </CardContent>
             </Card>
+            {projectionCalc && (
+              <Card className={`border ${projectionCalc.coverageRatio == null ? "bg-slate-800/60 border-slate-700" : projectionCalc.coverageRatio >= 1 ? "bg-green-950/40 border-green-700/50" : "bg-red-950/40 border-red-700/50"}`}>
+                <CardContent className="p-4 text-center">
+                  <p className="text-xs text-slate-400 mb-1">Win Rate (Coverage @ {d.projectedCompletionYear})</p>
+                  <p className={`text-xl font-bold font-mono ${projectionCalc.coverageRatio == null ? "text-slate-400" : projectionCalc.coverageRatio >= 1 ? "text-green-400" : "text-red-400"}`}>
+                    {projectionCalc.coverageRatio != null ? fmtPct(projectionCalc.coverageRatio * 100) : "—"}
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {projectionCalc.coverageRatio != null
+                      ? projectionCalc.coverageRatio >= 1 ? "✓ Fully funded at completion" : "⚠ Fund below DCE at completion"
+                      : "Enter DCE to compute"}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
           </div>
         )}
 
@@ -448,19 +519,132 @@ export default function FundingPlan() {
 
                 {sec.id === "projection" && (
                   <>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div><Label>Projected Completion Year *</Label><Input value={d.projectedCompletionYear} onChange={set("projectedCompletionYear")} placeholder="2031" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                      <div><Label>Planned Annual Contribution</Label><Input value={d.annualContribution} onChange={set("annualContribution")} placeholder="$12,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
-                      <div><Label>Projected Fund Balance at Completion *</Label><Input value={d.projectedFundingAtCompletion} onChange={set("projectedFundingAtCompletion")} placeholder="$280,000,000" className="bg-slate-800 border-slate-600 mt-1" /></div>
+                    {/* ── Input Row ── */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div>
+                        <Label>Projected Completion Year *</Label>
+                        <Input value={d.projectedCompletionYear} onChange={set("projectedCompletionYear")} placeholder={String(new Date().getFullYear() + 7)} className="bg-slate-800 border-slate-600 mt-1" />
+                      </div>
+                      <div>
+                        <Label>Annual Investment Return Rate (%/yr)</Label>
+                        <Input value={d.investmentReturnRate} onChange={set("investmentReturnRate")} placeholder="2.0" type="number" step="0.1" min="0" max="20" className="bg-slate-800 border-slate-600 mt-1" />
+                        <p className="text-[10px] text-slate-500 mt-0.5">NUREG-1757 conservative: 2.0%</p>
+                      </div>
+                      <div>
+                        <Label>Planned Annual Contribution ($)</Label>
+                        <Input value={d.annualContribution} onChange={set("annualContribution")} placeholder="$12,000,000" className="bg-slate-800 border-slate-600 mt-1" />
+                      </div>
+                      <div>
+                        <Label>Override — Fund Balance at Completion *</Label>
+                        <Input value={d.projectedFundingAtCompletion} onChange={set("projectedFundingAtCompletion")} placeholder="Auto-calculated below" className="bg-slate-800 border-slate-600 mt-1" />
+                        <p className="text-[10px] text-slate-500 mt-0.5">Leave blank to use the formula result</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-slate-500">Assumes {d.escalationRate || "3.5"}% annual investment return and {d.escalationRate || "3.5"}% cost escalation. Net real return approximately 0%.</p>
+
+                    {/* ── Live Projection Calculator ── */}
+                    {projectionCalc ? (
+                      <div className="border border-orange-700/30 rounded-xl overflow-hidden">
+                        <div className="bg-orange-950/30 px-4 py-2 border-b border-orange-700/20">
+                          <p className="text-orange-300 text-xs font-semibold uppercase tracking-wide">Live Funding Projection — 10 CFR 50.75 · NUREG-1757 Vol. 3</p>
+                          <p className="text-slate-400 text-xs mt-0.5">
+                            FV = PV×(1+r)ⁿ + PMT×[(1+r)ⁿ−1]/r · r = {d.investmentReturnRate || "0"}%/yr investment return · Cost escalation {d.escalationRate || "3.5"}%/yr · n = {projectionCalc.n} years
+                          </p>
+                        </div>
+
+                        {/* KPI row */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-slate-700/50 bg-slate-900/60">
+                          {[
+                            { label: "Projected Fund at Completion", value: fmt(projectionCalc.fvTotal), sub: `in ${projectionCalc.n} yrs`, cls: "text-orange-400" },
+                            { label: "Capital Gains Earned", value: fmt(projectionCalc.capitalGains), sub: `${fmtPct(projectionCalc.capitalGainsPct)} of starting balance`, cls: "text-cyan-400" },
+                            { label: "Projected DCE at Completion", value: projectionCalc.dceAtCompletion > 0 ? fmt(projectionCalc.dceAtCompletion) : "Enter DCE above", sub: `${d.escalationRate || "3.5"}%/yr escalation`, cls: "text-slate-300" },
+                            { label: "Coverage Ratio (Win Rate)", value: projectionCalc.coverageRatio != null ? fmtPct(projectionCalc.coverageRatio * 100) : "—", sub: projectionCalc.coverageRatio != null ? (projectionCalc.coverageRatio >= 1 ? "✓ Fully funded" : "⚠ Under-funded") : "Enter DCE", cls: projectionCalc.coverageRatio == null ? "text-slate-400" : projectionCalc.coverageRatio >= 1 ? "text-green-400" : "text-red-400" },
+                          ].map(k => (
+                            <div key={k.label} className="p-4 text-center">
+                              <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-1">{k.label}</p>
+                              <p className={`text-lg font-bold font-mono ${k.cls}`}>{k.value}</p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">{k.sub}</p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Fund composition breakdown */}
+                        <div className="px-4 py-3 bg-slate-900/40 border-t border-slate-700/40 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                          {[
+                            { label: "Starting Balance (all sources)", value: fmt(projectionCalc.totalNow), cls: "text-slate-300" },
+                            { label: "Future Value of Balance", value: fmt(projectionCalc.fvBalance), cls: "text-blue-400" },
+                            { label: "FV of Annual Contributions", value: fmt(projectionCalc.fvContrib), cls: "text-violet-400" },
+                            { label: "Real Net Return (r − esc)", value: fmtPct(projectionCalc.realNetReturn * 100), cls: projectionCalc.realNetReturn >= 0 ? "text-green-400" : "text-red-400" },
+                          ].map(k => (
+                            <div key={k.label}>
+                              <p className="text-[10px] text-slate-500 uppercase tracking-wider">{k.label}</p>
+                              <p className={`font-mono font-bold ${k.cls}`}>{k.value}</p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Net at completion banner */}
+                        {projectionCalc.netAtCompletion != null && (
+                          <div className={`px-4 py-2.5 border-t text-xs font-semibold flex items-center justify-between ${projectionCalc.netAtCompletion >= 0 ? "border-green-700/30 bg-green-950/30 text-green-300" : "border-red-700/30 bg-red-950/30 text-red-300"}`}>
+                            <span>{projectionCalc.netAtCompletion >= 0 ? "✓ Projected surplus at completion:" : "⚠ Projected shortfall at completion:"}</span>
+                            <span className="font-mono text-sm">{fmt(Math.abs(projectionCalc.netAtCompletion))}</span>
+                          </div>
+                        )}
+
+                        {/* Year-by-year table */}
+                        <div className="px-4 pb-4 pt-3 border-t border-slate-700/40">
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Year-by-Year Fund Growth vs DCE Escalation</p>
+                            <button
+                              onClick={() => setVal("projectedFundingAtCompletion", Math.round(projectionCalc.fvTotal).toString())}
+                              className="text-[10px] px-3 py-1 rounded border border-orange-600/40 text-orange-300 hover:bg-orange-900/30 transition-colors font-mono"
+                            >
+                              Apply {fmt(projectionCalc.fvTotal)} to form →
+                            </button>
+                          </div>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-xs">
+                              <thead>
+                                <tr className="border-b border-slate-700 text-[10px] font-mono text-slate-400 uppercase">
+                                  <th className="text-left py-1.5 pr-3">Year</th>
+                                  <th className="text-right pr-3">Projected Fund</th>
+                                  <th className="text-right pr-3">Capital Gains (cum.)</th>
+                                  {projectionCalc.schedule[0]?.dce > 0 && <th className="text-right pr-3">Escalated DCE</th>}
+                                  {projectionCalc.schedule[0]?.dce > 0 && <th className="text-right">Coverage %</th>}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-800/60">
+                                {projectionCalc.schedule.map(row => (
+                                  <tr key={row.year} className={`hover:bg-slate-800/30 ${row.year === parseInt(d.projectedCompletionYear) ? "bg-orange-950/20 font-semibold" : ""}`}>
+                                    <td className="py-1.5 pr-3 font-mono text-slate-300">{row.year}{row.year === parseInt(d.projectedCompletionYear) ? " ←" : ""}</td>
+                                    <td className="text-right pr-3 font-mono text-orange-300">{fmt(row.fund)}</td>
+                                    <td className={`text-right pr-3 font-mono ${row.gains >= 0 ? "text-cyan-400/80" : "text-slate-500"}`}>{row.gains > 0 ? "+" : ""}{fmt(row.gains)}</td>
+                                    {row.dce > 0 && <td className="text-right pr-3 font-mono text-slate-400">{fmt(row.dce)}</td>}
+                                    {row.dce > 0 && (
+                                      <td className={`text-right font-mono font-bold ${row.coverage >= 1 ? "text-green-400" : row.coverage >= 0.85 ? "text-yellow-400" : "text-red-400"}`}>
+                                        {fmtPct(row.coverage * 100)}
+                                      </td>
+                                    )}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-lg border border-slate-700/40 bg-slate-800/30 text-sm text-slate-400 text-center">
+                        Enter a Projected Completion Year, Current Fund Balance (Section 2), and DCE Total (Section 3) to activate the live projection calculator.
+                      </div>
+                    )}
                   </>
                 )}
 
                 {sec.id === "shortfall" && (
                   <>
+                    {/* ── Today's Status ── */}
                     {minAmt > 0 && totalFunding > 0 ? (
                       <div className={`p-4 rounded border ${isAdequate ? "bg-green-950/40 border-green-700/50" : "bg-red-950/40 border-red-700/50"}`}>
+                        <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 font-mono">Current Status (As of Today)</p>
                         <div className="flex items-center gap-2 mb-2">
                           {isAdequate
                             ? <><CheckCircle2 className="h-5 w-5 text-green-400" /><span className="text-green-300 font-semibold">Funding Adequate</span></>
@@ -469,12 +653,34 @@ export default function FundingPlan() {
                         </div>
                         <div className="grid grid-cols-3 gap-4 text-sm">
                           <div><span className="text-slate-400">Available:</span> <strong className="text-white">{fmt(totalFunding)}</strong></div>
-                          <div><span className="text-slate-400">Required:</span> <strong className="text-orange-400">{fmt(minAmt)}</strong></div>
+                          <div><span className="text-slate-400">Required (NRC Min):</span> <strong className="text-orange-400">{fmt(minAmt)}</strong></div>
                           <div><span className="text-slate-400">{isAdequate ? "Surplus" : "Shortfall"}:</span> <strong className={isAdequate ? "text-green-400" : "text-red-400"}>{fmt(Math.abs(shortfall))}</strong></div>
                         </div>
                       </div>
                     ) : (
                       <p className="text-slate-500 text-sm">Complete Sections 2 and 4 to see the shortfall/surplus analysis.</p>
+                    )}
+
+                    {/* ── Projected at Completion ── */}
+                    {projectionCalc && projectionCalc.netAtCompletion != null && (
+                      <div className={`p-4 rounded border ${projectionCalc.netAtCompletion >= 0 ? "bg-green-950/30 border-green-700/40" : "bg-red-950/30 border-red-700/40"}`}>
+                        <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 font-mono">Projected Status at Completion ({d.projectedCompletionYear})</p>
+                        <div className="flex items-center gap-2 mb-3">
+                          {projectionCalc.netAtCompletion >= 0
+                            ? <><TrendingUp className="h-5 w-5 text-green-400" /><span className="text-green-300 font-semibold">Projected Fully Funded — {projectionCalc.coverageRatio != null ? fmtPct(projectionCalc.coverageRatio * 100) : "—"} Coverage</span></>
+                            : <><TrendingDown className="h-5 w-5 text-red-400" /><span className="text-red-300 font-semibold">Projected Shortfall at Completion — Corrective Action Required</span></>
+                          }
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                          <div><span className="text-slate-400">Projected Fund:</span> <strong className="text-orange-300 font-mono">{fmt(projectionCalc.fvTotal)}</strong></div>
+                          <div><span className="text-slate-400">Capital Gains:</span> <strong className="text-cyan-400 font-mono">+{fmt(projectionCalc.capitalGains)}</strong></div>
+                          <div><span className="text-slate-400">Escalated DCE:</span> <strong className="text-slate-300 font-mono">{fmt(projectionCalc.dceAtCompletion)}</strong></div>
+                          <div><span className="text-slate-400">{projectionCalc.netAtCompletion >= 0 ? "Surplus" : "Shortfall"}:</span> <strong className={projectionCalc.netAtCompletion >= 0 ? "text-green-400 font-mono" : "text-red-400 font-mono"}>{fmt(Math.abs(projectionCalc.netAtCompletion))}</strong></div>
+                        </div>
+                        <p className="text-[10px] text-slate-500 mt-2">
+                          Return rate {d.investmentReturnRate || "2.0"}%/yr · Escalation {d.escalationRate || "3.5"}%/yr · Real net return {fmtPct(projectionCalc.realNetReturn * 100)} · {projectionCalc.n} years · NUREG-1757 Vol. 3 §4 methodology
+                        </p>
+                      </div>
                     )}
                     {!isAdequate && minAmt > 0 && (
                       <div>
