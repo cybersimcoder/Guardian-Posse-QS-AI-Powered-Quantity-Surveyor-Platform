@@ -16,7 +16,7 @@
 import { useState, useMemo } from "react";
 import {
   DollarSign, Plus, Trash2, Printer, Info, BarChart3,
-  ChevronDown, ChevronUp, CheckCircle2, AlertTriangle,
+  ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, ExternalLink, Send,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -571,6 +571,50 @@ export default function DecomCostEstimate() {
           )}
         </CardContent>
       </Card>
+
+      {/* Send to Guardian QS Funding Plan */}
+      {grandTotal > 0 && (
+        <Card className="border-emerald-500/30 bg-emerald-500/5">
+          <CardContent className="py-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-start gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <Send className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Send to Guardian QS Funding Plan</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Export this DCE ({escalatedTotal > 0 ? `$${(escalatedTotal / 1_000_000).toFixed(2)}M escalated` : `$${(grandTotal / 1_000_000).toFixed(2)}M base`}) to the Guardian QS Decommissioning Funding Plan for 10 CFR 50.75 trust fund adequacy analysis.
+                  </p>
+                  {facilityName && (
+                    <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Facility: {facilityName} · Type: {facilityType.toUpperCase()} · Escalation: {escalationRate}%/yr</p>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  try {
+                    localStorage.setItem("gqs-dce-prefill", JSON.stringify({
+                      facilityName,
+                      facilityType,
+                      totalDCE: grandTotal,
+                      escalatedDCE: escalatedTotal > 0 ? escalatedTotal : grandTotal,
+                      escalationRate,
+                      baseYear,
+                      updatedAt: new Date().toISOString(),
+                    }));
+                  } catch { /* localStorage unavailable */ }
+                  window.open("/guardian-qs/funding-plan", "_blank");
+                }}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-semibold hover:bg-emerald-500/25 transition-colors shrink-0"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open Guardian QS Funding Plan
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Regulatory info */}
       <div className="bg-muted/20 border border-border/40 rounded-lg p-3 text-xs text-muted-foreground">

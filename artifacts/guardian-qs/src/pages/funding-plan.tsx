@@ -15,7 +15,7 @@ import { useState, useMemo, useEffect } from "react";
 import { HubAutoFill } from "@/components/HubAutoFill";
 import {
   DollarSign, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
-  TrendingUp, TrendingDown, AlertTriangle, Info, Building2, CalendarDays,
+  TrendingUp, TrendingDown, AlertTriangle, Info, Building2, CalendarDays, ExternalLink, X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -111,10 +111,21 @@ function secComplete(id: string, d: DFPState): boolean {
   }
 }
 
+interface DcePrefill {
+  facilityName: string; facilityType: string;
+  totalDCE: number; escalatedDCE: number;
+  escalationRate: number; baseYear: number; updatedAt: string;
+}
+function readDcePrefill(): DcePrefill | null {
+  try { return JSON.parse(localStorage.getItem("gqs-dce-prefill") ?? "null"); } catch { return null; }
+}
+
 export default function FundingPlan() {
   const [d, setD] = useState<DFPState>(defaultState);
   const [open, setOpen] = useState<Record<string, boolean>>({ facility: true });
   const [hubApplied, setHubApplied] = useState(0);
+  const [dcePrefill, setDcePrefill] = useState<DcePrefill | null>(readDcePrefill);
+  const [dcePrefillDismissed, setDcePrefillDismissed] = useState(false);
   const applyHub = (hub: import("@/hooks/useProjectHub").ProjectHub) => {
     const termYear = hub.projectedTerminationDate ? hub.projectedTerminationDate.split("-")[0] : "";
     setD(p => ({
@@ -260,6 +271,47 @@ export default function FundingPlan() {
       </div>
 
       <div className="print:hidden">
+        {/* DCE Prefill Banner — from Kojie Tools DecomCostEstimate */}
+        {dcePrefill != null && !dcePrefillDismissed && (
+          <div className="mb-4 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/8 px-4 py-3">
+            <ExternalLink className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-emerald-300">Kojie Tools DCE Available</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                A Decommissioning Cost Estimate of{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  ${(dcePrefill.escalatedDCE / 1_000_000).toFixed(2)}M
+                </span>{" "}
+                (escalated) was exported from Kojie Tools
+                {dcePrefill.facilityName ? ` for ${dcePrefill.facilityName}` : ""}.
+                Apply it to the Cost Estimate section below?
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  setD(p => ({
+                    ...p,
+                    facilityName:     dcePrefill.facilityName || p.facilityName,
+                    currentDCETotal:  String(Math.round(dcePrefill.escalatedDCE)),
+                    escalationRate:   String(dcePrefill.escalationRate),
+                  }));
+                  setDcePrefillDismissed(true);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+              >
+                Apply
+              </button>
+              <button
+                onClick={() => setDcePrefillDismissed(true)}
+                className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">

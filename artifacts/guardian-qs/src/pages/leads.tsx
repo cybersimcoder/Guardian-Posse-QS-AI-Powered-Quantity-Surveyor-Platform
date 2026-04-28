@@ -140,6 +140,25 @@ export default function Leads() {
     return { wonRevenue, pipelineValue, winCount, lostCount, decidedCount, winRatePct, winValueRatePct, avgDealSize, bySource };
   }, [leads, pipeline]);
 
+  // Persist pipeline analytics to localStorage → Program Dashboard reads without admin API key
+  useEffect(() => {
+    if (leads.length === 0) return;
+    try {
+      localStorage.setItem("gqs-bd-analytics", JSON.stringify({
+        pipelineValue:    analytics.pipelineValue,
+        wonRevenue:       analytics.wonRevenue,
+        winRatePct:       analytics.winRatePct,
+        winValueRatePct:  analytics.winValueRatePct,
+        avgDealSize:      analytics.avgDealSize,
+        winCount:         analytics.winCount,
+        lostCount:        analytics.lostCount,
+        decidedCount:     analytics.decidedCount,
+        totalLeads:       leads.length,
+        updatedAt:        new Date().toISOString(),
+      }));
+    } catch { /* localStorage unavailable */ }
+  }, [analytics, leads.length]);
+
   return (
     <div className="p-6 md:p-10 space-y-8 max-w-7xl mx-auto">
       {/* Header */}

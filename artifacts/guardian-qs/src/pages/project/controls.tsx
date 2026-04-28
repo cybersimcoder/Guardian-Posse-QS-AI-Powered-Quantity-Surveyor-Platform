@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -169,6 +169,16 @@ export default function ProjectControls() {
     try { return JSON.parse(localStorage.getItem(`gqs-cd-${projectId}`) ?? "{}"); }
     catch { return {}; }
   });
+  const [dfpCoverage, setDfpCoverage] = useState<{ coverageRatio: number; coveragePct: number; netAtCompletion: number; facilityName: string; completionYear: string } | null>(() => {
+    try { return JSON.parse(localStorage.getItem("gqs-dfp-coverage") ?? "null"); } catch { return null; }
+  });
+  useEffect(() => {
+    const refresh = () => {
+      try { setDfpCoverage(JSON.parse(localStorage.getItem("gqs-dfp-coverage") ?? "null")); } catch { /* ignore */ }
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
   const markCdComplete = (cd: string) => {
     const next = { ...cdOverrides, [cd]: "complete" };
     setCdOverrides(next);
@@ -583,6 +593,40 @@ export default function ProjectControls() {
             </>
           )}
           <span className="text-muted-foreground/40 ml-auto font-mono text-[10px]">ANSI EIA-748 §5 — cost per reporting period</span>
+        </div>
+      )}
+
+      {/* Trust Fund Adequacy Alert — appears when EAC > BAC and Funding Plan data is available */}
+      {eac != null && bac > 0 && eac > bac && dfpCoverage != null && (
+        <div className={cn(
+          "flex items-start gap-3 rounded-xl border px-4 py-3",
+          dfpCoverage.netAtCompletion >= (eac - bac)
+            ? "border-yellow-500/30 bg-yellow-500/5"
+            : "border-red-500/30 bg-red-500/5"
+        )}>
+          <AlertTriangle className={cn("w-4 h-4 mt-0.5 shrink-0", dfpCoverage.netAtCompletion >= (eac - bac) ? "text-yellow-400" : "text-red-400")} />
+          <div className="flex-1 min-w-0">
+            <p className={cn("text-sm font-semibold", dfpCoverage.netAtCompletion >= (eac - bac) ? "text-yellow-300" : "text-red-300")}>
+              {dfpCoverage.netAtCompletion >= (eac - bac) ? "Cost Overrun — Trust Fund Surplus Covers Exposure" : "Cost Overrun — Trust Fund Surplus Insufficient"}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              EAC exceeds BAC by{" "}
+              <span className="font-mono font-semibold text-foreground">{fmt$(eac - bac)}</span>
+              {" "}(CPI-based overrun projection). Decommissioning fund surplus at completion:{" "}
+              <span className={cn("font-mono font-semibold", dfpCoverage.netAtCompletion >= 0 ? "text-green-400" : "text-red-400")}>
+                {dfpCoverage.netAtCompletion >= 0 ? "+" : ""}{fmt$(dfpCoverage.netAtCompletion)}
+              </span>
+              {" "}— {dfpCoverage.netAtCompletion >= (eac - bac) ? "adequate" : "insufficient"} to cover the projected overrun.
+            </p>
+            <div className="flex items-center gap-3 mt-1.5 text-[10px] font-mono text-muted-foreground flex-wrap">
+              <span>Facility: {dfpCoverage.facilityName || "—"}</span>
+              <span>·</span>
+              <span>Fund target year: {dfpCoverage.completionYear}</span>
+              <span>·</span>
+              <span>Fund coverage: {dfpCoverage.coveragePct.toFixed(0)}% of DCE</span>
+              <Link href="/funding-plan" className="text-primary hover:underline ml-auto">Open Funding Plan →</Link>
+            </div>
+          </div>
         </div>
       )}
 

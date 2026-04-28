@@ -241,9 +241,18 @@ interface RiskEmvEntry {
   emv: number; totalCostExposure: number; totalScheduleExposure: number;
   openCount: number; highCount: number; updatedAt: string;
 }
+interface BdAnalytics {
+  pipelineValue: number; wonRevenue: number;
+  winRatePct: number | null; winValueRatePct: number | null; avgDealSize: number | null;
+  winCount: number; lostCount: number; decidedCount: number; totalLeads: number;
+  updatedAt: string;
+}
 
 function readDfpCoverage(): DfpCoverage | null {
   try { return JSON.parse(localStorage.getItem("gqs-dfp-coverage") ?? "null"); } catch { return null; }
+}
+function readBdAnalytics(): BdAnalytics | null {
+  try { return JSON.parse(localStorage.getItem("gqs-bd-analytics") ?? "null"); } catch { return null; }
 }
 function readPortfolioRisk(): { emv: number; costExposure: number; open: number; high: number } | null {
   try {
@@ -261,10 +270,15 @@ function readPortfolioRisk(): { emv: number; costExposure: number; open: number;
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
   const [portfolioRisk, setPortfolioRisk] = useState<{ emv: number; costExposure: number; open: number; high: number } | null>(readPortfolioRisk);
+  const [bdAnalytics, setBdAnalytics] = useState<BdAnalytics | null>(readBdAnalytics);
 
   // Refresh localStorage-backed data whenever the tab becomes visible (user may have updated the Risk Register or Funding Plan)
   useEffect(() => {
-    const refresh = () => { setDfpCoverage(readDfpCoverage()); setPortfolioRisk(readPortfolioRisk()); };
+    const refresh = () => {
+      setDfpCoverage(readDfpCoverage());
+      setPortfolioRisk(readPortfolioRisk());
+      setBdAnalytics(readBdAnalytics());
+    };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, []);
@@ -643,6 +657,66 @@ export default function ProgramDashboard() {
                 </p>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* BD Pipeline Health Panel */}
+      {bdAnalytics != null && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold text-sm">Business Development Pipeline</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">Live from BD Pipeline · {bdAnalytics.totalLeads} contacts</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/50">
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Active Pipeline Value</p>
+              <p className="text-2xl font-bold font-mono text-primary">
+                {bdAnalytics.pipelineValue >= 1_000_000
+                  ? `$${(bdAnalytics.pipelineValue / 1_000_000).toFixed(1)}M`
+                  : bdAnalytics.pipelineValue >= 1_000
+                  ? `$${(bdAnalytics.pipelineValue / 1_000).toFixed(0)}K`
+                  : `$${bdAnalytics.pipelineValue.toLocaleString()}`}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Across all active + won contacts</p>
+            </div>
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Win Rate</p>
+              <p className={cn("text-2xl font-bold font-mono", bdAnalytics.winRatePct == null ? "text-muted-foreground" : bdAnalytics.winRatePct >= 50 ? "text-green-400" : "text-yellow-400")}>
+                {bdAnalytics.winRatePct != null ? bdAnalytics.winRatePct.toFixed(0) + "%" : "—"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">{bdAnalytics.winCount}W / {bdAnalytics.lostCount}L of {bdAnalytics.decidedCount} decided</p>
+            </div>
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Revenue Won</p>
+              <p className="text-2xl font-bold font-mono text-green-400">
+                {bdAnalytics.wonRevenue >= 1_000_000
+                  ? `$${(bdAnalytics.wonRevenue / 1_000_000).toFixed(1)}M`
+                  : bdAnalytics.wonRevenue >= 1_000
+                  ? `$${(bdAnalytics.wonRevenue / 1_000).toFixed(0)}K`
+                  : `$${bdAnalytics.wonRevenue.toLocaleString()}`}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Closed-won contract value</p>
+            </div>
+            <div className="p-5">
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Avg Deal Size</p>
+              <p className="text-2xl font-bold font-mono text-foreground">
+                {bdAnalytics.avgDealSize != null
+                  ? bdAnalytics.avgDealSize >= 1_000_000
+                    ? `$${(bdAnalytics.avgDealSize / 1_000_000).toFixed(1)}M`
+                    : `$${(bdAnalytics.avgDealSize / 1_000).toFixed(0)}K`
+                  : "—"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Per won contract · {bdAnalytics.winCount} closed</p>
+            </div>
+          </div>
+          <div className="px-5 py-2.5 bg-muted/5 border-t border-border/30 flex items-center gap-3 text-xs text-muted-foreground">
+            <Link href="/leads" className="text-primary hover:underline flex items-center gap-1">
+              <ArrowRight className="w-3 h-3" /> Open BD Pipeline
+            </Link>
+            <span className="text-muted-foreground/40">·</span>
+            <span>Value win rate: {bdAnalytics.winValueRatePct != null ? bdAnalytics.winValueRatePct.toFixed(0) + "%" : "—"} (won $ ÷ decided $)</span>
           </div>
         </div>
       )}
