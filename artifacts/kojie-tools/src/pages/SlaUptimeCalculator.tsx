@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Shield, Plus, Trash2, Copy, Check, TrendingUp } from "lucide-react";
+import { bridgeSla } from "@/lib/calcDataBridge";
 import SiteMeta from "@/components/SiteMeta";
 
 const PERIODS = [
@@ -48,6 +49,15 @@ export default function SlaUptimeCalculator() {
 
   const pct = useMemo(() => Math.min(100, Math.max(0, parseFloat(sla) || 0)), [sla]);
   const downPct = 1 - pct / 100;
+
+  useEffect(() => {
+    if (!pct) return;
+    bridgeSla.save({
+      slaPercent: pct,
+      downtimeYearMin: 525600 * (1 - pct / 100),
+      downtimeMonthMin: 43800 * (1 - pct / 100),
+    });
+  }, [pct]);
 
   const rows = PERIODS.map(p => ({
     ...p,

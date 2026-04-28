@@ -6,7 +6,7 @@ import {
   CheckCircle2, AlertCircle, DollarSign, Loader2, ExternalLink,
   Radiation, ShieldAlert, Info, ChevronDown, ChevronUp,
   ArrowRight, BookOpen, CalendarDays, Layers, FileBarChart2,
-  Network, Truck,
+  Network, Truck, Activity, Wifi,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -297,11 +297,30 @@ function readScPortfolio(): ScPortfolio | null {
   } catch { return null; }
 }
 
+const BRIDGE_TTL_MS = 24 * 60 * 60 * 1000;
+function loadBridgeItem<T extends object>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as T & { _ts?: number };
+    if (data._ts && Date.now() - data._ts > BRIDGE_TTL_MS) { localStorage.removeItem(key); return null; }
+    return data;
+  } catch { return null; }
+}
+
+interface MtbfBridge { availability_pct: number; mtbf_hr: number; mttr_hr: number; failureRate: number; }
+interface SlaBridge  { slaPercent: number; downtimeYearMin: number; downtimeMonthMin: number; }
+
+function readMtbfBridge(): MtbfBridge | null { return loadBridgeItem<MtbfBridge>("kojie_bridge_mtbf"); }
+function readSlaBridge(): SlaBridge | null    { return loadBridgeItem<SlaBridge>("kojie_bridge_sla"); }
+
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
   const [portfolioRisk, setPortfolioRisk] = useState<{ emv: number; costExposure: number; open: number; high: number } | null>(readPortfolioRisk);
   const [bdAnalytics, setBdAnalytics] = useState<BdAnalytics | null>(readBdAnalytics);
   const [scPortfolio, setScPortfolio] = useState<ScPortfolio | null>(readScPortfolio);
+  const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(readMtbfBridge);
+  const [slaBridge, setSlaBridge]   = useState<SlaBridge | null>(readSlaBridge);
 
   // Refresh localStorage-backed data whenever the tab becomes visible (user may have updated the Risk Register or Funding Plan)
   useEffect(() => {
@@ -310,6 +329,8 @@ export default function ProgramDashboard() {
       setPortfolioRisk(readPortfolioRisk());
       setBdAnalytics(readBdAnalytics());
       setScPortfolio(readScPortfolio());
+      setMtbfBridge(readMtbfBridge());
+      setSlaBridge(readSlaBridge());
     };
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
@@ -820,6 +841,114 @@ export default function ProgramDashboard() {
               {scPortfolio.totalCritical > 0 || scPortfolio.totalOverdue > 0
                 ? `⚠ ${scPortfolio.totalCritical} critical vendor${scPortfolio.totalCritical !== 1 ? "s" : ""} + ${scPortfolio.totalOverdue} overdue action${scPortfolio.totalOverdue !== 1 ? "s" : ""} require attention — open a project's Supply Chain Intelligence to resolve.`
                 : "Supply chain portfolio is healthy. Visit Supply Chain Intelligence on any project to maintain vendor qualifications."}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Infrastructure Reliability Benchmark Panel */}
+      {(mtbfBridge != null || slaBridge != null) && (
+        <div className="border border-border/60 rounded-xl overflow-hidden">
+          <div className="bg-muted/10 px-5 py-3 border-b border-border/40 flex items-center gap-2">
+            <Activity className="w-4 h-4 text-orange-400" />
+            <h2 className="font-semibold text-sm">Infrastructure Reliability Benchmark</h2>
+            <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+              Live from Kojie Tools · updates on calculator run
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/50">
+            {/* MTBF / System Reliability */}
+            <div className="p-5">
+              <div className="flex items-center gap-1.5 mb-3">
+                <Activity className="w-3.5 h-3.5 text-orange-400" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Mechanical Reliability (MTBF)</span>
+              </div>
+              {mtbfBridge != null ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Availability</p>
+                    <p className={cn("text-xl font-bold font-mono",
+                      mtbfBridge.availability_pct >= 99.99 ? "text-emerald-400" :
+                      mtbfBridge.availability_pct >= 99.9  ? "text-lime-400" :
+                      mtbfBridge.availability_pct >= 99    ? "text-yellow-400" : "text-red-400"
+                    )}>{mtbfBridge.availability_pct.toFixed(3)}%</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {mtbfBridge.availability_pct >= 99.99 ? "Five-nines — Fault Tolerant" :
+                       mtbfBridge.availability_pct >= 99.9  ? "Four-nines — High Avail." :
+                       mtbfBridge.availability_pct >= 99    ? "Two-nines — Carrier Grade" :
+                       mtbfBridge.availability_pct >= 95    ? "One-nine — Commercial" : "< 95% — Needs Improvement"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">MTBF</p>
+                    <p className="text-xl font-bold font-mono text-foreground">
+                      {mtbfBridge.mtbf_hr >= 8760
+                        ? `${(mtbfBridge.mtbf_hr / 8760).toFixed(1)} yr`
+                        : mtbfBridge.mtbf_hr >= 168
+                        ? `${(mtbfBridge.mtbf_hr / 168).toFixed(1)} wk`
+                        : `${mtbfBridge.mtbf_hr.toFixed(1)} hr`}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      MTTR {mtbfBridge.mttr_hr.toFixed(1)} hr · λ {mtbfBridge.failureRate.toExponential(2)}/hr
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">
+                  Run MTBF/MTTR Calculator in Kojie Tools — Mechanical tab to populate.
+                </p>
+              )}
+            </div>
+            {/* SLA Uptime Benchmark */}
+            <div className="p-5">
+              <div className="flex items-center gap-1.5 mb-3">
+                <Wifi className="w-3.5 h-3.5 text-sky-400" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">System SLA Benchmark (Computer)</span>
+              </div>
+              {slaBridge != null ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">SLA Tier</p>
+                    <p className={cn("text-xl font-bold font-mono",
+                      slaBridge.slaPercent >= 99.999 ? "text-emerald-400" :
+                      slaBridge.slaPercent >= 99.99  ? "text-lime-400" :
+                      slaBridge.slaPercent >= 99.9   ? "text-yellow-400" : "text-orange-400"
+                    )}>{slaBridge.slaPercent.toFixed(slaBridge.slaPercent >= 99.99 ? 3 : 1)}%</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {slaBridge.slaPercent >= 99.999 ? "Five Nines (99.999%)" :
+                       slaBridge.slaPercent >= 99.99  ? "Four Nines (99.99%)" :
+                       slaBridge.slaPercent >= 99.9   ? "Three Nines (99.9%)" :
+                       slaBridge.slaPercent >= 99     ? "Two Nines (99%)" : "< 99% SLA"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Allowed Downtime</p>
+                    <p className="text-xl font-bold font-mono text-foreground">
+                      {slaBridge.downtimeYearMin < 60
+                        ? `${slaBridge.downtimeYearMin.toFixed(1)} min/yr`
+                        : slaBridge.downtimeYearMin < 1440
+                        ? `${(slaBridge.downtimeYearMin / 60).toFixed(1)} hr/yr`
+                        : `${(slaBridge.downtimeYearMin / 1440).toFixed(1)} d/yr`}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {slaBridge.downtimeMonthMin < 60
+                        ? `${slaBridge.downtimeMonthMin.toFixed(1)} min/mo`
+                        : `${(slaBridge.downtimeMonthMin / 60).toFixed(1)} hr/mo`}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground italic">
+                  Run SLA &amp; Uptime Calculator in Kojie Tools — Computer tab to populate.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="px-5 py-2 border-t border-border/30 bg-muted/5">
+            <span className="text-[10px] font-mono text-muted-foreground">
+              {mtbfBridge == null && slaBridge == null
+                ? "Open Kojie Tools to populate reliability benchmarks."
+                : "Benchmarks refresh automatically when this tab regains focus."}
             </span>
           </div>
         </div>

@@ -212,3 +212,38 @@ export const bridgeAlara = {
   load: () => load<AlaraBridgeData>(K_ALARA),
   clear: () => { try { localStorage.removeItem(K_ALARA); } catch {} },
 };
+
+// ── MTBF / System Reliability (mechanical → Guardian QS Program Dashboard) ────
+// Written by: MTBFCalculator.tsx on every successful calculation
+// Read by:    Guardian QS Program Dashboard → Infrastructure Reliability panel
+export interface MtbfBridgeData {
+  availability_pct: number;
+  mtbf_hr: number;
+  mttr_hr: number;
+  failureRate: number;
+}
+
+const K_MTBF = "kojie_bridge_mtbf";
+
+export const bridgeMtbf = {
+  save: (data: MtbfBridgeData) => save(K_MTBF, data),
+  load: () => load<MtbfBridgeData>(K_MTBF),
+  clear: () => { try { localStorage.removeItem(K_MTBF); } catch {} },
+};
+
+// ── SLA Uptime benchmark (computer → Guardian QS Program Dashboard) ───────────
+// Written by: SlaUptimeCalculator.tsx on every SLA% input change
+// Read by:    Guardian QS Program Dashboard → Infrastructure Reliability panel
+export interface SlaBridgeData {
+  slaPercent: number;
+  downtimeYearMin: number;
+  downtimeMonthMin: number;
+}
+
+const K_SLA = "kojie_bridge_sla";
+
+export const bridgeSla = {
+  save: (data: SlaBridgeData) => save(K_SLA, data),
+  load: () => load<SlaBridgeData>(K_SLA),
+  clear: () => { try { localStorage.removeItem(K_SLA); } catch {} },
+};

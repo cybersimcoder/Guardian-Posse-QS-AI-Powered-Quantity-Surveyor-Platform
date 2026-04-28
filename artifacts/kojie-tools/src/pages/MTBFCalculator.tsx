@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { bridgeMtbf } from "@/lib/calcDataBridge";
 import SiteMeta from "@/components/SiteMeta";
 import SaveToProject from "@/components/SaveToProject";
 import { Label } from "@/components/ui/label";
@@ -34,6 +35,16 @@ export default function MTBFCalculator() {
   };
   const [result, setResult] = useState<null | Result>(null);
   const [error,  setError]  = useState("");
+
+  useEffect(() => {
+    if (!result) return;
+    bridgeMtbf.save({
+      availability_pct: result.availability * 100,
+      mtbf_hr: result.mtbf,
+      mttr_hr: result.mttr,
+      failureRate: result.failureRate,
+    });
+  }, [result]);
 
   function calculate() {
     setError(""); setResult(null);
