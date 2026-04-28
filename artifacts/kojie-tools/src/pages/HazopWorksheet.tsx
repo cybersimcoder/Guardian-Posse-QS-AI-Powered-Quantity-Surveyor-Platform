@@ -428,7 +428,19 @@ export default function HazopWorksheet() {
           <div className="mt-3 flex items-start gap-2 p-3 rounded-lg border border-orange-500/20 bg-orange-500/5">
             <AlertTriangle className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
             <p className="text-[10px] text-muted-foreground leading-relaxed">
-              HAZOP findings with HIGH or CRITICAL risk scores should be escalated to a LOPA study to verify adequate risk reduction. Use the <strong className="text-foreground">LOPA Calculator</strong> (linked in the Oil &amp; Gas menu) to evaluate IPL credit requirements.
+              HAZOP findings with HIGH or CRITICAL risk scores require a LOPA study to verify that the remaining independent protection layers provide adequate risk reduction to meet your tolerable risk frequency.
+              </p>
+              <div className="flex items-center gap-2 mt-2">
+                <a href="/autospec/lopa"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 border border-orange-500/30 text-xs font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors">
+                  Run LOPA Calculator →
+                </a>
+                <a href="/bow-tie-analyzer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors">
+                  Build Bow-Tie →
+                </a>
+              </div>
+              <p className="text-[10px] text-muted-foreground/60 mt-1 hidden">placeholder
             </p>
           </div>
         </div>

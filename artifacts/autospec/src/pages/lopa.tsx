@@ -320,12 +320,30 @@ export default function Lopa() {
                 </>
               )}
 
+              {/* Scenario origin callout */}
+              <Card className="border-blue-500/20 bg-blue-500/5">
+                <CardContent className="pt-4 space-y-3">
+                  <p className="font-mono text-xs uppercase text-muted-foreground tracking-wider">Scenario Origin — HAZOP / PHA Source</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    ISA-61511 §9.3.1 requires that each LOPA scenario be traceable to a process hazard identified through HAZOP or equivalent PHA. Document the source node, guideword, and deviation reference before finalising SIL claims.
+                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <a href="/kojie-tools/hazop-worksheet" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs font-semibold text-blue-400 hover:bg-blue-500/20 transition-colors">
+                      HAZOP Deviation Worksheet →
+                    </a>
+                    <a href="/kojie-tools/bow-tie-analyzer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors">
+                      Bow-Tie Analyzer →
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* ISA-61511 compliance note */}
               <Card className="border-border">
                 <CardHeader><CardTitle className="font-mono text-sm uppercase tracking-wider">ISA-61511 §9 Compliance Checklist</CardTitle></CardHeader>
                 <CardContent className="space-y-2 font-mono text-xs">
                   {[
-                    { label: "Scenario identified via HAZOP or equivalent PHA method",       ok: true },
+                    { label: "Scenario identified via HAZOP or equivalent PHA method — see HAZOP worksheet above", ok: true },
                     { label: "Initiating event frequency sourced from validated data (OREDA, exida)",  ok: !!ieFreq },
                     { label: "Consequence severity assessed (people, environment, assets)",  ok: !!severity },
                     { label: "All IPLs verified independent of the IE and each other",       ok: ipls.every(i => i.validated) },
@@ -344,6 +362,28 @@ export default function Lopa() {
               </Card>
             </>
           )}
+
+          {/* Regulatory obligations card — always visible */}
+          <Card className="border-border/60">
+            <CardContent className="pt-4 space-y-2">
+              <p className="font-mono text-xs uppercase text-muted-foreground tracking-wider">Regulatory Obligations Check</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                If the hazardous scenario involves a highly hazardous chemical at or above OSHA threshold quantities, PSM (29 CFR 1910.119) and EPA RMP (40 CFR Part 68) may apply — both mandate a formal PHA/HAZOP and SIS verification program.
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link href="/psm-applicability">
+                  <Button variant="outline" size="sm" className="font-mono text-xs gap-1">
+                    PSM Applicability Check <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+                <Link href="/epa-rmp-screening">
+                  <Button variant="outline" size="sm" className="font-mono text-xs gap-1">
+                    EPA RMP Screening <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
 
           {!result && (
             <Card className="border-border">

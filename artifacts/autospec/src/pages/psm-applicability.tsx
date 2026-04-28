@@ -25,7 +25,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, CheckCircle2, PlusCircle, Trash2, ChevronDown, Info, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, PlusCircle, Trash2, ChevronDown, Info, ShieldAlert, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -190,10 +191,29 @@ export default function PsmApplicability() {
               : "No PSM threshold exceeded — not covered under 29 CFR 1910.119"}
           </p>
           {psmTriggered && (
-            <p className="text-red-400/80 text-xs mt-1">
-              Triggered by: {triggeredChems.join(", ")}
-              {rmpTriggered && " · EPA RMP (40 CFR Part 68) may also apply"}
-            </p>
+            <div className="mt-1 space-y-2">
+              <p className="text-red-400/80 text-xs">
+                Triggered by: {triggeredChems.join(", ")}
+              </p>
+              {rmpTriggered && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs text-orange-400/80">EPA RMP (40 CFR Part 68) also triggered — worst-case and alternative release scenario modelling required.</span>
+                  <Link href="/epa-rmp-screening">
+                    <Button size="sm" variant="outline" className="text-xs h-6 px-2 gap-1 border-orange-500/40 text-orange-400 hover:bg-orange-500/10">
+                      EPA RMP Screening <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
+              <div className="flex items-center gap-2 flex-wrap">
+                <Link href="/lopa">
+                  <Button size="sm" variant="outline" className="text-xs h-6 px-2 gap-1 border-border">
+                    LOPA Calculator <ArrowRight className="w-3 h-3" />
+                  </Button>
+                </Link>
+                <span className="text-xs text-muted-foreground">Quantify risk reduction required for SIL-rated SIS per ISA-61511 §9</span>
+              </div>
+            </div>
           )}
           {!psmTriggered && (
             <p className="text-green-400/70 text-xs mt-1">

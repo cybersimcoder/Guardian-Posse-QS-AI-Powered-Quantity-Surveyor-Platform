@@ -830,6 +830,31 @@ export default function ProjectControls() {
       {activeTab === "changes" && (
         <div className="space-y-6">
 
+          {/* Cross-links to upstream sources */}
+          <div className="flex flex-wrap gap-2 items-center">
+            <span className="text-xs text-muted-foreground">Raise from:</span>
+            <Link href={`/projects/${projectId}/risk`}>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                Risk Register →
+              </button>
+            </Link>
+            <Link href={`/projects/${projectId}/issue-log`}>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors">
+                Issue Log →
+              </button>
+            </Link>
+            <Link href={`/projects/${projectId}/monte-carlo`}>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors">
+                Monte Carlo →
+              </button>
+            </Link>
+            <Link href={`/projects/${projectId}/risk-report`}>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors">
+                Risk Report →
+              </button>
+            </Link>
+          </div>
+
           {/* Change Distribution Chart + Summary Cards */}
           {changes.length > 0 && (
             <div className="grid md:grid-cols-2 gap-4">
