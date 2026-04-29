@@ -501,8 +501,51 @@
   border-color: hsl(220 14% 80%);
 }
 
-/* ── Border color restore for sections that are always dark ─────────────── */
+/* ── Regulations Library: always dark regardless of theme ─────────────────
+   The library uses a rich midnight navy bg. In light mode, CSS vars flip to
+   dark-text / white-cards — causing dark-on-dark and white-on-navy collisions.
+   Re-scope every key variable back to its dark-mode value so all Tailwind
+   utility classes (text-foreground, bg-card, etc.) resolve correctly here.  */
 .regulations-page { background-color: hsl(223, 48%, 7%); }
+
+.light .regulations-page {
+  /* ── CSS vars: locked to dark-mode values within this scope ──────────── */
+  --foreground:           210 40% 98%;
+  --card:                 222 47% 11%;
+  --card-foreground:      210 40% 98%;
+  --popover:              222 47% 11%;
+  --popover-foreground:   210 40% 98%;
+  --muted:                217 33% 17%;
+  --muted-foreground:     215 20% 65%;
+  --border:               217 33% 20%;
+  --input:                217 33% 20%;
+  color: hsl(210 40% 98%);
+}
+
+/* Undo light-mode card elevation — dark-on-dark needs no white shadow */
+.light .regulations-page .bg-card,
+.light .regulations-page [class~="bg-card"] {
+  box-shadow: none;
+}
+
+/* Undo light-mode input/border overrides inside the regulations page */
+.light .regulations-page input[type="text"],
+.light .regulations-page input[type="search"],
+.light .regulations-page input[type="number"],
+.light .regulations-page select,
+.light .regulations-page textarea {
+  background-color: hsl(217 33% 17%) !important;
+  border-color: hsl(217 33% 28%) !important;
+  color: hsl(210 40% 98%) !important;
+  box-shadow: none !important;
+}
+
+.light .regulations-page input:focus,
+.light .regulations-page input[type="search"]:focus,
+.light .regulations-page select:focus {
+  border-color: hsl(20 78% 45%) !important;
+  box-shadow: 0 0 0 3px rgba(159,64,18,.25) !important;
+}
 
 /* ── Print styles — clean single-page output for calculator results ───────── */
 @media print {
