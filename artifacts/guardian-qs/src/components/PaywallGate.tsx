@@ -53,7 +53,7 @@ const FEATURES = [
   },
   {
     icon: BookOpen,
-    text: "179 Regulations, Always Present",
+    text: "178 Regulations, Always Present",
     sub: "NRC 10 CFR 20, MARSSIM, KDHE, OSHA, DOT, NESHAPs mapped live to every active page — compliance context surfaced without asking for it",
   },
   {
@@ -71,7 +71,7 @@ const FEATURES = [
 const HERO_STATS = [
   { value: "200+", label: "Free calculators", sub: "spanning 22 engineering disciplines" },
   { value: "4×",   label: "AI agents",        sub: "consensus per every survey decision" },
-  { value: "179",  label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM" },
+  { value: "178",  label: "Regulations live", sub: "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM" },
   { value: "0",    label: "Word docs needed", sub: "NRC-ready reports generated in minutes" },
 ];
 

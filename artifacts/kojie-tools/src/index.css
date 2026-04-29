@@ -84,30 +84,33 @@
   --clr-chart-border:   rgba(0,0,0,.10);
   --clr-chart-grid:     rgba(0,0,0,.05);
 
-  /* ── Palette — clean neutral, professional light ─────────────────────────
-     Background: near-white with faint cool undertone (no heavy warm gray)
-     Card:       pure white  → clear lift off background
-     Border:     visible but not heavy — cool gray for clear structure
-     Muted fg:   dark enough for 4.5:1 at 9px font sizes                */
-  --background: 220 18% 96%;
+  /* ── Palette — warm stone professional light ──────────────────────────────
+     Background: warm stone slate — noticeably richer than bright white;
+                 harmonises with the orange brand accent, reads like
+                 engineering paper / polished slate.  ~5 pts darker than
+                 before → cards now clearly lift off the surface.
+     Card:       pure white — pops cleanly against the stone bg (high lift)
+     Border:     warm-tinted gray — matches bg hue, not cold/clinical
+     Muted fg:   slightly deeper for better small-text contrast             */
+  --background: 30 8% 91%;
   --foreground: 220 22% 10%;
   --card: 0 0% 100%;
   --card-foreground: 220 22% 10%;
   --popover: 0 0% 100%;
   --popover-foreground: 220 22% 10%;
-  --primary: 20 68% 36%;
+  --primary: 20 78% 35%;
   --primary-foreground: 0 0% 100%;
   --secondary: 38 45% 38%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 220 14% 92%;
-  --muted-foreground: 220 14% 34%;
-  --accent: 20 68% 36%;
+  --muted: 30 8% 87%;
+  --muted-foreground: 220 14% 36%;
+  --accent: 20 78% 35%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 78% 46%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 14% 80%;
-  --input: 0 0% 99%;
-  --ring: 20 68% 36%;
+  --border: 30 8% 82%;
+  --input: 0 0% 100%;
+  --ring: 20 78% 35%;
 
   /* ── Warm amber/orange palette for light mode ────────────────────────── */
   --color-amber-300: oklch(0.62 0.14 68);
@@ -325,10 +328,11 @@
    Ensuring the light theme looks intentional, not inverted-dark.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Card elevation: white cards lift off the cool near-white background ─ */
+/* ── Card elevation: white cards lift off the warm stone background ──────
+   Stone bg → white card contrast is high; shadow reinforces the depth.   */
 .light .bg-card,
 .light [class~="bg-card"] {
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.07);
 }
 
 /* ── Input fields: clean white with visible border ──────────────────────── */
@@ -347,8 +351,8 @@
 .light input:focus,
 .light select:focus,
 .light textarea:focus {
-  border-color: hsl(20 68% 36%) !important;
-  box-shadow: 0 0 0 2px rgba(160,74,30,.14), inset 0 1px 2px rgba(0,0,0,0.04) !important;
+  border-color: hsl(20 78% 35%) !important;
+  box-shadow: 0 0 0 3px rgba(159,64,18,.16), inset 0 1px 2px rgba(0,0,0,0.04) !important;
 }
 
 /* ── bg-card/60 — visible surface on light bg ───────────────────────────── */
@@ -472,18 +476,18 @@
 .light .bg-muted\/60   { background-color: rgba(0,0,0,.06); }
 
 /* ── Primary tinted backgrounds — clearly visible on light bg ────────────── */
-/* Calibrated for primary: hsl(20, 68%, 36%) ≈ rgba(155,70,25,…)             */
-.light .bg-primary\/5   { background-color: rgba(155,70,25,.07); }
+/* Calibrated for primary: hsl(20, 78%, 35%) ≈ rgba(159,64,18,…)             */
+.light .bg-primary\/5   { background-color: rgba(159,64,18,.07); }
 .light .bg-primary\/8,
-.light [class*="bg-primary\/8"] { background-color: rgba(155,70,25,.10); }
-.light .bg-primary\/10  { background-color: rgba(155,70,25,.12); }
-.light .bg-primary\/20  { background-color: rgba(155,70,25,.17); }
+.light [class*="bg-primary\/8"] { background-color: rgba(159,64,18,.11); }
+.light .bg-primary\/10  { background-color: rgba(159,64,18,.13); }
+.light .bg-primary\/20  { background-color: rgba(159,64,18,.18); }
 
 /* ── Border primary tints — more visible on light backgrounds ────────────── */
-.light .border-primary\/20  { border-color: rgba(155,70,25,.30) !important; }
-.light .border-primary\/30  { border-color: rgba(155,70,25,.40) !important; }
-.light .border-primary\/40  { border-color: rgba(155,70,25,.50) !important; }
-.light .border-primary\/50  { border-color: rgba(155,70,25,.60) !important; }
+.light .border-primary\/20  { border-color: rgba(159,64,18,.32) !important; }
+.light .border-primary\/30  { border-color: rgba(159,64,18,.44) !important; }
+.light .border-primary\/40  { border-color: rgba(159,64,18,.54) !important; }
+.light .border-primary\/50  { border-color: rgba(159,64,18,.64) !important; }
 
 /* ── Mono label readability — darker for very small text in light mode ────── */
 .light .text-muted-foreground {
