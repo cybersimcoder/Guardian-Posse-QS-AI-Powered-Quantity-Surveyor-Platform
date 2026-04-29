@@ -114,6 +114,11 @@ const CALC_CATEGORIES = [
       { name: "Labor Rate / Burden",       path: "/kojie-tools/labor-rate-calculator",            icon: DollarSign },
       { name: "Timeline Estimator",        path: "/kojie-tools/timeline-estimator",               icon: CalendarClock },
       { name: "Construction Feasibility",  path: "/kojie-tools/construction-feasibility",         icon: Building2 },
+      { name: "Risk Register",             path: "/kojie-tools/risk-register",                    icon: AlertTriangle },
+      { name: "Project Status Report",     path: "/kojie-tools/project-status-report",            icon: BarChart2 },
+      { name: "Three-Point Estimate",      path: "/kojie-tools/three-point-estimate",             icon: Activity },
+      { name: "Change Control Register",   path: "/kojie-tools/change-control",                   icon: ClipboardList },
+      { name: "Config Management Register",path: "/kojie-tools/config-management",                icon: ListChecks },
     ],
   },
   {

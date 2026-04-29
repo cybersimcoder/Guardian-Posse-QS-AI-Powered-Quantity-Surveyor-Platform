@@ -18,14 +18,14 @@
 
     <!-- Open Graph (for authorised users sharing the login page) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kojie.works/" />
+    <meta property="og:url" content="https://kojie.works/guardian-qs/" />
     <meta property="og:title" content="Guardian QS — AI Nuclear Decommissioning | Kojie.works" />
-    <meta property="og:description" content="MARSSIM-native nuclear D&D project management. 4-agent AI consensus, crypto-signed audit trail, DCGL tracking, and NRC-ready FSS report generation. Built by James Kojie Collins — Guardian Posse, LLC." />
+    <meta property="og:description" content="MARSSIM-native nuclear D&D project management. 4-agent AI consensus, crypto-signed audit trail, DCGL tracking, and NRC-ready FSS report generation. Built by James Kojie Collins — CPWE AI." />
     <meta property="og:image" content="https://kojie.works/kojie-tools/opengraph.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Kojie.works — Engineering Calculators Built for the Field. 189 Free Tools." />
-    <meta property="og:site_name" content="Kojie.works — Powered by Guardian Posse" />
+    <meta property="og:image:alt" content="Guardian QS — AI-powered MARSSIM nuclear decommissioning project management by Kojie.works" />
+    <meta property="og:site_name" content="Kojie.works" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X Card -->
@@ -33,9 +33,9 @@
     <meta name="twitter:site" content="@KojieWorks" />
     <meta name="twitter:creator" content="@KojieWorks" />
     <meta name="twitter:title" content="Guardian QS — AI Nuclear Decommissioning | Kojie.works" />
-    <meta name="twitter:description" content="MARSSIM FSS management, 4-agent AI consensus, DCGL tracking, and NRC-ready reports. 189 free engineering calculators. Built by James Kojie Collins — Guardian Posse, LLC." />
+    <meta name="twitter:description" content="MARSSIM FSS management, 4-agent AI consensus, DCGL tracking, and NRC-ready reports. Built by James Kojie Collins — CPWE AI." />
     <meta name="twitter:image" content="https://kojie.works/kojie-tools/opengraph.jpg" />
-    <meta name="twitter:image:alt" content="Kojie.works Engineering Calculators — 189 Free Tools Built for the Field" />
+    <meta name="twitter:image:alt" content="Guardian QS — AI-powered MARSSIM nuclear decommissioning project management" />
 
     <!-- Structured Data: Person — James Kojie Collins -->
     <script type="application/ld+json">
@@ -99,10 +99,12 @@
       fbq('track','PageView');
     </script>
 
-    <!-- Fonts -->
+    <!-- Fonts — async to avoid render-blocking LCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=877133066350332&ev=PageView&noscript=1"/></noscript>
