@@ -526,6 +526,59 @@
   color: hsl(210 40% 98%);
 }
 
+/* ── Text color overrides — force dark-mode palette for all text inside ──────
+   Problem: .light .text-muted-foreground (specificity 0,2,0) beats the
+   *inherited* color from .light .regulations-page. Fix: match with 3-class
+   selectors (specificity 0,3,0) scoped inside the page — no !important needed.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* Base foreground — near white for headings / primary text */
+.light .regulations-page .text-foreground,
+.light .regulations-page .text-card-foreground,
+.light .regulations-page .text-popover-foreground,
+.light .regulations-page .text-white,
+.light .regulations-page h1,
+.light .regulations-page h2,
+.light .regulations-page h3,
+.light .regulations-page h4,
+.light .regulations-page h5,
+.light .regulations-page h6 { color: hsl(210 40% 98%); }
+
+/* Muted — mid-gray for secondary text, labels, metadata */
+.light .regulations-page .text-muted-foreground { color: hsl(215 20% 65%); }
+
+/* Orange / amber / yellow — restore true hue (not darkened for light bg) */
+.light .regulations-page .text-orange-50,
+.light .regulations-page .text-orange-100,
+.light .regulations-page .text-orange-200  { color: #ffedd5; }
+.light .regulations-page .text-orange-300  { color: #fdba74; }
+.light .regulations-page .text-orange-400  { color: #f97316; }
+.light .regulations-page .text-orange-500  { color: #ea580c; }
+.light .regulations-page .text-amber-50,
+.light .regulations-page .text-amber-100,
+.light .regulations-page .text-amber-200   { color: #fef3c7; }
+.light .regulations-page .text-amber-300   { color: #fcd34d; }
+.light .regulations-page .text-amber-400   { color: #fbbf24; }
+.light .regulations-page .text-amber-500   { color: #f59e0b; }
+.light .regulations-page .text-yellow-50,
+.light .regulations-page .text-yellow-100,
+.light .regulations-page .text-yellow-200  { color: #fef9c3; }
+.light .regulations-page .text-yellow-300,
+.light .regulations-page .text-yellow-400  { color: #fde047; }
+
+/* Slate / gray / zinc — restore light tones for secondary content on dark bg */
+.light .regulations-page .text-slate-100,
+.light .regulations-page .text-slate-200,
+.light .regulations-page .text-gray-100,
+.light .regulations-page .text-gray-200,
+.light .regulations-page .text-zinc-100,
+.light .regulations-page .text-zinc-200    { color: hsl(210 40% 88%); }
+.light .regulations-page .text-slate-300,
+.light .regulations-page .text-slate-400,
+.light .regulations-page .text-gray-300,
+.light .regulations-page .text-gray-400,
+.light .regulations-page .text-zinc-300,
+.light .regulations-page .text-zinc-400    { color: hsl(215 20% 72%); }
+
 /* Undo light-mode card elevation — dark-on-dark needs no white shadow */
 .light .regulations-page .bg-card,
 .light .regulations-page [class~="bg-card"] {
