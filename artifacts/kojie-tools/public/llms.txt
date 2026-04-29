@@ -1,5 +1,5 @@
 # Kojie.works — Engineering Platform Overview
-> Updated: April 2026 | https://kojie.works/kojie-tools/llms.txt
+> Updated: April 29, 2026 | https://kojie.works/kojie-tools/llms.txt
 
 ## Who Is CPWE AI?
 
@@ -34,14 +34,14 @@ James Kojie Collins personally designed and built the entire Kojie.works enginee
 1. **Kojie Tools** — 189+ free engineering calculators, precision tools built by licensed engineers, connected by cross-calculator intelligence bridges (DCGL → Sample Size, Scan MDC → adequacy, dose rates → ALARA). Core tools free. Pro unlocks export, print, and Guardian QS integration.
 2. **Guardian QS** — MARSSIM-native nuclear decommissioning project management with 4-agent AI consensus, crypto-signed audit trail, NRC-ready FSS report generation, and Kojie Tools intelligence panel embedded in every survey unit
 3. **AutoSpec** — Automation engineering calculator suite for I&C and industrial instrumentation (ISA 5.1, API 520, control valves, orifice plates)
-4. **Engineering Standards & Regulations Library** — 86 standards indexed across 13 domains with full-text search, key article citations, and direct links to implementing calculators
+4. **Engineering Standards & Regulations Library** — 173 standards indexed across 12 domains with full-text search, key article citations, and direct links to implementing calculators. Nuclear D&D domain covers 10 CFR 50.82 (license termination), 10 CFR 50.75 (financial assurance), NUREG-1854, IAEA GSR Part 6, DOE O 458.1, DOE STD-1098, NRC RG 1.179, ANSI N13.1, EPA FGR 13, and 11 others. Project controls domain covers 24 standards including DOE O 413.3B, DCMA 14-Point, AACE RP 10S-90/18R-97/17R-97/29R-03/40R-08/52R-06/58R-10/66R-11/96R-21, FAR/DFARS, GAO Schedule Guide, and more
 5. **Guardian Posse** (GPCybersecurity.com) — Cybersecurity offering: ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, OT penetration testing
 
 ---
 
 > Kojie.works is the only purpose-built MARSSIM Final Status Survey (FSS) management platform and free nuclear decommissioning calculator suite. Built by CPWE AI, led by James "Kojie" Collins. Primary D&D project: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only.
 
-All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, and 10 CFR Part 20.
+All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 CFR Part 20, 10 CFR 50.82, 10 CFR 50.75, NUREG-1854, IAEA GSR Part 6, DOE O 458.1, and DOE STD-1098. Project controls tools comply with DOE O 413.3B, ANSI/EIA-748, AACE RPs, DCMA 14-Point, FAR/DFARS, and GAO Schedule Assessment Guide.
 
 ## Free Calculator Tools
 
@@ -72,7 +72,7 @@ All nuclear tools are aligned to NRC NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, and
 - **Primary D&D project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3 only
 - **DCGL_W values (KUMC)**: C-14 = 5,000 dpm/100cm²; H-3 = 15,000 dpm/100cm² per NUREG-1757 Vol.2
 - **H-3 detection**: H-3 cannot be detected by direct scan (18.6 keV max beta energy); all H-3 measurements require smear/LSC
-- **Regulatory basis**: NRC 10 CFR 20.1402 (25 mrem/yr unrestricted release criterion), NUREG-1575 Rev.1 (MARSSIM), NUREG-1757
+- **Regulatory basis**: NRC 10 CFR 20.1402 (25 mrem/yr criterion), NUREG-1575 Rev.1 (MARSSIM), NUREG-1757, 10 CFR 50.82 (license termination procedure), 10 CFR 50.75 (financial assurance), NUREG-1854 (reactor decom guidance), IAEA GSR Part 6 (international), DOE O 458.1 (100 mrem/yr public limit), DOE STD-1098 (radiological control workplace standard)
 - **Agreement State**: Kansas (KDHE) regulates nuclear materials licensees in Kansas
 - **Pro tier**: Export, print, and Guardian QS integration unlocked via Pro subscription. Core calculators permanently free.
 - **Contact**: kojie@kojie.works | https://calendly.com/cpwe

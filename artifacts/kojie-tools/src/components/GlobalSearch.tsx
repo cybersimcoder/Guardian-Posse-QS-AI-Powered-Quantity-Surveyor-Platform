@@ -29,7 +29,7 @@ const SEARCH_INDEX: ToolEntry[] = CATEGORIES.flatMap(cat =>
 
 // Extra static entries (regulations, blog, marssim landing)
 const STATIC_ENTRIES: ToolEntry[] = [
-  { label: "Regulations Library",  path: "/regulations-library", desc: "NRC · MARSSIM · IEEE · ASME · OSHA — 86+ standards searchable by citation", catKey: "nuclear", catLabel: "Nuclear Decommissioning", catShort: "NUCLEAR" },
+  { label: "Regulations Library",  path: "/regulations-library", desc: "NRC · MARSSIM · IEEE · ASME · OSHA · AACE — 173 standards searchable by citation", catKey: "nuclear", catLabel: "Nuclear Decommissioning", catShort: "NUCLEAR" },
   { label: "MARSSIM Software",      path: "/marssim-software",    desc: "MARSSIM-native FSS platform · DCGL derivation · scan planner · WRS · Sign Test", catKey: "nuclear", catLabel: "Nuclear Decommissioning", catShort: "NUCLEAR" },
   { label: "Blog",                  path: "/blog",                desc: "Engineering articles · MARSSIM guides · EVM tutorials · D&D field notes", catKey: "general", catLabel: "General", catShort: "BLOG" },
 ];
