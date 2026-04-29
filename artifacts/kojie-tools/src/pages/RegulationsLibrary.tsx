@@ -817,6 +817,7 @@ const STANDARDS: Standard[] = [
       { name: "EAC Calculator", path: "/eac-calculator" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
+      { name: "Project Status Report (RAG)", path: "/project-status-report" },
     ],
     tags: ["project controls", "EVM", "EVMS", "earned value", "ANSI", "EIA-748"],
     domain: "projectcontrols",
@@ -2112,6 +2113,8 @@ const STANDARDS: Standard[] = [
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "EAC Calculator", path: "/eac-calculator" },
       { name: "TCPI Calculator", path: "/tcpi-calculator" },
+      { name: "Project Status Report (RAG)", path: "/project-status-report" },
+      { name: "Risk Register & Monte Carlo", path: "/risk-register" },
     ],
     tags: ["project controls", "DOE", "federal", "capital project", "CD gate", "TPC", "EVMS", "nuclear", "decommissioning"],
     domain: "projectcontrols",
@@ -2124,6 +2127,7 @@ const STANDARDS: Standard[] = [
     scope: "The standard government schedule health check — 14 metrics covering Logic (missing predecessors/successors), Leads (no negative lags), Lags (limited), Relationship types, Hard constraints, High float (>44 WD), Negative float, High duration (>44 WD), Invalid dates, Resource loading, Baseline execution index (BEI), Missing actual dates, Invalid remaining duration, and Critical path test.",
     keyArticles: "Metric 1 Logic (0% missing); Metric 6 High float <5%; Metric 7 Negative float 0%; Metric 10 BEI ≥ 0.95; Metric 11 Critical path length index (CPLI) ≥ 0.95; Metric 14 Critical path test",
     tools: [
+      { name: "Project Status Report (RAG)", path: "/project-status-report" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
@@ -2173,6 +2177,8 @@ const STANDARDS: Standard[] = [
     scope: "Methodology for quantifying contingency — Expected Value (EV = Σ Pᵢ × Cᵢ), Monte Carlo simulation, decision tree analysis, and the relationship between estimate class and appropriate contingency range (Class 5: 20–100%, Class 1: 3–10%).",
     keyArticles: "§3.2 Expected value method; §3.3 Monte Carlo simulation; §4 Contingency vs management reserve; Table 2 Contingency by estimate class; §5 Documentation (basis of estimate)",
     tools: [
+      { name: "Risk Register & Monte Carlo", path: "/risk-register" },
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
@@ -2205,6 +2211,7 @@ const STANDARDS: Standard[] = [
     scope: "Schedule development from WBS through baseline — activity definition, duration estimating (3-point PERT: tE = (O + 4M + P)/6), network diagramming, critical path method (CPM), schedule compression (crashing vs fast-tracking), and schedule control.",
     keyArticles: "§5 Activity list; §6 Duration estimation (PERT 3-point); §7 Network diagram (PDM); §8 CPM (Critical Path Method); §9 Schedule compression: crashing (cost ↑) vs fast-tracking (risk ↑); §11 Schedule baseline",
     tools: [
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
@@ -2221,6 +2228,9 @@ const STANDARDS: Standard[] = [
     scope: "Risk management framework and process — risk identification, qualitative/quantitative assessment (likelihood × consequence matrix), risk treatment (avoid/reduce/transfer/accept), risk register, and residual risk. The international standard referenced in all major project frameworks.",
     keyArticles: "§6.3 Scope, context, criteria; §6.4 Risk assessment (identification, analysis, evaluation); §6.5 Risk treatment (4Ts: Tolerate/Treat/Transfer/Terminate); §6.6 Recording and reporting; Annex A Risk matrix",
     tools: [
+      { name: "Risk Register & Monte Carlo", path: "/risk-register" },
+      { name: "Project Status Report (RAG)", path: "/project-status-report" },
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
@@ -2480,6 +2490,9 @@ const STANDARDS: Standard[] = [
       { name: "TCPI Calculator", path: "/tcpi-calculator" },
       { name: "EAC Calculator", path: "/eac-calculator" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
+      { name: "Risk Register & Monte Carlo", path: "/risk-register" },
+      { name: "Project Status Report (RAG)", path: "/project-status-report" },
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
     ],
     tags: ["project controls", "AACE", "EVM", "terminology", "CPI", "SPI", "EAC", "TCPI", "VAC", "BAC", "glossary"],
     domain: "projectcontrols",
@@ -2508,6 +2521,8 @@ const STANDARDS: Standard[] = [
     scope: "The standard document structure for a Basis of Estimate (BOE) — project description, estimate scope, estimating methodology, pricing basis, exclusions, inclusions, contingency rationale, escalation assumptions, and confidence level. Required for Class 1–3 estimates and all EVMS performance baselines.",
     keyArticles: "§3.1 Estimate scope (WBS alignment); §3.2 Estimating methodology by work type; §3.3 Pricing basis (labor rates, equipment quotes, crew compositions); §3.4 Exclusions list; §3.5 Inclusions list; §3.6 Contingency basis (AACE 40R-08 method); §3.7 Escalation basis",
     tools: [
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
+      { name: "Risk Register & Monte Carlo", path: "/risk-register" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
@@ -2541,6 +2556,7 @@ const STANDARDS: Standard[] = [
     scope: "Class 1–5 estimate classification specifically for process/chemical/nuclear/power plant EPC projects — maps estimate class to project maturity (% design complete), typical accuracy (Class 5: -20%–+50% to Class 1: -3%–+10%), and expected preparation hours.",
     keyArticles: "Table 1 Process industry estimate classification; Class 5 (0–2% design): AOFM order of magnitude; Class 3 (30–60% design): authorization estimate; Class 1 (65–100%): control estimate; Preparation hours: Class 5 = 0.005–0.05% TPC",
     tools: [
+      { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },

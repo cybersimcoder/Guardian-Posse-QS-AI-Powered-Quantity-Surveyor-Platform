@@ -78,7 +78,7 @@ export const CATEGORIES = [
     key: "project-controls",
     label: "PROJECT CONTROLS",
     fullLabel: "EVM & Project Controls",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "EVM Dashboard",             path: "/evm-dashboard",                 desc: "Multi-WP rollup · all 4 EAC methods · CPR report" },
       { label: "Unit Rate & Productivity",  path: "/unit-rate-calculator",          desc: "Tons/hr · sq-ft/day · PI · cost-to-complete · D&D EAC" },
@@ -91,6 +91,9 @@ export const CATEGORIES = [
       { label: "Labor Rate / Burden",       path: "/labor-rate-calculator",         desc: "Fully burdened wage rate with overhead" },
       { label: "Timeline Estimator",        path: "/timeline-estimator",            desc: "Phase duration from scope + crew size" },
       { label: "Baseline Comparison",        path: "/baseline-comparison",           desc: "Compare CSV · XER · XLSX · PDF baselines · structured diff" },
+      { label: "Risk Register & Monte Carlo", path: "/risk-register",               desc: "P×I matrix · EV · P50/P80/P90 contingency · ISO 31000" },
+      { label: "Project Status Report",     path: "/project-status-report",         desc: "RAG by dimension · EVM roll-up by WBS · DCMA 14-pt" },
+      { label: "Three-Point PERT Estimate", path: "/three-point-estimate",          desc: "PERT/Triangular · P10–P90 distribution · CLT roll-up" },
       { label: "Calc Report Builder",       path: "/report-builder",                desc: "Multi-discipline calcs → one printable package" },
       { label: "Project Workspace",         path: "/project-workspace",             desc: "Save + organize calcs by project · exportable JSON" },
     ],

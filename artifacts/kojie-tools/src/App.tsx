@@ -58,6 +58,9 @@ import TCPICalculator from "@/pages/TCPICalculator";
 import EACCalculator from "@/pages/EACCalculator";
 import FloatBurnRateCalculator from "@/pages/FloatBurnRateCalculator";
 import ScheduleCompressionCalculator from "@/pages/ScheduleCompressionCalculator";
+import RiskRegister from "@/pages/RiskRegister";
+import ProjectStatusReport from "@/pages/ProjectStatusReport";
+import ThreePointEstimate from "@/pages/ThreePointEstimate";
 import PipelinePressureDrop from "@/pages/PipelinePressureDrop";
 import PumpCalculator from "@/pages/PumpCalculator";
 import CompressorCalculator from "@/pages/CompressorCalculator";
@@ -334,6 +337,9 @@ function Router() {
           <Route path="/eac-calculator" component={EACCalculator} />
           <Route path="/float-burn-rate" component={FloatBurnRateCalculator} />
           <Route path="/schedule-compression" component={ScheduleCompressionCalculator} />
+          <Route path="/risk-register" component={RiskRegister} />
+          <Route path="/project-status-report" component={ProjectStatusReport} />
+          <Route path="/three-point-estimate" component={ThreePointEstimate} />
           <Route path="/pipeline-pressure-drop" component={PipelinePressureDrop} />
           <Route path="/hazop-worksheet" component={HazopWorksheet} />
           <Route path="/bow-tie-analyzer" component={BowTieAnalyzer} />
