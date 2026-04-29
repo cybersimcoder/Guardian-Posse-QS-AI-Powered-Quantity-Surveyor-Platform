@@ -61,6 +61,8 @@ import ScheduleCompressionCalculator from "@/pages/ScheduleCompressionCalculator
 import RiskRegister from "@/pages/RiskRegister";
 import ProjectStatusReport from "@/pages/ProjectStatusReport";
 import ThreePointEstimate from "@/pages/ThreePointEstimate";
+import ChangeControl from "@/pages/ChangeControl";
+import ConfigManagement from "@/pages/ConfigManagement";
 import PipelinePressureDrop from "@/pages/PipelinePressureDrop";
 import PumpCalculator from "@/pages/PumpCalculator";
 import CompressorCalculator from "@/pages/CompressorCalculator";
@@ -340,6 +342,8 @@ function Router() {
           <Route path="/risk-register" component={RiskRegister} />
           <Route path="/project-status-report" component={ProjectStatusReport} />
           <Route path="/three-point-estimate" component={ThreePointEstimate} />
+          <Route path="/change-control" component={ChangeControl} />
+          <Route path="/config-management" component={ConfigManagement} />
           <Route path="/pipeline-pressure-drop" component={PipelinePressureDrop} />
           <Route path="/hazop-worksheet" component={HazopWorksheet} />
           <Route path="/bow-tie-analyzer" component={BowTieAnalyzer} />

@@ -94,6 +94,8 @@ export const CATEGORIES = [
       { label: "Risk Register & Monte Carlo", path: "/risk-register",               desc: "P×I matrix · EV · P50/P80/P90 contingency · ISO 31000" },
       { label: "Project Status Report",     path: "/project-status-report",         desc: "RAG by dimension · EVM roll-up by WBS · DCMA 14-pt" },
       { label: "Three-Point PERT Estimate", path: "/three-point-estimate",          desc: "PERT/Triangular · P10–P90 distribution · CLT roll-up" },
+      { label: "Change Control Register",   path: "/change-control",                desc: "CCB log · revised BAC · approval authority matrix · DOE O 413.3B" },
+      { label: "Config Management Register", path: "/config-management",            desc: "CI baseline tracking · ECN log · NQA-1 · 10 CFR 50 App B" },
       { label: "Calc Report Builder",       path: "/report-builder",                desc: "Multi-discipline calcs → one printable package" },
       { label: "Project Workspace",         path: "/project-workspace",             desc: "Save + organize calcs by project · exportable JSON" },
     ],
