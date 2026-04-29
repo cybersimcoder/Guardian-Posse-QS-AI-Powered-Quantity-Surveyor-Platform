@@ -595,11 +595,11 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              Precision Tools · Connected · Protected
+              NRC · MARSSIM · NFPA · NEC · ISO · NUREG
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
-              Engineering Calculators<br />
-              <span className="text-primary">Built for the Field</span>
+              Regulation Requires It.<br />
+              <span className="text-primary">Math Proves It. Kojie Builds It.</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Nuclear decommissioning · Electrical &amp; I&amp;C · Civil &amp; Structural · Data center · Project controls.
