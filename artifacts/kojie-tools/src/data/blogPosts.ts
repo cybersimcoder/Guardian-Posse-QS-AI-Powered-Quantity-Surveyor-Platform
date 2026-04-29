@@ -225,6 +225,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>The US nuclear decommissioning market is dominated by large DOE projects that have professional project controls built in. But the commercial NRC licensee market — universities, hospitals, research facilities, industrial users — largely does not. These facilities spend $200,000–$5,000,000 on decommissioning without any independent cost oversight.</p>
 <p>A QS function for nuclear D&D is not a luxury for large projects only. It's a necessity for any project where the client needs to be confident they're paying for what they agreed to — and not a dollar more.</p>
     `.trim(),
+    toolCta: { label: "See AI-powered BOQ tracking, milestone payments, and progress claim certification:", text: "Try Guardian QS →", path: "/guardian-qs" },
   },
   {
     slug: "marssim-wilcoxon-rank-sum-test",
@@ -350,6 +351,8 @@ export const BLOG_POSTS: BlogPostType[] = [
 <li>Measurement methods (direct scan, smear, LSC) for each isotope and surface type</li>
 <li>Statistical test selection (WRS test for Class 1, Sign test for Class 2/3)</li>
 </ul>
+<p><strong>N_min formula (MARSSIM Table 5-3):</strong> <code>N_min = (z_α + z_β)² × (σ/Δ)²</code> — where z_α = 1.645 and z_β = 1.282 at α = β = 0.05, σ is the expected measurement standard deviation, and Δ = DCGL_W is the shift to be detected. For the two-sample WRS test with matched reference area, apply MARSSIM's tabulated N_min values directly from Table 5-3.</p>
+<p><strong>DCGL_EMC default:</strong> For log-normally distributed survey data, the conservative default is <code>DCGL_EMC = 3 × DCGL_W</code>. C-14 example: DCGL_W = 5,000 dpm/100cm² → DCGL_EMC = 15,000 dpm/100cm². H-3 example: DCGL_W = 15,000 dpm/100cm² → DCGL_EMC = 45,000 dpm/100cm².</p>
 
 <h3>Step 6: Decontamination</h3>
 <p>Perform decontamination of all areas with activity above DCGL_W. Document every decontamination activity: date, area, method used, waste generated, before/after measurements. This documentation becomes part of the FSS report supporting material.</p>
@@ -361,6 +364,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 
 <h3>Step 8: Statistical Analysis — WRS and Sign Tests</h3>
 <p>For each survey unit, run the appropriate statistical test against background reference data. Class 1 survey units require the WRS test. Class 2 and 3 may use the Sign test. All calculations must show the complete work — all ranks, the W_s statistic, expected value, variance, Z-statistic, and critical value comparison.</p>
+<p><strong>WRS test statistic:</strong> <code>W_s = Σ R_i</code> — the sum of ranks for the survey unit measurements in the combined and ranked reference + survey dataset. Expected value: <code>E(W_s) = n_s × (n_s + n_r + 1) / 2</code>. Variance: <code>Var(W_s) = n_s × n_r × (n_s + n_r + 1) / 12</code>. Z-statistic: <code>Z = (W_s − E(W_s)) / √Var(W_s)</code>. Survey unit passes if <code>Z ≤ z_α = 1.645</code> (one-tailed at α = 0.05).</p>
 
 <h3>Step 9: Elevated Measurement Comparison (DCGL_EMC)</h3>
 <p>Compare every individual measurement to DCGL_EMC. Any single measurement above DCGL_EMC triggers immediate survey unit failure regardless of the WRS test result. Failed survey units require additional decontamination and re-survey.</p>
@@ -403,6 +407,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 </ul>
 <p>With complete and accurate documentation — particularly the MARSSIM statistical calculations — NRC review time can be significantly shortened. The most common cause of delay is incomplete or incorrect WRS test documentation that requires information requests and resubmission.</p>
     `.trim(),
+    toolCta: { label: "Run WRS, Sign Test, N_min, and DCGL calculations for every step of this checklist:", text: "MARSSIM Calculator Suite →", path: "/wrs-calculator" },
   },
   {
     slug: "marssim-survey-unit-classification",
@@ -521,6 +526,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>The Kojie platform generates NRC and KDHE-compliant progress claim documents tied directly to MARSSIM survey unit completion data. Because survey units in the platform carry their class designation, measurement data, and statistical test results, a progress claim can reference exactly which survey units have passed FSS, how many remain, and what percentage of the total survey scope is complete — with objective, audit-trailed data behind every number.</p>
 <p>This transforms progress claims from negotiating positions into verifiable facts. The claim says 67% of Class 1 survey units have passed WRS clearance, and the platform has the complete measurement data to back it up. Disputes become much harder to sustain when the underlying data is transparent and reproducible.</p>
     `.trim(),
+    toolCta: { label: "Track milestone payments and WRS clearance data behind every progress claim:", text: "Guardian QS — Nuclear Project Management →", path: "/guardian-qs" },
   },
   {
     slug: "alara-nuclear-decommissioning",
@@ -531,7 +537,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["ALARA", "NRC License Termination", "10 CFR 20.1402", "10 CFR 20.1403", "ALARA Decommissioning", "FSS Report", "Nuclear Decommissioning"],
     image: "/kojie-tools/blog-alara-documentation.jpg",
     imageAlt: "Health physicist reviewing ALARA radiation dose records and monitoring dosimetry data in a nuclear facility control room",
-    toolCta: { label: "Manage your FSS documentation digitally:", text: "Try Kojie →", path: "/" },
+    toolCta: { label: "Project the occupational dose contribution from residual contamination:", text: "ALARA Dose Estimator →", path: "/alara-calculator" },
     content: `
 <h2>ALARA Is Not Optional in Decommissioning</h2>
 <p>Ask most health physicists what ALARA means and they'll tell you it's the principle that radiation doses should be kept as low as reasonably achievable, economic and social factors being taken into account. That's correct but incomplete for decommissioning purposes. Under 10 CFR 20.1402, NRC license termination requires not just that residual contamination meets the 25 mrem/year dose criterion — it also requires an explicit demonstration that <strong>the residual contamination has been reduced to ALARA levels</strong>.</p>
@@ -635,6 +641,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 </ul>
 <p>From characterization start to license termination letter, 18–30 months is a realistic baseline for a moderate-complexity research lab. Projects that plan for 12 months will be disappointed.</p>
     `.trim(),
+    toolCta: { label: "Model schedule risk and critical path compression for your D&D project:", text: "Schedule Compression Calculator →", path: "/schedule-compression" },
   },
   {
     slug: "minimum-detectable-concentration-nuclear",
@@ -1543,7 +1550,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>During nuclear decommissioning and decontamination (D&D), workers frequently handle materials with residual radioactive contamination — contaminated concrete rubble, activated steel components, waste containers, and isolated check sources. Managing dose to workers and the public requires either distance (inverse square law), time minimisation, or shielding. When distance and time optimisation are exhausted, shielding is the final tool in the ALARA toolkit.</p>
 
 <h2>The Half-Value Layer (HVL) Concept</h2>
-<p>For gamma radiation, attenuation through a shielding material follows an exponential relationship. The half-value layer (HVL) is the thickness of a material required to reduce the dose rate by exactly 50%. Each additional HVL reduces the dose by another 50%. After n HVLs:</p>
+<p>For gamma radiation, attenuation through a shielding material follows an exponential relationship governed by Beer-Lambert law: <code>H = H₀ × e^(−μx)</code>, where μ is the linear attenuation coefficient (cm⁻¹) and x is thickness (cm). The relationship between HVL and μ is: <code>HVL = ln(2) / μ = 0.693 / μ</code>. The half-value layer is the thickness of a material required to reduce the dose rate by exactly 50%. Each additional HVL reduces the dose by another 50%. After n HVLs:</p>
 <ul>
 <li>1 HVL: 50% transmission (×0.5)</li>
 <li>2 HVL: 25% transmission (×0.25)</li>
@@ -1575,8 +1582,9 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>For detailed shielding design in compliance with 10 CFR 20.1101 (ALARA) and 10 CFR 20.1201 (dose limits), consult a licensed Medical Physicist or Health Physics engineer using point-kernel codes (MicroShield, QAD) or Monte Carlo simulation (MCNP, SCALE).</p>
 
 <h2>Using the Kojie Shielding Calculator</h2>
-<p>The Kojie Gamma Shielding Calculator covers 10 common D&D gamma emitters (Co-60, Cs-137, Mn-54, Fe-59, Zn-65, Na-22, I-131, Ra-226, Ba-133, Eu-152) with validated Γ and HVL data from NCRP Report 49 and Shultis &amp; Faw (2000). Enter your source activity, distance, and target dose rate — the tool outputs required thickness in lead, concrete, iron, and water, alongside a dose-rate-vs-distance table for rapid inverse square law reference.</p>
+<p>The Kojie Gamma Shielding Calculator covers 10 common D&amp;D gamma emitters (Co-60, Cs-137, Mn-54, Fe-59, Zn-65, Na-22, I-131, Ra-226, Ba-133, Eu-152) with validated Γ and HVL data from NCRP Report 49 and Shultis &amp; Faw (2000). Enter your source activity, distance, and target dose rate — the tool outputs required shielding thickness in lead, concrete, iron, and water, alongside a dose-rate-vs-distance table. Required number of HVLs: <code>n_HVL = log₂(H₀ / H_target)</code>. Required thickness: <code>x = n_HVL × HVL_material</code>.</p>
     `.trim(),
+    toolCta: { label: "Calculate required shielding thickness for any gamma emitter at any dose rate target:", text: "Gamma Shielding Calculator →", path: "/shielding-calculator" },
   },
   {
     slug: "alara-dose-assessment-nuclear-dd",
@@ -1632,8 +1640,9 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>Whole-body external dose rates in the KUMC work areas are expected to remain well below the ALARA Level I threshold, with the primary radiological hazard being internal dose from C-14 and H-3 rather than external gamma exposure.</p>
 
 <h2>Using the Kojie ALARA Estimator</h2>
-<p>The Kojie ALARA Dose Estimator lets you add multiple work locations with individual dose rates and occupancy patterns, calculates projected annual dose, and automatically compares to 10 CFR 20 limits and ALARA investigation/action levels. A quarterly dose projection and days-to-limit countdown help project managers stay ahead of dose thresholds and plan ALARA reviews proactively.</p>
+<p>The Kojie ALARA Dose Estimator lets you add multiple work locations with individual dose rates and occupancy patterns, calculates projected annual dose, and automatically compares to 10 CFR 20 limits and ALARA investigation/action levels. A quarterly dose projection and days-to-limit countdown help project managers stay ahead of dose thresholds and plan ALARA reviews proactively. Quarterly dose is computed as: <code>Q_dose (mrem) = DR (mrem/hr) × h/week × 12.5 weeks</code>. An ALARA Level II trigger at Q_dose ≥ 500 mrem/quarter (40% of the annual 5,000 mrem limit) is flagged automatically.</p>
     `.trim(),
+    toolCta: { label: "Project annual occupational dose across multiple work areas and compare against 10 CFR 20 limits:", text: "ALARA Dose Estimator →", path: "/alara-calculator" },
   },
   {
     slug: "marssim-scan-survey-grid-planning",
@@ -1682,7 +1691,18 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 
 <h2>KUMC Application: Smith-East Lab Scan Planning</h2>
 <p>For the KUMC Smith-East Lab (32,600 ft² across 4 levels), a preliminary scan survey plan might classify individual laboratory rooms as Class 2 (50% coverage) and corridor spaces nearest known C-14 work areas as Class 1 (100% coverage). Using a large-area gas proportional probe (30 cm effective width), Class 2 room spacing of 60 cm requires approximately 10–12 scan lines per average laboratory. Across all contaminated areas (estimated 8,000 ft²), total scan distance is approximately 4 km — a 2–3 day survey effort at 2 rooms per hour.</p>
+
+<h2>Key Scan Planning Formulas</h2>
+<p>Use these relationships to sanity-check any scan survey plan before mobilisation:</p>
+<ul>
+<li><strong>Grid spacing:</strong> <code>d = w_eff ÷ f_cov</code> — where w_eff is effective probe width (cm) and f_cov is coverage fraction (1.0 / 0.5 / 0.25 for Class 1/2/3)</li>
+<li><strong>Scan MDC criterion (MARSSIM §4.3.4):</strong> <code>MDC_scan ≤ DCGL_W ÷ 3</code> — if this fails, the instrument/speed combination is inadequate for regulatory clearance</li>
+<li><strong>Total scan time:</strong> <code>T = (n_lines × L_line) ÷ v_scan</code> — at MARSSIM-recommended maximum 5 cm/s scan speed</li>
+<li><strong>Scan lines per room:</strong> <code>n = ⌈W_room ÷ d⌉</code> — ceiling division; always round up, never down</li>
+<li><strong>Scan coverage verification:</strong> <code>A_scanned = n_lines × w_eff × L_line</code> ≥ f_cov × A_unit</li>
+</ul>
     `.trim(),
+    toolCta: { label: "Plan your scan grid, verify MDC criterion, and estimate survey time for any survey unit:", text: "MARSSIM Scan Grid Planner →", path: "/scan-planner" },
   },
   {
     slug: "hot-spot-evaluation-marssim-clearance",
@@ -1735,8 +1755,9 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>When remediation is required, the goal is to bring the elevated measurements below DCGL_W. The decontamination factor (DF) needed is: DF = C_initial / DCGL_W. For a measurement at 3× DCGL_W, a DF of 3 is required — achievable with most surface decontamination methods. For measurements at 10–50× DCGL_W, surface removal (scarifying, blasting, scabbling) is typically required. The Kojie Hot Spot Evaluator calculates the required DF for each elevated measurement and compares it to typical achievable DFs for common decontamination methods.</p>
 
 <h2>Using the Kojie Hot Spot Evaluator</h2>
-<p>The Kojie Hot Spot Evaluator takes your measurement dataset (manual entry or bulk paste), DCGL_W and DCGL_EMC values, and survey unit total area. It classifies each measurement as below DCGL_W, above DCGL_W (potential hot spot), or above DCGL_EMC (mandatory remediation). For hot spot measurements, it computes the area-weighted average and renders a bar chart showing each measurement against DCGL_W and EMC reference lines. A remediation table shows the required DF and recommended decon method for each measurement above DCGL_W.</p>
+<p>The Kojie Hot Spot Evaluator takes your measurement dataset (manual entry or bulk paste), DCGL_W and DCGL_EMC values, and survey unit total area. It classifies each measurement as below DCGL_W, above DCGL_W (potential hot spot), or above DCGL_EMC (mandatory remediation). For hot spot measurements, it computes the area-weighted average and renders a bar chart showing each measurement against DCGL_W and EMC reference lines. A remediation table shows the required DF and recommended decon method for each measurement above DCGL_W. Decontamination factor required: <code>DF = C_initial ÷ DCGL_W</code>. Typical achievable DFs: chemical wipe/wet decon = 2–5×; abrasive scrubbing = 5–20×; concrete scarifying/scabbling = 20–100×; surface removal (saw-cut) = &gt;100×.</p>
     `.trim(),
+    toolCta: { label: "Enter DCGL_W to compute DCGL_EMC and check every measurement in your dataset:", text: "DCGL & Hot Spot Calculator →", path: "/dcgl-calculator" },
   },
   {
     slug: "nuclear-survey-data-normalization-unit-conversion",
