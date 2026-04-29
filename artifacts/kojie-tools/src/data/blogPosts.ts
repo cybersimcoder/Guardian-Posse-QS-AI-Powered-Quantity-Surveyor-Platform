@@ -71,7 +71,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["MARSSIM", "FSS Software", "Nuclear Decommissioning", "NRC", "NUREG-1575"],
     image: "/kojie-tools/blog-marssim-software.jpg",
     imageAlt: "Radiation Protection Surveyor scanning surfaces in a decommissioned nuclear research facility",
-    toolCta: { label: "Try the free MARSSIM WRS test calculator:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
+    toolCta: { label: "Free MARSSIM calculator suite — 178 nuclear D&D, instrumentation, and project controls tools built directly from NRC, MARSSIM, and NUREG requirements:", text: "Explore All Calculators →", path: "/wrs-calculator" },
     content: `
 <h2>The State of MARSSIM Software in 2026</h2>
 <p>Ask any Radiation Protection Surveyor (RPS) how they manage their MARSSIM Final Status Survey data, and you'll get the same answer: <strong>Microsoft Excel</strong>. Maybe a Word document for the report. If they're feeling adventurous, maybe a shared SharePoint folder.</p>
@@ -205,6 +205,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>Nuclear D&D is, at its core, a construction project. There are workers performing physical tasks in a building. There are quantities of material to be removed, surfaces to be decontaminated, equipment to be surveyed. There are clearly defined work scopes with measurable completion criteria.</p>
 <p>Yet the nuclear D&D industry treats cost management as an afterthought. Progress claims are often submitted based on percentage-complete estimates with little supporting documentation. Bills of Quantities are prepared (if at all) by the contractor, not an independent QS. There is no independent certification of what work has actually been done before payment is made.</p>
 <p>This is a systemic governance failure that costs facilities significant money and creates adversarial relationships between clients and contractors when disputes arise about what was included in the original scope.</p>
+<p><strong>Regulatory context:</strong> NRC Standard Review Plan NUREG-1700 §4.1 requires the licensee to identify contractor responsibilities in the Decommissioning Cost Estimate. Under 10 CFR 50.82(a)(8)(i)(B), the licensee remains financially responsible for ensuring decommissioning is completed regardless of contractor performance. Contractor disputes that delay project completion may trigger NRC notification requirements under 10 CFR 50.82(a)(11) if the delay threatens completion of decommissioning within 60 years. The financial assurance obligation belongs to the licensee — not the contractor.</p>
 
 <h2>What QS in Nuclear D&D Looks Like in Practice</h2>
 <p>At the Collins Federal Services / Kojie model applied at KUMC's Smith-East Lab, the QS function includes:</p>
@@ -236,7 +237,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["Wilcoxon Rank Sum Test", "WRS Test", "MARSSIM", "NUREG-1575", "Nuclear Statistics", "FSS Clearance", "Radiation Survey"],
     image: "/kojie-tools/blog-wrs-test.jpg",
     imageAlt: "Statistical radiation survey data visualization showing measurement distributions for WRS analysis",
-    toolCta: { label: "Run the WRS test on your own data:", text: "Open WRS Calculator →", path: "/wrs-calculator" },
+    toolCta: { label: "MARSSIM NUREG-1575 §9.3.3 — paste your reference and survey measurements. Full rank table, W_s, Z-statistic, and PASS/FAIL determination in seconds:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
     content: `
 <h2>Why the WRS Test?</h2>
 <p>The Wilcoxon Rank Sum (WRS) test is a <strong>non-parametric statistical test</strong> that compares two independent groups of measurements to determine whether one is significantly larger than the other. In the MARSSIM context, it compares survey unit measurements to background reference measurements to determine if the survey unit has been adequately cleaned to background levels.</p>
@@ -365,6 +366,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <h3>Step 8: Statistical Analysis — WRS and Sign Tests</h3>
 <p>For each survey unit, run the appropriate statistical test against background reference data. Class 1 survey units require the WRS test. Class 2 and 3 may use the Sign test. All calculations must show the complete work — all ranks, the W_s statistic, expected value, variance, Z-statistic, and critical value comparison.</p>
 <p><strong>WRS test statistic:</strong> <code>W_s = Σ R_i</code> — the sum of ranks for the survey unit measurements in the combined and ranked reference + survey dataset. Expected value: <code>E(W_s) = n_s × (n_s + n_r + 1) / 2</code>. Variance: <code>Var(W_s) = n_s × n_r × (n_s + n_r + 1) / 12</code>. Z-statistic: <code>Z = (W_s − E(W_s)) / √Var(W_s)</code>. Survey unit passes if <code>Z ≤ z_α = 1.645</code> (one-tailed at α = 0.05).</p>
+<p><strong>Regulatory basis:</strong> MARSSIM NUREG-1575 Rev. 1, §9.3.3 (WRS Test for Class 1 survey units) and §9.3.4 (Sign Test for Class 2/3). The WRS test is not discretionary — it is the NRC's specified statistical clearance criterion for unrestricted release under 10 CFR 20.1402. No alternative statistical test is accepted without documented prior NRC review and approval. A survey unit whose WRS test documentation is incomplete or incorrect is grounds for a Request for Additional Information (RAI) and will delay license termination.</p>
 
 <h3>Step 9: Elevated Measurement Comparison (DCGL_EMC)</h3>
 <p>Compare every individual measurement to DCGL_EMC. Any single measurement above DCGL_EMC triggers immediate survey unit failure regardless of the WRS test result. Failed survey units require additional decontamination and re-survey.</p>
@@ -418,7 +420,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["MARSSIM", "Survey Unit Classification", "Class 1", "Class 2", "Class 3", "NUREG-1575", "FSS", "Nuclear Decommissioning"],
     image: "/kojie-tools/blog-survey-unit-classification.jpg",
     imageAlt: "Nuclear laboratory floor plan with color-coded radiation survey zones showing Class 1, 2, and 3 classification areas",
-    toolCta: { label: "Run statistical tests for your survey units:", text: "WRS Test Calculator →", path: "/wrs-calculator" },
+    toolCta: { label: "MARSSIM NUREG-1575 §9.3 — run the required WRS test (Class 1) or Sign Test (Class 2/3) with full rank table, W_s statistic, and pass/fail determination:", text: "WRS & Sign Test Calculator →", path: "/wrs-calculator" },
     content: `
 <h2>Why Classification is the Pivotal Decision</h2>
 <p>Every MARSSIM Final Status Survey begins with a foundational question: which areas of the facility are Class 1, which are Class 2, and which are Class 3? The answer determines everything downstream — how many measurements you must take, which statistical test you use, what level of survey intensity is required, and ultimately how much the FSS costs.</p>
@@ -550,6 +552,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <li><strong>10 CFR 20.1403</strong>: The restricted release standard — allows higher residual activity with institutional controls, but still requires ALARA.</li>
 <li><strong>Regulatory Guide 4.21</strong>: "Minimization of Contamination and Radioactive Waste Generation: Life-Cycle Planning" — provides NRC guidance on ALARA planning, including for decommissioning.</li>
 </ul>
+<p><strong>Regulatory basis:</strong> 10 CFR 20.1402(b) requires both meeting the 25 mrem/year dose criterion AND demonstrating that residual contamination has been reduced to ALARA levels. These are two independent requirements — meeting the dose criterion does not satisfy the ALARA requirement. NUREG-1757, Vol. 2, §2.11 provides the NRC's review criteria for the ALARA demonstration in the FSS report. An FSS report that contains only a one-sentence ALARA assertion — without dose quantification, decontamination method documentation, and stopping-point justification — is incomplete under NRC guidance and will receive an RAI.</p>
 <p>The NUREG guidance makes clear that ALARA in decommissioning means analyzing whether additional decontamination effort — beyond what was done — would provide a radiation protection benefit that justifies the cost and worker dose. This is a cost-benefit analysis, not a vague principle.</p>
 
 <h2>The Three-Part ALARA Demonstration</h2>
@@ -652,7 +655,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["Minimum Detectable Concentration", "MDC Nuclear", "MARSSIM MDC", "Radiation Survey Detection Limit", "NUREG-1575", "FSS Instrumentation", "Nuclear Decommissioning"],
     image: "/kojie-tools/blog-license-termination.jpg",
     imageAlt: "Nuclear laboratory radiation measurement instruments and detection equipment for FSS surveys",
-    toolCta: { label: "Check DCGL values for your isotopes:", text: "Open DCGL Calculator →", path: "/dcgl-calculator" },
+    toolCta: { label: "NUREG-1757 Vol. 2 — verify your instrument scan MDC meets the DCGL_W ÷ 3 criterion and check individual measurements against DCGL_EMC before FSS submission:", text: "DCGL & Scan MDC Calculator →", path: "/dcgl-calculator" },
     content: `
 <h2>What MDC Is — and Why It Controls Your Survey Validity</h2>
 <p>The <strong>Minimum Detectable Concentration (MDC)</strong> is the lowest surface activity concentration that a measurement system can reliably distinguish from background at a specified level of statistical confidence. In the MARSSIM context, MDC is calculated for each instrument-method-isotope combination used in the Final Status Survey, and the result determines whether that combination is even capable of detecting contamination at the regulatory release level.</p>
@@ -3225,6 +3228,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>The second most common error is thermocouple type mismatch — connecting a Type J thermocouple to an instrument configured for Type K, or vice versa. At 100°C, Type J produces 5.269 mV while Type K at that temperature would produce 4.096 mV, so an instrument configured for K reading a J thermocouple will indicate approximately 136°C when the true temperature is 100°C.</p>
 <p>Use the free Thermocouple Calculator at Kojie.works to verify both the mV output and the expected temperature for any standard thermocouple type. Enter the millivolt reading from your calibrator or multimeter, select the thermocouple type, and get the correct temperature — or enter a temperature and verify the millivolt output your thermocouple should be producing.</p>
     `.trim(),
+    toolCta: { label: "NIST ITS-90 Monograph 175 polynomial — accurate ±0.01°C mV↔°C conversion for all 8 thermocouple types. No approximations, no lookup tables:", text: "Thermocouple Calculator →", path: "/thermocouple-calculator" },
   },
 
   {
@@ -3265,6 +3269,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>ORNL's research facilities present a particularly complex arc flash environment because laboratory electrical systems are often non-standard, older, and have mixed overcurrent protection that may not be well-documented. Before any energized electrical work at ORNL building systems, arc flash assessment is required under ORNL's Electrical Safety Procedure.</p>
 <p>Use the free Arc Flash Calculator at Kojie.works to estimate incident energy for any system voltage from 208V to 13.8kV, with common equipment configurations and clearing times pre-loaded for quick field assessments.</p>
     `.trim(),
+    toolCta: { label: "NFPA 70E Table 130.7 / IEEE 1584 Lee method — compute incident energy (cal/cm²) and PPE category for 208V to 13.8kV systems at ANO, ORNL, and data centers:", text: "Arc Flash Calculator →", path: "/arc-flash-calculator" },
   },
 
   {
@@ -3298,6 +3303,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <h2>Practical Troubleshooting Tips</h2>
 <p>When a DP flow transmitter reads unexpectedly high or low: first verify the transmitter output in mA at the field terminal strip (bypass the DCS display, which may have display engineering unit conversion errors). Convert the mA reading to flow rate using the square root formula above. Compare to expected flow from heat balance or pump characteristic curves. If the DP reading is consistent with an independent flow estimate but the DCS display is wrong, the problem is in the display engineering unit scaling — not the transmitter. If the DP reading itself is wrong, check for plugged impulse lines (a common issue in slurry service or wastewater applications), partially closed isolating valves, or transmitter calibration drift from the last calibration cycle.</p>
     `.trim(),
+    toolCta: { label: "ISO 5167 / ASME MFC-3M — convert 4–20mA DP transmitter signal to actual flow rate with proper square root extraction. Handles orifice plate sizing:", text: "DP Transmitter Flow Calculator →", path: "/dp-flow-calculator" },
   },
 
   {
@@ -3328,6 +3334,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>For data center electrical engineers, the most common scenario is a 480V service with 1500–2500 kVA utility transformer, stepping down through 480V to 208V PDU transformers to rack-level strip-style PDUs. The 480V side of a 2500 kVA transformer at 5.75%Z can produce over 35 kA available fault current — requiring 65 kAIC-rated 480V switchgear. The 208V secondary of a 225 kVA PDU transformer at 5.75%Z produces approximately 11 kA, which is within the 22 kAIC rating of standard 208V distribution equipment.</p>
 <p>Use the free Fault Current Calculator at Kojie.works to compute available fault current at any point in your power distribution system with transformer kVA, %Z, system voltage, and optional cable size and length inputs.</p>
     `.trim(),
+    toolCta: { label: "NEC 110.9 — compute available fault current (kA) from transformer kVA and %Z to verify interrupting capacity before any panel installation:", text: "Fault Current Calculator →", path: "/fault-current-calculator" },
   },
 
   {
@@ -3353,6 +3360,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>In nuclear D&D project planning, specific activity combined with mass estimates allows calculation of total activity inventory — the source term. For example, if characterization data indicates that 500 kg of reactor internals steel contains 0.5 ppm Co-60 by mass activation analysis, the total Co-60 mass is 0.25 g, and the total activity is 0.25 g × 1,131 Ci/g = 283 Ci of Co-60. From this total activity, the project team can calculate transportation index, waste classification, shielding requirements for waste containers, and worker dose during disassembly.</p>
 <p>The free Specific Activity Calculator at Kojie.works includes 20 isotopes pre-loaded with accurate half-life and atomic mass data, plus a custom isotope entry for any radionuclide. Outputs are provided in Ci/g, Bq/g, GBq/g, TBq/g, Ci/kg, and Bq/kg. An optional mass input calculates total activity in the quantity of material specified, giving Ci, mCi, MBq, and TBq directly for source term documentation.</p>
     `.trim(),
+    toolCta: { label: "Compute Ci/g, Bq/g, and total activity inventory for nuclear D&D source term documentation — 10 CFR 61 waste classification and NUREG-1757 reporting:", text: "Specific Activity Calculator →", path: "/specific-activity-calculator" },
   },
 
   {
@@ -3383,6 +3391,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <h2>Connecting S-Curve to EVM</h2>
 <p>The planned S-curve defines the Planned Value (PV) for each time period. When actual cost (AC) data is entered and the amount of work actually completed (expressed as a percentage of total scope) is estimated, Earned Value (EV) can be calculated as BAC × (% complete). With PV, EV, and AC defined, the full suite of EVM metrics follows: SV = EV − PV (positive = ahead of schedule), CV = EV − AC (positive = under budget), SPI = EV/PV (>1 = ahead of schedule), CPI = EV/AC (>1 = under budget), EAC = BAC/CPI (forecast final cost). Use the EVM Calculator at Kojie.works for full nine-metric EVM analysis.</p>
     `.trim(),
+    toolCta: { label: "EIA-748 / DOE EM / NRC DCPP — generate the planned S-curve and compute SPI, CPI, EAC, and VAC for nuclear D&D and data center project reporting:", text: "S-Curve & EVM Calculator →", path: "/evm-calculator" },
   },
 
   // ─── CIVIL & STRUCTURAL ENGINEERING ────────────────────────────────────────

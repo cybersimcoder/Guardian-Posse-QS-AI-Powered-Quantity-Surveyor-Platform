@@ -48,7 +48,7 @@ export default function BlogList() {
             Expert Knowledge Base
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Engineering Knowledge Base</h1>
-          <p className="text-muted-foreground">Deep technical guides for engineers across nuclear decommissioning, electrical, mechanical, civil, data center, project controls, and oil &amp; gas disciplines.</p>
+          <p className="text-muted-foreground">Every guide here is grounded in a specific regulation — 10&nbsp;CFR, MARSSIM, NUREG, NFPA, NEC, ISO, or ACI. That standard drives the math. The math drives the calculator. Start reading, or jump straight to the tool.</p>
         </div>
 
         <div className="space-y-5">
