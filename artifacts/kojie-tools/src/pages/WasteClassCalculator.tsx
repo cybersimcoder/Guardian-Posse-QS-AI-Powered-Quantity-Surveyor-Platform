@@ -8,6 +8,7 @@
  */
 
 import { useState, useMemo, useEffect } from "react";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeSmear } from "@/lib/calcDataBridge";
@@ -278,6 +279,12 @@ export default function WasteClassCalculator() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        <RegGuideCallout
+          blogSlug="10-cfr-61-waste-classification-nuclear-dd"
+          title="10 CFR 61 Waste Classification in Nuclear D&D: Class A, B, C, and GTCC Explained"
+          citation="10 CFR 61.55 / NUREG/CR-6713"
+        />
 
         {/* Method box */}
         <div className="rounded-2xl border border-border bg-card p-6">

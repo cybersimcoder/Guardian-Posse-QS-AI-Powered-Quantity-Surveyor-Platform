@@ -7,6 +7,7 @@
  */
 import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -210,6 +211,12 @@ export default function DecayStorageCalculator() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        <RegGuideCallout
+          blogSlug="decay-in-storage-nuclear-dd-cost-strategy"
+          title="Decay-in-Storage: How 10 CFR 61 Waste Class Thresholds Drive D&D Cost Strategy"
+          citation="10 CFR 61.55 / 10 CFR 61.56"
+        />
 
         {/* Inputs */}
         <div className="rounded-2xl border border-border bg-card p-6">

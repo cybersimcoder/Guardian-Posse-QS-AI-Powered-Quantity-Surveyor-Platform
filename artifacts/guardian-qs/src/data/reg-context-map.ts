@@ -17,6 +17,7 @@ export interface ContextReg {
   platformNote: string;
   askQ: string;
   toolLink?: { label: string; href: string };
+  blogLink?: { label: string; href: string };
 }
 
 export type PageContext =
@@ -157,6 +158,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       platformNote: "Minimum sample counts shown in auto-classify output (minWipes, minSamples). Not automatically enforced against actual data collected.",
       askQ: "What are the MARSSIM minimum sample size requirements for Class 1, 2, and 3 survey units?",
       toolLink: { label: "Sample Size Calculator", href: "/kojie-tools/sample-size-calculator" },
+      blogLink: { label: "N_min Sample Size Guide", href: "/kojie-tools/blog/marssim-sample-size-nmin-calculator" },
     },
     {
       citation: "MARSSIM Ch. 9 — WRS Test",
@@ -166,6 +168,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       platformNote: "WRS Calculator live on Kojie Tools. Computes W_s, W_critical, Z-score, and p-value with automatic PASS/FAIL at α = 0.05.",
       askQ: "What are the statistical requirements for the Wilcoxon Rank Sum test under MARSSIM Chapter 9?",
       toolLink: { label: "WRS Calculator", href: "/kojie-tools/wrs-calculator" },
+      blogLink: { label: "WRS Field Guide", href: "/kojie-tools/blog/marssim-wilcoxon-rank-sum-test" },
     },
     {
       citation: "MARSSIM Ch. 9 — Sign Test",
@@ -175,6 +178,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       platformNote: "Sign Test Calculator live on Kojie Tools. Computes S⁻, Z-score, p-value with PASS/FAIL at α = 0.05. EMC violations auto-detected.",
       askQ: "When is the Sign Test used under MARSSIM and what are the criteria for Class 2 and 3 clearance?",
       toolLink: { label: "Sign Test Calculator", href: "/kojie-tools/sign-test-calculator" },
+      blogLink: { label: "Sign Test vs WRS Guide", href: "/kojie-tools/blog/marssim-sign-test-vs-wrs" },
     },
     {
       citation: "MARSSIM Ch. 9 — EMC",
@@ -192,6 +196,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       platformNote: "DCGL Calculator shows measured activity vs. DCGL_W and residual mrem/yr dose projection via NUREG-1757 residential scenario DCF.",
       askQ: "What does 10 CFR 20.1402 require for unrestricted release and how is DCGL_W derived?",
       toolLink: { label: "DCGL Calculator", href: "/kojie-tools/dcgl-calculator" },
+      blogLink: { label: "DCGL_W Derivation Guide", href: "/kojie-tools/blog/dcgl-calculator-guide" },
     },
     {
       citation: "NRC RG 1.86",
@@ -213,6 +218,7 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       platformNote: "ALARA Dashboard tracks dose projections per work area. Dose-dominant task identification and TDS recommendations built in.",
       askQ: "What does 10 CFR 20.1101(b) require for ALARA implementation at licensed facilities?",
       toolLink: { label: "ALARA Estimator", href: "/kojie-tools/alara-calculator" },
+      blogLink: { label: "ALARA Field Guide", href: "/kojie-tools/blog/alara-nuclear-decommissioning" },
     },
     {
       citation: "10 CFR 20.1201",

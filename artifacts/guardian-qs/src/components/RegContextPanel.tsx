@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Sparkles,
   Calculator,
+  FileText,
 } from "lucide-react";
 import {
   REG_CONTEXT_MAP,
@@ -109,6 +110,18 @@ function RegRow({ reg }: { reg: ContextReg }) {
               >
                 <Calculator className="w-2.5 h-2.5" />
                 {reg.toolLink.label}
+                <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+            )}
+            {reg.blogLink && (
+              <a
+                href={reg.blogLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[10px] text-amber-400 hover:text-amber-300 transition-colors font-medium border border-amber-400/25 bg-amber-400/10 hover:bg-amber-400/20 px-1.5 py-0.5 rounded"
+              >
+                <FileText className="w-2.5 h-2.5" />
+                {reg.blogLink.label}
                 <ExternalLink className="w-2.5 h-2.5" />
               </a>
             )}

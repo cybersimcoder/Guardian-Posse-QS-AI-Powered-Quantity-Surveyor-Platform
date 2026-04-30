@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,12 @@ export default function RadiationShieldingCalculator() {
             required shield thickness in lead, concrete, steel, or water for common nuclear isotopes.
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="gamma-shielding-hvl-nuclear-dd"
+          title="Gamma Shielding HVL/TVL: How NCRP 151 and 10 CFR 20 Drive Shielding Design in Nuclear D&D"
+          citation="NCRP 151 / 10 CFR 20 / NUREG-6850"
+        />
 
         <div className="rounded-2xl border border-border bg-card/60 p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Calculator, CheckCircle2, AlertTriangle, Info, ChevronDown } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
@@ -148,6 +149,12 @@ export default function DcglCalculator() {
             Calculate Derived Concentration Guideline Levels (DCGL_W) and determine if your surface activity measurements meet NRC unrestricted release criteria under <strong className="text-foreground">10 CFR 20.1402</strong> and the MARSSIM methodology.
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="dcgl-calculator-guide"
+          title="DCGL_W Calculator: How the NRC Derives the 25 mrem/yr Unrestricted Release Limit"
+          citation="10 CFR 20.1402 / NUREG-1757"
+        />
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Inputs */}

@@ -8,6 +8,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiation, Loader2, RefreshCw, Info } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDoseRate, bridgeAlara } from "@/lib/calcDataBridge";
 import { useCalcParams } from "@/lib/useCalcParams";
@@ -295,6 +296,12 @@ export default function AlaraCalculator() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        <RegGuideCallout
+          blogSlug="alara-nuclear-decommissioning"
+          title="ALARA in Nuclear Decommissioning: 10 CFR 20.1101 Explained — Principles, Action Levels, and Dose Tracking"
+          citation="10 CFR 20.1101 / 20.1201"
+        />
 
         {/* ── EPA RadNet Ambient Background Reference ───────────────────────── */}
         <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5">

@@ -28,6 +28,10 @@ interface RelatedTool {
   name: string;
   path: string;
 }
+interface Guide {
+  title: string;
+  slug: string;
+}
 interface Standard {
   code: string;
   title: string;
@@ -36,6 +40,7 @@ interface Standard {
   scope: string;
   keyArticles?: string;
   tools: RelatedTool[];
+  guides?: Guide[];
   tags: string[];
   domain: string;
 }
@@ -63,6 +68,12 @@ const STANDARDS: Standard[] = [
       { name: "Radiation Shielding Calculator", path: "/radiation-shielding-calculator" },
       { name: "MDA / MDC Calculator", path: "/mda-calculator" },
     ],
+    guides: [
+      { title: "ALARA Principles & 10 CFR 20.1101", slug: "alara-nuclear-decommissioning" },
+      { title: "ALARA Dose Assessment Field Guide", slug: "alara-dose-assessment-nuclear-dd" },
+      { title: "MDA & Scan MDC: NUREG-1757 Detection Limits", slug: "minimum-detectable-concentration-nuclear" },
+      { title: "Gamma Shielding HVL/TVL: NCRP 151 Explained", slug: "gamma-shielding-hvl-nuclear-dd" },
+    ],
     tags: ["nuclear", "radiation", "NRC", "occupational", "ALARA"],
     domain: "nuclear",
   },
@@ -78,6 +89,11 @@ const STANDARDS: Standard[] = [
       { name: "Waste Classification Calculator", path: "/waste-classification" },
       { name: "Volume Estimator", path: "/volume-estimator" },
       { name: "Specific Activity Calculator", path: "/specific-activity-calculator" },
+    ],
+    guides: [
+      { title: "10 CFR 61 Waste Classification: Class A, B, C, GTCC Explained", slug: "10-cfr-61-waste-classification-nuclear-dd" },
+      { title: "Decay-in-Storage: Cost Strategy Under 10 CFR 61.56", slug: "decay-in-storage-nuclear-dd-cost-strategy" },
+      { title: "Smear Survey to 10 CFR 61 Waste Class Conversion", slug: "smear-surface-activity-to-waste-classification" },
     ],
     tags: ["nuclear", "waste", "disposal", "NRC", "classification"],
     domain: "nuclear",
@@ -103,6 +119,14 @@ const STANDARDS: Standard[] = [
       { name: "Nuclear Data Normalizer", path: "/data-normalizer" },
       { name: "NuDat Nuclide Lookup", path: "/nudat-lookup" },
     ],
+    guides: [
+      { title: "WRS Test: Class 1 Survey Unit Clearance Under NUREG-1575 §9.3.3", slug: "marssim-wilcoxon-rank-sum-test" },
+      { title: "N_min Sample Size: NUREG-1575 Appendix B Statistical Power", slug: "marssim-sample-size-nmin-calculator" },
+      { title: "Sign Test vs WRS: When to Use Each MARSSIM Statistical Test", slug: "marssim-sign-test-vs-wrs" },
+      { title: "MARSSIM Scan Grid Planning: §6.6 Survey Design", slug: "marssim-scan-survey-grid-planning" },
+      { title: "Survey Unit Classification: Class 1, 2, 3 Under NUREG-1575", slug: "marssim-survey-unit-classification" },
+      { title: "FSS Report Structure: NRC NUREG-1575 Format Guide", slug: "fss-report-structure-nureg-1575-nrc-format" },
+    ],
     tags: ["nuclear", "MARSSIM", "survey", "FSS", "NRC", "EPA", "DOE"],
     domain: "nuclear",
   },
@@ -122,6 +146,11 @@ const STANDARDS: Standard[] = [
       { name: "Decon Method Selector", path: "/decon-method-selector" },
       { name: "Volume Estimator", path: "/volume-estimator" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
+    ],
+    guides: [
+      { title: "DCGL_W Calculator: How the NRC Derives the 25 mrem/yr Limit", slug: "dcgl-calculator-guide" },
+      { title: "MDA & Scan MDC: Scan Sensitivity and DCGL_W / 3 Criterion", slug: "minimum-detectable-concentration-nuclear" },
+      { title: "Restricted vs Unrestricted Release: 10 CFR 20.1402 Decision Tree", slug: "restricted-vs-unrestricted-nuclear-license-termination" },
     ],
     tags: ["nuclear", "NUREG", "decommissioning", "NRC", "DCGL"],
     domain: "nuclear",
@@ -190,6 +219,9 @@ const STANDARDS: Standard[] = [
       { name: "Arc Flash Calculator", path: "/arc-flash-calculator" },
       { name: "Motor Starting Analysis", path: "/motor-starting-analysis" },
     ],
+    guides: [
+      { title: "Arc Flash Incident Energy & PPE Category: IEEE 1584-2018 / NFPA 70E Field Guide", slug: "arc-flash-incident-energy-ppe-category-calculator-guide" },
+    ],
     tags: ["electrical", "NFPA", "arc flash", "PPE", "safety", "LOTO"],
     domain: "electrical",
   },
@@ -212,6 +244,10 @@ const STANDARDS: Standard[] = [
     scope: "Empirical arc-flash incident energy model for 5 electrode configurations (VCB/VCBB/HCB/VOA/HOA), 208–15,000 V.",
     keyArticles: "§4 Electrode configurations; §5 Arcing current (Ia); §6 Incident energy E; §7 Cf correction factor",
     tools: [{ name: "Arc Flash Calculator", path: "/arc-flash-calculator" }],
+    guides: [
+      { title: "Arc Flash Incident Energy & PPE Category: IEEE 1584-2018 Field Guide", slug: "arc-flash-incident-energy-ppe-category-calculator-guide" },
+      { title: "Arc Flash in Data Centers: NFPA 70E-2024 Compliance", slug: "arc-flash-nfpa-70e-data-center-guide" },
+    ],
     tags: ["electrical", "IEEE", "arc flash", "incident energy", "electrode"],
     domain: "electrical",
   },
@@ -2733,6 +2769,22 @@ function StandardCard({ std }: { std: Standard }) {
               >
                 <Calculator className="w-3 h-3" />
                 {t.name}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Field Guides */}
+        {std.guides && std.guides.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {std.guides.map((g) => (
+              <Link
+                key={g.slug}
+                to={`/blog/${g.slug}`}
+                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 transition-colors"
+              >
+                <BookOpen className="w-3 h-3" />
+                {g.title}
               </Link>
             ))}
           </div>

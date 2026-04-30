@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Calculator, CheckCircle2, AlertTriangle, Info, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
@@ -180,6 +181,12 @@ export default function SampleSizeCalculator() {
             Calculate the minimum number of measurements required for a MARSSIM survey unit. Based on the Wilcoxon Rank Sum (WRS) formula from NUREG-1575, Rev. 1, Appendix B.
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="marssim-sample-size-nmin-calculator"
+          title="MARSSIM N_min Sample Size: How NUREG-1575 Appendix B Sets Statistical Power Requirements"
+          citation="NUREG-1575 Appendix B"
+        />
 
         {/* Formula box */}
         <div className="bg-card border border-primary/20 rounded-2xl p-5 space-y-3">

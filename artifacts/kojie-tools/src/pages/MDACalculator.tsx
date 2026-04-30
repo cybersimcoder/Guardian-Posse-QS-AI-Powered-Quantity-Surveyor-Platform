@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import PrintButton from "@/components/PrintButton";
@@ -200,6 +201,12 @@ export default function MDACalculator() {
             <strong className="text-foreground">Scan MDC</strong> — MARSSIM NUREG-1575 §6.6 for field survey instruments, with survey adequacy check (MDC ≤ DCGL_W / 3).
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="minimum-detectable-concentration-nuclear"
+          title="MDA & Scan MDC in Nuclear D&D: NUREG-1757 Scan Sensitivity and the DCGL_W / 3 Criterion"
+          citation="NUREG-1757 Vol. 2 / NUREG-1575 §6.6"
+        />
 
         {/* Tab selector */}
         <div className="flex gap-2 flex-wrap">

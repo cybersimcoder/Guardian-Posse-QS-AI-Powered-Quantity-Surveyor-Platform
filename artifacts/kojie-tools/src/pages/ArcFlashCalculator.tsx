@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Zap, AlertTriangle, Shield, ChevronDown, ChevronUp, Info } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
@@ -278,6 +279,12 @@ export default function ArcFlashCalculator() {
             Incident energy, PPE category, arc flash boundary, and approach distances using the IEEE 1584-2018 empirical model with electrode configuration, gap, and enclosure correction. Also shows the legacy Lee method for comparison.
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="arc-flash-incident-energy-ppe-category-calculator-guide"
+          title="Arc Flash Incident Energy & PPE Category: IEEE 1584-2018 / NFPA 70E Field Guide"
+          citation="IEEE 1584-2018 / NFPA 70E-2024"
+        />
 
         {faultBridge && !ibfN && (
           <CrossCalcBanner

@@ -9,6 +9,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Atom, AlertTriangle, Info, ArrowRight, Copy, CheckCheck, X } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeSmear, bridgeSmearInput } from "@/lib/calcDataBridge";
 import { useLocation } from "wouter";
@@ -212,6 +213,12 @@ export default function SmearConverter() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        <RegGuideCallout
+          blogSlug="smear-surface-activity-to-waste-classification"
+          title="Smear Survey to Waste Classification: Converting dpm/100cm² to 10 CFR 61 Class A/B/C"
+          citation="10 CFR 61.55 / NUREG-1757"
+        />
 
         {/* Bridge banner — auto-loaded from Smear Analysis */}
         {bridgeBanner && (

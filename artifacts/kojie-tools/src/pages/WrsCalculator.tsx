@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BarChart2, CheckCircle2, AlertTriangle, Info, ChevronDown, FlaskConical } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import RegGuideCallout from "@/components/RegGuideCallout";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import FailCTA from "@/components/FailCTA";
@@ -226,6 +227,12 @@ export default function WrsCalculator() {
             Run the <strong className="text-foreground">Wilcoxon Rank Sum (WRS) test</strong> for Class 1 survey units, or the <strong className="text-foreground">Sign Test</strong> for Class 2 and Class 3 areas — per NUREG-1575 (MARSSIM, Rev. 1) requirements.
           </p>
         </div>
+
+        <RegGuideCallout
+          blogSlug="marssim-wilcoxon-rank-sum-test"
+          title="MARSSIM Wilcoxon Rank-Sum Test: Class 1 Survey Unit Clearance Under NUREG-1575"
+          citation="NUREG-1575 §9.3.3"
+        />
 
         {/* Test selector */}
         <div className="flex gap-2 flex-wrap">
