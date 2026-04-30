@@ -82,7 +82,7 @@ export default function RadiationShieldingCalculator() {
         "url": canonical,
         "description": "Calculate radiation shielding thickness using the HVL/TVL method for gamma emitters. Covers Co-60, Cs-137, I-131, Tc-99m, Am-241, Ir-192 and more — lead, concrete, steel, water shields.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

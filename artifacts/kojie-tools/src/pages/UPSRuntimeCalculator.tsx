@@ -68,7 +68,7 @@ export default function UPSRuntimeCalculator() {
         "url": canonical,
         "description": "Calculate UPS battery runtime in minutes for data center UPS systems. Enter load (kW), battery Ah, voltage string configuration, and efficiency to get runtime.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

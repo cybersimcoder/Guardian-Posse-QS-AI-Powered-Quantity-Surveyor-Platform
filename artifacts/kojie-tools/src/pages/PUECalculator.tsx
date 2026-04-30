@@ -61,7 +61,7 @@ export default function PUECalculator() {
         "url": canonical,
         "description": "Calculate Power Usage Effectiveness (PUE) for your data center. Get ASHRAE efficiency rating, overhead power, and annual electricity cost breakdown.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

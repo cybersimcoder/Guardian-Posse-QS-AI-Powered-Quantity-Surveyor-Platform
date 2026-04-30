@@ -101,7 +101,7 @@ export default function RackCapacityPlanner() {
         "url": canonical,
         "description": "Plan server rack capacity by tracking U space, power draw vs circuit limits, and rack weight. Get utilization percentages and NEC compliance warnings — free, no login.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

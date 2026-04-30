@@ -207,7 +207,7 @@ export default function Home() {
         <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-3 uppercase">Tool Directory</h1>
         <p className="text-muted-foreground text-base border-l-2 border-primary pl-4 py-1 leading-relaxed">
           Industrial automation calculators for drives, motion, process control, and functional safety.
-          Brand-agnostic physics — no black boxes, no guesses.
+          Brand-agnostic physics — no black boxes. Every result grounded in ISA, IEC, NEMA, API, or OSHA — the standard requires the math.
         </p>
       </div>
 

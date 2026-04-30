@@ -122,7 +122,7 @@ export default function WireSizingCalculator() {
         "url": canonical,
         "description": "Calculate minimum wire size (AWG or kcmil) for any load current using NEC 310.15(B)(16) ampacity tables. Applies ambient temperature and conduit fill derating factors automatically.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

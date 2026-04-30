@@ -85,7 +85,7 @@ export default function LoopPowerBudget() {
         "url": canonical,
         "description": "Calculate 4-20mA current loop power budget. Checks transmitter compliance voltage at 4mA and 20mA, calculates maximum cable distance for any wire gauge, and accounts for IS barriers and receiver resistance.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

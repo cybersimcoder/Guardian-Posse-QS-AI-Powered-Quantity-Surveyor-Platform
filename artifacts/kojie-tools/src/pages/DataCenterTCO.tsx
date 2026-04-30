@@ -133,7 +133,7 @@ export default function DataCenterTCO() {
         "url": canonical,
         "description": "Calculate data center total cost of ownership (TCO) with live EIA electricity rates by state. Includes energy cost at PUE, maintenance, staffing, and depreciation.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

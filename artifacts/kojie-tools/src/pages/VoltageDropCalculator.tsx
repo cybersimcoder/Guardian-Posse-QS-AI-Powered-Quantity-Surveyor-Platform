@@ -86,7 +86,7 @@ export default function VoltageDropCalculator() {
         "url": canonical,
         "description": "Calculate voltage drop for any conductor size, distance, and load using NEC conductor resistance tables. Checks against the 3% branch circuit and 5% total system recommendations.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

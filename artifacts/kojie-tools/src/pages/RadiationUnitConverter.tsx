@@ -98,7 +98,7 @@ export default function RadiationUnitConverter() {
         "url": canonical,
         "description": "Convert between radiation dose rate units (mrem/hr, µSv/hr, R/hr, mGy/hr) and activity units (Bq, dpm, pCi, µCi, Ci, MBq). All conversions in one step. Free, no login.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

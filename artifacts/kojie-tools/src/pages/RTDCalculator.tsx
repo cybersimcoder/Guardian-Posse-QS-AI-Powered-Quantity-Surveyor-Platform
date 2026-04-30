@@ -95,7 +95,7 @@ export default function RTDCalculator() {
         "url": canonical,
         "description": "Convert between temperature and resistance for PT100 and PT1000 RTDs using the IEC 60751 Callendar-Van Dusen equation. Bidirectional: enter temperature to get resistance, or resistance to get temperature.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

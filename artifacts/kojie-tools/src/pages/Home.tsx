@@ -570,7 +570,7 @@ export default function Home() {
           "url": "https://kojie.works/kojie-tools/",
           "publisher": {
             "@type": "Organization",
-            "name": "cpwe.biz (Guardian Posse), LLC",
+            "name": "Guardian Posse, LLC",
             "url": "https://kojie.works",
             "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
           },

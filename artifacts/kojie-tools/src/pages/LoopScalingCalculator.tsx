@@ -75,7 +75,7 @@ export default function LoopScalingCalculator() {
         "url": canonical,
         "description": "Convert 4-20mA loop current to engineering units and back. Enter transmitter LRV and URV to calculate process variable from mA reading or mA output from process variable. Supports any signal range.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

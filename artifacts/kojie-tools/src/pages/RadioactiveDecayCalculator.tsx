@@ -166,7 +166,7 @@ export default function RadioactiveDecayCalculator() {
         "url": canonical,
         "description": "Calculate remaining radioactivity after any elapsed time using A(t) = A₀ × e^(-λt). Includes 24 common isotopes (H-3, C-14, I-131, Cs-137, Co-60, Tc-99m, Am-241, Pu-239 and more). Results in Ci, mCi, µCi, Bq, MBq, dpm, pCi.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

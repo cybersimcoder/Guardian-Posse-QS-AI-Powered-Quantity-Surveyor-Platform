@@ -71,7 +71,7 @@ export default function DCCoolingCalculator() {
         "url": canonical,
         "description": "Calculate total data center cooling load in BTU/hr and tons of cooling. Get CRAC/CRAH unit sizing, required airflow (CFM), and a 15% safety margin recommendation.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

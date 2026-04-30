@@ -110,7 +110,7 @@ export default function ConduitFillCalculator() {
         "url": canonical,
         "description": "Calculate conduit fill percentage for EMT, RMC, IMC, PVC Schedule 40/80 conduit using NEC Chapter 9 Table 4 internal areas and Table 5 THHN conductor areas. Checks 40%, 31%, and 53% NEC fill limits.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

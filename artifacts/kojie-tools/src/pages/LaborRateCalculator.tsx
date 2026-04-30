@@ -115,7 +115,7 @@ export default function LaborRateCalculator() {
         "url": canonical,
         "description": "Calculate fully burdened labor rate and billing rate from base wage. Includes payroll taxes (FICA, FUTA, SUTA), health insurance, retirement match, workers comp, general liability, overhead, and profit markup.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "provider": { "@type": "Organization", "name": "Kojie.works — cpwe.biz (Guardian Posse), LLC" },
+        "provider": { "@type": "Organization", "name": "Guardian Posse, LLC" },
       },
       {
         "@type": "BreadcrumbList",

@@ -30,7 +30,7 @@ export default function BlogList() {
             "url": "https://kojie.works/kojie-tools/blog",
             "publisher": {
               "@type": "Organization",
-              "name": "cpwe.biz (Guardian Posse), LLC",
+              "name": "Guardian Posse, LLC",
               "logo": { "@type": "ImageObject", "url": "https://kojie.works/kojie-tools/kojie-logo.jpg" }
             },
             "author": {
