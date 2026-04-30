@@ -73,5 +73,10 @@
     "vite": "catalog:",
     "wouter": "^3.3.5",
     "zod": "catalog:"
+  },
+  "dependencies": {
+    "@workspace/i18n": "workspace:*",
+    "i18next": "^26.0.8",
+    "react-i18next": "^17.0.6"
   }
 }

@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Menu, X, Zap, Atom, ChevronDown, Sun, Moon, Search } from "lucide-react";
 import { PLATFORM_URL } from "@/lib/platform";
 import { useTheme } from "@/hooks/useTheme";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export const CATEGORIES = [
   {
@@ -585,6 +586,9 @@ export default function Nav() {
           >
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
+
+          {/* Language switcher — desktop */}
+          <LanguageSwitcher className="hidden lg:inline-flex ml-1" />
 
           {/* Mobile search icon */}
           <button

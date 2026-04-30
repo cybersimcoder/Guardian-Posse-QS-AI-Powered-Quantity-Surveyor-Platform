@@ -3,6 +3,7 @@ import { Menu, X, Atom } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
@@ -16,13 +17,16 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
           <span className="text-foreground">.WORKS</span>
         </span>
       </div>
-      <button
-        onClick={onOpenNav}
-        className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
-        aria-label="Open navigation menu"
-      >
-        <Menu className="w-5 h-5" />
-      </button>
+      <div className="flex items-center gap-2">
+        <LanguageSwitcher />
+        <button
+          onClick={onOpenNav}
+          className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+      </div>
     </header>
   );
 }

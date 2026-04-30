@@ -1,0 +1,15 @@
+{
+  "name": "@workspace/i18n",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./LanguageSwitcher": "./LanguageSwitcher.tsx"
+  },
+  "peerDependencies": {
+    "i18next": ">=23",
+    "react": ">=18",
+    "react-i18next": ">=13"
+  }
+}

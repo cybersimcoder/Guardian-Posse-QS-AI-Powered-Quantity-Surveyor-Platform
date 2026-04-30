@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "nuclear": "NUCLEAR",
+    "dataCenter": "DATA CENTER",
+    "projectControls": "PROJECT CONTROLS",
+    "oilGas": "OIL & GAS",
+    "civilElectrical": "CIVIL & ELECTRICAL",
+    "blog": "Blog",
+    "marssimSoftware": "MARSSIM Software",
+    "regulations": "Regulations",
+    "proTools": "PRO TOOLS",
+    "search": "Search",
+    "tryKojie": "Try Kojie →",
+    "allTools": "All {{count}} Tools →"
+  },
+  "hero": {
+    "badge": "NRC · MARSSIM · NFPA · NEC · ISO · NUREG",
+    "headline1": "Regulation Requires It.",
+    "headline2": "Math Proves It. Kojie Builds It.",
+    "subtext": "Nuclear decommissioning · Electrical & I&C · Civil & Structural · Data center · Project controls. Calculators built by licensed engineers that share data across disciplines. Core tools free. Pro unlocks export, print, and Guardian QS integration.",
+    "coreToolsFree": "Core tools free.",
+    "proUnlocks": "Pro unlocks export, print, and Guardian QS integration."
+  },
+  "stats": {
+    "calculators": "Regulation-driven calculators",
+    "standards": "Standards cited by chapter",
+    "disciplines": "Engineering disciplines",
+    "signups": "Sign-ups to use core tools"
+  },
+  "tools": {
+    "openTool": "Open Tool",
+    "allTools": "All {{count}} Tools →",
+    "exploreAutoSpec": "Explore AutoSpec Suite →",
+    "calculate": "Calculate",
+    "reset": "Reset",
+    "download": "Download Report",
+    "saveToProject": "Save to Project",
+    "print": "Print",
+    "result": "Result",
+    "inputs": "Inputs",
+    "outputs": "Outputs",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "engineeringNotes": "Engineering Notes",
+    "regulatoryBasis": "Regulatory Basis",
+    "eachToolOneStandard": "EACH TOOL — ONE GOVERNING STANDARD"
+  },
+  "blog": {
+    "title": "Knowledge Base",
+    "tagline": "Every guide here is grounded in a specific regulation — 10 CFR, MARSSIM, NUREG, NFPA, NEC, ISO, or ACI. That standard drives the math. The math drives the calculator.",
+    "readMore": "Read more →",
+    "readTime": "{{count}} min read",
+    "searchPlaceholder": "Search articles…",
+    "noResults": "No articles found.",
+    "categories": {
+      "all": "All",
+      "nuclear": "Nuclear",
+      "electrical": "Electrical",
+      "civil": "Civil",
+      "dataCenter": "Data Center",
+      "projectControls": "Project Controls"
+    }
+  },
+  "forms": {
+    "name": "Name",
+    "email": "Email",
+    "industry": "Industry",
+    "submit": "Submit",
+    "required": "Required",
+    "emailPlaceholder": "your@email.com",
+    "namePlaceholder": "Your name"
+  },
+  "common": {
+    "free": "Free",
+    "pro": "Pro",
+    "noAccount": "No account required",
+    "learnMore": "Learn more →",
+    "getStarted": "Get started →",
+    "backToTop": "Back to top",
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "tryAgain": "Try again",
+    "close": "Close",
+    "open": "Open",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "or": "or",
+    "and": "and",
+    "language": "Language"
+  },
+  "autospec": {
+    "title": "Tool Directory",
+    "tagline": "Industrial automation calculators for drives, motion, process control, and functional safety. Brand-agnostic physics — no black boxes. Every result grounded in ISA, IEC, NEMA, API, or OSHA — the standard requires the math.",
+    "stats": {
+      "tools": "Physics-First Tools",
+      "toolsSub": "No black boxes",
+      "disciplines": "Discipline Areas",
+      "disciplinesSub": "Motion · Robotics · Safety",
+      "standards": "Standards Covered",
+      "standardsSub": "ISA · IEC · NEMA · API · OSHA",
+      "vendorBias": "Vendor Bias",
+      "vendorBiasSub": "All calculations brand-agnostic"
+    },
+    "openTool": "OPEN →",
+    "footer": {
+      "noBlackBoxes": "No Black Boxes",
+      "version": "AUTOSPEC v2.0.0"
+    },
+    "nav": {
+      "motionDrives": "MOTION & DRIVES",
+      "mechanicalLoads": "MECHANICAL LOADS",
+      "roboticsMotion": "ROBOTICS & MOTION",
+      "electricalPower": "ELECTRICAL & POWER",
+      "processSafety": "PROCESS & SAFETY"
+    }
+  },
+  "guardianQs": {
+    "poweredBy": "Powered by Guardian Posse",
+    "platform": "Nuclear Decommissioning Platform",
+    "heroHeadline1": "The D&D Report",
+    "heroHeadline2": "NRC Reviewers",
+    "heroHeadline3": "Accept First Time.",
+    "heroSub": "MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team gets 200+ free engineering calculators, no account ever needed.",
+    "stats": {
+      "freeCalcs": "Free calculators",
+      "freeCalcsSub": "spanning 22 engineering disciplines",
+      "aiAgents": "AI agents",
+      "aiAgentsSub": "consensus per every survey decision",
+      "regulations": "Regulations live",
+      "regulationsSub": "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM",
+      "wordDocs": "Word docs needed",
+      "wordDocsSub": "NRC-ready reports generated in minutes"
+    },
+    "sidebar": {
+      "platform": "Platform",
+      "aiIntelligence": "AI Intelligence",
+      "nrcDocBuilders": "NRC Document Builders",
+      "proTools": "PRO TOOLS",
+      "calcCategories": "CALC CATEGORIES"
+    },
+    "paywall": {
+      "freeCalcsLink": "All 200+ Free Calculators — No Account",
+      "browseFree": "Browse 200+ free calculators — no account needed",
+      "searchPlaceholder": "Search 200+ calculators, tools & features…"
+    }
+  }
+}

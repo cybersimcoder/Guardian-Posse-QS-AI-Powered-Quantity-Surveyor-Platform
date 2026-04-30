@@ -3,9 +3,11 @@ import { BookOpen, Clock, ChevronRight } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { BLOG_POSTS } from "@/data/blogPosts";
 import { PLATFORM_URL } from "@/lib/platform";
+import { useTranslation } from "react-i18next";
 
 export default function BlogList() {
   const [, setLoc] = useLocation();
+  const { t } = useTranslation();
   return (
     <>
       <SiteMeta
@@ -45,10 +47,10 @@ export default function BlogList() {
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-widest">
             <BookOpen className="w-3.5 h-3.5" />
-            Expert Knowledge Base
+            {t("blog.title")}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Engineering Knowledge Base</h1>
-          <p className="text-muted-foreground">Every guide here is grounded in a specific regulation — 10&nbsp;CFR, MARSSIM, NUREG, NFPA, NEC, ISO, or ACI. That standard drives the math. The math drives the calculator. Start reading, or jump straight to the tool.</p>
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">{t("blog.title")}</h1>
+          <p className="text-muted-foreground">{t("blog.tagline")}</p>
         </div>
 
         <div className="space-y-5">

@@ -75,8 +75,11 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@workspace/i18n": "workspace:*",
     "html-to-image": "^1.11.13",
+    "i18next": "^26.0.8",
     "pdfjs-dist": "^5.4.296",
+    "react-i18next": "^17.0.6",
     "read-excel-file": "^5.8.6"
   }
 }

@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const categories = [
   {
@@ -117,6 +118,9 @@ export function Layout({ children }: { children: ReactNode }) {
               );
             })}
           </div>
+
+          {/* Language switcher */}
+          <LanguageSwitcher className="hidden md:inline-flex" />
 
           <button 
             className="md:hidden p-2 -mr-2 text-foreground z-50"

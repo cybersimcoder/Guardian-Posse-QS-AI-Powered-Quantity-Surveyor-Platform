@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
 import {
   Calculator, BarChart2, BookOpen, Shield, Zap, ChevronRight,
   Radiation, FileText, Eye, Grid3x3, ScanLine, ArrowRightLeft,
@@ -533,6 +534,7 @@ const STATS = [
 
 export default function Home() {
   const [, setLoc] = useLocation();
+  const { t } = useTranslation();
 
   function nav(slug: string) {
     if (slug.startsWith("/")) setLoc(slug);
@@ -595,15 +597,14 @@ export default function Home() {
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
-              NRC · MARSSIM · NFPA · NEC · ISO · NUREG
+              {t("hero.badge")}
             </div>
             <h1 className="text-4xl sm:text-6xl font-display font-bold text-foreground leading-tight">
-              Regulation Requires It.<br />
-              <span className="text-primary">Math Proves It. Kojie Builds It.</span>
+              {t("hero.headline1")}<br />
+              <span className="text-primary">{t("hero.headline2")}</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Nuclear decommissioning · Electrical &amp; I&amp;C · Civil &amp; Structural · Data center · Project controls.
-              Calculators built by licensed engineers that share data across disciplines — DCGL flows to Sample Size, Scan MDC confirms adequacy, dose rates pre-fill ALARA. Core tools free. Pro unlocks export, print, and Guardian QS integration.
+              {t("hero.subtext")}
             </p>
 
             {/* CTA row — wraps to 2×2 on small phones */}

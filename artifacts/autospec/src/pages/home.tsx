@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslation } from "react-i18next";
 
 const KOJIE_TOOLS_LINK = "/kojie-tools";
 
@@ -200,24 +201,24 @@ export default function Home() {
   ];
 
   const totalTools = categories.reduce((s, c) => s + c.tools.length, 0);
+  const { t } = useTranslation();
 
   return (
     <div className="max-w-5xl mx-auto space-y-14">
       <div>
-        <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-3 uppercase">Tool Directory</h1>
+        <h1 className="text-4xl font-mono font-bold tracking-tight text-foreground mb-3 uppercase">{t("autospec.title")}</h1>
         <p className="text-muted-foreground text-base border-l-2 border-primary pl-4 py-1 leading-relaxed">
-          Industrial automation calculators for drives, motion, process control, and functional safety.
-          Brand-agnostic physics — no black boxes. Every result grounded in ISA, IEC, NEMA, API, or OSHA — the standard requires the math.
+          {t("autospec.tagline")}
         </p>
       </div>
 
       {/* Stats strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Physics-First Tools", value: totalTools.toString(), sub: "No black boxes" },
-          { label: "Discipline Areas", value: categories.length.toString(), sub: "Motion · Robotics · Safety" },
-          { label: "Standards Covered", value: "30+", sub: "ISA · IEC · NEMA · API · OSHA" },
-          { label: "Vendor Bias", value: "Zero", sub: "All calculations brand-agnostic" },
+          { label: t("autospec.stats.tools"), value: totalTools.toString(), sub: t("autospec.stats.toolsSub") },
+          { label: t("autospec.stats.disciplines"), value: categories.length.toString(), sub: t("autospec.stats.disciplinesSub") },
+          { label: t("autospec.stats.standards"), value: "30+", sub: t("autospec.stats.standardsSub") },
+          { label: t("autospec.stats.vendorBias"), value: "Zero", sub: t("autospec.stats.vendorBiasSub") },
         ].map(s => (
           <div key={s.label} className="border border-border/60 rounded-xl p-4 bg-card/50">
             <p className="text-2xl font-mono font-bold text-primary">{s.value}</p>

@@ -1,6 +1,7 @@
 packages:
   - artifacts/*
   - lib/*
+  - lib/i18n
   - lib/integrations/*
   - scripts
 

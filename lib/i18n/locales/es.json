@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "nuclear": "NUCLEAR",
+    "dataCenter": "CENTROS DE DATOS",
+    "projectControls": "CONTROL DE PROYECTOS",
+    "oilGas": "PETRÓLEO Y GAS",
+    "civilElectrical": "CIVIL Y ELÉCTRICO",
+    "blog": "Blog",
+    "marssimSoftware": "Software MARSSIM",
+    "regulations": "Regulaciones",
+    "proTools": "HERRAMIENTAS PRO",
+    "search": "Buscar",
+    "tryKojie": "Probar Kojie →",
+    "allTools": "Todas las {{count}} herramientas →"
+  },
+  "hero": {
+    "badge": "NRC · MARSSIM · NFPA · NEC · ISO · NUREG",
+    "headline1": "La Regulación lo Exige.",
+    "headline2": "Las Matemáticas lo Prueban. Kojie lo Construye.",
+    "subtext": "Desmantelamiento nuclear · Eléctrico e I&C · Civil y Estructural · Centro de datos · Control de proyectos. Calculadoras construidas por ingenieros certificados que comparten datos entre disciplinas. Herramientas básicas gratuitas. Pro desbloquea exportación, impresión e integración con Guardian QS.",
+    "coreToolsFree": "Herramientas básicas gratuitas.",
+    "proUnlocks": "Pro desbloquea exportación, impresión e integración con Guardian QS."
+  },
+  "stats": {
+    "calculators": "Calculadoras basadas en regulaciones",
+    "standards": "Normas citadas por capítulo",
+    "disciplines": "Disciplinas de ingeniería",
+    "signups": "Registros para herramientas básicas"
+  },
+  "tools": {
+    "openTool": "Abrir herramienta",
+    "allTools": "Todas las {{count}} herramientas →",
+    "exploreAutoSpec": "Explorar AutoSpec →",
+    "calculate": "Calcular",
+    "reset": "Restablecer",
+    "download": "Descargar informe",
+    "saveToProject": "Guardar en proyecto",
+    "print": "Imprimir",
+    "result": "Resultado",
+    "inputs": "Entradas",
+    "outputs": "Salidas",
+    "pass": "APROBADO",
+    "fail": "FALLIDO",
+    "engineeringNotes": "Notas de ingeniería",
+    "regulatoryBasis": "Base regulatoria",
+    "eachToolOneStandard": "CADA HERRAMIENTA — UNA NORMA RECTORA"
+  },
+  "blog": {
+    "title": "Base de conocimiento",
+    "tagline": "Cada guía aquí está fundamentada en una regulación específica — 10 CFR, MARSSIM, NUREG, NFPA, NEC, ISO o ACI. Esa norma impulsa las matemáticas. Las matemáticas impulsan la calculadora.",
+    "readMore": "Leer más →",
+    "readTime": "{{count}} min de lectura",
+    "searchPlaceholder": "Buscar artículos…",
+    "noResults": "No se encontraron artículos.",
+    "categories": {
+      "all": "Todos",
+      "nuclear": "Nuclear",
+      "electrical": "Eléctrico",
+      "civil": "Civil",
+      "dataCenter": "Centro de datos",
+      "projectControls": "Control de proyectos"
+    }
+  },
+  "forms": {
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "industry": "Industria",
+    "submit": "Enviar",
+    "required": "Requerido",
+    "emailPlaceholder": "tu@correo.com",
+    "namePlaceholder": "Tu nombre"
+  },
+  "common": {
+    "free": "Gratis",
+    "pro": "Pro",
+    "noAccount": "Sin cuenta requerida",
+    "learnMore": "Saber más →",
+    "getStarted": "Comenzar →",
+    "backToTop": "Volver arriba",
+    "loading": "Cargando…",
+    "error": "Algo salió mal.",
+    "tryAgain": "Intentar de nuevo",
+    "close": "Cerrar",
+    "open": "Abrir",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "yes": "Sí",
+    "no": "No",
+    "or": "o",
+    "and": "y",
+    "language": "Idioma"
+  },
+  "autospec": {
+    "title": "Directorio de herramientas",
+    "tagline": "Calculadoras de automatización industrial para accionamientos, movimiento, control de procesos y seguridad funcional. Física sin marca — sin cajas negras. Cada resultado fundamentado en ISA, IEC, NEMA, API u OSHA — la norma exige las matemáticas.",
+    "stats": {
+      "tools": "Herramientas físicas",
+      "toolsSub": "Sin cajas negras",
+      "disciplines": "Áreas de disciplina",
+      "disciplinesSub": "Movimiento · Robótica · Seguridad",
+      "standards": "Normas cubiertas",
+      "standardsSub": "ISA · IEC · NEMA · API · OSHA",
+      "vendorBias": "Sesgo de proveedor",
+      "vendorBiasSub": "Todos los cálculos sin marca"
+    },
+    "openTool": "ABRIR →",
+    "footer": {
+      "noBlackBoxes": "Sin cajas negras",
+      "version": "AUTOSPEC v2.0.0"
+    },
+    "nav": {
+      "motionDrives": "MOVIMIENTO Y ACCIONAMIENTOS",
+      "mechanicalLoads": "CARGAS MECÁNICAS",
+      "roboticsMotion": "ROBÓTICA Y MOVIMIENTO",
+      "electricalPower": "ELÉCTRICO Y POTENCIA",
+      "processSafety": "PROCESO Y SEGURIDAD"
+    }
+  },
+  "guardianQs": {
+    "poweredBy": "Impulsado por Guardian Posse",
+    "platform": "Plataforma de desmantelamiento nuclear",
+    "heroHeadline1": "El informe D&D",
+    "heroHeadline2": "que los revisores de la NRC",
+    "heroHeadline3": "aprueban a la primera.",
+    "heroSub": "Nativo de MARSSIM. Consenso de 4 agentes de IA. Firmado criptográficamente en cada paso. Sus datos de encuesta, fotos y registros de cumplimiento formateados para presentación ante la NRC — no para más revisiones. Y todo su equipo obtiene más de 200 calculadoras de ingeniería gratuitas, sin cuenta necesaria.",
+    "stats": {
+      "freeCalcs": "Calculadoras gratuitas",
+      "freeCalcsSub": "que abarcan 22 disciplinas de ingeniería",
+      "aiAgents": "Agentes de IA",
+      "aiAgentsSub": "consenso por cada decisión de encuesta",
+      "regulations": "Regulaciones activas",
+      "regulationsSub": "NRC · MARSSIM · OSHA · DOT · NESHAPs · CM",
+      "wordDocs": "Documentos Word necesarios",
+      "wordDocsSub": "Informes listos para NRC generados en minutos"
+    },
+    "sidebar": {
+      "platform": "Plataforma",
+      "aiIntelligence": "Inteligencia artificial",
+      "nrcDocBuilders": "Generadores de documentos NRC",
+      "proTools": "HERRAMIENTAS PRO",
+      "calcCategories": "CATEGORÍAS DE CÁLCULO"
+    },
+    "paywall": {
+      "freeCalcsLink": "Más de 200 calculadoras gratuitas — sin cuenta",
+      "browseFree": "Explorar más de 200 calculadoras gratuitas — sin cuenta",
+      "searchPlaceholder": "Buscar calculadoras, herramientas y funciones…"
+    }
+  }
+}
