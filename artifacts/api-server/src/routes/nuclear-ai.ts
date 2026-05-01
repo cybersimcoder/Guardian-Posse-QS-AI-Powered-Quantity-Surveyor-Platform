@@ -12,6 +12,7 @@
 
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable } from "@workspace/db/schema";
 import { desc, or, eq } from "drizzle-orm";
@@ -72,15 +73,29 @@ Return ONLY this JSON structure:
 `.trim();
 
 router.post("/nuclear-ai", async (req, res) => {
-  const { calculator, inputs, outputs } = req.body as {
-    calculator: string;
-    inputs: Record<string, unknown>;
-    outputs: Record<string, unknown>;
-  };
+  const rawCalc    = req.body?.calculator;
+  const rawInputs  = req.body?.inputs;
+  const rawOutputs = req.body?.outputs;
 
-  if (!calculator || !outputs) {
+  if (!rawCalc || !rawOutputs) {
     return res.status(400).json({ error: "calculator and outputs are required" });
   }
+
+  const calculator = sanitizeForPrompt(String(rawCalc), 100);
+
+  // Sanitize string values inside inputs/outputs (numeric values pass through)
+  function sanitizeCalcObject(obj: unknown): Record<string, unknown> {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+    return Object.fromEntries(
+      Object.entries(obj as Record<string, unknown>).map(([k, v]) => [
+        sanitizeForPrompt(k, 80),
+        typeof v === "string" ? sanitizeForPrompt(v, 200) : v,
+      ]),
+    );
+  }
+
+  const inputs  = sanitizeCalcObject(rawInputs);
+  const outputs = sanitizeCalcObject(rawOutputs);
 
   const context = CALC_CONTEXT[calculator] ?? `${calculator} nuclear engineering calculator.`;
 

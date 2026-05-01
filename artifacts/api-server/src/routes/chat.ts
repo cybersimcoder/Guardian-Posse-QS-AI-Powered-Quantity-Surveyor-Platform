@@ -107,7 +107,14 @@ function sanitizeMessages(messages: unknown): ChatMessage[] {
     .slice(-12)
     .map(m => ({
       role: m.role as "user" | "assistant",
-      content: m.content.trim().slice(0, 2000),
+      // Strip null bytes, control chars, zero-width chars; cap at 2 000 chars
+      content: m.content
+        .replace(/\0/g, "")
+        .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+        .replace(/[\uE000-\uF8FF]/g, "")
+        .replace(/\u200B|\u200C|\u200D|\uFEFF/g, "")
+        .trim()
+        .slice(0, 2000),
     }));
 }
 
@@ -146,6 +153,17 @@ router.post("/chat", async (req, res) => {
   const lastMessage = cleaned[cleaned.length - 1].content;
   if (lastMessage.length < 1) {
     return res.status(400).json({ error: "Message cannot be empty." });
+  }
+
+  // Detect prompt injection in the active user message
+  const { detectInjection } = await import("../lib/promptSanitizer.js");
+  const injectionType = detectInjection(lastMessage);
+  if (injectionType) {
+    console.warn(`[SECURITY] Chat injection blocked — type="${injectionType}" ip=${ip}`);
+    return res.status(400).json({
+      error: "invalid_input",
+      message: "Your message contains content that cannot be processed. Please rephrase your question.",
+    });
   }
 
   try {

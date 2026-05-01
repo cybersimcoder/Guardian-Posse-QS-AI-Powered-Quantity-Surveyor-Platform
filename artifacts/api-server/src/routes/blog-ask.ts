@@ -11,6 +11,7 @@
 
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
@@ -35,19 +36,20 @@ If the question is unrelated to engineering, nuclear D&D, or the post topic, pol
 `.trim();
 
 router.post("/blog-ask", async (req, res) => {
-  const { question, postTitle, postExcerpt, postTags, contentText } = req.body as {
-    question: string;
-    postTitle: string;
-    postExcerpt?: string;
-    postTags?: string[];
-    contentText?: string;
-  };
+  const rawQuestion    = req.body?.question;
+  const rawPostTitle   = req.body?.postTitle;
+  const rawPostExcerpt = req.body?.postExcerpt;
+  const rawContentText = req.body?.contentText;
+  const postTags: string[] = Array.isArray(req.body?.postTags) ? req.body.postTags.map((t: unknown) => String(t).slice(0, 60)) : [];
 
-  if (!question?.trim() || !postTitle) {
+  if (!rawQuestion?.trim() || !rawPostTitle) {
     return res.status(400).json({ error: "question and postTitle are required" });
   }
 
-  const truncatedContent = (contentText ?? "").slice(0, 3000);
+  const question    = sanitizeAiInput(String(rawQuestion),    "question",    600);
+  const postTitle   = sanitizeForPrompt(String(rawPostTitle), 200);
+  const postExcerpt = rawPostExcerpt ? sanitizeForPrompt(String(rawPostExcerpt), 500) : undefined;
+  const truncatedContent = rawContentText ? sanitizeForPrompt(String(rawContentText), 3000) : "";
 
   const userMsg = `
 The reader is viewing this blog post:

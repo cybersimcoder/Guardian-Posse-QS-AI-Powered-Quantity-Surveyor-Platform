@@ -110,8 +110,10 @@ export function detectInjection(text: string): string | null {
 export class PromptInjectionError extends Error {
   readonly attackType: string;
   readonly fieldName: string;
+  readonly status = 400;
   constructor(attackType: string, fieldName: string) {
     super(`Prompt injection detected in field "${fieldName}": ${attackType}`);
+    this.name = "PromptInjectionError";
     this.attackType = attackType;
     this.fieldName = fieldName;
   }

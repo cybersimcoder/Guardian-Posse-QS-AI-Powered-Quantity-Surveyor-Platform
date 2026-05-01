@@ -224,14 +224,19 @@ router.post("/reg-assist", async (req, res) => {
     return res.status(503).json({ error: "OPENAI_API_KEY not configured" });
   }
 
-  const { question, context } = req.body ?? {};
-  if (!question || typeof question !== "string" || question.trim().length < 3) {
+  const rawQuestion = req.body?.question;
+  const rawContext  = req.body?.context;
+  if (!rawQuestion || typeof rawQuestion !== "string" || rawQuestion.trim().length < 3) {
     return res.status(400).json({ error: "question required (min 3 chars)" });
   }
 
+  const { sanitizeAiInput, sanitizeForPrompt } = await import("../lib/promptSanitizer.js");
+  const question = sanitizeAiInput(rawQuestion, "question", 600);
+  const context  = rawContext ? sanitizeForPrompt(String(rawContext), 800) : undefined;
+
   const userMsg = context
-    ? `Context: ${context}\n\nQuestion: ${question.trim()}`
-    : question.trim();
+    ? `Context: ${context}\n\nQuestion: ${question}`
+    : question;
 
   try {
     const aiRes = await fetchWithTimeout(

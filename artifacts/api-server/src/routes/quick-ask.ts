@@ -9,6 +9,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
 import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -31,9 +32,13 @@ const PAGE_CONTEXT: Record<string, string> = {
 router.post("/projects/:projectId/quick-ask", async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
-    const { page, question } = req.body as { page: string; question: string };
+    const rawPage = req.body?.page;
+    const rawQuestion = req.body?.question;
 
-    if (!question?.trim()) return res.status(400).json({ error: "question_required" });
+    if (!rawQuestion?.trim()) return res.status(400).json({ error: "question_required" });
+
+    const question = sanitizeAiInput(String(rawQuestion), "question", 600);
+    const page     = sanitizeForPrompt(String(rawPage ?? ""), 80);
 
     const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
     if (!project) return res.status(404).json({ error: "not_found" });

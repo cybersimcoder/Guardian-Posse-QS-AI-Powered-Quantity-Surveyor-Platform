@@ -1,4 +1,5 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
+import { PromptInjectionError } from "./lib/promptSanitizer.js";
 import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
@@ -202,7 +203,16 @@ app.use((_req, res) => {
 });
 
 // ── Global error handler ─────────────────────────────────────────────────────
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof PromptInjectionError) {
+    console.warn(
+      `[SECURITY] Prompt injection blocked — field="${err.fieldName}" type="${err.attackType}" ip=${req.ip} ua="${req.headers["user-agent"]?.slice(0, 120)}"`,
+    );
+    return res.status(400).json({
+      error: "invalid_input",
+      message: "Your input contains content that cannot be processed. Please rephrase your question.",
+    });
+  }
   const status = err.status ?? err.statusCode ?? 500;
   console.error(`[API Error] ${status}`, err?.message ?? err);
   res.status(status).json({ error: err?.message ?? "internal_server_error" });

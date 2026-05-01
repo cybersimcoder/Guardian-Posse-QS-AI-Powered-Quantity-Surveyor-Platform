@@ -10,6 +10,7 @@
 
 import { Router } from "express";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
@@ -61,22 +62,36 @@ Return ONLY this JSON structure:
 `.trim();
 
 router.post("/autospec-ai", async (req, res) => {
-  const { calculator, inputs, outputs, context: rawContext } = req.body as {
-    calculator?: string;
-    inputs?: Record<string, unknown>;
-    outputs?: Record<string, unknown>;
-    context?: string;
-  };
+  const rawCalc    = req.body?.calculator;
+  const rawInputs  = req.body?.inputs;
+  const rawOutputs = req.body?.outputs;
+  const rawContext = req.body?.context;
 
-  if (!calculator && !rawContext) {
+  if (!rawCalc && !rawContext) {
     return res.status(400).json({ error: "Provide either calculator+outputs or a context string" });
   }
 
+  const calculator = rawCalc ? sanitizeForPrompt(String(rawCalc), 100) : undefined;
+  const context    = rawContext ? sanitizeForPrompt(String(rawContext), 500) : undefined;
+
+  function sanitizeCalcObject(obj: unknown): Record<string, unknown> {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+    return Object.fromEntries(
+      Object.entries(obj as Record<string, unknown>).map(([k, v]) => [
+        sanitizeForPrompt(k, 80),
+        typeof v === "string" ? sanitizeForPrompt(v, 200) : v,
+      ]),
+    );
+  }
+
+  const inputs  = sanitizeCalcObject(rawInputs);
+  const outputs = sanitizeCalcObject(rawOutputs);
+
   let userMsg: string;
 
-  if (rawContext) {
+  if (context) {
     userMsg = `
-Calculator Domain: ${rawContext}
+Calculator Domain: ${context}
 
 No specific numeric inputs/outputs provided — review the domain for common engineering concerns, key standard thresholds to verify, and important cross-tool checks. Be concise and technically specific.
 
