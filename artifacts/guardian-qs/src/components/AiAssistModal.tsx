@@ -154,6 +154,7 @@ export function AiAssistModal({
                 }
               }}
               placeholder="Ask any MARSSIM or regulatory compliance question..."
+              maxLength={600}
               className="bg-background/50 border-border resize-none min-h-[80px] pr-24"
             />
             <Button

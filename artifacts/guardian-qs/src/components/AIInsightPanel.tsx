@@ -416,6 +416,7 @@ export default function AIInsightPanel({ projectId, page, defaultOpen = false }:
                 onChange={e => setQuestion(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && handleAsk()}
                 placeholder={`Ask about this ${pageLabel.toLowerCase()}…`}
+                maxLength={600}
                 className="flex-1 px-3 py-2 text-sm bg-white/6 border border-white/12 rounded-lg text-white/80 placeholder:text-white/25 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 transition-colors"
               />
               <button

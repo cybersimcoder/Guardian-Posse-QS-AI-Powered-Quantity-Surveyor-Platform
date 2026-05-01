@@ -108,6 +108,7 @@ function IdentitySetup({ onSave }: { onSave: (id: Identity) => void }) {
         placeholder="Your full name"
         value={name}
         onChange={e => setName(e.target.value)}
+        maxLength={100}
         className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
       />
       <input
@@ -115,6 +116,7 @@ function IdentitySetup({ onSave }: { onSave: (id: Identity) => void }) {
         placeholder="Work email"
         value={email}
         onChange={e => setEmail(e.target.value)}
+        maxLength={200}
         className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
       />
       <button

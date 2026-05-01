@@ -4,19 +4,42 @@ import { communityRepliesTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import * as ws from "../lib/worldsocialService";
 import { requireAuth } from "../middleware/security.js";
+import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
 const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
+
+const ALLOWED_VISIBILITY  = new Set(["public", "private"]);
+const ALLOWED_CATEGORIES  = new Set(["general", "dcgl", "marssim", "radiation", "compliance", "reporting"]);
+const ALLOWED_TONES       = new Set(["professional", "casual", "technical"]);
 
 function isAdminOrManager(email?: string): boolean {
   if (!email) return false;
   return ADMIN_EMAILS.includes(email.toLowerCase());
 }
 
+/** Strip control chars / zero-width chars + enforce length cap */
 function sanitizeText(s: unknown, max = 500): string {
   if (typeof s !== "string") return "";
-  return s.trim().slice(0, max);
+  return sanitizeForPrompt(s, max);
+}
+
+/** Accept only well-formed https:// image URLs; reject everything else */
+function sanitizeImageUrl(raw: unknown): string | null {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== "https:") return null;
+    // Must end in a common image extension or be a known CDN
+    if (!/\.(jpg|jpeg|png|gif|webp|avif|svg)(\?.*)?$/i.test(url.pathname) &&
+        !/\/(image|img|media|upload|photo|cdn)\//i.test(url.pathname)) {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 async function generateAiTip(category: string, tone: string): Promise<string> {
@@ -133,24 +156,27 @@ router.get("/worldsocial/feed", async (req, res) => {
 // ─── POST /api/worldsocial/post — open to any authenticated user ─────────────
 
 router.post("/worldsocial/post", async (req, res) => {
-  const { content, author_name, author_email, visibility, image_url } = req.body;
+  const name      = sanitizeText(req.body?.author_name, 100) || "Community Member";
+  const email     = sanitizeText(req.body?.author_email, 200);
+  const rawContent = req.body?.content;
+  const visibility = ALLOWED_VISIBILITY.has(req.body?.visibility) ? req.body.visibility : "public";
+  const image_url  = sanitizeImageUrl(req.body?.image_url);
 
-  const name = sanitizeText(author_name, 100) || "Community Member";
-  const email = sanitizeText(author_email, 200);
-
-  if (!content || typeof content !== "string" || content.trim().length === 0) {
+  if (!rawContent || typeof rawContent !== "string" || rawContent.trim().length === 0) {
     return res.status(400).json({ error: "Content is required" });
   }
-  if (content.length > 5000) {
+  if (rawContent.length > 5000) {
     return res.status(400).json({ error: "Content must be 5000 characters or fewer" });
   }
 
+  const content = sanitizeText(rawContent, 5000);
+
   try {
     const post = await ws.createPost(
-      content.trim(),
+      content,
       name,
       email || "community@kojie.works",
-      visibility ?? "public",
+      visibility,
       image_url,
     );
     return res.status(201).json(post);
@@ -252,14 +278,19 @@ router.post("/worldsocial/share-tip", requireAuth, async (req, res) => {
 
 router.post("/worldsocial/generate-tip", requireAuth, async (req, res) => {
   const verifiedEmail = (req as any).verifiedEmail as string;
-  const { category, tone, post_to_community } = req.body;
+  const rawCategory = req.body?.category;
+  const rawTone     = req.body?.tone;
+  const post_to_community = req.body?.post_to_community;
 
   if (!isAdminOrManager(verifiedEmail)) {
     return res.status(403).json({ error: "Admin or manager role required" });
   }
 
+  const category = ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : "general";
+  const tone     = ALLOWED_TONES.has(rawTone)     ? rawTone     : "professional";
+
   try {
-    const tipContent = await generateAiTip(category ?? "general", tone ?? "professional");
+    const tipContent = await generateAiTip(category, tone);
 
     let posted = null;
     if (post_to_community) {

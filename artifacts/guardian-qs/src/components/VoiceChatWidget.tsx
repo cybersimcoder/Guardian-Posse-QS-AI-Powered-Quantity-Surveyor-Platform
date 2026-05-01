@@ -456,6 +456,7 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
                 onKeyDown={handleKey}
                 placeholder={listening ? "Listening…" : "Type or hold mic to speak…"}
                 disabled={loading || listening}
+                maxLength={1000}
                 className="flex-1 bg-muted/40 border border-border rounded-xl px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60"
               />
 
