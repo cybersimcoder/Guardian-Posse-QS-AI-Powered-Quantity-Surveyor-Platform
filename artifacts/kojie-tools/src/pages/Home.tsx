@@ -11,7 +11,7 @@ import {
   TrendingDown, ShieldAlert, Waves, Clock, BarChart3, Building2,
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
   RefreshCcw, Users, Radio, Wifi, Wrench, Crosshair,
-  Camera, MessageSquare,
+  Camera, MessageSquare, Truck,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -58,6 +58,8 @@ const NUCLEAR_TOOLS: ToolDef[] = [
   { slug: "cfr-5059-screener",            label: "50.59 Change Screener",         desc: "10 CFR 50.59 evaluation: 8-criterion LAR vs. NLAR determination for design changes at operating or decommissioning reactors", icon: <ShieldCheck className="w-5 h-5" /> },
   { slug: "nfpa72-detector-spacing",      label: "NFPA 72 Detector Spacing",      desc: "Spot heat & smoke detector spacing per NFPA 72 Table 17.6.3.5.1 — 10 CFR 50 App. R fire protection compliance", icon: <Flame className="w-5 h-5" /> },
   { slug: "confined-space-classifier",    label: "Confined Space Classifier",     desc: "OSHA 1910.146 PRCS vs. NPCS determination — atmospheric monitoring requirements and entry permit checklist", icon: <AlertTriangle className="w-5 h-5" />, onlyFree: true },
+  { slug: "transport-index-calculator",  label: "RAM Transport Index Calculator", desc: "TI = H_1m via ISL · White-I / Yellow-II / Yellow-III label · A1/A2 table (29 nuclides) · Excepted / Type A / Type B package — 49 CFR 173.403, 173.416, 173.431", icon: <Truck className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "respiratory-protection-advisor", label: "Respiratory Protection Advisor", desc: "Air concentration / DAC fraction → required APF → N95 / half-face / full-face / PAPR / SCBA selection — OSHA 29 CFR 1910.134 Table I / 10 CFR 20 App B / NRC RG 8.15", icon: <Wind className="w-5 h-5" />, hot: true, onlyFree: true },
 ];
 
 const ELECTRICAL_TOOLS: ToolDef[] = [

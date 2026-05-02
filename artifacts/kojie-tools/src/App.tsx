@@ -120,6 +120,8 @@ import K8sResourcePlanner from "@/pages/K8sResourcePlanner";
 import LoadTestCalculator from "@/pages/LoadTestCalculator";
 import ApiRetryBackoff from "@/pages/ApiRetryBackoff";
 import SprintPlanner from "@/pages/SprintPlanner";
+import TransportIndexCalculator from "@/pages/TransportIndexCalculator";
+import RespiratoryProtectionAdvisor from "@/pages/RespiratoryProtectionAdvisor";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
@@ -280,6 +282,8 @@ function Router() {
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />
           <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />
           <Route path="/confined-space-classifier" component={ConfinedSpaceClassifier} />
+          <Route path="/transport-index-calculator" component={TransportIndexCalculator} />
+          <Route path="/respiratory-protection-advisor" component={RespiratoryProtectionAdvisor} />
           <Route path="/blog" component={BlogList} />
           <Route path="/blog/:slug" component={BlogPost} />
           <Route path="/marssim-software" component={MarsSimLanding} />

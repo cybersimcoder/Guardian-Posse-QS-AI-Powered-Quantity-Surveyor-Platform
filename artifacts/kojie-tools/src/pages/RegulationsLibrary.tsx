@@ -795,6 +795,40 @@ const STANDARDS: Standard[] = [
     domain: "oilgas",
   },
   {
+    code: "DOT 49 CFR 172",
+    title: "Hazardous Materials Table — RAM Classification, Labeling, and Placarding",
+    publisher: "PHMSA / DOT",
+    edition: "Current",
+    scope: "Radioactive material (RAM) labeling and placarding for transport: White-I (TI=0, surface ≤0.5 mrem/h), Yellow-II (TI≤1.0, surface ≤50 mrem/h), Yellow-III (TI≤10, surface ≤200 mrem/h). Exclusive use shipment requirements when TI>10. Placarding required when total TI on vehicle ≥50.",
+    keyArticles: "§172.403 Radioactive materials; §172.436–172.440 Labeling (White-I/Yellow-II/Yellow-III); §172.500–172.556 Placarding requirements",
+    tools: [
+      { name: "RAM Transport Index Calculator", path: "/transport-index-calculator" },
+      { name: "Waste Classification (10 CFR 61)", path: "/waste-classification" },
+    ],
+    guides: [
+      { title: "DOT RAM Transport Index Calculator: White-I vs Yellow-II vs Yellow-III Label Selection", slug: "dot-49-cfr-172-ram-transport-index-label-category" },
+    ],
+    tags: ["nuclear D&D", "DOT", "transport", "RAM", "Transport Index", "radioactive material", "shipping", "labeling"],
+    domain: "nuclear",
+  },
+  {
+    code: "DOT 49 CFR 173.403–173.469",
+    title: "RAM Packages: A1/A2 Activity Limits, Type A/B, Excepted and Fissile",
+    publisher: "PHMSA / DOT",
+    edition: "Current",
+    scope: "Radioactive material package type selection from activity and A1/A2 limits: Excepted (activity < A2/1000), Type A (activity ≤ A2 normal form or ≤ A1 special form), Type B (activity > A2). A1/A2 table for 300+ radionuclides in §173.431. Fissile material Criticality Safety Index (CSI) requirements.",
+    keyArticles: "§173.403 Definitions (TI, A1, A2, special form, normal form); §173.421 Excepted packages; §173.431 Table A1/A2 values; §173.432 Type A quantity; §173.433 Type B quantity; §173.451 Fissile material",
+    tools: [
+      { name: "RAM Transport Index Calculator", path: "/transport-index-calculator" },
+      { name: "Specific Activity Calculator", path: "/specific-activity-calculator" },
+    ],
+    guides: [
+      { title: "A1 vs A2 Activity Limits: Choosing Type A vs Type B RAM Packaging for D&D Waste Shipments", slug: "dot-49-cfr-173-a1-a2-activity-limits-type-a-type-b-packages" },
+    ],
+    tags: ["nuclear D&D", "DOT", "RAM", "A1 A2", "Type A", "Type B", "Excepted", "fissile", "package type"],
+    domain: "nuclear",
+  },
+  {
     code: "Crane TP-410 (2009)",
     title: "Flow of Fluids Through Valves, Fittings, and Pipe",
     publisher: "Crane Co.",
@@ -849,6 +883,24 @@ const STANDARDS: Standard[] = [
       { title: "OSHA PSM (29 CFR 1910.119): What Each of the 14 Elements Requires", slug: "osha-psm-1910-119-process-safety-management-guide" },
     ],
     tags: ["safety", "OSHA", "PSM", "hazardous chemicals", "PHA", "MOC"],
+    domain: "safety",
+  },
+  {
+    code: "OSHA 29 CFR 1910.134",
+    title: "Respiratory Protection",
+    publisher: "OSHA",
+    edition: "Current",
+    scope: "Respiratory protection program requirements for general industry: APF table (N95 APF=10, full-face APF=50, PAPR hood APF=1000, SCBA APF=10000), fit testing (qualitative/quantitative), medical evaluation, cartridge change schedules, IDLH atmosphere requirements.",
+    keyArticles: "§1910.134(c) Written program; §1910.134(d) Selection — APF and MUC; §1910.134(e) Medical evaluation; §1910.134(f) Fit testing; §1910.134(h) Maintenance; Table I — APF by respirator type",
+    tools: [
+      { name: "Respiratory Protection Advisor", path: "/respiratory-protection-advisor" },
+      { name: "Air Sample Calculator", path: "/air-sample-calculator" },
+      { name: "DAC Calculator", path: "/dac-calculator" },
+    ],
+    guides: [
+      { title: "DAC Fraction → Required APF: Respiratory Protection Selection for Radiological Work Sites", slug: "respiratory-protection-radiological-work-osha-1910-134" },
+    ],
+    tags: ["safety", "OSHA", "respiratory protection", "APF", "PAPR", "SCBA", "nuclear D&D", "air monitoring"],
     domain: "safety",
   },
   {

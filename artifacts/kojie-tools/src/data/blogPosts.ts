@@ -5489,7 +5489,7 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     readTime: "6 min read",
     excerpt: "DOE-STD-1098 is the technical standard that translates DOE Order 458.1 and 10 CFR 835 dose limits into specific operational controls: how to write a Radiation Work Permit, when bioassay is required, and what ALARA review is triggered when doses approach checkpoints.",
     tags: ["DOE-STD-1098", "Radiological Control", "Radiation Work Permit", "ALARA", "Bioassay", "DAC", "Nuclear D&D DOE", "Worker Dose"],
-    toolCta: { label: "Air sample DAC fraction and bioassay activity calculator:", text: "DAC Calculator →", path: "/dac-calculator" },
+    toolCta: { label: "Air concentration → required APF → respirator selection (OSHA 29 CFR 1910.134):", text: "Respiratory Protection Advisor →", path: "/respiratory-protection-advisor" },
     content: `
 <h2>Standard Scope and Regulatory Basis</h2>
 <p>DOE-STD-1098-2008 (Radiological Control) is DOE's technical standard for worker radiological protection at DOE-owned or DOE-operated nuclear facilities. It provides detailed implementation guidance for the regulatory requirements of 10 CFR 835 (Occupational Radiation Protection), which governs DOE facility worker dose limits. Together, 10 CFR 835 establishes the binding dose limits and DOE-STD-1098 provides the operational programs to achieve and document compliance. Regulatory Guide 1.179 connects DOE-STD-1098 to the final status survey framework for D&D sites.</p>
