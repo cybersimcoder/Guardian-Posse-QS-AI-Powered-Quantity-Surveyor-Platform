@@ -19,8 +19,8 @@ import { desc, or, eq } from "drizzle-orm";
 
 const router = Router();
 
-const OPENAI_BASE = "https://api.openai.com/v1";
-const OPENAI_KEY  = process.env.OPENAI_API_KEY ?? "";
+const OPENAI_BASE = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+const OPENAI_KEY  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
 
 const CALC_CONTEXT: Record<string, string> = {
   "dcgl": "DCGL Comparison Calculator. Compares a measured surface activity or concentration against the Derived Concentration Guideline Level (DCGL_W) for a specific radionuclide per MARSSIM / NUREG-1757. Used to determine if individual survey measurements meet FSS acceptance criteria.",
@@ -157,7 +157,7 @@ Interpret these results in NRC regulatory language and provide actionable findin
       findings: [{
         severity: "info",
         title: "API key not configured",
-        body: "Set OPENAI_API_KEY to enable AI nuclear result interpretation.",
+        body: "Set AI_INTEGRATIONS_OPENAI_API_KEY (Replit AI Integration) or OPENAI_API_KEY to enable AI nuclear result interpretation.",
       }],
     });
   }

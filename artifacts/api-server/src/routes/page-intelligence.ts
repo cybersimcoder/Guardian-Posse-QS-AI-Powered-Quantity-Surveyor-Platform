@@ -21,8 +21,9 @@ import {
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
   motorAssetTable, oeeRecordTable, evmSnapshotsTable, changeLogTable,
   cyberFindingTable, complianceCheckTable,
+  marssimSurveysTable, surveyUnitsTable, radiationMeasurementsTable, ncrEventsTable,
 } from "@workspace/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -110,6 +111,51 @@ const FALLBACKS: Record<string, PageIntelligence> = {
     calculators: [{ slug: "arc-flash-calculator", label: "Arc Flash Calculator", reason: "Secure physical access to electrical panels per PE-3.", preFill: {} }],
     autoFill: { category: "network", severity: "medium", framework: "iec62443" },
   },
+  marssim: {
+    summary: "MARSSIM Final Status Survey — verify DCGL compliance, NCR status, and sample count minimums per NUREG-1575.",
+    insights: [
+      { text: "No AI key configured — using static defaults.", severity: "info" },
+      { text: "MARSSIM Ch. 9: Class 1 survey units require Wilcoxon Rank Sum (WRS) test at α=0.05, β=0.10.", severity: "info", category: "Compliance" },
+      { text: "NUREG-1757 Vol.2 §3.4: H-3 is NOT directly scannable — LSC wipe analysis only.", severity: "warn", category: "Compliance" },
+    ],
+    suggestions: [
+      { text: "Run the WRS Calculator on each Class 1 survey unit before submitting the Final Status Survey report." },
+      { text: "Confirm calibration dates are within 12 months for all instruments per NUREG-1757 Vol.2 §5.1." },
+    ],
+    crossLinks: [
+      { page: "Survey Unit Classification", path: "survey-units", label: "Survey Units", reason: "Class assignments drive sample count minimums and statistical test selection." },
+      { page: "Non-Conformance Reports", path: "ncr", label: "NCR Register", reason: "EMC exceedances auto-create NCRs that must be resolved before FSS sign-off." },
+    ],
+    calculators: [
+      { slug: "wrs-calculator", label: "WRS / Sign Test", reason: "Run WRS on Class 1 units and Sign Test on Class 2/3 to determine pass/fail against DCGL_W.", preFill: {} },
+      { slug: "dcgl-calculator", label: "DCGL Calculator", reason: "Verify each measurement meets site-specific DCGL_W for C-14 and H-3.", preFill: { nuclide: "C-14", dcgl: "5000" } },
+      { slug: "mda-calculator", label: "MDA / MDC Calculator", reason: "Confirm instrument MDC ≤ DCGL_W for scan survey validity per NUREG-1575.", preFill: {} },
+      { slug: "sample-size-calculator", label: "Sample Size Calculator", reason: "Verify NUREG-1575 Table 5.3 minimum samples are met for each classification.", preFill: {} },
+    ],
+    autoFill: {},
+  },
+  "survey-units": {
+    summary: "Survey Unit Classification Report — assign MARSSIM Class 1/2/3 designations and document the basis per NUREG-1575 §5.4 before any FSS campaign begins.",
+    insights: [
+      { text: "No AI key configured — using static defaults.", severity: "info" },
+      { text: "MARSSIM Ch. 4: Class 1 units require 100% scan coverage and WRS test. Class 2 requires 25% scan and Sign Test.", severity: "info", category: "Compliance" },
+      { text: "K.A.R. 28-35-282 (Kansas Agreement State): classification basis must be documented and reference the Historical Site Assessment.", severity: "warn", category: "Compliance" },
+    ],
+    suggestions: [
+      { text: "Document the classification basis for every unit — NRC reviewers require the HSA reference and contamination evidence for each decision." },
+      { text: "Verify that rooms adjacent to Class 1 hot zones are classified at minimum Class 2 per NUREG-1575 §5.2." },
+    ],
+    crossLinks: [
+      { page: "MARSSIM Survey", path: "marssim", label: "MARSSIM Survey", reason: "Classification here drives scan coverage, sample count, and statistical test selection for every measurement tab." },
+      { page: "Non-Conformance Reports", path: "ncr", label: "NCR Register", reason: "Reclassification decisions triggered by measurement results should be tracked as NCRs." },
+    ],
+    calculators: [
+      { slug: "sample-size-calculator", label: "Sample Size Calculator", reason: "Calculate NUREG-1575-compliant minimum n for each class and area size.", preFill: {} },
+      { slug: "wrs-calculator", label: "WRS / Sign Test", reason: "Confirm the correct statistical test (WRS for Class 1, Sign Test for Class 2/3) is set for each unit.", preFill: {} },
+      { slug: "dcgl-calculator", label: "DCGL Calculator", reason: "Verify DCGL_W is set correctly for each unit's radionuclide mix.", preFill: {} },
+    ],
+    autoFill: {},
+  },
 };
 
 // ── Page-specific DB loaders ──────────────────────────────────────────────────
@@ -158,6 +204,66 @@ async function loadPageData(page: string, projectId: number) {
       ]);
       return { snaps: snaps.map(s => ({ period: s.periodLabel, pv: s.plannedPct, ev: s.earnedPct, ac: s.actualCost })), changes: changes.map(c => ({ ref: c.changeRef, title: c.title, status: c.status, cost: c.costImpact, days: c.scheduleImpactDays })) };
     }
+    case "marssim": {
+      const surveys = await db.select().from(marssimSurveysTable)
+        .where(eq(marssimSurveysTable.projectId, projectId)).limit(10);
+      if (!surveys.length) return { surveys: [], units: [], ncr: [], measurements: { total: 0, elevated: 0 } };
+      const surveyIds = surveys.map(s => s.id);
+      const [units, ncrEvents] = await Promise.all([
+        db.select({
+          id: surveyUnitsTable.id, name: surveyUnitsTable.unitName,
+          classification: surveyUnitsTable.classification,
+          status: surveyUnitsTable.status, location: surveyUnitsTable.location,
+          surveyId: surveyUnitsTable.surveyId,
+        }).from(surveyUnitsTable)
+          .where(sql`${surveyUnitsTable.surveyId} = ANY(ARRAY[${sql.join(surveyIds.map(id => sql`${id}`), sql`, `)}]::integer[])`)
+          .limit(50),
+        db.select({
+          id: ncrEventsTable.id, status: ncrEventsTable.status,
+          unitName: ncrEventsTable.unitName, breachType: ncrEventsTable.breachType,
+          measuredValue: ncrEventsTable.measuredValue, limitValue: ncrEventsTable.limitValue,
+          exceedanceFactor: ncrEventsTable.exceedanceFactor,
+        }).from(ncrEventsTable).where(eq(ncrEventsTable.projectId, projectId)).limit(20),
+      ]);
+      const unitIds = units.map(u => u.id);
+      let measurementSummary = { total: 0, elevated: 0 };
+      if (unitIds.length > 0) {
+        const mRows = await db.select({
+          exceededDcglW: radiationMeasurementsTable.exceededDcglW,
+        }).from(radiationMeasurementsTable)
+          .where(sql`${radiationMeasurementsTable.surveyUnitId} = ANY(ARRAY[${sql.join(unitIds.map(id => sql`${id}`), sql`, `)}]::integer[])`)
+          .limit(500);
+        measurementSummary = { total: mRows.length, elevated: mRows.filter(m => m.exceededDcglW).length };
+      }
+      return {
+        surveys: surveys.map(s => ({ id: s.id, name: s.surveyName, type: s.surveyType, dcglW: s.dcglW, dcglEmc: s.dcglEmc, framework: s.regulatoryFramework })),
+        units: units.map(u => ({ id: u.id, name: u.name, class: u.classification, status: u.status, location: u.location })),
+        ncr: ncrEvents.map(n => ({ id: n.id, status: n.status, unit: n.unitName, type: n.breachType, measured: n.measuredValue, limit: n.limitValue, factor: n.exceedanceFactor })),
+        measurements: measurementSummary,
+      };
+    }
+    case "survey-units": {
+      const surveys = await db.select({ id: marssimSurveysTable.id, name: marssimSurveysTable.surveyName, dcglW: marssimSurveysTable.dcglW })
+        .from(marssimSurveysTable).where(eq(marssimSurveysTable.projectId, projectId)).limit(5);
+      if (!surveys.length) return { surveys: [], units: [], summary: { class1: 0, class2: 0, class3: 0, open: 0, surveying: 0, complete: 0 } };
+      const surveyIds = surveys.map(s => s.id);
+      const units = await db.select().from(surveyUnitsTable)
+        .where(sql`${surveyUnitsTable.surveyId} = ANY(ARRAY[${sql.join(surveyIds.map(id => sql`${id}`), sql`, `)}]::integer[])`)
+        .limit(100);
+      const summary = {
+        class1: units.filter(u => u.classification === "class_1").length,
+        class2: units.filter(u => u.classification === "class_2").length,
+        class3: units.filter(u => u.classification === "class_3").length,
+        open: units.filter(u => u.status === "open").length,
+        surveying: units.filter(u => u.status === "surveying").length,
+        complete: units.filter(u => u.status === "complete").length,
+      };
+      return {
+        surveys: surveys.map(s => ({ id: s.id, name: s.name, dcglW: s.dcglW })),
+        units: units.slice(0, 30).map(u => ({ id: u.id, name: u.unitName, class: u.classification, status: u.status, loc: u.location, area: u.areaSqM })),
+        summary,
+      };
+    }
     default:
       return [];
   }
@@ -176,7 +282,7 @@ function buildSystemPrompt(page: string): string {
     '  "summary": "<one crisp sentence on the most important state of this page — specific, reference real numbers or names>",',
     '  "insights": [{ "text": "<specific observation — name tags, IDs, risk titles, OEE values; never generic>", "severity": "info|warn|alert", "category": "<Safety|Compliance|Performance|Schedule|Security>", "detail": "<optional: 1-sentence why this matters>" }],',
     '  "suggestions": [{ "text": "<specific expert recommendation referencing the data>", "actionLabel": "<3 words max>", "actionData": {} }],',
-    '  "crossLinks": [{ "page": "<page name>", "path": "<slug: risk|loop-datasheets|tag-register|loop-performance|asset-register|oee-dashboard|controls|cybersecurity>", "label": "<link label>", "reason": "<specific reason tied to this projects data>" }],',
+    '  "crossLinks": [{ "page": "<page name>", "path": "<slug: risk|loop-datasheets|tag-register|loop-performance|asset-register|oee-dashboard|controls|cybersecurity|marssim|survey-units>", "label": "<link label>", "reason": "<specific reason tied to this projects data>" }],',
     '  "calculators": [{ "slug": "<calculator slug>", "label": "<name>", "reason": "<why it directly helps with a specific issue you identified>", "preFill": {} }],',
     '  "autoFill": { "<formFieldName>": "<suggested value based on data patterns>" },',
     '  "encouragement": "<optional 1 sentence acknowledging genuine good work. Omit entirely if nothing worth noting.>"',

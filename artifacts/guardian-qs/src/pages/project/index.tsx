@@ -112,7 +112,10 @@ function KojieToolsPanel({ projectId, projectName }: { projectId: string; projec
     retry: 1,
   });
 
-  const recs = data?.recommendations ?? [];
+  // Dedup by slug — safety net in case API returns duplicates
+  const recs = Array.from(
+    new Map((data?.recommendations ?? []).map((r: CalcRecommendation) => [r.slug, r])).values()
+  );
   const isAI = data?.source === "ai";
 
   const buildUrl = (r: CalcRecommendation) => {

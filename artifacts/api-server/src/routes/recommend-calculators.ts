@@ -229,9 +229,9 @@ router.post("/projects/:projectId/recommend-calculators", async (req, res) => {
     const ev  = boqItems.reduce((s, b) => s + (b.completionPct / 100) * b.plannedQuantity * (b.unitRate ?? 0), 0);
 
     const isNuclear = [project.name, project.address ?? ""].join(" ")
-      .toLowerCase().match(/nuclear|decom|rad|marssim|nrc|lLW|waste/i) != null
+      .toLowerCase().match(/nuclear|decom|rad|marssim|nrc|llw|waste|radiation|tritium|c-14|h-3|isotope|contamination|health.?physic|rso|fss|dcgl|license.?term/i) != null
       || measurements.length > 0
-      || boqItems.some(b => b.description?.toLowerCase().match(/rad|nuclear|decon|marssim/));
+      || boqItems.some(b => b.description?.toLowerCase().match(/rad|nuclear|decon|marssim|radiation|tritium|isotope|contamination|smear|wipe|survey.?unit|dcgl|alara|fss/));
 
     // ── No AI key — return smart fallback ─────────────────────────────────
     if (!OPENAI_KEY) {
@@ -347,11 +347,18 @@ Notes from requester: ${req.body?.notes ?? ""}`;
       return res.json({ recommendations: nuclearFallback(!!isNuclear, bac), source: "fallback" });
     }
 
-    // Merge AI pre-fill with server-side known values
-    const recs = (parsed.recommendations ?? []).map((r: Recommendation) => ({
-      ...r,
-      preFill: { ...preFillHints, ...(r.preFill ?? {}) },
-    }));
+    // Merge AI pre-fill with server-side known values, then dedup by slug
+    const seenSlugs = new Set<string>();
+    const recs = (parsed.recommendations ?? [])
+      .map((r: Recommendation) => ({
+        ...r,
+        preFill: { ...preFillHints, ...(r.preFill ?? {}) },
+      }))
+      .filter((r: Recommendation) => {
+        if (seenSlugs.has(r.slug)) return false;
+        seenSlugs.add(r.slug);
+        return true;
+      });
 
     res.json({ recommendations: recs, source: "ai" });
   } catch (err: any) {

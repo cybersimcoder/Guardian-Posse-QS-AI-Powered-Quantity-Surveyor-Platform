@@ -2034,11 +2034,11 @@ export default function MarssimSurvey() {
                       <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
                       <p className={`text-[10px] mt-1 font-bold ${drillItem.c14Dpm > 5000 ? "text-red-400" : "text-green-400"}`}>{drillItem.c14Dpm > 5000 ? "⚠ EXCEEDS DCGL_W (5,000)" : "✓ BELOW DCGL_W"}</p>
                     </div>
-                    <div className={`p-4 rounded-xl border ${drillItem.h3Dpm > 10000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
+                    <div className={`p-4 rounded-xl border ${drillItem.h3Dpm > 15000 ? "border-red-500/40 bg-red-500/5" : "border-green-500/30 bg-green-500/5"}`}>
                       <p className="text-[9px] font-mono text-muted-foreground uppercase mb-1">H-3 (LSC Only)</p>
-                      <p className={`text-3xl font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm.toLocaleString()}</p>
+                      <p className={`text-3xl font-bold ${drillItem.h3Dpm > 15000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm.toLocaleString()}</p>
                       <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
-                      <p className={`text-[10px] mt-1 font-bold ${drillItem.h3Dpm > 10000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm > 10000 ? "⚠ EXCEEDS DCGL_W (10,000–20,000)" : "✓ BELOW DCGL_W"}</p>
+                      <p className={`text-[10px] mt-1 font-bold ${drillItem.h3Dpm > 15000 ? "text-red-400" : "text-green-400"}`}>{drillItem.h3Dpm > 15000 ? "⚠ EXCEEDS DCGL_W (15,000 dpm/100cm²)" : "✓ BELOW DCGL_W"}</p>
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-background border border-border">
