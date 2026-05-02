@@ -855,6 +855,86 @@ export function exportMarsSimStatusPDF(data: any) {
   });
   y += 6;
 
+  // ── Atom Feed & Sign Test ────────────────────────────────────────────────────
+  const af = data.atomFeed;
+  if (af) {
+    y = sectionHeading(doc, "DATA ATOM FEED — SIGN TEST (NUREG-1575 §8)", y, CYAN_P);
+
+    // Stat boxes: Total · Accepted · Exceeding DCGL_W · EMC Breach
+    const bwA = (pageW - 28 - 9) / 4;
+    statBox(doc, 14, y, bwA, "Total Atoms", String(af.total ?? 0), TEAL_P);
+    statBox(doc, 14 + bwA + 3, y, bwA, "Accepted", String(af.accepted ?? 0), CYAN_P);
+    statBox(doc, 14 + (bwA + 3) * 2, y, bwA, "Exceed DCGL_W", String(af.exceedingDcglW ?? 0), (af.exceedingDcglW ?? 0) > 0 ? RED_P : TEAL_P);
+    statBox(doc, 14 + (bwA + 3) * 3, y, bwA, "EMC Breach", String(af.exceedingEmC ?? 0), (af.exceedingEmC ?? 0) > 0 ? RED_P : TEAL_P);
+    y += 30;
+
+    // Sign Test result panel
+    const st = af.signTest;
+    if (st) {
+      const passColor: [number, number, number] = st.pass ? TEAL_P : RED_P;
+      doc.setFillColor(...CARD_BG);
+      doc.roundedRect(14, y, pageW - 28, 26, 2, 2, "F");
+      doc.setDrawColor(...passColor);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(14, y, pageW - 28, 26, 2, 2, "S");
+      doc.setFillColor(...passColor);
+      doc.rect(14, y, 3, 26, "F");
+
+      // Sign Test heading
+      doc.setTextColor(...passColor);
+      doc.setFontSize(6.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("SIGN TEST RESULT — C-14 SMEAR ATOMS vs DCGL_W (5,000 dpm/100 cm²)", 20, y + 5.5);
+
+      // Math values in a row
+      const vals: [string, string][] = [
+        ["n (total)", String(st.n ?? "—")],
+        ["k (exceed DCGL_W)", String(st.k ?? "—")],
+        ["Z = (2k−n)/√n", st.Z != null ? st.Z.toFixed(4) : "—"],
+        ["Z_crit (α=0.05)", String(st.zCrit ?? "1.645")],
+        ["Verdict", st.pass ? "PASS" : "FAIL"],
+      ];
+      const colW = (pageW - 46) / vals.length;
+      vals.forEach(([label, val], i) => {
+        const cx = 20 + i * colW;
+        doc.setTextColor(...SLATE);
+        doc.setFontSize(5.5);
+        doc.setFont("helvetica", "normal");
+        doc.text(label, cx, y + 13);
+        const isVerdict = label === "Verdict";
+        doc.setTextColor(...(isVerdict ? passColor : NAVY));
+        doc.setFontSize(isVerdict ? 8 : 7);
+        doc.setFont("helvetica", "bold");
+        doc.text(val, cx, y + 20);
+      });
+
+      // Note line
+      if (st.note) {
+        doc.setTextColor(...SLATE);
+        doc.setFontSize(5.5);
+        doc.setFont("helvetica", "italic");
+        doc.text(st.note.substring(0, 110), 20, y + 26);
+        y += 32;
+      } else {
+        y += 30;
+      }
+    }
+
+    // C-14 dataset mini-table (up to 12 values)
+    const ds: number[] = (af.c14Dataset ?? []).slice(0, 12);
+    if (ds.length > 0) {
+      doc.setTextColor(...SLATE);
+      doc.setFontSize(5.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("C-14 SMEAR DATASET (accepted atoms, sorted ascending, dpm/100 cm²):", 14, y + 4);
+      doc.setFont("helvetica", "normal");
+      const rowStr = ds.map((v, i) => `[${i + 1}] ${v.toLocaleString()}`).join("   ");
+      const wrapped = doc.splitTextToSize(rowStr, pageW - 28);
+      doc.text(wrapped[0] ?? "", 14, y + 10);
+      y += 18;
+    }
+  }
+
   // MARSSIM 7-phase schedule
   if (y < 190) {
     y = sectionHeading(doc, "MARSSIM 7-PHASE DECOMMISSIONING SCHEDULE", y);

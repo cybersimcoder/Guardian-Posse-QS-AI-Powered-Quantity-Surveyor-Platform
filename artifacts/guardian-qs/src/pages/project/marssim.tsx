@@ -933,7 +933,7 @@ export default function MarssimSurvey() {
               },
               {
                 iso: "H-3", halfLife: "12.32 yr", energy: "18.6 keV (β⁻, very low E)", color: "red",
-                dcglW: "Facility-specific (10,000–20,000 dpm/100cm²)", dcglEmc: "3× DCGL_W",
+                dcglW: "15,000 dpm/100cm² (site-specific, KDHE approved)", dcglEmc: "45,000 dpm/100cm² (3× DCGL_W)",
                 instrument: "LSC ONLY — H-3 cannot be directly scanned. No field instrument can detect 18.6 keV beta through air. Wipe + LSC analysis only.",
                 warning: "H-3 is NOT directly scannable — Ludlum 44-9 cannot detect 18.6 keV beta. LSC analysis of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4.",
                 ref: "NUREG-1757 Vol.2 §3.4 · NUREG-1575 App.H",
@@ -2681,10 +2681,10 @@ export default function MarssimSurvey() {
                     <p className="text-[10px] font-mono text-primary uppercase mb-2">C-14 DCGL_W Proximity</p>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 bg-background rounded-lg h-3 relative overflow-hidden">
-                        <div className="absolute inset-y-0 left-0 bg-orange-400 rounded-lg transition-all" style={{ width: `${Math.min(100, ((drillItem.readingCpm - drillItem.bgCpm) / 50) * 100)}%` }} />
-                        <div className="absolute top-0 bottom-0 w-0.5 bg-primary/70" style={{ left: "40%" }} />
+                        <div className="absolute inset-y-0 left-0 bg-orange-400 rounded-lg transition-all" style={{ width: `${Math.min(100, ((drillItem.readingCpm - drillItem.bgCpm) / 500) * 100)}%` }} />
+                        <div className="absolute top-0 bottom-0 w-0.5 bg-primary/70" style={{ left: "100%" }} />
                       </div>
-                      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">DCGL_W ~40 cpm net</span>
+                      <span className="text-xs font-mono text-muted-foreground whitespace-nowrap">≈500 cpm net (C-14 β proxy)</span>
                     </div>
                     <p className="text-[9px] text-muted-foreground mt-1">Estimated proxy — verify against NUREG-1575 App.H efficiency factor for Ludlum 44-9 pancake detector.</p>
                   </div>
@@ -2749,6 +2749,47 @@ export default function MarssimSurvey() {
                       <p className="text-lg font-bold text-red-400">{drillItem.smearH3?.toLocaleString()}</p>
                       <p className="text-[9px] text-muted-foreground">dpm/100cm²</p>
                     </div>
+                  </div>
+                  {/* DCGL fraction bars */}
+                  <div className="space-y-2">
+                    {(drillItem.smearC14 ?? 0) > 0 && (() => {
+                      const frac = (drillItem.smearC14 ?? 0) / 5000;
+                      const pct  = Math.min(100, frac * 100);
+                      const col  = frac >= 3.0 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
+                      return (
+                        <div className="p-2.5 rounded-lg bg-background border border-border">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-[9px] font-mono text-muted-foreground uppercase">C-14 Fraction of DCGL_W (5,000 dpm/100cm²)</span>
+                            <span className={`text-[10px] font-bold font-mono ${frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>{frac.toFixed(3)}×</span>
+                          </div>
+                          <div className="w-full bg-background border border-border rounded h-2.5 overflow-hidden">
+                            <div className={`h-full ${col} rounded transition-all`} style={{ width: `${pct}%` }} />
+                          </div>
+                          <p className={`text-[9px] mt-1 font-bold ${frac >= 3.0 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
+                            {frac >= 3.0 ? "⚠ EXCEEDS DCGL_EMC (15,000)" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W" : frac >= 0.5 ? "↑ APPROACHING DCGL_W" : "✓ BELOW DCGL_W"}
+                          </p>
+                        </div>
+                      );
+                    })()}
+                    {(drillItem.smearH3 ?? 0) > 0 && (() => {
+                      const frac = (drillItem.smearH3 ?? 0) / 15000;
+                      const pct  = Math.min(100, frac * 100);
+                      const col  = frac >= 3.0 ? "bg-red-600" : frac >= 1.0 ? "bg-red-400" : frac >= 0.5 ? "bg-amber-400" : "bg-green-400";
+                      return (
+                        <div className="p-2.5 rounded-lg bg-background border border-border">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-[9px] font-mono text-muted-foreground uppercase">H-3 Fraction of DCGL_W (15,000 dpm/100cm²)</span>
+                            <span className={`text-[10px] font-bold font-mono ${frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>{frac.toFixed(3)}×</span>
+                          </div>
+                          <div className="w-full bg-background border border-border rounded h-2.5 overflow-hidden">
+                            <div className={`h-full ${col} rounded transition-all`} style={{ width: `${pct}%` }} />
+                          </div>
+                          <p className={`text-[9px] mt-1 font-bold ${frac >= 3.0 ? "text-red-500" : frac >= 1.0 ? "text-red-400" : frac >= 0.5 ? "text-amber-400" : "text-green-400"}`}>
+                            {frac >= 3.0 ? "⚠ EXCEEDS DCGL_EMC (45,000) · LSC only" : frac >= 1.0 ? "⚠ EXCEEDS DCGL_W · LSC only" : frac >= 0.5 ? "↑ APPROACHING DCGL_W · LSC only" : "✓ BELOW DCGL_W · LSC only"}
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
                   <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30">
                     <p className="text-[10px] font-mono text-red-400 font-bold uppercase">DCGL Status</p>
