@@ -283,7 +283,7 @@ const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange
       <div className="p-2 rounded-lg bg-card/50 border border-border/50 text-[10px] font-mono text-muted-foreground space-y-1">
         <div>
           <span className="font-bold text-primary">DCGL_W (site-specific): </span>
-          C-14 = 5,000 dpm/100cm² (beta) · H-3 = facility-specific 10,000–20,000 dpm/100cm² (LSC only) · DCGL_EMC = 3× DCGL_W
+          C-14 = 5,000 dpm/100cm² (beta, NUREG-1757 Vol.2) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only) · DCGL_EMC = 3× DCGL_W
         </div>
         <div>
           <span className="font-bold text-primary">Instrument: </span>
@@ -448,8 +448,21 @@ export default function MarssimSurvey() {
   const [atomParsing, setAtomParsing] = useState(false);
   const [atomParseManual, setAtomParseManual] = useState({
     atomType: "smear_c14", value: "", unit: "dpm/100cm²", isotope: "C-14",
-    room: "", floor: "2", notes: "",
+    room: "", floor: "2", surveyUnit: "", notes: "",
   });
+  const [atomParseResult, setAtomParseResult] = useState<{ ok: boolean; count: number; message: string } | null>(null);
+
+  // Auto-sync unit + isotope when atomType changes
+  const ATOM_TYPE_DEFAULTS: Record<string, { unit: string; isotope: string }> = {
+    smear_c14:      { unit: "dpm/100cm²", isotope: "C-14" },
+    smear_h3:       { unit: "dpm/100cm²", isotope: "H-3"  },
+    scan_cpm:       { unit: "cpm",        isotope: ""      },
+    background_cpm: { unit: "cpm",        isotope: ""      },
+    net_cpm:        { unit: "cpm",        isotope: ""      },
+    dose_rate_mrem: { unit: "mrem/hr",    isotope: ""      },
+    air_dac:        { unit: "DAC-hr",     isotope: ""      },
+    dcgl_value:     { unit: "dpm/100cm²", isotope: ""      },
+  };
 
   const { data: atomFeed, refetch: refetchAtoms } = useQuery<any>({
     queryKey: ["atom-feed", projectId],
@@ -490,11 +503,15 @@ export default function MarssimSurvey() {
   const parseUniversal = async () => {
     if (!atomParseInput.trim() && atomParseSource !== "manual") return;
     setAtomParsing(true);
+    setAtomParseResult(null);
     try {
       let body: Record<string, any>;
       if (atomParseSource === "manual") {
         const val = parseFloat(atomParseManual.value);
-        if (isNaN(val)) { setAtomParsing(false); return; }
+        if (isNaN(val)) {
+          setAtomParseResult({ ok: false, count: 0, message: "Value must be a number" });
+          return;
+        }
         body = {
           source: "manual", projectId,
           atomType: atomParseManual.atomType,
@@ -502,21 +519,36 @@ export default function MarssimSurvey() {
           isotope: atomParseManual.isotope || null,
           room: atomParseManual.room || undefined,
           floor: atomParseManual.floor || undefined,
+          surveyUnit: atomParseManual.surveyUnit || undefined,
           notes: atomParseManual.notes || undefined,
           sourceLabel: "Manual entry",
         };
       } else if (atomParseSource === "photo") {
-        body = { source: "photo", projectId, imageUrl: atomParseInput.trim(), sourceLabel: `Photo URL` };
+        body = { source: "photo", projectId, imageUrl: atomParseInput.trim(), sourceLabel: "Photo URL" };
       } else {
         body = { source: "document", projectId, text: atomParseInput.trim(), sourceLabel: "Pasted document text" };
       }
-      await fetch(`${API_BASE}/api/parse-universal`, {
+      const resp = await fetch(`${API_BASE}/api/parse-universal`, {
         method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      setAtomParseInput("");
-      setAtomParseManual({ atomType: "smear_c14", value: "", unit: "dpm/100cm²", isotope: "C-14", room: "", floor: "2", notes: "" });
-      refetchAtoms();
+      const data = await resp.json();
+      if (resp.ok) {
+        const n = data.count ?? 0;
+        setAtomParseResult({
+          ok: true, count: n,
+          message: n === 0
+            ? (data.message ?? "No radiation readings detected in input")
+            : `${n} atom${n !== 1 ? "s" : ""} extracted and stored`,
+        });
+        setAtomParseInput("");
+        setAtomParseManual({ atomType: "smear_c14", value: "", unit: "dpm/100cm²", isotope: "C-14", room: "", floor: "2", surveyUnit: "", notes: "" });
+        refetchAtoms();
+      } else {
+        setAtomParseResult({ ok: false, count: 0, message: data.error ?? "Parse failed" });
+      }
+    } catch (e) {
+      setAtomParseResult({ ok: false, count: 0, message: "Network error — check connection" });
     } finally {
       setAtomParsing(false);
     }
@@ -1824,7 +1856,10 @@ export default function MarssimSurvey() {
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                       <div className="space-y-1">
                         <Label className="text-[9px] font-mono text-muted-foreground uppercase">Atom Type</Label>
-                        <Select value={atomParseManual.atomType} onValueChange={v => setAtomParseManual(p => ({ ...p, atomType: v }))}>
+                        <Select value={atomParseManual.atomType} onValueChange={v => {
+                          const defs = ATOM_TYPE_DEFAULTS[v] ?? { unit: "dpm/100cm²", isotope: "" };
+                          setAtomParseManual(p => ({ ...p, atomType: v, unit: defs.unit, isotope: defs.isotope }));
+                        }}>
                           <SelectTrigger className="text-xs h-8 bg-background/50"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {Object.entries(atomTypeLabel).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
@@ -1870,6 +1905,16 @@ export default function MarssimSurvey() {
                           </SelectContent>
                         </Select>
                       </div>
+                      <div className="space-y-1 col-span-2">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Survey Unit ID</Label>
+                        <Input value={atomParseManual.surveyUnit} onChange={e => setAtomParseManual(p => ({ ...p, surveyUnit: e.target.value }))}
+                          placeholder="e.g. SEL-2007-Aa1" className="text-xs h-8 bg-background/50 font-mono" />
+                      </div>
+                      <div className="space-y-1 col-span-3">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Notes (optional)</Label>
+                        <Input value={atomParseManual.notes} onChange={e => setAtomParseManual(p => ({ ...p, notes: e.target.value }))}
+                          placeholder="e.g. instrument serial, surveyor initials, measurement conditions" className="text-xs h-8 bg-background/50" />
+                      </div>
                     </div>
                   ) : (
                     <Textarea value={atomParseInput} onChange={e => setAtomParseInput(e.target.value)}
@@ -1880,12 +1925,20 @@ export default function MarssimSurvey() {
                     />
                   )}
 
-                  <Button onClick={parseUniversal} disabled={atomParsing}
-                    className="bg-primary text-primary-foreground text-xs h-8 px-4">
-                    {atomParsing
-                      ? <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1.5" />Parsing…</>
-                      : <><Zap className="w-3.5 h-3.5 mr-1.5" />Parse → DataAtom</>}
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <Button onClick={parseUniversal} disabled={atomParsing}
+                      className="bg-primary text-primary-foreground text-xs h-8 px-4">
+                      {atomParsing
+                        ? <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1.5" />Parsing…</>
+                        : <><Zap className="w-3.5 h-3.5 mr-1.5" />Parse → DataAtom</>}
+                    </Button>
+                    {atomParseResult && (
+                      <span className={`text-[10px] font-mono font-bold ${atomParseResult.ok && atomParseResult.count > 0 ? "text-green-400" : atomParseResult.ok ? "text-yellow-400" : "text-red-400"}`}>
+                        {atomParseResult.ok && atomParseResult.count > 0 ? "✓ " : atomParseResult.ok ? "○ " : "✕ "}
+                        {atomParseResult.message}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {/* ── Filter bar ───────────────────────────────────────────── */}
@@ -2111,10 +2164,10 @@ export default function MarssimSurvey() {
                       <span>Max: <span className="text-foreground">{Math.max(...summary.wrsDataset).toLocaleString()} dpm</span></span>
                       <span>Mean: <span className="text-foreground">{(summary.wrsDataset.reduce((a: number, b: number) => a + b, 0) / summary.wrsDataset.length).toFixed(0)} dpm</span></span>
                       <span>DCGL_W: <span className="text-orange-400">5,000 dpm/100cm²</span></span>
-                      <a href="/wrs-calculator" target="_blank" rel="noopener noreferrer"
-                        className="ml-auto flex items-center gap-1 text-primary hover:underline">
-                        <ExternalLink className="w-2.5 h-2.5" /> Run WRS Test
-                      </a>
+                      <button onClick={() => setActiveTab("wrs")}
+                        className="ml-auto flex items-center gap-1 text-primary hover:underline text-[9px] font-mono">
+                        <BarChart2 className="w-2.5 h-2.5" /> Open WRS Tab
+                      </button>
                     </div>
                   </div>
                 )}

@@ -107,99 +107,201 @@ function atomizeDocumentText(text: string, projectId: number, sourceId: string, 
   const atoms: Array<Partial<typeof dataAtomsTable.$inferInsert>> = [];
   const now = new Date();
 
-  // C-14 smear readings — dpm/100cm² or just dpm
-  const c14Pattern = /C-?14[^.\n]{0,80}?(\d[\d,]*(?:\.\d+)?)\s*dpm(?:\/100\s*cm²)?/gi;
+  // Per-match context window — find the NEAREST room/floor reference within ±400 chars.
+  // Must find closest, not just first, so readings from adjacent sections aren't mis-tagged.
+  function nearestRoom(idx: number): string | null {
+    const start = Math.max(0, idx - 400);
+    const w = text.slice(start, Math.min(text.length, idx + 400));
+    const re = /(?:Room|Rm\.?)\s*(\d{3,4})/gi;
+    let best: { room: string; dist: number } | null = null;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(w)) !== null) {
+      const dist = Math.abs((start + m.index) - idx);
+      if (!best || dist < best.dist) best = { room: m[1], dist };
+    }
+    return best ? best.room : null;
+  }
+  function nearestFloor(idx: number): string | null {
+    const start = Math.max(0, idx - 400);
+    const w = text.slice(start, Math.min(text.length, idx + 400));
+    const re = /(?:Level|Floor)\s*(\d)/gi;
+    let best: { floor: string; dist: number } | null = null;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(w)) !== null) {
+      const dist = Math.abs((start + m.index) - idx);
+      if (!best || dist < best.dist) best = { floor: m[1], dist };
+    }
+    return best ? best.floor : null;
+  }
+  function locationStr(room: string | null, floor: string | null): string | null {
+    return [room && `Rm ${room}`, floor && `Level ${floor}`].filter(Boolean).join(" · ") || null;
+  }
+
   let m: RegExpExecArray | null;
+
+  // ── C-14 smear readings ───────────────────────────────────────────────────
+  const c14Pattern = /C-?14[^.\n]{0,80}?(\d[\d,]*(?:\.\d+)?)\s*dpm(?:\/100\s*cm²)?/gi;
   while ((m = c14Pattern.exec(text)) !== null) {
     const raw = parseFloat(m[1].replace(/,/g, ""));
     if (!isFinite(raw) || raw <= 0) continue;
-    const dcgl = computeDcgl(raw, "C-14");
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
     atoms.push({
       projectId, source: "document", sourceId, sourceLabel,
       atomType: "smear_c14", value: raw, unit: "dpm/100cm²", isotope: "C-14",
+      room, floor, location: locationStr(room, floor),
       measuredAt: now, confidence: 0.85, traceability: sourceId,
-      ...dcgl,
+      ...computeDcgl(raw, "C-14"),
     });
   }
 
-  // H-3 smear readings
+  // ── H-3 smear readings ────────────────────────────────────────────────────
   const h3Pattern = /(?:H-?3|[Tt]ritium)[^.\n]{0,80}?(\d[\d,]*(?:\.\d+)?)\s*dpm(?:\/100\s*cm²)?/gi;
   while ((m = h3Pattern.exec(text)) !== null) {
     const raw = parseFloat(m[1].replace(/,/g, ""));
     if (!isFinite(raw) || raw <= 0) continue;
-    const dcgl = computeDcgl(raw, "H-3");
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
     atoms.push({
       projectId, source: "document", sourceId, sourceLabel,
       atomType: "smear_h3", value: raw, unit: "dpm/100cm²", isotope: "H-3",
+      room, floor, location: locationStr(room, floor),
       measuredAt: now, confidence: 0.85, traceability: sourceId,
-      ...dcgl,
+      ...computeDcgl(raw, "H-3"),
     });
   }
 
-  // Direct scan readings in cpm
-  const cpmPattern = /(\d[\d,]*(?:\.\d+)?)\s*cpm\b[^.\n]{0,60}?(?:scan|frisk|direct|gross|net|background)?/gi;
-  while ((m = cpmPattern.exec(text)) !== null) {
+  // ── Background CPM — parsed first so gross+bg pairing can reference them ──
+  const bgCpmPat = /(?:[Bb]ackground|[Bb]kg?|BG)\s*[:\-=]?\s*(\d[\d,]*(?:\.\d+)?)\s*cpm/gi;
+  const bgAtoms: Array<{ value: number; room: string | null; idx: number }> = [];
+  while ((m = bgCpmPat.exec(text)) !== null) {
+    const raw = parseFloat(m[1].replace(/,/g, ""));
+    if (!isFinite(raw) || raw <= 0 || raw > 500_000) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
+    bgAtoms.push({ value: raw, room, idx: m.index });
+    atoms.push({
+      projectId, source: "document", sourceId, sourceLabel,
+      atomType: "background_cpm", value: raw, unit: "cpm", isotope: null,
+      room, floor, location: locationStr(room, floor),
+      measuredAt: now, confidence: 0.80, traceability: sourceId,
+      dcglW: null, dcglFraction: null, dcglStatus: null,
+      notes: "Background reading",
+    });
+  }
+
+  // ── Net CPM — explicitly stated ──────────────────────────────────────────
+  const netCpmPat = /[Nn]et\s*[:\-=]?\s*(\d[\d,]*(?:\.\d+)?)\s*cpm/gi;
+  while ((m = netCpmPat.exec(text)) !== null) {
     const raw = parseFloat(m[1].replace(/,/g, ""));
     if (!isFinite(raw) || raw <= 0 || raw > 1_000_000) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
+    atoms.push({
+      projectId, source: "document", sourceId, sourceLabel,
+      atomType: "net_cpm", value: raw, unit: "cpm", isotope: null,
+      room, floor, location: locationStr(room, floor),
+      measuredAt: now, confidence: 0.85, traceability: sourceId,
+      dcglW: null, dcglFraction: null, dcglStatus: null,
+      notes: "Net reading (stated explicitly in document)",
+    });
+  }
+
+  // ── Gross scan readings in cpm ────────────────────────────────────────────
+  // Only when explicitly labeled as gross/scan/direct to avoid spurious matches.
+  const grossCpmPat = /(\d[\d,]*(?:\.\d+)?)\s*cpm\b[^.\n]{0,50}?(?:gross|scan|direct|frisk)/gi;
+  const grossAtoms: Array<{ value: number; room: string | null; idx: number }> = [];
+  while ((m = grossCpmPat.exec(text)) !== null) {
+    const raw = parseFloat(m[1].replace(/,/g, ""));
+    if (!isFinite(raw) || raw <= 0 || raw > 1_000_000) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
+    grossAtoms.push({ value: raw, room, idx: m.index });
     atoms.push({
       projectId, source: "document", sourceId, sourceLabel,
       atomType: "scan_cpm", value: raw, unit: "cpm", isotope: null,
-      measuredAt: now, confidence: 0.75, traceability: sourceId,
+      room, floor, location: locationStr(room, floor),
+      measuredAt: now, confidence: 0.80, traceability: sourceId,
+      dcglW: null, dcglFraction: null, dcglStatus: null,
+      notes: "Gross scan reading",
+    });
+  }
+
+  // ── Fallback: standalone cpm values not caught above (lower confidence) ───
+  const standaloneCpmPat = /(\d[\d,]*(?:\.\d+)?)\s*cpm\b/gi;
+  while ((m = standaloneCpmPat.exec(text)) !== null) {
+    const raw = parseFloat(m[1].replace(/,/g, ""));
+    if (!isFinite(raw) || raw <= 0 || raw > 1_000_000) continue;
+    const alreadyCaptured = atoms.some(a =>
+      (a.atomType === "scan_cpm" || a.atomType === "background_cpm" || a.atomType === "net_cpm") &&
+      a.value === raw
+    );
+    if (alreadyCaptured) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
+    atoms.push({
+      projectId, source: "document", sourceId, sourceLabel,
+      atomType: "scan_cpm", value: raw, unit: "cpm", isotope: null,
+      room, floor, location: locationStr(room, floor),
+      measuredAt: now, confidence: 0.70, traceability: sourceId,
       dcglW: null, dcglFraction: null, dcglStatus: null,
     });
   }
 
-  // Dose rates in mrem/hr
-  const dosePattern = /(\d[\d.]*)\s*m[Rr](?:em)?\/(?:hr|h)\b/g;
-  while ((m = dosePattern.exec(text)) !== null) {
+  // ── Dose rates in mrem/hr ─────────────────────────────────────────────────
+  const dosePat = /(\d[\d.]*)\s*m[Rr](?:em)?\/(?:hr|h)\b/g;
+  while ((m = dosePat.exec(text)) !== null) {
     const raw = parseFloat(m[1]);
     if (!isFinite(raw) || raw <= 0) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
     atoms.push({
       projectId, source: "document", sourceId, sourceLabel,
       atomType: "dose_rate_mrem", value: raw, unit: "mrem/hr", isotope: null,
+      room, floor, location: locationStr(room, floor),
       measuredAt: now, confidence: 0.80, traceability: sourceId,
       dcglW: null, dcglFraction: null, dcglStatus: null,
     });
   }
 
-  // DCGL values explicitly stated — store as reference atoms
-  const dcglPattern = /DCGL[_\-W]?\s*[=:]\s*([\d,]+(?:\.\d+)?)\s*dpm(?:\/100\s*cm²)?/gi;
-  while ((m = dcglPattern.exec(text)) !== null) {
+  // ── DCGL values explicitly stated — reference atoms ───────────────────────
+  const dcglPat = /DCGL[_\-W]?\s*[=:]\s*([\d,]+(?:\.\d+)?)\s*dpm(?:\/100\s*cm²)?/gi;
+  while ((m = dcglPat.exec(text)) !== null) {
     const raw = parseFloat(m[1].replace(/,/g, ""));
     if (!isFinite(raw) || raw <= 0) continue;
+    const room = nearestRoom(m.index); const floor = nearestFloor(m.index);
     atoms.push({
       projectId, source: "document", sourceId, sourceLabel,
       atomType: "dcgl_value", value: raw, unit: "dpm/100cm²", isotope: null,
+      room, floor, location: locationStr(room, floor),
       measuredAt: now, confidence: 0.95, traceability: sourceId,
       dcglW: null, dcglFraction: null, dcglStatus: null,
       notes: "DCGL reference value extracted from document",
     });
   }
 
-  // Location context: try to attach room to preceding atoms
-  const roomMatch = text.match(/(?:Room|Rm\.?)\s*(\d{3,4})/i);
-  if (roomMatch) {
-    const room = roomMatch[1];
-    for (const a of atoms) {
-      if (!a.room) {
-        a.room = room;
-        a.location = `Rm ${room}`;
-      }
-    }
+  // ── Gross + Background pairing → computed net atom ────────────────────────
+  // For each explicitly-labeled gross cpm, find the NEAREST background within
+  // ±600 chars and derive net = gross − background. Uses nearest (not first) so
+  // a multi-room document pairs each gross with its own room's background.
+  for (const gross of grossAtoms) {
+    const nearBg = bgAtoms
+      .filter(bg => Math.abs(bg.idx - gross.idx) < 600)
+      .sort((a, b) => Math.abs(a.idx - gross.idx) - Math.abs(b.idx - gross.idx))[0];
+    if (!nearBg) continue;
+    const net = parseFloat((gross.value - nearBg.value).toFixed(2));
+    if (net <= 0) continue;
+    const alreadyNet = atoms.some(a => a.atomType === "net_cpm" && Math.abs((a.value as number) - net) < 0.5);
+    if (alreadyNet) continue;
+    const room = gross.room ?? nearBg.room;
+    atoms.push({
+      projectId, source: "document", sourceId, sourceLabel,
+      atomType: "net_cpm", value: net, unit: "cpm", isotope: null,
+      room, location: room ? `Rm ${room}` : null,
+      measuredAt: now, confidence: 0.85, traceability: sourceId,
+      dcglW: null, dcglFraction: null, dcglStatus: null,
+      notes: `Computed: ${gross.value.toLocaleString()} cpm gross − ${nearBg.value.toLocaleString()} cpm background`,
+    });
   }
 
-  // Floor/level context
-  const floorMatch = text.match(/(?:Level|Floor)\s*(\d)/i);
-  if (floorMatch) {
-    for (const a of atoms) {
-      if (!a.floor) a.floor = floorMatch[1];
-    }
-  }
-
-  // Deduplicate: drop atoms with identical atomType + value (same reading parsed twice from overlapping regexes)
+  // ── Deduplicate: atomType + value + unit + room (room differentiates
+  //    two legitimate readings of the same value from different locations) ───
   const seen = new Set<string>();
   return atoms.filter(a => {
-    const key = `${a.atomType}:${a.value}:${a.unit}`;
+    const key = `${a.atomType}:${a.value}:${a.unit}:${a.room ?? ""}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -532,7 +634,7 @@ router.get("/projects/:id/atoms", async (req, res) => {
           acceptedAt:   s.createdAt,
           acceptedBy:   s.surveyor || null,
           promotedToId: s.id,
-          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm`,
+          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm/100cm²`,
           createdAt:    s.createdAt,
         });
       }
@@ -560,7 +662,7 @@ router.get("/projects/:id/atoms", async (req, res) => {
           acceptedAt:   s.createdAt,
           acceptedBy:   s.surveyor || null,
           promotedToId: s.id,
-          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm`,
+          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm/100cm²`,
           createdAt:    s.createdAt,
         });
       }
