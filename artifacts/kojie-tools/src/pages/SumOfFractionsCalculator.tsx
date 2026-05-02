@@ -98,15 +98,15 @@ const WC_NUCLIDES: WCNuclide[] = [
   { id: "Th-232", label: "Th-232", table: 1, classC: 0.1 },
   { id: "U-234",  label: "U-234",  table: 1, classC: 0.1 },
   { id: "U-235",  label: "U-235",  table: 1, classC: 0.1 },
-  { id: "U-238",  label: "U-238",  table: 2, classC: 0.1 },
-  { id: "Pu-241", label: "Pu-241", table: 2, classC: 3500,  isTRU: true },
-  { id: "Pu-238", label: "Pu-238", table: 2, isTRU: true },
-  { id: "Pu-239", label: "Pu-239", table: 2, isTRU: true },
-  { id: "Pu-240", label: "Pu-240", table: 2, isTRU: true },
-  { id: "Am-241", label: "Am-241", table: 2, isTRU: true },
-  { id: "Am-243", label: "Am-243", table: 2, isTRU: true },
-  { id: "Cm-244", label: "Cm-244", table: 2, isTRU: true },
-  { id: "Np-237", label: "Np-237", table: 2, isTRU: true },
+  { id: "U-238",  label: "U-238",  table: 1, classC: 0.1 },
+  { id: "Pu-241", label: "Pu-241", table: 1, classC: 3500,  isTRU: true },
+  { id: "Pu-238", label: "Pu-238", table: 1, isTRU: true },
+  { id: "Pu-239", label: "Pu-239", table: 1, isTRU: true },
+  { id: "Pu-240", label: "Pu-240", table: 1, isTRU: true },
+  { id: "Am-241", label: "Am-241", table: 1, isTRU: true },
+  { id: "Am-243", label: "Am-243", table: 1, isTRU: true },
+  { id: "Cm-244", label: "Cm-244", table: 1, isTRU: true },
+  { id: "Np-237", label: "Np-237", table: 1, isTRU: true },
 ];
 
 // ── 10 CFR 835 Appendix A DAC values (μCi/mL) ───────────────────────────────
@@ -248,16 +248,16 @@ export default function SumOfFractionsCalculator() {
     const fracC = !isTRU && nuclide?.classC && nuclide.classC > 0 ? measured / nuclide.classC : 0;
     return { ...r, nuclide, measured, truNciG, isTRU, isGTCC, fracA, fracB, fracC };
   });
-  const sofA    = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 1).reduce((s, r) => s + r.fracA, 0);
-  const sofB    = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 1).reduce((s, r) => {
+  const sofA    = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 2).reduce((s, r) => s + r.fracA, 0);
+  const sofB    = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 2).reduce((s, r) => {
     const limit = r.nuclide?.classB ?? r.nuclide?.classA;
     return s + (limit && limit > 0 ? r.measured / limit : 0);
   }, 0);
-  const sofC_t1 = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 1).reduce((s, r) => {
+  const sofC_t2 = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 2).reduce((s, r) => {
     const limit = r.nuclide?.classC ?? r.nuclide?.classB ?? r.nuclide?.classA;
     return s + (limit && limit > 0 ? r.measured / limit : 0);
   }, 0);
-  const sofC_t2 = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 2).reduce((s, r) => s + r.fracC, 0);
+  const sofC_t1 = wcRows.filter(r => !r.isTRU && r.nuclide?.table === 1).reduce((s, r) => s + r.fracC, 0);
   const hasGTCC = wcRows.some(r => r.isGTCC);
   const wcClass = (() => {
     if (hasGTCC) return "GTCC";
@@ -520,13 +520,13 @@ export default function SumOfFractionsCalculator() {
                               ))}
                               {mode === "waste" && (
                                 <>
-                                  <optgroup label="── Table 1: Short-Lived">
-                                    {WC_NUCLIDES.filter(n => n.table === 1).map(n => (
+                                  <optgroup label="── Table 2: Short-Lived (A/B/C limits)">
+                                    {WC_NUCLIDES.filter(n => n.table === 2).map(n => (
                                       <option key={n.id} value={n.id}>{n.label}</option>
                                     ))}
                                   </optgroup>
-                                  <optgroup label="── Table 2: Long-Lived / TRU">
-                                    {WC_NUCLIDES.filter(n => n.table === 2).map(n => (
+                                  <optgroup label="── Table 1: Long-Lived / TRU (Class C only)">
+                                    {WC_NUCLIDES.filter(n => n.table === 1).map(n => (
                                       <option key={n.id} value={n.id}>{n.label}{n.isTRU ? " [TRU]" : ""}</option>
                                     ))}
                                   </optgroup>
@@ -588,7 +588,7 @@ export default function SumOfFractionsCalculator() {
                                 {wNuclide.classA != null && <span>Class A: {wNuclide.classA} Ci/m³</span>}
                                 {wNuclide.classB != null && <span>Class B: {wNuclide.classB} Ci/m³</span>}
                                 {wNuclide.classC != null && <span>Class C: {wNuclide.classC} Ci/m³</span>}
-                                {wNuclide.table === 2 && <span className="text-yellow-400/80">Table 2 (long-lived)</span>}
+                                {wNuclide.table === 1 && <span className="text-yellow-400/80">Table 1 (long-lived)</span>}
                               </div>
                             )}
                           </div>
@@ -660,10 +660,10 @@ export default function SumOfFractionsCalculator() {
                   )}
                   <div className="space-y-1.5 text-xs">
                     {[
-                      { label: "Table 1 SOF (Class A)", val: sofA,    pass: sofA <= 1.0 },
-                      { label: "Table 1 SOF (Class B)", val: sofB,    pass: sofB <= 1.0 },
-                      { label: "Table 1 SOF (Class C)", val: sofC_t1, pass: sofC_t1 <= 1.0 },
+                      { label: "Table 2 SOF (Class A)", val: sofA,    pass: sofA <= 1.0 },
+                      { label: "Table 2 SOF (Class B)", val: sofB,    pass: sofB <= 1.0 },
                       { label: "Table 2 SOF (Class C)", val: sofC_t2, pass: sofC_t2 <= 1.0 },
+                      { label: "Table 1 SOF (Class C)", val: sofC_t1, pass: sofC_t1 <= 1.0 },
                     ].map(s => (
                       <div key={s.label} className="flex items-center justify-between gap-2 bg-background/30 rounded-lg px-3 py-2">
                         <p className="font-mono text-foreground">{s.label}</p>
