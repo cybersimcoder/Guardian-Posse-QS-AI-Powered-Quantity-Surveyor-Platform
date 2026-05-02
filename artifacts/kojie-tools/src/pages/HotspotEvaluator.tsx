@@ -126,7 +126,7 @@ export default function HotspotEvaluator() {
     if (!validMeas.length || DCGL_W === 0) return "CLEAR";
     if (emcExceedances.length > 0 && DCGL_EMC > 0) return "FAIL_EMC";
     if (weightedAvg > DCGL_W)                       return "FAIL_AVG";
-    if (overDcglW.length > 0)                       return "REMEDIATE_HOTSPOT";
+    if (overDcglW.length > 0)                       return "HOTSPOT_OK";
     return "CLEAR";
   })();
 

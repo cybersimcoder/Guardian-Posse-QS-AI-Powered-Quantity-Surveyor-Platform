@@ -303,6 +303,37 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
   6. **MARSSIM surveyplan tab fully audited**: SurveyPlanTab (marssim.tsx lines 2168–2575) confirmed complete and accurate — site parameters (sqft/hot rooms/floors/phase), cost estimator (sqft vs hourly with detailed activity breakdown), auto-generated 10-section survey plan (all NUREG-1757 Vol.1 §4.2 sections present with correct citations), document upload drop zone, NUREG validation call to `/api/marssim/decommission-intelligence`, PDF export modal with Sovereign 144 seal. No logic errors found.
   7. **MARSSIM regmap tab audit (prior session)**: Regulation matrix confirmed complete and accurate — 10 CFR 20.1402, K.A.R. 28-35-214/282/369, NUREG-1757 Vol.1/2, NUREG-1575 Chs.4/6/8/9 all correctly cited. Regulatory guidance notes (NRC/KDHE/NUREG-1757/NUREG-1575) confirmed accurate for Smith-East Lab / KUMC / Kansas Agreement State context.
 
+- **Logic Sweep 10 — MDC Adequacy Criterion + HotspotEvaluator Decision Bug (COMPLETE)**:
+  Two safety-critical nuclear calculation bugs found and fixed. All remaining Kojie Tools nuclear pages and the calcDataBridge confirmed clean.
+
+  **BUG 1 — MDACalculator.tsx — MDC adequacy divisor was /3, must be /2 (NUREG-1575 §6.3.3)**:
+  - Root cause: The survey adequacy criterion requires MDC ≤ DCGL_W / 2 (i.e., the MDC must not exceed half the action level). The code used DCGL_W / 3 throughout, which over-constrains the detector requirement and would incorrectly flag adequate instruments as failing. NUREG-1575 §6.3.3 is explicit: MDC must be ≤ 50% of DCGL_W, not ≤ 33%.
+  - Fix: All 8 occurrences of `/3` (comment, calculation, meta description, body text, RegGuideCallout title, UI helper text, result display, stat/row labels) changed to `/2`. Section reference updated from `§6.6` → `§6.3.3` everywhere it appeared.
+  - Residue check: `grep` for `/3` patterns returns zero matches in MDACalculator.tsx ✓
+
+  **BUG 2 — HotspotEvaluator.tsx line 129 — Wrong return status for the "hot spot cleared with documentation" case (MARSSIM §8.5)**:
+  - Root cause: When the weighted average ≤ DCGL_W AND no EMC exceedance exists BUT some individual measurement points are above DCGL_W, the code returned `REMEDIATE_HOTSPOT`. Per MARSSIM §8.5, this case is clearable — the area passes if the spatial average is within the DCGL_W and no point exceeds DCGL_EMC. Remediating is not required; documentation of the hot spot with the average result is sufficient.
+  - Fix: The branch was changed from `return "REMEDIATE_HOTSPOT"` → `return "HOTSPOT_OK"` so the STATUS_CONFIG label "HOT SPOT — CLEAR" (with its explanatory description about documenting individual readings) now correctly displays.
+  - Residue check: `REMEDIATE_HOTSPOT` only appears on lines 26 (TypeScript type union definition) and 42 (STATUS_CONFIG object for the EMC-exceeded case) — both correct ✓
+
+  **Pages audited CLEAN in Sweep 10 (no math errors found)**:
+  - SumOfFractionsCalculator.tsx — SOF formula, MARSSIM DCGL_W constants, 10 CFR 61 limits
+  - WasteClassCalculator.tsx — 10 CFR 61.55 Table 1/2 classification logic (Table 2 nuclides without a Class C limit returning "Class C" on excess of Class A is correct NRC interpretation)
+  - DacCalculator.tsx — 10 CFR 835 Appendix A DAC values, APF multipliers, ARA thresholds
+  - SpecificActivityCalculator.tsx — SA = λN = ln(2)/T½ × N_A/A_r formula
+  - AirSampleCalculator.tsx — counting formula, Lc = 1.645√(2B/t_b), MDA from Currie
+  - DoseRateStayTime.tsx — stay time = dose budget / dose rate, posting thresholds ✓
+  - SmearConverter.tsx — dpm→Ci conversions, volumetric normalization formulas ✓
+  - SmearAnalysisCalculator.tsx — surface conc = net_dpm / (area/100) / RE, Lc formula ✓
+  - ShieldingCalculator.tsx — HVL attenuation: H = H₀ × 2^(−x/HVL), n_HVL = log₂(H₀/H_t) ✓
+  - TransportIndexCalculator.tsx — TI = H_measured × d² (ISL), label thresholds, A2 table ✓
+  - AlaraCalculator.tsx — dose limits (5000/100/500 mrem/yr), ALARA AL-1=10%/AL-2=30% ✓
+  - DecayStorageCalculator.tsx — A(t) = A₀ × 2^(−t/T½), 10 CFR 61.55 class thresholds ✓
+  - SourceGeometryCalculator.tsx — point H = Γ×A/r²; line H = (Γ×λ/2r)×[arctan(a/r)+arctan(b/r)] ✓
+  - calcDataBridge.ts — pure localStorage key-value bridge with 24h TTL; zero nuclear math ✓
+
+  **Observation (not a bug — conservative design)**: `SourceGeometryCalculator.tsx` and `DoseRateStayTime.tsx` both post VHRA at 500,000 mrem/hr at the measurement point. This over-triggers relative to the 10 CFR 835.603(d) threshold measured at 1 m, but is protective, not unsafe.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.

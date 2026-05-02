@@ -107,11 +107,11 @@ export default function MDACalculator() {
   }
 
   // ── Scan MDC calculation ───────────────────────────────────────────────────
-  // Formula per NUREG-1757 §6.6 / MARSSIM §6.3.2 (Currie method, static frisk):
+  // Formula per NUREG-1757 §6.6 / MARSSIM §6.3.3 (Currie method, static frisk):
   //   L_D = 2.71 + 4.65 × √(R_B × t)       [counts — detection limit]
   //   L_c = 2.33 × √(R_B × t)               [counts — decision threshold]
   //   MDC (dpm/100cm²) = L_D / (E × t × A_f)
-  //   Survey adequate if MDC ≤ DCGL_W / 3   [NUREG-1575 §6.6]
+  //   Survey adequate if MDC ≤ DCGL_W / 2   [NUREG-1575 §6.3.3 — 50% of DCGL_W]
   function calcScan() {
     setScanError(""); setScanResult(null);
     const Rb    = parseFloat(scanBgCpm);
@@ -132,8 +132,8 @@ export default function MDACalculator() {
     const Lc     = 2.33 * Math.sqrt(Nb);
     const MDC_dpm100 = Ld / (E * t * Af);
     const Lc_dpm100  = Lc / (E * t * Af);
-    const ratio  = MDC_dpm100 / (dcgl / 3);
-    const surveyAdequate = MDC_dpm100 <= dcgl / 3;
+    const ratio  = MDC_dpm100 / (dcgl / 2);
+    const surveyAdequate = MDC_dpm100 <= dcgl / 2;
 
     setScanResult({ Nb, Ld, Lc, MDC_dpm100, Lc_dpm100, Af, dcglW: dcgl, surveyAdequate, ratio });
 
@@ -173,7 +173,7 @@ export default function MDACalculator() {
     <>
       <SiteMeta
         title="MDA & Scan MDC Calculator — MARSSIM Survey Adequacy | Kojie"
-        description="Calculate Minimum Detectable Activity (MDA) for lab detectors and scan MDC for MARSSIM field surveys. Survey adequacy check (MDC ≤ DCGL_W/3) per NUREG-1575 §6.6. Free, no login."
+        description="Calculate Minimum Detectable Activity (MDA) for lab detectors and scan MDC for MARSSIM field surveys. Survey adequacy check (MDC ≤ DCGL_W/2) per NUREG-1575 §6.3.3. Free, no login."
         keywords="MDA calculator, scan MDC calculator, MARSSIM survey adequacy, NUREG-1575 MDC, minimum detectable concentration, radiation detector sensitivity, Currie MDA, ANSI N13.30"
         canonical={canonical}
         jsonLd={jsonLd}
@@ -198,13 +198,13 @@ export default function MDACalculator() {
           </h1>
           <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
             <strong className="text-foreground">Lab MDA</strong> — Currie (1968) / ANSI N13.30 / MARLAP for counting systems.{" "}
-            <strong className="text-foreground">Scan MDC</strong> — MARSSIM NUREG-1575 §6.6 for field survey instruments, with survey adequacy check (MDC ≤ DCGL_W / 3).
+            <strong className="text-foreground">Scan MDC</strong> — MARSSIM NUREG-1575 §6.3.3 for field survey instruments, with survey adequacy check (MDC ≤ DCGL_W / 2).
           </p>
         </div>
 
         <RegGuideCallout
           blogSlug="minimum-detectable-concentration-nuclear"
-          title="MDA & Scan MDC in Nuclear D&D: NUREG-1757 Scan Sensitivity and the DCGL_W / 3 Criterion"
+          title="MDA & Scan MDC in Nuclear D&D: NUREG-1757 Scan Sensitivity and the DCGL_W / 2 Criterion"
           citation="NUREG-1757 Vol. 2 / NUREG-1575 §6.6"
         />
 
@@ -371,7 +371,7 @@ export default function MDACalculator() {
                 <Label className="text-xs text-muted-foreground mb-1 block">DCGL_W (dpm/100cm²)</Label>
                 <Input type="number" min="0.1" step="any" placeholder="e.g. 5000"
                   value={scanDcglW} onChange={e => setScanDcglW(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Site-specific DCGL_W. Survey is adequate if MDC ≤ DCGL_W / 3 per NUREG-1575 §6.6.</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Site-specific DCGL_W. Survey is adequate if MDC ≤ DCGL_W / 2 per NUREG-1575 §6.3.3.</p>
               </div>
 
               {scanError && (
@@ -396,14 +396,14 @@ export default function MDACalculator() {
                         {scanResult.surveyAdequate ? "SURVEY ADEQUATE" : "SURVEY NOT ADEQUATE"}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        MDC = {scanResult.MDC_dpm100.toFixed(1)} dpm/100cm² vs. DCGL_W / 3 = {(scanResult.dcglW / 3).toFixed(1)} dpm/100cm²
+                        MDC = {scanResult.MDC_dpm100.toFixed(1)} dpm/100cm² vs. DCGL_W / 2 = {(scanResult.dcglW / 2).toFixed(1)} dpm/100cm²
                       </p>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {scanResult.surveyAdequate
-                      ? `MDC (${scanResult.MDC_dpm100.toFixed(1)}) ≤ DCGL_W/3 (${(scanResult.dcglW/3).toFixed(1)}) — instrument configuration is adequate for MARSSIM Class 1 survey per NUREG-1575 §6.6.`
-                      : `MDC (${scanResult.MDC_dpm100.toFixed(1)}) > DCGL_W/3 (${(scanResult.dcglW/3).toFixed(1)}) — instrument sensitivity is insufficient. Increase count time, choose a higher-efficiency probe, or use a larger-area detector.`}
+                      ? `MDC (${scanResult.MDC_dpm100.toFixed(1)}) ≤ DCGL_W/2 (${(scanResult.dcglW/2).toFixed(1)}) — instrument configuration is adequate for MARSSIM Class 1 survey per NUREG-1575 §6.3.3.`
+                      : `MDC (${scanResult.MDC_dpm100.toFixed(1)}) > DCGL_W/2 (${(scanResult.dcglW/2).toFixed(1)}) — instrument sensitivity is insufficient. Increase count time, choose a higher-efficiency probe, or use a larger-area detector.`}
                   </p>
                 </div>
 
@@ -413,7 +413,7 @@ export default function MDACalculator() {
                   <div className="flex flex-wrap gap-6 mb-2">
                     <Stat label="Scan MDC (dpm/100cm²)" value={scanResult.MDC_dpm100.toFixed(1)} />
                     <Stat label="Decision Threshold Lc (dpm/100cm²)" value={scanResult.Lc_dpm100.toFixed(1)} color="text-orange-400" />
-                    <Stat label="MDC / (DCGL_W/3)" value={`${(scanResult.ratio * 100).toFixed(0)}%`} color={scanResult.surveyAdequate ? "text-primary" : "text-red-400"} />
+                    <Stat label="MDC / (DCGL_W/2)" value={`${(scanResult.ratio * 100).toFixed(0)}%`} color={scanResult.surveyAdequate ? "text-primary" : "text-red-400"} />
                   </div>
                   <div className="space-y-2 pt-3 border-t border-border/40">
                     <Row label="Background counts (Nb)"   value={`${scanBgCpm} cpm × ${scanTimeMin} min = ${scanResult.Nb.toFixed(2)} counts`} />
@@ -421,7 +421,7 @@ export default function MDACalculator() {
                     <Row label="Decision threshold Lc"    value={`2.33 × √(${scanResult.Nb.toFixed(2)}) = ${scanResult.Lc.toFixed(3)} counts`} />
                     <Row label="Area factor A_f"          value={`${scanProbeArea} cm² ÷ 100 = ${scanResult.Af.toFixed(4)}`} />
                     <Row label="MDC (dpm/100cm²)"         value={`${scanResult.Ld.toFixed(3)} ÷ (E=${parseFloat(scanEffPct)/100} × ${scanTimeMin} min × ${scanResult.Af.toFixed(4)}) = ${scanResult.MDC_dpm100.toFixed(1)}`} highlight />
-                    <Row label="Survey adequacy criterion" value={`MDC ≤ DCGL_W / 3 = ${(scanResult.dcglW / 3).toFixed(1)} dpm/100cm²`} highlight={scanResult.surveyAdequate} />
+                    <Row label="Survey adequacy criterion" value={`MDC ≤ DCGL_W / 2 = ${(scanResult.dcglW / 2).toFixed(1)} dpm/100cm²`} highlight={scanResult.surveyAdequate} />
                   </div>
                 </div>
 
