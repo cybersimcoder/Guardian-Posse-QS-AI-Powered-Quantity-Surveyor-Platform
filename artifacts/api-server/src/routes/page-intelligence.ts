@@ -288,7 +288,7 @@ async function loadPageData(page: string, projectId: number) {
       };
       return {
         surveys: surveys.map(s => ({ id: s.id, name: s.name, dcglW: s.dcglW })),
-        units: units.slice(0, 30).map(u => ({ id: u.id, name: u.unitName, class: u.classification, status: u.status, loc: u.location, area: u.areaSqM })),
+        units: units.slice(0, 30).map(u => ({ id: u.id, name: u.unitName, class: u.classification, status: u.status, loc: u.location, area: u.areaM2 })),
         summary,
       };
     }
