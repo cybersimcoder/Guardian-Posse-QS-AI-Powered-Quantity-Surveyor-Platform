@@ -15,6 +15,10 @@ import {
   Zap,
   Clock,
   Layers,
+  Copy,
+  Check,
+  MessageCircle,
+  Construction,
 } from "lucide-react";
 
 const API_BASE = getApiBase();
@@ -155,7 +159,7 @@ const QUICK_CHIPS: { label: string; q: string; category: string }[] = [
 const INDUSTRY_GROUPS: { label: string; categories: string[]; color: string; desc: string }[] = [
   { label: "GP Internal Standards",  categories: ["GP-Cyber"],                       color: "text-primary",     desc: "GP-CYBER-001-010: Relay Auth, Encryption, Audit, Access Control, Baseline Integrity, Approvals" },
   { label: "Nuclear & Radiation",   categories: ["NRC", "MARSSIM", "NUREG", "LLW", "Transport", "DOE", "EPA", "Kansas", "Shielding"], color: "text-teal-400",    desc: "10 CFR 20, MARSSIM, NUREGs, LLW, Transport, DOE-STD" },
-  { label: "Safety & OSHA",         categories: ["OSHA"],                      color: "text-red-400",     desc: "HAZWOPER, LOTO, Fall Protection, PSM, Confined Space, Noise" },
+  { label: "Safety & OSHA",         categories: ["OSHA"],                      color: "text-green-400",   desc: "HAZWOPER, LOTO, Fall Protection, PSM, Confined Space, Noise" },
   { label: "Electrical & Controls", categories: ["Electrical", "Cyber"],        color: "text-yellow-400",  desc: "NEC, NFPA 70E, IEEE 519, UL 508A, IEC 62443, NIST CSF" },
   { label: "HVAC & Mechanical",     categories: ["HVAC"],                      color: "text-sky-400",     desc: "ASHRAE 62.1/90.1/15, SMACNA, IMC, NFPA 90A, Manual J/D" },
   { label: "Construction & Wood",   categories: ["Construction"],              color: "text-amber-400",   desc: "IBC, NDS, AWC, ACI 318, AISC 360, AWS D1.1, OSHA 1926" },
@@ -171,7 +175,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   Kansas:        "bg-amber-900/40 text-amber-300 border-amber-700/40 hover:bg-amber-800/50",
   DOE:           "bg-orange-900/40 text-orange-300 border-orange-700/40 hover:bg-orange-800/50",
   EPA:           "bg-green-900/40 text-green-300 border-green-700/40 hover:bg-green-800/50",
-  OSHA:          "bg-red-900/40 text-red-300 border-red-700/40 hover:bg-red-800/50",
+  OSHA:          "bg-green-900/40 text-green-300 border-green-700/40 hover:bg-green-800/50",
   LLW:           "bg-cyan-900/40 text-cyan-300 border-cyan-700/40 hover:bg-cyan-800/50",
   Transport:     "bg-indigo-900/40 text-indigo-300 border-indigo-700/40 hover:bg-indigo-800/50",
   Electrical:    "bg-yellow-900/40 text-yellow-300 border-yellow-700/40 hover:bg-yellow-800/50",
@@ -195,7 +199,7 @@ const PRODUCT_LABELS: Record<string, { label: string; color: string }> = {
 const COVERAGE_CONFIG = {
   covered: { icon: <CheckCircle2 className="w-3.5 h-3.5" />, label: "Covered",  color: "text-teal-400 border-teal-400/30 bg-teal-400/10" },
   partial:  { icon: <AlertTriangle className="w-3.5 h-3.5" />, label: "Partial", color: "text-orange-400 border-orange-400/30 bg-orange-400/10" },
-  gap:      { icon: <XCircle className="w-3.5 h-3.5" />,       label: "Gap",    color: "text-red-400 border-red-400/30 bg-red-400/10" },
+  gap:      { icon: <Construction className="w-3.5 h-3.5" />,  label: "Roadmap", color: "text-amber-400 border-amber-400/30 bg-amber-400/10" },
 };
 
 export default function RegAssist() {
@@ -206,6 +210,7 @@ export default function RegAssist() {
   const [history, setHistory]           = useState<HistoryEntry[]>([]);
   const [activeGroup, setActiveGroup]   = useState<string | null>(null);
   const [activeCat, setActiveCat]       = useState<string | null>(null);
+  const [copied, setCopied]             = useState(false);
   const textareaRef                     = useRef<HTMLTextAreaElement>(null);
   const answerRef                       = useRef<HTMLDivElement>(null);
 
@@ -251,6 +256,35 @@ export default function RegAssist() {
   function handleSubmit() { ask(question); }
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
+  }
+
+  function copyAnswer() {
+    if (!answer) return;
+    const lines: string[] = [];
+    if (answer._question) lines.push(`Q: ${answer._question}\n`);
+    lines.push(`Summary:\n${answer.summary}`);
+    if (answer.citations?.length) {
+      lines.push(`\nCitations:`);
+      answer.citations.forEach(c => {
+        lines.push(`  • ${c.citation} — ${c.title}`);
+        lines.push(`    ${c.keyRequirement}`);
+        lines.push(`    Coverage: ${c.platformCoverage}${c.coverageNote ? ` — ${c.coverageNote}` : ""}`);
+      });
+    }
+    if (answer.guidance) lines.push(`\nCompliance Guidance:\n${answer.guidance}`);
+    if (answer.gaps?.length) {
+      lines.push(`\nPlatform Gaps:`);
+      answer.gaps.forEach(g => lines.push(`  • ${g}`));
+    }
+    lines.push(`\n— Kojie.works Regulatory Intelligence (AI-generated — verify against official publications)`);
+    navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  function groupChipCount(grp: typeof INDUSTRY_GROUPS[number]) {
+    return QUICK_CHIPS.filter(c => grp.categories.includes(c.category)).length;
   }
 
   function selectGroup(label: string) {
@@ -306,20 +340,26 @@ export default function RegAssist() {
             <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Browse by Industry</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {INDUSTRY_GROUPS.map(grp => (
-              <button
-                key={grp.label}
-                onClick={() => selectGroup(grp.label)}
-                className={`px-3 py-2.5 rounded-xl border text-left transition-all ${
-                  activeGroup === grp.label
-                    ? "border-primary/50 bg-primary/10"
-                    : "border-border/50 bg-card hover:border-primary/30 hover:bg-card/80"
-                }`}
-              >
-                <p className={`text-xs font-bold leading-tight ${activeGroup === grp.label ? "text-primary" : grp.color}`}>{grp.label}</p>
-                <p className="text-[10px] text-muted-foreground/70 mt-0.5 leading-tight line-clamp-1">{grp.desc}</p>
-              </button>
-            ))}
+            {INDUSTRY_GROUPS.map(grp => {
+              const count = groupChipCount(grp);
+              return (
+                <button
+                  key={grp.label}
+                  onClick={() => selectGroup(grp.label)}
+                  className={`px-3 py-2.5 rounded-xl border text-left transition-all ${
+                    activeGroup === grp.label
+                      ? "border-primary/50 bg-primary/10"
+                      : "border-border/50 bg-card hover:border-primary/30 hover:bg-card/80"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 mb-0.5">
+                    <p className={`text-xs font-bold leading-tight ${activeGroup === grp.label ? "text-primary" : grp.color}`}>{grp.label}</p>
+                    <span className="text-[9px] font-mono text-muted-foreground/50 bg-muted/30 px-1 py-0.5 rounded">{count}</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/70 leading-tight line-clamp-1">{grp.desc}</p>
+                </button>
+              );
+            })}
           </div>
 
           {/* Sub-category chips */}
@@ -368,34 +408,42 @@ export default function RegAssist() {
         </div>
 
         {/* Input */}
-        <div className="relative rounded-xl border border-border/60 bg-card overflow-hidden focus-within:border-primary/50 transition-colors">
-          <textarea
-            ref={textareaRef}
-            value={question}
-            onChange={e => setQuestion(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={'Ask a regulation question\u2026 e.g. \u201CWhat scan speed is required for Class 1 areas under MARSSIM?\u201D or \u201CHow does NEC 430.52 size motor OCPD?\u201D'}
-            rows={2}
-            className="w-full bg-transparent px-4 pt-4 pb-12 text-sm text-foreground placeholder:text-muted-foreground/60 resize-none focus:outline-none"
-          />
-          <div className="absolute bottom-3 right-3 flex items-center gap-2">
-            {question.trim() && (
-              <button onClick={() => setQuestion("")} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors">
-                <RotateCcw className="w-3.5 h-3.5" />
+        <div className="space-y-1.5">
+          <div className="relative rounded-xl border border-border/60 bg-card overflow-hidden focus-within:border-primary/50 transition-colors">
+            <textarea
+              ref={textareaRef}
+              value={question}
+              onChange={e => setQuestion(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={'Ask a regulation question\u2026 e.g. \u201CWhat scan speed is required for Class 1 areas under MARSSIM?\u201D or \u201CHow does NEC 430.52 size motor OCPD?\u201D'}
+              rows={2}
+              maxLength={2000}
+              className="w-full bg-transparent px-4 pt-4 pb-12 text-sm text-foreground placeholder:text-muted-foreground/60 resize-none focus:outline-none"
+            />
+            <div className="absolute bottom-3 right-3 flex items-center gap-2">
+              {question.trim() && (
+                <button onClick={() => setQuestion("")} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors">
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                onClick={handleSubmit}
+                disabled={!question.trim() || loading}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-background text-xs font-semibold disabled:opacity-50 hover:bg-primary/90 transition-colors"
+              >
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <SendHorizonal className="w-3.5 h-3.5" />}
+                {loading ? "Checking\u2026" : "Ask"}
               </button>
-            )}
-            <button
-              onClick={handleSubmit}
-              disabled={!question.trim() || loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-background text-xs font-semibold disabled:opacity-50 hover:bg-primary/90 transition-colors"
-            >
-              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <SendHorizonal className="w-3.5 h-3.5" />}
-              {loading ? "Checking\u2026" : "Ask"}
-            </button>
+            </div>
+            <p className="absolute bottom-3 left-4 text-[10px] text-muted-foreground/50">
+              Enter to submit &middot; Shift+Enter for new line
+            </p>
           </div>
-          <p className="absolute bottom-3 left-4 text-[10px] text-muted-foreground/50">
-            Enter to submit &middot; Shift+Enter for new line
-          </p>
+          {question.length > 0 && (
+            <p className={`text-[10px] text-right font-mono transition-colors ${question.length > 1800 ? "text-amber-400" : "text-muted-foreground/40"}`}>
+              {question.length} / 2000
+            </p>
+          )}
         </div>
 
         {/* Error */}
@@ -430,9 +478,18 @@ export default function RegAssist() {
 
             {answer.citations?.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                  <FileText className="w-3.5 h-3.5" /> Citations
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <FileText className="w-3.5 h-3.5" /> Citations
+                  </p>
+                  <button
+                    onClick={copyAnswer}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-colors border-border/50 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5"
+                  >
+                    {copied ? <Check className="w-3 h-3 text-teal-400" /> : <Copy className="w-3 h-3" />}
+                    {copied ? "Copied" : "Copy Answer"}
+                  </button>
+                </div>
                 <div className="space-y-3">
                   {answer.citations.map((c, i) => {
                     const cov = COVERAGE_CONFIG[c.platformCoverage] ?? COVERAGE_CONFIG.gap;
@@ -508,16 +565,30 @@ export default function RegAssist() {
             {answer.gaps?.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
-                  <span className="text-orange-400">Platform Gaps</span>
+                  <Construction className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-amber-400">Platform Roadmap</span>
                 </p>
-                <div className="p-4 rounded-xl border border-orange-500/20 bg-orange-500/5 space-y-2">
-                  {answer.gaps.map((g, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <XCircle className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
-                      <p className="text-xs text-muted-foreground">{g}</p>
-                    </div>
-                  ))}
+                <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 space-y-3">
+                  <div className="space-y-2">
+                    {answer.gaps.map((g, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <Construction className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                        <p className="text-xs text-muted-foreground">{g}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pt-2 border-t border-amber-500/15 flex items-center justify-between gap-3">
+                    <p className="text-[10px] text-muted-foreground/60">
+                      Help shape the roadmap — upvote or discuss gaps with the community.
+                    </p>
+                    <a
+                      href="/community"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors flex-shrink-0"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      Discuss
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
