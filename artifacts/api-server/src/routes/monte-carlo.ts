@@ -125,11 +125,56 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
     // Remaining duration in days (if project has target date)
     const today = new Date();
     const targetDate = (project as any).targetDate ? new Date((project as any).targetDate) : null;
-    const baselineDuration = targetDate
-      ? Math.max(1, Math.round((targetDate.getTime() - today.getTime()) / 86400000) + (earnedPct / 100) * 365)
-      : 365; // fallback assumption
     const remainingDuration = Math.max(1,
       targetDate ? Math.round((targetDate.getTime() - today.getTime()) / 86400000) : 180);
+
+    // Sweep 22 BUG #10 fix: previously baselineDuration was computed as
+    //   remainingDays + (earnedPct / 100) * 365
+    // which silently bakes in the assumption that every project is exactly
+    // ONE YEAR long. Verification by 3 cases:
+    //   • 1-yr project @ 50% earned, 182 days remaining → formula = 364 ✅
+    //     (accidentally correct because the hardcoded 365 matches the project)
+    //   • 6-mo project @ 50% earned,  90 days remaining → formula = 272 ❌
+    //     (should be ~180 — the elapsed half of a 6-month project)
+    //   • 2-yr project @ 50% earned, 365 days remaining → formula = 547 ❌
+    //     (should be ~730 — the elapsed half of a 2-year project)
+    // baselineDuration feeds risk schedule impacts at L208 below
+    //   (`schedImpact = impactFrac × schedFrac × baselineDuration`),
+    // so on any project ≠ 1-year, every risk event in the simulation
+    // contributed a systematically wrong number of days to the schedule
+    // confidence percentile. Worse, the bias was asymmetric: too low for
+    // long projects (under-stating risk) and too high for short projects
+    // (over-stating risk).
+    //
+    // Correct geometry: if earnedPct% of the work has been completed by
+    // (today - start) days, and (target - today) days remain, then by
+    // linear extrapolation the TOTAL baseline duration is
+    //   total = remaining / (1 - earnedPct/100)   (for 0 < earnedPct < 100)
+    // This is the same single-point-of-information CPI-style projection
+    // that the rest of the simulation uses. We cap at [remaining,
+    // remaining*10] so a near-zero earnedPct on a not-yet-started project
+    // does not blow up to infinity, and we floor at `remaining` itself so
+    // the baseline is never shorter than the time still left to spend
+    // (which would be physically nonsensical).
+    let baselineDuration: number;
+    if (targetDate && earnedPct > 0 && earnedPct < 100) {
+      const projected = remainingDuration / (1 - earnedPct / 100);
+      baselineDuration = Math.max(
+        remainingDuration,
+        Math.min(remainingDuration * 10, Math.round(projected)),
+      );
+    } else if (targetDate && earnedPct >= 100) {
+      // Project is nominally complete but we are still simulating — use the
+      // remaining duration as a thin baseline rather than dividing by zero.
+      baselineDuration = Math.max(1, remainingDuration);
+    } else {
+      // No target date OR earnedPct == 0 (cannot extrapolate from zero
+      // progress) — fall back to a 365-day assumption, but ONLY in the
+      // genuinely-no-data case rather than as a silent default for every
+      // project. The data-quality assessment at L246-252 surfaces this gap
+      // to the user via missingData.
+      baselineDuration = targetDate ? Math.max(remainingDuration, 365) : 365;
+    }
 
     // ── Derive CPI distribution from EVM history ───────────────────────────
     type DistData = { min: number; mode: number; max: number; source: string; n: number };

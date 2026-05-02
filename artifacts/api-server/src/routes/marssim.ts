@@ -195,8 +195,28 @@ router.post("/marssim/units/:unitId/measurements", async (req, res) => {
       const limitValue = exceededDcglEmc ? (survey.dcglEmc ?? survey.dcglW ?? 0) : (survey.dcglW ?? 0);
       const exceedanceFactor = limitValue > 0 ? netValue / limitValue : 1;
       try {
+        // Sweep 22 BUG #9 fix: simplified the projectId derivation. Previously
+        // the code read `projectId: unitRow.surveyId > 0 ? survey.projectId : 0`,
+        // which was misleading defensive code:
+        //   1. `unitRow.surveyId` can never be ≤ 0 — it is a NOT NULL FK
+        //      backed by a serial PK on `marssim_surveys`, and we have already
+        //      successfully fetched `survey` via `eq(id, unitRow.surveyId)` at
+        //      L158-159, so the truthiness check is always true.
+        //   2. If the impossible branch were ever taken, the fallback
+        //      `projectId: 0` would FK-violate against
+        //      `projectsTable.id` (NOT NULL FK on `ncrEventsTable.projectId`,
+        //      schema marssim.ts L110), throwing a Postgres error and
+        //      hitting the catch block — the NCR would be silently dropped
+        //      with only a console.error, breaking the round-trip from
+        //      "measurement breaches DCGL" → "NCR appears on dashboard".
+        // The outer `if (... && survey && unitRow)` guard at L192 already
+        // ensures `survey` is defined; trust that and use `survey.projectId`
+        // directly. If `survey.projectId` is somehow null (would require
+        // direct DB tampering since the column is NOT NULL), the insert will
+        // fail loudly via FK violation rather than silently store an
+        // orphaned NCR with `projectId=0`.
         await db.insert(ncrEventsTable).values({
-          projectId: unitRow.surveyId > 0 ? survey.projectId : 0,   // project from survey
+          projectId: survey.projectId,
           surveyId: unitRow.surveyId,
           surveyUnitId,
           measurementId: measurement.id,
