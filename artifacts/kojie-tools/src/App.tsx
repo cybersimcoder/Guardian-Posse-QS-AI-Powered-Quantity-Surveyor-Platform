@@ -95,6 +95,10 @@ import IPClassifier from "@/pages/IPClassifier";
 import PortRiskReference from "@/pages/PortRiskReference";
 import PasswordEntropyCalculator from "@/pages/PasswordEntropyCalculator";
 import NIST171Tracker from "@/pages/NIST171Tracker";
+import NistCsfAssessor from "@/pages/NistCsfAssessor";
+import Iec62443SlAssessor from "@/pages/Iec62443SlAssessor";
+import NistAiRmf from "@/pages/NistAiRmf";
+import NuclearCyberScreener from "@/pages/NuclearCyberScreener";
 import MetaPromptBuilder from "@/pages/MetaPromptBuilder";
 import TechStackAdvisor from "@/pages/TechStackAdvisor";
 import IdeaEngineering from "@/pages/IdeaEngineering";
@@ -409,6 +413,10 @@ function Router() {
           <Route path="/port-risk" component={PortRiskReference} />
           <Route path="/password-entropy" component={PasswordEntropyCalculator} />
           <Route path="/nist-800-171" component={NIST171Tracker} />
+          <Route path="/nist-csf-assessment" component={NistCsfAssessor} />
+          <Route path="/iec62443-sl-assessor" component={Iec62443SlAssessor} />
+          <Route path="/nist-ai-rmf" component={NistAiRmf} />
+          <Route path="/nuclear-cyber-screener" component={NuclearCyberScreener} />
           <Route path="/idea-engineering" component={IdeaEngineering} />
           <Route path="/meta-prompt-builder" component={MetaPromptBuilder} />
           <Route path="/tech-stack-advisor" component={TechStackAdvisor} />
