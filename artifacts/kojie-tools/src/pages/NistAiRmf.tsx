@@ -140,7 +140,7 @@ export default function NistAiRmf() {
         url={`${PLATFORM_URL}/nist-ai-rmf`}
         keywords="NIST AI RMF assessment, AI governance framework, ISO 42001, EU AI Act compliance, AI risk management, data center AI governance"
       />
-      <CalcLeadCapture toolSlug="nist-ai-rmf" toolName="NIST AI RMF Governance Scorer" />
+      <CalcLeadCapture hasResult={true} source="nist-ai-rmf" />
 
       <div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">

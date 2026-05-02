@@ -195,7 +195,7 @@ export default function ChangeControl() {
                 label: "Pending Cost Exposure",
                 value: fmtM(totalPendingCost),
                 sub: `${pendingCount} change${pendingCount !== 1 ? "s" : ""} awaiting CCB decision`,
-                rag: totalPendingCost > bac * 0.05 ? "yellow" : "green",
+                rag: (totalPendingCost > bac * 0.05 ? "yellow" : "green") as RAG,
               },
             ].map(t => {
               const s = RAG_STYLE[t.rag];

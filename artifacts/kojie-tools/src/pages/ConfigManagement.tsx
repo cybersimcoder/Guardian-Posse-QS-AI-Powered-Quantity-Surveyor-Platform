@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Database, Plus, Trash2, Info, FileText, GitBranch, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -109,7 +109,7 @@ const emptyECN = (): ECN => ({
   remarks: "",
 });
 
-const STATUS_ICON: Record<ECNStatus, JSX.Element> = {
+const STATUS_ICON: Record<ECNStatus, React.ReactElement> = {
   "Draft":              <Clock className="w-3 h-3" />,
   "Submitted to CCB":   <FileText className="w-3 h-3" />,
   "CCB Approved":       <CheckCircle className="w-3 h-3" />,

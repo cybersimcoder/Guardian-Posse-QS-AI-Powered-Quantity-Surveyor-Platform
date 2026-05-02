@@ -156,7 +156,7 @@ export default function NistCsfAssessor() {
         url={`${PLATFORM_URL}/nist-csf-assessment`}
         keywords="NIST CSF 2.0 assessment, cybersecurity framework maturity, implementation tier, data center cyber governance, AI governance NIST, nuclear cyber 10 CFR 73.54"
       />
-      <CalcLeadCapture toolSlug="nist-csf-assessment" toolName="NIST CSF 2.0 Maturity Assessor" />
+      <CalcLeadCapture hasResult={true} source="nist-csf-assessment" />
 
       {/* Header */}
       <div>

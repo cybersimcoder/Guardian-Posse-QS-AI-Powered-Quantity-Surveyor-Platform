@@ -190,7 +190,7 @@ export default function Iec62443SlAssessor() {
         url={`${PLATFORM_URL}/iec62443-sl-assessor`}
         keywords="IEC 62443 security level, OT cybersecurity assessment, zone conduit model, foundational requirements, nuclear cyber 10 CFR 73.54, ICS security gap"
       />
-      <CalcLeadCapture toolSlug="iec62443-sl-assessor" toolName="IEC 62443 Security Level Assessor" />
+      <CalcLeadCapture hasResult={true} source="iec62443-sl-assessor" />
 
       <div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
