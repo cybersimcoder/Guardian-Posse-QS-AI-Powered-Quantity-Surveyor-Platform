@@ -23,24 +23,24 @@ import SiteMeta from "@/components/SiteMeta";
 const LIMITS = {
   worker: {
     annual:     5000,   // 10 CFR 20.1201 TEDE
-    alara_inv:  500,    // NRC ALARA investigation level (10% of limit)
-    alara_act:  2000,   // NRC ALARA action level (varies by facility)
+    alara_inv:  500,    // NRC RG 8.29 AL-1: 10% of 5,000 mrem = 500 mrem
+    alara_act:  1500,   // NRC RG 8.29 AL-2: 30% of 5,000 mrem = 1,500 mrem
     quarterly:  1250,   // NRC quarterly limit
     label:      "Radiation Worker",
     reg:        "10 CFR 20.1201",
   },
   public: {
     annual:     100,    // 10 CFR 20.1301 total effective dose equivalent
-    alara_inv:  10,
-    alara_act:  50,
+    alara_inv:  10,     // NRC RG 8.29 AL-1: 10% of 100 mrem
+    alara_act:  30,     // NRC RG 8.29 AL-2: 30% of 100 mrem = 30 mrem
     quarterly:  25,
     label:      "Member of Public",
     reg:        "10 CFR 20.1301",
   },
   embryo: {
     annual:     500,    // 10 CFR 20.1208 gestation limit
-    alara_inv:  50,
-    alara_act:  250,
+    alara_inv:  50,     // NRC RG 8.29 AL-1: 10% of 500 mrem
+    alara_act:  150,    // NRC RG 8.29 AL-2: 30% of 500 mrem = 150 mrem
     quarterly:  125,
     label:      "Declared Pregnant Worker",
     reg:        "10 CFR 20.1208",

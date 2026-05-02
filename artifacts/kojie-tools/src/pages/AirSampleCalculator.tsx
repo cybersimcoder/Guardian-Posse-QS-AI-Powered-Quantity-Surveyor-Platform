@@ -976,7 +976,7 @@ export default function AirSampleCalculator() {
           <NuclearAIPanel
             calculator="air-sample-calculator"
             inputs={{ sampleHours: sampleHours.toFixed(2), totalVolumeMl: totalVolumeMl.toFixed(0), respiratorPF: PF }}
-            outputs={{ totalDacHrs, dacHrsWithPF: dacHrsWPF, aboveReportable, alphaActivity_uCi: alpha_uCi, betaActivity_uCi: beta_uCi }}
+            outputs={{ totalDacHrs, dacHrsWithPF: dacHrsWPF, aboveReportable, alphaAirConc_uCi_mL: alphaAirConc, betaAirConc_uCi_mL: betaAirConc }}
           />
         )}
         <CalcLeadCapture hasResult={hasResult} source="air-sample-calculator" />

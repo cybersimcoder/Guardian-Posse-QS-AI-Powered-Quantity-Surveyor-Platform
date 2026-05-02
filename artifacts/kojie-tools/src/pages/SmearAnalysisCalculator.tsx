@@ -788,8 +788,8 @@ export default function SmearAnalysisCalculator() {
 
         <NuclearAIPanel
           calculator="smear-converter"
-          inputs={{ nuclideGroup: selectedGroup, measurementPoints: results.length }}
-          outputs={{ avgSurfaceConc_dpm100cm2: summary.avg, maxSurfaceConc_dpm100cm2: summary.max, aboveRemovableLimit: summary.aboveRemovable, aboveTotalLimit: summary.aboveTotal, nonDetects: summary.nonDetects }}
+          inputs={{ nuclideGroup: group.short, measurementPoints: results.length }}
+          outputs={{ avgSurfaceConc_dpm100cm2: stats.avg, maxSurfaceConc_dpm100cm2: stats.max, aboveRemovableLimit: stats.aboveRemovable, aboveTotalLimit: stats.aboveTotal, nonDetects: stats.nonDetects }}
         />
         <CalcLeadCapture hasResult={hasResults} source="smear-analysis-calculator" />
 

@@ -153,7 +153,7 @@ export default function TransportIndexCalculator() {
         keywords="transport index calculator, RAM shipping, DOT 49 CFR 173, radioactive material label, White-I Yellow-II Yellow-III, Type A Type B package, A1 A2 activity limits"
       />
 
-      <CalcLeadCapture toolSlug="transport-index-calculator" toolName="RAM Transport Index Calculator" />
+      <CalcLeadCapture hasResult={result !== null} source="transport-index-calculator" />
 
       {/* Header */}
       <div>
@@ -233,7 +233,7 @@ export default function TransportIndexCalculator() {
               <div className="rounded border border-border/50 bg-background/50 px-3 py-2">
                 <div className="text-muted-foreground">A1 (special form)</div>
                 <div className="text-foreground font-bold">{a1Ci} Ci</div>
-                <div className="text-muted-foreground/60">{nuclide?.a1_TBq >= 1e5 ? "Unlimited TBq" : `${nuclide?.a1_TBq} TBq`}</div>
+                <div className="text-muted-foreground/60">{(nuclide?.a1_TBq ?? 0) >= 1e5 ? "Unlimited TBq" : `${nuclide?.a1_TBq ?? "—"} TBq`}</div>
               </div>
               <div className="rounded border border-border/50 bg-background/50 px-3 py-2">
                 <div className="text-muted-foreground">A2 (normal form)</div>
@@ -391,8 +391,9 @@ export default function TransportIndexCalculator() {
       </div>
 
       <NuclearAIPanel
-        toolId="transport-index-calculator"
-        context={result ? `RAM shipment: TI=${result.ti}, surface=${result.surf} mrem/h, label=${result.label.code}, nuclide=${selectedNuclide}, activity=${activityCi} Ci, A2=${a2Ci} Ci${result.pkgResult ? `, package=${result.pkgResult.type}` : ""}.` : "No results yet."}
+        calculator="transport-index-calculator"
+        inputs={{ nuclide: selectedNuclide, activityCi, a2Ci }}
+        outputs={result ? { ti: result.ti, surfaceMremHr: result.surf, labelCode: result.label.code, packageType: result.pkgResult?.type ?? "N/A" } : {}}
       />
     </div>
   );

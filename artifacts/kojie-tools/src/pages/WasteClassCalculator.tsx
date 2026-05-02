@@ -120,7 +120,7 @@ function classifyWaste(entries: { symbol: string; concCiM3: number }[]): {
     if (fracA <= 1)                          individualClass = "Class A";
     else if (fracB != null && fracB <= 1)    individualClass = "Class B";
     else if (fracC != null && fracC <= 1)    individualClass = "Class C";
-    else if (fracC == null && fracA > 1)     individualClass = "Class B"; // Table 2 nuclides with only classA listed
+    else if (fracC == null && fracA > 1)     individualClass = "Class C"; // Table 2 nuclides with only classA listed — no column 2/3 per 10 CFR 61.55
     else                                     individualClass = "GTCC";
 
     rows.push({ nuclideSymbol: e.symbol, concCiM3: e.concCiM3, fracA, fracB, fracC, individualClass });
@@ -131,7 +131,7 @@ function classifyWaste(entries: { symbol: string; concCiM3: number }[]): {
   if (sumFracA <= 1)                                     overallClass = "Class A";
   else if (sumFracB <= 1 && sumFracB > 0)                overallClass = "Class B";
   else if (sumFracC <= 1 && sumFracC > 0)                overallClass = "Class C";
-  else if (sumFracA > 1 && sumFracB === 0 && sumFracC === 0) overallClass = "Class B"; // Table 2 only, no B/C limits
+  else if (sumFracA > 1 && sumFracB === 0 && sumFracC === 0) overallClass = "Class C"; // Table 2 only, no B/C limits per 10 CFR 61.55
   else                                                   overallClass = "GTCC";
 
   return { rows, sumFracA, sumFracB, sumFracC, overallClass };

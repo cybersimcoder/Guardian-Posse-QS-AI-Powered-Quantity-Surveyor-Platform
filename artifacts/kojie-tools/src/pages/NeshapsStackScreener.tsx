@@ -190,7 +190,7 @@ export default function NeshapsStackScreener() {
 
       const total_mrem = ede_inhale_mrem + ede_gs_mrem;
       const margin = 10 / total_mrem;
-      const status = total_mrem < 1 ? "SCREENED_OUT" : total_mrem < 10 ? "LIKELY_OK" : total_mrem < 50 ? "MARGINAL" : "EXCEEDS";
+      const status: "SCREENED_OUT" | "LIKELY_OK" | "MARGINAL" | "EXCEEDS" = total_mrem < 1 ? "SCREENED_OUT" : total_mrem < 10 ? "LIKELY_OK" : total_mrem < 50 ? "MARGINAL" : "EXCEEDS";
 
       return {
         nuc,
@@ -202,7 +202,7 @@ export default function NeshapsStackScreener() {
         status,
         chi_bq_m3,
       };
-    }).filter(Boolean) as NonNullable<ReturnType<typeof results[0]>>[];
+    }).filter((r): r is NonNullable<typeof r> => r !== null);
   }, [releases, effectiveChiQ]);
 
   const totalEde = results.reduce((s, r) => s + r.total_mrem, 0);
@@ -448,7 +448,7 @@ export default function NeshapsStackScreener() {
                     <li>Conduct full CAP-88 PC v4 or COMPLY 3.10 modeling with site-specific hourly meteorological data</li>
                     <li>Identify and implement emission control options (HEPA, activated charcoal, scrubbers)</li>
                     <li>File Subpart {subpart} annual report with {subpart === "H" ? "DOE field office" : "NRC and EPA Region"} if above 10 mrem/yr</li>
-                    <li>Non-compliance (> 10 mrem/yr) requires NRC/EPA notification and a compliance schedule</li>
+                    <li>Non-compliance ({'>'} 10 mrem/yr) requires NRC/EPA notification and a compliance schedule</li>
                   </ul>
                 </div>
               )}
@@ -462,7 +462,7 @@ export default function NeshapsStackScreener() {
           </div>
         )}
 
-        <CalcLeadCapture calcSlug="neshaps-stack-screener" />
+        <CalcLeadCapture hasResult={results.length > 0} source="neshaps-stack-screener" />
 
         {/* Cross-links */}
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">

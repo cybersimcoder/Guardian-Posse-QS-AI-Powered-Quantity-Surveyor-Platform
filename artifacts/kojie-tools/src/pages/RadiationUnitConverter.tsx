@@ -239,11 +239,11 @@ export default function RadiationUnitConverter() {
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               1 Ci = 3.7 × 10¹⁰ Bq (activity of 1 g Ra-226). 1 pCi = 0.037 Bq = 2.22 dpm. 1 dps = 1 Bq. dpm = disintegrations per minute (60 × Bq).
             </div>
-            {(doseResult !== null || actResult !== null) && (
+            {actResult !== null && (
               <NuclearAIPanel
                 calculator="radiation-unit-converter"
-                inputs={{ conversionType: tab, fromUnit: tab === "dose" ? doseFrom : actFrom, value: tab === "dose" ? doseVal : actVal }}
-                outputs={tab === "dose" ? { convertedDose: doseResult } : { convertedActivity: actResult }}
+                inputs={{ conversionType: "activity", fromUnit: actFrom, value: actVal }}
+                outputs={{ convertedActivity: actResult }}
               />
             )}
           </div>

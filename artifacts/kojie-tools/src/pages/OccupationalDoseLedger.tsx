@@ -412,7 +412,7 @@ export default function OccupationalDoseLedger() {
           </div>
         )}
 
-        <CalcLeadCapture calcSlug="occupational-dose-ledger" />
+        <CalcLeadCapture hasResult={true} source="occupational-dose-ledger" />
 
         {/* Cross-links */}
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">

@@ -199,7 +199,7 @@ export default function RespiratoryProtectionAdvisor() {
         keywords="respiratory protection calculator, APF calculator, DAC fraction respirator, OSHA 1910.134, nuclear air monitoring, PAPR SCBA selection, 10 CFR 20 DAC"
       />
 
-      <CalcLeadCapture toolSlug="respiratory-protection-advisor" toolName="Radiological Respiratory Protection Advisor" />
+      <CalcLeadCapture hasResult={result !== null} source="respiratory-protection-advisor" />
 
       {/* Header */}
       <div>
@@ -449,8 +449,9 @@ export default function RespiratoryProtectionAdvisor() {
       </div>
 
       <NuclearAIPanel
-        toolId="respiratory-protection-advisor"
-        context={result ? `Nuclide=${selectedNuclide}, DAC=${dacDisplay} μCi/mL, DAC fraction=${dacFracForContext}, DAC-hrs=${result.dacHours?.toFixed(2) ?? "N/A"}, Required APF=${result.protection.minAPF}, Determination=${result.protection.level}.` : "No inputs yet."}
+        calculator="respiratory-protection-advisor"
+        inputs={{ nuclide: selectedNuclide, dacUciMl: dacDisplay }}
+        outputs={result ? { dacFraction: dacFracForContext, dacHours: result.dacHours?.toFixed(2) ?? "N/A", requiredAPF: result.protection.minAPF, determination: result.protection.level } : {}}
       />
     </div>
   );

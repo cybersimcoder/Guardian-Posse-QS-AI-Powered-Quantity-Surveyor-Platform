@@ -59,7 +59,7 @@ function classify(limits: { classA: number; classB: number | null; classC: numbe
   if (c <= limits.classA)  return "Class A";
   if (limits.classB != null && c <= limits.classB) return "Class B";
   if (limits.classC != null && c <= limits.classC) return "Class C";
-  if (limits.classB == null && limits.classC == null && c > limits.classA) return "Class B";
+  if (limits.classB == null && limits.classC == null && c > limits.classA) return "Class C"; // Table 2 nuclides with no column 2/3 per 10 CFR 61.55
   return "GTCC";
 }
 

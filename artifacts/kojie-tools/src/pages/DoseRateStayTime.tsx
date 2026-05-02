@@ -31,7 +31,9 @@ import { bridgeDoseRate } from "@/lib/calcDataBridge";
 const BASE = import.meta.env.BASE_URL as string;
 
 // ── Posting Thresholds — 10 CFR 835.603 ──────────────────────────────────────
-// All thresholds at 30 cm from source / accessible surface, in mrem/hr
+// Radiation Area and High Radiation Area thresholds: 30 cm from accessible surface.
+// Very High Radiation Area threshold: 500 rad/hr measured at 1 METER from the source
+// per 10 CFR 835.603(a)(3) — different reference distance than RA/HRA.
 const POSTING_LEVELS = [
   {
     id: "uncontrolled",
@@ -69,13 +71,13 @@ const POSTING_LEVELS = [
   {
     id: "very_high",
     label: "VERY HIGH RADIATION AREA",
-    sublabel: "≥ 500 rad/hr at 30 cm (lethal potential)",
+    sublabel: "≥ 500 rad/hr at 1 m from source (lethal potential)",
     threshold: 500000,
     maxRate: Infinity,
     color: "text-red-400",
     bg: "bg-red-400/10 border-red-400/30",
     sign: "Magenta — GRAVE DANGER VERY HIGH RADIATION AREA · Physical barriers required",
-    ref: "10 CFR 835.603(a)(3) — physical controls to prevent inadvertent entry required",
+    ref: "10 CFR 835.603(a)(3) — 500 rad/hr at 1 m; physical controls to prevent inadvertent entry required",
   },
 ];
 
@@ -324,7 +326,7 @@ export default function DoseRateStayTime() {
             <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground space-y-2 max-w-3xl">
               <p><strong className="text-foreground">Inverse Square Law</strong> — D₂ = D₁ × (r₁/r₂)² — doubling the distance reduces dose rate by a factor of 4. Valid for point sources and small sources in open geometry.</p>
               <p><strong className="text-foreground">Stay Time</strong> — t_max = Dose_Budget(mrem) ÷ Dose_Rate(mrem/hr). The simplest and most critical HP calculation — determines how long a worker can safely remain in a radiation area.</p>
-              <p><strong className="text-foreground">Area Posting (10 CFR 835.603)</strong> — Based on dose rate at 30 cm from accessible surface: &lt;5 mrem/hr = no posting; ≥5 = Radiation Area; ≥100 mrem/hr = High Radiation Area; ≥500 rad/hr (500,000 mrem/hr) = Very High Radiation Area.</p>
+              <p><strong className="text-foreground">Area Posting (10 CFR 835.603)</strong> — Based on dose rate at 30 cm from accessible surface: &lt;5 mrem/hr = no posting; ≥5 = Radiation Area; ≥100 mrem/hr = High Radiation Area. Very High Radiation Area: ≥500 rad/hr at <strong className="text-foreground">1 m</strong> from source per 10 CFR 835.603(a)(3) — different reference distance than RA/HRA.</p>
               <p><strong className="text-foreground">Dose Budget</strong> — The job-specific dose allotment, set by HP supervision. Typically 100 mrem per task for ALARA compliance at most D&D sites. The ALARA goal is a fraction of the budget (commonly 50%).</p>
               <p><strong className="text-foreground">Annual Limit</strong> — 10 CFR 835.202: 5,000 mrem/yr TED for radiation workers. Enter year-to-date dose to get remaining budget and stay times against the annual limit.</p>
             </div>

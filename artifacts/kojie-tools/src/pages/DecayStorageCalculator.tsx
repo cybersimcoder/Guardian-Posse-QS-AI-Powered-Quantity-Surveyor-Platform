@@ -80,7 +80,7 @@ function getClass(n: DisNuclide, c: number): WasteClass {
   if (c <= n.classA)                   return "Class A";
   if (n.classB != null && c <= n.classB) return "Class B";
   if (n.classC != null && c <= n.classC) return "Class C";
-  if (n.classB == null && n.classC == null) return "Class B"; // Table 2, only classA listed
+  if (n.classB == null && n.classC == null) return "Class C"; // Table 2, only classA listed — no column 2/3 means > classA is treated as Class C per 10 CFR 61.55
   return "GTCC";
 }
 

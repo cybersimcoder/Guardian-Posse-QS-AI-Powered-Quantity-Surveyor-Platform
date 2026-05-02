@@ -7,7 +7,7 @@
  *     Reference: NUREG-1575, DOE-STD-5400.5, facility-specific RCAs
  *  2. MARSSIM Survey Unit — SOF = Σ(C_i / DCGL_W_i) ≤ 1.0 to pass FSS
  *     Reference: NUREG-1575 Rev.1 §4.4.2; NUREG-1757 Vol.2
- *  3. Waste Classification — 10 CFR 61.55 Table 1 (short-lived) and Table 2 (long-lived)
+ *  3. Waste Classification — 10 CFR 61.55 Table 2 (short-lived) and Table 1 (long-lived)
  *  4. Mixed Airborne (DAC) — SOF_DAC = Σ(C_i / DAC_i) ≤ 1.0
  *     Reference: 10 CFR 835.209(c)
  */
@@ -78,26 +78,26 @@ interface WCNuclide {
   isTRU?: boolean; note?: string;
 }
 const WC_NUCLIDES: WCNuclide[] = [
-  { id: "H-3",    label: "H-3",    table: 1, classA: 40,     note: "Table 1. H-3 has only a Class A limit." },
-  { id: "C-14",   label: "C-14",   table: 1, classA: 8,      note: "Table 1. C-14 not in activated metal." },
-  { id: "Mn-54",  label: "Mn-54",  table: 1, classA: 1 },
-  { id: "Fe-55",  label: "Fe-55",  table: 1, classA: 1000 },
-  { id: "Co-58",  label: "Co-58",  table: 1, classA: 1 },
-  { id: "Co-60",  label: "Co-60",  table: 1, classA: 700 },
-  { id: "Ni-63",  label: "Ni-63",  table: 1, classA: 3.5,    classB: 70,  classC: 700 },
-  { id: "Sr-90",  label: "Sr-90",  table: 1, classA: 0.04,   classB: 150, classC: 7000 },
-  { id: "Cs-137", label: "Cs-137", table: 1, classA: 1,      classB: 44,  classC: 4600 },
-  { id: "C-14m",  label: "C-14 (activated metal)", table: 2, classC: 8 },
-  { id: "Ni-59",  label: "Ni-59",  table: 2, classC: 220 },
-  { id: "Nb-94",  label: "Nb-94",  table: 2, classC: 0.02 },
-  { id: "Tc-99",  label: "Tc-99",  table: 2, classC: 0.3 },
-  { id: "I-129",  label: "I-129",  table: 2, classC: 0.008 },
-  { id: "Ra-226", label: "Ra-226", table: 2, classC: 0.1 },
-  { id: "Ra-228", label: "Ra-228", table: 2, classC: 0.2 },
-  { id: "Th-230", label: "Th-230", table: 2, classC: 4 },
-  { id: "Th-232", label: "Th-232", table: 2, classC: 0.1 },
-  { id: "U-234",  label: "U-234",  table: 2, classC: 0.1 },
-  { id: "U-235",  label: "U-235",  table: 2, classC: 0.1 },
+  { id: "H-3",    label: "H-3",    table: 2, classA: 40,     note: "Table 2. H-3 has only a Class A limit." },
+  { id: "C-14",   label: "C-14",   table: 2, classA: 8,      note: "Table 2. C-14 not in activated metal." },
+  { id: "Mn-54",  label: "Mn-54",  table: 2, classA: 1 },
+  { id: "Fe-55",  label: "Fe-55",  table: 2, classA: 1000 },
+  { id: "Co-58",  label: "Co-58",  table: 2, classA: 1 },
+  { id: "Co-60",  label: "Co-60",  table: 2, classA: 700 },
+  { id: "Ni-63",  label: "Ni-63",  table: 2, classA: 3.5,    classB: 70,  classC: 700 },
+  { id: "Sr-90",  label: "Sr-90",  table: 2, classA: 0.04,   classB: 150, classC: 7000 },
+  { id: "Cs-137", label: "Cs-137", table: 2, classA: 1,      classB: 44,  classC: 4600 },
+  { id: "C-14m",  label: "C-14 (activated metal)", table: 1, classC: 8 },
+  { id: "Ni-59",  label: "Ni-59",  table: 1, classC: 220 },
+  { id: "Nb-94",  label: "Nb-94",  table: 1, classC: 0.02 },
+  { id: "Tc-99",  label: "Tc-99",  table: 1, classC: 0.3 },
+  { id: "I-129",  label: "I-129",  table: 1, classC: 0.008 },
+  { id: "Ra-226", label: "Ra-226", table: 1, classC: 0.1 },
+  { id: "Ra-228", label: "Ra-228", table: 1, classC: 0.2 },
+  { id: "Th-230", label: "Th-230", table: 1, classC: 4 },
+  { id: "Th-232", label: "Th-232", table: 1, classC: 0.1 },
+  { id: "U-234",  label: "U-234",  table: 1, classC: 0.1 },
+  { id: "U-235",  label: "U-235",  table: 1, classC: 0.1 },
   { id: "U-238",  label: "U-238",  table: 2, classC: 0.1 },
   { id: "Pu-241", label: "Pu-241", table: 2, classC: 3500,  isTRU: true },
   { id: "Pu-238", label: "Pu-238", table: 2, isTRU: true },

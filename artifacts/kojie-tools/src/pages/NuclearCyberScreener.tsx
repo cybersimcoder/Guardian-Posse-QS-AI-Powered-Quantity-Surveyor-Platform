@@ -154,7 +154,7 @@ export default function NuclearCyberScreener() {
         url={`${PLATFORM_URL}/nuclear-cyber-screener`}
         keywords="10 CFR 73.54 CDA screener, nuclear cyber security, critical digital asset NRC, RG 5.71, NEI 08-09, nuclear power plant cybersecurity"
       />
-      <CalcLeadCapture toolSlug="nuclear-cyber-screener" toolName="10 CFR 73.54 Nuclear CDA Screener" />
+      <CalcLeadCapture hasResult={true} source="nuclear-cyber-screener" />
 
       <div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
