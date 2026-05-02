@@ -332,7 +332,7 @@ export default function SumOfFractionsCalculator() {
             <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground leading-relaxed space-y-2 max-w-3xl">
               <p><strong className="text-foreground">Volumetric Release (pCi/g)</strong> — When soil, concrete, or bulk material is assessed for unrestricted release, each radionuclide's concentration (pCi/g) is divided by its site-specific or DOE-STD-5400.5 screening level. SOF ≤ 1.0 → volumetric release is allowed. Alpha emitters (Pu, Am, Th) typically have 3 pCi/g screening levels; beta/gamma (Tc-99, U isotopes, Np-237) typically 30 pCi/g.</p>
               <p><strong className="text-foreground">MARSSIM SOF</strong> — When a survey unit contains more than one COPC, each nuclide's measured surface activity is divided by its DCGL_W and the fractions are summed. SOF ≤ 1.0 → combined dose within 25 mrem/yr. Reference: NUREG-1575 Rev.1 §4.4.2; NUREG-1757 Vol.2 §5.3.</p>
-              <p><strong className="text-foreground">Waste Classification SOF</strong> — 10 CFR 61.55(a)(3): evaluate Table 1 (short-lived) and Table 2 (long-lived) separately. TRU nuclides at &gt;100 nCi/g = GTCC regardless of other SOF values.</p>
+              <p><strong className="text-foreground">Waste Classification SOF</strong> — 10 CFR 61.55(a)(3): evaluate Table 2 (short-lived, A/B/C limits) and Table 1 (long-lived, Class C only) separately. TRU nuclides at &gt;100 nCi/g = GTCC regardless of other SOF values.</p>
               <p><strong className="text-foreground">Mixed Airborne (DAC) SOF</strong> — 10 CFR 835.209(c): SOF_DAC ≥ 1.0 → combined exposure equals 1 ALI/year. SOF_DAC ≥ 0.1 → Airborne Radioactivity Area posting required.</p>
             </div>
           )}
@@ -750,7 +750,7 @@ export default function SumOfFractionsCalculator() {
               </>}
               {mode === "waste" && <>
                 <p className="font-bold text-foreground text-xs">10 CFR 61.55(a)(2)(iii) and (a)(3)</p>
-                <p>Evaluate Table 1 and Table 2 nuclides separately. GTCC must go to a deep geologic repository.</p>
+                <p>Evaluate Table 2 (short-lived) and Table 1 (long-lived) nuclides separately per 10 CFR 61.55. GTCC must go to a deep geologic repository.</p>
               </>}
               {mode === "dac" && <>
                 <p className="font-bold text-foreground text-xs">10 CFR 835.209(c)</p>
