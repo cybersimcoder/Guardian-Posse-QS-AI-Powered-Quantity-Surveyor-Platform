@@ -41,7 +41,7 @@ export default function SpringDesignCalculator() {
     const Su_approx = mat.Su_coeff * 350000 / d_in ** 0.146;
     const Sys = 0.65 * Su_approx;
     return {
-      C, k_lbperin, k_Nmm: k_lbperin * 175.127,
+      C, k_lbperin, k_Nmm: k_lbperin * 0.175127,
       Ls_in: Ls, Ls_mm: Ls * 25.4,
       delta_max_in: delta_max, delta_max_mm: delta_max * 25.4,
       F_max_lbf: F_max, F_max_N: F_max * 4.448,

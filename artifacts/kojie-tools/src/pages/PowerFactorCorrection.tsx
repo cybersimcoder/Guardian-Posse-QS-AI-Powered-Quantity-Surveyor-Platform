@@ -235,7 +235,7 @@ export default function PowerFactorCorrection() {
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Capacitance per Phase</p>
                 <p className="text-2xl font-mono font-bold text-foreground">{result.cap_uF} μF</p>
-                <p className="text-xs text-muted-foreground mt-1">Delta-connected, {result.voltage}V L-L, {result.freq} Hz</p>
+                <p className="text-xs text-muted-foreground mt-1">Wye-connected per phase, {result.voltage}V L-L, {result.freq} Hz</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4">
                 <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Line Current — Before</p>
@@ -278,7 +278,7 @@ export default function PowerFactorCorrection() {
         {showRef && (
           <div className="rounded-xl border border-border bg-card p-5 text-xs text-muted-foreground space-y-2 mt-2">
             <p><strong className="text-foreground">Power triangle:</strong> S = P/PF; Q = P × tan(arccos(PF)); kVAR = P(tan θ₁ − tan θ₂)</p>
-            <p><strong className="text-foreground">Capacitance (delta):</strong> C = kVAR × 10³ / (2π × f × V²) per phase, delta connected, V in line-to-line volts.</p>
+            <p><strong className="text-foreground">Capacitance (wye per phase):</strong> C = kVAR × 10³ / (2π × f × V_LL²) per phase wye-connected. For delta banks, divide by 3: C_delta = kVAR × 10³ / (3 × 2π × f × V_LL²). V in line-to-line volts.</p>
             <p><strong className="text-foreground">Line current:</strong> I = S × 10³ / (√3 × V_LL) for three-phase.</p>
             <p><strong className="text-foreground">Standards:</strong> IEEE 18-2012 (shunt power capacitors), NEMA MG1 (motor PF), ANSI C57.12 (transformer loading improvement). Utility PF penalty clauses per ANSI/NEMA C12 tariff schedules.</p>
           </div>

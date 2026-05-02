@@ -27,7 +27,7 @@ export default function GearDriveCalculator() {
     const outRpm = RPM / ratio;
     const torqueIn = units === "US"
       ? (P * 5252) / RPM
-      : (P * 1000 * 9549) / RPM;
+      : (P * 9549) / RPM;
     const torqueOut = torqueIn * ratio * 0.97;
     return { ratio, outRpm, torqueIn, torqueOut };
   }, [n1, n2, rpm, power, units, mode]);

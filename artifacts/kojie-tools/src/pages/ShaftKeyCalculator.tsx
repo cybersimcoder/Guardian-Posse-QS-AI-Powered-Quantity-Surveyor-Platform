@@ -35,7 +35,7 @@ export default function ShaftKeyCalculator() {
     const mat = MATERIALS[parseInt(matIdx)] ?? MATERIALS[1];
     const sf = parseFloat(SF) || 2;
     if (!P || !RPM) return null;
-    const torque_lbft = units === "US" ? (P * 5252) / RPM : (P * 1000 * 9549) / RPM / 1.356;
+    const torque_lbft = units === "US" ? (P * 5252) / RPM : (P * 9549) / RPM / 1.356;
     const torque_lbin = torque_lbft * 12;
     const torque_Nm = torque_lbft * 1.356;
     const Ssy_allow = mat.Ssy / sf;

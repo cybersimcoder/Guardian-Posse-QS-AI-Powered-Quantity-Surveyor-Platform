@@ -96,7 +96,8 @@ function pressureDrop_psi_per_100ft(W_lbhr: number, rho_lbft3: number, D_in: num
   const Re = rho_lbft3 * V_fps * D_ft / mu_lbfts;
   const eps_D = eps_in / D_in;
   const f = moody_f(Re, eps_D);
-  const dP_lbft2_per_ft = f * rho_lbft3 * V_fps * V_fps / (2 * D_ft);
+  // g_c = 32.174 lbm·ft/(lbf·s²) converts lbm-based to lbf-based pressure units
+  const dP_lbft2_per_ft = f * rho_lbft3 * V_fps * V_fps / (2 * D_ft * 32.174);
   return dP_lbft2_per_ft * 100 / 144; // psi per 100 ft
 }
 

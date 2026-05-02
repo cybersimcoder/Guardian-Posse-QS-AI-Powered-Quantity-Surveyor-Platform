@@ -53,7 +53,7 @@ export default function DCCoolingCalculator() {
     const totalBtu  = itBtu + upsBtu + lightBtu + peopleBtu;
     const totalTons = totalBtu / 12_000;
     const safetyTons = totalTons * 1.15;
-    const cfm       = (totalBtu / 60) / (1.085 * 20);
+    const cfm       = totalBtu / (1.085 * 20);
     const tonsPerUnit = safetyTons / units;
     const cracTier  = getCracTier(safetyTons, units).label;
 

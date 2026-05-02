@@ -36,9 +36,10 @@ function calcIsc1ph(kVA: number, V: number, pctZ: number): number {
   return (kVA * 1000) / (V * (pctZ / 100));
 }
 function calcM(Isc: number, Z_ohm_per_1000ft: number, length_ft: number, V_LL: number, phase: "3ph" | "1ph"): number {
-  const Z_total = Z_ohm_per_1000ft * length_ft / 1000 * 2; // there and back = 2×
+  const Z_total = Z_ohm_per_1000ft * length_ft / 1000 * 2; // there and back = 2× (Ω)
   const V_factor = phase === "3ph" ? Math.sqrt(3) : 1;
-  return 1 / (1 + Z_total * Isc / (1000 * V_LL * V_factor));
+  // Isc in amps, Z_total in Ω, V_LL in volts → dimensionally correct (no ×1000)
+  return 1 / (1 + Z_total * Isc / (V_LL * V_factor));
 }
 
 function ragColor(kA: number): string {

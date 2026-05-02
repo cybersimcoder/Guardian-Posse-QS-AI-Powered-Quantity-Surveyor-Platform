@@ -99,9 +99,9 @@ export default function MachinistSpindlePower() {
       tableFeedipm = frevVal * spindleRpm; // ipm longitudinal feed
       mrrIn3Min = frevVal * docVal * sfmVal * 12; // f × DOC × Vc_inch_per_min
     } else if (operation === "drilling") {
-      // MRR for drilling: feed_rate × π × (D/2)² / 4  (volume per rev × RPM)
+      // MRR for drilling: area × feed_rate = π × (D/2)² × f/rev × RPM (in³/min)
       tableFeedipm = frevVal * spindleRpm;
-      mrrIn3Min = frevVal * spindleRpm * Math.PI * (dia / 2) * (dia / 2) / 4;
+      mrrIn3Min = frevVal * spindleRpm * Math.PI * (dia / 2) * (dia / 2);
     }
 
     // ── Net Cutting Power ─────────────────────────────────────────────────────

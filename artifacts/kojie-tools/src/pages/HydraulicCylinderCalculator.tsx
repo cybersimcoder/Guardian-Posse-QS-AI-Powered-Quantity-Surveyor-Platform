@@ -25,7 +25,7 @@ export default function HydraulicCylinderCalculator() {
     const isUS = units === "US";
     const bore_in = isUS ? B : B / 25.4;
     const rod_in = isUS ? R : R / 25.4;
-    const psi = isUS ? PSI : PSI * 145.038;
+    const psi = isUS ? PSI : PSI * 14.5038; // 1 bar = 14.5038 psi (not 145.038)
     const stroke_in = isUS ? S : S / 25.4;
     const A_bore = Math.PI * bore_in ** 2 / 4;
     const A_rod = Math.PI * rod_in ** 2 / 4;
