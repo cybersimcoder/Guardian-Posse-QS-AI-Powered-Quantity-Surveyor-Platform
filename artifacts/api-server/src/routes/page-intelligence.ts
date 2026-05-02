@@ -22,6 +22,7 @@ import {
   motorAssetTable, oeeRecordTable, evmSnapshotsTable, changeLogTable,
   cyberFindingTable, complianceCheckTable,
   marssimSurveysTable, surveyUnitsTable, radiationMeasurementsTable, ncrEventsTable,
+  dataAtomsTable,
 } from "@workspace/db/schema";
 import { eq, desc, sql } from "drizzle-orm";
 
@@ -205,9 +206,35 @@ async function loadPageData(page: string, projectId: number) {
       return { snaps: snaps.map(s => ({ period: s.periodLabel, pv: s.plannedPct, ev: s.earnedPct, ac: s.actualCost })), changes: changes.map(c => ({ ref: c.changeRef, title: c.title, status: c.status, cost: c.costImpact, days: c.scheduleImpactDays })) };
     }
     case "marssim": {
-      const surveys = await db.select().from(marssimSurveysTable)
-        .where(eq(marssimSurveysTable.projectId, projectId)).limit(10);
-      if (!surveys.length) return { surveys: [], units: [], ncr: [], measurements: { total: 0, elevated: 0 } };
+      const [surveys, atoms] = await Promise.all([
+        db.select().from(marssimSurveysTable)
+          .where(eq(marssimSurveysTable.projectId, projectId)).limit(10),
+        db.select({
+          id: dataAtomsTable.id, atomType: dataAtomsTable.atomType,
+          value: dataAtomsTable.value, unit: dataAtomsTable.unit,
+          isotope: dataAtomsTable.isotope, room: dataAtomsTable.room,
+          dcglStatus: dataAtomsTable.dcglStatus, dcglFraction: dataAtomsTable.dcglFraction,
+          accepted: dataAtomsTable.accepted, source: dataAtomsTable.source,
+        }).from(dataAtomsTable).where(eq(dataAtomsTable.projectId, projectId)).limit(200),
+      ]);
+
+      // Atom feed summary for AI context
+      const totalAtoms  = atoms.length;
+      const accepted    = atoms.filter(a => a.accepted).length;
+      const pending     = atoms.filter(a => !a.accepted).length;
+      const exceedW     = atoms.filter(a => a.dcglStatus === "exceeds" || a.dcglStatus === "exceeds_emc").length;
+      const exceedEmc   = atoms.filter(a => a.dcglStatus === "exceeds_emc").length;
+      const c14Smears   = atoms.filter(a => a.accepted && a.atomType === "smear_c14").map(a => a.value).sort((a, b) => a - b);
+      const wrsN        = c14Smears.length;
+      const wrsK        = c14Smears.filter(v => v > 5000).length;
+      const wrsZ        = wrsN > 0 ? ((2 * wrsK - wrsN) / Math.sqrt(wrsN)).toFixed(3) : null;
+      const wrsPass     = wrsZ !== null ? Number(wrsZ) < 1.645 : null;
+
+      if (!surveys.length) return {
+        surveys: [], units: [], ncr: [], measurements: { total: 0, elevated: 0 },
+        atomFeed: { total: totalAtoms, accepted, pending, exceedW, exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
+      };
+
       const surveyIds = surveys.map(s => s.id);
       const [units, ncrEvents] = await Promise.all([
         db.select({
@@ -240,6 +267,7 @@ async function loadPageData(page: string, projectId: number) {
         units: units.map(u => ({ id: u.id, name: u.name, class: u.classification, status: u.status, location: u.location })),
         ncr: ncrEvents.map(n => ({ id: n.id, status: n.status, unit: n.unitName, type: n.breachType, measured: n.measuredValue, limit: n.limitValue, factor: n.exceedanceFactor })),
         measurements: measurementSummary,
+        atomFeed: { total: totalAtoms, accepted, pending, exceedW, exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
       };
     }
     case "survey-units": {

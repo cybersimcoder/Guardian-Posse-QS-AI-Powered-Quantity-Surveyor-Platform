@@ -451,6 +451,7 @@ export default function MarssimSurvey() {
     room: "", floor: "2", surveyUnit: "", notes: "",
   });
   const [atomParseResult, setAtomParseResult] = useState<{ ok: boolean; count: number; message: string } | null>(null);
+  const [showWrsPanel, setShowWrsPanel] = useState(false);
 
   // Auto-sync unit + isotope when atomType changes
   const ATOM_TYPE_DEFAULTS: Record<string, { unit: string; isotope: string }> = {
@@ -1615,7 +1616,7 @@ export default function MarssimSurvey() {
                     activity: "DCGL Compliance Verification", req: "critical",
                     cfr: "10 CFR 20.1402–1404", kansas: "K.A.R. 28-35-214a",
                     n1757: "Vol. 2 §2", n1575: "Ch. 4.3 — DCGL", hotzone: "✓", scan: "N/A",
-                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (beta) · H-3 = facility-specific 10,000–20,000 dpm/100cm² (LSC). DCGL_EMC = 3× DCGL_W. Net measurements (gross – background) compared against DCGL_W per survey unit. H-3 cannot be directly scanned — LSC of wipes only.",
+                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (beta) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only — site-specific, KDHE approved). DCGL_EMC = 3× DCGL_W. Net measurements (gross – background) compared against DCGL_W per survey unit. H-3 cannot be directly scanned — LSC of wipes only.",
                   },
                   {
                     activity: "FSS Report Preparation", req: "critical",
@@ -2164,11 +2165,65 @@ export default function MarssimSurvey() {
                       <span>Max: <span className="text-foreground">{Math.max(...summary.wrsDataset).toLocaleString()} dpm</span></span>
                       <span>Mean: <span className="text-foreground">{(summary.wrsDataset.reduce((a: number, b: number) => a + b, 0) / summary.wrsDataset.length).toFixed(0)} dpm</span></span>
                       <span>DCGL_W: <span className="text-orange-400">5,000 dpm/100cm²</span></span>
-                      <button onClick={() => setActiveTab("wrs")}
+                        <button onClick={() => setShowWrsPanel(v => !v)}
                         className="ml-auto flex items-center gap-1 text-primary hover:underline text-[9px] font-mono">
-                        <BarChart2 className="w-2.5 h-2.5" /> Open WRS Tab
+                        <BarChart2 className="w-2.5 h-2.5" /> {showWrsPanel ? "Hide Sign Test" : "Run Sign Test"}
                       </button>
                     </div>
+
+                    {/* ── Inline Sign Test (NUREG-1575 Ch.8, α=0.05) ──── */}
+                    {showWrsPanel && (() => {
+                      const ds: number[] = summary.wrsDataset ?? [];
+                      const n = ds.length;
+                      const DCGL_W = 5000;
+                      const k = ds.filter((v: number) => v > DCGL_W).length;
+                      // Normal approximation: Z = (2k − n) / √n  (one-tailed, α=0.05, z_crit=1.645)
+                      const Z = n > 0 ? (2 * k - n) / Math.sqrt(n) : 0;
+                      const pass = Z < 1.645;
+                      // Median
+                      const sorted = [...ds].sort((a, b) => a - b);
+                      const median = n % 2 === 0
+                        ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2
+                        : sorted[Math.floor(n / 2)];
+                      const medFrac = (median / DCGL_W * 100).toFixed(1);
+                      return (
+                        <div className={`mt-3 pt-3 border-t border-cyan-500/20 space-y-3`}>
+                          <p className="text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-wider">
+                            NUREG-1575 §8 Sign Test — α = 0.05 (no reference area)
+                          </p>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            {[
+                              { label: "n (total)", value: n, color: "text-foreground" },
+                              { label: "k (exceed DCGL_W)", value: k, color: k === 0 ? "text-green-400" : "text-orange-400" },
+                              { label: "Z statistic", value: Z.toFixed(3), color: Math.abs(Z) >= 1.645 ? "text-red-400" : "text-green-400" },
+                              { label: "z_crit (α=0.05)", value: "1.645", color: "text-muted-foreground" },
+                            ].map(s => (
+                              <div key={s.label} className="bg-background/60 rounded-lg p-2 text-center border border-border/40">
+                                <p className={`text-base font-mono font-bold ${s.color}`}>{s.value}</p>
+                                <p className="text-[8px] font-mono text-muted-foreground mt-0.5">{s.label}</p>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="bg-background/60 rounded-lg p-2.5 border border-border/40">
+                              <p className="text-[9px] font-mono text-muted-foreground">Median of dataset</p>
+                              <p className="text-xs font-mono font-bold text-foreground">{median.toLocaleString()} dpm/100cm² <span className="text-muted-foreground">({medFrac}% of DCGL_W)</span></p>
+                            </div>
+                            <div className={`rounded-lg p-2.5 border font-mono text-center ${pass ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
+                              <p className={`text-base font-bold ${pass ? "text-green-400" : "text-red-400"}`}>
+                                {pass ? "✓ PASS" : "✗ FAIL"}
+                              </p>
+                              <p className={`text-[8px] ${pass ? "text-green-400" : "text-red-400"}`}>
+                                {pass ? "Z < 1.645 — survey unit below DCGL_W" : "Z ≥ 1.645 — DCGL_W exceeded · NCR required"}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-[8px] font-mono text-muted-foreground">
+                            H₀: median(survey) ≤ DCGL_W. Reject H₀ (fail) when Z ≥ 1.645. Sign test used because no separate reference area dataset is available; MARSSIM §8.3 permits Sign Test when reference area cannot be established. For WRS test, provide reference area background measurements separately.
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 

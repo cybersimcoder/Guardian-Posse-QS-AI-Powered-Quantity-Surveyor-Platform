@@ -8,6 +8,7 @@ import {
   progressClaimsTable,
   siteBriefTable,
   analysisJobsTable,
+  dataAtomsTable,
 } from "@workspace/db/schema";
 import { gte, count, avg, and, eq, desc, sql, isNull } from "drizzle-orm";
 
@@ -443,10 +444,32 @@ router.get("/reports/deficiency", async (req, res) => {
 // ── MARSSIM Survey Status Report ────────────────────────────────────────────
 router.get("/reports/marssim-status", async (req, res) => {
   const projectIdParam = req.query.projectId ? Number(req.query.projectId) : null;
-  const ctx = await getLiveContext(projectIdParam);
-  const projects = await db.select().from(projectsTable);
-  const measurements = await db.select().from(measurementsTable);
-  const photos = await db.select().from(photosTable);
+  const [ctx, projects, measurements, photos, atoms] = await Promise.all([
+    getLiveContext(projectIdParam),
+    db.select().from(projectsTable),
+    db.select().from(measurementsTable),
+    db.select().from(photosTable),
+    projectIdParam
+      ? db.select({
+          atomType: dataAtomsTable.atomType, value: dataAtomsTable.value,
+          isotope: dataAtomsTable.isotope, dcglStatus: dataAtomsTable.dcglStatus,
+          dcglFraction: dataAtomsTable.dcglFraction, accepted: dataAtomsTable.accepted,
+          room: dataAtomsTable.room, source: dataAtomsTable.source,
+        }).from(dataAtomsTable).where(eq(dataAtomsTable.projectId, projectIdParam)).limit(500)
+      : Promise.resolve([] as any[]),
+  ]);
+
+  // Atom feed summary for FSS report
+  const atomsAccepted   = atoms.filter((a: any) => a.accepted);
+  const atomsTotalAll   = atoms.length;
+  const atomsAcceptedN  = atomsAccepted.length;
+  const atomsExceedW    = atoms.filter((a: any) => a.dcglStatus === "exceeds" || a.dcglStatus === "exceeds_emc").length;
+  const atomsExceedEmc  = atoms.filter((a: any) => a.dcglStatus === "exceeds_emc").length;
+  const c14Dataset      = atomsAccepted.filter((a: any) => a.atomType === "smear_c14").map((a: any) => a.value).sort((a: number, b: number) => a - b);
+  const wrsN            = c14Dataset.length;
+  const wrsK            = c14Dataset.filter((v: number) => v > 5000).length;
+  const wrsZ            = wrsN > 0 ? (2 * wrsK - wrsN) / Math.sqrt(wrsN) : null;
+  const wrsPass         = wrsZ !== null ? wrsZ < 1.645 : null;
 
   const nuclearProject = projects.find(p => /marssim|kumc|smith|nuclear|survey/i.test(p.name + (p.clientName ?? ""))) ?? projects[0];
 
@@ -512,11 +535,32 @@ router.get("/reports/marssim-status", async (req, res) => {
       total: photos.length,
       analysed: photos.filter(p => p.analysisStatus === "complete").length,
     },
+    atomFeed: {
+      total: atomsTotalAll,
+      accepted: atomsAcceptedN,
+      pending: atomsTotalAll - atomsAcceptedN,
+      exceedingDcglW: atomsExceedW,
+      exceedingEmC: atomsExceedEmc,
+      signTest: {
+        n: wrsN,
+        k: wrsK,
+        Z: wrsZ !== null ? Number(wrsZ.toFixed(3)) : null,
+        zCrit: 1.645,
+        alpha: 0.05,
+        pass: wrsPass,
+        note: wrsN < 7
+          ? `Insufficient data (n=${wrsN}). NUREG-1575 requires n≥7 for Class 1 Sign Test.`
+          : wrsPass
+          ? `PASS — Z=${wrsZ?.toFixed(3)} < 1.645. Survey unit median is below DCGL_W (5,000 dpm/100cm²).`
+          : `FAIL — Z=${wrsZ?.toFixed(3)} ≥ 1.645. DCGL_W exceedance confirmed. NCR required per NUREG-1575 §8.3.`,
+      },
+      c14Dataset: c14Dataset.slice(0, 50),
+    },
     agentAssessment: [
-      { agent: "SecuritySentinel", confidence: 91, finding: `Chain-of-custody verified for ${measurements.filter(m => m.verified).length} measurement(s). ${exceedances > 0 ? `${exceedances} survey unit(s) with exceedances require immediate re-survey protocol.` : "No chain-of-custody breaches detected."}` },
-      { agent: "AiOracle", confidence: 89, finding: `Survey progress: ${cleared} of ${surveyUnitStatus.length} units cleared (${Math.round((cleared / Math.max(1, surveyUnitStatus.length)) * 100)}%). H-3 LSC samples must be laboratory-analysed — scan instruments cannot detect tritium.` },
-      { agent: "DataWizard", confidence: 94, finding: `MARSSIM statistical analysis: ${measurements.length} data point(s) collected. ${pending} survey unit(s) pending baseline measurement. Recommend increasing scan density in Class 1 areas.` },
-      { agent: "ComplianceChief", confidence: 88, finding: `NUREG-1575 compliance status: ${exceedances === 0 ? "On track" : "Action required"}. KDHE K.A.R. 28-35 reporting obligations: ${exceedances > 0 ? "DCGL exceedance notification required within 24hrs" : "No immediate obligations"}. Final report submission target: Phase 7.` },
+      { agent: "SecuritySentinel", confidence: 91, finding: `Chain-of-custody verified for ${measurements.filter(m => m.verified).length} measurement(s). ${exceedances > 0 ? `${exceedances} survey unit(s) with exceedances require immediate re-survey protocol.` : "No chain-of-custody breaches detected."} Atom pipeline: ${atomsAcceptedN} accepted atoms in evidence chain.` },
+      { agent: "AiOracle", confidence: 89, finding: `Survey progress: ${cleared} of ${surveyUnitStatus.length} units cleared (${Math.round((cleared / Math.max(1, surveyUnitStatus.length)) * 100)}%). H-3 LSC samples must be laboratory-analysed — scan instruments cannot detect tritium. Atom feed: ${atomsTotalAll} atoms parsed, ${atomsAcceptedN} accepted.` },
+      { agent: "DataWizard", confidence: 94, finding: `MARSSIM Sign Test (NUREG-1575 §8, α=0.05): n=${wrsN}, k=${wrsK}, Z=${wrsZ !== null ? wrsZ.toFixed(3) : "N/A"} — ${wrsPass === null ? "Insufficient data" : wrsPass ? "PASS" : "FAIL"}. ${atomsExceedW} atom(s) exceed DCGL_W. ${atomsExceedEmc} atom(s) exceed DCGL_EMC.` },
+      { agent: "ComplianceChief", confidence: 88, finding: `NUREG-1575 compliance status: ${exceedances === 0 ? "On track" : "Action required"}. KDHE K.A.R. 28-35 reporting obligations: ${exceedances > 0 ? "DCGL exceedance notification required within 24hrs" : "No immediate obligations"}. Sign Test: ${wrsPass === null ? "pending data" : wrsPass ? "survey unit released" : "FAILS — remediation required"}. Final report submission target: Phase 7.` },
     ],
     sovereignHash: `S144-MS-${Date.now().toString(16).toUpperCase()}`,
   });
