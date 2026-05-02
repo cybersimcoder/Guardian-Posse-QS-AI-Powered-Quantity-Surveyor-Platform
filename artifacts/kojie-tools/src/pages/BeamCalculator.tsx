@@ -63,17 +63,17 @@ export default function BeamCalculator() {
           Vmax = P / 2;
           Mmax = P * L / 4;
           Rmax = Vmax;
-          delta = Iv > 0 && Ev > 0 ? (P * 1000 * Math.pow(L_in, 3)) / (48 * Ev * Iv) : 0;
+          delta = Iv > 0 && Ev > 0 ? (P * Math.pow(L_in, 3)) / (48 * Ev * Iv) : 0;
         } else if (beamType === "cantilever") {
           Vmax = P;
           Mmax = P * L;
           Rmax = Vmax;
-          delta = Iv > 0 && Ev > 0 ? (P * 1000 * Math.pow(L_in, 3)) / (3 * Ev * Iv) : 0;
+          delta = Iv > 0 && Ev > 0 ? (P * Math.pow(L_in, 3)) / (3 * Ev * Iv) : 0;
         } else {
           Vmax = P / 2;
           Mmax = P * L / 8;
           Rmax = Vmax;
-          delta = Iv > 0 && Ev > 0 ? (P * 1000 * Math.pow(L_in, 3)) / (192 * Ev * Iv) : 0;
+          delta = Iv > 0 && Ev > 0 ? (P * Math.pow(L_in, 3)) / (192 * Ev * Iv) : 0;
         }
       }
     } else {
