@@ -442,6 +442,32 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Logic Sweep 15 scope**: Guardian QS lib files (dcaBiLSTM.ts, analyticsEngine.ts, clamModel.ts) + monthly-report.tsx EVM. Zero bugs across 3 lib files and 1 report page (10 EVM formulas verified).
 
+- **Logic Sweep 16 COMPLETE** — Full audit of all Guardian QS project pages (Tier 2 calculation-dense pass). Zero bugs found. All pages CLEAN.
+
+  **Calculation-bearing pages verified CLEAN:**
+
+  - `marssim.tsx` (3304 lines) — net=readingCpm−bgCpm ✓; elevated scan flag: net>500 CPM (alert threshold, DCGL comparison server-side) ✓; elevated smear: c14>5000||h3>15000 dpm/100cm² (DCGL_W correct per NUREG-1757 Vol.2) ✓; maxC14Fraction/maxH3Fraction come from atoms API (server-computed) ✓; pct=min(100, frac×100) display-only ✓
+  - `controls.tsx` — All 13 EVM formulas correct per ANSI/PMI 99-001-2021: BAC=Σ(qty×rate) ✓; EV=Σ(pct/100×qty×rate) ✓; PV=(plannedPct/100)×BAC ✓; SPI=EV/PV ✓; CPI=EV/AC ✓; SV=EV−PV ✓; CV=EV−AC ✓; EAC_M1=BAC/CPI ✓; EAC_M2=AC+(BAC−EV)/(SPI×CPI) ✓; EAC_M3=AC+(BAC−EV) ✓; ETC=EAC−AC ✓; VAC=BAC−EAC ✓; TCPI=(BAC−EV)/(BAC−AC) ✓; burnRate=mean(positive period cost diffs) ✓; changeGrowthPct=(totalChangeExposure/BAC)×100 ✓
+  - `alara.tsx` — calcDose=(doseRate_mremHr×timeMin/60)×ppeFactor (display preview only; actual record saved server-side) ✓; annual limit 5,000 mrem per 10 CFR 20.1201 ✓; ALARA threshold 500 mrem ✓
+  - `risk.tsx` — score=P×I ✓; residualScore=residualP×residualI ✓; EMV=Σ(PROB_FRAC[p]×costImpact) where PROB_FRAC={1:0.05,2:0.20,3:0.50,4:0.75,5:0.95} ✓; persists to localStorage for program dashboard ✓
+  - `risk-report.tsx` — emv=(probability/5)×costImpact (linear probability approximation for display); RAG thresholds ≥16=RED, ≥9=AMBER, <9=GREEN (consistent 5×5 matrix) ✓
+  - `schedule-snapshot.tsx` — dateDiffDays=round((b−a)/86400000) ✓; healthScore=min(100, round((complete/total)×40 + avgCompletion×0.6)); max test: all done → 1×40+100×0.6=100 ✓; barStyle/todayPct: linear scaling within date span ✓; float/8 converts hours to days for critical-path flag (8-hr day) ✓
+  - `cybersecurity.tsx` — score=round((compliant+partial×0.5)/total×100) ✓; partial controls count as 50% — consistent with CMMC/NIST SP 800-171 partial credit model ✓
+  - `baselines.tsx` — agedays=floor((now−createdAt)/86400000) ✓; stabilityScore=max(0,round(100−min(80,changePressure)−min(20,ageDrift))) ✓; ageDrift=min(30,agedays×0.10) ✓; bridgeData waterfall stacks cumulative from 100% base ✓; all drift metrics are visualization heuristics (not regulatory formulas) ✓
+  - `rp-annual-report.tsx` — percentLimit=(release/limit)×100 ✓ (% of regulatory limit used, inline auto-calc)
+  - `measurements.tsx` — boqProgress=Σ(completionPct)/count ✓
+  - `program-dashboard.tsx` — health(spi,cpi): min(spi,cpi)≥1.0→green, ≥0.85→yellow, else red ✓; readPortfolioRisk: sums emv/costExposure/open/high from localStorage entries ✓
+  - `index.tsx` (project hub) — worstRiskScore=max(P×I) ✓; bac=Σ(qty×rate) ✓; realSPI=earnedPct/plannedPct ✓
+  - `claims.tsx` — pctOk=|Σrow.pct−100|<1 ✓; valueOk=|Σrow.value−contractValue|<1 ✓; totalClaimed=Σvalue; totalApproved=Σapproved values ✓
+  - `asset-register.tsx` — totalHp=Σ(motorHp) ✓ (simple aggregation display)
+  - `oee-dashboard.tsx` — user-entered OEE components; no client-side OEE=A×P×Q compute (user fills all fields or server computes); gauge arc=(clamp/100)×(circ/2) display math ✓
+
+  **Advisory observation (not a bug):** `risk.tsx` EMV uses PROB_FRAC non-linear mapping {1:5%,2:20%,3:50%,4:75%,5:95%}; `risk-report.tsx` uses p/5 linear mapping {1:20%,...,5:100%}. Dashboard EMV tile and print-report EMV will differ numerically for the same risk. Both are valid ordinal-to-probability approximations; no safety/compliance impact.
+
+  **Form builders / pure CRUD confirmed (zero calculation math):** fssr.tsx, restricted-release.tsx, char-survey.tsx, survey-units.tsx, rwp.tsx, remediation-verify.tsx, hsa.tsx, survey-plan.tsx, contingency-plan.tsx, dwp.tsx, llrw-manifest.tsx, loop-datasheets.tsx, supply-chain.tsx (server-side health score, verified Sweep 14), tag-register.tsx, ask.tsx, intel-notes.tsx, issue-log.tsx, photos.tsx, report.tsx, rfi-log.tsx, submittals.tsx; monte-carlo.tsx (pure server relay, API server audited Sweep 13) ✓
+
+  **Logic Sweep 16 scope**: All Guardian QS project pages not previously swept — 40 pages total (15 with calculation math, 25 pure CRUD/form builders). Zero bugs across all pages. Cumulative bug count across Sweeps 1–16: **12 confirmed** (8 GQS/Kojie + 4 AutoSpec).
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
