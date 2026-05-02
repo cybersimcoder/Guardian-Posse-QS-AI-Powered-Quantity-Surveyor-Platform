@@ -14,7 +14,7 @@
  *   - localStorage gqs-lookahead-{id} — 3-week look-ahead activities
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -37,7 +37,7 @@ const API_BASE = getApiBase();
 
 interface Project { id: number; name: string; address?: string; clientName?: string; status?: string; overallCompletion?: number; }
 interface Snapshot { id: number; periodLabel: string; periodDate: string; plannedPct: number; earnedPct: number; actualCost: number; }
-interface BOQItem  { plannedQuantity: number; unitRate: number | null; }
+interface BOQItem  { plannedQuantity: number; unitRate: number | null; trade?: string | null; completionPct?: number; description?: string; }
 interface ChangeItem { id: number; changeRef: string; title: string; status: string; costImpact: number | null; scheduleImpactDays: number | null; dateSubmitted: string; requestedBy: string; }
 interface Risk { id: number; title: string; probability: number; impact: number; status: string; category: string; costImpact?: number; scheduleImpact?: number; mitigation?: string; }
 interface Issue { id: number; issueRef: string; title: string; severity: string; status: string; owner: string; dueDate: string; category: string; }
@@ -148,6 +148,25 @@ export default function MonthlyReport() {
   const [preparedBy,   setPreparedBy]   = useState("");
   const [narrative,    setNarrative]    = useState("");
 
+  // ── Format 5 — DOE G 413.3-10A Variance Narrative state (persisted by project+period) ──
+  const [f5Driver, setF5Driver] = useState("");
+  const [f5Impact, setF5Impact] = useState("");
+  const [f5Action, setF5Action] = useState("");
+  const f5Key = `gqs-format5-${id}-${reportPeriod}`;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(f5Key) ?? "{}");
+      setF5Driver(saved.driver ?? "");
+      setF5Impact(saved.impact ?? "");
+      setF5Action(saved.action ?? "");
+    } catch { /* corrupt JSON — ignore */ }
+  }, [f5Key]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(f5Key, JSON.stringify({ driver: f5Driver, impact: f5Impact, action: f5Action }));
+    } catch { /* quota exceeded — ignore */ }
+  }, [f5Key, f5Driver, f5Impact, f5Action]);
+
   // ── Queries ─────────────────────────────────────────────────────────────────
 
   const { data: project } = useQuery<Project>({
@@ -195,12 +214,46 @@ export default function MonthlyReport() {
   const ev  = latest && bac > 0 ? (latest.earnedPct / 100) * bac : null;
   const pv  = latest && bac > 0 ? (latest.plannedPct / 100) * bac : null;
   const ac  = latest?.actualCost ?? null;
+  const cv  = ev != null && ac != null ? ev - ac : null;
+  const sv  = ev != null && pv != null ? ev - pv : null;
+  const cvPct = cv != null && ev != null && ev > 0 ? (cv / ev) * 100 : null;
+  const svPct = sv != null && pv != null && pv > 0 ? (sv / pv) * 100 : null;
   const spi = pv && pv > 0 && ev != null ? ev / pv : null;
   const cpi = ac && ac > 0 && ev != null ? ev / ac : null;
   const eac = cpi && cpi > 0 ? bac / cpi : null;
   const etc = eac != null && ac != null ? eac - ac : null;
   const vac = eac != null ? bac - eac : null;
   const tcpi = ev != null && ac != null && bac > 0 ? (bac - ev) / (bac - ac) : null;
+
+  // Format 5 trigger — DOE G 413.3-10A standard threshold ≥ 10% variance requires written narrative
+  const f5Required = (cvPct != null && Math.abs(cvPct) >= 10) || (svPct != null && Math.abs(svPct) >= 10);
+
+  // ── Format 1 — Per-trade WBS rollup (trade field as proxy WBS element; per-trade EV apportioned from BOQ completionPct) ──
+  const tradeRollup = useMemo(() => {
+    if (boqItems.length === 0 || bac <= 0) return [];
+    const map = new Map<string, { trade: string; bac: number; earned: number; itemCount: number }>();
+    for (const b of boqItems) {
+      const t = (b.trade && b.trade.trim()) || "Unassigned";
+      const itemBac = b.plannedQuantity * (b.unitRate ?? 0);
+      const itemEarned = itemBac * ((b.completionPct ?? 0) / 100);
+      const cur = map.get(t) ?? { trade: t, bac: 0, earned: 0, itemCount: 0 };
+      cur.bac += itemBac;
+      cur.earned += itemEarned;
+      cur.itemCount += 1;
+      map.set(t, cur);
+    }
+    // Per-trade BCWS apportioned by trade BAC share × project plannedPct (no per-trade schedule available);
+    // per-trade ACWP apportioned by trade earned share × project ACWP (no per-trade actuals captured).
+    return Array.from(map.values()).map(t => {
+      const tPV = pv != null ? pv * (t.bac / bac) : null;
+      const tAC = ac != null && ev != null && ev > 0 ? ac * (t.earned / ev) : null;
+      const tCV = tAC != null ? t.earned - tAC : null;
+      const tSV = tPV != null ? t.earned - tPV : null;
+      const tCPI = tAC != null && tAC > 0 ? t.earned / tAC : null;
+      const tSPI = tPV != null && tPV > 0 ? t.earned / tPV : null;
+      return { ...t, pv: tPV, ev: t.earned, ac: tAC, cv: tCV, sv: tSV, cpi: tCPI, spi: tSPI };
+    }).sort((a, b) => b.bac - a.bac);
+  }, [boqItems, bac, pv, ac, ev]);
 
   // ── PCO summary ──────────────────────────────────────────────────────────────
 
@@ -431,6 +484,153 @@ export default function MonthlyReport() {
             </table>
           ) : (
             <p style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", fontStyle: "italic" }}>No EVM snapshots logged. Use the "Log EVM Period" button on the project overview to add data.</p>
+          )}
+        </div>
+
+        {/* ── Format 1 — Performance Measurement Summary (per-WBS) ── */}
+        <div className="report-section" style={{ marginBottom: "1.5rem" }}>
+          <div className="section-heading">
+            Format 1 — Performance Measurement Summary
+            <span style={{ fontSize: "0.55rem", fontWeight: 400, color: "var(--muted-foreground)", letterSpacing: 0 }}>
+              DOE G 413.3-10A Format 1 · per-WBS BCWS / BCWP / ACWP / CV / SV / CPI / SPI · {tradeRollup.length} trade element{tradeRollup.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          {latest && bac > 0 ? (
+            <>
+              <table className="data-table" style={{ fontSize: "0.65rem" }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left" }}>WBS Element</th>
+                    <th style={{ textAlign: "right" }}>BAC</th>
+                    <th style={{ textAlign: "right" }}>BCWS (PV)</th>
+                    <th style={{ textAlign: "right" }}>BCWP (EV)</th>
+                    <th style={{ textAlign: "right" }}>ACWP (AC)</th>
+                    <th style={{ textAlign: "right" }}>CV</th>
+                    <th style={{ textAlign: "right" }}>SV</th>
+                    <th style={{ textAlign: "right" }}>CPI</th>
+                    <th style={{ textAlign: "right" }}>SPI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {/* Top-level project (top WBS) row */}
+                  <tr style={{ fontWeight: 700, background: "var(--card)" }}>
+                    <td style={{ fontFamily: "monospace" }}>1.0 · {project?.name ?? "Project"} (Top WBS)</td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right" }}>${(bac/1e3).toFixed(0)}K</td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right" }}>{pv != null ? `$${(pv/1e3).toFixed(0)}K` : "—"}</td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right" }}>{ev != null ? `$${(ev/1e3).toFixed(0)}K` : "—"}</td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right" }}>{ac != null ? `$${(ac/1e3).toFixed(0)}K` : "—"}</td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right", color: cv != null ? (cv >= 0 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                      {cv != null ? `${cv >= 0 ? "+" : "−"}$${(Math.abs(cv)/1e3).toFixed(0)}K` : "—"}
+                    </td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right", color: sv != null ? (sv >= 0 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                      {sv != null ? `${sv >= 0 ? "+" : "−"}$${(Math.abs(sv)/1e3).toFixed(0)}K` : "—"}
+                    </td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right", color: cpi != null ? (cpi >= 1 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                      {cpi != null ? cpi.toFixed(2) : "—"}
+                    </td>
+                    <td style={{ fontFamily: "monospace", textAlign: "right", color: spi != null ? (spi >= 1 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                      {spi != null ? spi.toFixed(2) : "—"}
+                    </td>
+                  </tr>
+                  {/* Per-trade rollup rows (trade as proxy WBS element) */}
+                  {tradeRollup.map((t, i) => (
+                    <tr key={t.trade}>
+                      <td style={{ fontFamily: "monospace", paddingLeft: "1rem" }}>1.{i + 1} · {t.trade} <span style={{ color: "var(--muted-foreground)", fontSize: "0.6rem" }}>({t.itemCount} item{t.itemCount === 1 ? "" : "s"})</span></td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right" }}>${(t.bac/1e3).toFixed(0)}K</td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right" }}>{t.pv != null ? `$${(t.pv/1e3).toFixed(0)}K` : "—"}</td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right" }}>{t.ev != null ? `$${(t.ev/1e3).toFixed(0)}K` : "—"}</td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right" }}>{t.ac != null ? `$${(t.ac/1e3).toFixed(0)}K` : "—"}</td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right", color: t.cv != null ? (t.cv >= 0 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                        {t.cv != null ? `${t.cv >= 0 ? "+" : "−"}$${(Math.abs(t.cv)/1e3).toFixed(0)}K` : "—"}
+                      </td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right", color: t.sv != null ? (t.sv >= 0 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                        {t.sv != null ? `${t.sv >= 0 ? "+" : "−"}$${(Math.abs(t.sv)/1e3).toFixed(0)}K` : "—"}
+                      </td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right", color: t.cpi != null ? (t.cpi >= 1 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                        {t.cpi != null ? t.cpi.toFixed(2) : "—"}
+                      </td>
+                      <td style={{ fontFamily: "monospace", textAlign: "right", color: t.spi != null ? (t.spi >= 1 ? "#22c55e" : "#ef4444") : "var(--muted-foreground)" }}>
+                        {t.spi != null ? t.spi.toFixed(2) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p style={{ fontSize: "0.55rem", color: "var(--muted-foreground)", marginTop: "0.4rem", lineHeight: 1.5 }}>
+                Per-trade BCWP derived from BOQ <code>completionPct</code> per item. BCWS apportioned by trade BAC share × project planned %; ACWP apportioned by trade earned share × project actual cost (per-trade schedule and per-trade actuals not separately captured at this maturity level — top WBS row reflects measured project actuals). Format 1 layout per DOE G 413.3-10A §5.3.
+              </p>
+            </>
+          ) : (
+            <p style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", fontStyle: "italic" }}>Format 1 requires at least one EVM snapshot and a configured BOQ (BAC &gt; 0).</p>
+          )}
+        </div>
+
+        {/* ── Format 5 — Variance Narrative & Corrective Action ── */}
+        <div className="report-section" style={{ marginBottom: "1.5rem" }}>
+          <div className="section-heading">
+            Format 5 — Variance Analysis &amp; Corrective Action
+            <span style={{ fontSize: "0.55rem", fontWeight: 400, color: "var(--muted-foreground)", letterSpacing: 0 }}>
+              DOE G 413.3-10A Format 5 · narrative required when |CV%| or |SV%| ≥ 10% · CV%: {cvPct != null ? cvPct.toFixed(1) + "%" : "—"} · SV%: {svPct != null ? svPct.toFixed(1) + "%" : "—"}
+            </span>
+          </div>
+
+          {latest ? (
+            <>
+              {f5Required ? (
+                <div style={{ background: "rgba(239, 68, 68, 0.08)", border: "1px solid #ef4444", borderRadius: "0.5rem", padding: "0.55rem 0.75rem", marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <AlertTriangle className="w-3.5 h-3.5" style={{ color: "#ef4444", flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "#ef4444" }}>
+                    Variance threshold exceeded — DOE G 413.3-10A Format 5 written variance narrative required for this period.
+                  </span>
+                </div>
+              ) : (
+                <div style={{ background: "rgba(34, 197, 94, 0.06)", border: "1px solid rgba(34, 197, 94, 0.4)", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <CheckCircle2 className="w-3.5 h-3.5" style={{ color: "#22c55e", flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.7rem", color: "#22c55e" }}>
+                    Variance within ±10% threshold — formal narrative not required this period (optional commentary may still be entered below).
+                  </span>
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.75rem" }}>
+                <div>
+                  <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Variance Driver (root cause)</Label>
+                  <Textarea
+                    value={f5Driver}
+                    onChange={e => setF5Driver(e.target.value)}
+                    placeholder="What caused the cost or schedule variance this period? (e.g., productivity loss in concrete pours, scope addition via PCO-014, vendor delivery slip on transformer T-301)"
+                    className="text-sm bg-transparent border-border/40 resize-none min-h-[100px] leading-relaxed mt-1"
+                    style={{ fontSize: "0.72rem" }}
+                  />
+                </div>
+                <div>
+                  <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Schedule / Cost Impact</Label>
+                  <Textarea
+                    value={f5Impact}
+                    onChange={e => setF5Impact(e.target.value)}
+                    placeholder="Quantified impact on EAC, completion date, or downstream activities. (e.g., +14 calendar days to CD-4; EAC increase $185K; pushes commissioning into Q2)"
+                    className="text-sm bg-transparent border-border/40 resize-none min-h-[100px] leading-relaxed mt-1"
+                    style={{ fontSize: "0.72rem" }}
+                  />
+                </div>
+                <div>
+                  <Label className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Corrective / Recovery Action</Label>
+                  <Textarea
+                    value={f5Action}
+                    onChange={e => setF5Action(e.target.value)}
+                    placeholder="What action will recover the variance? Owner, due date, expected outcome. (e.g., Add second pour crew week of 5/12; re-baseline if recovery not demonstrated within 2 periods)"
+                    className="text-sm bg-transparent border-border/40 resize-none min-h-[100px] leading-relaxed mt-1"
+                    style={{ fontSize: "0.72rem" }}
+                  />
+                </div>
+              </div>
+              <p style={{ fontSize: "0.55rem", color: "var(--muted-foreground)", marginTop: "0.4rem", lineHeight: 1.5 }}>
+                Narrative auto-saved to local browser storage keyed by project + reporting period. Threshold per DOE G 413.3-10A standard practice: ≥ 10% cumulative cost or schedule variance triggers written explanation, impact assessment, and corrective action plan in the monthly EVMS report.
+              </p>
+            </>
+          ) : (
+            <p style={{ fontSize: "0.7rem", color: "var(--muted-foreground)", fontStyle: "italic" }}>Format 5 requires at least one EVM snapshot to compute variance percentages.</p>
           )}
         </div>
 

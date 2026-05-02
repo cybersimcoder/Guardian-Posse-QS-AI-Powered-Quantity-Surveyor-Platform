@@ -817,6 +817,26 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Verification**: TS check on all 12 modified pages clean (no new TS errors introduced; pre-existing `demo-seed.ts`, `marssim.ts` `nuclideType`, `index.tsx` null-check errors untouched). All 5 workflows green; HMR confirmed all edits loaded. Architect verified PASS.
 
+### Sweep 25 — Schedule-domain coverage + Format 1/5 EVMS templated outputs (May 2026)
+
+Three sequenced follow-ups completed in one pass:
+
+**(1) Legacy blogLink URL normalization** — `replace_all` on `reg-context-map.ts` normalized all 5 occurrences of `/kojie-tools/blog/` → `/blog/` (slugs: `marssim-sample-size-nmin-calculator`, `marssim-wilcoxon-rank-sum-test`, `marssim-sign-test-vs-wrs`, `dcgl-calculator-guide`, `alara-nuclear-decommissioning`). All 5 verified real in 239-post `blogPosts.ts` catalog. Final ripgrep confirms zero remaining legacy refs.
+
+**(2) Schedule-domain coverage — found already complete** — recon revealed the `controls` PageContext section in `reg-context-map.ts` already contains all three target schedule regs from prior Sweep 23 work: **DCMA 14-Point Schedule Assessment** (line 653), **GAO Schedule Assessment Guide GAO-16-89G** (line 662), and **AACE RP 52R-06 Schedule Risk Analysis** (line 701, in `monte-carlo` section adjacent to `controls`). No edits required. Schedule regs surface on `baselines.tsx` and `baseline-compare.tsx` (already wired to `controls` from Sweep 24). No standalone schedule pages (`schedule.tsx` / `gantt.tsx` / `critical-path.tsx`) exist in Guardian QS — schedule baseline content lives on the Baselines page itself, which is the correct surface.
+
+**(3) Format 1 / Format 5 EVMS templated outputs** — added two new sections to `monthly-report.tsx` after the existing EVM Performance section:
+
+  - **Format 1 — Performance Measurement Summary (per-WBS)** — table with project top-WBS row + per-trade WBS-element rows. Columns: BAC, BCWS (PV), BCWP (EV), ACWP (AC), CV, SV, CPI, SPI. Per-trade rollup uses BOQ `trade` field as proxy WBS element (real schema field on `qs_boq_items` table) and `completionPct` per item to derive trade-level BCWP. Per-trade BCWS apportioned by trade BAC share × project planned %; per-trade ACWP apportioned by trade earned share × project ACWP. Footnote discloses the apportionment method since per-trade actuals/schedule are not separately captured at the platform's current data maturity. Layout per DOE G 413.3-10A §5.3.
+
+  - **Format 5 — Variance Analysis & Corrective Action** — auto-flags when |CV%| ≥ 10% OR |SV%| ≥ 10% (DOE G 413.3-10A standard threshold). Red banner when triggered ("written variance narrative required"); green banner when within threshold. Three structured textarea fields: **Variance Driver (root cause)**, **Schedule / Cost Impact** (quantified), **Corrective / Recovery Action** (owner + due date + outcome). Persisted to `localStorage` keyed by `gqs-format5-{projectId}-{reportPeriod}` so each project+period combination has its own narrative — survives page reloads, scoped to the report period being edited.
+
+  - **Supporting changes**: extended `BOQItem` interface in `monthly-report.tsx` with `trade?`, `completionPct?`, `description?` fields (already exist on the `qs_boq_items` Drizzle schema). Added `useEffect` import. Added derived values `cv`, `sv`, `cvPct`, `svPct`, `f5Required` alongside existing `spi`/`cpi`/`eac`/`etc`/`vac`/`tcpi`. Added `tradeRollup` `useMemo` that groups BOQ items by trade and apportions PV/AC.
+
+  - **DOE G 413.3-10A coverage status**: the existing `report` PageContext entry for DOE G 413.3-10A Format 1/5 (added in Sweep 24) had `coverage: "partial"` because Monthly Report had the content but not the formal layout. With this sweep, both formats now have proper templated layouts matching the DOE Guide structure — the `coverage` field could be promoted to `"covered"` in a future sweep (left as-is for now since per-trade actuals/schedule data are still apportioned rather than directly captured).
+
+**Verification**: TS whole-project check shows 2 total errors — exactly the pre-existing baseline (no new TS errors introduced; pre-existing errors in `demo-seed.ts` + `marssim.ts nuclideType` + `index.tsx` SCurvePanel/ForecastPanel `projectId` are untouched). All 5 workflows green; HMR confirmed Format 1/5 sections loaded into the Monthly Report page.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
