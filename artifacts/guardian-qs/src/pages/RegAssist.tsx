@@ -529,11 +529,11 @@ export default function RegAssist() {
                 <div className="grid gap-2 sm:grid-cols-2">
                   {answer.relatedTools.map((t, i) => {
                     const prod = PRODUCT_LABELS[t.product] ?? { label: t.product, color: "text-foreground" };
-                    const href = t.product === "kojie-tools"
-                      ? `${import.meta.env.BASE_URL?.replace(/\/guardian-qs\/?$/, "") ?? ""}${t.path}`
-                      : t.path;
+                    const base = import.meta.env.BASE_URL?.replace(/\/guardian-qs\/?$/, "") ?? "";
+                    const href = t.product === "guardian-qs" ? t.path : `${base}${t.path}`;
+                    const isExternal = t.product !== "guardian-qs";
                     return (
-                      <a key={i} href={href} target={t.product === "kojie-tools" ? "_blank" : undefined} rel="noopener noreferrer"
+                      <a key={i} href={href} target={isExternal ? "_blank" : undefined} rel="noopener noreferrer"
                         className="flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group"
                       >
                         <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">

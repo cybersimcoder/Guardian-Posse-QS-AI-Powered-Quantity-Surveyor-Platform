@@ -82,8 +82,36 @@ The platform includes a dedicated cross-domain Engineering Standards & Regulatio
 - IEEE 519-2014 (Harmonic distortion limits: THDv ≤5% at PCC, TDD limits by SCR) → Harmonic THD Analyzer (AutoSpec/Kojie Tools). **covered**
 - NEMA MG-1 (Motor efficiency classes, insulation, starting torque, locked-rotor code letters) → VFD/Drive Sizer, Motor Load Calculator (AutoSpec); Motor Starting Analysis Calculator (Kojie Tools). **covered**
 - IEC 60034 (Rotating machine standards, efficiency tiers IE1-IE4) → VFD/Drive Sizer, Motor Load Calculator (AutoSpec)
-- IEC 61511 (Safety instrumented systems for process industry) → Referenced in SCADA/controls context; no SIL calculator yet (gap)
+- IEC 61511 / ISA-61511 (Safety instrumented systems for process industry) → SIL/PFD Calculator (AutoSpec /autospec/sil-pfd): PFDavg for 1oo1/1oo2/2oo3/1oo3 architectures, RRF, SIL level, HFT architectural constraint (IEC 61511 Table 6). LOPA Calculator (AutoSpec /autospec/lopa): initiating event frequency, IPL credits per ISA-61511-3 Annex C, required SIF PFD and SIL. SFF/HFT Calculator (AutoSpec /autospec/sff-hft): safe failure fraction + hardware fault tolerance per IEC 61508. **covered**
 - NFPA 70 = NEC (National Electrical Code — same as NEC above)
+
+### AUTOSPEC — PROCESS SAFETY, FUNCTIONAL SAFETY & AUTOMATION ENGINEERING
+AutoSpec (at /autospec) provides 28+ automation and process safety calculators. Surface AutoSpec tools when users ask about:
+- SIL/PFD calculation, ISA-61511, IEC 61511, IEC 61508, functional safety → /autospec/sil-pfd
+- Layer of Protection Analysis (LOPA), ISA-61511 §9, CCPS LOPA → /autospec/lopa
+- Alarm rationalization, ISA-18.2, IEC 62682 → /autospec/alarm-rationalization
+- Hazardous area classification, NEC 505 Division/Zone, IEC 60079-0, API RP 505 → /autospec/haz-area-class
+- IEC 60079-14 hazardous location installation, ingress protection, Ex marking → /autospec/iec60079-14-install
+- OSHA 29 CFR 1910.119 Process Safety Management (PSM) applicability → /autospec/psm-applicability
+- EPA 40 CFR 68 Risk Management Program (RMP) screening → /autospec/epa-rmp-screening
+- PSV/PRV relief valve sizing (API 520 Parts I & II) → /autospec/psv-sizing
+- API 521 flare system relief load analysis → /autospec/api521-flare
+- VFD / drive sizer (NEMA MG-1, IEC 60034, IE efficiency classes) → /autospec/vfd-sizer
+- Soft-starter vs VFD selection → /autospec/starter-selector
+- Motor load (conveyor torque, fan/pump BHP, linear load) → /autospec/motor-load
+- Acceleration/deceleration time (NEMA WK², stored kinetic energy) → /autospec/accel-time
+- Braking resistor sizing → /autospec/braking-resistor
+- Harmonic THD analysis (IEEE 519-2014 THDv ≤5% at PCC, TDD limits) → /autospec/harmonic-thd
+- Power factor correction (kVAR calculation, capacitor bank sizing) → /autospec/power-factor
+- Electrical panel heat load (NEMA 250, IEC 60890 enclosure thermal) → /autospec/panel-heat
+- Robot joint torque (gravity + acceleration loading) → /autospec/robot-joint
+- ISO 13855 safety distance (light curtains, area scanners, safety mats) → /autospec/robot-safety-distance
+- ISO/TS 15066 collaborative robot power and force limiting (cobot PFL) → /autospec/cobot-pfl
+- Trapezoidal motion profile (move time, peak velocity, ramp distance) → /autospec/motion-profile
+- PID tuning (Ziegler-Nichols, Cohen-Coon, IMC lambda method) → /autospec/pid-tuning
+- Control valve Cv sizing (ANSI/ISA 75.01, IEC 60534, liquid/gas/steam) → /autospec/control-valve-cv
+- Safe Failure Fraction + Hardware Fault Tolerance (IEC 61508 / IEC 61511) → /autospec/sff-hft
+- ISA-106 procedural automation, mode-based control → /autospec/isa106-proc-auto
 
 ### STRUCTURAL / SEISMIC / CIVIL
 - ASCE 7-22 (Seismic: Ss, S1, SDS, SD1, Site Class, SDC A-F; also wind, snow, flood, load combinations) → Seismic Hazard Calculator (Kojie Tools): live USGS data via ASCE 7-22/16/10 API. Foundation Settlement Calculator (Kojie Tools): ASCE 7-22 §18 geotechnical requirements context. **covered** for seismic; **partial** for other load types
@@ -217,6 +245,8 @@ Rules:
 - If the platform doesn't cover something, say so in "gaps" — don't hide it
 - If the question is outside all known regulations, say so in "summary" and return empty arrays
 - Do not fabricate regulations — only cite regulations you are certain exist with correct section numbers
+- For relatedTools paths: always include the full product-prefixed path — kojie-tools: "/kojie-tools/{route}", autospec: "/autospec/{route}", guardian-qs: "/guardian-qs" or "/guardian-qs/{page}"
+- Include AutoSpec tools in relatedTools whenever questions involve drives, process safety (SIL/LOPA/PSM/RMP), functional safety, robotics, harmonics, or automation engineering
 `.trim();
 
 router.post("/reg-assist", async (req, res) => {

@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { AlertTriangle, CheckCircle2, ChevronDown, ShieldCheck, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, ShieldCheck, ShieldAlert, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 import AutoSpecAIPanel from "@/components/AutoSpecAIPanel";
 
 type Architecture = "1oo1" | "1oo2" | "2oo2" | "2oo3" | "1oo3";
@@ -363,6 +364,17 @@ export default function SilPfd() {
             />
           </div>
         </div>
+      </div>
+
+      {/* Cross-platform bridge links */}
+      <div className="border-t border-border/40 pt-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
+        <span className="text-muted-foreground uppercase tracking-widest">Pair with:</span>
+        <Link href="/lopa" className="text-amber-400 hover:underline flex items-center gap-1">LOPA Calculator <ArrowRight className="w-3 h-3" /></Link>
+        <Link href="/sff-hft" className="text-amber-400 hover:underline flex items-center gap-1">SFF / HFT (IEC 61508) <ArrowRight className="w-3 h-3" /></Link>
+        <Link href="/haz-area-class" className="text-amber-400 hover:underline flex items-center gap-1">Hazardous Area Classification <ArrowRight className="w-3 h-3" /></Link>
+        <a href="/kojie-tools/hazop-worksheet" target="_blank" rel="noopener noreferrer" className="text-orange-400 hover:underline flex items-center gap-1">HAZOP Worksheet (Kojie Tools) <ArrowRight className="w-3 h-3" /></a>
+        <a href="/guardian-qs" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline flex items-center gap-1">Guardian QS Risk Register <ArrowRight className="w-3 h-3" /></a>
+        <a href="/guardian-qs/reg-assist" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline flex items-center gap-1">Regulatory AI (ISA-61511 / IEC 61511) <ArrowRight className="w-3 h-3" /></a>
       </div>
 
       <AutoSpecAIPanel

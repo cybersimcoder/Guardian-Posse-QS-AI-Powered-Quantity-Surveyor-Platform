@@ -438,6 +438,17 @@ export default function Lopa() {
         </div>
       </div>
 
+      {/* Cross-platform bridge links */}
+      <div className="border-t border-border/40 pt-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
+        <span className="text-muted-foreground uppercase tracking-widest">Pair with:</span>
+        <Link href="/sil-pfd" className="text-amber-400 hover:underline flex items-center gap-1">SIL / PFD Calculator <ArrowRight className="w-3 h-3" /></Link>
+        <Link href="/haz-area-class" className="text-amber-400 hover:underline flex items-center gap-1">Hazardous Area Class <ArrowRight className="w-3 h-3" /></Link>
+        <Link href="/psm-applicability" className="text-amber-400 hover:underline flex items-center gap-1">PSM Applicability <ArrowRight className="w-3 h-3" /></Link>
+        <a href="/kojie-tools/hazop-worksheet" target="_blank" rel="noopener noreferrer" className="text-orange-400 hover:underline flex items-center gap-1">HAZOP Worksheet (Kojie Tools) <ArrowRight className="w-3 h-3" /></a>
+        <a href="/guardian-qs" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline flex items-center gap-1">Guardian QS Risk Register <ArrowRight className="w-3 h-3" /></a>
+        <a href="/guardian-qs/reg-assist" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline flex items-center gap-1">Regulatory AI (ISA-61511 / OSHA PSM) <ArrowRight className="w-3 h-3" /></a>
+      </div>
+
       <AutoSpecAIPanel
         toolName="Layer of Protection Analysis (LOPA)"
         context={result ? `Scenario: ${scenarioName}. IEF: ${ieFreq}/yr. Severity: ${severity}. TMEF: ${tmef.toExponential(0)}/yr. IPLs: ${ipls.map(i => i.name + " PFD=" + i.pfd).join("; ")}. Required SIF PFD: ${result.requiredSifPfd.toExponential(2)}. Required SIL: ${result.sil}.` : ""}

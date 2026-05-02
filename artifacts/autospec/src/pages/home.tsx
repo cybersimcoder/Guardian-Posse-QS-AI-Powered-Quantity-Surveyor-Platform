@@ -3,6 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useTranslation } from "react-i18next";
 
 const KOJIE_TOOLS_LINK = "/kojie-tools";
+const GUARDIAN_LINK = "/guardian-qs";
+
+const ALSO_ON_GUARDIAN: { label: string; desc: string; href: string }[] = [
+  { label: "Nuclear D&D Project Management", desc: "MARSSIM surveys, DCGL compliance, license termination planning — project command center for sites running AutoSpec I&C near radioactive material", href: GUARDIAN_LINK },
+  { label: "ALARA Dose Tracking & Stay Time", desc: "10 CFR 20.1201 occupational dose limits, dose projections per task, stay-time calculations — pairs with LOPA and SIL decisions for radiation work planning", href: GUARDIAN_LINK },
+  { label: "Risk Register & Hazard Log", desc: "Structured risk register aligned with OSHA PSM (29 CFR 1910.119) and EPA RMP — capture residual risks from your AutoSpec LOPA and SIL analyses into a living project log", href: GUARDIAN_LINK },
+  { label: "Regulatory AI Assistant", desc: "Ask any 10 CFR, MARSSIM, ISA-61511, IEC 62443, or OSHA question and get cited, tool-linked answers surfacing AutoSpec + Kojie Tools that apply to your compliance scenario", href: `${GUARDIAN_LINK}/reg-assist` },
+];
 
 const ALSO_ON_KOJIE = [
   { label: "Nuclear Decommissioning",    desc: "DCGL, WRS, ALARA, MDA, DAC, shielding, decay, survey unit design — full MARSSIM suite",     href: `${KOJIE_TOOLS_LINK}/dcgl-calculator` },
@@ -284,6 +292,38 @@ export default function Home() {
                 <CardContent className="pt-0">
                   <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground/50 group-hover:text-primary/60 transition-colors">
                     <span className="tracking-wider">OPEN KOJIE.WORKS</span>
+                    <span className="translate-x-0 group-hover:translate-x-1 transition-transform duration-150">→</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Also on Guardian QS ──────────────────────────────────────────────── */}
+      <section className="border-t border-border/50 pt-12">
+        <div className="flex items-center gap-3 mb-4">
+          <h2 className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground uppercase">Also on Guardian QS</h2>
+          <span className="bg-blue-500/10 text-blue-400 text-[10px] font-mono px-2 py-0.5 rounded tracking-wider">NUCLEAR D&D</span>
+          <div className="flex-1 h-px bg-border/60" />
+        </div>
+        <p className="text-muted-foreground text-sm mb-6 border-l-2 border-blue-500/30 pl-4 leading-relaxed">
+          AutoSpec pairs with Guardian QS — the nuclear decommissioning project management platform. Wire your process safety analyses directly into NRC compliance workflows, ALARA tracking, and a live risk register.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {ALSO_ON_GUARDIAN.map(item => (
+            <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="block group">
+              <Card className="h-full transition-all duration-200 border-border/60 bg-card hover:border-blue-500/50 hover:shadow-[0_0_0_1px_hsl(217_91%_60%/0.15)] cursor-pointer flex flex-col justify-between">
+                <CardHeader className="pb-3">
+                  <CardTitle className="font-mono text-base font-semibold text-blue-400 group-hover:text-blue-300 leading-snug">{item.label}</CardTitle>
+                  <CardDescription className="text-muted-foreground mt-1.5 leading-relaxed text-sm">
+                    {item.desc}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground/50 group-hover:text-blue-400/60 transition-colors">
+                    <span className="tracking-wider">OPEN GUARDIAN QS</span>
                     <span className="translate-x-0 group-hover:translate-x-1 transition-transform duration-150">→</span>
                   </div>
                 </CardContent>

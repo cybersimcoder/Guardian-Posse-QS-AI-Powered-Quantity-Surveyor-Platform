@@ -19,6 +19,18 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
 const KOJIE_BASE = `${window.location.origin}/kojie-tools`;
+const AUTOSPEC_BASE = `${window.location.origin}/autospec`;
+
+const AUTOSPEC_TOOLS = [
+  { key: "sil-pfd",             label: "SIL / PFD",            iconColor: "text-red-400",    iconBg: "bg-red-400/10",    tools: ["ISA-61511 SIL Levels", "PFDavg Architectures", "HFT Constraint Check"] },
+  { key: "lopa",                label: "LOPA",                  iconColor: "text-orange-400", iconBg: "bg-orange-400/10", tools: ["IPL Credits", "Required SIF PFD", "TMEF Targets"] },
+  { key: "haz-area-class",      label: "Hazardous Area",        iconColor: "text-yellow-400", iconBg: "bg-yellow-400/10", tools: ["NEC 505 Zone/Division", "IEC 60079", "API RP 505"] },
+  { key: "psm-applicability",   label: "PSM / RMP",             iconColor: "text-amber-400",  iconBg: "bg-amber-400/10",  tools: ["OSHA 29 CFR 1910.119", "EPA 40 CFR 68", "HHC Thresholds"] },
+  { key: "vfd-sizer",           label: "VFD Sizer",             iconColor: "text-blue-400",   iconBg: "bg-blue-400/10",   tools: ["Drive Sizing", "NEMA MG-1", "IE Efficiency"] },
+  { key: "alarm-rationalization",label: "Alarm Management",     iconColor: "text-sky-400",    iconBg: "bg-sky-400/10",    tools: ["ISA-18.2 / IEC 62682", "Priority Matrix", "Nuisance Filter"] },
+  { key: "robot-safety-distance",label: "Robot Safety",         iconColor: "text-violet-400", iconBg: "bg-violet-400/10", tools: ["ISO 13855 Safety Dist.", "ISO/TS 15066 Cobot", "PFL Limits"] },
+  { key: "pid-tuning",          label: "PID Tuning",            iconColor: "text-emerald-400",iconBg: "bg-emerald-400/10",tools: ["IMC / Ziegler-Nichols", "Cohen-Coon", "Loop Response"] },
+];
 
 const DISCIPLINES = [
   { key: "nuclear",           label: "Nuclear D&D",         icon: Atom,        iconBg: "bg-primary/10",      iconColor: "text-primary",      tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
@@ -265,6 +277,45 @@ export default function Dashboard() {
               </div>
               <div className={`text-[9px] font-mono transition-colors mt-auto ${d.iconColor} opacity-50 group-hover:opacity-100`}>
                 Open tools →
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* ── AutoSpec Cross-Platform Section ──────────────────────────────────── */}
+      <div className="pt-6 border-t border-border/40">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">AutoSpec — Automation Engineering</h2>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">Process safety, functional safety, drives, robotics & controls — 28+ calculators</p>
+          </div>
+          <a
+            href={AUTOSPEC_BASE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-amber-400 hover:underline font-mono flex items-center gap-1"
+          >
+            Open AutoSpec <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+          {AUTOSPEC_TOOLS.map(t => (
+            <a
+              key={t.key}
+              href={`${AUTOSPEC_BASE}/${t.key}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group p-3 rounded-xl border border-border/50 hover:border-amber-400/30 bg-card hover:bg-amber-400/5 transition-all duration-200 flex flex-col gap-2"
+            >
+              <span className={`text-[10px] font-bold font-mono tracking-wide leading-tight ${t.iconColor}`}>{t.label}</span>
+              <div className="space-y-0.5">
+                {t.tools.map(tool => (
+                  <div key={tool} className="text-[9px] text-muted-foreground/50 leading-snug truncate">{tool}</div>
+                ))}
+              </div>
+              <div className={`text-[9px] font-mono transition-colors mt-auto ${t.iconColor} opacity-50 group-hover:opacity-100`}>
+                Open →
               </div>
             </a>
           ))}
