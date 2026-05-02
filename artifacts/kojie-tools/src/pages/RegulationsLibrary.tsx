@@ -1253,7 +1253,7 @@ const STANDARDS: Standard[] = [
     edition: "2010",
     scope: "Tolerance grades (IT1–IT16), deviations (H, h, f, js, etc.), fundamental deviations for fits (clearance/transition/interference).",
     keyArticles: "§7 Fundamental deviations; Tables 3–5 Deviation values; Annex B Preferred fits",
-    tools: [{ name: "Tolerancing Calculator", path: "/machinist-feeds-speeds" }],
+    tools: [{ name: "Limits & Fits Calculator", path: "/tolerance-calculator" }],
     guides: [
       { title: "ISO 286-1: Limits & Fits — H7/g6, IT Grades, and Clearance vs Interference", slug: "iso-286-1-tolerance-fits-clearance-interference" },
     ],
@@ -1267,7 +1267,7 @@ const STANDARDS: Standard[] = [
     edition: "R2009",
     scope: "Running/sliding fits (RC), locational fits (LC/LT/LN), force fits (FN) — standard inch tolerances.",
     keyArticles: "Table 1 Running/sliding fits; Table 2 Clearance locational; Table 5 Force/shrink fits",
-    tools: [{ name: "Tolerancing Calculator", path: "/machinist-feeds-speeds" }],
+    tools: [{ name: "Limits & Fits Calculator (ASME B4.1)", path: "/tolerance-calculator" }],
     guides: [
       { title: "ASME B4.1: RC, LC, LN, FN Fit Classes — American Limits and Fits for Inch Dimensions", slug: "asme-b4-1-preferred-limits-fits-inch-guide" },
     ],

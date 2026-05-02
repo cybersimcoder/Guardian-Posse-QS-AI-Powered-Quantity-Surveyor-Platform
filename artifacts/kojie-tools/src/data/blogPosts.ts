@@ -22,7 +22,7 @@ export const BLOG_POSTS: BlogPostType[] = [
     tags: ["AutoSpec", "Guardian QS", "Kojie Tools", "Nuclear Decommissioning", "SCADA", "Loop Datasheets", "MARSSIM", "Data Pipeline"],
     image: "/kojie-tools/blog-marssim-software.jpg",
     imageAlt: "Engineering platform connecting instrumentation design, regulatory calculators, and project compliance documentation",
-    toolCta: { label: "See the connected platform in action:", text: "Explore Demo Project →", path: "/guardian-qs" },
+    toolCta: { label: "See the connected platform in action:", text: "Explore Demo Project →", path: "/hazop-worksheet" },
     content: `
 <h2>The Three-Tab Problem</h2>
 <p>Walk through a nuclear decommissioning project office and you'll find the same pattern everywhere. One engineer has a DCGL calculator open in a browser tab. Another is building loop datasheets for the SCADA radiation monitoring network. The project manager is tracking MARSSIM survey unit compliance in a spreadsheet. Three workflows, three data sources, zero connection between them.</p>
@@ -226,7 +226,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>The US nuclear decommissioning market is dominated by large DOE projects that have professional project controls built in. But the commercial NRC licensee market — universities, hospitals, research facilities, industrial users — largely does not. These facilities spend $200,000–$5,000,000 on decommissioning without any independent cost oversight.</p>
 <p>A QS function for nuclear D&D is not a luxury for large projects only. It's a necessity for any project where the client needs to be confident they're paying for what they agreed to — and not a dollar more.</p>
     `.trim(),
-    toolCta: { label: "See AI-powered BOQ tracking, milestone payments, and progress claim certification:", text: "Try Guardian QS →", path: "/guardian-qs" },
+    toolCta: { label: "See AI-powered BOQ tracking, milestone payments, and progress claim certification:", text: "Try Guardian QS →", path: "/hazop-worksheet" },
   },
   {
     slug: "marssim-wilcoxon-rank-sum-test",
@@ -528,7 +528,7 @@ export const BLOG_POSTS: BlogPostType[] = [
 <p>The Kojie platform generates NRC and KDHE-compliant progress claim documents tied directly to MARSSIM survey unit completion data. Because survey units in the platform carry their class designation, measurement data, and statistical test results, a progress claim can reference exactly which survey units have passed FSS, how many remain, and what percentage of the total survey scope is complete — with objective, audit-trailed data behind every number.</p>
 <p>This transforms progress claims from negotiating positions into verifiable facts. The claim says 67% of Class 1 survey units have passed WRS clearance, and the platform has the complete measurement data to back it up. Disputes become much harder to sustain when the underlying data is transparent and reproducible.</p>
     `.trim(),
-    toolCta: { label: "Track milestone payments and WRS clearance data behind every progress claim:", text: "Guardian QS — Nuclear Project Management →", path: "/guardian-qs" },
+    toolCta: { label: "Track milestone payments and WRS clearance data behind every progress claim:", text: "Guardian QS — Nuclear Project Management →", path: "/hazop-worksheet" },
   },
   {
     slug: "alara-nuclear-decommissioning",
@@ -6421,7 +6421,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "5 min read",
     excerpt: "ASME B18.2.1 defines the dimensional standards for hex bolts and hex cap screws — head width, height, thread length, and grade markings. Here's what the standard specifies, how to read grade markings on bolt heads, and the differences between structural bolts and machine bolts.",
     tags: ["ASME B18.2.1", "Hex Bolt", "Bolt Dimensions", "Grade Marking", "Fasteners", "Machining", "ASME Standards", "Fastener Engineering"],
-    toolCta: { label: "Fastener torque and preload calculation:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    toolCta: { label: "Fastener torque and preload calculation:", text: "Bolt Preload Calculator →", path: "/fastener-torque-calculator" },
     content: `
 <h2>Standard Scope</h2>
 <p>ASME B18.2.1-2012 (Square, Hex, Heavy Hex, and Askew Head Bolts and Hex, Heavy Hex, Hex Flange, Lobed Head, and Lag Screws — Inch Series) defines dimensional standards for the most common US fasteners. The standard is the reference for nominal dimensions, tolerances, thread specifications, and identification markings for hex bolts (separate body and thread), hex cap screws (no separate body — thread extends to near the head), and structural bolts (heavy hex with short thread grip length for structural connections). Metric hex bolt dimensions are covered by ASME B18.2.3 series and ISO 4014/4016.</p>
@@ -6505,7 +6505,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "5 min read",
     excerpt: "NPT (National Pipe Taper) threads are the standard for pressure-tight pipe connections in US plumbing and fluid systems — but they only seal by wedging action, not by thread contact alone. Here's what ASME B1.20.1 specifies for NPT taper, engagement length, and why PTFE tape or pipe dope is always required.",
     tags: ["ASME B1.20.1", "NPT Threads", "Pipe Threads", "Pipe Fitting", "Pressure Connections", "Plumbing", "PTFE", "Thread Engagement"],
-    toolCta: { label: "Pipe sizing and pressure drop calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    toolCta: { label: "Pipe sizing and pressure drop calculations:", text: "Pipe Sizing Calculator →", path: "/mannings-equation" },
     content: `
 <h2>NPT Thread Basics</h2>
 <p>ASME B1.20.1-2013 (Pipe Threads — General Purpose, Inch) defines the dimensional standards for National Pipe Taper (NPT) threads — the tapered threads used for pressure-tight connections in US plumbing, HVAC, oil and gas, and industrial fluid systems. NPT threads have a taper of 1:16 (¾" per foot, or 1°47'24" half-angle measured from the thread axis) — both male and female threads taper at the same rate, so they wedge together when assembled, creating a mechanical interference that (with thread sealant) becomes pressure-tight.</p>
@@ -6540,7 +6540,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "5 min read",
     excerpt: "ASME B1.1 defines the Unified National thread system — UNC, UNF, and UNEF — along with the three fit classes (1A, 2A, 3A for external; 1B, 2B, 3B for internal) that determine how much tolerance a threaded connection has. Here's what each class means and when to use UNC vs UNF.",
     tags: ["ASME B1.1", "Unified Threads", "UNC", "UNF", "Thread Class", "Screw Threads", "Machining", "Thread Tolerance"],
-    toolCta: { label: "Fastener torque and thread engagement length calculator:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    toolCta: { label: "Fastener torque and thread engagement length calculator:", text: "Bolt Preload Calculator →", path: "/fastener-torque-calculator" },
     content: `
 <h2>The Unified National Thread System</h2>
 <p>ASME B1.1-2019 (Unified Inch Screw Threads — UN and UNR Thread Form) is the American standard for general-purpose inch-system screw threads. The standard defines thread form geometry (60° included angle, flat crests and roots), pitch series (UNC, UNF, UNEF, and 8-UN constant pitch series), and tolerance classes for threaded connections. Unified threads are the default for all general-purpose fasteners, tapped holes, and threaded connections in US machinery and equipment. Metric threads are covered by ASME B1.13M (ISO 68-1 metric thread form).</p>
@@ -6609,7 +6609,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "5 min read",
     excerpt: "Machinery's Handbook is the most comprehensive reference for mechanical engineering and machining — 3,000+ pages covering cutting speeds, tolerances, thread data, gear design, and material properties. Here's a map of what's in each major section and how to use the index to find any machining problem's answer in under 2 minutes.",
     tags: ["Machinery's Handbook", "Machining Reference", "Cutting Speeds", "Tool Geometry", "Mechanical Engineering", "Machine Shop", "Reference", "Handbook"],
-    toolCta: { label: "Cutting speed and feed rate calculator:", text: "Cutting Speed Calculator →", path: "/machinist-cutting-speeds" },
+    toolCta: { label: "Cutting speed and feed rate calculator:", text: "Cutting Speed Calculator →", path: "/machinist-feeds-speeds" },
     content: `
 <h2>The Handbook's Scope</h2>
 <p>Machinery's Handbook (31st edition, 2020, Industrial Press) is the single most comprehensive reference book in mechanical engineering and manufacturing — covering mathematics, mechanics, materials, fasteners, threads, gears, machine elements, cutting tools, machining data, manufacturing processes, and metrology. First published in 1914, the 31st edition runs over 3,000 pages in the large-format print edition. It is the book that every machinist, toolmaker, manufacturing engineer, and mechanical designer should have within arm's reach — not to read cover-to-cover, but to answer specific questions in minutes.</p>
@@ -6645,7 +6645,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "6 min read",
     excerpt: "IEEE 142 (the Green Book) is the foundational reference for electrical system grounding — explaining why we ground, how solidly grounded vs high-resistance grounded systems differ, and what the equipment grounding conductor requirements are for protecting people and equipment.",
     tags: ["IEEE 142", "Green Book", "Electrical Grounding", "System Grounding", "Equipment Ground", "HRG", "Solidly Grounded", "Electrical Safety"],
-    toolCta: { label: "Electrical transformer and load sizing calculations:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    toolCta: { label: "Electrical transformer and load sizing calculations:", text: "Transformer Calculator →", path: "/transformer-sizing" },
     content: `
 <h2>Why Grounding Matters</h2>
 <p>IEEE 142-2007 (IEEE Recommended Practice for Grounding of Industrial and Commercial Power Systems — the "Green Book") is the comprehensive reference for grounding design in industrial and commercial electrical systems. Grounding serves three distinct functions that the standard carefully distinguishes: (1) system grounding — connecting the system neutral or one conductor to earth to establish a voltage reference and ensure fault protection devices operate on ground faults, (2) equipment grounding — connecting non-current-carrying metal parts (frames, enclosures, conduit) to ground to prevent shock hazard when insulation fails, and (3) static and lightning grounding — dissipating static charges and providing a low-impedance path for lightning surge currents.</p>
@@ -6671,7 +6671,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "6 min read",
     excerpt: "IEEE 1547-2018 governs how solar inverters, battery storage, and other DERs connect to the utility grid — specifying the voltage and frequency ride-through requirements, reactive power capability, and anti-islanding protection that every grid-connected inverter must implement.",
     tags: ["IEEE 1547", "Distributed Energy", "Solar Interconnection", "Anti-Islanding", "Grid Connection", "DER", "Inverter", "Utility Grid"],
-    toolCta: { label: "Transformer load and power factor calculations:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    toolCta: { label: "Transformer load and power factor calculations:", text: "Transformer Calculator →", path: "/transformer-sizing" },
     content: `
 <h2>Standard Scope and Significance</h2>
 <p>IEEE 1547-2018 (Standard for Interconnection and Interoperability of Distributed Energy Resources with Associated Electric Power Systems Interfaces) is the primary US standard for connecting solar PV systems, battery energy storage systems (BESS), wind generators, fuel cells, and other distributed energy resources (DERs) to the utility distribution or transmission grid. The 2018 edition substantially revised the 2003 edition — removing the prohibition on DER reactive power injection (which had impeded large-scale solar deployment) and adding mandatory voltage and frequency ride-through requirements (which improve grid stability when DERs are present at scale). IEEE 1547-2018 is incorporated into interconnection agreements by utilities across the US and referenced by UL 1741 (inverter listing standard) and NEC Article 705 (interconnected power production sources).</p>
@@ -6909,7 +6909,7 @@ t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.28
     readTime: "6 min read",
     excerpt: "ISO 9001:2015 moved quality management from procedure-heavy documentation to risk-based thinking and organizational context. Here's what changed from the 2008 edition, what each major clause actually requires in practice, and how to prepare for a third-party certification audit.",
     tags: ["ISO 9001", "Quality Management", "QMS", "Risk-Based Thinking", "ISO Certification", "Audit", "PDCA", "Process Approach"],
-    toolCta: { label: "Quality management documentation templates:", text: "QA Documentation →", path: "/qa-documentation" },
+    toolCta: { label: "Quality management documentation templates:", text: "QA Documentation →", path: "/compliance-checker" },
     content: `
 <h2>What Changed in the 2015 Edition</h2>
 <p>ISO 9001:2015 (Quality Management Systems — Requirements) introduced significant structural and philosophical changes from ISO 9001:2008: adoption of the Annex SL high-level structure (same framework as ISO 14001, ISO 45001, ISO 27001 — enabling integrated management systems), addition of "context of the organization" requirements (understanding the internal and external factors that affect the QMS), explicit risk-based thinking replacing the prescriptive preventive action requirements of 2008, and removal of the requirement for a Quality Manual (a specific document called a Quality Manual is no longer required, though documented information serving the same purpose typically exists). The 2015 edition is more flexible — it says what must be achieved but less about how to document it.</p>
@@ -6979,7 +6979,7 @@ PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
     readTime: "6 min read",
     excerpt: "The AIAG SPC manual is the automotive and manufacturing industry's reference for statistical process control — explaining how to build X-bar/R charts, calculate Cp and Cpk, and distinguish between a capable and a stable process. Here's what each index means and when a Cpk of 1.33 is actually required.",
     tags: ["AIAG SPC", "Statistical Process Control", "Control Charts", "Cp Cpk", "X-bar R Chart", "Process Capability", "Six Sigma", "Manufacturing Quality"],
-    toolCta: { label: "Tolerance stack-up and GD&T analysis:", text: "Tolerance Analysis →", path: "/tolerance-analysis" },
+    toolCta: { label: "Tolerance stack-up and GD&T analysis:", text: "Tolerance Analysis →", path: "/tolerance-calculator" },
     content: `
 <h2>SPC's Purpose and the AIAG Manual</h2>
 <p>Statistical Process Control (SPC) is the use of statistical methods to monitor and control manufacturing and service processes. The AIAG (Automotive Industry Action Group) SPC Reference Manual, 2nd edition (2005), is the automotive industry's standard reference — required reading for suppliers to GM, Ford, and Stellantis under IATF 16949 (automotive quality management system). The manual provides practical guidance for implementing control charts and process capability analysis, with worked examples relevant to manufacturing processes. While developed for automotive, SPC applies wherever process consistency matters — nuclear component fabrication, pharmaceutical manufacturing, and any quality-critical production process.</p>
@@ -7016,7 +7016,7 @@ PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
     readTime: "5 min read",
     excerpt: "TIA-568.2-D is the US standard for balanced twisted-pair cabling systems — specifying Cat 5e through Cat 8 performance requirements, connector types, and channel testing parameters. Here's when to use Cat 6A vs Cat 8 and what the channel length limits actually are.",
     tags: ["TIA-568", "Structured Cabling", "Cat 6A", "Cat 8", "Ethernet", "Data Center Cabling", "Network Infrastructure", "Cabling Standards"],
-    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>TIA-568 Series Structure</h2>
 <p>ANSI/TIA-568.2-D (Balanced Twisted-Pair Telecommunications Cabling and Components Standard) is the US standard for copper cabling systems in commercial buildings — specifying the performance requirements for cable, connectors, and channels from Category 5e through Category 8. It is part of the TIA-568 series: TIA-568.1 covers the overall cabling system, TIA-568.2 covers copper (balanced twisted-pair), and TIA-568.3 covers optical fiber cabling. The standard is the reference for specifying structured cabling in data centers, commercial buildings, industrial facilities, and telecommunications rooms.</p>
@@ -7139,7 +7139,7 @@ PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
     readTime: "6 min read",
     excerpt: "The NIOSH Revised Lifting Equation calculates the Recommended Weight Limit and Lifting Index for any manual lift task — the primary ergonomic tool for evaluating musculoskeletal disorder risk. Here's how to calculate each multiplier factor and what a Lifting Index above 1.0 means for your work design.",
     tags: ["NIOSH Lifting Equation", "RWL", "Lifting Index", "Ergonomics", "Manual Handling", "Musculoskeletal", "Industrial Ergonomics", "OSHA Ergonomics"],
-    toolCta: { label: "Industrial ergonomics and lift assessment tools:", text: "Lifting Equation Calculator →", path: "/lifting-equation" },
+    toolCta: { label: "Industrial ergonomics and lift assessment tools:", text: "Lifting Equation Calculator →", path: "/niosh-lifting-equation" },
     content: `
 <h2>The NIOSH Revised Lifting Equation</h2>
 <p>The NIOSH Revised Lifting Equation (1994, Waters et al.) is the primary tool for evaluating the risk of musculoskeletal disorders (MSDs) — particularly low back injuries — from manual lifting tasks in industrial and general industry settings. Developed by the National Institute for Occupational Safety and Health, the equation calculates: (1) the Recommended Weight Limit (RWL) — the maximum weight a healthy worker should lift in that task geometry without unacceptable MSD risk, and (2) the Lifting Index (LI) — the ratio of actual lift weight to the RWL.</p>
@@ -7201,7 +7201,7 @@ PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
     readTime: "6 min read",
     excerpt: "The IPC governs the design of plumbing systems in most US commercial buildings — including how to size drain pipes using drainage fixture units, what trap configurations are required, and how vent stacks and circuit vents prevent siphonage. Here's how the IPC drainage and venting system works.",
     tags: ["IPC 2021", "Plumbing Code", "Drain Sizing", "DFU", "Vent Stack", "Trap", "Plumbing Design", "Building Plumbing"],
-    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/mannings-equation" },
     content: `
 <h2>IPC Scope and Adoption</h2>
 <p>The International Plumbing Code (IPC), 2021 edition, governs the design, installation, and maintenance of plumbing systems in commercial buildings — water supply, drainage and venting, storm drainage, special wastes, and fuel gas piping. The IPC is adopted by most states and municipalities (with local amendments) and is used alongside the International Residential Code (IRC) Plumbing Chapters for one- and two-family dwellings. The IPC uses a fixture unit load model to standardize the diverse water and drainage demands of different plumbing fixtures into a common design parameter.</p>
@@ -7404,7 +7404,7 @@ PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
     readTime: "6 min read",
     excerpt: "MIL-HDBK-61B defines the Configuration Management principles that DOD, NASA, and DOE nuclear programs use to control design documents, hardware baselines, and approved configuration changes. Here's how the functional, allocated, and product baseline hierarchy works and what the Configuration Control Board does.",
     tags: ["MIL-HDBK-61B", "Configuration Management", "Configuration Control Board", "Baseline", "Change Control", "DOD", "Nuclear CM", "ANSI/EIA-649"],
-    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/project-management" },
+    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/construction-management" },
     content: `
 <h2>MIL-HDBK-61B: A Handbook, Not a Specification</h2>
 <p>MIL-HDBK-61B (Configuration Management Guidance, 2012) is a Department of Defense handbook — guidance for implementing configuration management (CM) on defense programs. It provides the "how-to" behind ANSI/EIA-649 (the standard for CM in both government and commercial programs). MIL-HDBK-61B is not contractually binding by itself — the contract must invoke ANSI/EIA-649 or a specific DI (Data Item) for CM plan deliverables. However, on DOE nuclear cleanup and D&D programs, CM principles from MIL-HDBK-61B and ANSI/EIA-649 are applied through DOE Orders and the Integrated Contractor's technical procedures for document control, design change management, and hardware configuration.</p>
@@ -7457,7 +7457,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "6 min read",
     excerpt: "API 617 covers the procurement specification for centrifugal and axial compressors used in petroleum, chemical, and gas processing facilities — including rotor dynamics requirements, API surge control system requirements, and what the vendor data package must include for critical machinery acceptance.",
     tags: ["API 617", "Centrifugal Compressor", "Rotor Dynamics", "Surge Control", "Axial Compressor", "Rotating Equipment", "Process Machinery", "API Standards"],
-    toolCta: { label: "Compressor performance and gas compression calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Compressor performance and gas compression calculations:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>API 617 Scope and Edition</h2>
 <p>API Standard 617 (Axial and Centrifugal Compressors and Expander-Compressors, 9th edition, 2014) is the procurement specification for dynamic compressors in petroleum refinery, petrochemical, gas processing, and pipeline service. It supplements — not replaces — ASME PTC 10 (Performance Test Codes for Compressors and Exhausters) for acceptance testing. API 617 specifies mechanical requirements, rotor dynamics criteria, vibration limits, surge protection, and the data the vendor must provide to the purchaser. Compressors procured to API 617 are engineered-to-order equipment with significant engineering analysis required from the vendor.</p>
@@ -7552,7 +7552,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "6 min read",
     excerpt: "The ASHRAE Fundamentals Handbook is the reference behind every HVAC calculation — psychrometric properties, design weather data, heat transfer coefficients, and fluid flow fundamentals. Here's how to read the psychrometric chart, use ASHRAE design weather data for load calculations, and find the data needed for heat exchanger and duct design.",
     tags: ["ASHRAE Fundamentals", "Psychrometrics", "Design Weather Data", "Heat Transfer", "HVAC Engineering", "Psychrometric Chart", "Cooling Load", "ASHRAE"],
-    toolCta: { label: "HVAC psychrometric and cooling load calculations:", text: "Psychrometric Calculator →", path: "/hvac-psychrometric" },
+    toolCta: { label: "HVAC psychrometric and cooling load calculations:", text: "Psychrometric Calculator →", path: "/hvac-cooling-load" },
     content: `
 <h2>Handbook Organization</h2>
 <p>The ASHRAE Handbook of Fundamentals (2021 edition, updated every 4 years) is the technical reference for the engineering principles behind all HVAC design calculations. It is organized in four SI and IP parts (alternating editions — Fundamentals, HVAC Applications, HVAC Systems and Equipment, Refrigeration). The Fundamentals handbook covers: thermodynamics and psychrometrics, fluid flow, heat transfer, sound and vibration, energy resources, indoor environmental quality, climatic design conditions, load calculations, and building envelope. Every HVAC engineer working in North America uses the Fundamentals handbook — it is the source for design weather data, psychrometric chart values, heat transfer coefficients, and ASHRAE 62.1 ventilation rates used in actual design work.</p>
@@ -7590,7 +7590,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "6 min read",
     excerpt: "IEEE 1100 (the Emerald Book) is the comprehensive reference for powering and grounding sensitive electronic equipment — covering power quality parameters, UPS sizing, static grounding, and the grounding requirements specific to data centers and telecommunications facilities.",
     tags: ["IEEE 1100", "Emerald Book", "Power Quality", "UPS", "Data Center Power", "Grounding", "Electronic Equipment", "Power Conditioning"],
-    toolCta: { label: "Electrical load and UPS sizing calculation:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    toolCta: { label: "Electrical load and UPS sizing calculation:", text: "Transformer Calculator →", path: "/transformer-sizing" },
     content: `
 <h2>Scope and Purpose</h2>
 <p>IEEE Recommended Practice 1100-2005 (Powering and Grounding Electronic Equipment — the "Emerald Book") is the comprehensive reference for the design, installation, and maintenance of electrical power systems serving sensitive electronic loads — computers, telecommunications equipment, process control systems, and data center infrastructure. It bridges the gap between electrical engineers (who design power distribution systems per NEC and IEEE 142) and IT/electronics engineers (who specify equipment power and grounding requirements). The Emerald Book is the reference for data center power system design before TIA-942-B (data center infrastructure standard) existed, and remains relevant for understanding the power quality and grounding engineering that TIA-942-B references.</p>
@@ -7623,7 +7623,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "API RP 505 covers electrical area classification at petroleum facilities — identifying Class I Division 1/2 zones where flammable gas or H₂S can be present and selecting the appropriate electrical equipment for each zone. Here's how area classification works and what fixed gas detection changes about the zone boundary.",
     tags: ["API RP 505", "H2S Detection", "Area Classification", "Class I Division", "Petroleum Facilities", "Electrical Hazardous Area", "Flammable Gas", "Explosion Proof"],
-    toolCta: { label: "Hydrogen sulfide toxicity and safety threshold reference:", text: "Chemical Safety Lookup →", path: "/chemical-safety-lookup" },
+    toolCta: { label: "Hydrogen sulfide toxicity and safety threshold reference:", text: "Chemical Safety Lookup →", path: "/h2s-safety-calculator" },
     content: `
 <h2>Electrical Area Classification Purpose</h2>
 <p>API RP 505 (Recommended Practice for Classification of Locations for Electrical Installations at Petroleum Facilities, 1st edition, 1997) provides guidance for applying NEC Article 500 (National Electrical Code — Hazardous Classified Locations) to petroleum production and processing facilities — wellheads, tank batteries, compressor stations, and offshore platforms. Area classification identifies zones where ignitable concentrations of flammable gas, vapors, or liquids may be present, so that electrical equipment in those zones can be selected and installed to prevent ignition of the hazardous atmosphere.</p>
@@ -7788,7 +7788,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "RFC 1918 defines the three private IP address ranges that every IT and OT network uses — and CIDR notation (RFC 4632) determines how those ranges are segmented into subnets. Here's how to read CIDR notation, calculate subnet sizes, and use private address space effectively for network security segmentation.",
     tags: ["RFC 1918", "CIDR", "Private IP", "Subnetting", "Network Segmentation", "IP Addressing", "Network Security", "OT Network"],
-    toolCta: { label: "Data center network planning and segmentation tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center network planning and segmentation tools:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>RFC 1918 Private Address Ranges</h2>
 <p>RFC 1918 (Address Allocation for Private Internets, 1996) defines three blocks of IPv4 address space reserved for private use — not routable on the public internet. Any router on the internet will discard packets destined for RFC 1918 addresses if they arrive from outside the private network. This provides inherent security for internal networks: internal hosts using RFC 1918 addresses are not directly reachable from the internet without NAT (Network Address Translation).</p>
@@ -7819,7 +7819,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "IEEE 802.3 defines Ethernet — the dominant wired networking standard from 10BASE-T to 400G. Here's a practical reference for the most common physical layer variants, their cable and distance requirements, and how IEEE 802.3bt enables high-power PoE for industrial devices and access control systems.",
     tags: ["IEEE 802.3", "Ethernet", "Network Infrastructure", "Industrial Ethernet", "PoE", "10GBASE-T", "Network Standards", "Data Center Networking"],
-    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>IEEE 802.3 Standard Scope</h2>
 <p>IEEE 802.3-2022 (Ethernet) consolidates all Ethernet standards into a single comprehensive standard — from 10 Mbps (10BASE-T) to 400 Gbps (400GBASE-SR8). IEEE 802.3 defines the physical layer (PHY — cables, connectors, signal encoding) and the MAC (Media Access Control) layer (CSMA/CD for legacy half-duplex, now largely obsolete; full-duplex switched Ethernet eliminated CSMA/CD collisions). Each speed/medium variant has a clause number in 802.3 — the "802.3xx" designations (802.3ab, 802.3ae, etc.) refer to amendments that were later consolidated into the omnibus standard.</p>
@@ -7853,7 +7853,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "IEEE 802.11-2020 consolidates all Wi-Fi standards — from 802.11n (Wi-Fi 4) through 802.11ax (Wi-Fi 6). Here's what differentiates Wi-Fi 6 from Wi-Fi 5, why WPA3 matters over WPA2, and the considerations for deploying wireless in industrial and nuclear facilities.",
     tags: ["IEEE 802.11", "Wi-Fi 6", "802.11ax", "WPA3", "Wireless Security", "Industrial Wireless", "Network Infrastructure", "Wireless LAN"],
-    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>Wi-Fi Generation Designations</h2>
 <p>IEEE 802.11-2020 is the consolidated standard for all Wireless LAN (Wi-Fi) standards. The Wi-Fi Alliance's generational naming maps to specific 802.11 amendments:</p>
@@ -7884,7 +7884,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "ITIL 4 is the most widely adopted IT service management framework — replacing the ITIL v3 lifecycle with a Service Value System and 34 management practices. Here's what the SVS is, how the four dimensions prevent siloed thinking, and which ITIL practices matter most for nuclear facilities and data centers.",
     tags: ["ITIL 4", "IT Service Management", "ITSM", "Service Value System", "Incident Management", "Change Management", "CMDB", "Service Desk"],
-    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>ITIL 4 vs ITIL v3</h2>
 <p>ITIL 4 (2019) replaced the ITIL v3 Service Lifecycle (Service Strategy, Service Design, Service Transition, Service Operation, Continual Service Improvement) with a more flexible and integrated framework — the Service Value System (SVS). The SVS recognizes that value creation requires coordination across the entire organization, not sequential lifecycle phases. ITIL 4 also explicitly integrates with Agile, DevOps, and Lean — addressing the criticism that ITIL v3 was too process-heavy for modern delivery organizations. The ITIL 4 Foundation certification remains the most widely held IT management certification globally, required by many IT service provider contracts and a prerequisite for most ITSM implementation roles.</p>
@@ -7983,7 +7983,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "The SNIA (Storage Networking Industry Association) Dictionary standardizes storage industry terminology — and the RAID Advisory Board defined the RAID levels that every storage system still uses. Here's what RAID 0, 1, 5, 6, and 10 actually protect against, and how to choose the right RAID level for performance vs redundancy requirements.",
     tags: ["SNIA", "RAID", "Storage Architecture", "Data Center Storage", "RAID 5", "RAID 6", "Redundancy", "Storage Networking"],
-    toolCta: { label: "Data center infrastructure planning and sizing:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center infrastructure planning and sizing:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>SNIA and Storage Standards</h2>
 <p>The Storage Networking Industry Association (SNIA) publishes the SNIA Dictionary — the definitive glossary of storage industry terminology covering storage networking (SAN, NAS, iSCSI, FC), RAID, file systems, and cloud storage concepts. The SNIA's RAID Advisory Board (RAB, now part of SNIA) defined and standardized the RAID levels (0-6) in the early 1990s — the taxonomy that all storage vendors use to describe drive array redundancy. Understanding RAID levels is fundamental to data center storage design, disaster recovery planning, and RTO/RPO analysis.</p>
@@ -8013,7 +8013,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "RFC 793 defined TCP — the protocol that makes the internet reliable. Here's how the three-way handshake works, what TCP flow control and congestion control do, and why industrial Ethernet protocols built on TCP/IP behave differently from UDP-based real-time protocols.",
     tags: ["RFC 793", "TCP", "Three-Way Handshake", "Flow Control", "Network Protocol", "Industrial Networking", "Modbus TCP", "EtherNet/IP"],
-    toolCta: { label: "Data center network planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center network planning tools:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>TCP's Fundamental Service</h2>
 <p>RFC 793 (Transmission Control Protocol, 1981, updated by RFC 5681 for congestion control) defines TCP — the connection-oriented, reliable, ordered, byte-stream transport protocol that underlies HTTP, HTTPS, SMTP, FTP, SSH, Modbus TCP, EtherNet/IP, OPC-UA, and virtually all application protocols that require reliable delivery. TCP provides: reliability (all data delivered, not just best-effort), ordering (data arrives in the same order it was sent), error detection (checksum on every segment), and flow control (sender rate limited to receiver's capacity). These properties come at a cost: latency (connection establishment, acknowledgment round-trips) and processing overhead (state machine per connection). UDP (RFC 768) provides best-effort delivery without reliability — appropriate for real-time audio/video, gaming, and time-critical industrial control where a slightly old value is better than a delayed accurate value.</p>
@@ -8250,7 +8250,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "4 min read",
     excerpt: "ANSI/EIA-649-2011 is the US industry standard for configuration management — broader than MIL-HDBK-61B's defense focus. Here's what the five CM functions cover (CM Planning, Configuration Identification, Change Control, Status Accounting, and Verification/Audit) and how they apply to nuclear D&D programs.",
     tags: ["ANSI EIA-649", "Configuration Management", "CM Standard", "Change Control", "Configuration Identification", "Status Accounting", "Nuclear CM", "Project Controls"],
-    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/project-management" },
+    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/construction-management" },
     content: `
 <h2>ANSI/EIA-649 vs MIL-HDBK-61B</h2>
 <p>ANSI/EIA-649-2011 (Configuration Management Standard, 2011) is the US national standard for CM — applicable to both government and commercial programs. It defines the five core CM functions that apply regardless of whether the product is a defense system, commercial aircraft, nuclear power plant, or software application. MIL-HDBK-61B (the DOD handbook) provides implementation guidance for applying ANSI/EIA-649 in defense acquisition — it is guidance, not contractual. When a contract requires "CM per ANSI/EIA-649," it invokes the standard directly. ANSI/EIA-649 is also the basis for ISO 10007 (Quality Management — Guidelines for Configuration Management) — enabling international harmonization of CM practices.</p>
@@ -8271,7 +8271,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "IEC 60034-12 defines the starting characteristics for cage induction motors — specifying Design Classes N, H, and the starting torque, starting current, and breakdown torque for each class. Here's how motor starting class affects system design and when to use a VFD or soft starter instead of DOL starting.",
     tags: ["IEC 60034-12", "Motor Starting", "Induction Motor", "Starting Current", "VFD", "Motor Design Class", "Electrical Motor", "Industrial Motors"],
-    toolCta: { label: "Electrical motor and load calculation tools:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    toolCta: { label: "Electrical motor and load calculation tools:", text: "Transformer Calculator →", path: "/transformer-sizing" },
     content: `
 <h2>IEC 60034-12 Scope</h2>
 <p>IEC 60034-12 (Rotating Electrical Machines — Part 12: Starting Performance of Single-Speed Three-Phase Cage Induction Motors, 2016) defines the starting performance characteristics for three-phase cage induction motors that start across-the-line (Direct On Line, DOL). The standard specifies minimum starting torque, maximum starting current, and minimum breakdown torque for two design classes — Class N (normal starting torque) and Class H (high starting torque). NEMA (US standard) uses Design B, C, D classification for similar purposes — the IEC and NEMA design classes serve the same purpose but with different specific values.</p>
@@ -8340,7 +8340,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "HI 9.6.1 defines vibration limits for rotodynamic pumps — the severity zones that classify vibration from acceptable to dangerous, and the measurement methodology for both bearing housing (velocity) and shaft (displacement) vibration. Here's how to apply the zones to field measurements and when pump vibration requires action.",
     tags: ["HI 9.6.1", "Pump Vibration", "Rotating Equipment", "Vibration Monitoring", "ISO 10816", "Pump Reliability", "Mechanical Engineering", "Predictive Maintenance"],
-    toolCta: { label: "Rotating equipment vibration and alignment tools:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Rotating equipment vibration and alignment tools:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>HI 9.6.1 Scope and ISO Alignment</h2>
 <p>HI 9.6.1-2017 (Rotodynamic Pumps — Vibration Measurement and Allowable Values) is the Hydraulic Institute standard for pump vibration — defining measurement methods, test conditions, and severity zones for acceptance testing and ongoing monitoring. HI 9.6.1 is harmonized with ISO 10816 (Mechanical Vibration — Evaluation of Machine Vibration by Measurements on Non-Rotating Parts) for bearing housing velocity measurements, extending it with pump-specific guidance for shaft relative displacement measurements and acceptance criteria applicable to the pump industry.</p>
@@ -8395,7 +8395,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "AGMA 2001-D04 is the standard for rating the strength and durability of spur and helical gears — calculating the allowable tangential load based on pitting resistance (contact stress) and bending strength. Here's how the overload factor, service factor, and geometry factor interact to determine gear life.",
     tags: ["AGMA 2001", "Gear Rating", "Gear Strength", "Pitting Resistance", "Gear Design", "Service Factor", "Mechanical Engineering", "Power Transmission"],
-    toolCta: { label: "Mechanical power transmission and gear calculation tools:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Mechanical power transmission and gear calculation tools:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>AGMA 2001 Standard Overview</h2>
 <p>AGMA Standard 2001-D04 (Fundamental Rating Factors and Calculation Methods for Involute Spur and Helical Gear Teeth) is the primary American gear rating standard — providing the methodology for calculating the maximum allowable transmitted power for gear sets based on material strength, geometry, operating conditions, and required service life. AGMA 2001 is used alongside AGMA 2101 (ISO-compatible metric gear rating) and AGMA 908 (geometry factor calculation reference). For most US industrial gearbox applications, AGMA 2001 is the governing standard — cited in gearbox purchase specifications for pumps, compressors, fans, and rotating equipment used in nuclear and industrial facilities.</p>
@@ -8419,7 +8419,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "ISO 281 defines the calculation of basic dynamic load rating and L10 bearing life — the standard used by every bearing manufacturer. Here's how to calculate L10h hours from the bearing's C rating and the applied load, and how the life modification factor (a_ISO) adjusts L10 for lubrication and contamination conditions.",
     tags: ["ISO 281", "Bearing Life", "L10h", "Dynamic Load Rating", "Rolling Bearing", "Bearing Selection", "Mechanical Engineering", "Reliability"],
-    toolCta: { label: "Rotating equipment reliability and mechanical design:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Rotating equipment reliability and mechanical design:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>Bearing Life Calculation Basis</h2>
 <p>ISO 281:2007 (Rolling Bearings — Dynamic Load Ratings and Rating Life) is the international standard for calculating the expected life of rolling element bearings (ball bearings, cylindrical roller bearings, tapered roller bearings). The L10 life is the fundamental design parameter — the life at which 10% of a population of identical bearings operating under the same conditions will have failed (90% survive). L10 is a statistical concept: it is not a guaranteed minimum life for any individual bearing, but the 10th percentile of the life distribution (Weibull distribution). Bearing manufacturers publish the Basic Dynamic Load Rating (C) — the constant radial load that gives exactly 1 million revolutions of L10 life. ISO 281 provides the formula to calculate L10 for any applied load, speed, and application factor.</p>
@@ -8443,7 +8443,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "ASME B17.1 defines the standard dimensions for parallel (straight) keys, Woodruff keys, and keyways — including the tolerances that determine whether the key-keyway fit is a clearance or interference. Here's the key dimension table for common shaft sizes and how to calculate shear and compression stress on the key.",
     tags: ["ASME B17.1", "Keyways", "Keys and Keyseats", "Shaft Connection", "Power Transmission", "Mechanical Design", "Machine Shop", "Shaft Coupling"],
-    toolCta: { label: "Mechanical shaft and connection design reference:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    toolCta: { label: "Mechanical shaft and connection design reference:", text: "Bolt Preload Calculator →", path: "/fastener-torque-calculator" },
     content: `
 <h2>Key and Keyway Function</h2>
 <p>ASME B17.1-1967 (R2013) (Keys and Keyseats) defines the standard dimensions for parallel keys and keyways — the positive-torque transmission connection between a shaft and a hub (gear, pulley, sprocket, coupling). A key fits into a keyway cut into the shaft and a matching keyseat cut into the hub bore — the key transmits torque by bearing against the keyway/keyseat side walls, and prevents relative rotation between shaft and hub. Keys are simple, inexpensive, and easily removed for maintenance — the dominant method for small-to-medium power transmission shaft-hub connections. For high-power or high-speed applications, splined shafts (ANSI B92.1 involute splines) provide higher torque capacity and better fatigue performance.</p>
@@ -8477,7 +8477,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "AGA Report No. 8 defines the equations of state for calculating natural gas compressibility factor (Z-factor) — the correction applied to the ideal gas law for real gas behavior. Here's how Z-factor affects gas measurement accuracy, when to use the Gross and Detail characterization methods, and the pressure-temperature conditions where each method is valid.",
     tags: ["AGA Report 8", "Compressibility Factor", "Z-Factor", "Natural Gas", "Gas Measurement", "Equation of State", "AGA", "Gas Flow Meter"],
-    toolCta: { label: "Natural gas and compressor performance calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Natural gas and compressor performance calculations:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>Why Z-Factor Matters for Gas Measurement</h2>
 <p>AGA Report No. 8 (Compressibility Factors of Natural Gas and Other Related Hydrocarbon Gases, 3rd edition, 2017) provides the standardized equations for calculating the compressibility factor (Z) of natural gas mixtures. The Z-factor corrects the ideal gas law (PV = nRT) for real gas behavior: PV = ZnRT. For billing purposes, natural gas is measured in standard cubic feet (SCF) at base conditions (60°F, 14.73 psia). The volume at flowing conditions (measured by the meter) is corrected to base conditions: V_base = V_flowing × (P_flowing/P_base) × (T_base/T_flowing) × (Z_base/Z_flowing). Errors in Z-factor calculation directly affect the volumetric quantity billed — a 1% error in Z translates to a 1% billing error. For large-volume interstate pipelines, a 1% billing error represents millions of dollars annually.</p>
@@ -8498,7 +8498,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "NFPA 37 governs the installation of stationary combustion engines and gas turbines — including fuel supply requirements, exhaust system design, emergency shutdown provisions, and fire suppression requirements for engine enclosures. Here's what it requires for natural gas-fueled generator sets and industrial gas turbines.",
     tags: ["NFPA 37", "Stationary Engines", "Gas Turbine", "Generator Set", "Engine Room", "Combustion Engine", "Fire Safety", "Emergency Shutdown"],
-    toolCta: { label: "Industrial combustion and compression calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Industrial combustion and compression calculations:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>NFPA 37 Scope</h2>
 <p>NFPA 37-2021 (Standard for the Installation and Use of Stationary Combustion Engines and Gas Turbines) covers the installation requirements for reciprocating internal combustion engines (diesel, natural gas, dual-fuel) and gas turbines used for power generation, mechanical drive, or combined heat and power (CHP) applications. It addresses: engine room construction, fuel supply systems, exhaust systems, cooling systems, electrical systems for engine auxiliaries, emergency shutdown systems, and fire suppression. NFPA 37 complements NFPA 110 (Emergency and Standby Power Systems) — NFPA 110 covers the overall reliability and maintenance requirements for emergency generators, while NFPA 37 covers the installation safety of the engine itself.</p>
@@ -8521,7 +8521,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "4 min read",
     excerpt: "API 11ER covers electric rod pump (ERP) systems for artificial lift — the combination of surface power unit, rod string, and downhole pump used to lift oil from low-pressure wells. Here's how ERP differs from conventional beam pumping units, what the design variables are, and when ERP is the right artificial lift choice.",
     tags: ["API 11ER", "Electric Rod Pump", "Artificial Lift", "Oil Well", "Rod Pump", "Petroleum Production", "Downhole Pump", "Oil Production"],
-    toolCta: { label: "Industrial pump and compressor performance tools:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Industrial pump and compressor performance tools:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>API 11ER Scope</h2>
 <p>API Recommended Practice 11ER-2019 (Electric Rod Pump Systems — Design, Installation, and Operations) covers the design, installation, and operation of electric rod pump (ERP) systems — artificial lift systems that use an electric linear actuator at the surface (instead of a conventional beam pumping unit) to drive a sucker rod string and downhole pump. ERP systems use a brushless linear motor, ball screw, or hydraulic actuator to directly drive the polished rod without the rotary-to-linear motion conversion of a conventional beam unit. This allows variable stroke length and speed, and eliminates the counterweighted beam mechanism.</p>
@@ -8542,7 +8542,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "Manning's equation is the fundamental tool for open channel flow design — calculating the velocity and flow rate in channels, streams, culverts, and storm sewers. Here's how to use Manning's n roughness coefficients, design a trapezoidal channel for a target flow rate, and size a circular culvert.",
     tags: ["Manning's Equation", "Open Channel", "Hydraulics", "Channel Design", "Culvert Sizing", "Manning's n", "Stormwater", "Civil Engineering"],
-    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/mannings-equation" },
     content: `
 <h2>Manning's Equation</h2>
 <p>Manning's open channel hydraulics (per ASCE Manual of Engineering Practice 36 — Engineering Practice in Water Resources) is based on Manning's equation for uniform flow in open channels: Q = (1.486/n) × A × R^(2/3) × S^(1/2) (US customary units), where: Q = flow rate (cfs), n = Manning's roughness coefficient (dimensionless — depends on channel surface material), A = cross-sectional area of flow (ft²), R = hydraulic radius (A / wetted perimeter, ft), S = channel slope (ft/ft, dimensionless). The equation is valid for uniform flow — where the channel cross-section, slope, and roughness are constant along the channel length, and the water surface is parallel to the channel bottom.</p>
@@ -8574,7 +8574,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "ASCE 7-22 Chapter 4 and ASCE Manual of Engineering Practice 36 provide the hydrologic methods for stormwater system design — including the Rational Method for peak flow, Intensity-Duration-Frequency (IDF) curve application, and how return period selection affects design storm depth and detention basin sizing.",
     tags: ["ASCE 7 Hydrology", "Rational Method", "IDF Curves", "Stormwater Design", "Return Period", "Peak Flow", "Drainage Design", "Civil Engineering"],
-    toolCta: { label: "Open channel and stormwater hydraulic calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    toolCta: { label: "Open channel and stormwater hydraulic calculations:", text: "Pipe Sizing Calculator →", path: "/mannings-equation" },
     content: `
 <h2>ASCE Hydrology Scope</h2>
 <p>ASCE 7-22 Chapter 4 (Flood Loads) and the companion reference ASCE Manual of Engineering Practice (MOP) 36 (Engineering Practice in Water Resources: Hydrology) provide the hydrologic methods for designing stormwater infrastructure — storm sewers, detention basins, culverts, and drainage channels. The Rational Method is the standard technique for small watershed peak flow calculation (drainage area up to 200 acres — larger watersheds use computer hydrograph methods: TR-20, SWMM, HEC-HMS). NOAA Atlas 14 provides the precipitation frequency data (IDF curves) for all US locations — the current authoritative source for design storm depth and intensity.</p>
@@ -8625,7 +8625,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "4 min read",
     excerpt: "ISO 3320 defines the preferred bore diameters and rod diameters for hydraulic cylinders — the standardized sizes that enable interchangeable components from different manufacturers. Here's the standard bore/rod size table and how to calculate the force, speed, and flow rate for any cylinder application.",
     tags: ["ISO 3320", "Hydraulic Cylinder", "Hydraulic Design", "Fluid Power", "Cylinder Bore", "Piston Rod", "Hydraulic Systems", "Machine Design"],
-    toolCta: { label: "Hydraulic cylinder force and flow calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    toolCta: { label: "Hydraulic cylinder force and flow calculations:", text: "Gas Compression →", path: "/compressor-calculator" },
     content: `
 <h2>ISO 3320 Standard Scope</h2>
 <p>ISO 3320:2013 (Fluid Power Systems and Components — Cylinder Bores and Piston Rod Diameters for Fluid Power Cylinders — Inch Series) and companion ISO 3322 (metric series) define the preferred bore and rod dimensions for hydraulic and pneumatic cylinders. Standardized dimensions enable: component interchangeability (seals, pistons, rods from any ISO 3320-compliant manufacturer), predictable sizing calculations, and spare parts availability. Custom bore sizes are possible but cost significantly more and require longer lead times. ISO 3320 preferred cylinder bore diameters include: 1", 1.5", 2", 2.5", 3", 3.5", 4", 5", 6", 7", 8", 10", 12" and beyond. Corresponding preferred rod diameters: 5/8", 1", 1", 1", 1.5", 1.5", 2", 2.5", 3", 3.5", 4", 5", 6".</p>
@@ -8648,7 +8648,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "The SAE Spring Design Manual (HS-795) is the comprehensive reference for spring engineering — covering helical compression, extension, and torsion springs. Here's the Wahl stress correction formula for shear stress in helical springs, how to calculate spring rate, and material selection for temperature and fatigue applications.",
     tags: ["SAE HS-795", "Spring Design", "Helical Compression Spring", "Spring Rate", "Wahl Factor", "Spring Engineering", "Mechanical Design", "Fatigue"],
-    toolCta: { label: "Mechanical component stress and tolerance calculations:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    toolCta: { label: "Mechanical component stress and tolerance calculations:", text: "Bolt Preload Calculator →", path: "/fastener-torque-calculator" },
     content: `
 <h2>SAE HS-795 Spring Design Manual</h2>
 <p>The SAE Spring Design Manual (HS-795, 1996) is the Society of Automotive Engineers' comprehensive spring engineering reference — covering helical compression springs, extension springs, torsion springs, leaf springs, Belleville washers, and wire forms. It provides: material property data for all common spring materials (music wire, hard-drawn wire, oil-tempered wire, chrome-silicon, chrome-vanadium, stainless steel, phosphor bronze), design equations, fatigue analysis methods, and manufacturing tolerances. For helical compression springs — the most common type — HS-795 is the standard reference for design calculations from first principles.</p>
@@ -8764,7 +8764,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "The APICS CPIM (Certified in Production and Inventory Management) body of knowledge covers the complete manufacturing and supply chain management framework — MRP, CRP, S&OP, and inventory control. Here's how these concepts apply to nuclear D&D project materials management and contractor supply chain.",
     tags: ["APICS CPIM", "Supply Chain", "MRP", "Inventory Management", "Production Planning", "Operations Management", "Materials Management", "Project Controls"],
-    toolCta: { label: "Project resource planning and tracking tools:", text: "Project Management →", path: "/project-management" },
+    toolCta: { label: "Project resource planning and tracking tools:", text: "Project Management →", path: "/construction-management" },
     content: `
 <h2>APICS/ASCM and the CPIM Certification</h2>
 <p>APICS (Association for Operations Management, now ASCM — Association for Supply Chain Management) publishes the CPIM (Certified in Production and Inventory Management) body of knowledge — the most widely held supply chain and operations management certification globally, with over 100,000 certificants. The CPIM body of knowledge covers: demand management, master scheduling, material requirements planning (MRP), capacity management, production activity control, procurement and supplier management, and inventory management. For nuclear D&D programs, CPIM concepts directly apply to: materials management for decommissioning equipment and waste containers, procurement of specialty items with long lead times (casks, liners, radiation protection equipment), and planning the flow of materials from demolition through characterization, packaging, and disposal.</p>
@@ -8816,7 +8816,7 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
     readTime: "5 min read",
     excerpt: "ITU-T G.711 and G.729 define the two most widely deployed voice codecs for telephony and VoIP — G.711 (PCM, highest quality, 64 kbps) and G.729 (CS-ACELP, compressed, 8 kbps). Here's how each codec works, the MOS score each achieves, and how to calculate VoIP bandwidth requirements for network planning.",
     tags: ["ITU-T G.711", "G.729", "VoIP", "Voice Codec", "PCM", "CS-ACELP", "Voice Quality", "Network Planning"],
-    toolCta: { label: "Data center and network infrastructure planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    toolCta: { label: "Data center and network infrastructure planning:", text: "Data Center Planner →", path: "/data-center-tco" },
     content: `
 <h2>ITU-T Voice Codec Standards</h2>
 <p>ITU-T (International Telecommunication Union — Telecommunication Standardization Sector) G-series recommendations define the voice codec standards used in telephony and VoIP (Voice over IP) systems worldwide. G.711 (1988) is the original PCM codec used in the PSTN (Public Switched Telephone Network) and remains the reference quality standard for VoIP systems. G.729 (1996) is the dominant compressed codec for bandwidth-limited IP networks. Both codecs define: the sampling rate (samples per second), bit depth (bits per sample), compression algorithm, bandwidth requirement (kbps), and the resulting voice quality (Mean Opinion Score — MOS).</p>

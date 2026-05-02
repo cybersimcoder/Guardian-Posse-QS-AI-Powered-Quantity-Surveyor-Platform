@@ -78,6 +78,7 @@ import SteelSectionProperties from "@/pages/SteelSectionProperties";
 import GearDriveCalculator from "@/pages/GearDriveCalculator";
 import BearingLifeCalculator from "@/pages/BearingLifeCalculator";
 import ShaftKeyCalculator from "@/pages/ShaftKeyCalculator";
+import ToleranceCalculator from "@/pages/ToleranceCalculator";
 import HydraulicCylinderCalculator from "@/pages/HydraulicCylinderCalculator";
 import SpringDesignCalculator from "@/pages/SpringDesignCalculator";
 import ThermalExpansionCalculator from "@/pages/ThermalExpansionCalculator";
@@ -384,6 +385,7 @@ function Router() {
           <Route path="/gear-drive-calculator" component={GearDriveCalculator} />
           <Route path="/bearing-life-calculator" component={BearingLifeCalculator} />
           <Route path="/shaft-key-calculator" component={ShaftKeyCalculator} />
+          <Route path="/tolerance-calculator" component={ToleranceCalculator} />
           <Route path="/hydraulic-cylinder-calculator" component={HydraulicCylinderCalculator} />
           <Route path="/spring-design-calculator" component={SpringDesignCalculator} />
           <Route path="/thermal-expansion-calculator" component={ThermalExpansionCalculator} />
