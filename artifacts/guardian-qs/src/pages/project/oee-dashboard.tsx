@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BarChart2, Plus, Trash2, Loader2, TrendingUp, TrendingDown, Minus, Info, Cog, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -296,6 +297,8 @@ export default function OeeDashboard() {
       )}
 
       <AIInsightPanel projectId={projectId!} page="oee" />
+
+      <RegContextPanel pageContext="oee" title="DOE Maintenance & Operations Regs" />
     </div>
   );
 }

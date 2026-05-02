@@ -6,6 +6,7 @@ import {
   Clock, AlertTriangle, BarChart3, DollarSign, Calendar, Brain,
   FileText, AlertCircle, Loader2, Info, Zap, Shield, Target, TrendingUp as Up,
 } from "lucide-react";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1553,6 +1554,8 @@ export default function ProjectControls() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RegContextPanel pageContext="controls" title="DOE PC/PM Regulatory Context" />
     </div>
   );
 }

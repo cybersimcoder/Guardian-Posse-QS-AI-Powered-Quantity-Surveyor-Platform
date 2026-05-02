@@ -18,6 +18,7 @@
 import { useState, useMemo } from "react";
 import { useParams } from "wouter";
 import { HubAutoFill } from "@/components/HubAutoFill";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   Trash2, Printer, Plus, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Info, AlertTriangle, FileText, FlaskConical, BarChart3, Layers,
@@ -445,6 +446,8 @@ export default function WasteChar() {
           </Card>
         );
       })}
+
+      <RegContextPanel pageContext="waste" title="DOE Radioactive Waste Management Regs" />
     </div>
   );
 }

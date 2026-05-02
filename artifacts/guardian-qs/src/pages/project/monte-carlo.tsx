@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import AIInsightPanel from "@/components/AIInsightPanel";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, BarChart, Bar, Cell, ReferenceLine, Legend,
@@ -1004,6 +1005,8 @@ export default function MonteCarloAnalysis() {
       )}
 
       <AIInsightPanel projectId={projectId} page="monte-carlo" />
+
+      <RegContextPanel pageContext="monte-carlo" title="DOE Risk & Quantitative Analysis Regs" />
     </div>
   );
 }

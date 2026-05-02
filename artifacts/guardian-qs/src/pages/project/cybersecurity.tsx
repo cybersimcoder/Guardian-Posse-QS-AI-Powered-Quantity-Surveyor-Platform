@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ShieldCheck, ShieldAlert, ShieldX, AlertTriangle, Plus, Trash2, Loader2,
@@ -538,6 +539,8 @@ export default function Cybersecurity() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RegContextPanel pageContext="cybersecurity" title="DOE Cyber Security Program Regs" />
     </div>
   );
 }

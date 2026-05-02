@@ -31,6 +31,13 @@ export type PageContext =
   | "risk"
   | "report"
   | "timeline"
+  // ── PC / PM additions (Sweep 23 — DOE PC/PM regulatory coverage) ──────────
+  | "controls"        // Project Controls / EVM dashboard
+  | "monte-carlo"     // Monte Carlo confidence simulation
+  | "oee"             // OEE Production Dashboard
+  | "assets"          // Motor & Drive Assets register
+  | "waste"           // Waste characterization & LLRW manifest
+  | "cybersecurity"   // SCADA/ICS cybersecurity findings
   | "general";
 
 export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
@@ -473,6 +480,301 @@ export const REG_CONTEXT_MAP: Record<PageContext, ContextReg[]> = {
       coverage: "covered",
       platformNote: "Kansas Agreement State status and dual-notification requirement documented throughout the platform.",
       askQ: "How do Kansas Agreement State requirements differ from direct NRC requirements for decommissioning?",
+    },
+    {
+      citation: "DOE O 413.3B",
+      title: "Program & Project Management for the Acquisition of Capital Assets",
+      keyRequirement: "DOE capital asset projects ≥ $50M follow the Critical Decision (CD-0 through CD-4) gated framework. Each CD requires a documented basis: mission need, alternatives analysis, performance baseline, and start of operations approval.",
+      coverage: "covered",
+      platformNote: "Project Controls dashboard tracks scope/cost/schedule baselines compatible with CD-2 baseline approval and CD-3 execution monitoring. Monte Carlo confidence simulator produces the 80th-percentile cost/schedule estimate that DOE-STD-1189 and DOE G 413.3-7A require for CD approvals.",
+      askQ: "What does DOE O 413.3B require for the Critical Decision framework on capital asset projects?",
+      blogLink: { label: "DOE O 413.3B Guide", href: "/blog/doe-order-413-3b-capital-project-management-federal" },
+    },
+    {
+      citation: "DOE O 458.1",
+      title: "Radiation Protection of the Public and the Environment",
+      keyRequirement: "DOE sites must limit public dose to ≤ 100 mrem/yr from all DOE pathways combined, document a radiological clearance process, and maintain an Environmental Monitoring Plan.",
+      coverage: "covered",
+      platformNote: "DCGL Calculator and ALARA tools quantify dose from residual activity. Survey records and air-sample logs feed the documented clearance trail required for unrestricted release.",
+      askQ: "What does DOE O 458.1 require for public dose limits and radiological clearance at DOE sites?",
+      blogLink: { label: "DOE O 458.1 Guide", href: "/blog/doe-order-458-1-radiation-protection-doe-sites" },
+    },
+    {
+      citation: "10 CFR 835",
+      title: "Occupational Radiation Protection (DOE-Specific)",
+      keyRequirement: "DOE-specific occupational dose limit: 5 rem/yr TEDE total. ALARA program required, internal-dose monitoring at ≥ 100 mrem/yr CEDE, external-dose monitoring at ≥ 100 mrem/yr deep-dose. Distinct from NRC's 10 CFR 20 — the two regimes apply to different licensee classes.",
+      coverage: "partial",
+      platformNote: "ALARA Estimator and DAC Calculator produce dose-rate, stay-time, and DAC-hour outputs aligned with 10 CFR 835.209(c) monitoring triggers. Worker-by-worker cumulative dose ledger and 10 CFR 835.401 monitoring threshold workflow not yet automated.",
+      askQ: "How does 10 CFR 835 (DOE) differ from 10 CFR 20 (NRC) for occupational radiation protection?",
+      toolLink: { label: "ALARA Estimator", href: "/kojie-tools/alara-calculator" },
+    },
+  ],
+
+  // ── Project Controls / EVM (DOE O 413.3B + DOE G 413.3-10A) ──────────────
+  controls: [
+    {
+      citation: "DOE O 413.3B §3.b",
+      title: "Performance Baseline Management",
+      keyRequirement: "Capital asset projects ≥ $50M must establish and maintain a Performance Baseline (scope, cost, schedule) at CD-2. Variance from baseline triggers Baseline Change Proposal (BCP) requiring federal approval per the CD-3 execution authority.",
+      coverage: "covered",
+      platformNote: "Project Controls dashboard maintains BOQ-derived scope baseline, EVM cost baseline (PV/EV/AC over time), and project-level schedule milestones. Baselines module captures the CD-2 snapshot and the Baseline Compare page shows variance against any prior baseline.",
+      askQ: "What does DOE O 413.3B require for Performance Baseline establishment and change control?",
+      blogLink: { label: "DOE O 413.3B Guide", href: "/blog/doe-order-413-3b-capital-project-management-federal" },
+    },
+    {
+      citation: "DOE G 413.3-10A",
+      title: "Earned Value Management System Description Guide",
+      keyRequirement: "Projects ≥ $20M total project cost shall implement an EIA-748 compliant EVMS. Monthly reporting must include Cumulative-to-Date and Period values for PV, EV, AC, plus the 7 standard variances/indices: SV, CV, SPI, CPI, EAC, ETC, VAC.",
+      coverage: "covered",
+      platformNote: "EVM module computes PV/EV/AC per period and derives CPI, SPI, CV, SV from cumulative snapshots. Monte Carlo route uses CPI history (≥ 2 periods) to produce a probabilistic EAC consistent with DOE G 413.3-10A §4.4 forecasting guidance.",
+      askQ: "What does DOE G 413.3-10A require for monthly EVM reporting on DOE capital projects?",
+      toolLink: { label: "EVM Calculator", href: "/kojie-tools/evm-calculator" },
+      blogLink: { label: "S-Curve & EVM Reporting", href: "/blog/project-s-curve-earned-value-management-reporting-guide" },
+    },
+    {
+      citation: "DOE G 413.3-21",
+      title: "Cost Estimating Guide",
+      keyRequirement: "Cost estimates must be classified per AACE 18R-97 Class 1 through Class 5 with appropriate accuracy ranges. Class 1 (CD-3 baseline) accuracy: -10% / +15%. Class 2 (CD-2 baseline) accuracy: -15% / +20%. Risk-based contingency required per AACE 40R-08.",
+      coverage: "partial",
+      platformNote: "BOQ + EVM tracks the actual cost detail required for a Class 1/2 estimate. Monte Carlo simulator produces the risk-weighted contingency consistent with AACE 40R-08. Formal AACE classification metadata field per estimate is not yet captured.",
+      askQ: "What does DOE G 413.3-21 require for AACE estimate classification and contingency on DOE projects?",
+      blogLink: { label: "AACE 18R-97 Cost Estimate Class", href: "/blog/aace-rp-18r-97-cost-estimate-classification-system" },
+    },
+    {
+      citation: "DCMA 14-Point Schedule Assessment",
+      title: "Federal Schedule Quality Metrics",
+      keyRequirement: "DOE adopts the DCMA 14-point assessment for federal project schedules: logic links, leads, lags, relationships, hard constraints, high float, negative float, high duration, invalid dates, resources, missed tasks, critical path test, CPLI, and BEI.",
+      coverage: "partial",
+      platformNote: "Project Controls module captures schedule milestones and EVM-derived SPI. A formal 14-point auto-assessment against the project schedule is not yet implemented (BEI and CPLI are surfaced in Monte Carlo schedule confidence).",
+      askQ: "What is the DCMA 14-point schedule assessment and how does DOE apply it?",
+      blogLink: { label: "DCMA 14-Point Guide", href: "/blog/dcma-14-point-schedule-assessment-guide" },
+    },
+    {
+      citation: "GAO Schedule Assessment Guide (GAO-16-89G)",
+      title: "Best Practices for Project Schedules",
+      keyRequirement: "Federal schedules must be (1) comprehensive, (2) well-constructed, (3) credible, and (4) controlled. Each best-practice characteristic includes specific testable criteria — total of 30+ items the GAO uses for federal project oversight.",
+      coverage: "partial",
+      platformNote: "Project Controls and Baselines modules capture milestone-level schedule data and the baseline-vs-actual variance trail required for the 'controlled' characteristic. Full GAO-style auto-assessment is a planned future module.",
+      askQ: "What does the GAO Schedule Assessment Guide require for federal project schedules?",
+      blogLink: { label: "GAO Schedule Assessment", href: "/blog/gao-schedule-assessment-guide-2015" },
+    },
+    {
+      citation: "DOE O 414.1D",
+      title: "Quality Assurance",
+      keyRequirement: "All DOE work, including capital asset acquisition, must be performed under a documented QA Program meeting the 10 management/performance/assessment criteria. Suspect/counterfeit items, supplier qualification, and corrective action are mandatory.",
+      coverage: "partial",
+      platformNote: "NCR module auto-creates events on DCGL breach (corrective action criterion). Supply Chain page tracks vendor risk (supplier qualification criterion). Formal documented QA Program per 10 CFR 830 Subpart A is a customer-side document, not auto-generated.",
+      askQ: "What does DOE O 414.1D require for the QA program on DOE projects?",
+      blogLink: { label: "DOE O 414.1D Guide", href: "/blog/doe-o-414-1d-quality-assurance-nuclear-programs" },
+    },
+  ],
+
+  // ── Monte Carlo Confidence Simulation (DOE G 413.3-7A) ───────────────────
+  "monte-carlo": [
+    {
+      citation: "DOE G 413.3-7A",
+      title: "Risk Management Guide for DOE Capital Asset Projects",
+      keyRequirement: "Risk management is mandatory at every Critical Decision. Quantitative risk analysis shall produce P-50 (most likely) and P-80 (high-confidence) cost and schedule outcomes. Contingency is set at the P-80 level for CD-2 baseline approval.",
+      coverage: "covered",
+      platformNote: "Monte Carlo simulator runs 10,000 iterations from real CPI history + risk-register events + pending-change probabilities and reports P-10/P-50/P-80/P-90 cost-at-completion and schedule-at-completion percentiles, exactly matching the DOE G 413.3-7A P-80 contingency-setting workflow.",
+      askQ: "What does DOE G 413.3-7A require for quantitative risk analysis on DOE capital projects?",
+    },
+    {
+      citation: "AACE RP 40R-08",
+      title: "Contingency Estimating — Risk Analysis Approach",
+      keyRequirement: "Project contingency shall be derived from quantitative analysis of identified risks using simulation (Monte Carlo or expected-value) rather than rule-of-thumb percentages. Contingency reported at the chosen confidence level (typically P-80 for capital projects).",
+      coverage: "covered",
+      platformNote: "Monte Carlo simulator implements exactly this — open risks from the Risk Register become discrete events with P × I draws over 10,000 iterations, producing a P-80 contingency consistent with AACE 40R-08.",
+      askQ: "What does AACE RP 40R-08 require for risk-based contingency estimating?",
+      blogLink: { label: "AACE 40R-08 Contingency", href: "/blog/aace-rp-40r-08-contingency-risk-determination" },
+    },
+    {
+      citation: "AACE RP 52R-06",
+      title: "Schedule Risk Analysis",
+      keyRequirement: "Schedule risk analysis shall use probabilistic duration distributions (PERT, triangular) on activities and risk-register events to produce a probabilistic completion-date distribution. Reported at P-50 and P-80 minimum.",
+      coverage: "covered",
+      platformNote: "Monte Carlo simulator produces P-50 and P-80 schedule-at-completion percentiles from CPI-history-derived distributions and discrete risk events. Output is suitable for AACE 52R-06 reporting.",
+      askQ: "What does AACE RP 52R-06 require for schedule risk analysis?",
+      blogLink: { label: "AACE 52R-06 Schedule Risk", href: "/blog/aace-rp-52r-06-schedule-risk-analysis-guide" },
+    },
+    {
+      citation: "ISO 31000:2018",
+      title: "Risk Management — Principles & Guidelines",
+      keyRequirement: "Risk management framework requires a documented risk-identification process, qualitative & quantitative analysis, treatment, monitoring, and communication. ISO 31000 is the international companion to DOE G 413.3-7A.",
+      coverage: "partial",
+      platformNote: "Risk Register captures identified risks with P × I scoring. Monte Carlo provides quantitative analysis. Formal ISO 31000 documented framework artifact (risk policy, governance) is a customer-side document.",
+      askQ: "How does ISO 31000:2018 align with DOE G 413.3-7A for capital project risk management?",
+      blogLink: { label: "ISO 31000 Risk Mgmt", href: "/blog/iso-31000-2018-risk-management-framework-guide" },
+    },
+    {
+      citation: "DOE O 413.3B Appendix C",
+      title: "Independent Cost Review (ICR) / Independent Cost Estimate (ICE)",
+      keyRequirement: "Capital asset projects ≥ $100M require an independent cost review (ICR) at CD-2; projects ≥ $750M require an independent cost estimate (ICE). The federal ICR/ICE serves as the independent benchmark against the project's bottoms-up estimate.",
+      coverage: "partial",
+      platformNote: "Monte Carlo P-80 cost-at-completion provides the probabilistic bottoms-up estimate against which an ICR/ICE is compared. Formal ICR/ICE workflow (independent estimator, side-by-side variance report) is a federal-side activity, not platform-automated.",
+      askQ: "When does DOE O 413.3B require an Independent Cost Review or Independent Cost Estimate?",
+    },
+  ],
+
+  // ── OEE Production Dashboard (DOE O 433.1B + ISO 22400) ──────────────────
+  oee: [
+    {
+      citation: "DOE O 433.1B",
+      title: "Maintenance Management Program for DOE Nuclear Facilities",
+      keyRequirement: "DOE nuclear facilities must implement a documented Maintenance Management Program covering work planning, equipment performance trending, post-maintenance testing, and root-cause analysis for repetitive failures. Equipment availability and reliability metrics required.",
+      coverage: "partial",
+      platformNote: "OEE Production Dashboard tracks shift-by-shift Availability, Performance, and Quality with line-level rollups — the equipment-performance trending data DOE O 433.1B requires. Asset Register captures maintenance status (active/standby/maintenance/failed) per motor. Formal post-maintenance test workflow and root-cause documentation not yet templated.",
+      askQ: "What does DOE O 433.1B require for maintenance management at DOE nuclear facilities?",
+      toolLink: { label: "OEE Calculator", href: "/kojie-tools/oee-calculator" },
+    },
+    {
+      citation: "ISO 22400-2",
+      title: "Manufacturing Operations Management — KPIs",
+      keyRequirement: "OEE = Availability × Performance × Quality is the international standard KPI for manufacturing equipment effectiveness. World-class is ≥ 85%; typical industry 60-75%.",
+      coverage: "covered",
+      platformNote: "OEE Dashboard implements the canonical OEE = A × P × Q formula server-side (Sweep 21 BUG #8 fix derives composite from components, with optional ?strict=true validation Sweep 21 BATCH 5 item #2). Rolling-average gauges report OEE/A/P/Q across all logged shifts.",
+      askQ: "What does ISO 22400-2 specify for OEE calculation and reporting?",
+      toolLink: { label: "OEE Calculator", href: "/kojie-tools/oee-calculator" },
+    },
+    {
+      citation: "DOE O 422.1",
+      title: "Conduct of Operations Requirements",
+      keyRequirement: "DOE facility operations require documented shift turnover, log-keeping, equipment status awareness, and abnormal-event response. Shift logs are a primary record for regulatory inspection.",
+      coverage: "partial",
+      platformNote: "OEE Dashboard's per-shift logging captures planned time, downtime causes, and quality data — the operational-record backbone Conduct of Operations requires. Formal shift-turnover sign-off workflow and abnormal-event alarm log not yet integrated.",
+      askQ: "What does DOE O 422.1 require for shift operations at DOE facilities?",
+    },
+    {
+      citation: "SLA / Uptime Best Practices",
+      title: "Equipment Availability SLA Reporting",
+      keyRequirement: "Service Level Agreements for facility operations typically specify ≥ 99% equipment uptime for safety-critical systems (≤ 87.6 hr/yr downtime). OEE Availability < 99% on safety-critical equipment requires written justification.",
+      coverage: "covered",
+      platformNote: "OEE Dashboard Availability column directly tracks shift-level availability percent. Cross-link to Asset Register surfaces which motors are in 'maintenance' or 'failed' status — the inputs that drive availability losses.",
+      askQ: "What SLA uptime targets apply to safety-critical equipment in nuclear facilities?",
+      blogLink: { label: "SLA Uptime Reference", href: "/blog/sla-uptime-what-does-99-9-mean" },
+    },
+  ],
+
+  // ── Motor & Drive Assets (DOE O 433.1B + 10 CFR 50 Appendix B) ───────────
+  assets: [
+    {
+      citation: "DOE O 433.1B §4.b",
+      title: "Equipment Performance Trending",
+      keyRequirement: "Maintenance Management Program shall trend equipment performance, identify degrading conditions before failure, and link maintenance work orders to equipment in a documented register. Asset register is the foundation.",
+      coverage: "covered",
+      platformNote: "Asset Register captures every motor/VFD with nameplate data (HP, voltage, frame, FLA, RPM), drive details (make, model, kVA), and current operational status. Vibration/alarm notes flag degrading conditions per asset for trending.",
+      askQ: "What does DOE O 433.1B require for the equipment register and performance trending?",
+    },
+    {
+      citation: "10 CFR 50 Appendix B",
+      title: "Quality Assurance Criteria for Nuclear Power Plants",
+      keyRequirement: "Criterion XII (Control of Measuring and Test Equipment) and Criterion XIV (Inspection, Test, and Operating Status) require documented identification of plant equipment and tracking of operational status. Applies to D&D as long as licensed material remains.",
+      coverage: "partial",
+      platformNote: "Asset Register provides the equipment identification and operational-status tracking 10 CFR 50 App B Criterion XIV requires. Calibration-due alerting per Criterion XII not yet automated for measurement instruments (only survey instruments via NUREG-1757 cal date).",
+      askQ: "What does 10 CFR 50 Appendix B require for equipment identification and status tracking?",
+      blogLink: { label: "10 CFR 50 App B Guide", href: "/blog/10-cfr-50-appendix-b-quality-assurance-nuclear-power" },
+    },
+    {
+      citation: "NEC 430 (NFPA 70 Article 430)",
+      title: "Motor Branch Circuit & Controller Sizing",
+      keyRequirement: "Conductor ampacity, OCPD, motor controller, and disconnecting means sized per NEC 430.6/430.22/430.52/430.110. Locked-rotor code letter per NEC 430.7(B) for inrush analysis.",
+      coverage: "covered",
+      platformNote: "Asset Register stores FLA and starter type. Motor Circuit Calculator (Kojie Tools) computes NEC 430-compliant conductor AWG, OCPD, controller, and disconnect from Asset Register data. Motor Starting Analysis Calculator handles locked-rotor inrush.",
+      askQ: "What does NEC 430 require for motor branch circuit and controller sizing?",
+      toolLink: { label: "Motor Circuit Calculator", href: "/kojie-tools/motor-circuit-calculator" },
+    },
+    {
+      citation: "NQA-1-2008",
+      title: "Quality Assurance for Nuclear Facility Applications",
+      keyRequirement: "ASME NQA-1 is the consensus QA standard adopted by both NRC (10 CFR 50 App B) and DOE (10 CFR 830 Subpart A) for nuclear facility applications. Equipment classification, qualification, and configuration control are required.",
+      coverage: "partial",
+      platformNote: "Asset Register provides the equipment configuration baseline NQA-1 Part II Subpart 2.4 requires. Formal equipment-qualification status field (Q/non-Q designation) not yet captured.",
+      askQ: "What does NQA-1-2008 require for nuclear facility equipment configuration control?",
+      blogLink: { label: "NQA-1 Guide", href: "/blog/nqa-1-2008-nuclear-quality-assurance-criteria" },
+    },
+  ],
+
+  // ── Waste Characterization & LLRW Manifest (DOE M 435.1-1 + 10 CFR 61) ───
+  waste: [
+    {
+      citation: "DOE O 435.1 / DOE M 435.1-1",
+      title: "Radioactive Waste Management",
+      keyRequirement: "DOE radioactive waste must be classified (HLW, TRU, LLW), characterized to support safe handling and disposal, and tracked from generation through final disposition. Waste Acceptance Criteria (WAC) of the receiving facility govern acceptance.",
+      coverage: "partial",
+      platformNote: "Waste Characterization page captures isotope mix, activity, and physical/chemical form per waste stream. LLRW Manifest page generates the shipping documentation required for transport. Cradle-to-grave tracking ledger across multiple waste streams not yet auto-rolled-up at the project level.",
+      askQ: "What does DOE M 435.1-1 require for radioactive waste characterization and tracking?",
+    },
+    {
+      citation: "10 CFR 61.55",
+      title: "Waste Classification (Class A / B / C / GTCC)",
+      keyRequirement: "Low-Level Radioactive Waste classified by radionuclide concentration: Class A (least restrictive), B, C (most restrictive for near-surface disposal), GTCC (greater than Class C — not generally suitable for near-surface). Sum-of-Fractions formula across all radionuclides.",
+      coverage: "covered",
+      platformNote: "LLRW Manifest page applies the 10 CFR 61.55 Sum-of-Fractions classification to each shipment. Class A/B/C threshold breach is flagged. GTCC waste is identified for special-handling disposition.",
+      askQ: "How does 10 CFR 61.55 classify low-level radioactive waste and what is the Sum-of-Fractions test?",
+      blogLink: { label: "10 CFR 61 Waste Class Guide", href: "/blog/10-cfr-61-waste-classification-nuclear-dd" },
+    },
+    {
+      citation: "10 CFR 20.2006 / DOT 49 CFR 173",
+      title: "LLRW Transportation Manifest",
+      keyRequirement: "LLRW shipments require a uniform waste manifest (NRC Form 540/541/542). Curie content, isotope mix, physical/chemical form, and waste class disclosed to the receiving facility before shipment.",
+      coverage: "partial",
+      platformNote: "LLRW Manifest page generates the data inputs (isotope mix, activity, class) required for NRC Form 540/541/542 completion. Direct NRC-form PDF generation not yet implemented.",
+      askQ: "What does 10 CFR 20.2006 require for the LLRW transportation manifest?",
+    },
+    {
+      citation: "DOE O 458.1 §4.b",
+      title: "Radiological Clearance for Material Release",
+      keyRequirement: "Material from radiologically controlled areas may only be released after meeting authorized release limits. Clearance survey, documented release-limit comparison, and signed release record required.",
+      coverage: "partial",
+      platformNote: "DCGL Calculator provides the release-limit comparison. Survey records establish the clearance basis. Formal signed-release-record workflow with approver chain not yet automated.",
+      askQ: "What does DOE O 458.1 require for radiological clearance of materials before release?",
+      blogLink: { label: "DOE O 458.1 Guide", href: "/blog/doe-order-458-1-radiation-protection-doe-sites" },
+    },
+    {
+      citation: "Decay-in-Storage Strategy",
+      title: "Short-Half-Life Waste Cost Reduction",
+      keyRequirement: "Waste containing only radionuclides with half-life ≤ 120 days (per 10 CFR 35.92 reference list) may be held in decay storage for ≥ 10 half-lives, then released as non-radioactive waste — eliminating LLRW disposal cost.",
+      coverage: "covered",
+      platformNote: "Decay-in-Storage Calculator and the strategy guide blog quantify when DIS is cost-effective vs. direct LLRW disposal. Waste Characterization page can flag candidate streams.",
+      askQ: "When is decay-in-storage cost-effective vs direct LLRW disposal?",
+      blogLink: { label: "Decay-in-Storage Cost Strategy", href: "/blog/decay-in-storage-nuclear-dd-cost-strategy" },
+    },
+  ],
+
+  // ── SCADA / ICS Cybersecurity (DOE O 205.1C + IEC 62443 + NIST 800-82) ───
+  cybersecurity: [
+    {
+      citation: "DOE O 205.1C",
+      title: "Department of Energy Cyber Security Program",
+      keyRequirement: "All DOE information systems and operational technology (OT/ICS) must be assessed under the DOE Cyber Security Program, which adopts NIST SP 800-53 controls baseline + DOE-specific OT augmentations. Risk-Based Decision (RBD) authorization required before operation.",
+      coverage: "partial",
+      platformNote: "Cybersecurity Findings module captures SCADA/ICS findings with severity scoring and auto-creates Intel Notes on critical/high (Sweep 21 BATCH 4 audit). Formal NIST 800-53 control-mapping per finding and RBD workflow not yet automated.",
+      askQ: "What does DOE O 205.1C require for the cyber security of DOE operational technology systems?",
+    },
+    {
+      citation: "NIST SP 800-82 Rev. 3",
+      title: "Guide to Operational Technology (OT) Security",
+      keyRequirement: "ICS / SCADA cybersecurity requires network segmentation (Purdue Model), protocol-level controls (Modbus TCP, DNP3, OPC), patch management constrained by safety, and incident-response procedures specific to OT environments.",
+      coverage: "covered",
+      platformNote: "Cybersecurity module flags Modbus TCP findings as IEC 62443 SR-3.1 gaps. Page Intelligence cross-references SCADA protocols against motor assets and nuclear D&D radiation monitoring access controls.",
+      askQ: "What does NIST SP 800-82 Rev. 3 require for OT/ICS cybersecurity?",
+      blogLink: { label: "NIST 800-82 ICS/SCADA Guide", href: "/blog/nist-sp-800-82-ics-scada-cybersecurity-guide" },
+    },
+    {
+      citation: "IEC 62443",
+      title: "Industrial Communication Networks — IT Security",
+      keyRequirement: "IEC 62443 defines security levels (SL 1-4) and system requirements (SR 1-7) for industrial automation. SR-3.1 (Communication Integrity) specifically requires authenticated/integrity-protected protocols — Modbus TCP without TLS/auth violates SR-3.1.",
+      coverage: "covered",
+      platformNote: "Cybersecurity findings auto-flag Modbus TCP without authentication as IEC 62443 SR-3.1 gap. Per-finding severity rolls up to a project cyber-risk posture surfaced in Watchdog/Triad reports.",
+      askQ: "What does IEC 62443 SR-3.1 require for industrial protocol communication integrity?",
+    },
+    {
+      citation: "10 CFR 73.54",
+      title: "NRC Cyber Security Program (Power Reactors)",
+      keyRequirement: "Power reactor licensees must implement a Cyber Security Plan protecting Critical Digital Assets (CDAs) supporting safety, security, and emergency-preparedness functions. Defense-in-depth, monitoring, and incident response required.",
+      coverage: "partial",
+      platformNote: "Cybersecurity module provides the finding-tracking and severity-classification backbone for a 10 CFR 73.54 program. Formal CDA inventory and defense-in-depth architecture diagrams not platform-generated (customer-side artifacts).",
+      askQ: "What does NRC 10 CFR 73.54 require for cyber security at power reactor sites?",
     },
   ],
 };
