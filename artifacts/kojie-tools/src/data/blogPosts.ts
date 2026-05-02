@@ -4760,6 +4760,4089 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
     `.trim(),
   },
 
+  // ── PASS 2: NUCLEAR D&D, PROJECT CONTROLS, MECHANICAL, FUNCTIONAL SAFETY ──
+
+  {
+    slug: "10-cfr-50-82-nuclear-decommissioning-notification-certifications",
+    title: "10 CFR 50.82: Nuclear Plant Decommissioning — PSDAR, License Termination Plan, and the CD-4 Path to NRC Release",
+    category: "Nuclear D&D",
+    readTime: "7 min read",
+    excerpt: "After a nuclear plant shuts down, 10 CFR 50.82 defines every regulatory step from the 30-day shutdown certification letter through the License Termination Plan and final NRC release. Here's what each submission requires and when it must be filed.",
+    tags: ["10 CFR 50.82", "Nuclear Decommissioning", "PSDAR", "DECON", "SAFSTOR", "License Termination", "NRC", "Nuclear D&D"],
+    toolCta: { label: "Decommissioning cost estimating and decay storage planning:", text: "Decom Cost Estimator →", path: "/decom-cost-estimate" },
+    content: `
+<h2>The Post-Shutdown Regulatory Sequence</h2>
+<p>When a nuclear power reactor permanently ceases operations, 10 CFR 50.82 takes effect immediately and governs every regulatory action from the initial certification letter to the final license termination. The regulation applies to NRC-licensed power reactors (and by reference, non-power reactors follow similar frameworks under 10 CFR 50.91). The sequence is not optional — submittals have mandatory timing and content requirements, and physical decommissioning work cannot begin until specific regulatory milestones are met.</p>
+
+<h2>§50.82(a)(1): The 30-Day Certification Letter</h2>
+<p>Within 30 days of permanent shutdown, the licensee must certify to the NRC that the reactor has permanently ceased operations and that fuel has been or will be removed from the reactor vessel. This letter is a formal triggering event — it initiates the regulatory clock for subsequent submittals and begins the transfer of spent fuel management obligations to the NRC's ISFSI (Independent Spent Fuel Storage Installation) framework. The certification letter does not require NRC approval; it is a notification.</p>
+
+<h2>The Post-Shutdown Decommissioning Activities Report (PSDAR)</h2>
+<p>Within 2 years of permanent shutdown, §50.82(a)(4) requires a PSDAR submission. The PSDAR is the licensee's decommissioning plan and must include:</p>
+<ul>
+<li><strong>Description of planned decommissioning activities</strong> — DECON (immediate dismantlement, typically 10–20 years), SAFSTOR (safe storage for radioactive decay, up to 60 years maximum), or a hybrid approach</li>
+<li><strong>Schedule for completing decommissioning</strong> — including major milestone dates for license termination</li>
+<li><strong>Estimate of expected costs</strong> — updated decommissioning cost estimate in current-year dollars, compared against the decommissioning trust fund balance</li>
+<li><strong>Environmental impact discussion</strong> — a brief discussion of the environmental impacts of planned activities, with reference to the NRC's Decommissioning GEIS (NUREG-0586)</li>
+</ul>
+<p>The NRC publishes the PSDAR and holds a public meeting within 90 days of receipt. Physical decommissioning activities (beyond those allowed under the existing license and 10 CFR 50.59) cannot begin until 90 days after the PSDAR is submitted to the NRC.</p>
+
+<h2>Decommissioning Options: DECON vs SAFSTOR</h2>
+<p><strong>DECON (Decontamination):</strong> The facility is decontaminated and demolished promptly after shutdown. All radioactive materials are removed within 60 years (the regulatory maximum). Most recently shut-down plants have chosen DECON because of improved technology, favorable labor markets, and the elimination of long-term security and maintenance costs during safe storage. DECON cost is typically $500M–$1.5B for a large light-water reactor.</p>
+<p><strong>SAFSTOR (Safe Storage):</strong> The plant is maintained in a stable, radiation-safe configuration while radioactive decay reduces the inventory. After a waiting period (typically 20–60 years), DECON is performed on a smaller radiological inventory. SAFSTOR reduces the activated steel and concrete that must be handled as radioactive waste — some isotopes with 30-year half-lives (Co-60, Cs-137) decay by 99% in six 30-year periods (180 years is not permitted; the 60-year maximum means much of the Co-60 does not decay significantly). <strong>ENTOMB</strong> — encasing radioactivity in concrete — is no longer approved by the NRC for commercial power reactors.</p>
+
+<h2>Biennial Decommissioning Fund Report: §50.82(a)(8)(v)</h2>
+<p>Every 2 years during decommissioning, the licensee must submit a financial assurance report to the NRC showing: current decommissioning fund balance, contributions during the reporting period, investment earnings and losses, withdrawals for decommissioning costs, and a comparison of the fund balance to the projected remaining cost. If the fund is projected to be insufficient, the licensee must make up the shortfall within 120 days or provide an alternate financial assurance mechanism.</p>
+
+<h2>The License Termination Plan (LTP)</h2>
+<p>The LTP, submitted no later than 2 years before the anticipated license termination date, is the most detailed of the §50.82 submittals. It must include:</p>
+<ul>
+<li>Site characterization — radiological surveys of all structures, systems, and land</li>
+<li>Remaining decommissioning activities — scope of cleanup required to meet license termination criteria</li>
+<li>Updated cost estimate — AACE Class 2 or better for remaining work</li>
+<li>Final radiation survey plan — showing how the licensee will demonstrate compliance with 10 CFR 20.1402 (unrestricted use) or 20.1403 (restricted use with institutional controls)</li>
+<li>Dose assessment — demonstrating that residual radioactivity meets the 25 mrem/yr dose limit for unrestricted release</li>
+</ul>
+<p>The LTP requires NRC approval before the final survey is conducted. NRC typically assigns a project manager to the LTP review and issues Requests for Additional Information (RAIs) — the RAI response and resolution process can add 12–18 months to the schedule if documentation is not complete and internally consistent.</p>
+
+<h2>Property Restrictions During Decommissioning</h2>
+<p>§50.82(a)(8)(i)(B) requires NRC approval before the licensee transfers any ownership of land or structures that are part of the licensed facility. This affects D&D project planning significantly — portions of the site that are demonstrated to be radiologically clean cannot be sold or transferred for redevelopment until NRC concurs, even if the NRC license for those areas is technically severable from the overall facility license.
+    `.trim(),
+  },
+
+  {
+    slug: "10-cfr-50-75-decommissioning-funding-trust-fund",
+    title: "10 CFR 50.75: Decommissioning Funding Assurance — How Nuclear Plants Calculate and Certify the Trust Fund",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "Every nuclear power plant must maintain a decommissioning trust fund large enough to cover the full cost of decommissioning. 10 CFR 50.75 defines the NRC's minimum formula, the reporting cycle, and the consequences when trust fund projections fall short.",
+    tags: ["10 CFR 50.75", "Decommissioning Funding", "Trust Fund", "Nuclear Decommissioning", "NRC", "Cost Estimate", "Financial Assurance"],
+    toolCta: { label: "Decommissioning cost estimating tool:", text: "Decom Cost Estimator →", path: "/decom-cost-estimate" },
+    content: `
+<h2>The Regulatory Purpose of 10 CFR 50.75</h2>
+<p>Nuclear power plant decommissioning costs hundreds of millions to over a billion dollars — and those costs are incurred decades after the revenue-generating period ends. 10 CFR 50.75 is the NRC's mechanism for ensuring that funds are accumulated during plant operation so that decommissioning can be completed without burdening ratepayers, taxpayers, or the NRC's own budget. It requires licensees to demonstrate, on a recurring basis, that adequate financial assurance exists for decommissioning before the plant ever closes.</p>
+
+<h2>§50.75(b): The Minimum Funding Formula</h2>
+<p>The NRC provides a minimum decommissioning cost formula for commercial power reactors, updated periodically for cost escalation. The 2023 minimum amounts (before escalation factors) are approximately:</p>
+<ul>
+<li>Pressurized Water Reactor (PWR): $105M (for the smallest PWRs) to $155M base (adjusted for reactor size)</li>
+<li>Boiling Water Reactor (BWR): $90M to $135M base</li>
+</ul>
+<p>These base amounts are then multiplied by three escalation factors to convert to current-year dollars:</p>
+<ul>
+<li><strong>L (Labor escalation factor):</strong> Bureau of Labor Statistics Employment Cost Index for private industry, benchmarked to a reference year. Labor is the largest cost component of nuclear decommissioning (typically 40–50% of total costs).</li>
+<li><strong>E (Energy escalation factor):</strong> Bureau of Labor Statistics Producer Price Index for industrial power. Energy drives fuel costs for heavy equipment and facility operations during DECON.</li>
+<li><strong>W (Low-level waste burial factor):</strong> Energy Information Administration data on LLW disposal costs. LLW disposal has escalated more rapidly than general inflation due to site capacity constraints and Class B/C waste classification challenges.</li>
+</ul>
+<p>The escalated minimum = base × L × E × W. For a 1,100 MWe PWR in 2023, the NRC minimum formula typically yields $630M–$850M. However, this minimum is widely recognized as insufficient for actual decommissioning — site-specific cost estimates routinely exceed the minimum by 50–200% for older plants with higher contamination levels or complex radiological conditions.</p>
+
+<h2>Acceptable Financial Assurance Mechanisms: §50.75(e)</h2>
+<p>The NRC accepts five types of financial assurance:</p>
+<ol>
+<li><strong>Prepayment into an external trust fund:</strong> Most common for operating plants. Funds are in an irrevocable external trust, invested to grow to meet projected costs at retirement date.</li>
+<li><strong>External sinking fund with annual certification:</strong> Annual contributions to an external trust, with a certification that fund growth trajectory is adequate.</li>
+<li><strong>Statement of intent (government licensees only):</strong> Federal and state government licensees (DOE sites, state university research reactors) may use a statement of intent to allocate funds as necessary — without a pre-funded trust.</li>
+<li><strong>Surety bond, letter of credit, or insurance:</strong> Available but rarely used by large utilities; requires a creditworthy guarantor willing to provide a multi-hundred-million-dollar instrument.</li>
+<li><strong>NRC-approved combination:</strong> Any combination of above mechanisms, as long as the total assurance covers 100% of the projected cost.</li>
+</ol>
+
+<h2>Biennial Certification Requirements: §50.75(f)</h2>
+<p>Every 2 years, operating reactors must certify to the NRC that the decommissioning fund is adequate. The certification must include: current fund balance, projected future contributions and investment returns, projected decommissioning cost at retirement date, and a demonstration that the fund will be adequate when needed. If the fund is projected to be insufficient at retirement, the licensee must submit a plan within 120 days for making up the shortfall.</p>
+
+<h2>Site-Specific vs Formula-Based Estimates</h2>
+<p>§50.75(b) requires use of the NRC formula-based minimum, but §50.75(c) allows (and sometimes requires) a site-specific estimate when site-specific factors indicate costs will exceed the minimum. A site-specific estimate is required when: the plant has unusual contamination levels, complex radiological conditions (tritium migration, reactor coolant system contamination above average), or when the trust fund is below the minimum formula amount and the licensee claims a site-specific basis for lower costs. Site-specific estimates must be prepared by a qualified contractor using recognized cost estimating practices (AACE Class 1–3) and reviewed by the NRC technical staff.</p>
+
+<h2>Trust Fund Shortfalls: Enforcement and Consequences</h2>
+<p>Plants that have entered decommissioning frequently discover trust fund shortfalls due to LLW cost escalation and cost estimate updates after detailed site characterization. Options when a shortfall is identified: additional contributions (limited if the licensee no longer has operating revenue), rate case recovery (requires state PUC approval), litigation against former owners for D&D liability (common in asset sale/purchase agreements), NRC enforcement including potential suspension of decommissioning activities, or NRC use of its own funds in extreme cases (which triggers cost recovery actions against the licensee).
+    `.trim(),
+  },
+
+  {
+    slug: "nqa-1-2008-nuclear-quality-assurance-criteria",
+    title: "NQA-1-2008: Nuclear Quality Assurance — The 18 Requirements Every D&D QA Program Must Implement",
+    category: "Project Controls",
+    readTime: "7 min read",
+    excerpt: "NQA-1 is the implementation standard behind 10 CFR 50 Appendix B. Every nuclear D&D contractor operating under an NRC license or DOE contract must implement all 18 NQA-1 requirements — here's what each one demands in practice.",
+    tags: ["NQA-1", "Nuclear Quality Assurance", "10 CFR 50 Appendix B", "DOE", "QA Program", "Corrective Action", "Nuclear D&D"],
+    toolCta: { label: "Configuration management and change control tracking:", text: "Change Control Log →", path: "/change-control" },
+    content: `
+<h2>NQA-1's Relationship to 10 CFR 50 Appendix B</h2>
+<p>NQA-1-2008 (with 2009a addenda) is the ASME consensus standard that provides the implementation roadmap for the quality assurance criteria in 10 CFR 50 Appendix B and DOE Order 414.1D. The NRC uses the 18 criteria in Appendix B as the regulatory requirement; NQA-1 is how those criteria are implemented in practice. NRC-licensed facilities adopt NQA-1 in their Quality Assurance Plans (QAPs), and NRC inspectors evaluate facility QA programs against Appendix B criteria — but accept NQA-1 as the recognized implementation standard. DOE nuclear D&D contractors are required by DOE O 414.1D to use NQA-1 as their implementation standard.</p>
+
+<h2>The 18 Basic Requirements</h2>
+<p><strong>BR-1 Organization:</strong> Document the QA organization structure. QA function must have authority independent of production/operations to identify quality problems, initiate corrective action, recommend solutions, and verify implementation. The QA Manager cannot be subordinated to the project manager for day-to-day quality decisions.</p>
+<p><strong>BR-2 Quality Assurance Program:</strong> Written QA plan describing how all 18 requirements are implemented. Plan must be approved by senior management and kept current. Changes to the QA plan require the same approval level as the original.</p>
+<p><strong>BR-3 Design Control:</strong> Design input requirements documented before design begins. Design outputs (drawings, specifications, analyses) verified against inputs. Verification by an independent method: alternate calculation, testing, or review by a qualified person who did not originate the design. Interface control — when multiple organizations work on interconnected systems, interfaces must be identified and controlled.</p>
+<p><strong>BR-4 Procurement Document Control:</strong> All technical, quality, and regulatory requirements to be imposed on suppliers must be in procurement documents before purchase. Must specify applicable codes, standards, and QA requirements. Supplier QA program acceptance (audit, survey, or certificate review) required before placing orders for items or services affecting quality.</p>
+<p><strong>BR-5 Instructions, Procedures, and Drawings:</strong> All work activities affecting quality shall be performed in accordance with documented instructions, procedures, or drawings appropriate to the circumstances. This is the most frequently violated requirement — field activities performed from memory or verbal instruction without written procedure are the most common NRC enforcement citations.</p>
+<p><strong>BR-6 Document Control:</strong> Current, approved revision of each document must be at the point of use. Obsolete documents must be removed from use locations or marked obsolete. Only authorized personnel may change documents.</p>
+<p><strong>BR-7 Control of Purchased Material, Equipment, and Services:</strong> Receipt inspection or supplier qualification for all items affecting quality. Materials must be verified against procurement documents. Certificates of conformance (C of C) are acceptable in lieu of receipt inspection for standard commercial items when supported by supplier qualification.</p>
+<p><strong>BR-8 Identification and Control of Items:</strong> Materials, parts, and components must be identifiable throughout manufacture, installation, and use. Traceability to material certifications, heat numbers, or lot numbers required for safety-significant items.</p>
+<p><strong>BR-9 Control of Special Processes:</strong> Special processes — welding (AWS D1.1, ASME Section IX), NDE (RT, UT, MT, PT), heat treatment, special cleaning — must be performed by qualified personnel using qualified procedures. Process qualification records maintained.</p>
+<p><strong>BR-10 Inspection:</strong> Inspection activities planned and documented. Inspectors must be qualified and independent of those performing the work. Hold points (NRC or customer witness) identified in inspection plans. All inspection results, pass/fail criteria, and inspector identification recorded.</p>
+<p><strong>BR-11 Test Control:</strong> Tests performed to demonstrate items perform satisfactorily for service. Test procedures identify prerequisites, test parameters, acceptance criteria, and data recording requirements. Test results evaluated against acceptance criteria before item is released to service.</p>
+<p><strong>BR-12 Control of Measuring and Test Equipment:</strong> All instruments used for acceptance testing calibrated at established intervals against NIST-traceable standards. Calibration records include: instrument ID, calibration date, calibration due date, as-found/as-left readings, standards used. Items measured with out-of-calibration instruments must be evaluated for impact on quality.</p>
+<p><strong>BR-13 Handling, Storage, and Shipping:</strong> Special handling instructions for items with environmental or physical damage sensitivity. Contamination prevention for radiation-contaminated items. Shelf-life control for elastomers, lubricants, and chemicals.</p>
+<p><strong>BR-14 Inspection, Test, and Operating Status:</strong> Tags, stamps, labels, or routing cards indicating the current status of items — not yet inspected, inspected and accepted, held pending disposition, or rejected. Status must be clearly visible to prevent use of non-conforming items.</p>
+<p><strong>BR-15 Control of Nonconforming Items:</strong> Nonconforming Condition Report (NCR) process for items that do not meet requirements. Four dispositions: use-as-is (with engineering justification), repair (to meet original requirements), rework (to applicable code), or reject/scrap. Use-as-is and repair dispositions require documented engineering basis and designated approval authority.</p>
+<p><strong>BR-16 Corrective Action:</strong> Conditions Adverse to Quality (CAQs) identified and corrected. For Significant Conditions Adverse to Quality (SCAQs), root cause analysis required and corrective action must address root cause to prevent recurrence. Reports of SCAQs made to management levels with authority to resolve. The corrective action program (CAP) database is the primary document reviewed during external audits.</p>
+<p><strong>BR-17 Quality Assurance Records:</strong> Records that provide evidence that quality was achieved must be identified, collected, stored, and maintained. Retention periods specified: typically life of facility for nuclear safety-significant records; minimum 10 years for others. Records must be legible, complete, identifiable to the item or activity, and retrievable. Electronic records systems acceptable with appropriate controls for authenticity and retrieval.</p>
+<p><strong>BR-18 Audits:</strong> Planned, periodic internal audits of QA program implementation. External audits of supplier programs. Audit team members must be independent of the areas being audited. Findings documented, corrective actions tracked, audit closure verified. Audits must be conducted at a frequency adequate to verify program implementation — typically annually for major program elements.
+    `.trim(),
+  },
+
+  {
+    slug: "10-cfr-50-appendix-b-quality-assurance-nuclear-power",
+    title: "10 CFR 50 Appendix B: Quality Assurance Criteria for Nuclear Power Plants — What Each of the 18 Criteria Requires",
+    category: "Project Controls",
+    readTime: "7 min read",
+    excerpt: "10 CFR 50 Appendix B establishes 18 quality assurance criteria that apply to all safety-related structures, systems, and components at nuclear power plants and during decommissioning. It is the regulatory backbone behind NQA-1 and the most cited source of NRC enforcement actions.",
+    tags: ["10 CFR 50 Appendix B", "Nuclear QA", "Quality Assurance", "NRC", "Safety-Related", "Corrective Action", "MOC", "Design Control"],
+    toolCta: { label: "QA configuration management and change control:", text: "Change Control Log →", path: "/change-control" },
+    content: `
+<h2>Scope and Applicability</h2>
+<p>10 CFR 50 Appendix B (Quality Assurance Criteria for Nuclear Power Plants and Fuel Reprocessing Plants) applies to all activities affecting the quality of safety-related structures, systems, and components (SSCs) at NRC-licensed nuclear facilities. For decommissioning projects, the NRC requires a Decommissioning Quality Assurance Plan (DQAP) submitted as part of the PSDAR package, describing how Appendix B criteria apply to D&D activities. Activities affecting quality include: design, procurement, fabrication, handling, shipping, storing, cleaning, erecting, installing, inspecting, testing, operating, maintaining, repairing, refueling, and modifying safety-related SSCs.</p>
+<p>NQA-1-2008 is the voluntary consensus standard that provides implementation guidance for Appendix B. The NRC does not mandate the use of NQA-1, but accepts it as a recognized implementation approach. Many D&D contractors implement NQA-1 directly, citing Appendix B as the regulatory basis.</p>
+
+<h2>The Most Frequently Cited Criteria</h2>
+<p><strong>Criterion I (Organization):</strong> QA organization structure documented and approved by senior management. Persons performing quality activities must have sufficient authority to identify, control, and correct quality problems. The QA function must be independent of production/operations pressures — the QA manager cannot be pressured to accept nonconforming work on schedule grounds. The most common Criterion I violation: QA authority not exercised because QA personnel report to the same project manager as operations.</p>
+
+<p><strong>Criterion III (Design Control):</strong> Design inputs documented before design begins. Design outputs verified by methods independent of the original designer: (a) design review, (b) qualification testing, or (c) alternate calculations. Changes to approved designs must go through the same design control process as the original design — this is the direct basis for the 10 CFR 50.59 change evaluation process. Criterion III violations are common when field modifications are made without engineering review and documentation.</p>
+
+<p><strong>Criterion V (Instructions, Procedures, and Drawings):</strong> Activities affecting quality shall be prescribed by documented instructions, procedures, or drawings appropriate to the circumstances. This is the most commonly cited criterion in NRC enforcement actions. Typical violation scenario: a maintenance technician replaces a component using memory and experience rather than the approved maintenance procedure, and the replacement is performed out of sequence or with the wrong torque specification.</p>
+
+<p><strong>Criterion VI (Document Control):</strong> Only current, approved revisions of applicable instructions, procedures, specifications, and drawings are used. Outdated documents must be removed from use locations. The most common failure mode: multiple revisions of a drawing circulating in a shop, with workers using an obsolete revision that doesn't reflect the latest engineering change.</p>
+
+<p><strong>Criterion IX (Control of Special Processes):</strong> Welding, heat treating, and nondestructive examination must be performed by qualified personnel using qualified procedures. Procedure and personnel qualification records maintained and available for inspection. In nuclear D&D, this applies to structural welds on contaminated components being dismantled — welding through contaminated material requires both Criterion IX QA controls and ALARA planning.</p>
+
+<p><strong>Criterion XVI (Corrective Action):</strong> Conditions adverse to quality (CAQs) identified and corrected promptly. For <em>significant</em> conditions adverse to quality (SCAQs) — those with potential to compromise nuclear safety — root cause analysis required and corrective action must prevent recurrence. Written reports of SCAQs required to management with authority to resolve. Criterion XVI violations are often discovered during NRC inspections when the CAP database shows a recurring issue without evidence of root cause resolution, indicating the corrective action addressed symptoms rather than the underlying cause.</p>
+
+<h2>Graded Application to D&D Activities</h2>
+<p>Not all D&D activities are safety-related. The graded approach — applying QA requirements commensurate with the safety significance, complexity, and relative importance of the activity — allows licensees to focus rigorous QA on high-safety-significance activities (final status survey data collection, radiological record keeping, waste classification measurements) while applying less stringent controls to low-significance activities (site preparation, demolition of non-contaminated structures). The graded approach must be documented in the DQAP with the basis for each item's quality level designation.</p>
+
+<h2>Digital I&C and Software: Criterion III Extension</h2>
+<p>Modern D&D projects use software for DCGL calculations, dose assessment, WRS statistical testing, and FSS report generation. When this software is used for safety-significant decisions, Appendix B Criterion III design control applies to the software development and validation process. NRC Regulatory Guide 1.168 through 1.173 and NQA-1 Part II Subpart 2.14 provide the specific requirements for software quality assurance in nuclear applications — including requirements for software design description, V&V testing, configuration management, and anomaly tracking.
+    `.trim(),
+  },
+
+  {
+    slug: "doe-order-413-3b-capital-project-management-federal",
+    title: "DOE Order 413.3B: Capital Project Management — The CD-0 to CD-4 Critical Decision Gate Framework for Nuclear Projects",
+    category: "Project Controls",
+    readTime: "7 min read",
+    excerpt: "DOE Order 413.3B governs every DOE capital project above $10M — including nuclear D&D, waste processing, and new construction. The five Critical Decision gates define what technical and financial documentation must be in place before work can proceed.",
+    tags: ["DOE Order 413.3B", "Critical Decision", "Capital Project Management", "CD-0 CD-1 CD-2 CD-3 CD-4", "EVMS", "DOE Nuclear", "Project Controls"],
+    toolCta: { label: "EVM performance baseline and CPI/SPI dashboard:", text: "EVM Dashboard →", path: "/evm-dashboard" },
+    content: `
+<h2>What DOE Order 413.3B Governs</h2>
+<p>DOE Order 413.3B (Program and Project Management for the Acquisition of Capital Assets, Change 5 — 2023) defines the project management framework for all DOE programs and projects that acquire capital assets: buildings, equipment, infrastructure, and systems with a Total Project Cost (TPC) above $10M. It applies to DOE contractors as well as DOE federal employees who manage capital projects. For nuclear D&D projects — building demolition and decontamination, waste treatment facilities, spent fuel dry cask storage pads, tank closure at Hanford and SRS — DOE Order 413.3B is the framework that governs how project baselines are approved and how performance is monitored.</p>
+
+<h2>The Five Critical Decisions</h2>
+<p>Every DOE capital project must pass through five Critical Decisions (CDs), each requiring formal approval by the appropriate Acquisition Executive (AE). No project can advance to the next phase without CD approval.</p>
+
+<p><strong>CD-0: Approve Mission Need</strong> — The conceptual stage. Documents the minimum capability requirements and the justification for the project. No design work performed, no cost estimate required. The Mission Need Statement identifies the problem the project solves and why it cannot be solved by existing assets. CD-0 approval is required before any project funds are expended beyond mission analysis costs.</p>
+
+<p><strong>CD-1: Approve Alternative Selection and Cost Range</strong> — Conceptual design complete (typically 10–15% design). All viable alternatives evaluated (including no-action). A preferred alternative selected with documented technical and cost basis. Cost range is ±50% (AACE Class 5 estimate). Environmental review (NEPA) initiated. At this point, the project scope is not fixed — alternatives may still change through the preliminary design phase.</p>
+
+<p><strong>CD-2: Approve Performance Baseline</strong> — Preliminary design complete (typically 30–35% design). This is the most important CD: the Performance Measurement Baseline (PMB) is established and the project's budget, scope, and schedule are committed. Cost estimate is AACE Class 3 (±15%/+25% accuracy range). The EVMS (ANSI/EIA-748) must be in place for projects above $20M TPC. Independent Cost Estimate (ICE) required for projects above $100M. After CD-2, changes to the PMB require Baseline Change Proposals (BCPs) approved by the AE — this is where most D&D projects struggle, as characterization data frequently reveals scope beyond what was estimated at CD-2.</p>
+
+<p><strong>CD-3: Approve Start of Construction (or Execution)</strong> — Final design complete (90–100% design). Construction contract awarded. EVMS validated by DOE Integrated Project Team (IPT) review for projects above $20M. All regulatory approvals in place. CD-3 is the last opportunity to modify the project approach before physical work begins — changes after CD-3 require formal baseline change through the BCP process and AE approval.</p>
+
+<p><strong>CD-4: Approve Start of Operations / Project Completion</strong> — All construction/decommissioning work complete. Startup testing complete. Systems turned over to operations. For D&D projects, CD-4 corresponds to the NRC license termination or DOE facility release documentation. Final project cost and schedule performance documented in a Project Execution Summary.</p>
+
+<h2>EVMS Requirements by Project Size</h2>
+<p>DOE Order 413.3B §13 establishes tiered EVMS requirements:</p>
+<ul>
+<li><strong>TPC $10M–$20M:</strong> EVM principles applied but formal ANSI/EIA-748 EVMS not required. Monthly reporting with CPI and SPI trends.</li>
+<li><strong>TPC $20M–$100M:</strong> ANSI/EIA-748 compliant EVMS required. DOE IPT validation before CD-3. Monthly EVMS reports submitted to DOE project office.</li>
+<li><strong>TPC above $100M:</strong> All above, plus: monthly report to DOE Office of Project Assessment, ICE at CD-2 and updated at CD-3, External Independent Review (EIR) at appropriate milestones, entry into DOE's PARS II performance tracking system.</li>
+</ul>
+
+<h2>Baseline Change Management</h2>
+<p>The most common project management failure on DOE nuclear projects is inadequate baseline change management. When characterization data (soil sampling, building survey, waste tank characterization) reveals unexpected scope during execution, project managers often absorb scope growth by burning through contingency without formal BCPs — a violation of the baseline integrity requirements of DOE Order 413.3B. When the contingency is exhausted, the project submits an out-of-cycle BCP for AE approval of a budget increase. The AE review process takes 60–180 days, during which work may continue under stop-work uncertainty. The correct practice: issue BCPs for any scope change above defined thresholds (typically 5–10% of the affected control account) as soon as the change is identified, before contingency is consumed.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-31000-2018-risk-management-framework-guide",
+    title: "ISO 31000:2018 Risk Management: Principles, Framework, and Process for Engineering and Nuclear D&D Projects",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "ISO 31000:2018 is the universal risk management framework referenced by PMBOK, DOE 413.3B guidance, and nuclear D&D project management programs worldwide. Here's how to apply its three-component structure — principles, framework, and process — to project risk registers and quantitative risk analysis.",
+    tags: ["ISO 31000", "Risk Management", "Risk Register", "Risk Assessment", "Quantitative Risk", "Nuclear D&D", "Project Controls", "PMBOK"],
+    toolCta: { label: "Project risk register and three-point estimate tool:", text: "Risk Register →", path: "/risk-register" },
+    content: `
+<h2>ISO 31000's Role in the Risk Management Ecosystem</h2>
+<p>ISO 31000:2018 (Risk Management — Guidelines) provides the universal principles and framework for risk management that can be applied to any type of organization, any sector, and any type of risk. It is not a certification standard — there is no ISO 31000 certification — but it serves as the reference framework for PMBOK 7th edition risk management, AACE RP 40R-08 (risk analysis of contingency and management reserve), DOE Order 413.3B project risk guidance, and nuclear D&D project risk programs operating under NRC oversight.</p>
+
+<h2>Component 1: The 8 Principles</h2>
+<p>ISO 31000 §4 establishes that effective risk management must be: integrated (part of organizational decision-making, not a separate exercise), structured (consistent, comparable results), customized (tailored to context), inclusive (stakeholder input in risk identification), dynamic (anticipates changes and responds), uses best available information, considers human and cultural factors, and supports continual improvement. These principles define what risk management is for — not how to do it.</p>
+
+<h2>Component 2: The Framework</h2>
+<p>The framework (§5) is the organizational infrastructure that enables risk management: leadership commitment, policy, resources, accountability, integration into processes, and continual improvement of the framework itself. For nuclear D&D projects, the framework manifests as: a project risk management plan (approved by the project director), a risk management team with defined roles, integration of risk into the project schedule and EVMS control accounts, and quarterly risk register review cycles that feed into the DOE 413.3B baseline change process.</p>
+
+<h2>Component 3: The Risk Management Process</h2>
+<p>The process (§6) is the repeatable cycle applied to specific decisions and projects:</p>
+
+<p><strong>Communication and Consultation (§6.2):</strong> Stakeholders are involved throughout, not just at risk identification workshops. For nuclear D&D, stakeholders include: the NRC/DOE project manager, regulators, community groups, the workforce, and the cleanup science and technology community. Different stakeholders perceive risks differently — regulatory risk, community health risk, and schedule risk are not always aligned.</p>
+
+<p><strong>Scope, Context, and Criteria (§6.3):</strong> Define the boundaries of what will be analyzed, the internal and external context, and the risk criteria (what levels of risk are acceptable or intolerable). For D&D projects, risk criteria include: regulatory thresholds (ALARA, 25 mrem/yr license termination limit), financial thresholds (NRC trust fund sufficiency), and schedule thresholds (DOE Critical Decision dates).</p>
+
+<p><strong>Risk Assessment (§6.4):</strong> Three sequential activities:
+<ul>
+<li><strong>Risk identification:</strong> Generate a comprehensive list of risks and their sources. Techniques: brainstorming, expert interviews, historical project data review, HAZOP, assumptions analysis, checklist-based identification. For nuclear D&D: common risk sources include unexpected characterization findings (higher contamination levels), regulatory changes, LLW disposal site availability, groundwater plume expansion, and workforce availability.</li>
+<li><strong>Risk analysis:</strong> Determine likelihood and consequence for each identified risk. Qualitative (High/Med/Low matrix) is adequate for initial screening. Quantitative analysis (three-point estimates, Monte Carlo simulation) required for cost and schedule impacts on major project risks. AACE three-point estimate: Optimistic, Most Likely, Pessimistic → mean = (O + 4M + P)/6.</li>
+<li><strong>Risk evaluation:</strong> Compare risk levels against criteria. Risks above the tolerable threshold require treatment; risks in the ALARA zone are treated if cost-effective; acceptable risks are monitored.</li>
+</ul>
+
+<p><strong>Risk Treatment (§6.5):</strong> Options: avoid (eliminate the source of risk — often the most reliable but most costly), reduce likelihood, reduce consequence, share/transfer (insurance, contractual risk allocation), accept (with contingency reserve). Each treatment option creates residual risk and may create new secondary risks — the treated risk must be reassessed after treatment.</p>
+
+<p><strong>Monitoring and Review (§6.6):</strong> Risk register reviewed quarterly at minimum. Risks may change status as projects advance — a risk that was highly uncertain at CD-1 may be well-characterized by CD-3. New risks emerge as work progresses and early assumptions are validated or refuted.</p>
+
+<h2>Connection to EVMS Contingency Management</h2>
+<p>ISO 31000 risk analysis directly feeds EVMS contingency and management reserve decisions. Identified risks with quantified cost impacts are the basis for: (1) work package contingency — risk-adjusted budget within the PMB for known-unknown risks on specific control accounts; (2) management reserve — budget held above the PMB for unknown-unknown risks. The total risk-adjusted cost = base estimate + contingency (quantified risks) + management reserve. Monte Carlo simulation of cost and schedule risks produces a probability distribution — the 80th percentile is often used as the project budget with the difference between P80 and P50 held as reserve.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-bpvc-section-viii-div1-pressure-vessel-design",
+    title: "ASME BPVC Section VIII Division 1: Shell Thickness, MAWP, Nozzle Reinforcement, and PSV Sizing Connection",
+    category: "Mechanical",
+    readTime: "7 min read",
+    excerpt: "Section VIII Division 1 is the design code for 99% of unfired pressure vessels in the US. Here's the complete sequence: required wall thickness from internal pressure, MAWP calculation, nozzle reinforcement area check, and how vessel design drives pressure safety valve selection.",
+    tags: ["ASME BPVC", "Section VIII", "Pressure Vessel", "MAWP", "Wall Thickness", "Nozzle Reinforcement", "PSV Sizing", "UG-27"],
+    toolCta: { label: "Pressure vessel wall thickness, MAWP, and PSV sizing:", text: "Pressure Vessel Design Calculator →", path: "/pressure-vessel-design" },
+    content: `
+<h2>Scope and Division Selection</h2>
+<p>ASME Boiler and Pressure Vessel Code (BPVC) Section VIII covers unfired pressure vessels operating above 15 psig (below 15 psig is atmospheric; the jurisdictional pressure varies by state). Section VIII has three divisions:</p>
+<ul>
+<li><strong>Division 1:</strong> Maximum 3,000 psig typical, uses allowable stress from lower basis (joint efficiency factors, no detailed stress analysis required). Most common — applies to standard process vessels, heat exchangers, storage vessels, separators.</li>
+<li><strong>Division 2:</strong> Alternative rules — higher allowable stresses (2/3 yield vs 1/4 tensile for Div 1), requires detailed stress analysis per ASME fatigue curves. Used when weight reduction is critical or operating pressure exceeds Div 1 practical limits.</li>
+<li><strong>Division 3:</strong> Ultra-high pressure (>10,000 psig). Autoclave design, isostatic presses, explosives testing vessels.</li>
+</ul>
+
+<h2>Cylindrical Shell Under Internal Pressure: UG-27</h2>
+<p>The fundamental design equation for cylindrical shells (Section UG-27(c)(1) — circumferential stress governs for D/t > 10):</p>
+<p><strong>t = PR / (SE − 0.6P)</strong></p>
+<p>Where: t = minimum required thickness (in), P = internal design pressure (psig), R = inside radius (in), S = maximum allowable stress (psi) from Section II-D tables, E = joint efficiency from Table UW-12 (1.0 for seamlessly formed or full radiography, 0.85 for double-welded butt joint with spot RT, 0.70 for single-welded with backing).</p>
+<p><strong>Worked example:</strong> Natural gas separator, 300 psig design pressure, 24" ID carbon steel (A-516-70), 400°F design temperature, full radiography (E = 1.0). From Section II-D Table 1A: S = 16,600 psi for A-516-70 at 400°F.</p>
+<p>t = (300 × 12) / (16,600 × 1.0 − 0.6 × 300) = 3,600 / 16,420 = 0.219 in</p>
+<p>Add 0.125" corrosion allowance → t_ordered = 0.344 in → use 3/8" (0.375 in) nominal plate.</p>
+
+<h2>Maximum Allowable Working Pressure (MAWP)</h2>
+<p>MAWP is calculated from the actual thickness minus corrosion allowance, solving for P:</p>
+<p><strong>P = SEt / (R + 0.6t)</strong></p>
+<p>For our example with 0.375" actual, 0.125" CA → teff = 0.250": MAWP = (16,600 × 1.0 × 0.250) / (12 + 0.6 × 0.250) = 4,150 / 12.15 = 342 psig. The PSV set pressure must be ≤ 342 psig (the MAWP). Design pressure (300 psig) < MAWP (342 psig) ✓.</p>
+
+<h2>Nozzle Reinforcement: UG-36 through UG-45</h2>
+<p>Every opening in a vessel shell weakens it — the removed metal must be compensated by reinforcing metal within a defined zone. The reinforcement area requirement (UG-37):</p>
+<p><strong>A_required = d × t_r × F</strong></p>
+<p>Where d = finished diameter of opening (in), t_r = required thickness of shell (from UG-27, before CA), F = correction factor for nozzle orientation (1.0 for radial nozzle in cylindrical shell).</p>
+<p>Available reinforcing areas from: (1) excess vessel shell thickness within 2d of nozzle centerline, (2) excess nozzle neck thickness within 2.5 times nozzle thickness above and below the vessel OD, (3) external reinforcing pad (reppad) within the reinforcement zone, (4) integral weld metal. Sum of available areas must equal or exceed A_required.</p>
+
+<h2>Joint Efficiency and Radiographic Examination</h2>
+<p>Joint efficiency E directly affects vessel wall thickness and cost. Choosing full radiographic examination (E = 1.0 vs. spot RT at E = 0.85) reduces the required wall thickness by 15%: for our example, full RT thickness = 0.219 in vs. spot RT = 0.258 in. For thick-walled vessels at high pressure, the material cost savings from thinner wall can significantly exceed the radiography cost — especially for alloy steel vessels where plate costs $5–15/lb.</p>
+
+<h2>PSV Sizing Connection: UG-125 through UG-136</h2>
+<p>ASME Section VIII requires that every pressure vessel be protected by a pressure relief device that opens before pressure exceeds the MAWP by more than the allowed overpressure. The PSV must be sized (per API 520 Part I methodology) to handle the governing relief scenario — typically fire exposure for liquid-containing vessels — while maintaining vessel pressure below:</p>
+<ul>
+<li>110% of MAWP for single PSV during fire or process upset (10% overpressure)</li>
+<li>116% of MAWP when multiple PSVs required for supplemental relief</li>
+<li>121% of MAWP maximum accumulation for fire case with supplemental PSV</li>
+</ul>
+<p>The PSV set pressure must not exceed MAWP. The PSV must be stamped with the ASME UV symbol if installed on an ASME Section VIII vessel and must be National Board certified. The orifice size selected from API 526 standard orifice designations must provide required capacity at the relieving pressure (MAWP × overpressure factor).
+    `.trim(),
+  },
+
+  {
+    slug: "api-520-part-1-relief-valve-sizing-orifice-area",
+    title: "API 520 Part I: Pressure Safety Valve Sizing — Orifice Area Calculations for Vapor, Liquid, and Steam",
+    category: "Mechanical",
+    readTime: "7 min read",
+    excerpt: "API 520 is the sizing standard for every pressure safety valve in the process industry. Here's the complete orifice area calculation sequence for gas/vapor, steam, and liquid service — including the discharge coefficient, backpressure correction, and standard orifice designation from API 526.",
+    tags: ["API 520", "PSV Sizing", "Relief Valve", "Pressure Safety Valve", "Orifice Area", "API 526", "Process Safety", "Pressure Vessel"],
+    toolCta: { label: "PSV orifice area calculator for vapor, liquid, and steam:", text: "PSV Sizing Calculator →", path: "/psv-sizing" },
+    content: `
+<h2>API 520 vs ASME Section VIII: Who Does What</h2>
+<p>ASME BPVC Section VIII (UG-125 through UG-136) establishes the requirement to install pressure relief devices and defines the maximum accumulation pressure. API Standard 520 Part I (2020) provides the engineering methodology to calculate the required orifice area for that relief device. API 526 provides the standard orifice sizes and valve dimensions. API 521 covers relief system design (headers, flares, knockout drums). In practice, the sizing engineer uses API 520 to calculate minimum area, selects the next-larger standard orifice from API 526, and verifies the vessel meets ASME Section VIII protection requirements.</p>
+
+<h2>Vapor/Gas Sizing: §5.6</h2>
+<p>For gas or vapor in critical flow (outlet pressure < 55% of inlet absolute pressure for air/diatomic gases):</p>
+<p><strong>A = W / (C × Kd × P1 × Kb) × √(T × Z / M)</strong></p>
+<p>Where: A = required orifice area (in²), W = required relieving capacity (lb/hr), C = gas constant function of specific heat ratio k (Table 3 in API 520 — for air k=1.4, C=356), Kd = effective discharge coefficient (0.975 per §5.6.3 for conformance to ASME), P1 = absolute relieving pressure = set pressure × (1 + overpressure fraction) + 14.7 psia, Kb = backpressure correction factor (1.0 for conventional valves with <10% backpressure, from Fig. 31 for balanced bellows or pilot valves), T = inlet temperature (°R = °F + 460), Z = compressibility factor, M = molecular weight.</p>
+
+<p><strong>Example — natural gas PSV sizing:</strong> Blocked outlet scenario, 15,000 lb/hr relief required. Methane (M=16, k=1.27, C=343, Z=0.92). Set pressure = 500 psig, 10% overpressure: P1 = 500 × 1.1 + 14.7 = 564.7 psia. T = 100°F = 560°R. Backpressure = 20 psig (conventional valve, Kb = 1.0).</p>
+<p>A = 15,000 / (343 × 0.975 × 564.7 × 1.0) × √(560 × 0.92 / 16) = 15,000 / 188,773 × √32.2 = 0.0795 × 5.67 = 0.451 in²</p>
+<p>Next standard orifice from API 526: G orifice = 0.503 in² → specify API 526, orifice G, 500 psig set pressure.</p>
+
+<h2>Steam Sizing: §5.7</h2>
+<p>For saturated or superheated steam, API 520 provides a simplified equation using the Napier formula with correction factors:</p>
+<p><strong>A = W / (51.45 × Kd × P1 × Kb × Ksh × Kn)</strong></p>
+<p>Where: Ksh = superheat correction factor from Table 5 (1.0 for saturated steam; 0.93 at 200°F superheat, 300 psig; lower for higher superheat), Kn = Napier equation correction factor (1.0 above 1515 psia; applies Napier deviation correction for near-critical steam).</p>
+<p><strong>Example — saturated steam at 200 psig:</strong> 50,000 lb/hr relief, 10% overpressure: P1 = 200 × 1.1 + 14.7 = 234.7 psia. Saturated steam: Ksh = 1.0, Kn = 1.0.</p>
+<p>A = 50,000 / (51.45 × 0.975 × 234.7 × 1.0 × 1.0 × 1.0) = 50,000 / 11,771 = 4.25 in²</p>
+<p>API 526 standard orifice: P (6.38 in²) — next size above 4.25 in².</p>
+
+<h2>Liquid Sizing: §5.8</h2>
+<p>Liquid PSVs (spring-loaded valves specifically rated for liquid service — full-lift or semi-lift): </p>
+<p><strong>A = Q / (38 × Kd × Kw × Kc × Kv) × √(G / ΔP)</strong></p>
+<p>Where: Q = flow rate (US gpm), Kd = 0.65 (liquid discharge coefficient), Kw = backpressure correction for balanced bellows valves (1.0 for conventional), Kc = combination capacity factor (0.9 if rupture disk upstream of PSV, else 1.0), Kv = viscosity correction factor (1.0 for water-like fluids, must be iterated for viscous service), G = specific gravity (water = 1.0), ΔP = overpressure (psig) = set pressure × overpressure fraction.</p>
+
+<h2>Standard Orifice Designations: API 526</h2>
+<table>
+<tr><th>Orifice</th><th>Area (in²)</th><th>Orifice</th><th>Area (in²)</th></tr>
+<tr><td>D</td><td>0.110</td><td>L</td><td>2.853</td></tr>
+<tr><td>E</td><td>0.196</td><td>M</td><td>3.600</td></tr>
+<tr><td>F</td><td>0.307</td><td>N</td><td>4.340</td></tr>
+<tr><td>G</td><td>0.503</td><td>P</td><td>6.380</td></tr>
+<tr><td>H</td><td>0.785</td><td>Q</td><td>11.05</td></tr>
+<tr><td>J</td><td>1.287</td><td>R</td><td>16.00</td></tr>
+<tr><td>K</td><td>1.838</td><td>T</td><td>26.00</td></tr>
+</table>
+<p>Always select the next-larger standard orifice above the calculated minimum area. Over-sizing (two or more sizes above minimum) can cause chattering and premature wear — PSV should operate at 80–100% of rated capacity at maximum relieving conditions. If this range cannot be achieved with a single valve, consider parallel valves with split set pressures (primary at MAWP, secondary at MAWP + 5%) to share the load.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-61508-functional-safety-sil-determination-guide",
+    title: "IEC 61508: Functional Safety — SIL Determination, Architectural Constraints, and the Safety Lifecycle",
+    category: "Industrial",
+    readTime: "8 min read",
+    excerpt: "IEC 61508 is the parent standard for all functional safety of electronic safety systems — from SIL 1 machine guarding to SIL 3 nuclear plant protection systems. Here's how SIL is determined from risk assessment, what architectural constraints each SIL requires, and why proof test intervals matter more than most engineers realize.",
+    tags: ["IEC 61508", "Functional Safety", "SIL", "Safety Integrity Level", "MTBF", "PFD", "Safety Lifecycle", "E/E/PE Systems"],
+    toolCta: { label: "MTBF and availability calculation for safety systems:", text: "MTBF Calculator →", path: "/mtbf-calculator" },
+    content: `
+<h2>What IEC 61508 Covers</h2>
+<p>IEC 61508:2010 (Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems) is the international framework standard for functional safety — the umbrella under which all sector-specific functional safety standards are developed. IEC 61511 (process industry), IEC 62061 (machinery), EN 50129 (railways), and ISO 26262 (automotive) are all derived from IEC 61508. The standard applies to any safety function implemented by an electrical, electronic, or programmable electronic system (E/E/PE) — from a simple hardwired relay interlock to a complex PLC-based safety instrumented system.</p>
+
+<h2>Safety Integrity Level (SIL): The Core Metric</h2>
+<p>SIL quantifies the required reliability of a safety function. There are 4 SIL levels, each specifying a target probability of failure:</p>
+<table>
+<tr><th>SIL</th><th>Low Demand Mode (PFD)</th><th>Continuous Mode (PFH per hour)</th><th>Risk Reduction Factor</th></tr>
+<tr><td>1</td><td>10⁻¹ to 10⁻²</td><td>10⁻⁵ to 10⁻⁶</td><td>10 to 100</td></tr>
+<tr><td>2</td><td>10⁻² to 10⁻³</td><td>10⁻⁶ to 10⁻⁷</td><td>100 to 1,000</td></tr>
+<tr><td>3</td><td>10⁻³ to 10⁻⁴</td><td>10⁻⁷ to 10⁻⁸</td><td>1,000 to 10,000</td></tr>
+<tr><td>4</td><td>10⁻⁴ to 10⁻⁵</td><td>10⁻⁸ to 10⁻⁹</td><td>10,000 to 100,000</td></tr>
+</table>
+<p><strong>Low demand mode:</strong> The safety function is demanded infrequently (less than once per year). The PSV on a pressure vessel demanding less than annually is low demand mode. The relevant metric is PFD (Probability of Failure on Demand) — the probability that the safety function fails to operate when demanded.</p>
+<p><strong>Continuous/high demand mode:</strong> The safety function operates continuously or is demanded more than once per year. A safety relay in machinery guarding that trips every time the guard is opened is high demand mode. The relevant metric is PFH (Probability of dangerous Failure per Hour).</p>
+
+<h2>How SIL Is Determined: Risk Assessment Methods</h2>
+<p>IEC 61508 Part 1 §7.4 requires a hazard and risk assessment to determine the required SIL. The standard provides two approaches:</p>
+<p><strong>Qualitative (Risk Graph or Risk Matrix):</strong> IEC 61508 Annex D provides a risk graph with four parameters: consequence (C1-C4), frequency of exposure (F1-F2), probability of avoiding hazard (P1-P2), and demand rate (W1-W3). The intersection of these parameters yields a required SIL or "no special requirements." Simple, widely used for initial SIL determination.</p>
+<p><strong>Quantitative (LOPA — Layer of Protection Analysis):</strong> More rigorous. Determine initiating event frequency, apply PFD of each independent protection layer (IPL), compare to tolerable risk target. Required SIL = tolerable risk / (initiating event frequency × IPL products). LOPA is required when a qualitative approach doesn't differentiate adequately between scenarios.</p>
+<p>SIL 4 is extremely rare outside of nuclear applications and is generally not achievable with standard PLCs and field devices — it requires redundant, diverse, and periodically tested systems with extremely low failure rates.</p>
+
+<h2>Architectural Constraints: Hardware Safety Requirements</h2>
+<p>Even if the calculated PFD meets a SIL target, IEC 61508 Part 2 §11 imposes architectural constraints that limit achievable SIL based on hardware design. Two routes:</p>
+<p><strong>Route 1H (Hardware Fault Tolerance approach):</strong> Based on the Safe Failure Fraction (SFF) — the proportion of failures that are safe (detected or benign) vs. dangerous. For each SIL level, minimum Hardware Fault Tolerance (HFT) is specified by component type:</p>
+<table>
+<tr><th>SIL</th><th>Type A SFF ≥ 90%</th><th>Type A SFF 60-90%</th><th>Type B (complex) SFF ≥ 90%</th></tr>
+<tr><td>1</td><td>HFT ≥ 0</td><td>HFT ≥ 0</td><td>HFT ≥ 1</td></tr>
+<tr><td>2</td><td>HFT ≥ 0</td><td>HFT ≥ 1</td><td>HFT ≥ 1</td></tr>
+<tr><td>3</td><td>HFT ≥ 1</td><td>HFT ≥ 1</td><td>HFT ≥ 2</td></tr>
+</table>
+<p>Type A components are simple (discrete components, simple logic elements). Type B are complex (microprocessors, PLCs, field buses). Most modern SIS logic solvers are Type B, meaning SIL 2 requires HFT ≥ 1 (redundant processor or 1oo2 voting logic).</p>
+
+<h2>Proof Test Interval: Where Most SIL Calculations Break Down</h2>
+<p>The PFD of a safety function is directly dependent on the proof test interval T₁. For a 1oo1 system (single channel, low demand mode):</p>
+<p><strong>PFDavg = λDU × T₁ / 2</strong></p>
+<p>Where λDU = dangerous undetected failure rate (per hour). If λDU = 1×10⁻⁶ /hr and T₁ = 2 years (17,520 hours): PFDavg = 1×10⁻⁶ × 8,760 = 8.76×10⁻³ → SIL 1 (just barely). Reducing proof test to 1 year: PFDavg = 4.38×10⁻³ → still SIL 1 with more margin.</p>
+<p>Critically: the proof test coverage (PTC) — fraction of dangerous failures actually revealed by the test — determines λDU_effective = λDU × (1 − PTC). A proof test that reveals 80% of dangerous failures leaves 20% of failures undetected, with λDU_effective = 0.2 × λDU. SIL verification must account for actual proof test coverage, not assumed 100% coverage. Partial stroke testing of emergency shutdown valves (ESVs) is a common technique that achieves 60–80% PTC without requiring full stroke (which would interrupt production).
+    `.trim(),
+  },
+
+  {
+    slug: "iec-61511-safety-instrumented-systems-process-industry",
+    title: "IEC 61511: Safety Instrumented Systems — LOPA, SIF Architecture, and Proof Testing for Process Plants",
+    category: "Industrial",
+    readTime: "7 min read",
+    excerpt: "IEC 61511 is the process industry application of IEC 61508 — covering how to define Safety Instrumented Functions, perform LOPA to determine SIL requirements, design 1oo2 and 2oo3 architectures, and structure proof test programs that maintain SIL compliance over the system lifecycle.",
+    tags: ["IEC 61511", "SIS", "Safety Instrumented System", "LOPA", "SIF", "SIL", "Process Safety", "Final Element", "Proof Testing"],
+    toolCta: { label: "Control loop response and PID tuning calculator:", text: "Control Loop Response →", path: "/control-loop-response" },
+    content: `
+<h2>IEC 61511 vs IEC 61508: The Scope Boundary</h2>
+<p>IEC 61511:2016 (Safety Instrumented Systems for the Process Industry Sector) is Part 1-3 of the process sector adaptation of IEC 61508. The key difference: IEC 61511 allows use of prior use / proven-in-use data for hardware components (rather than requiring full IEC 61508 component certification), recognizing that the process industry has decades of field data on instruments like pressure transmitters and solenoid valves. A Rosemount 3051 pressure transmitter used in a validated SIS application is acceptable under IEC 61511 Part 1 §6.2 on the basis of prior use data, without requiring full IEC 61508 Part 2 certification of the device.</p>
+
+<h2>The Safety Lifecycle</h2>
+<p>IEC 61511 Part 1 §5 defines a 16-stage safety lifecycle from hazard analysis through decommissioning. The lifecycle is an engineering management framework, not a documentation checklist — the depth of each stage scales with the SIL requirement and consequence severity. Critical stages:</p>
+<ul>
+<li><strong>Stage 1–3: Hazard and Risk Assessment</strong> — HAZOP (IEC 61882) or equivalent, Layer of Protection Analysis (LOPA) to determine required SIL for each Safety Instrumented Function (SIF).</li>
+<li><strong>Stage 4: Safety Requirements Specification (SRS)</strong> — Defines each SIF: safe state, initiating event, SIL requirement, response time, spurious trip rate tolerance, proof test interval, diagnostic coverage requirement.</li>
+<li><strong>Stage 5–8: SIS Design</strong> — Hardware architecture, logic solver selection, software design, installation design. Must verify that the designed architecture achieves the required PFD and meets architectural constraints.</li>
+<li><strong>Stage 9–10: FAT, SIT, and Pre-Startup Safety Review</strong> — Factory acceptance test of logic solver, system integration test with field devices, PSSR before commissioning.</li>
+<li><strong>Stage 11: Operation and Maintenance</strong> — Proof testing program, management of change, periodic functional safety assessment.</li>
+</ul>
+
+<h2>LOPA: Layer of Protection Analysis Methodology</h2>
+<p>LOPA is the most widely used quantitative method for determining SIL requirements under IEC 61511. The LOPA worksheet for each scenario:</p>
+<ol>
+<li><strong>Initiating event and frequency:</strong> Example: control valve CV-301 fails open due to instrument air failure → 0.1/yr (from OREDA or plant history)</li>
+<li><strong>Consequence:</strong> Reactor overpressure → catastrophic release → potential fatality → intolerable</li>
+<li><strong>Existing independent protection layers (IPLs):</strong> Each IPL must be: (a) independent of the initiating event, (b) auditable with documented PFD, (c) capable of preventing the consequence on its own without human action. Typical IPL PFDs: BPCS with operator response to alarm = 0.1; basic PSV = 0.01; dike containment = 0.1</li>
+<li><strong>Intermediate event frequency after IPLs:</strong> 0.1/yr × 0.1 (BPCS) × 0.01 (PSV) = 1×10⁻⁴/yr</li>
+<li><strong>Tolerable risk target:</strong> For fatality to worker = 1×10⁻⁴/yr per scenario (typical ALARP upper bound)</li>
+<li><strong>Required PFD for SIF:</strong> 1×10⁻⁴ / 1×10⁻⁴ = 1.0 → No SIF required for this scenario as modeled. If tolerable target is 1×10⁻⁵: required PFD = 1×10⁻⁵/1×10⁻⁴ = 0.1 → SIL 1</li>
+</ol>
+
+<h2>SIF Architecture: 1oo1, 1oo2, 2oo3 Voting</h2>
+<table>
+<tr><th>Architecture</th><th>Description</th><th>PFD Effect</th><th>Spurious Trip Effect</th></tr>
+<tr><td>1oo1</td><td>Single channel — trip if channel fails dangerous</td><td>Baseline</td><td>Baseline</td></tr>
+<tr><td>1oo2</td><td>Trip if either of 2 channels detects hazard</td><td>Lower (HFT=1)</td><td>Higher (any channel)</td></tr>
+<tr><td>2oo2</td><td>Trip only if both channels detect hazard</td><td>Higher (no redundancy)</td><td>Lower</td></tr>
+<tr><td>2oo3</td><td>Trip if 2 of 3 channels detect hazard</td><td>Lower than 1oo1 (HFT=1)</td><td>Lower than 1oo2</td></tr>
+</table>
+<p>1oo2 improves SIL (reduces PFD) but increases spurious trips (process upsets). 2oo3 improves SIL while maintaining tolerable spurious trip rate — preferred for SIL 2 process applications where spurious trips are costly or dangerous. 2oo3 also enables online maintenance: one channel can be taken offline for testing while 2oo2 voting continues.</p>
+
+<h2>Proof Testing: Maintaining SIL Compliance Over Time</h2>
+<p>Proof tests must verify the entire SIF from sensor through logic solver through final element. Common techniques:</p>
+<ul>
+<li><strong>Full functional test:</strong> Simulate the initiating condition (apply test pressure above the trip setpoint to the transmitter) and verify the final element (valve) fully closes. Full proof test coverage but requires process isolation or shutdown.</li>
+<li><strong>Partial stroke test (PST):</strong> Stroke the valve 10–20% of travel while the process runs. Detects valve seat problems and actuator failures without full stroke. Typically 60–80% proof test coverage. PST records must show valve movement, response time, and return to operating position.</li>
+<li><strong>Bypass test:</strong> Bypass one channel of a redundant system, test it at full coverage, restore it, test the other channel. Maintains partial protection during testing.</li>
+</ul>
+<p>Proof test records are the primary evidence during IEC 61511 functional safety assessments (FSAs) that the SIS is maintaining its required SIL. Missing proof test records, uncompleted tests, or test procedures that don't actually verify the safety function (e.g., testing the trip relay in isolation rather than the complete SIF loop) are the most common FSA findings.
+    `.trim(),
+  },
+
+  {
+    slug: "nist-sp-800-82-ics-scada-cybersecurity-guide",
+    title: "NIST SP 800-82 Rev 3: Securing ICS, SCADA, and OT Networks in Nuclear and Industrial Facilities",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "Industrial control systems (SCADA, DCS, PLCs) were designed for availability, not security — and they run in environments where a patch can crash a reactor protection system. NIST 800-82 Rev 3 defines the OT-specific security controls that bridge that gap without destroying availability.",
+    tags: ["NIST 800-82", "ICS Security", "SCADA Security", "OT Cybersecurity", "PLC", "DCS", "Industrial Cybersecurity", "NERC CIP"],
+    toolCta: { label: "CI/CD pipeline security and vulnerability management:", text: "CI Pipeline Analyzer →", path: "/ci-pipeline" },
+    content: `
+<h2>Why OT Security Requires a Different Approach</h2>
+<p>Information Technology (IT) security prioritizes the CIA triad in this order: Confidentiality, Integrity, Availability. Operational Technology (OT) — the PLCs, RTUs, SCADA servers, and DCS that control physical processes — reverses that priority: Availability, Integrity, Confidentiality. A SCADA system that goes offline to apply a security patch causes real-world consequences: a reactor trips, a pipeline loses pressure, a dam loses gate control. A data breach of the same SCADA historian is a serious incident but the plant keeps running. This fundamental difference means IT security practices cannot be directly applied to OT environments without modification.</p>
+
+<h2>The ICS Reference Architecture: 5 Levels</h2>
+<p>NIST 800-82 Rev 3 (2023) uses the Purdue Enterprise Reference Architecture as the organizing framework for ICS network segmentation:</p>
+<ul>
+<li><strong>Level 0 — Field Devices:</strong> Sensors (pressure transmitters, flowmeters, RTDs), actuators (control valves, motor starters), analyzers. Physical connection to the process. Protocol: 4-20mA, Profibus, Foundation Fieldbus, HART, Modbus RTU.</li>
+<li><strong>Level 1 — Basic Control:</strong> PLCs, RTUs, local HMIs, safety controllers. Real-time control of Level 0 devices. Protocols: Modbus TCP, EtherNet/IP, PROFINET, DNP3. Scan times: 10–500ms.</li>
+<li><strong>Level 2 — Area Supervision:</strong> SCADA servers, engineering workstations, process historians. Collect and display Level 1 data; operators interact here. Protocols: OPC-UA, OPC-DA, proprietary SCADA protocols.</li>
+<li><strong>Level 3 — Manufacturing Operations:</strong> Batch management, MES (Manufacturing Execution System), laboratory information systems, production reporting. Business-aware but plant-facing.</li>
+<li><strong>Level 4 — Enterprise:</strong> ERP (SAP, Oracle), corporate network, email, internet. IT domain. Must be segregated from OT with a DMZ.</li>
+</ul>
+<p>The DMZ between Levels 3 and 4 is the most critical security boundary. Data flows from Level 2/3 (process data, historian) to Level 4 (business reporting) should be one-way — implemented via data diodes (hardware-enforced unidirectional gateways like Waterfall or Owl Cyber Defense) or tightly controlled jump servers with no persistent connections.</p>
+
+<h2>Key OT Security Controls: §6.2 of NIST 800-82</h2>
+<p><strong>AC-2/AC-3 Account Management:</strong> Dedicated OT accounts separate from IT accounts. No shared credentials between operators (operator accountability). MFA for all remote access to OT network. Privileged access management for engineering workstation access. Disable or rename default vendor accounts immediately after installation.</p>
+<p><strong>CM-6 Configuration Management:</strong> Golden image backups of all PLC logic, SCADA server configurations, and HMI graphics. Store backups offline (not on the same network as operating systems). Change control process for any modifications — unauthorized PLC logic changes are a top attack vector. OT systems should run in read-only mode except during authorized maintenance windows.</p>
+<p><strong>SI-3 Malware Protection:</strong> Application whitelisting (only approved executables can run on SCADA servers) preferred over traditional antivirus — AV signature updates can break OT software and are difficult to test. Claroty, Dragos, Nozomi, and Tenable OT provide passive network monitoring without scanning endpoints.</p>
+<p><strong>RA-5 Vulnerability Scanning:</strong> Active scanning of OT networks with traditional vulnerability scanners (Nessus, Qualys) can crash PLCs by overwhelming their limited TCP/IP stacks. Use passive monitoring only in Level 0–2. Vendor-provided vulnerability assessments for specific device models are preferred over general network scans.</p>
+<p><strong>IR-4 Incident Response:</strong> OT-specific incident response plan separate from IT IR plan. OT incidents require different containment — isolating a PLC from the network may be worse than leaving it in place if isolation causes process loss of control. Incident response must consider consequence to the physical process before network actions.</p>
+
+<h2>Remote Access: The Highest-Risk OT Attack Vector</h2>
+<p>Vendor remote access — for system updates, diagnostics, and support — is consistently identified as the leading attack pathway into OT networks. Best practices per NIST 800-82:</p>
+<ul>
+<li>Dedicated jump server (bastion host) in the DMZ — no direct remote connections to OT from internet</li>
+<li>Session recording for all remote access sessions (who connected, what commands were executed)</li>
+<li>Time-limited, request-based access — vendor credentials activated for specific maintenance window only</li>
+<li>No persistent VPN connections — terminate sessions immediately when maintenance is complete</li>
+<li>Multi-factor authentication for all remote access sessions</li>
+</ul>
+
+<h2>NERC CIP and Nuclear Facility Connections</h2>
+<p>Nuclear facilities with SCADA systems connected to the Bulk Electric System (BES) must also comply with NERC CIP v6 standards. For nuclear D&D sites, the SCADA network monitoring ventilation isolation, radiation area monitors, and effluent monitoring systems may qualify as Electronic Security Perimeters (ESPs) under NERC CIP if they affect BES control. The 10 CFR 73.54 (cyber security for nuclear power reactors) sets the most stringent requirements — defense-in-depth, periodic testing of cyber security controls, and multi-layer defense against cyber attacks on critical digital assets.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-iec-27001-2022-information-security-management-guide",
+    title: "ISO/IEC 27001:2022: Information Security Management — Annex A Controls, ISMS Scope, and Certification Process",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "ISO 27001:2022 restructured Annex A from 114 controls in 14 domains to 93 controls in 4 themes and added 11 new controls including threat intelligence, data masking, and secure coding. Here's what the ISMS framework requires and how the Statement of Applicability drives certification.",
+    tags: ["ISO 27001", "Information Security", "ISMS", "Annex A", "Cybersecurity", "Certification", "Statement of Applicability", "Risk Assessment"],
+    toolCta: { label: "NIST 800-171 control compliance checker:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>The 2022 Revision: What Changed</h2>
+<p>ISO/IEC 27001:2022 (Information Security, Cybersecurity and Privacy Protection — Information Security Management Systems Requirements) published in October 2022, with a 3-year transition period ending October 2025 for existing certificates. The core ISMS requirements (Clauses 4–10) are minimally changed. The significant change is Annex A: from 114 controls organized in 14 control domains (27001:2013) to 93 controls organized in 4 control themes. Organizations with existing certifications must map their current controls to the new Annex A structure before their next recertification audit.</p>
+
+<h2>The Four Annex A Control Themes</h2>
+<p><strong>Organizational Controls (37 controls, A.5.x):</strong> Policy, roles, supplier relationships, threat intelligence, information security in project management, management of incidents. New 2022 controls include: A.5.7 Threat intelligence (systematic collection and analysis of threat information), A.5.23 Information security for use of cloud services, A.5.30 ICT readiness for business continuity.</p>
+<p><strong>People Controls (8 controls, A.6.x):</strong> Pre-employment screening, security awareness training, confidentiality agreements, remote working security, disciplinary process for information security violations. A.6.8 Information security event reporting is new — requiring a formal channel for employees to report suspected events.</p>
+<p><strong>Physical Controls (14 controls, A.7.x):</strong> Physical security perimeters, secure offices and workrooms, physical security monitoring, protecting physical media, clean desk / clear screen policy, equipment maintenance. Essentially unchanged from 2013.</p>
+<p><strong>Technological Controls (34 controls, A.8.x):</strong> Endpoint protection, identity management, privileged access management, network segmentation, encryption, backup, logging and monitoring, secure development, configuration management. Major new 2022 additions: A.8.11 Data masking (pseudonymization and anonymization for PII), A.8.25 Secure development lifecycle, A.8.28 Secure coding (SAST, DAST, dependency scanning), A.8.34 Protection of information systems during audit testing.</p>
+
+<h2>The Statement of Applicability (SoA)</h2>
+<p>The SoA is the definitive document linking the organization's risk assessment to Annex A controls. It must list all 93 Annex A controls and for each: (1) state whether it is applicable or not applicable, (2) provide justification for any exclusion (legal requirements, contractual requirements, or risk assessment results may require or exclude specific controls), and (3) describe the implementation status for applicable controls. The SoA is the first document reviewed in a Stage 1 certification audit — an incomplete or internally inconsistent SoA is grounds for audit failure before any technical controls are evaluated.</p>
+<p>Common SoA exclusion errors: excluding A.8.11 (data masking) when PII is processed because "we don't share data externally" — but data masking applies to internal access too; excluding A.8.25 (secure development lifecycle) because "we buy commercial software" — but custom scripts, macros, and in-house tools also require secure development practices.</p>
+
+<h2>Risk Assessment Requirements: Clause 6.1.2</h2>
+<p>ISO 27001 does not prescribe a specific risk assessment methodology — organizations select their own. Common approaches: OCTAVE Allegro (asset-centric), FAIR (Factor Analysis of Information Risk, quantitative), ISO/IEC 27005 (risk management for information security). The risk assessment must identify: information security risks, risk owners, likelihood and consequence of each risk, and the risk level relative to the organization's risk acceptance criteria. The output drives the risk treatment plan and the selection of Annex A controls in the SoA.</p>
+
+<h2>The Certification Audit Process</h2>
+<p>ISO 27001 certification is performed by an accredited Certification Body (CB) — in the US, ANAB (ANSI National Accreditation Board) accredits CBs. The audit process:</p>
+<ul>
+<li><strong>Stage 1 (Documentation Review):</strong> 0.5–1 day, conducted at CB premises or remotely. Auditor reviews: ISMS scope, information security policy, risk assessment and treatment documentation, SoA, and evidence that management review has been conducted. Issues found here are "major nonconformities" that require resolution before Stage 2.</li>
+<li><strong>Stage 2 (Implementation Effectiveness):</strong> On-site, 1–5 days depending on organization size. Auditor verifies that Annex A controls are actually implemented and effective — not just documented. Sample evidence from logs, interviews with staff, and observation of processes. Nonconformities found: major (must be resolved before certificate issued), minor (must be resolved within 90 days).</li>
+<li><strong>Surveillance Audits:</strong> Annual abbreviated audits (30–50% of the full audit scope each year) verifying continued compliance. Different control areas covered each year.</li>
+<li><strong>Recertification:</strong> Full 3-year cycle, comprehensive audit of all controls.</li>
+</ul>
+
+<h2>ISO 27001 vs NIST CSF: The Practical Difference</h2>
+<p>NIST Cybersecurity Framework (CSF) 2.0 is a maturity framework — it helps organizations understand their current cybersecurity posture and improvement path. It has no certification mechanism. ISO 27001 is a management system standard — it defines a set of requirements that must be met, verified by an independent auditor, and recertified on a 3-year cycle. Organizations use NIST CSF to build their security program and ISO 27001 certification to demonstrate compliance to customers, regulators, and supply chain partners.
+    `.trim(),
+  },
+
+  {
+    slug: "doe-order-458-1-radiation-protection-doe-sites",
+    title: "DOE Order 458.1: Radiation Protection of the Public and Environment — EDE Limits, DCGs, and Monitoring Requirements",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "DOE Order 458.1 establishes a 100 mrem/yr EDE limit for the public at DOE sites — but the real enforcement mechanism is the Derived Concentration Guide (DCG) that converts that dose limit into specific air and water concentration limits for each radionuclide.",
+    tags: ["DOE Order 458.1", "Radiation Protection", "EDE", "Derived Concentration Guide", "DAC", "ALARA", "Environmental Monitoring", "Nuclear D&D DOE"],
+    toolCta: { label: "DAC and derived air concentration calculations:", text: "DAC Calculator →", path: "/dac-calculator" },
+    content: `
+<h2>Scope: DOE Sites vs NRC-Licensed Facilities</h2>
+<p>DOE Order 458.1 (Radiation Protection of the Public and the Environment, Change 3, 2020) applies to all DOE-owned or DOE-operated sites and activities — including national laboratories, production facilities, and nuclear weapons complex sites. It does not apply to NRC-licensed commercial nuclear power plants or facilities operating under NRC materials licenses (those are governed by 10 CFR 20). The distinction matters for D&D: a decommissioning project at a DOE-owned research reactor operates under DOE Order 458.1. A decommissioning project at a commercial PWR operates under 10 CFR 20 and MARSSIM. Some facilities have both DOE and NRC jurisdiction for different areas of the same site.</p>
+
+<h2>§3.a: Dose Limits for the Public</h2>
+<p>The fundamental limit under DOE Order 458.1 is an Effective Dose Equivalent (EDE) of <strong>100 mrem/yr (1 mSv/yr)</strong> to any member of the public from all DOE sources combined. This is consistent with the NRC's public dose limit in 10 CFR 20.1301 (100 mrem/yr) and EPA guidance.</p>
+<p>The dose is calculated for the <strong>Maximally Exposed Individual (MEI)</strong> — a hypothetical person who: lives at the site boundary continuously (8,760 hours/year), consumes all food and water from the affected local area (maximum ingestion pathway), and breathes ambient air without filtering. The MEI is a conservative bounding scenario; actual doses to real people are far lower, but the MEI analysis must demonstrate compliance without relying on realistic exposure assumptions.</p>
+<p>Additional specific limits: <strong>4 mrem/yr</strong> from DOE sources to any member of the public via groundwater pathways (more restrictive than the general 100 mrem/yr limit, reflecting the importance of drinking water protection). <strong>10 mrem/yr</strong> combined dose from air emissions as a screening criterion triggering detailed assessment requirements.</p>
+
+<h2>Derived Concentration Guides (DCGs)</h2>
+<p>The DCG is the air or water concentration of a specific radionuclide that would result in the 100 mrem/yr EDE if a person were continuously exposed through that pathway. DCGs are listed in DOE-STD-1196 for hundreds of radionuclides and are the primary operational tool for evaluating release compliance.</p>
+<p>DCG formula (conceptual): DCG = 100 mrem/yr ÷ (dose conversion factor × intake rate × 8760 hr/yr)</p>
+<p>Example DCGs for common D&D radionuclides (from DOE-STD-1196): Cs-137 in air: 2×10⁻⁷ µCi/mL; Co-60 in air: 3×10⁻⁸ µCi/mL; H-3 (tritium) in water: 2×10⁻³ µCi/mL; Sr-90 in water: 4×10⁻⁶ µCi/mL. These are the concentrations at which, if a person drank the water or breathed the air continuously for a year, they would receive 100 mrem EDE.</p>
+<p>For effluent monitoring compliance, the release rate is compared to the DCG using the factor (Ci released/yr) ÷ (DCG × air dilution factor × 8760 hr). If this factor exceeds 1.0, the 100 mrem/yr EDE limit is potentially exceeded and formal dose assessment is required.</p>
+
+<h2>ALARA Requirement</h2>
+<p>The 100 mrem/yr limit is a not-to-exceed constraint, not a target. §3.a of DOE Order 458.1 requires that doses be maintained As Low As Reasonably Achievable (ALARA). DOE Order 458.1 requires ALARA analyses for: any new or modified operation that releases radioactive material to the environment, any situation where public doses approach 10 mrem/yr from air pathways (the ALARA objective target), and any situation where environmental monitoring indicates elevated concentrations near site boundaries. ALARA analyses compare the cost of additional dose reduction measures against the dose savings, using a value of $2,000–5,000 per person-rem avoided (DOE guidance) as the conversion factor.</p>
+
+<h2>Environmental Monitoring Program Requirements: §3.e</h2>
+<p>DOE Order 458.1 requires a systematic environmental monitoring program designed to: verify compliance with dose limits, detect unanticipated changes in radioactive material concentrations, assess trends in environmental contamination, and demonstrate that ALARA is being achieved. Minimum monitoring elements:</p>
+<ul>
+<li><strong>Air:</strong> Continuous air particulate sampling at site boundary (downwind sectors), supplemented by gaseous radionuclide monitoring (H-3, noble gases, I-131) where applicable</li>
+<li><strong>Surface water:</strong> Sampling at site boundary crossings and downstream of any discharge points</li>
+<li><strong>Groundwater:</strong> Monitoring wells at site boundary — upgradient background plus downgradient compliance wells</li>
+<li><strong>Soil and sediment:</strong> Annual sampling at established stations for gamma-emitting radionuclides (in-situ gamma spectrometry or lab analysis)</li>
+<li><strong>Biota:</strong> Site-specific based on ecological receptors (fish, deer, vegetation) if subsistence pathways exist</li>
+</ul>
+<p>Monitoring results must be compared to background (pre-DOE-operation or reference area concentrations) to distinguish facility contributions from natural radioactivity. Annual Environmental Monitoring Reports are required to be submitted to DOE and posted for public review.
+    `.trim(),
+  },
+
+  {
+    slug: "ansi-n13-1-2011-air-sampling-radioactivity-workplace",
+    title: "ANSI N13.1-2011: Workplace Air Sampling for Radioactivity — Sampler Design, MDC, and Isokinetic Stack Sampling",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "Air sampling is the primary method for controlling worker inhalation dose — but a sampler placed in the wrong location or running at the wrong flow rate collects data that isn't representative of actual exposure. ANSI N13.1 defines exactly what 'representative sampling' means and how to design a program that demonstrates compliance.",
+    tags: ["ANSI N13.1", "Air Sampling", "Radioactivity", "MDC", "DAC", "Isokinetic Sampling", "Nuclear D&D", "Radiation Protection", "Effluent Monitoring"],
+    toolCta: { label: "Air sample activity and MDC calculator:", text: "Air Sample Calculator →", path: "/air-sample-calculator" },
+    content: `
+<h2>Two Applications of ANSI N13.1</h2>
+<p>ANSI N13.1-2011 (Sampling and Monitoring Releases of Airborne Radioactive Substances from the Stack and Other Outlets of Nuclear Facilities) covers two distinct but related applications that are both critical in nuclear D&D:</p>
+<ol>
+<li><strong>Stack/vent effluent monitoring:</strong> Continuous monitoring of radioactive air releases at exhaust points to verify compliance with DOE Order 458.1 release limits and NRC 10 CFR 50 Appendix I air dose objectives. Results reported annually in the Site Environmental Monitoring Report.</li>
+<li><strong>Workplace air sampling (fixed air samplers and breathing zone samplers):</strong> Periodic or continuous sampling to estimate worker inhalation dose relative to the Derived Air Concentration (DAC) for worker protection under 10 CFR 20 or DOE Order 458.1.</li>
+</ol>
+
+<h2>Representative Sampling: The Core Requirement</h2>
+<p>A sample is representative if it accurately reflects the airborne radioactivity that would actually enter a worker's airways or be released to the environment. Non-representative sampling is the most common deficiency found during NRC inspections of radiation protection programs. Factors affecting representativeness:</p>
+<p><strong>Sampler placement:</strong> For breathing zone sampling, the sampler should be in the actual work zone, at breathing height (1.5–1.7 m above floor), upwind of primary contamination sources, and positioned to avoid high-velocity air streams that would over-represent (or avoid) particulate transport. For fixed area samplers in a contamination-control zone, placement should reflect the highest-use areas, not convenient mounting locations near electrical outlets.</p>
+<p><strong>Particle size:</strong> The sampler filter must collect particles in the respirable size range (Activity Median Aerodynamic Diameter, AMAD, of 1–3 µm for typical workplace aerosols) because these particles actually deposit in the lung alveoli. Larger particles (> 10 µm AMAD) are captured in the upper respiratory tract and have lower dose conversion factors. The filter medium (typically HEPA membrane filter or glass fiber) must be validated for collection efficiency across the AMAD range of interest.</p>
+<p><strong>Flow rate:</strong> For breathing zone samplers, 2 L/min is the standard flow rate per ANSI N13.1 — matching representative respiratory deposition efficiency. Higher flow rates over-collect larger particles; lower flow rates affect MDC. Flow rate must be verified with a calibrated flowmeter (NIST-traceable bubble meter or laminar flow meter) before each sampling period and after if anomalous conditions occurred.</p>
+
+<h2>Minimum Detectable Concentration (MDC)</h2>
+<p>The MDC is the lowest airborne concentration detectable with statistical confidence by a given detection system at the sampling rate and duration used:</p>
+<p><strong>MDC = (Ks × √(2B) + 2Ks²) / (V × ε × t_count)</strong></p>
+<p>For most practical applications (large net counts): MDC ≈ 4.65 × σ_B / (V × ε) where σ_B = √(B × t_count), V = volume of air sampled (L), ε = detector efficiency (counts per disintegration for the relevant energy), t_count = count time (min).</p>
+<p><strong>Requirement:</strong> The MDC must be below 10–30% of the applicable DAC (specific action level varies by site program) to demonstrate that the monitoring system can detect a violation before it becomes significant. If MDC ≥ DAC, the monitoring system cannot demonstrate compliance and must be redesigned — either by increasing sample volume (longer sampling period or higher flow rate), increasing detector efficiency (larger active detector area, better geometry), or longer count time.</p>
+<p><strong>Practical example:</strong> Cs-137 DAC for inhalation = 6×10⁻⁸ µCi/mL (DOE-STD-1196). Air sampler at 2 L/min × 8 hours = 960 L = 9.6×10⁵ mL sampled. NaI detector, 660 keV peak, ε = 0.12 counts/dis, background B = 100 counts in 600-second count. MDC = 4.65√(100/600)/9.6×10⁵ × 0.12 ≈ 5.5×10⁻⁸ µCi/mL. This is ≈ 92% of the Cs-137 DAC — marginal. To achieve ≤ 10% of DAC, a 12-hour sample or a HPGe detector (ε ≈ 0.35) would be needed.</p>
+
+<h2>Isokinetic Stack Sampling</h2>
+<p>For high-velocity exhaust stacks, particle sampling must be isokinetic — the velocity at the probe opening must match the duct velocity at that point. Non-isokinetic conditions cause particle size bias:</p>
+<ul>
+<li><strong>Sub-isokinetic (probe velocity &lt; duct velocity):</strong> The slower flow in the probe preferentially collects larger (higher momentum) particles → over-estimate of activity concentration for aerosols with AMAD > 5 µm</li>
+<li><strong>Super-isokinetic (probe velocity &gt; duct velocity):</strong> Smaller particles collected relative to larger → under-estimate of concentration for large particles</li>
+</ul>
+<p>Duct velocity measured by Pitot tube traverse (USEPA Method 1 or equivalent) before sampling. Isokinetic condition achieved by selecting probe nozzle diameter and sampling pump flow rate to match measured duct velocity. ANSI N13.1 §7.3 requires isokinetic sampling when duct velocity exceeds 1 m/s — at lower velocities, particulate gravitational settling affects transport and isokinetics is less critical than mixing uniformity. Representative sampling requires that the probe be located ≥ 8 duct diameters downstream and 2 duct diameters upstream of any flow disturbance (elbow, fan, damper).
+    `.trim(),
+  },
+
+  {
+    slug: "doe-o-414-1d-quality-assurance-nuclear-programs",
+    title: "DOE O 414.1D: Quality Assurance for DOE Nuclear Programs — The 10 Criteria and How They Map to NQA-1",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "DOE O 414.1D is the DOE-wide quality assurance mandate — every contractor at every DOE nuclear site must implement its 10 QA criteria. Here's how they map to NQA-1 and 10 CFR 50 Appendix B, and what the graded approach means in practice for D&D projects.",
+    tags: ["DOE O 414.1D", "Nuclear QA", "Quality Assurance", "NQA-1", "DOE Nuclear", "Corrective Action", "Graded Approach", "D&D Quality"],
+    toolCta: { label: "Configuration management and QA change control:", text: "Config Management →", path: "/config-management" },
+    content: `
+<h2>DOE O 414.1D in the Nuclear QA Hierarchy</h2>
+<p>The US nuclear quality assurance regulatory framework has three tiers: regulatory requirements, orders, and voluntary consensus standards. At the top tier, 10 CFR 50 Appendix B contains the NRC's regulatory QA criteria for nuclear power plants. DOE Order 414.1D (June 2011) is DOE's equivalent Order — the DOE-wide performance-based QA requirements that all DOE contractors must implement for nuclear safety-related work. At the third tier, NQA-1-2008 (and 2009a addenda) is the voluntary consensus standard that provides the specific implementation practices for both Appendix B and DOE O 414.1D. DOE contractors typically commit to NQA-1 in their Quality Assurance Plans and cite DOE O 414.1D as the contractual basis for the requirement.</p>
+
+<h2>The 10 QA Criteria of DOE O 414.1D</h2>
+<p><strong>Criterion 1 — Program:</strong> Each contractor must have a documented Quality Assurance Program (QAP) approved by senior management. The QAP describes how the 10 criteria are implemented for the contractor's scope of work. The QAP must be maintained current — changes to the program require the same level of management approval as the original. The QAP and implementing procedures constitute the quality program documentation system.</p>
+
+<p><strong>Criterion 2 — Personnel Training and Qualification:</strong> Personnel performing quality-affecting activities must be trained and qualified for their assigned tasks. Qualification records — training completion, competency demonstrations, certifications — must be maintained. For nuclear D&D, qualification requirements apply to: radiation protection technicians, health physicists performing final status surveys, chemists analyzing environmental samples, and quality inspectors witnessing hold points.</p>
+
+<p><strong>Criterion 3 — Quality Improvement:</strong> A systematic Corrective Action Program (CAP) must identify, evaluate, classify, correct, and prevent recurrence of Conditions Adverse to Quality (CAQs). For Significant Conditions Adverse to Quality (SCAQs): root cause analysis required, corrective actions address root cause (not just symptoms), management review required, effectiveness check performed after corrective actions implemented. The CAP database is the most commonly requested document in DOE contractor assessments — reviewers look for: CAQ identification rates (too low suggests underreporting), time-to-close metrics, recurrence of same CAQ codes (suggests corrective actions not effective), and trending analysis.</p>
+
+<p><strong>Criterion 4 — Documents and Records:</strong> Controlled documents at point of use — current approved revisions, obsolete documents removed. Records that provide evidence of quality must be identified, protected, and retrievable. Retention periods specified in the QAP: nuclear safety-significant records (calibration, inspection, test results, NCRs) are typically retained for the life of the facility plus a specified period. Electronic records acceptable with controls for authenticity, integrity, and accessibility.</p>
+
+<p><strong>Criterion 5 — Work Processes:</strong> Work affecting quality must be performed per documented instructions, procedures, or drawings. Work control process for identifying quality level, hold points, witness points, and inspection requirements before work begins. Independent verification requirements for safety-significant reversals. Human performance tools (pre-job briefs, STAR, questioning attitude) integrated into work control.</p>
+
+<p><strong>Criterion 6 — Design:</strong> Design inputs documented, design outputs verified against inputs, design changes controlled. Engineering calculations: initiator, reviewer, and approver signatures required. Vendor-supplied designs: technical adequacy review required before use in nuclear safety applications.</p>
+
+<p><strong>Criterion 7 — Procurement:</strong> Technical, quality, and regulatory requirements flowed to vendors in procurement documents. Supplier qualification: qualified suppliers list (QSL) maintained, qualification by audit/survey or acceptable performance history. Receipt inspection required unless waived by supplier qualification and certificate of conformance.</p>
+
+<p><strong>Criterion 8 — Inspection and Acceptance Testing:</strong> Documented inspection plans with accept/reject criteria, qualified inspectors, hold points. Test control: calibrated equipment, approved test procedures, results evaluated by responsible engineer before acceptance. Pre-operational tests for systems being commissioned or returned to service after maintenance.</p>
+
+<p><strong>Criterion 9 — Management Assessment:</strong> Senior management periodically assesses the effectiveness of the quality program. Management assessments evaluate whether QA program implementation is achieving quality objectives — not just checking that procedures exist. Assessment findings feed the QA improvement process.</p>
+
+<p><strong>Criterion 10 — Independent Assessment:</strong> Planned, periodic internal audits and external assessments by personnel independent of the areas being assessed. Audit scope covers all elements of the QA program over the audit cycle (typically 3 years). External assessments: customer (DOE), regulatory (NRC), third-party. Findings tracked to closure with verified corrective actions.</p>
+
+<h2>The Graded Approach: Critical for D&D Efficiency</h2>
+<p>DOE O 414.1D explicitly requires a graded approach — QA controls proportional to the safety significance, potential impact on health and safety, and importance of the work. For nuclear D&D, a formal quality level system (typically 3–4 levels) assigns each activity to a level based on: nuclear safety classification (nuclear safety related, important to safety, not important to safety), consequence of error, and complexity of the work. Higher quality levels have more controls: more hold points, more required documentation, stricter personnel qualification requirements. This prevents applying nuclear power plant QA rigor to routine site cleanup of non-contaminated areas — which would make D&D prohibitively expensive — while maintaining appropriate controls for final status survey activities that directly support NRC license termination.
+    `.trim(),
+  },
+
+  // ── PASS 3: NUCLEAR D&D DEEP COVERAGE + PROJECT CONTROLS + MECHANICAL + SAFETY ──
+
+  {
+    slug: "nureg-1854-stakeholder-involvement-nuclear-decommissioning",
+    title: "NUREG-1854: NRC Staff Guidance for Decommissioning — Stakeholder Involvement, SAFSTOR Monitoring, and Alternative Decommissioning Technology",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "NUREG-1854 is the NRC's comprehensive staff guidance on decommissioning power reactors — covering how public stakeholders participate in PSDAR review, how SAFSTOR monitoring programs are structured, and when alternative decommissioning technologies require advance NRC approval.",
+    tags: ["NUREG-1854", "Nuclear Decommissioning", "Stakeholder", "PSDAR", "SAFSTOR", "NRC", "License Termination", "Public Participation"],
+    toolCta: { label: "Decommissioning planning and cost estimating:", text: "Decom Cost Estimator →", path: "/decom-cost-estimate" },
+    content: `
+<h2>What NUREG-1854 Covers</h2>
+<p>NUREG-1854 (NRC Staff Guidance on Decommissioning of Nuclear Power Plants, 2007) provides the NRC staff's interpretation of the decommissioning regulations in 10 CFR 50.82 and 10 CFR 20 Subpart E. It is not a regulation — it is staff guidance — but it functions as the de facto standard for how decommissioning submittals will be reviewed. Licensees who follow NUREG-1854 format and content expectations have faster NRC reviews; those who deviate without explanation face Requests for Additional Information (RAIs) that can add 6–18 months to the regulatory process.</p>
+
+<h2>Stakeholder Involvement in PSDAR Review</h2>
+<p>The public PSDAR meeting is the primary formal opportunity for stakeholder engagement during the decommissioning planning phase. Within 90 days of receiving the PSDAR, the NRC holds a public meeting near the plant site. NUREG-1854 §3.3 provides guidance on meeting structure and the NRC's obligation to document stakeholder input and respond to substantive comments. Stakeholders who participate in public PSDAR meetings have made a difference in D&D history: the Zion Nuclear Plant community engagement influenced the decision to use a contract decommissioning (SAFSTOR-to-DECON) approach that ultimately achieved license termination faster than originally projected.</p>
+<p>Under the Advisory Committee on Reactor Safeguards (ACRS) and local community involvement requirements, the NRC also maintains a public document room at or near each decommissioning site. The licensee must maintain public access to the PSDAR, annual decommissioning fund reports, and environmental monitoring data. For sites with active groundwater contamination (tritium, strontium-90), the NRC often requests additional stakeholder forums beyond the mandatory public PSDAR meeting.</p>
+
+<h2>SAFSTOR Monitoring Program Requirements</h2>
+<p>NUREG-1854 §5.2 provides the NRC staff's expectations for monitoring programs during SAFSTOR. A plant entering SAFSTOR is not simply "sitting idle" — it must maintain active oversight of radiological conditions throughout the dormancy period. Required monitoring elements:</p>
+<ul>
+<li><strong>Radiological surveillance:</strong> Periodic radiation surveys of the reactor building, turbine hall, and auxiliary buildings. Frequency depends on known contamination levels and structural integrity — typically quarterly inside the reactor building and annually for external structures.</li>
+<li><strong>Environmental monitoring:</strong> Groundwater wells monitored quarterly for radionuclides (at minimum: H-3, Sr-90, Cs-137). Air sampling at site perimeter. Results compared against NRC requirements and DOE Order 458.1 where applicable.</li>
+<li><strong>Structural integrity:</strong> Annual inspection of the containment structure, spent fuel pool (if fuel still on site), and any structures containing activated material. Seismic vulnerability assessment if the plant site has above-average seismic hazard.</li>
+<li><strong>Security:</strong> Reduced but continued security staffing is required during SAFSTOR. Full armed response force may not be required after all spent fuel is transferred to dry cask ISFSI, but the "as-low-as-necessary" security posture must be maintained.</li>
+</ul>
+
+<h2>Alternative Decommissioning Technologies: §9 Guidance</h2>
+<p>NUREG-1854 §9 addresses emerging decommissioning technologies that may require NRC review before use. Technologies requiring advance approval include: plasma arc cutting (generates airborne radioactivity at higher rates than mechanical cutting, requiring pre-approval ALARA analysis), segmentation of reactor vessel internals under water in the flooded reactor cavity (standard — no advance approval needed), ex-vessel segmentation (dry, outside the cavity — requires safety analysis), and novel chemical decontamination agents not previously approved for use on radioactively contaminated systems.</p>
+<p>Guidance for large-component removal (steam generators, reactor pressure vessel heads, pressurizers) requires specific size-reduction sequence planning with ALARA documentation, transportation cask analysis, and worker dose projections. The NRC expects this planning in the License Termination Plan — not as a surprise during active dismantlement.</p>
+
+<h2>License Termination Criteria: 10 CFR 20.1402</h2>
+<p>NUREG-1854 §7 provides staff interpretation of the 25 mrem/yr dose criterion in 10 CFR 20.1402 (unrestricted use) and 10 CFR 20.1403 (restricted use with institutional controls). The 25 mrem/yr limit applies to the Total Effective Dose Equivalent (TEDE) from residual radioactivity in structures and soil — from all pathways combined (direct radiation, soil ingestion, groundwater ingestion, and inhalation of resuspended soil particles). MARSSIM provides the methodology for demonstrating that residual contamination meets the dose criterion through the Final Status Survey.
+    `.trim(),
+  },
+
+  {
+    slug: "nrc-reg-guide-1-179-radiation-surveys-decommissioning",
+    title: "NRC Regulatory Guide 1.179: Radiation Surveys for Final Status Surveys — WRS Test, Sign Test, and MARSSIM Integration",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "Regulatory Guide 1.179 defines the statistical methodology that the NRC expects for radiation surveys at decommissioning sites. The Wilcoxon Rank-Sum test and Sign test aren't optional — they're the approved methods for demonstrating that residual contamination meets the license termination dose criterion.",
+    tags: ["NRC Reg Guide 1.179", "Radiation Survey", "Final Status Survey", "WRS Test", "MARSSIM", "License Termination", "DCGL", "Nuclear D&D"],
+    toolCta: { label: "DCGL and final status survey statistical analysis:", text: "DCGL Calculator →", path: "/dcgl-calculator" },
+    content: `
+<h2>Scope and Relationship to MARSSIM</h2>
+<p>NRC Regulatory Guide 1.179 (Radiation Surveys for Determining the Acceptability of Releasing Nuclear Power Plants for Unrestricted Use, Revision 1, 2011) provides the NRC staff's acceptance criteria for the radiation surveys used to demonstrate compliance with the license termination dose criterion in 10 CFR 20.1402 (25 mrem/yr, unrestricted use). It works directly alongside NUREG-1575 (MARSSIM — Multi-Agency Radiation Survey and Site Investigation Manual), which provides the complete methodology for survey planning, execution, and data assessment. Reg Guide 1.179 identifies which MARSSIM methodologies the NRC considers acceptable and where facility-specific adaptations require advance staff review.</p>
+
+<h2>Survey Unit Design and Classification</h2>
+<p>The MARSSIM/Reg Guide 1.179 framework organizes the survey into survey units — discrete geographic or structural areas that are treated as a single radiological unit for statistical purposes. Survey units are classified based on contamination potential:</p>
+<ul>
+<li><strong>Class 1:</strong> Areas that have or are likely to have the highest contamination levels (reactor cavity, spent fuel pool, primary coolant drain sumps). Highest survey density — minimum 100% coverage with systematic scanning plus elevated measurement density.</li>
+<li><strong>Class 2:</strong> Areas where contamination is possible but unlikely to be significant (turbine building, intermediate areas). Moderate survey density.</li>
+<li><strong>Class 3:</strong> Areas where contamination is unlikely (administrative buildings, distant outdoor areas). Minimal survey density — confirmatory measurements only.</li>
+</ul>
+<p>Survey unit size is bounded to limit statistical uncertainty — typically 100–1000 m² for indoor areas. Larger areas that may have heterogeneous contamination must be subdivided to ensure that a hot spot in a portion of the survey unit doesn't go undetected by dilution across the full area.</p>
+
+<h2>Derived Concentration Guideline Level (DCGL)</h2>
+<p>The DCGL is the site-specific surface contamination or soil concentration of a radionuclide that corresponds to the 25 mrem/yr license termination dose criterion. Unlike the NRC's standard dose tables, the DCGL is calculated using site-specific exposure scenario parameters: building geometry (which affects direct radiation shielding), soil characteristics (which affect depth dose contributions), irrigation water use (which affects ingestion pathway), and future use scenarios (residential vs industrial). DCGLs are calculated using NRC-approved dose assessment codes (DandD 2.1, RESRAD, RESRAD-ONSITE). The DCGL becomes the acceptance threshold against which final status survey measurements are compared — measurements must demonstrate that concentrations are below the DCGL with specified statistical confidence.</p>
+
+<h2>Statistical Tests: Wilcoxon Rank-Sum (WRS) and Sign Test</h2>
+<p>The WRS test is the primary statistical method for demonstrating that survey unit data is consistent with meeting the DCGL. It is a non-parametric test that does not assume a normal distribution — critical because radiation contamination data is typically log-normally distributed with occasional elevated measurements. The WRS test:</p>
+<ol>
+<li>Combine survey unit measurements with reference area measurements into a single ranked dataset</li>
+<li>Assign ranks 1 through N (N = total measurements from both areas)</li>
+<li>Sum the ranks of the survey unit measurements (W-statistic)</li>
+<li>Compare W to critical values from Reg Guide 1.179 Appendix B at the specified Type I error rate (typically α = 0.05, one-sided)</li>
+<li>If W ≤ critical value, reject the null hypothesis (survey unit exceeds DCGL); accept survey unit</li>
+</ol>
+<p>The Sign test is used for Class 2 and Class 3 survey units where fewer measurements are taken and the WRS test may not achieve sufficient statistical power. The Sign test simply compares each survey unit measurement against the DCGL: if ≤ half of measurements exceed the DCGL, and none exceed 3× the DCGL, the survey unit passes. The Sign test is less powerful than the WRS test and more conservative.</p>
+
+<h2>Elevated Measurement Comparison (EMC)</h2>
+<p>A critical provision of Reg Guide 1.179: no single measurement may exceed the DCGLW (the hot spot fraction of the DCGL, calculated to account for the elevated exposure that a person standing directly on a hot spot would receive). The EMC ensures that passing the WRS test doesn't mask a localized area of high contamination that would cause dose above 25 mrem/yr even though the area-average is acceptable. Measurements exceeding the DCGLW require immediate investigation: additional measurements to define the extent of the elevated area, decontamination if the area is confirmed above DCGLW, or reclassification of the survey unit.
+    `.trim(),
+  },
+
+  {
+    slug: "doe-std-1098-2008-radiological-control-doe-facilities",
+    title: "DOE-STD-1098-2008: Radiological Control Standard — Radiation Work Permits, ALARA Checkpoints, and Bioassay Requirements",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "DOE-STD-1098 is the technical standard that translates DOE Order 458.1 and 10 CFR 835 dose limits into specific operational controls: how to write a Radiation Work Permit, when bioassay is required, and what ALARA review is triggered when doses approach checkpoints.",
+    tags: ["DOE-STD-1098", "Radiological Control", "Radiation Work Permit", "ALARA", "Bioassay", "DAC", "Nuclear D&D DOE", "Worker Dose"],
+    toolCta: { label: "Air sample DAC fraction and bioassay activity calculator:", text: "DAC Calculator →", path: "/dac-calculator" },
+    content: `
+<h2>Standard Scope and Regulatory Basis</h2>
+<p>DOE-STD-1098-2008 (Radiological Control) is DOE's technical standard for worker radiological protection at DOE-owned or DOE-operated nuclear facilities. It provides detailed implementation guidance for the regulatory requirements of 10 CFR 835 (Occupational Radiation Protection), which governs DOE facility worker dose limits. Together, 10 CFR 835 establishes the binding dose limits and DOE-STD-1098 provides the operational programs to achieve and document compliance. Regulatory Guide 1.179 connects DOE-STD-1098 to the final status survey framework for D&D sites.</p>
+
+<h2>Dose Limits: 10 CFR 835 Implementation</h2>
+<p>Per 10 CFR 835 (implemented by DOE-STD-1098), occupational dose limits for DOE facility workers are:</p>
+<ul>
+<li><strong>Total Effective Dose (TED):</strong> 5 rem/yr (50 mSv/yr) whole-body</li>
+<li><strong>Lens of Eye:</strong> 15 rem/yr (150 mSv/yr)</li>
+<li><strong>Extremities and Skin:</strong> 50 rem/yr (500 mSv/yr)</li>
+<li><strong>Declared pregnant worker (embryo/fetus):</strong> 500 mrem/yr (5 mSv/yr) for the entire gestational period</li>
+<li><strong>ALARA objective:</strong> The standard requires ALARA review and management attention when individuals approach 500 mrem/yr TED — one-tenth of the annual limit</li>
+</ul>
+
+<h2>Radiation Work Permits (RWPs)</h2>
+<p>The Radiation Work Permit is the primary administrative control for managing worker dose in radiologically controlled areas. Per DOE-STD-1098 §3.5, an RWP must be prepared before any work in a radiological area. Required RWP elements:</p>
+<ul>
+<li><strong>Work description:</strong> Scope of work, location, and duration</li>
+<li><strong>Radiological conditions:</strong> Measured dose rates, contamination levels, and airborne radioactivity concentrations in the work area</li>
+<li><strong>ALARA review:</strong> For jobs exceeding 100 mrem projected dose, formal ALARA review required — alternatives evaluated to minimize dose</li>
+<li><strong>Protective equipment:</strong> Dosimetry requirements (TLD, direct-reading dosimeter, electronic personal dosimeter), respiratory protection (if DAC fraction > 0.1), anti-contamination clothing (ACs: lab coat vs full-body, booties, gloves, double-gloves)</li>
+<li><strong>Step-off pad:</strong> Required when exiting a contamination area — frisking procedure and equipment</li>
+<li><strong>Dose estimate:</strong> Projected dose for the job based on time-in-field × dose rate, plus inhalation dose based on DAC fraction × time</li>
+<li><strong>Work controls:</strong> Specific restrictions (wet methods required, no dry sweeping), hold points requiring HP technician presence, contingency actions if conditions change</li>
+</ul>
+
+<h2>ALARA Checkpoints and Action Levels</h2>
+<p>DOE-STD-1098 §7.2 establishes a tiered ALARA review system based on cumulative dose:</p>
+<table>
+<tr><th>Cumulative Dose (mrem/yr)</th><th>Required Action</th></tr>
+<tr><td>&lt; 100</td><td>Normal dose tracking, no special review</td></tr>
+<tr><td>100–500</td><td>First ALARA review: HP and supervisor evaluate dose reduction opportunities</td></tr>
+<tr><td>500–1000</td><td>Second ALARA review: supervisor and facility manager approve; written justification required</td></tr>
+<tr><td>&gt; 1000 (approaching 5000 limit)</td><td>Radiation Safety Officer and facility manager review; individual dose tracking intensified; written senior management approval before additional dose-intensive work</td></tr>
+</table>
+
+<h2>Airborne Radioactivity: DAC Fractions</h2>
+<p>The Derived Air Concentration (DAC) is the airborne concentration of a specific radionuclide that would result in the 5 rem/yr occupational dose limit if inhaled continuously for 2000 working hours/yr. DAC fractions quantify airborne exposure as a fraction of the occupational DAC. DOE-STD-1098 requirements based on DAC fraction:</p>
+<ul>
+<li><strong>DAC fraction &lt; 0.1:</strong> No respiratory protection required; standard air sampling program sufficient</li>
+<li><strong>DAC fraction 0.1–1.0:</strong> Continuous air monitoring required at work location; administrative controls to limit time; respiratory protection evaluation required</li>
+<li><strong>DAC fraction &gt; 1.0:</strong> Respiratory protection required before work begins; continuous real-time air monitoring mandatory; work stops if air monitor alarms above setpoint</li>
+</ul>
+
+<h2>Bioassay Programs</h2>
+<p>Bioassay — the measurement of radionuclide content in the body or excretions — is required when internal dose may be significant. DOE-STD-1098 §12.4 triggers bioassay when: airborne DAC fraction × time exceeds 40 DAC-hours (equivalent to 2% of the annual DAC limit), or when unplanned airborne uptake is suspected. Bioassay types: whole body counting (for gamma emitters like Cs-137, Co-60, I-131), urinalysis (for tritium, Sr-90, plutonium), fecal analysis (for actinides), and blood sampling (for activation products). Results compared to Minimum Detectable Amount (MDA) values — if activity in excretion exceeds the MDA, internal dose assessment is performed using biokinetic models per ICRP Publication 130.
+    `.trim(),
+  },
+
+  {
+    slug: "iaea-gsr-part-6-nuclear-decommissioning-remediation",
+    title: "IAEA GSR Part 6: Remediation of Contaminated Areas — International Dose Criteria, Derived Consideration Levels, and Authorization",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "IAEA General Safety Requirements Part 6 establishes the international framework for remediating sites contaminated by radioactive material — including the dose criteria for unrestricted use, derived consideration levels, and the authorization process for releasing sites from regulatory control.",
+    tags: ["IAEA GSR Part 6", "Remediation", "Contaminated Sites", "Derived Consideration Level", "Clearance", "Dose Criteria", "Nuclear D&D", "IAEA"],
+    toolCta: { label: "DCGL and site clearance calculations:", text: "DCGL Calculator →", path: "/dcgl-calculator" },
+    content: `
+<h2>GSR Part 6 in the IAEA Safety Standards Framework</h2>
+<p>IAEA General Safety Requirements Part 6 (Remediation of Areas Contaminated by Past Activities and Accidents, 2014) is the international standard governing the remediation of sites contaminated by radioactive material from past nuclear activities, accidents, or improper waste disposal. GSR Part 6 applies to: former nuclear weapons test sites, former nuclear fuel processing sites, uranium and thorium mining/milling sites, sites contaminated by the Chernobyl or Fukushima accidents, and any other sites with legacy radioactive contamination requiring regulatory attention. Member states implement GSR Part 6 through national regulations — in the US, the NRC's license termination framework (10 CFR 20 Subpart E, 25 mrem/yr dose criterion) is broadly consistent with GSR Part 6's dose approach, though not identical in all respects.</p>
+
+<h2>Dose Criteria for Unrestricted Release</h2>
+<p>GSR Part 6 Requirement 20 establishes that the dose criterion for unrestricted release of a remediated site should generally be in the range of 0.1–1 mSv/yr (10–100 mrem/yr) to the critical group (the group of individuals with the highest expected exposure from the site). The reference level is 1 mSv/yr (100 mrem/yr) — note this is 4× higher than the NRC's 25 mrem/yr limit for unrestricted release. For comparison: IAEA member states have implemented dose criteria ranging from 0.1 mSv/yr (Finland) to 1 mSv/yr (most developing nations) depending on their regulatory philosophy and economic capacity for remediation.</p>
+<p>Doses above 1 mSv/yr are generally not acceptable for unrestricted release and require either further remediation or imposition of institutional controls (land use restrictions, deed notices, physical barriers) with a residual dose commitment from the regulatory authority.</p>
+
+<h2>Derived Consideration Levels (DCLs)</h2>
+<p>GSR Part 6 uses the concept of Derived Consideration Levels (DCLs) — the soil concentration or surface contamination level of a specific radionuclide that corresponds to the site-specific dose criterion. DCLs are functionally equivalent to the NRC's DCGLs (Derived Concentration Guideline Levels) in MARSSIM. The DCL calculation requires: identification of the relevant exposure pathways (direct radiation, soil ingestion, inhalation, groundwater), selection of exposure parameters for the critical group (adult resident, child, subsistence farmer), and use of IAEA-approved dose assessment tools (RESRAD, IAEA DCL calculator). When multiple radionuclides are present, a sum-of-fractions approach is used: Σ(Ci/DCLi) ≤ 1.0, where Ci is the measured concentration of each radionuclide.</p>
+
+<h2>Clearance from Regulatory Control</h2>
+<p>GSR Part 6 Requirement 12 establishes that clearance — the removal of a site from regulatory control — requires: (a) demonstration that residual contamination meets the dose criterion for the intended future use, (b) assessment that future use assumptions are realistic and enforceable, (c) authorization from the regulatory body based on review of the site characterization data and remediation confirmation survey, and (d) documentation in a closure report that is retained by the regulatory authority for the operational period of any institutional controls. For sites with long-lived radionuclides (Am-241, Pu-239, Ra-226), the regulatory authority must consider whether dose projections over hundreds of years remain acceptable — not just at the time of clearance.</p>
+
+<h2>Authorization for Remediation Activities</h2>
+<p>GSR Part 6 Requirement 5 requires authorization of the remediation organization before any site remediation work begins. Authorization covers: the scope of remediation, worker protection program, environmental monitoring during remediation, waste characterization and disposal pathway, and the confirmation survey plan. For large-scale remediation projects (former uranium mines, major nuclear facility sites), the authorization process may include public participation — particularly for communities adjacent to the site that have concerns about remediation technology choices (in-situ stabilization vs. excavation and off-site disposal) and the timeline for unrestricted site release.
+    `.trim(),
+  },
+
+  {
+    slug: "epa-federal-guidance-report-13-dose-coefficients",
+    title: "EPA Federal Guidance Report 13: Cancer Risk Coefficients for Radionuclide Exposures and How They Drive DCGL Calculations",
+    category: "Nuclear D&D",
+    readTime: "6 min read",
+    excerpt: "EPA FGR 13 provides the morbidity and mortality risk coefficients for over 800 radionuclides — the numbers that convert dose to cancer risk. These coefficients are the foundation of the dose-risk calculations used in RESRAD, DandD, and any site-specific DCGL derivation for nuclear cleanup sites.",
+    tags: ["EPA FGR 13", "Cancer Risk Coefficients", "Radionuclide Risk", "DCGL", "Dose-Risk Conversion", "RESRAD", "Groundwater Dose", "Nuclear D&D"],
+    toolCta: { label: "Radionuclide activity and specific activity calculator:", text: "Specific Activity Calculator →", path: "/specific-activity-calculator" },
+    content: `
+<h2>FGR 13's Role in Nuclear Site Cleanup</h2>
+<p>EPA Federal Guidance Report 13 (Cancer Risk Coefficients for Environmental Exposure to Radionuclides, 1999) provides the cancer morbidity and mortality risk coefficients for over 800 radionuclides — for inhalation, ingestion, and external exposure pathways. These coefficients are the most authoritative set of radionuclide risk factors in the US for environmental protection purposes, endorsed by NRC, DOE, and EPA. They underpin the dose-risk conversion used in RESRAD-ONSITE (soil cleanup), RESRAD-BUILD (building decommissioning), DandD 2.1 (NRC's dose assessment code), and site-specific DCGL calculations for nuclear D&D cleanup projects.</p>
+
+<h2>Risk Coefficient Definitions</h2>
+<p>FGR 13 provides two types of risk coefficients:</p>
+<p><strong>Morbidity risk coefficient (risk per unit intake, Bq⁻¹ or per pCi):</strong> The probability of developing a radiation-induced cancer per unit activity ingested or inhaled, or per unit air concentration inhaled continuously. Example: for Cs-137 ingestion, the morbidity risk coefficient is approximately 1.4×10⁻⁸ per Bq ingested (or ~5.2×10⁻⁷ per pCi). This means ingesting 1 Bq of Cs-137 creates a 1 in 71 million probability of developing cancer.</p>
+<p><strong>Mortality risk coefficient:</strong> Lower than morbidity — reflects the fraction of cancer cases that are fatal. Cancer fatality rates vary by cancer type: thyroid cancer (caused by I-131) has a relatively low fatality rate (~5–10%); lung cancer (caused by alpha emitters like Pu-239, Ra-226) has a high fatality rate (85–90%).</p>
+
+<h2>Risk Coefficients by Pathway</h2>
+<p>FGR 13 provides separate coefficients for each exposure pathway:</p>
+<ul>
+<li><strong>Inhalation:</strong> Risk per Bq inhaled (varies by particle lung deposition model — ICRP Publication 66 Human Respiratory Tract Model). Inhalation risks are highest for alpha-emitting radionuclides (Pu-239, Am-241, Ra-226) that deposit in the lung and irradiate local tissue at high LET.</li>
+<li><strong>Ingestion:</strong> Risk per Bq ingested (varies by GI tract absorption fraction — ICRP Publication 30 f1 values). Strontium-90 (f1 = 0.3) and radium-226 (f1 = 0.2) have significant bone-seeker behavior — absorbed from the GI tract and deposited in bone, causing leukemia and bone cancer risks.</li>
+<li><strong>External — ground surface:</strong> Risk per Bq/m² on ground surface. Dominant for gamma-emitting radionuclides (Cs-137, Co-60, Eu-154). Geometric factor accounts for the infinite plane source model.</li>
+<li><strong>External — immersion in air:</strong> Risk per Bq/m³ in air. Relevant for noble gases (Kr-85, Xe-133) during fuel dissolution operations or stack releases.</li>
+</ul>
+
+<h2>DCGL Derivation Using FGR 13 Coefficients</h2>
+<p>The DCGL for a soil cleanup standard is derived by setting the calculated dose (or risk) from the contaminated soil equal to the acceptable limit and solving for the concentration. The risk-based approach (used when cleanup is below the regulatory dose limit but above background): DCGL_risk = target risk / (FGR 13 risk coefficient × site-specific pathway factor). The dose-based approach (used for regulatory compliance with 25 mrem/yr or 15 mrem/yr standards): DCGL_dose = dose limit / (FGR 13 dose coefficient × pathway factor).</p>
+<p>For a site with Cs-137 contamination and a residential exposure scenario: the FGR 13 effective dose coefficient for Cs-137 soil ingestion is ~9.2×10⁻³ mrem per Bq/g ingested annually. If the acceptable dose contribution from ingestion is 5 mrem/yr and the ingestion rate for soil is 100 mg/day (USEPA): DCGL = 5 mrem/yr ÷ (9.2×10⁻³ mrem/Bq/g × 0.0365 g/yr) ≈ 14,900 Bq/g ≈ 403 pCi/g. Site-specific pathway parameters (soil-to-plant transfer factors, water leaching rates, dose geometry) will modify this single-pathway result in a full RESRAD analysis.</p>
+
+<h2>Groundwater Dose Modeling</h2>
+<p>FGR 13 risk coefficients for ingestion are the foundation of groundwater dose models. The groundwater pathway DCGL is calculated assuming a person drinks 2 liters/day of contaminated water, consuming Bq/day × annual ingestion risk coefficient. For tritium (H-3): FGR 13 ingestion morbidity coefficient = 1.73×10⁻¹¹ per Bq → at EPA's MCL of 20,000 pCi/L (740 Bq/L) × 730 L/yr = 540,200 Bq/yr × 1.73×10⁻¹¹ = 9.3×10⁻⁶ cancer risk per year — just below the 1×10⁻⁵ acceptable risk benchmark used in Superfund risk assessment. This connection between FGR 13 and regulatory MCLs explains why the EPA tritium MCL is where it is.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-18r-97-cost-estimate-classification-system",
+    title: "AACE RP 18R-97: Cost Estimate Classification System — Class 1 Through Class 5 and When Each Is Required",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "The AACE estimate classification system is the universal language for cost estimate accuracy — from Class 5 (order-of-magnitude, ±50%) at project concept through Class 1 (detailed, ±5%) at construction completion. Here's exactly what documentation, design maturity, and methodology each class requires.",
+    tags: ["AACE RP 18R-97", "Cost Estimate Classification", "Class 5", "Class 1", "Estimate Accuracy", "Project Controls", "EVMS", "DOE 413.3B"],
+    toolCta: { label: "Project S-curve and construction feasibility analysis:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>Why the Classification System Matters</h2>
+<p>AACE International Recommended Practice 18R-97 (Cost Estimate Classification System, Revision 2016) provides the universally accepted framework for categorizing cost estimates by the degree of project definition behind them. The classification system solves a critical communication problem: when a client asks "how much will this cost?" and the engineer says "$50 million," it matters enormously whether that's based on 1% design (where the real answer could be $25M or $100M) or 100% drawings (where ±5% is achievable). Without a classification system, estimate accuracy is routinely misunderstood and budget decisions are made on figures that don't carry their uncertainty appropriately.</p>
+<p>DOE Order 413.3B explicitly requires specific AACE estimate classes at each Critical Decision gate, and the DOE's independent cost estimators know which class is expected at CD-1 vs. CD-2 vs. CD-3.</p>
+
+<h2>The Five Estimate Classes</h2>
+<p><strong>Class 5 (Order of Magnitude / Screening):</strong> Design maturity 0–2%. Accuracy range: −50% to +100%. Methodology: stochastic (cost-capacity curves, parametric models, equipment ratios, historical analogues). Usage: pre-FEED, technology selection, initial feasibility screening, conceptual budget before any engineering. Required at: DOE CD-0 (Mission Need), early project concept screening, preliminary business case.</p>
+
+<p><strong>Class 4 (Concept Screening / Study):</strong> Design maturity 1–15%. Accuracy range: −30% to +50%. Methodology: mixed stochastic/deterministic (major equipment list + factored costs for balance of plant). Usage: alternative comparison, preliminary project approval, authorization for FEED expenditure. Required at: DOE CD-1 (Alternative Selection), NRC PSDAR cost estimate, initial decommissioning trust fund assessment.</p>
+
+<p><strong>Class 3 (Budget Authorization / Control):</strong> Design maturity 10–40%. Accuracy range: −20% to +30% (sometimes cited as −15% to +25% for nuclear/industrial projects). Methodology: primarily deterministic with some parametric for less-defined scope. Equipment list complete, major quantities estimated, project execution strategy established. Usage: budget authorization (appropriation-grade estimate), early contract procurement, EVMS performance measurement baseline. Required at: DOE CD-2 (Performance Baseline), major project budget requests to Congress or DOE, nuclear power plant license applications.</p>
+
+<p><strong>Class 2 (Control / Bid Check):</strong> Design maturity 30–70%. Accuracy range: −15% to +20%. Methodology: fully deterministic from partially complete design. Major specifications issued, procurement inquiry prices available for major equipment. Usage: bid checking, contract negotiation, project control baseline update. Required at: DOE project milestone check estimates, nuclear D&D License Termination Plan cost update.</p>
+
+<p><strong>Class 1 (Check Estimate / Definitive):</strong> Design maturity 65–100%. Accuracy range: −10% to +15%. Complete design drawings, detailed material takeoffs, firm subcontractor bids. Methodology: fully deterministic with verified quantities and firm prices. Usage: final control budget, change order basis, legal dispute resolution, project closeout. Rarely used prospectively — appears in final reconciliation reports and as the basis for contractor bids.</p>
+
+<h2>Contingency: The Most Misunderstood Cost Element</h2>
+<p>Contingency is not a "slush fund" — it is a specific budget allocation to cover known-unknown risks identified through the risk register and three-point estimate analysis. AACE RP 40R-08 (Risk Analysis and Contingency Determination Using Expected Value) quantifies contingency as the difference between the risk-adjusted expected cost (P50 of the Monte Carlo distribution) and the base estimate without contingency. Class 5 estimates carry 40–50% contingency; Class 3 estimates carry 15–25%; Class 1 estimates carry 5–10%.</p>
+<p>Management reserve — distinct from contingency — is held above the Performance Measurement Baseline for unknown-unknown risks (risks not yet identified). DOE Order 413.3B requires that management reserve and contingency be tracked and reported separately in EVMS reporting. Using management reserve for identified risks without a Baseline Change Proposal is a EVMS noncompliance finding.</p>
+
+<h2>Nuclear D&D Application</h2>
+<p>Nuclear decommissioning cost estimates present unique challenges for classification because site characterization data — which dramatically affects scope — is often not available until work has started. A D&D estimate based on available characterization data may be a Class 3 in terms of design maturity for the work packages that are well-defined, but functionally a Class 4 or 5 for the portions of the project where contamination levels are not yet characterized. Honest D&D estimates acknowledge this hybrid accuracy condition rather than presenting an artificially precise Class 2 estimate when the underlying characterization data doesn't support it.
+    `.trim(),
+  },
+
+  {
+    slug: "dcma-14-point-schedule-assessment-guide",
+    title: "DCMA 14-Point Schedule Assessment: What Each Check Tests and the Thresholds That Make a Government-Acceptable Schedule",
+    category: "Project Controls",
+    readTime: "7 min read",
+    excerpt: "The DCMA 14-Point Schedule Assessment is the standard government review of contractor integrated master schedules. A schedule that fails multiple checks will not survive a DOD or DOE project review. Here's what each of the 14 checks measures, the acceptable thresholds, and how to fix the most common failures.",
+    tags: ["DCMA 14-Point", "Schedule Assessment", "IMS", "Critical Path", "Float", "Project Controls", "EVMS", "Government Contracts"],
+    toolCta: { label: "Float burn rate and schedule compression analysis:", text: "Float Burn Rate →", path: "/float-burn-rate" },
+    content: `
+<h2>Purpose and Application</h2>
+<p>The Defense Contract Management Agency (DCMA) 14-Point Schedule Health Assessment is a standardized checklist for evaluating the quality and reliability of contractor Integrated Master Schedules (IMS). Originally developed for DOD contracts, it is now widely used by DOE, NASA, and other federal agencies — and adopted by private-sector project management organizations as a schedule quality standard. The 14 checks measure schedule logic, float distribution, critical path health, and baseline change discipline. A failing check signals a potential schedule data integrity problem; multiple failing checks indicate a schedule that cannot be used for reliable project performance prediction.</p>
+
+<h2>The 14 Checks with Acceptable Thresholds</h2>
+
+<p><strong>1. Logic (Missing Logic): ≤ 5%</strong> — No more than 5% of activities should be missing either a predecessor or a successor relationship. Activities without predecessors (open starts) or without successors (open ends, except for project milestones) create logic gaps that make the critical path unreliable.</p>
+
+<p><strong>2. Leads: 0%</strong> — No activities should use negative lag (leads) in finish-to-start or start-to-start relationships. Leads make the schedule artificially optimistic; they indicate the logic was manipulated to compress the schedule rather than reflecting real sequencing.</p>
+
+<p><strong>3. Lags: ≤ 5%</strong> — No more than 5% of relationships should use positive lags. Excessive lagging suggests activities are missing from the schedule — the lag should be replaced with an explicit activity representing the waiting period.</p>
+
+<p><strong>4. Relationship Types: ≤ 10% non-FS</strong> — No more than 10% of relationships should use Start-to-Start (SS), Finish-to-Finish (FF), or Start-to-Finish (SF) logic. While these relationship types are valid, excessive use often indicates schedule modeling shortcuts rather than accurate predecessor/successor logic.</p>
+
+<p><strong>5. Hard Constraints: ≤ 5%</strong> — No more than 5% of activities should use hard constraints (Must Start On, Must Finish On) that override CPM scheduling logic. Hard constraints mask schedule problems — a delayed predecessor cannot push a hard-constrained activity, making the schedule appear optimistic when it shouldn't be.</p>
+
+<p><strong>6. High Float: ≤ 5%</strong> — No more than 5% of activities should have total float exceeding 44 workdays (approximately 2 months). Excessively high float indicates missing logic or artificial constraints — the activity is not properly connected to the project's driving critical path.</p>
+
+<p><strong>7. Negative Float: 0%</strong> — No activities should have negative total float. Negative float indicates the schedule cannot meet the project completion date based on current logic — the schedule is mathematically impossible as built. (Note: Negative float in an updated schedule signals slippage and is informative; it should not exist in an approved baseline.)</p>
+
+<p><strong>8. High Duration: ≤ 5%</strong> — No more than 5% of activities should exceed 44 workdays duration. Long-duration activities obscure work package completion status in EVMS — work is reported as complete only when the full activity closes, hiding partial completion.</p>
+
+<p><strong>9. Invalid Dates: 0%</strong> — No activities should have actual start/finish dates in the future or planned start/finish dates in the past without actuals recorded. Date inconsistencies indicate the schedule has not been properly statused against actual progress.</p>
+
+<p><strong>10. Resources: ≤ 10% unloaded</strong> — No more than 10% of activities should be missing resource assignments. Activities without resources cannot be linked to the EVMS budget — resource-loaded schedules are essential for earned value calculation.</p>
+
+<p><strong>11. Missed Activities: ≤ 5%</strong> — No more than 5% of activities with actual start dates before the data date should remain incomplete. Excessive missed activities indicate the schedule is not being updated to reflect actual progress.</p>
+
+<p><strong>12. Critical Path Test: Pass/Fail</strong> — The critical path must be logic-driven (not artificially constrained) and must run continuously from project start to finish. Artificially short critical paths (caused by constraints or logic gaps) make the schedule look healthier than it is.</p>
+
+<p><strong>13. Critical Path Length Index (CPLI): ≥ 0.95</strong> — CPLI = (Critical Path Length + Total Float on Critical Path) / Critical Path Length. A CPLI below 0.95 indicates the project is likely to miss its completion date. CPLI = 1.0 means the project is exactly on schedule; CPLI > 1.0 means there is schedule reserve on the critical path.</p>
+
+<p><strong>14. Baseline Execution Index (BEI): ≥ 0.95</strong> — BEI = (# of activities with actual finish) / (# of activities with baseline finish before data date). A BEI below 0.95 means the project is completing fewer activities than planned — an early warning of schedule slippage before it shows up in EVM cost/schedule variances.</p>
+
+<h2>Most Common Failures and Fixes</h2>
+<p>The most frequently failed checks on government D&D and construction projects are: #7 (negative float — schedule has been delayed but not rebaselined), #8 (high duration — summary-level activities used instead of work packages), and #5 (hard constraints — finish dates "locked" to contractual milestones regardless of upstream logic). Fixing these requires schedule decomposition (breaking long activities into 2-week work packages), logic correction (removing hard constraints and replacing with natural predecessor/successor logic), and a formal rebaseline if the project cannot achieve the approved completion date.
+    `.trim(),
+  },
+
+  {
+    slug: "api-521-pressure-relieving-systems-depressurization",
+    title: "API 521 (2020): Pressure Relieving System Design — Relief Scenarios, Governing Cases, and Emergency Depressurization",
+    category: "Mechanical",
+    readTime: "7 min read",
+    excerpt: "API 521 covers everything downstream of the PSV orifice — how to determine the governing relief scenario, size the flare header for simultaneous relief, design knockout drums, and calculate the emergency depressurization rate to prevent catastrophic vessel failure in a fire case.",
+    tags: ["API 521", "Pressure Relief", "Flare System", "Fire Case", "Emergency Depressurization", "Pressure Vessel", "Process Safety", "Oil Gas"],
+    toolCta: { label: "PSV sizing and relief system calculations:", text: "PSV Sizing Calculator →", path: "/psv-sizing" },
+    content: `
+<h2>API 521 vs API 520: Division of Scope</h2>
+<p>API Standard 520 Part I sizes the PSV orifice area for a specific device protecting a specific piece of equipment. API Standard 521 (Pressure-Relieving and Depressuring Systems, 7th edition, 2020) covers the design of the complete relief system — from identifying all relief scenarios through collecting, treating, and safely disposing of the relief stream. Where API 520 answers "how big does this valve need to be?", API 521 answers "what could go wrong, what's the worst case, where does the relief go, and how do we depressurize safely in a fire?" Both standards are required for complete pressure relief engineering.</p>
+
+<h2>Relief Scenario Identification: §4</h2>
+<p>API 521 §4 lists the process relief scenarios that must be considered for each piece of protected equipment. The governing scenario — the one requiring the largest relief capacity — drives the PSV selection. Key scenarios:</p>
+<p><strong>Fire case (§4.3.2):</strong> External fire heats the vessel, vaporizing liquid. Heat absorbed: Q = C × F × A^0.82 (Btu/hr), where C = 21,000 for adequate drainage and firefighting, F = environment factor (1.0 for uninsulated vessel, 0.3 for insulated with 2" min insulation rated at 1200°F, 0.15 for water-sprinkled), A = wetted surface area (ft²). The fire case governs for vessels with significant liquid inventory and without adequate drainage.</p>
+<p><strong>Blocked outlet (§4.3.1):</strong> Control valve fails closed with an operating pump or compressor continuing to deliver flow. The blocked outlet scenario governs for pumps and compressors — the PSV must handle the full pump differential head times flow rate.</p>
+<p><strong>Tube rupture (§4.3.6):</strong> For heat exchangers with high-pressure tube side and low-pressure shell side, tube rupture drives PSV sizing on the shell side. The flow rate through a ruptured tube is the choked flow through two tube cross-sections at the high-pressure inlet. Often governs when HP/LP pressure ratio exceeds 2:1.</p>
+<p><strong>Utility failure (§4.3.7):</strong> Loss of cooling water, instrument air, or steam. For reactors where cooling water removes heat from an exothermic reaction, cooling failure can cause rapid temperature rise and pressure increase. The relief rate must accommodate the heat of reaction at the highest expected temperature.</p>
+<p><strong>Thermal relief (§4.3.3):</strong> Isolated liquid-filled piping or heat exchangers heated by sun, steam tracing, or nearby hot surfaces. Small relief valve (D or E orifice) set 100 psig above operating pressure. Often overlooked — thermal expansion of a blocked liquid line can rupture piping even at modest heat input.</p>
+
+<h2>Flare Header Design: Simultaneous Relief</h2>
+<p>The flare header must handle the maximum expected simultaneous relief from all sources connected to it. API 521 §4.4 provides guidance on determining simultaneous relief scenarios — not all equipment must be assumed to relieve simultaneously. A realistic single-incident scenario (one fire, one blocked outlet, one utility failure) is the basis for maximum simultaneous relief rate. The flare header is typically designed for:</p>
+<ul>
+<li>Fire case in one fire zone + all connected PSVs in that zone</li>
+<li>Single blocked outlet (largest compressor or pump)</li>
+<li>OR power failure (multiple blocked outlets simultaneously when all pumps run on power)</li>
+</ul>
+<p>Flare header velocity limits: Mach 0.5 for subsonic flow to avoid noise and vibration; Mach 0.8 maximum for emergency cases. Pressure drop from remote PSV to flare tip must not exceed 10% of PSV set pressure (for conventional valves) or the backpressure correction factor becomes significant.</p>
+
+<h2>Emergency Depressurization: §4.2</h2>
+<p>API 521 §4.2 (2020) recommends (and many engineering standards require) emergency depressurization systems for hydrocarbon vessels operating above 250 psig when vessel contents could contribute to a catastrophic fire if the vessel fails. The target is depressurization to 50% of design pressure (or 100 psig, whichever is lower) within 15 minutes of fire detection. This prevents vessel failure from elevated temperature before the vessel cools, extending the time window for emergency response.</p>
+<p>Blowdown orifice sizing: A = inventory (lb) / (C × Kd × P_avg × Kb × √(M×Z/T) × t_minutes × 60 seconds), where P_avg = average pressure during depressurization (approximately P_initial × 0.7 for approximately linear depressurization). The blowdown orifice is a normally closed control valve (not a PSV) that opens on fire detection signal — sized to achieve the 15-minute target but not so large that it causes thermal shock to equipment or unacceptable flare header loading during emergency depressurization.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b31-8-gas-transmission-pipeline-design",
+    title: "ASME B31.8: Gas Transmission Pipeline Design — Location Class, Wall Thickness, and Maximum Operating Pressure",
+    category: "Mechanical",
+    readTime: "6 min read",
+    excerpt: "ASME B31.8 is the design code for natural gas transmission and distribution pipelines. The location class system determines the design factor applied to pipe wall thickness — and getting the location class wrong means the pipeline is either unsafe or significantly overbuilt.",
+    tags: ["ASME B31.8", "Gas Pipeline", "Wall Thickness", "Location Class", "MOP", "Hoop Stress", "Pipeline Design", "MAOP"],
+    toolCta: { label: "Pipe wall thickness and pipeline pressure drop calculator:", text: "Pipe Wall Thickness →", path: "/pipe-wall-thickness" },
+    content: `
+<h2>Scope: What B31.8 Covers</h2>
+<p>ASME B31.8-2020 (Gas Transmission and Distribution Piping Systems) covers the design, fabrication, installation, inspection, testing, and safety of gas pipelines from the wellhead/production facility to the consumer meter. This includes: transmission lines (high-pressure, long-distance), distribution mains, and gas gathering lines. It does NOT cover: offshore pipeline risers (ASME B31.4 or API 1111), gas processing facilities (ASME B31.3), liquefied natural gas facilities (NFPA 59A), or nuclear power plant gas systems (ASME B31.1).</p>
+
+<h2>Location Class: The Foundation of B31.8 Design</h2>
+<p>The most distinctive feature of B31.8 is the location class system, which classifies the pipeline route based on population density and assigns a design factor (F) that determines the allowable hoop stress — and therefore the required wall thickness. The location class is determined by counting dwelling units in a 1-mile segment (220 yards on each side of the pipeline centerline, 1 mile long):</p>
+<table>
+<tr><th>Location Class</th><th>Buildings (dwelling units)</th><th>Design Factor F</th><th>Max Hoop Stress (% SMYS)</th></tr>
+<tr><td>Class 1, Div 1</td><td>0–10</td><td>0.80</td><td>80% SMYS</td></tr>
+<tr><td>Class 1, Div 2</td><td>0–10 (near compressor stations)</td><td>0.72</td><td>72% SMYS</td></tr>
+<tr><td>Class 2</td><td>11–45</td><td>0.60</td><td>60% SMYS</td></tr>
+<tr><td>Class 3</td><td>46–plus, or commercial buildings</td><td>0.50</td><td>50% SMYS</td></tr>
+<tr><td>Class 4</td><td>Multi-story buildings prevalent, dense population</td><td>0.40</td><td>40% SMYS</td></tr>
+</table>
+<p>SMYS = Specified Minimum Yield Strength of the pipe material. X52 grade pipe has SMYS = 52,000 psi; X65 has SMYS = 65,000 psi. Higher location class = lower design factor = thicker wall required for the same pressure and pipe diameter.</p>
+
+<h2>Wall Thickness Calculation: §841.11</h2>
+<p>The fundamental B31.8 wall thickness equation (Barlow's formula with design factor):</p>
+<p><strong>P = 2 × S × t × F × E × T / D</strong></p>
+<p>Solving for wall thickness: <strong>t = P × D / (2 × S × F × E × T)</strong></p>
+<p>Where: P = design pressure (psig), D = outside diameter (in), S = SMYS (psi), F = design factor (0.40–0.80), E = longitudinal joint factor (1.0 for seamless or ERW, 0.80 for furnace butt-weld), T = temperature derating factor (1.0 for T ≤ 250°F).</p>
+<p><strong>Example — Class 1 Div 1 transmission line:</strong> 24" OD, X52 pipe, 1,000 psig MAOP, Class 1 Div 1 (F = 0.80), seamless (E = 1.0), T = 1.0:<br>
+t = (1,000 × 24) / (2 × 52,000 × 0.80 × 1.0 × 1.0) = 24,000 / 83,200 = 0.288 in → use 0.312 in (next commercial thickness), which gives MAOP = 2 × 52,000 × 0.312 × 0.80 / 24 = 1,082 psig > 1,000 psig ✓</p>
+
+<h2>Hydrostatic Pressure Testing: §847</h2>
+<p>After installation, B31.8 requires hydrostatic testing at 125% of MAOP for Class 1 and 2 pipelines, 150% for Class 3, and 150% for Class 4. Test pressure must be held for a minimum of 4 hours with continuous pressure recording — any pressure drop indicating a leak or yield failure must be investigated before the pipeline is commissioned. For pipelines crossing High Consequence Areas (HCAs — navigable waterways, ecological reserves, populated areas), the PHMSA integrity management regulations impose additional pressure testing intervals of 5 years or less.</p>
+
+<h2>Class Location Changes: Upgrade Requirements</h2>
+<p>A significant pipeline management challenge: when population grows along an existing Class 1 or 2 pipeline route, the classification may upgrade to Class 3 or 4, requiring a reduction in operating pressure. §845.11 addresses this: the operator must either reduce MAOP to the pressure allowable under the new class rating, replace the pipe with thicker wall material to maintain the original MAOP, or pressure test the existing line to the required test pressure for the new class rating. Failure to address class location changes within 24 months of identification is a PHMSA regulatory violation.
+    `.trim(),
+  },
+
+  {
+    slug: "osha-1926-construction-safety-standards-guide",
+    title: "OSHA 29 CFR 1926: Construction Safety — Fall Protection, Excavation, Scaffolding, and OSHA 300 Recordkeeping",
+    category: "Safety / OSHA",
+    readTime: "7 min read",
+    excerpt: "OSHA 29 CFR 1926 covers every major construction hazard — and its Subparts for fall protection, excavation, scaffolding, and PPE are the most cited standards in OSHA enforcement history. Here's what each Subpart actually requires and where contractors most frequently violate them.",
+    tags: ["OSHA 1926", "Construction Safety", "Fall Protection", "Excavation", "Scaffolding", "PPE", "OSHA 300", "Construction Hazards"],
+    toolCta: { label: "Soil bearing and foundation excavation calculations:", text: "Soil Bearing Capacity →", path: "/soil-bearing-capacity" },
+    content: `
+<h2>Structure of 29 CFR 1926</h2>
+<p>OSHA's construction safety regulations (29 CFR 1926) are organized in Subparts by hazard type. Subpart C (General Safety and Health Provisions) and Subpart D (Occupational Health and Environmental Controls) establish baseline requirements. The enforcement-intensive subparts are those covering the most common fatal hazards — the "Focus Four" that account for over 60% of construction fatalities: falls, struck-by, caught-in/between, and electrocution.</p>
+
+<h2>Subpart M: Fall Protection (§1926.500–503)</h2>
+<p>Falls are the #1 cause of construction fatalities (36% annually per BLS data). Subpart M requirements:</p>
+<ul>
+<li><strong>Trigger height:</strong> Fall protection required at 6 feet above a lower level (general industry threshold is 4 feet; the 6-foot construction threshold is unique to 1926)</li>
+<li><strong>Acceptable systems:</strong> Guardrail system (top rail 39–45" height, withstands 200 lb force), personal fall arrest system (PFAS — lanyard + harness + anchorage rated at 5,000 lbs minimum), or safety net within 30 feet of working level</li>
+<li><strong>Hole protection:</strong> Every floor hole large enough to admit a person must be covered with a load-rated cover marked "HOLE" or "COVER" — or guarded with a standard guardrail. Temporary covers must be secured against displacement</li>
+<li><strong>Leading edges:</strong> Workers on leading edges (structural steel erection, concrete decking) must be protected by a fall protection plan if conventional systems are infeasible — approved in writing by a qualified person before work begins</li>
+</ul>
+<p>Most common §1926.501 violations: lack of fall protection when workers are within 6 feet of an unprotected edge (especially on roofing work), unprotected skylights and holes in floors, and PFAS not connected to a suitable anchorage point (workers wearing harnesses but not tied off).</p>
+
+<h2>Subpart P: Excavations (§1926.650–652)</h2>
+<p>Excavation cave-ins are among the most lethal construction accidents — a cubic yard of soil weighs 2,700–3,000 lbs. Subpart P requires:</p>
+<ul>
+<li><strong>Classification:</strong> A competent person must classify soil before work begins (Type A — very stable clay, undisturbed; Type B — fissured soil, adjacent loads, medium plasticity; Type C — granular/sandy, submerged, previously disturbed). Classification determines which protective system is required.</li>
+<li><strong>Protective systems (excavations &gt; 5 feet deep):</strong> Sloping (Type A: 3/4:1 H:V; Type B: 1:1; Type C: 1.5:1), shoring (timber, hydraulic), or trench box/shield rated for the soil load</li>
+<li><strong>Access/egress:</strong> Ladders, steps, or ramps within 25 feet of workers in excavations &gt; 4 feet deep</li>
+<li><strong>Water accumulation:</strong> No workers in excavations with accumulated water unless adequate precautions taken (pumping, monitoring)</li>
+<li><strong>Underground utilities:</strong> Utility location required before excavation; hand digging within 18–24" of marked utility lines</li>
+</ul>
+<p>Nuclear D&D connection: excavation work at decommissioning sites (contaminated soil removal, UST removal, subsurface characterization borings) requires both Subpart P compliance and radiological work controls — soil in a contamination-control area may be Class B or C LLW requiring proper disposal and contamination prevention.</p>
+
+<h2>Subpart Q: Concrete and Masonry (§1926.700–706)</h2>
+<p>Concrete work creates unique hazards: formwork collapse, premature stripping, reinforcing bar impalement (rebar caps required on all exposed vertical rebar), and concrete pump hose whipping. Concrete formwork must be designed by a qualified person (engineer or experienced contractor) to handle the hydrostatic pressure of fresh concrete — typically 150 pcf for standard concrete at full form height. The formwork design must account for pour rate, concrete temperature, and vibration — all of which affect the effective hydrostatic head.</p>
+
+<h2>OSHA 300 Log: Recordkeeping Requirements</h2>
+<p>Construction employers with 11 or more employees must maintain OSHA 300 Log and 300A Summary. Recordable incidents: work-related injuries/illnesses that result in days away from work, restricted duty, medical treatment beyond first aid, loss of consciousness, or diagnosis of a significant injury by a licensed healthcare professional. OSHA 300A Annual Summary must be posted from February 1 through April 30 each year. Electronic submission required for establishments with 100+ employees in certain industries (including construction) or 250+ employees in any industry.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-72-2022-fire-alarm-systems-guide",
+    title: "NFPA 72-2022: Fire Alarm Systems — Detector Placement, Notification Appliance Spacing, and Acceptance Testing",
+    category: "Safety / OSHA",
+    readTime: "6 min read",
+    excerpt: "NFPA 72 governs every aspect of fire alarm system design and installation — from the spacing formula for heat detectors to the dB(A) level required for notification appliances in sleeping areas. Here's what the 2022 edition requires for detector placement, notification coverage, and the acceptance tests that must pass before occupancy.",
+    tags: ["NFPA 72", "Fire Alarm", "Smoke Detector", "Heat Detector", "Notification Appliance", "Acceptance Testing", "Fire Protection", "Life Safety"],
+    toolCta: { label: "HVAC CFM and ventilation calculations for detector spacing:", text: "HVAC CFM Calculator →", path: "/hvac-cfm-calculator" },
+    content: `
+<h2>Scope and Code Relationship</h2>
+<p>NFPA 72-2022 (National Fire Alarm and Signaling Code) covers the installation, performance, inspection, testing, and maintenance of fire alarm systems, mass notification systems, emergency communications systems, and supervising station alarm systems. It works together with NFPA 70 (National Electrical Code) for wiring requirements and NFPA 101 (Life Safety Code) or IBC for the requirement to install fire alarm systems in specific occupancies. NFPA 72 says how to build the system; NFPA 101 says when the system is required.</p>
+
+<h2>Heat Detector Spacing: §17.6</h2>
+<p>The fundamental heat detector spacing rule: a listed heat detector may be installed in any area where the ceiling height and room geometry meets the listed spacing from the manufacturer's listing. In the absence of listed spacing, the default is 50-foot spacing on a smooth flat ceiling (25 feet from each wall maximum). For other configurations:</p>
+<ul>
+<li><strong>High ceilings (&gt; 10 feet):</strong> Spacing must be reduced. NFPA 72 Table 17.6.3.5.1 provides correction factors — at 20 feet ceiling height, spacing may be reduced to 0.75× the listed spacing</li>
+<li><strong>Sloped ceilings:</strong> First row within 3 feet (measured horizontally) of the high point; subsequent rows at listed spacing intervals</li>
+<li><strong>Beam construction:</strong> Beams deeper than 4 inches and spaced &lt; 8 feet: treat each bay as a separate ceiling compartment. Beams deeper than 4 inches and spaced 8+ feet apart: place detectors on the bottom of each beam</li>
+<li><strong>Rate-of-rise heat detectors:</strong> More sensitive than fixed-temperature (135°F or 155°F), but susceptible to false alarms from rapid normal heating (HVAC startup, industrial processes). Use fixed-temperature in locations with rapid normal temperature changes</li>
+</ul>
+
+<h2>Smoke Detector Placement: §17.7</h2>
+<p>Spot-type smoke detectors: maximum 30-foot spacing on a smooth ceiling (equivalent to 900 ft² coverage per detector). Key placement restrictions:</p>
+<ul>
+<li><strong>Air supply locations:</strong> Detectors must not be located within 36 inches of an air supply diffuser or return air opening — air flow dilutes smoke and reduces sensitivity. HVAC interference is the most common cause of delayed alarm response in commercial buildings.</li>
+<li><strong>Dead air spaces:</strong> Smoke rises and collects in the highest point. On a peaked ceiling, detectors must be placed within 36 inches of the peak (horizontal measurement).</li>
+<li><strong>Stratification in high-bay buildings:</strong> When heated air creates a temperature layer above the smoke at lower levels, spot detectors on the ceiling won't activate. Projected beam smoke detectors at mid-height or air-sampling systems (aspirating smoke detection — ASD) are alternatives for high-bay areas &gt; 30 feet.</li>
+<li><strong>Cooking areas:</strong> Photoelectric detectors preferred over ionization detectors in kitchen areas — ionization detectors are more susceptible to false alarms from cooking aerosols.</li>
+</ul>
+
+<h2>Notification Appliances: §18</h2>
+<p>Audible notification appliances must produce a sound level of at least 15 dB(A) above the ambient noise level, or 5 dB(A) above the maximum sound level lasting 60 seconds or more — whichever is greater — but not less than 75 dB(A) at the pillow in sleeping areas (sleeping requires higher alerting levels). For public areas: minimum 65 dB(A) at the occupant location, with the horn/sounder not exceeding 120 dB(A) at any point (hearing damage threshold). The temporal-3 pattern (three pulses, 0.5s on, 0.5s off, repeated) is the only permitted sound pattern for general building evacuation alarms per §18.4.2.</p>
+<p>Visible notification appliances (strobes): candela rating depends on room size. NFPA 72 Table 18.5.4.3.1 provides minimum candela by room dimensions. For example, a 20×20 ft room requires a 15 candela strobe. A 100×100 ft open area requires a 115 candela strobe — or a matrix of lower-candela devices with specified spacing. The flash rate must be 1–2 Hz (1–2 flashes per second) and synchronized within 10 milliseconds for devices in the same zone to prevent photosensitive seizure risk from multiple unsynchronized strobes.</p>
+
+<h2>Acceptance Testing: §14</h2>
+<p>Before system occupancy, NFPA 72 §14.2 requires a complete acceptance test witnessed by the authority having jurisdiction (AHJ). Required tests: 100% of initiating devices tested for alarm function, 100% of notification appliances tested for sound level and visual output, central station monitoring verification (UL Listed monitoring station verifies receipt of test signals), primary and secondary power transfer test, battery calculation review (must support 24 hours standby + 5 minutes alarm, or 60 hours for high-rise buildings). Smoke detectors are tested using listed aerosol spray (not actual smoke) that simulates the optical density that triggers alarm. A comprehensive test record must be provided to the building owner and retained for the life of the system.
+    `.trim(),
+  },
+
+  {
+    slug: "ansi-assp-z10-occupational-health-safety-management",
+    title: "ANSI/ASSP Z10.0-2019: Occupational Health and Safety Management — PDCA Framework, OSHA VPP Alignment, and ISO 45001 Comparison",
+    category: "Safety / OSHA",
+    readTime: "6 min read",
+    excerpt: "ANSI/ASSP Z10.0 is the US voluntary OHSMS standard that provides the framework for OSHA's Voluntary Protection Program and maps directly to ISO 45001. Here's how its Plan-Do-Check-Act structure translates into specific program elements that reduce injury rates and demonstrate management commitment.",
+    tags: ["ANSI Z10", "ASSP Z10", "OHSMS", "Safety Management System", "OSHA VPP", "ISO 45001", "ALARA", "Occupational Safety"],
+    toolCta: { label: "ALARA dose and radiation protection planning calculator:", text: "ALARA Calculator →", path: "/alara-calculator" },
+    content: `
+<h2>Z10 and the Occupational Safety Management System Framework</h2>
+<p>ANSI/ASSP Z10.0-2019 (Occupational Health and Safety Management Systems) is the American national standard for Occupational Health and Safety Management Systems (OHSMS). Developed by the American Society of Safety Professionals (ASSP), it provides the systematic framework for managing workplace safety risk — not as a checklist of compliance requirements, but as a continuous improvement system with defined processes for hazard identification, risk control, performance measurement, and management review. OSHA's Voluntary Protection Program (VPP) uses Z10 principles as the framework for evaluating employer safety programs. ISO 45001:2018 (the international OHSMS standard) is structurally very similar to Z10.0-2019 — organizations with a Z10-based program can efficiently transition to ISO 45001 certification if international recognition is needed.</p>
+
+<h2>Plan-Do-Check-Act Structure</h2>
+<p><strong>PLAN — §4 Management Leadership and Employee Participation, §5 Planning:</strong></p>
+<ul>
+<li>Management leadership: visible, demonstrated commitment from the CEO or senior executive. Safety objectives set at the organizational level, not delegated entirely to the safety department. Management accountability for safety performance metrics (same rigor as financial performance).</li>
+<li>Employee participation: formal mechanism for workers to report hazards, suggest improvements, and participate in incident investigations. OSHA VPP requires documented employee involvement programs — Z10 §4.2 defines what "meaningful participation" means.</li>
+<li>Initial review: baseline assessment of current safety program against Z10 requirements. Gap analysis identifies priority improvement areas.</li>
+<li>Objectives and targets: safety improvement goals with measurable metrics (injury rate reduction %, near-miss reporting volume, critical hazard closeout rate). Linked to organizational strategic planning.</li>
+</ul>
+
+<p><strong>DO — §6 Implementation and Operation:</strong></p>
+<ul>
+<li>Hierarchy of Controls (Z10 §6.1.3): ANSI/ASSP Z10 and NIOSH all reference the same hierarchy for hazard control evaluation: Elimination (remove the hazard entirely) → Substitution (less hazardous alternative) → Engineering controls (physical barrier, ventilation, interlock) → Administrative controls (procedure, training, rotation) → PPE (last resort). Z10 requires that higher-order controls be evaluated before defaulting to administrative or PPE solutions.</li>
+<li>Procurement controls: safety requirements specified in purchasing, contractor selection, and vendor management. Contractors working on-site must meet the facility's safety program requirements.</li>
+<li>Emergency preparedness: emergency action plans, drills, and integration with local emergency services.</li>
+</ul>
+
+<p><strong>CHECK — §7 Evaluation and Corrective Action:</strong></p>
+<ul>
+<li>Performance monitoring: leading indicators (near-miss reporting rate, safety observation completion, training completion) as well as lagging indicators (OSHA recordable rate, DART rate — Days Away, Restricted duty, Transfer). OSHA VPP Participant Sites typically achieve DART rates 50–90% below their industry average.</li>
+<li>Incident investigation: all incidents (recordable injuries, near-misses, first aid cases) investigated for root cause. Z10 §7.2 requires root cause identification, not just contributing cause documentation. Investigation closure requires verification that corrective actions were implemented and effective.</li>
+<li>Audits: periodic internal audits of OHSMS implementation. External audits by OSHA VPP evaluators or third-party auditors for certification assessment.</li>
+</ul>
+
+<p><strong>ACT — §8 Management Review:</strong> Annual management review of OHSMS performance, objectives achievement, corrective action closure, and system adequacy. Output: revised objectives, resource allocation, program changes. Management review must be documented and followed through — the most common Z10 audit finding is a management review that produces no action items (suggesting it was performed perfunctorily rather than substantively).</p>
+
+<h2>Z10 vs ISO 45001: Key Differences</h2>
+<p>Both standards use the PDCA cycle and the hierarchy of controls. ISO 45001 adds: explicit risk and opportunity management (including opportunities for improvement, not just hazard risks), more rigorous context of the organization and stakeholder needs analysis, and formal external certification through an accredited certification body. Z10.0 remains the US voluntary standard — no external certification. Organizations pursuing VPP recognition use Z10 as the framework; organizations seeking supply chain credentialing or government contract compliance often pursue ISO 45001 certification.
+    `.trim(),
+  },
+
+  {
+    slug: "pmi-pmbok-7th-edition-performance-domains",
+    title: "PMI PMBOK 7th Edition: 8 Performance Domains, 12 Principles, and the Shift Away from Process Groups",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "PMBOK 7th edition (2021) replaced the 5 process groups and 49 processes of PMBOK 6 with 8 performance domains and 12 principles. Here's what changed, what stayed the same, and how PMBOK 7 accommodates both predictive and agile project management — with direct implications for the PMP exam and DOE project management.",
+    tags: ["PMBOK 7", "PMI", "Performance Domains", "Project Management", "Agile", "PMP", "Project Controls", "DOE Project Management"],
+    toolCta: { label: "Project S-curve and earned value management:", text: "S-Curve Generator →", path: "/s-curve-generator" },
+    content: `
+<h2>The Shift from Processes to Principles</h2>
+<p>PMI's Project Management Body of Knowledge, 7th edition (2021) represents a fundamental restructuring of the PMBOK Guide away from a prescriptive process-based framework toward a principle-based, domain-focused approach. PMBOK 6 described 49 specific project management processes organized in 5 process groups (Initiating, Planning, Executing, Monitoring & Controlling, Closing) and 10 knowledge areas. PMBOK 7 replaced this with 12 principles and 8 performance domains, making the guide applicable to any delivery approach — predictive (waterfall), adaptive (agile), or hybrid. The process groups didn't disappear — they moved to a separate PMI Practice Standard for Project Management — but they're no longer the primary organizing framework.</p>
+
+<h2>The 12 Project Management Principles</h2>
+<p>PMBOK 7 §3 defines 12 principles that represent the foundation of effective project management behavior, applicable regardless of methodology:</p>
+<ol>
+<li>Be a diligent, respectful, and caring steward</li>
+<li>Create a collaborative project team environment</li>
+<li>Effectively engage with stakeholders</li>
+<li>Focus on value</li>
+<li>Recognize, evaluate, and respond to system interactions</li>
+<li>Demonstrate leadership behaviors</li>
+<li>Tailor based on context</li>
+<li>Build quality into processes and deliverables</li>
+<li>Navigate complexity</li>
+<li>Optimize risk responses</li>
+<li>Embrace adaptability and resiliency</li>
+<li>Enable change to achieve the envisioned future state</li>
+</ol>
+
+<h2>The 8 Performance Domains</h2>
+<p>PMBOK 7 §4 organizes project management into 8 performance domains — interacting areas of work that are performed throughout the project lifecycle, not sequential phases:</p>
+<p><strong>1. Stakeholder:</strong> Identify stakeholders throughout the project, not just at initiation. Assess stakeholder engagement levels and develop strategies to move stakeholders from unaware/resistant to supportive/leading.</p>
+<p><strong>2. Team:</strong> Create a high-performing project team — including virtual teams, diverse teams, and temporary project organizations. Servant leadership, coaching, and conflict resolution are the key competencies in this domain.</p>
+<p><strong>3. Development Approach and Life Cycle:</strong> Select the appropriate development approach (predictive, iterative, incremental, adaptive/agile, or hybrid) based on the project's uncertainty, complexity, and stakeholder requirements. Nuclear D&D projects are typically predictive (regulatory milestones are fixed); software components of a D&D data management system might use agile sprints.</p>
+<p><strong>4. Planning:</strong> Planning is ongoing throughout the project, not a one-time activity at the beginning. Rolling wave planning — detail planning for near-term work, high-level planning for far-term work — is explicitly endorsed. Plans must be updated as project knowledge increases.</p>
+<p><strong>5. Project Work:</strong> Managing the day-to-day work of the project — maintaining focus on critical activities, managing physical resources, working with procurement, managing change. The execution domain where most of the project's value is created or destroyed.</p>
+<p><strong>6. Delivery:</strong> Ensuring that project deliverables meet requirements and create value. Requirements management, quality assurance, and acceptance criteria are the key tools. The distinction between outputs (what the project produces), outcomes (the change in behavior the output enables), and benefits (the value realized from the outcome).</p>
+<p><strong>7. Measurement:</strong> Define what to measure and use measurements to make decisions. PMBOK 7 provides a balanced scorecard approach — not just earned value metrics, but also quality metrics, stakeholder satisfaction, team performance indicators, and benefits realization tracking.</p>
+<p><strong>8. Uncertainty:</strong> Navigate ambiguity, complexity, volatility, and risk throughout the project lifecycle. Risk management is elevated from a knowledge area to a performance domain, reflecting the reality that uncertainty management is a continuous activity, not a plan-once-and-monitor process.</p>
+
+<h2>Tailoring: The PMBOK 7 Core Concept</h2>
+<p>Tailoring — selecting and adapting project management approaches, tools, and processes to fit the specific project context — is a core PMBOK 7 concept. The question is no longer "are you following the PMBOK process?" but "have you deliberately selected the right approach for this project?" DOE Order 413.3B and its Critical Decision framework is a specific tailored approach for capital projects — it implements PMBOK principles (planning, risk management, quality, stakeholder engagement) in a way specific to DOE's regulatory and oversight context. Recognizing DOE O 413.3B as a valid tailored implementation of PMBOK 7 principles is the correct framing for nuclear D&D project management practice.
+    `.trim(),
+  },
+
+  {
+    slug: "gao-schedule-assessment-guide-2015",
+    title: "GAO Schedule Assessment Guide (2015): 10 Best Practices for a Reliable Integrated Master Schedule on Government Projects",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "The GAO Schedule Assessment Guide defines what a 'reliable' schedule looks like from a government oversight perspective. The 10 best practices aren't aspirational — they're the criteria that GAO auditors and DOE oversight staff use when evaluating whether a contractor's IMS can be trusted for performance prediction.",
+    tags: ["GAO Schedule Guide", "Integrated Master Schedule", "Schedule Quality", "Critical Path", "Government Contracts", "EVM", "Project Controls", "DOE"],
+    toolCta: { label: "EVM dashboard and schedule variance analysis:", text: "EVM Dashboard →", path: "/evm-dashboard" },
+    content: `
+<h2>The GAO's Approach to Schedule Assessment</h2>
+<p>The GAO Schedule Assessment Guide (December 2015) was developed by the Government Accountability Office to provide a standardized framework for evaluating the reliability of contractor and government program schedules on federal acquisition and capital programs. The guide defines 10 best practices and associated sub-practices that characterize a well-constructed, credible schedule — one that can be used to predict future performance and provide early warning of cost and schedule risk. GAO used these practices in assessments of over 100 major federal programs including nuclear weapons modernization, DOE environmental cleanup projects, and DOD acquisition programs.</p>
+
+<h2>The 10 Best Practices</h2>
+<p><strong>BP-1: Capturing All Activities</strong> — A reliable schedule captures all work scope in the project's WBS. No "missing" phases or activities that are outside the IMS but consume budget. Every work package in the EVMS should correspond to at least one schedule activity. GAO finding: on DOE Hanford Site programs, multiple independent work scopes were maintained in separate schedules that weren't integrated into the IMS, making integrated critical path analysis impossible.</p>
+
+<p><strong>BP-2: Sequencing All Activities</strong> — All activities have logical predecessor/successor relationships. No open-ended activities. No artificial constraints substituting for logic. The schedule's critical path is determined by logic, not by imposed milestones. This directly corresponds to DCMA 14-Point checks 1–5.</p>
+
+<p><strong>BP-3: Assigning Resources to All Activities</strong> — Every activity has resource assignments (labor hours, material costs, equipment). Without resources, the schedule cannot be linked to the EVMS baseline and cannot be used for realistic schedule-risk analysis. Unresourced schedules are opinion documents, not management tools.</p>
+
+<p><strong>BP-4: Establishing Duration of All Activities</strong> — Durations based on historical data, engineering estimates, or production rates — not arbitrary assignments. Maximum activity duration of 2 weeks (or reporting period length) for proper earned value status reporting. Long "hammock" or "level of effort" activities do not meet this standard.</p>
+
+<p><strong>BP-5: Verifying That the Critical Path Is Valid</strong> — The critical path must run continuously from project start to completion with logic-driven connections only. Total float on the critical path should be near zero (or the schedule includes schedule reserve at the end). A critical path that ends before project completion (due to logic gaps) or has unexpectedly high total float (due to hard constraints) is invalid. GAO test: delay the last activity on the alleged critical path by 30 days — if project completion doesn't slip 30 days, the critical path is wrong.</p>
+
+<p><strong>BP-6: Ensuring the Reasonable Total Float</strong> — Total float distribution should be reasonable — most activities should have small positive float; no activities should have negative float in an approved baseline; excessive float (more than 2 months) indicates logic problems. Corresponds to DCMA check #6.</p>
+
+<p><strong>BP-7: Conducting a Schedule Risk Analysis</strong> — A probabilistic schedule risk analysis (Monte Carlo simulation) should be performed to determine the probability of achieving key milestone dates. The P50 completion date (50% probability of achieving) and P80 date (80% probability) define the range of realistic outcomes. GAO finding: most major federal programs set completion milestones at the P10–P30 confidence level — meaning they have a 70–90% probability of missing the baseline completion date.</p>
+
+<p><strong>BP-8: Updating the Schedule Using Actual Progress</strong> — The schedule must be updated with actual start dates, actual finish dates, and remaining duration estimates at each reporting period. Statusing the schedule correctly (not paper-statusing by extending planned dates without actual progress data) is a fundamental schedule integrity requirement. An out-of-date schedule provides no performance information.</p>
+
+<p><strong>BP-9: Maintaining Baseline Schedules</strong> — The original approved baseline must be preserved and the current schedule compared against it. Unauthorized schedule revisions (changing the baseline to make current schedule match without formal change control) mask schedule slippage. Baseline change authorization must follow the same process as Baseline Change Proposals in EVMS.</p>
+
+<p><strong>BP-10: Performing Schedule Quality Reviews</strong> — Periodic reviews of schedule health using metrics equivalent to the DCMA 14-Point assessment. Schedule quality reviews should be performed at least quarterly by the contractor and at each major milestone. Results documented and findings resolved before the schedule is used for performance reporting to oversight authorities.</p>
+
+<h2>GAO Assessment Results on Federal Programs</h2>
+<p>In its most recent Schedule Assessment Report (2022), the GAO found that of 16 major federal programs reviewed: none fully met all 10 best practices, 14 partially met fewer than 7 practices, and the most commonly failed practices were BP-7 (no schedule risk analysis) and BP-3 (unresourced activities). Nuclear cleanup programs consistently struggle with BP-1 (incomplete scope capture — characterization discoveries create scope outside the original IMS) and BP-9 (unauthorized baseline revisions driven by pressure to show schedule compliance).
+    `.trim(),
+  },
+
+  // ── PASS 4: HVAC, OIL & GAS, CYBERSECURITY, PROJECT CONTROLS ──
+
+  {
+    slug: "smacna-hvac-duct-design-manual-duct-sizing-guide",
+    title: "SMACNA HVAC Duct Design Manual: Velocity, Pressure Drop, and Duct Sizing for Low and High Velocity Systems",
+    category: "HVAC",
+    readTime: "7 min read",
+    excerpt: "The SMACNA duct design manual is the definitive reference for sizing supply, return, and exhaust ductwork — including the equal friction method, static regain method, velocity limits by application, and pressure class selection for duct construction.",
+    tags: ["SMACNA", "Duct Design", "Duct Sizing", "HVAC", "Pressure Drop", "Duct Velocity", "Sheet Metal", "Equal Friction Method"],
+    toolCta: { label: "HVAC duct sizing and pressure drop calculator:", text: "Duct Sizing Calculator →", path: "/hvac-duct-sizing" },
+    content: `
+<h2>SMACNA's Role in HVAC Duct Engineering</h2>
+<p>The Sheet Metal and Air Conditioning Contractors' National Association (SMACNA) publishes two key duct design references: the HVAC Duct Construction Standards (construction specification for duct gauge, sealing, and reinforcement) and the HVAC Systems — Duct Design Manual (4th edition, 2006), which covers the engineering methodology for sizing ductwork, calculating pressure drop, and selecting the design method. The Duct Design Manual is the standard reference used by mechanical engineers, and its friction charts and pressure class tables are incorporated into major design software (Carrier HAP, Trane TRACE, AutoCAD MEP).</p>
+
+<h2>Three Duct Design Methods</h2>
+<p><strong>Equal Friction Method (most common for commercial HVAC):</strong> Select a design friction rate (pressure drop per 100 feet of duct) — typically 0.08–0.10 in. w.g./100 ft for supply ductwork, 0.05–0.08 in. w.g./100 ft for return and exhaust. Size all duct sections to achieve this friction rate at their design airflow. This method is simple and consistent but does not balance the system automatically — dampers are required to balance branches. Most residential and light commercial ductwork is designed at 0.1 in. w.g./100 ft.</p>
+
+<p><strong>Static Regain Method (preferred for long-run, high-velocity systems):</strong> Start with a high main duct velocity (typically 2,500–4,000 FPM for VAV systems) and systematically reduce velocity at each takeoff so that the static pressure regained from velocity reduction equals the friction loss in the next duct section. This method tends to self-balance the system and avoids the need for extensive damper balancing. Used for large VAV systems with long main duct runs, high-rise HVAC systems, and industrial ventilation.</p>
+
+<p><strong>Balanced Capacity Method / T-Method:</strong> Optimization-based design that minimizes the total system cost (materials + fan energy + installation) while meeting airflow requirements. Rarely used in practice due to complexity; referenced in research and as the theoretical basis for the other methods.</p>
+
+<h2>Friction Chart and Darcy-Weisbach Application</h2>
+<p>The SMACNA friction chart (based on the Darcy-Weisbach equation with the Colebrook friction factor for galvanized steel ductwork, roughness ε = 0.0003 ft) provides pressure drop per 100 ft for round duct as a function of airflow (CFM) and duct diameter (in). For rectangular duct, an equivalent hydraulic diameter is used:</p>
+<p><strong>D_h = 1.30 × (ab)^0.625 / (a+b)^0.25</strong></p>
+<p>Where a and b are duct dimensions in inches. A 24×12 rectangular duct has D_h = 1.30 × (24×12)^0.625 / (24+12)^0.25 = 1.30 × 124.5 / 2.449 = 66.1 in → 16.6 in equivalent diameter, carrying approximately 2,500 CFM at 0.08 in/100 ft friction rate.</p>
+
+<h2>Velocity Limits by Application</h2>
+<table>
+<tr><th>Application</th><th>Recommended FPM</th><th>Maximum FPM</th></tr>
+<tr><td>Residential supply</td><td>600–900</td><td>1,200</td></tr>
+<tr><td>Commercial supply main</td><td>1,000–1,500</td><td>2,000</td></tr>
+<tr><td>Commercial VAV main</td><td>1,500–3,000</td><td>4,000</td></tr>
+<tr><td>Industrial exhaust</td><td>2,000–3,500</td><td>5,000</td></tr>
+<tr><td>Return grille</td><td>400–600</td><td>800</td></tr>
+<tr><td>Supply diffuser neck</td><td>300–500</td><td>700</td></tr>
+</table>
+<p>Velocities above the recommended range cause noise (duct rumble from turbulence at fittings), increased pressure drop, and potential duct vibration. Velocities below the minimum for exhaust systems cause particulate settlement in horizontal duct runs — critical for industrial exhaust carrying dust, fumes, or contaminated air where settled particulate creates both fire and safety hazards.</p>
+
+<h2>Pressure Class and Duct Construction</h2>
+<p>SMACNA Duct Construction Standards assigns a pressure class based on the system static pressure. The pressure class determines the duct gauge (sheet metal thickness), joint type, and reinforcement schedule:</p>
+<ul>
+<li>½" w.g. class: supply/return for residential and light commercial, 26-gauge minimum</li>
+<li>1" w.g. class: commercial HVAC, 24-gauge minimum</li>
+<li>2" w.g. class: VAV systems, industrial ventilation, 22-gauge minimum</li>
+<li>3" and 4" w.g. class: industrial high-pressure, smoke control systems, 20-gauge or heavier</li>
+</ul>
+<p>Duct leakage is a major energy efficiency issue — SMACNA specifies maximum leakage rates by pressure class: 4% for 1" class, 2% for 2" class systems. Duct sealing with mastic compound (not duct tape — cloth duct tape fails in 2–5 years) at all joints and seams is required to meet leakage standards. Pressure testing of ductwork per SMACNA HVAC Air Duct Leakage Test Manual demonstrates compliance.
+    `.trim(),
+  },
+
+  {
+    slug: "acca-manual-j-residential-cooling-load-calculation",
+    title: "ACCA Manual J: Residential Cooling and Heating Load Calculation — What Every Load Input Means and How to Avoid Oversizing",
+    category: "HVAC",
+    readTime: "6 min read",
+    excerpt: "Manual J is the ACCA standard for residential cooling and heating load calculations — and getting it wrong causes 40% of HVAC systems to be oversized, wasting energy and causing comfort complaints. Here's what each load component is, which inputs matter most, and why an exact Manual J calculation protects both efficiency and equipment life.",
+    tags: ["ACCA Manual J", "Cooling Load", "Heating Load", "HVAC Sizing", "Residential HVAC", "Load Calculation", "ACCA", "Equipment Sizing"],
+    toolCta: { label: "HVAC cooling and heating load calculator:", text: "Cooling Load Calculator →", path: "/hvac-cooling-load" },
+    content: `
+<h2>Why Manual J Exists</h2>
+<p>ACCA Manual J (8th edition, current) is the residential load calculation standard developed by the Air Conditioning Contractors of America. It is the only nationally recognized methodology for sizing residential HVAC equipment — referenced by ASHRAE 90.2 (energy standard for low-rise residential buildings), adopted by most state energy codes (including the 2021 IECC), and required by ENERGY STAR for new construction certification. Manual J is not optional for permit-submittals in most jurisdictions — a stamped Manual J from a qualified person is required before HVAC permit issuance. The companion standards are Manual S (equipment selection from Manual J loads) and Manual D (duct system design from Manual S equipment selection).</p>
+
+<h2>Cooling Load Components</h2>
+<p><strong>Solar gain through glass (SHGC × CLTD):</strong> The largest variable load in residential cooling. Solar Heat Gain Coefficient (SHGC) of windows (typical range 0.20–0.60) multiplied by the Cooling Load Temperature Difference for each orientation accounts for both conductive and solar radiant heat through glass. South-facing windows with SHGC of 0.40 contribute 2–4× more cooling load than the same north-facing window area.</p>
+
+<p><strong>Roof/ceiling conductive gain (U-value × CLTD × Area):</strong> The second-largest component in most climates. Roof color affects the equivalent outdoor design temperature — a dark roof can be 50°F hotter than a white/cool roof in peak sun. Manual J accounts for this through roof Color Factor. Attic insulation R-value is the dominant variable: R-30 vs R-60 attic insulation reduces roof conductive load by approximately 50%.</p>
+
+<p><strong>Wall conductive gain:</strong> Typically 10–20% of total cooling load for well-insulated construction. Depends on wall U-value, orientation, and CLTD. Mass walls (concrete, masonry) have lower peak loads due to thermal mass — their CLTD is based on a 24-hour lag, not the instantaneous temperature differential.</p>
+
+<p><strong>Internal gains — occupants, lighting, appliances:</strong> Manual J assigns 250 BTU/hr sensible + 250 BTU/hr latent per occupant (person at rest). Lighting: 3.41 BTU/hr per watt. Kitchen appliances: 1,200 BTU/hr (cooking) to 3,000 BTU/hr (electric range in use). These are "design diversity" loads — standard assumptions for residential occupancy. Actual peak internal gains at a particular residence on a particular day may be higher or lower.</p>
+
+<p><strong>Infiltration and ventilation:</strong> Air exchange brings outdoor humid air into the conditioned space. Manual J §12 calculates infiltration based on construction tightness (ACH50 from blower door test or estimated from construction type) and the design outdoor design conditions (dry bulb and wet bulb temperatures for cooling; dry bulb and 99% design temperature for heating). ASHRAE 62.2-2022 mechanical ventilation requirements add a fixed outdoor air component on top of infiltration.</p>
+
+<h2>Latent vs Sensible Cooling: The Overlooked Variable</h2>
+<p>Total cooling = sensible + latent. Sensible load drives temperature reduction; latent load drives moisture removal (dehumidification). In humid climates (Southeast US, Gulf Coast), latent loads from infiltration, ventilation, and occupants can be 30–50% of total cooling load. Oversized equipment cycles on and off before removing adequate moisture — the space reaches setpoint temperature but remains humid, causing mold risk and comfort complaints. Manual J latent load calculation requires design wet-bulb temperature from ASHRAE Fundamentals climate data (Table 1, Chapter 14) — not just dry-bulb.</p>
+
+<h2>Common Oversizing Errors</h2>
+<p>Studies consistently find that 40–65% of residential HVAC equipment is oversized by 25–100%. The most common causes: rule-of-thumb sizing ("400 sq ft per ton") without a load calculation, not accounting for energy code improvements (high-performance windows and insulation significantly reduce loads vs 1990s construction), and "comfort cushion" thinking from contractors reluctant to downsize. Proper Manual J sizing using actual window U-values, actual insulation R-values, and local design weather data produces equipment that matches the actual load — which runs longer cycles, removes more moisture, and costs less to operate than oversized equipment cycling short.
+    `.trim(),
+  },
+
+  {
+    slug: "ashrae-62-2-2022-residential-ventilation-guide",
+    title: "ASHRAE 62.2-2022: Ventilation for Acceptable Indoor Air Quality in Residential Buildings — Whole-House and Local Exhaust Requirements",
+    category: "HVAC",
+    readTime: "6 min read",
+    excerpt: "ASHRAE 62.2-2022 defines minimum mechanical ventilation requirements for residential buildings — including the whole-house CFM formula, kitchen and bathroom exhaust rates, and how tight construction changes what's required. As homes get tighter, 62.2 compliance becomes the difference between healthy IAQ and moisture/pollutant accumulation.",
+    tags: ["ASHRAE 62.2", "Residential Ventilation", "IAQ", "Indoor Air Quality", "Whole-House Ventilation", "Exhaust Fan", "HVAC", "Energy Code"],
+    toolCta: { label: "HVAC ventilation CFM calculator:", text: "CFM Calculator →", path: "/hvac-cfm-calculator" },
+    content: `
+<h2>Scope and Building Tightness Context</h2>
+<p>ASHRAE Standard 62.2-2022 (Ventilation and Acceptable Indoor Air Quality in Residential Buildings) covers ventilation requirements for single-family homes, townhouses, and multifamily buildings up to three stories. It is referenced by the 2021 IECC energy code and required by ENERGY STAR Certified Homes v3.2. The standard's evolution reflects the energy code trend toward tighter building envelopes — as infiltration rates drop (from legacy leaky construction at 10–15 ACH50 to tight construction at 3–5 ACH50 or below), the standard increases its mechanical ventilation requirements to maintain acceptable indoor air quality. A blower door test is now required on all homes claiming compliance with the 2021 IECC, and 62.2 calculation inputs must reflect the actual measured infiltration rate.</p>
+
+<h2>Whole-Building Ventilation Rate: §4</h2>
+<p>The minimum whole-house ventilation airflow rate is calculated per §4.1:</p>
+<p><strong>Qfan = 0.03 × Afloor + 7.5 × (Nbr + 1)</strong></p>
+<p>Where: Qfan = required mechanical ventilation flow rate (CFM), Afloor = conditioned floor area (ft²), Nbr = number of bedrooms.</p>
+<p><strong>Example — 2,400 sq ft, 3-bedroom home:</strong> Qfan = 0.03 × 2,400 + 7.5 × (3 + 1) = 72 + 30 = 102 CFM continuous ventilation required.</p>
+<p>Credit for infiltration (§4.1.3): for infiltration rates above a threshold, the measured infiltration can offset the mechanical ventilation requirement. The credit is calculated as: Qinf = Qinfiltration − Qinf_threshold, where Qinf_threshold = 2 × (Nbr + 1) CFM. For tight construction at 3 ACH50, infiltration is typically 0.15–0.30 CFM/sq ft natural, providing little offset. For very tight construction at 1 ACH50 (Passive House standard), infiltration provides essentially zero credit and the full mechanical rate is required.</p>
+
+<h2>Local Exhaust: Kitchen and Bathrooms (§5)</h2>
+<p>In addition to whole-house ventilation, 62.2 requires local exhaust from kitchens and bathrooms to remove source pollutants directly:</p>
+<ul>
+<li><strong>Kitchen exhaust (§5.1):</strong> Minimum 100 CFM intermittent or 5 ACH (air changes per hour based on kitchen volume) continuous. If the range hood is ducted, flow must be verified. If the hood is recirculating (not ducted to outside), the recirculation rate must meet 5 ACH and the filter must remove particulates and cooking odors — 62.2 now requires minimum filter performance of 50% particle capture at 2.5 µm.</li>
+<li><strong>Bathroom exhaust (§5.2):</strong> Minimum 50 CFM intermittent fan per bathroom, or 20 CFM continuous ventilation. Fan must be rated for at least 1.0 sone (quieter is better for compliance with occupant use expectations — loud fans are turned off). HVI (Home Ventilating Institute) certified fan ratings provide verified CFM and sone data.</li>
+</ul>
+
+<h2>Ventilation System Types</h2>
+<p><strong>Exhaust-only (most common, lowest cost):</strong> A central exhaust fan or bath fans depressurize the house, drawing outdoor air in through controlled leakage paths (trickle vents, window seals). Simple, inexpensive, but depressurizes the house — can cause backdrafting of combustion appliances and draws unfiltered outdoor air through any penetration. Not recommended for homes with atmospherically vented combustion appliances or in very cold or hot climates (unfiltered, unconditioned outdoor air degrades IAQ and energy performance).</p>
+<p><strong>Supply-only:</strong> A fan delivers outdoor air to the central air handler return, pressurizing the house. Works with existing forced-air systems at no extra equipment cost. Pressurization reduces infiltration of soil gas (radon) — beneficial in radon-prone areas.</p>
+<p><strong>Balanced (HRV/ERV):</strong> Heat Recovery Ventilator (HRV) or Energy Recovery Ventilator (ERV) provides simultaneous exhaust and supply with heat exchange between the two streams. HRV: recovers sensible heat only — best for dry climates. ERV: recovers both sensible and latent heat — best for humid climates. Efficiency: 70–85% heat recovery, ENERGY STAR certified units at 75%+ efficiency. Required by some state energy codes (WA, OR, MN) for very tight construction below 3 ACH50.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-90a-2021-duct-fire-protection-guide",
+    title: "NFPA 90A-2021: Air Conditioning and Ventilating Systems — Fire Dampers, Smoke Dampers, and Duct Material Requirements",
+    category: "HVAC",
+    readTime: "6 min read",
+    excerpt: "NFPA 90A governs how HVAC ductwork must be constructed to prevent fire and smoke spread through a building's ventilation system. Here's what the 2021 edition requires for duct materials, fire damper locations, smoke damper operation, and how the requirements change between sprinklered and non-sprinklered buildings.",
+    tags: ["NFPA 90A", "Fire Damper", "Smoke Damper", "Duct Fire Protection", "HVAC Fire Safety", "Smoke Control", "Life Safety", "Fire Code"],
+    toolCta: { label: "HVAC duct sizing and system design tools:", text: "Duct Sizing Calculator →", path: "/hvac-duct-sizing" },
+    content: `
+<h2>NFPA 90A's Role in Fire-Safe HVAC Design</h2>
+<p>NFPA 90A-2021 (Standard for the Installation of Air-Conditioning and Ventilating Systems) is the fire protection standard for HVAC ductwork — specifying how ductwork must be constructed, what fire-rated assemblies it must penetrate, and what automatic devices must stop smoke and fire from spreading through the duct system. It works with NFPA 101 (Life Safety Code) and the IBC/IMC to establish a complete fire-safe HVAC design framework. The 2021 edition updated fire damper testing and leakage requirements and added clarifications for engineered smoke control systems.</p>
+
+<h2>Duct Material Requirements: §4.3</h2>
+<p>NFPA 90A requires ductwork to be constructed of noncombustible materials — primarily metallic (galvanized steel, aluminum, stainless steel). Exceptions for noncombustible requirement:</p>
+<ul>
+<li>Class 0 or Class 1 flexible ductwork (flame spread index ≤ 25, smoke developed index ≤ 50 per ASTM E84) is permitted for short runouts (maximum 14 feet of flexible duct) to terminal units and diffusers</li>
+<li>Fibrous glass ductwork is permitted when listed and labeled as complying with NFPA 90A and having a flame spread index ≤ 25</li>
+<li>Underground ductwork may use PVC or HDPE with specific protective coatings in non-occupied spaces</li>
+</ul>
+<p>Combustible insulation applied to ductwork must have flame spread ≤ 25 and smoke developed ≤ 50 per ASTM E84. The "25/50" threshold is the most widely referenced fire test rating in HVAC specifications — duct wrap insulation not meeting this requirement cannot be used in supply or return duct systems.</p>
+
+<h2>Fire Dampers: §5.4</h2>
+<p>Fire dampers are required where ductwork penetrates fire-rated wall or floor assemblies. They automatically close on fusible link activation at 165°F (or 212°F in high-temperature areas) to prevent fire spread through the duct penetration. Requirements:</p>
+<ul>
+<li><strong>Location:</strong> Required at every duct penetration of a fire barrier (2-hour or greater rated assembly). Not required in 1-hour rated corridor walls where the building is fully sprinklered, per IBC exception.</li>
+<li><strong>Rating:</strong> Fire dampers must be rated for the assembly they penetrate — typically 1.5-hour (for 2-hour walls) or 3-hour (for 4-hour walls) per UL 555.</li>
+<li><strong>Access:</strong> Fire dampers must be accessible for inspection and resetting. Access doors in ductwork or lay-in ceiling access at each damper location required.</li>
+<li><strong>Annual inspection:</strong> NFPA 80 and local fire codes require annual testing and inspection of all fire dampers. Fusible link replacement if damaged. Test documentation retained 3 years.</li>
+</ul>
+
+<h2>Smoke Dampers: §5.3</h2>
+<p>Smoke dampers are required where HVAC ductwork penetrates smoke compartment boundaries (smoke barriers) or serves pressurized stairwells, egress corridors in high-rises, and areas requiring smoke control. Unlike fire dampers (which operate on heat), smoke dampers are motorized and controlled by the fire alarm system or smoke detection:</p>
+<ul>
+<li>Close on smoke detection signal from the AHU unit smoke detector or zone smoke detector in the duct</li>
+<li>Listed per UL 555S — leakage Class I (1.0 CFM/ft² at 1" w.g.), II (4.0 CFM/ft²), or III (8.0 CFM/ft²). High-rise and healthcare applications require Class I leakage.</li>
+<li>May be part of a combination fire/smoke damper (UL 555 + UL 555S listed) — required where both fire damper and smoke damper are needed at the same location</li>
+</ul>
+
+<h2>Smoke Control Systems: §6</h2>
+<p>High-rise buildings (over 75 feet above fire department access) must have stairwell pressurization (minimum 0.05 in. w.g. positive pressure, 0.10 in. w.g. maximum to prevent door opening difficulty) and often zone smoke control (pressurize floors above and below fire floor; exhaust fire floor). NFPA 90A §6 requires that smoke control systems be designed by a qualified engineer and tested in accordance with NFPA 92 (Standard for Smoke Control Systems). Testing includes: demonstrate design pressures with representative door open/closed scenarios, measure smoke leakage rates, demonstrate system response time.
+    `.trim(),
+  },
+
+  {
+    slug: "ashrae-15-2022-refrigerant-safety-mechanical-rooms",
+    title: "ASHRAE 15-2022: Refrigerant Safety — Machinery Room Requirements, Refrigerant Concentration Limits, and Leak Detection",
+    category: "HVAC",
+    readTime: "6 min read",
+    excerpt: "ASHRAE 15 governs refrigerant safety for all refrigerating systems — specifying when a machinery room is required, what ventilation it must provide, what leak detection is mandatory, and how much refrigerant charge is allowed before concentration limits require additional protection.",
+    tags: ["ASHRAE 15", "Refrigerant Safety", "Machinery Room", "Refrigerant Leak", "ATEL", "OTEL", "Chiller Room", "HVAC Safety"],
+    toolCta: { label: "Refrigerant saturation pressure and superheat calculator:", text: "Refrigerant Saturation →", path: "/hvac-refrigerant-saturation" },
+    content: `
+<h2>Scope and Refrigerant Safety Groups</h2>
+<p>ASHRAE Standard 15-2022 (Safety Standard for Refrigeration Systems) covers the design, construction, installation, and operation of refrigerating systems — chillers, heat pumps, refrigeration systems, and industrial cooling applications. It classifies refrigerants in two dimensions: toxicity (A = lower toxicity, B = higher toxicity) and flammability (1 = no flame propagation, 2 = mildly flammable, 2L = lower flammability/lower burning velocity, 3 = highly flammable):</p>
+<ul>
+<li><strong>A1 (most common — R-410A, R-134a, R-407C, R-22):</strong> Low toxicity, non-flammable. Most permissive installation requirements.</li>
+<li><strong>A2L (increasingly common — R-32, R-454B, R-466A, R-1234yf):</strong> Low toxicity, mildly flammable but low burning velocity. Transitional refrigerants in low-GWP equipment. Require additional precautions vs. A1 at the same charge quantity.</li>
+<li><strong>B1 (R-123, R-245fa):</strong> Higher toxicity, non-flammable. Require machinery rooms for larger systems.</li>
+<li><strong>A3/B3 (hydrocarbons — propane R-290, isobutane R-600a):</strong> Highly flammable. Very small charge limits for occupied spaces.</li>
+</ul>
+
+<h2>Refrigerant Concentration Limits: ATEL and OTEL</h2>
+<p>ASHRAE 15 uses two key concentration limits to determine system requirements:</p>
+<p><strong>ATEL (Acute Toxicity Exposure Limit):</strong> The concentration below which a person can be exposed for 1 hour without life-threatening toxicological effects. For A1 refrigerants (R-410A): ATEL = not applicable (toxicity too low to establish OTEL). For B1 refrigerants (R-123): ATEL = 100 ppm.</p>
+<p><strong>OTEL (Occupant Exposure Limit):</strong> The refrigerant concentration in air below which occupants can be exposed without adverse health effects. For most A1 refrigerants in occupied spaces, the limiting concern is oxygen depletion (refrigerants displace air). The refrigerant concentration limit for occupied spaces: for A1 refrigerants, the limit is the lower of 25% of IDLH or the ODL (Oxygen Depletion Limit — calculated from the volume that would displace enough oxygen to reduce O₂ below 19.5%). For R-410A: occupied space limit = 72,000 ppm (7.2% by volume) — practically unreachable in realistic HVAC installations but the calculation drives machinery room requirements for large charge systems.</p>
+
+<h2>When Is a Machinery Room Required?</h2>
+<p>A machinery room (§7.4) is required for refrigerating systems when the refrigerant charge exceeds the quantity that would produce the OTEL/concentration limit in the occupied space if the entire charge were to leak. For A1 refrigerants in most commercial applications, the machinery room requirement is triggered by charge quantities that could exceed the allowable concentration in the smallest occupied space served — typically thousands of pounds for large chillers in mechanical rooms. For B1 refrigerants (R-123), machinery rooms are required for all systems above a small charge threshold due to the much lower ATEL.</p>
+<p>Machinery room requirements per §7.4: (1) floor drains directed to safe location, (2) tight-fitting doors opening outward, (3) no flame-producing devices or high-temperature surfaces, (4) emergency lighting, (5) posting of emergency procedures, (6) mechanical ventilation at the required rate.</p>
+
+<h2>Machinery Room Ventilation: §8.11</h2>
+<p>Machinery rooms require mechanical ventilation capable of removing heat from equipment and diluting refrigerant leaks. Two ventilation modes required:</p>
+<ul>
+<li><strong>Normal ventilation:</strong> Minimum 0.5 CFM/sq ft of floor area, with makeup air. Removes heat dissipated by equipment in the mechanical room during normal operation.</li>
+<li><strong>Emergency ventilation:</strong> Automatically activated by refrigerant detector (set at 25% OTEL for A1 or 50% ATEL for B2L/A2L refrigerants). Emergency ventilation rate: G^0.5 CFM minimum, where G = mass of largest refrigerant circuit in pounds. For a 2,000 lb R-410A chiller: emergency ventilation = 2,000^0.5 = 44.7 → minimum 45 CFM... Actually the formula gives cfm = G^0.5 where G is in pounds, yielding a relatively low emergency ventilation rate. Large chiller plants often size emergency ventilation significantly higher based on chiller manufacturer recommendations and local code requirements.</li>
+</ul>
+
+<h2>Leak Detection Requirements: §7.4</h2>
+<p>Refrigerant leak detectors are required in machinery rooms, automatically activating the emergency ventilation and, in many implementations, sending an alarm to the fire alarm panel. For A1 refrigerants: detector setpoint at the concentration limit (or 25% of IDLH per §7.4). For A2L refrigerants: detector at 25% of LFL (Lower Flammability Limit). For A3 refrigerants: detector at 25% LFL with automatic equipment shutdown. The detector must be located at floor level (for heavy refrigerants like R-410A) or at breathing level, with sensor locations per manufacturer guidance for the specific room geometry and refrigerant type.
+    `.trim(),
+  },
+
+  {
+    slug: "epa-608-refrigerant-certification-handling",
+    title: "EPA 608: Refrigerant Handling Certification — What Each Type Covers and the Venting Prohibition That Every Technician Must Know",
+    category: "HVAC",
+    readTime: "5 min read",
+    excerpt: "EPA Section 608 certification is required for anyone who purchases or handles refrigerants in containers above 2 lbs. Here's what each of the four certification types covers, what the venting prohibition actually says (and its exceptions), and the fine structure for violations.",
+    tags: ["EPA 608", "Refrigerant Certification", "Venting Prohibition", "CFC", "HCFC", "HFC", "HVAC Technician", "Refrigerant Handling"],
+    toolCta: { label: "Refrigerant saturation and superheat/subcooling calculator:", text: "Refrigerant Saturation →", path: "/hvac-refrigerant-saturation" },
+    content: `
+<h2>Section 608 Regulatory Basis</h2>
+<p>EPA Section 608 regulations (40 CFR Part 82, Subpart F) implement the Clean Air Act requirements for protecting stratospheric ozone by restricting release of refrigerants during service, maintenance, repair, and disposal of refrigeration and air conditioning equipment. The regulations apply to Class I ODS (CFCs — R-11, R-12, R-113, R-114, R-500, R-502), Class II ODS (HCFCs — R-22, R-123, R-142b, R-141b), and HFCs (R-134a, R-404A, R-410A, R-407C) and their blends. Notably: natural refrigerants (CO₂, ammonia, propane) are not regulated under Section 608.</p>
+
+<h2>The Venting Prohibition</h2>
+<p>The core rule: it is illegal to knowingly vent or release any Class I ODS, Class II ODS, or any HFC refrigerant into the atmosphere during service, maintenance, repair, or disposal of refrigerating equipment. "Knowingly" means the technician was aware the refrigerant was escaping and took no action to prevent or capture it. This prohibition applies to all refrigerants in equipment covered by Section 608 (stationary equipment — not motor vehicles, which are covered by Section 609).</p>
+<p><strong>De minimis exceptions:</strong> Refrigerant releases that occur despite "good faith" efforts to recover are not violations. This exception covers: releases during hose connections/disconnections (unavoidable residual in hose), small releases from leak detection (pressurizing with nitrogen + trace refrigerant for leak location), and releases from minor system failures during recovery.</p>
+<p><strong>What is NOT a violation:</strong> Using nitrogen as a purge gas (nitrogen is not regulated), using refrigerant in refrigerant recovery equipment as a test medium (with recovery), releasing refrigerant as part of an EPA-approved leak testing process.</p>
+
+<h2>The Four Certification Types</h2>
+<p><strong>Type I — Small Appliances (systems with 5 lbs or less charge, factory-charged and hermetically sealed — window ACs, refrigerators, small dehumidifiers):</strong> Technicians must use recovery equipment rated for the small appliance category. Required recovery efficiency: 90% if the compressor is operating, 80% if inoperative. Technicians servicing only Type I equipment need only Type I certification.</p>
+<p><strong>Type II — High-Pressure Appliances (systems using refrigerants with boiling point between −50°C and 10°C — R-22, R-410A, R-404A, R-407C, R-134a, most common HVAC refrigerants):</strong> Required recovery efficiency depends on system size and compressor condition. For systems above 200 lbs charge: 90% with operating compressor, 80% if inoperative (recovery to 10" Hg vacuum for R-22 systems). Type II covers the majority of commercial HVAC equipment.</p>
+<p><strong>Type III — Low-Pressure Appliances (systems using refrigerants with boiling point above 10°C at atmospheric pressure — R-11, R-113, R-123 centrifugal chillers):</strong> Recovery equipment must pull a positive-pressure recovery (because these refrigerants are below atmospheric pressure in operation — recovery must be to 25 mm Hg absolute).</p>
+<p><strong>Type IV (Universal) — All Three Types:</strong> The most comprehensive certification. Required for technicians who service multiple equipment types. Most commercial HVAC contractors require Universal certification for all field technicians.</p>
+
+<h2>Recordkeeping and Compliance</h2>
+<p>For systems with charge above 50 lbs: technicians must complete a refrigerant transaction record for each service event showing equipment location, refrigerant type and quantity added/removed. Systems with charge above 50 lbs that have a leak rate exceeding the "trigger rate" (10% per year for commercial refrigeration, 15% for industrial, 20% for residential/light commercial air conditioning) must be repaired within specific timeframes — 30 days for systems above 50 lbs, with a written repair plan if repair will take longer. Violations: civil penalties up to $44,539 per day per violation (2023 EPA inflation-adjusted penalty schedule). Knowingly venting refrigerants can also result in criminal penalties.
+    `.trim(),
+  },
+
+  {
+    slug: "api-2000-storage-tank-venting-conservation-vents",
+    title: "API 2000: Storage Tank Venting — Inbreathing, Outbreathing, Emergency Venting, and Conservation Vent Sizing",
+    category: "Oil & Gas",
+    readTime: "6 min read",
+    excerpt: "API 2000 covers venting requirements for atmospheric and low-pressure storage tanks — including how to calculate inbreathing and outbreathing rates from pumping operations and thermal breathing, size conservation vents, and provide emergency venting for fire exposure scenarios.",
+    tags: ["API 2000", "Storage Tank", "Tank Venting", "Conservation Vent", "Inbreathing", "Outbreathing", "Emergency Vent", "API 2000"],
+    toolCta: { label: "PSV and pressure relief sizing calculations:", text: "PSV Sizing Calculator →", path: "/psv-sizing" },
+    content: `
+<h2>Scope: Atmospheric and Low-Pressure Tanks</h2>
+<p>API Standard 2000 (Venting Atmospheric and Low-Pressure Storage Tanks, 7th edition, 2014) covers venting requirements for aboveground liquid storage tanks with design pressure from full vacuum to 15 psig. This range includes atmospheric cone-roof tanks (API 650 design), fixed-roof low-pressure tanks, and floating-roof tanks (for which emergency venting is still required at the rim seal). API 2000 does not cover pressure vessels (covered by ASME BPVC Section VIII) or cryogenic tanks.</p>
+
+<h2>Why Tanks Need Venting</h2>
+<p>A fixed-roof storage tank experiences four conditions that change vapor space pressure:</p>
+<ol>
+<li><strong>Outbreathing (vapors escape):</strong> Product pumped in, thermal expansion from solar heating. As liquid level rises or vapor expands, vapor space pressure increases and vapor must be released through the vent.</li>
+<li><strong>Inbreathing (air drawn in):</strong> Product pumped out, thermal contraction at night. As vapor space expands or cools, pressure decreases and air (or inert gas) must enter to prevent tank vacuum collapse.</li>
+<li><strong>Emergency venting — fire exposure:</strong> External fire heats tank contents, vaporizing liquid at rates far exceeding normal operational breathing. Emergency vents must handle this worst-case vapor generation rate.</li>
+<li><strong>Vacuum relief — blocked outlet with thermal contraction:</strong> If the normal vent is blocked (ice, debris, valve inadvertently closed), thermal contraction can collapse the tank shell. Vacuum relief is required.</li>
+</ol>
+
+<h2>Normal Venting Calculation: §4</h2>
+<p><strong>Outbreathing (vapor out):</strong></p>
+<p>From pump-in operations: 1.01 CFH of vapor per GPM of fill rate (at the vapor's molecular weight correction) — for hydrocarbon tanks, use SCFM = 1.01 × fill rate (GPM) × (MW of liquid/MW of air)^0.5</p>
+<p>From thermal outbreathing: depends on tank diameter and geographic location (latitude determines solar heat flux). API 2000 Table 1 provides thermal outbreathing rates per MBBL tank capacity. For a 10,000 BBL crude oil tank: thermal outbreathing ≈ 3,000 SCFH. The governing outbreathing rate is the larger of pump-in or thermal.</p>
+<p><strong>Inbreathing (air in):</strong> Pump-out inbreathing: 1.0 CFH per GPM of pump-out rate. Thermal inbreathing: typically 1/3 of the thermal outbreathing rate (solar gain creates outbreathing; ambient cooling creates inbreathing at a lower rate due to lower driving force). Governing inbreathing = larger of pump-out or thermal inbreathing.</p>
+
+<h2>Emergency Venting for Fire Exposure: §5</h2>
+<p>External fire vaporizes product in the tank at a rate determined by the wetted surface area exposed to fire. API 2000 uses the same heat absorption formula as API 521:</p>
+<p>Q_fire = 21,000 × F × A^0.82 (Btu/hr), where A = wetted surface area (ft²), F = environment factor.</p>
+<p>Required emergency vent capacity = Q_fire / ΔHv, where ΔHv = latent heat of vaporization of the stored liquid (Btu/lb). The emergency vent must be sized to handle this vaporization rate at not more than 10% above the tank's Maximum Allowable Working Pressure (MAWP) — for atmospheric tanks, this is typically 2–2.5 oz/in² gauge (about 0.8–1.1 psi above atmospheric).</p>
+<p>Emergency venting devices: open vents (unrestricted atmospheric vents), vent hatches, gauge hatches, or frangible roof joints. For large tanks, the frangible roof-to-shell weld at the top angle is designed to fail in a controlled manner before the tank shell yields — providing effective emergency relief area without a pressure-rated device.</p>
+
+<h2>Conservation Vents (Pressure-Vacuum Valves)</h2>
+<p>Conservation vents (P-V vents) are preferred over open vents because they capture vapors during normal operations, reducing both emissions (EPA air permit compliance) and product loss. P-V vent set pressures: pressure setting typically +0.5–1.5 oz/in², vacuum setting −0.5–1.0 oz/in². Flow capacity at the set pressure must meet the normal venting rate requirements from the API 2000 calculation. For heated tanks or tanks with high vapor pressure stocks (gasoline, condensate), conservation vents combined with vapor recovery units (VRUs) are required under EPA NSPS Subpart Kb for tanks above 40,000 gallons with flash point below 150°F.
+    `.trim(),
+  },
+
+  {
+    slug: "nerc-cip-v6-critical-infrastructure-protection",
+    title: "NERC CIP v6: Critical Infrastructure Protection for the Bulk Electric System — BES Cyber Assets, Electronic Security Perimeters, and Compliance Obligations",
+    category: "Cybersecurity",
+    readTime: "7 min read",
+    excerpt: "NERC CIP v6 standards are mandatory for every entity connected to the Bulk Electric System — including nuclear power plants, data centers, and large generation facilities. Here's what each CIP standard number covers, what constitutes a BES Cyber Asset, and the audit process that determines compliance.",
+    tags: ["NERC CIP", "Critical Infrastructure", "BES Cyber Asset", "Electronic Security Perimeter", "Bulk Electric System", "Cybersecurity", "FERC", "Power Grid Security"],
+    toolCta: { label: "NIST 800-171 cybersecurity control compliance tracking:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>NERC CIP Regulatory Authority</h2>
+<p>The North American Electric Reliability Corporation (NERC) Critical Infrastructure Protection (CIP) standards are FERC-mandatory reliability standards for the Bulk Electric System (BES) in the US, Canada, and parts of Mexico. Unlike most cybersecurity frameworks (ISO 27001, NIST CSF — voluntary), NERC CIP standards are legally binding on all entities with assets connected to the BES. Violations carry civil penalties of up to $1,000,000 per violation per day. NERC performs compliance audits on a 6-year cycle for most registered entities, with spot checks and investigations triggered by reportable incidents.</p>
+<p>Nuclear power plants are subject to NERC CIP for their systems connected to the BES, AND subject to 10 CFR 73.54 (NRC cyber security regulation for nuclear reactors) for their nuclear safety systems. The two frameworks have different requirements — 10 CFR 73.54 is generally more stringent for nuclear safety-critical systems.</p>
+
+<h2>BES Cyber Asset Classification</h2>
+<p>The foundation of NERC CIP compliance is correctly classifying assets. A BES Cyber Asset (BCA) is a programmable electronic device that, if rendered unavailable, degraded, or misused, would — within 15 minutes — adversely impact the reliable operation of the BES. Classification determines which CIP standards apply at what stringency (High Impact, Medium Impact, or Low Impact):</p>
+<ul>
+<li><strong>High Impact (CIP-006, CIP-007, CIP-010 full requirements):</strong> Control centers with the ability to control BES assets with aggregate capacity ≥ 1,500 MW; Generation plants ≥ 1,500 MW (most nuclear plants qualify); Transmission substations ≥ 500 kV</li>
+<li><strong>Medium Impact:</strong> Control centers below 1,500 MW threshold; Generation plants 75–1,500 MW; Transmission substations 200–500 kV</li>
+<li><strong>Low Impact:</strong> Everything else with at least one BES Cyber System — typically distribution substations, small generation, telecommunications</li>
+</ul>
+
+<h2>The NERC CIP Standard Numbers</h2>
+<p><strong>CIP-002: BES Cyber System Categorization</strong> — The identification and classification process. Requires a formal methodology (documented) for identifying BCAs and categorizing BES Cyber Systems as High, Medium, or Low Impact. Annual review required. Errors in categorization — missing a High Impact system — are the most common CIP-002 violations.</p>
+<p><strong>CIP-003: Security Management Controls</strong> — Policy requirements for High and Medium Impact BCAs. Delegates for decision-making authority when the Senior Manager is unavailable. For Low Impact BCS: streamlined requirements — cybersecurity policy and physical and electronic access controls.</p>
+<p><strong>CIP-004: Personnel &amp; Training</strong> — 7-year criminal background checks for all personnel with physical or electronic access to High/Medium Impact BCAs. NERC CIP awareness training annually. Quarterly review of access lists — personnel who leave or change roles must have access revoked within 24 hours of notification.</p>
+<p><strong>CIP-005: Electronic Security Perimeters (ESP)</strong> — Define ESPs around High and Medium Impact BCAs. All external routable connectivity into the ESP requires an Electronic Access Point (EAP) with access control, monitoring, and logging. Dial-up and non-routable connections have separate requirements. Remote Interactive Access: MFA required for all remote sessions into an ESP; session timeout and disengagement controls.</p>
+<p><strong>CIP-006: Physical Security</strong> — Physical Security Perimeters around High and Medium Impact BCAs. Physical access control systems (badge readers, mantraps, visitor logs). Cameras and monitoring for High Impact Physical Security Perimeters (PSPs). Physical access attempts logged and alarmed.</p>
+<p><strong>CIP-007: System Security Management</strong> — Port and service management (disable all ports not required for operations), security patches (evaluate and apply within 35 days of release or document mitigation if patch cannot be applied), malware protection, security event monitoring and logging (log 90 days minimum for High Impact).</p>
+<p><strong>CIP-008: Incident Reporting and Response Planning</strong> — Cyber security incident response plan, tested annually. Reportable Cyber Security Incidents (those that compromise or attempt to compromise an ESP or BCS) reported to E-ISAC within one hour of determination.</p>
+<p><strong>CIP-009: Recovery Plans</strong> — Recovery plans for BCS tested annually (for High Impact) or every 3 years (Medium). Backup and restore procedures validated. Lessons learned from testing incorporated into plan updates.</p>
+<p><strong>CIP-010: Configuration Change Management and Vulnerability Assessments</strong> — Baseline configurations documented for all BCAs. Changes from baseline require change management process. Vulnerability assessments (for High Impact: active vulnerability assessment with scanning tools) every 15 months. Paper-based (non-active) vulnerability assessments for Medium Impact.</p>
+<p><strong>CIP-011: Information Protection</strong> — BES Cyber System Information (BCSI) — documentation, configuration data, network topology — must be protected from unauthorized access. Data handling, storage, and disposal requirements.</p>
+<p><strong>CIP-013: Supply Chain Risk Management</strong> (effective 2020): Vendor risk management for software and hardware entering the BCS. Software integrity verification. Notification obligations when vendors discover security vulnerabilities in products used in BCS.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-62443-3-3-industrial-automation-security-guide",
+    title: "IEC 62443-3-3: Industrial Automation and Control Systems Security — Security Levels, Zones, and Conduits Explained",
+    category: "Cybersecurity",
+    readTime: "6 min read",
+    excerpt: "IEC 62443-3-3 defines the security requirements for industrial automation and control system components — organized by Security Level (SL 1–4) and using the Zone and Conduit model to segment OT networks. Here's how to apply it to a SCADA network, assign security levels, and specify the requirements for each zone.",
+    tags: ["IEC 62443", "IACS Security", "OT Security", "Security Level", "Zone Conduit", "Industrial Security", "SCADA Security", "Cybersecurity"],
+    toolCta: { label: "CVSS vulnerability scoring and risk assessment:", text: "CVSS Calculator →", path: "/cvss-calculator" },
+    content: `
+<h2>The IEC 62443 Series Structure</h2>
+<p>IEC 62443 (Industrial Automation and Control Systems — Security) is a series of standards organized in four sections: General (policies and terminology), Policies and Procedures (security management system for asset owners), System (security requirements for IACS systems), and Component (security requirements for individual IACS components). IEC 62443-3-3 (System Security Requirements and Security Levels) is the technical core of the series — it defines the 51 security requirements for IACS systems, organized by 7 foundational requirements (FRs), with security levels 1–4 determining how stringently each requirement must be met.</p>
+
+<h2>The Zone and Conduit Model</h2>
+<p>The fundamental security architecture concept in IEC 62443-3-3 is the Zone and Conduit model:</p>
+<p><strong>Zone:</strong> A group of assets that share a common security level requirement, physical location, logical function, or trust level. Zone boundaries define where security controls must be applied. Example zones in a process plant SCADA network: Field Instrumentation Zone (Level 0-1 sensors/PLCs), Control Network Zone (DCS workstations, HMI servers, historians — Level 2), Operations Zone (scheduling, batch management — Level 3), Enterprise Zone (business network — Level 4), Remote Access Zone (jump server, VPN concentrator).</p>
+<p><strong>Conduit:</strong> A defined communication path between two zones. Each conduit must be explicitly authorized, controlled, and monitored. Conduits enforce the principle that traffic between zones is deliberate, not incidental. A conduit from the Control Network Zone to the Operations Zone would typically implement: firewall with application-layer inspection (deep packet inspection for OPC or MODBUS), encryption, logging of all session events, and access control based on specific source/destination IP and port pairs.</p>
+<p>The Zone and Conduit model enables a structured approach to IACS security architecture — rather than securing every device individually, the zones group devices with similar security profiles and the conduits define explicit data flows between those groups.</p>
+
+<h2>Security Levels: SL 1–4</h2>
+<p>IEC 62443-3-3 defines four Security Levels, analogous to IEC 61508's SIL levels:</p>
+<ul>
+<li><strong>SL 1:</strong> Protection against unintentional or incidental violation (casual or coincidental). Basic security hygiene — default password change, OS patching, basic access control. Applicable to low-criticality IACS assets with no internet exposure.</li>
+<li><strong>SL 2:</strong> Protection against intentional violation using simple means (low motivation, generic skills, low resources). Firewall, network segmentation, authentication logging, patch management within reasonable intervals. Applicable to most process plant IACS.</li>
+<li><strong>SL 3:</strong> Protection against intentional violation using sophisticated means (moderate motivation, IACS-specific skills). Defense-in-depth, intrusion detection, continuous monitoring, strict change management, encryption of all inter-zone communications. Applicable to safety systems and critical infrastructure with significant impact potential.</li>
+<li><strong>SL 4:</strong> Protection against intentional violation using sophisticated means with extended resources (high motivation, nation-state level). Physically isolated networks, hardware security modules, verifiable component integrity. Applicable to nuclear weapons systems, classified defense systems — rare in commercial IACS.</li>
+</ul>
+
+<h2>The 7 Foundational Requirements and Example Controls</h2>
+<p><strong>FR 1 — Identification and Authentication Control:</strong> All users (human and system) must be uniquely identified and authenticated before accessing IACS resources. At SL 2: password authentication with account lockout. At SL 3: MFA for all human access, PKI certificates for machine authentication.</p>
+<p><strong>FR 2 — Use Control:</strong> Rights and permissions for authenticated users must be enforced. Role-based access control — operators see operational data, engineers see configuration, administrators have full access. Emergency access procedures documented.</p>
+<p><strong>FR 3 — System Integrity:</strong> Hardware and software must maintain integrity against unauthorized modification. Software code signing, configuration hash verification, integrity monitoring. Alerts when system files are modified.</p>
+<p><strong>FR 4 — Data Confidentiality:</strong> Information in communication channels must be protected from unauthorized disclosure. Encryption of communication paths for SL 3+; encryption of stored sensitive configuration data.</p>
+<p><strong>FR 5 — Restricted Data Flow:</strong> Only authorized data flows between zones (conduit enforcement). Deep packet inspection for process protocols, application-layer filtering.</p>
+<p><strong>FR 6 — Timely Response to Events:</strong> Ability to notify appropriate authorities of breaches and respond to requests for information. Event logging with timestamps (NTP synchronized), SIEM integration, incident response procedures tested.</p>
+<p><strong>FR 7 — Resource Availability:</strong> IACS resources must be available when needed. Denial-of-service protection, network bandwidth management, redundancy for critical systems, recovery time objectives tested.
+    `.trim(),
+  },
+
+  {
+    slug: "far-dfars-government-contracting-nuclear-guide",
+    title: "FAR / DFARS: Government Contract Basics for Nuclear D&D and DOE Projects — EVMS, Quality, and Cost Accounting Requirements",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "Federal Acquisition Regulations govern every contract at DOE nuclear sites. Here's what FAR and DFARS require for cost-type contracts — specifically the EVMS, Cost Accounting Standards, and quality clauses that appear in every major nuclear D&D contract and the obligations they impose on contractors.",
+    tags: ["FAR", "DFARS", "Federal Contracting", "EVMS", "Cost Accounting", "Government Contracts", "DOE Contracts", "Nuclear D&D"],
+    toolCta: { label: "EVMS CPI SPI and TCPI variance analysis:", text: "EVM Calculator →", path: "/evm-calculator" },
+    content: `
+<h2>FAR and DFARS Structure</h2>
+<p>The Federal Acquisition Regulation (FAR, 48 CFR Chapter 1) is the primary regulation governing US federal government procurement — all agencies. The Defense Federal Acquisition Regulation Supplement (DFARS, 48 CFR Chapter 2) supplements FAR for DOD contracts. DOE has its own supplement: DEAR (Department of Energy Acquisition Regulation, 48 CFR Chapter 9) for DOE-specific contract provisions. Nuclear D&D contracts at DOE sites operate under FAR + DEAR — not DFARS unless the work involves national defense programs. Most large DOE M&O (Management and Operating) contracts — Hanford Site, Savannah River Site, Oak Ridge — are indefinite-delivery, indefinite-quantity (IDIQ) cost-plus-award-fee (CPAF) type contracts governed by FAR and DEAR.</p>
+
+<h2>Cost-Type Contract Requirements: EVMS (FAR 52.234-4)</h2>
+<p>For contracts above the Earned Value Management threshold (currently $20M, per OMB Circular A-11 for major acquisitions; DOE's threshold per Order 413.3B is also $20M), contractors must implement an EVMS compliant with ANSI/EIA-748. The FAR clause that mandates this is FAR 52.234-4 (Earned Value Management System). The clause requires:</p>
+<ul>
+<li>EVMS implementation prior to contract performance of significant work</li>
+<li>Integrated Baseline Review (IBR) within 180 days of contract award — a joint government-contractor review of the PMB</li>
+<li>Monthly Contract Performance Reports (CPRs) in EIA-748 format: WBS element reports, OBS element reports, variance threshold reports, and the EAC report</li>
+<li>Contractor EVMS validated by DCMA (or DOE IPT for DOE contracts) before contract execution</li>
+<li>If EVMS is decertified (found non-compliant during an audit), contractor must submit a corrective action plan within 30 days</li>
+</ul>
+
+<h2>Cost Accounting Standards (CAS)</h2>
+<p>Contracts above $2M awarded to contractors not exempt from CAS must comply with selected Cost Accounting Standards (48 CFR Part 9903). For contracts above $50M, full CAS coverage applies — all 19 CAS standards. The most impactful CAS standards for nuclear D&D contractors:</p>
+<ul>
+<li><strong>CAS 401:</strong> Consistency in estimating, accumulating, and reporting costs. The cost estimating methodology must match the cost accounting methodology.</li>
+<li><strong>CAS 402:</strong> Consistency in allocating costs — the same costs must always be allocated the same way (direct vs. indirect).</li>
+<li><strong>CAS 404:</strong> Capitalization of tangible assets — defines when an expenditure is a capital asset vs. an operating expense (critical for D&D decommissioning cost classification).</li>
+<li><strong>CAS 410:</strong> Allocation of general and administrative (G&amp;A) expenses — how corporate overhead is distributed across contracts. G&amp;A allocation base and rate disclosed in CAS Disclosure Statement (DS-1).</li>
+<li><strong>CAS 420:</strong> Allocation of Independent Research and Development (IR&amp;D) and Bid and Proposal (B&amp;P) costs.</li>
+</ul>
+<p>Any change in cost accounting practice requires advance disclosure to the Contracting Officer. Unilateral changes by the contractor are a CAS violation and can trigger cost disallowance.</p>
+
+<h2>Quality Requirements: FAR 52.246 Clauses</h2>
+<p>FAR Subpart 46.5 (Acceptance) and related clauses govern quality requirements in government contracts. For nuclear D&D contracts, key quality clauses:</p>
+<ul>
+<li><strong>FAR 52.246-9 (Inspection of Research and Development):</strong> Government right to inspect all work during performance, not just at acceptance</li>
+<li><strong>FAR 52.246-23 (Limitation of Liability — Services):</strong> Caps contractor liability for indirect damages — critical for understanding risk exposure on fixed-price components of D&D contracts</li>
+<li><strong>DEAR 970.5204-2 (Laws, Regulations, and DOE Directives):</strong> Requires contractor compliance with all applicable DOE Orders, including 414.1D (QA), 413.3B (project management), and 435.1 (radioactive waste management)</li>
+</ul>
+
+<h2>The Stop Work Order: FAR 52.242-15</h2>
+<p>The government's most powerful contract management tool is the Stop Work Order (SWO) — a unilateral directive requiring the contractor to cease work immediately on specified scope. FAR 52.242-15 allows the Contracting Officer to issue a SWO for up to 90 days (extendable). The contractor must: stop work on specified activities, minimize costs during the suspension, and maintain documentation of costs incurred during the stop work period (which are recoverable). Nuclear D&D projects most commonly receive SWOs when: characterization results reveal unexpected hazardous conditions, worker safety incidents require investigation, or regulatory submittals are found to be incomplete before field activities may proceed.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-29r-03-forensic-schedule-analysis-guide",
+    title: "AACE RP 29R-03: Forensic Schedule Analysis — How Construction Delay Claims Are Quantified and Defended",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "When a nuclear D&D or construction project finishes late, someone pays for the delay. AACE RP 29R-03 defines the eight forensic schedule analysis methods used to calculate delay claims — from the simple As-Planned vs As-Built comparison to the sophisticated Time Impact Analysis — and explains when each method is appropriate.",
+    tags: ["AACE RP 29R-03", "Forensic Schedule Analysis", "Delay Claims", "Time Impact Analysis", "Construction Delays", "Project Controls", "Schedule Recovery", "Claims"],
+    toolCta: { label: "Schedule compression and float burn rate analysis:", text: "Schedule Compression →", path: "/schedule-compression" },
+    content: `
+<h2>Why Forensic Schedule Analysis Matters</h2>
+<p>AACE International Recommended Practice 29R-03 (Forensic Schedule Analysis, Revision 3, 2011) provides the methodology for analyzing construction and project delays after the fact — to determine: what caused the delay, who is responsible, and how much the delay costs each party. On nuclear D&D projects, delay claims arise from: unexpected characterization findings (more contamination than planned, requiring more worker time and special handling), NRC/DOE regulatory processing delays (submittal review taking longer than contractually allowed), weather or force majeure events, design changes, and differing site conditions. The forensic schedule analysis method chosen significantly affects the calculated delay duration and responsibility allocation — and therefore the claim amount.</p>
+
+<h2>The Eight Forensic Methods</h2>
+<p><strong>Method 1 — As-Planned vs. As-Built (Impacted As-Planned):</strong> Compare the original baseline schedule to what actually happened. Simple, inexpensive, but the least defensible — it doesn't account for concurrent delays by the owner or other parties, and ignores the dynamic nature of schedule changes during execution. Appropriate only for simple, short-duration projects with clean records and a single primary cause of delay.</p>
+
+<p><strong>Method 2 — Collapsed As-Built (But-For):</strong> Start with the as-built schedule (what actually happened) and remove the owner-caused delays to determine when the project "would have" finished. Shows the contractor's entitlement by demonstrating the but-for completion date. This method requires a complete and detailed as-built schedule — common weakness on D&amp;D projects where day-to-day records are incomplete.</p>
+
+<p><strong>Method 3 — Time Impact Analysis (TIA) — the gold standard:</strong> Performed prospectively (at the time of each delay event) or retroactively (for litigation). For each delay event: (1) insert the delay into the schedule as an activity or modification, (2) calculate the schedule impact in forward-pass/backward-pass, (3) record the impact as a time extension entitlement. TIA is the preferred method for government contracts (preferred by DOD and DOE for contractor time extension requests) because it mirrors how the actual project was managed — each event's impact is evaluated in the context of the then-current schedule, not the original baseline. Required for delay claims on contracts with EVMS requirements.</p>
+
+<p><strong>Method 4 — Windows Analysis:</strong> Divide the project into time windows (typically monthly or by milestone) and analyze the critical path within each window to identify which party was responsible for the dominant delays in each period. Handles concurrent delay more rigorously than other methods by isolating cause and effect within manageable timeframes.</p>
+
+<p><strong>Method 5 — Snapshot Analysis:</strong> Take the project schedule at multiple points during execution and analyze the critical path at each snapshot date. Similar to Windows Analysis but uses periodic schedule snapshots rather than continuous windows. Effective when schedule was updated regularly (every two weeks or monthly) and updates are complete.</p>
+
+<p><strong>Methods 6–8 — Variations:</strong> Subnetwork analysis, retrospective TIA variants, and modified approaches appropriate for specific project types and available documentation. Selection depends on the quality and completeness of available schedule records.</p>
+
+<h2>Critical Path vs. Concurrent Delay</h2>
+<p>The key legal concept in delay claims: only delays to the critical path of the project delay the completion date — delays to non-critical activities result in float consumption, not completion date slippage. Concurrent delay — where both contractor and owner are simultaneously causing critical path delay — is the most contested area. Courts and arbitrators apply different approaches: (1) apportionment (split the delay proportionally), (2) burden-shifting (contractor must prove excusable delay to overcome concurrent owner delay), (3) peak analysis (determine which party's delay was dominant during each concurrent period). AACE RP 29R-03 does not prescribe which legal rule applies — that is a contract law question — but it provides the schedule analysis methodology that produces the delay durations that the legal analysis then evaluates.
+    `.trim(),
+  },
+
+  {
+    slug: "fidic-yellow-book-2017-engineering-contracts",
+    title: "FIDIC Yellow Book 2017: Engineering, Procurement, and Construction Contracts — Key Clauses for Risk Allocation and Dispute Resolution",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "The FIDIC Yellow Book (EPC/Turnkey Contract, 2017 edition) is the international standard for large-scale engineering and construction contracts. Here's what the key clauses say about employer risk vs. contractor risk, the notice requirement that can destroy a valid claim, and how DAAB dispute resolution works.",
+    tags: ["FIDIC Yellow Book", "EPC Contract", "Construction Contract", "Dispute Resolution", "DAB", "DAAB", "Project Controls", "International Contracts"],
+    toolCta: { label: "Construction project schedule and EVM tools:", text: "Construction Management →", path: "/construction-management" },
+    content: `
+<h2>FIDIC and the Yellow Book</h2>
+<p>The Fédération Internationale des Ingénieurs-Conseils (FIDIC) publishes a suite of standard form contracts used globally for construction and engineering projects. The three most common: Red Book (Conditions of Contract for Construction — employer-designed, with Engineer as contract administrator), Yellow Book (Conditions of Contract for Plant and Design-Build — contractor-designed, employer provides performance specification), Silver Book (EPC/Turnkey — contractor bears almost all risk). The 2017 edition of the Yellow Book introduced significant changes: stricter notice requirements, enhanced Engineer neutrality, a new Dispute Avoidance/Adjudication Board (DAAB), and expanded claim procedures.</p>
+
+<h2>Risk Allocation: Employer vs. Contractor Risks</h2>
+<p>FIDIC Yellow Book Clause 17 defines Employer Risks — events that, if they occur, entitle the Contractor to time extension and cost recovery:</p>
+<ul>
+<li>War, hostilities, rebellion, terrorism affecting the Works</li>
+<li>Ionising radiation or contamination from radioactive materials (except those used by the Contractor) — directly relevant to nuclear D&amp;D</li>
+<li>Pressure waves from supersonic aircraft</li>
+<li>Insurrection, riots, or civil disturbance</li>
+<li>Munitions, explosives, or radioactive contamination found on site</li>
+<li>Unforeseeable natural catastrophes</li>
+</ul>
+<p>All other risks remain with the Contractor. The key debate is over "unforeseeable" site conditions (Clause 4.12 — Unforeseeable Physical Conditions): the Contractor must give notice of encountering physical conditions that are materially different from what could reasonably be inferred from the contract documents, and only conditions that an experienced contractor could not have anticipated are compensable. On nuclear D&amp;D projects, whether unexpected contamination levels constitute an "unforeseeable physical condition" is frequently contested.</p>
+
+<h2>The Notice Requirement: Time-Bar Clause</h2>
+<p>FIDIC 2017 Clause 20.2.1 (Notice of Claim) is one of the most important — and most misunderstood — provisions. Within 28 days of the Contractor becoming aware of (or when they should have become aware of) an event giving rise to a claim, the Contractor MUST give notice to the Engineer. If the Contractor fails to give notice within 28 days, the Contractor loses the right to bring the claim — the claim is time-barred. This is a genuine forfeiture provision, not merely a procedural step.</p>
+<p>The 2017 edition retained this time-bar but clarified that the Employer must also comply with similar notice requirements for claims against the Contractor. The practical lesson: all project personnel must be trained to recognize claim-triggering events and escalate immediately — not after the 28-day window has closed.</p>
+
+<h2>Dispute Avoidance/Adjudication Board (DAAB)</h2>
+<p>FIDIC 2017 introduced the Dispute Avoidance/Adjudication Board to replace the Dispute Adjudication Board (DAB) from 1999 editions. Key changes:</p>
+<ul>
+<li><strong>Proactive role:</strong> The DAAB (typically a 3-person panel of technical and legal experts) visits the project site at regular intervals (every 70–140 days for large projects), reviews progress, and may issue informal recommendations to avoid disputes before they crystallize — the "avoidance" function.</li>
+<li><strong>Adjudication:</strong> When a formal dispute is submitted, the DAAB has 84 days to issue a binding Decision. The Decision is immediately binding — both parties must comply pending final resolution. Failure to comply with a DAAB Decision is itself a contractual breach that can be referred to arbitration for summary enforcement.</li>
+<li><strong>Arbitration:</strong> If either party is dissatisfied with the DAAB Decision, they may refer the dispute to ICC arbitration within 28 days of receiving the Decision. The arbitral award is final and enforceable under the New York Convention in 170+ signatory countries.</li>
+</ul>
+<p>The DAAB process is designed to resolve disputes during construction, not years later in arbitration — preserving the working relationship and avoiding the 3–7 year timeline typical of international arbitration. Most FIDIC projects resolve 80–90% of claims through the DAAB process before arbitration.
+    `.trim(),
+  },
+
+  // ── PASS 5: MACHINE SHOP, ELECTRICAL, CIVIL ──
+
+  {
+    slug: "asme-b18-2-1-hex-bolt-dimensions-grade-guide",
+    title: "ASME B18.2.1: Hex Bolt Dimensions, Head Heights, and Grade Marking — The Reference Every Machinist Needs",
+    category: "Machine Shop",
+    readTime: "5 min read",
+    excerpt: "ASME B18.2.1 defines the dimensional standards for hex bolts and hex cap screws — head width, height, thread length, and grade markings. Here's what the standard specifies, how to read grade markings on bolt heads, and the differences between structural bolts and machine bolts.",
+    tags: ["ASME B18.2.1", "Hex Bolt", "Bolt Dimensions", "Grade Marking", "Fasteners", "Machining", "ASME Standards", "Fastener Engineering"],
+    toolCta: { label: "Fastener torque and preload calculation:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    content: `
+<h2>Standard Scope</h2>
+<p>ASME B18.2.1-2012 (Square, Hex, Heavy Hex, and Askew Head Bolts and Hex, Heavy Hex, Hex Flange, Lobed Head, and Lag Screws — Inch Series) defines dimensional standards for the most common US fasteners. The standard is the reference for nominal dimensions, tolerances, thread specifications, and identification markings for hex bolts (separate body and thread), hex cap screws (no separate body — thread extends to near the head), and structural bolts (heavy hex with short thread grip length for structural connections). Metric hex bolt dimensions are covered by ASME B18.2.3 series and ISO 4014/4016.</p>
+
+<h2>Key Dimensions</h2>
+<p>For a ½-13 UNC hex bolt (½" nominal diameter, 13 TPI, UNC thread):</p>
+<table>
+<tr><th>Dimension</th><th>Nominal (in)</th><th>Min (in)</th><th>Max (in)</th></tr>
+<tr><td>Width across flats (F)</td><td>0.750</td><td>0.736</td><td>0.750</td></tr>
+<tr><td>Head height (H)</td><td>0.323</td><td>0.302</td><td>0.348</td></tr>
+<tr><td>Width across corners (approx)</td><td>0.866</td><td>0.850</td><td>—</td></tr>
+<tr><td>Thread length (L_t, for 6" length)</td><td>1.25</td><td>—</td><td>—</td></tr>
+</table>
+<p>Thread length formula: for bolts ≤ 6" long: L_t = 2D + ¼". For bolts > 6" long: L_t = 2D + ½". For ½-13 UNC bolt (D = ½"), 4" long: L_t = 2(0.5) + 0.25 = 1.25". The unthreaded shank (grip) = 4.0 − 1.25 = 2.75".</p>
+
+<h2>Grade Markings on Bolt Heads</h2>
+<p>Bolt grade markings are radial lines on the hex head that indicate the material strength grade per SAE J429 (inch) or ASTM A490/A325 (structural):</p>
+<table>
+<tr><th>Markings</th><th>Grade / Spec</th><th>Min Tensile (psi)</th><th>Min Proof (psi)</th></tr>
+<tr><td>None (or 2 lines)</td><td>SAE Grade 2 (low carbon)</td><td>74,000 (¾" and under)</td><td>55,000</td></tr>
+<tr><td>3 lines</td><td>SAE Grade 5 (medium carbon, Q&amp;T)</td><td>120,000</td><td>85,000</td></tr>
+<tr><td>6 lines</td><td>SAE Grade 8 (alloy, Q&amp;T)</td><td>150,000</td><td>120,000</td></tr>
+<tr><td>A325 (words or symbol)</td><td>ASTM A325 structural</td><td>120,000</td><td>85,000</td></tr>
+<tr><td>A490 (words)</td><td>ASTM A490 structural (alloy)</td><td>150,000</td><td>120,000</td></tr>
+</table>
+<p>Grade 5 bolts (3 lines) are the most commonly specified for general mechanical assemblies. Grade 8 (6 lines) are used for high-load applications — automotive drivetrain components, structural flanges, pressure vessel bolting. Grade 2 (unmarked) is suitable only for low-stress applications — not pressure or structural connections.</p>
+
+<h2>Hex Bolt vs Hex Cap Screw</h2>
+<p>The practical difference: hex bolts have a larger washer face diameter and slightly different head proportions — designed to be tightened from the bolt head with a nut on the other end. Hex cap screws have a smaller washer face and are designed for tightening into a tapped hole. Both are covered by B18.2.1. In common shop practice, the terms are often used interchangeably for sizes above ¼", but specifying "hex cap screw" for tapped-hole applications ensures the correct washer face dimensions for the washer face bearing area calculation.</p>
+
+<h2>Heavy Hex vs Standard Hex</h2>
+<p>Heavy hex fasteners have a larger across-flats dimension and greater head height than standard hex for the same nominal diameter. Heavy hex is specified where additional bearing area under the head is needed — high-strength structural connections, pressure flange bolting (ASME BPVC flanges use heavy hex nuts per ASME B18.2.2), and applications where standard hex heads would strip or embed into softer base materials. For pipe flange bolting per ASME B16.5: heavy hex bolts (or stud bolts) with heavy hex nuts are the standard specification.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-286-1-tolerance-fits-clearance-interference",
+    title: "ISO 286-1: Limits and Fits — Understanding the Hole-Basis System, Tolerance Grades, and Clearance vs Interference Fits",
+    category: "Machine Shop",
+    readTime: "6 min read",
+    excerpt: "ISO 286-1 defines the international system for limits and fits — the notation like H7/g6 that appears on engineering drawings to specify how a shaft fits in a hole. Here's how to read the notation, what IT grades mean, and when to use clearance, transition, or interference fits.",
+    tags: ["ISO 286-1", "Limits and Fits", "Tolerance Grades", "Clearance Fit", "Interference Fit", "GD&T", "Machining", "Shaft Hole Fit"],
+    toolCta: { label: "Shaft and hole tolerance and fit calculator:", text: "Tolerance Calculator →", path: "/tolerance-calculator" },
+    content: `
+<h2>The ISO Limits and Fits System</h2>
+<p>ISO 286-1 (Geometrical Product Specifications — Limits and Fits — Part 1: Bases of Tolerances, Deviations, and Fits) defines the internationally recognized system for specifying dimensional tolerances and fits between mating parts. The system provides a standardized notation — written as a combination of a letter and number (e.g., H7, g6) — that completely specifies the tolerance band for a hole or shaft. When two mating parts are specified together (e.g., H7/g6), the fit type (clearance, transition, or interference) is fully determined. This is the system used on virtually all engineering drawings for rotary and sliding components.</p>
+
+<h2>Reading the Notation: Letters and Numbers</h2>
+<p><strong>Letter (fundamental deviation):</strong> Uppercase letters (A through ZC) specify hole deviations; lowercase letters (a through zc) specify shaft deviations. The letter defines which side of the zero line (nominal dimension) the tolerance band starts — it is the fundamental deviation, the deviation of the closer tolerance limit to the nominal size.</p>
+<ul>
+<li>H (holes): fundamental deviation = 0 — the tolerance band starts AT the nominal size and goes positive (towards larger diameter). H is the standard "hole basis" fundamental deviation.</li>
+<li>h (shafts): fundamental deviation = 0 — tolerance band starts at nominal and goes negative. h is the standard "shaft basis" fundamental deviation.</li>
+<li>Lowercase letters toward the beginning of the alphabet (a, b, c, d, e, f, g): large negative deviations — these shafts are smaller than the hole, creating clearance fits</li>
+<li>Lowercase letters toward the end (p, r, s, t, u, v, x, y, z): positive deviations — these shafts are larger than the hole, creating interference fits</li>
+</ul>
+<p><strong>Number (IT grade / International Tolerance grade):</strong> The number defines the width of the tolerance band. IT grades run from IT01 (tightest, for gauge and precision instruments) through IT18 (loosest, for very rough machining). IT6 and IT7 are the most common grades for precision mechanical work. The tolerance value for a given IT grade increases with nominal diameter — larger parts have larger absolute tolerances but the same relative precision.</p>
+
+<h2>IT Grade Tolerance Values (example: 25mm nominal)</h2>
+<table>
+<tr><th>IT Grade</th><th>Tolerance at 25mm (µm)</th><th>Typical Application</th></tr>
+<tr><td>IT5</td><td>9</td><td>Precision bearings, gages</td></tr>
+<tr><td>IT6</td><td>13</td><td>Precision fits, close sliding fits</td></tr>
+<tr><td>IT7</td><td>21</td><td>General purpose precision, running fits</td></tr>
+<tr><td>IT8</td><td>33</td><td>Loose running fits, keyways</td></tr>
+<tr><td>IT9</td><td>52</td><td>General machining, spacers</td></tr>
+<tr><td>IT11</td><td>130</td><td>Semi-finished parts, sheet metal</td></tr>
+</table>
+
+<h2>Common Fit Combinations</h2>
+<p><strong>H7/g6 — Close Clearance (Locational/Sliding):</strong> H7 hole + g6 shaft. Guaranteed clearance at all tolerance conditions (minimum clearance > 0). Used for precision sliding fits where free movement is required with minimal play — tool shanks in spindles, precision sliding mechanisms, close-tolerance bushings. Clearance range at 25mm nominal: 7–41 µm.</p>
+<p><strong>H7/h6 — Easy Clearance (Free Running):</strong> H7 hole + h6 shaft. Small guaranteed clearance — easy assembly by hand, allows slight angular misalignment. Used for loose sliding fits, rotary motion with light loads, general bearing fits. Clearance at 25mm: 0–34 µm (note: minimum clearance can be zero — parts may need light assistance at minimum material condition).</p>
+<p><strong>H7/k6 — Transition Fit:</strong> H7 hole + k6 shaft. May be slight clearance or slight interference depending on where each part falls within its tolerance band. Requires press or mallet for assembly. Used for precision location — coupling hubs on shafts, gear blanks, sprockets where slight interference for concentricity is acceptable. The random nature of whether any individual pairing is clearance or interference requires that assembled pairs be checked for fit.</p>
+<p><strong>H7/p6 — Press Fit (Interference):</strong> H7 hole + p6 shaft. Guaranteed interference — shaft is always larger than hole. Requires press with significant force (or thermal expansion/contraction for installation). Used for permanent assemblies — bushings pressed into housings, pins in structural joints, bearing outer races in housings.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b1-20-1-npt-pipe-threads-guide",
+    title: "ASME B1.20.1: NPT Pipe Threads — Taper, Engagement Length, and Sealing for Pressure Applications",
+    category: "Machine Shop",
+    readTime: "5 min read",
+    excerpt: "NPT (National Pipe Taper) threads are the standard for pressure-tight pipe connections in US plumbing and fluid systems — but they only seal by wedging action, not by thread contact alone. Here's what ASME B1.20.1 specifies for NPT taper, engagement length, and why PTFE tape or pipe dope is always required.",
+    tags: ["ASME B1.20.1", "NPT Threads", "Pipe Threads", "Pipe Fitting", "Pressure Connections", "Plumbing", "PTFE", "Thread Engagement"],
+    toolCta: { label: "Pipe sizing and pressure drop calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    content: `
+<h2>NPT Thread Basics</h2>
+<p>ASME B1.20.1-2013 (Pipe Threads — General Purpose, Inch) defines the dimensional standards for National Pipe Taper (NPT) threads — the tapered threads used for pressure-tight connections in US plumbing, HVAC, oil and gas, and industrial fluid systems. NPT threads have a taper of 1:16 (¾" per foot, or 1°47'24" half-angle measured from the thread axis) — both male and female threads taper at the same rate, so they wedge together when assembled, creating a mechanical interference that (with thread sealant) becomes pressure-tight.</p>
+
+<h2>Thread Dimensions by Size</h2>
+<table>
+<tr><th>Nominal Pipe Size</th><th>TPI</th><th>OD of Thread (in)</th><th>Threads to Engage (L2)</th></tr>
+<tr><td>⅛" NPT</td><td>27</td><td>0.405</td><td>4.0</td></tr>
+<tr><td>¼" NPT</td><td>18</td><td>0.540</td><td>4.5</td></tr>
+<tr><td>½" NPT</td><td>14</td><td>0.840</td><td>5.0</td></tr>
+<tr><td>¾" NPT</td><td>14</td><td>1.050</td><td>5.5</td></tr>
+<tr><td>1" NPT</td><td>11.5</td><td>1.315</td><td>5.5</td></tr>
+<tr><td>1½" NPT</td><td>11.5</td><td>1.900</td><td>6.5</td></tr>
+<tr><td>2" NPT</td><td>11.5</td><td>2.375</td><td>7.0</td></tr>
+</table>
+<p>The L2 engagement length is the "make-up" length — how many thread turns the male end should penetrate into the female before the connection is wrench-tight. Hand-tight engagement (L1) is approximately 2–3 threads less than L2. The difference (2–3 threads) is the wrench make-up — how many additional turns with a wrench are required to achieve full engagement and proper sealing wedge.</p>
+
+<h2>Why NPT Threads Require Sealant</h2>
+<p>Unlike straight threads (UN, UNF) where a gasket or O-ring creates the seal, NPT threads seal by two mechanisms working together: (1) the tapered wedge action between male and female threads creates a mechanical interference that restricts flow, and (2) thread sealant (PTFE tape or pipe thread compound) fills the helical leak path that exists even in a properly engaged NPT joint (because the thread helix creates a continuous spiral path through the joint). Without sealant, NPT joints will leak at any meaningful pressure because the helical path is never fully blocked by metal-to-metal contact alone.</p>
+<p><strong>PTFE tape application:</strong> Apply 2–3 wraps of PTFE tape clockwise (same direction as thread turns) on the male threads, starting 1–2 threads back from the end. Pull the tape tight as it wraps — it should deform into the thread valleys. PTFE tape is appropriate for most gas and liquid services below 300°F. Not appropriate for steam above 300°F or for oxygen service (PTFE is not compatible with LOX).</p>
+<p><strong>Pipe thread compound (pipe dope):</strong> Brush-applied compound fills the helical path and acts as both sealant and lubricant (reducing galling on stainless threads). Required for high-temperature applications, steam, and when PTFE tape is specified "not to be used." PTFE-based pipe dope is compatible with most services including oxygen-compatible formulations.</p>
+
+<h2>NPT vs NPTF (Dryseal Threads)</h2>
+<p>NPTF (National Pipe Taper Fuel — ASME B1.20.3) threads are manufactured to tighter tolerances so the crests and roots of mating threads crush together before the flanks reach full engagement, theoretically sealing without sealant. NPTF threads are specified for dry-seal applications (hydraulics, fuel systems) where the joint will be assembled and disassembled and thread sealant contamination is unacceptable. In practice, even NPTF joints often benefit from a small amount of thread compound for leak-free performance. NPTF threads are interchangeable with NPT threads dimensionally but have different gauge check requirements.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b1-1-unified-screw-threads-guide",
+    title: "ASME B1.1: Unified Screw Threads — UNC, UNF, UNEF, and Class 1A/2A/3A Tolerance Explained",
+    category: "Machine Shop",
+    readTime: "5 min read",
+    excerpt: "ASME B1.1 defines the Unified National thread system — UNC, UNF, and UNEF — along with the three fit classes (1A, 2A, 3A for external; 1B, 2B, 3B for internal) that determine how much tolerance a threaded connection has. Here's what each class means and when to use UNC vs UNF.",
+    tags: ["ASME B1.1", "Unified Threads", "UNC", "UNF", "Thread Class", "Screw Threads", "Machining", "Thread Tolerance"],
+    toolCta: { label: "Fastener torque and thread engagement length calculator:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    content: `
+<h2>The Unified National Thread System</h2>
+<p>ASME B1.1-2019 (Unified Inch Screw Threads — UN and UNR Thread Form) is the American standard for general-purpose inch-system screw threads. The standard defines thread form geometry (60° included angle, flat crests and roots), pitch series (UNC, UNF, UNEF, and 8-UN constant pitch series), and tolerance classes for threaded connections. Unified threads are the default for all general-purpose fasteners, tapped holes, and threaded connections in US machinery and equipment. Metric threads are covered by ASME B1.13M (ISO 68-1 metric thread form).</p>
+
+<h2>Thread Series: UNC, UNF, UNEF</h2>
+<p><strong>UNC (Unified National Coarse) — the default series:</strong> Fewer threads per inch than UNF. Coarser pitch means less sensitivity to damage, easier to cut, and more resistant to cross-threading. Used for most bolts, screws, and threaded connections in steel, iron, and aluminum. Example: ½-13 UNC (½" diameter, 13 TPI). The 13 TPI pitch (0.077" per thread) is coarse enough to strip-thread easily in hard materials and thread-cut cleanly in soft materials.</p>
+<p><strong>UNF (Unified National Fine) — higher TPI for the same diameter:</strong> More threads per inch → finer pitch → smaller thread lead angle → better resistance to vibration loosening (threads are more self-locking). Used for precision applications: hydraulic fittings, automotive wheel lug nuts, aerospace fasteners, and any connection where vibration loosening is a concern. Example: ½-20 UNF (½" diameter, 20 TPI). Smaller pitch depth means less thread depth, which can reduce strip-out load in thin-walled or soft-material tapped holes — minimum engagement length increases.</p>
+<p><strong>UNEF (Unified National Extra Fine):</strong> Even more threads per inch — used for thin-walled tubes, thin flanges, and precision instruments where wall thickness limits thread depth. Example: ½-28 UNEF. Requires clean precision machining — dirt or minor damage strips the shallow thread profile easily.</p>
+<p><strong>8-UN (8 threads per inch, constant pitch):</strong> Used for large-diameter bolting where coarse pitch would be too coarse (very few threads in the engagement length). Standard for pressure vessel stud bolts above 1" diameter: 1½-8 UN, 2-8 UN, 2½-8 UN are typical ASME B16.5 flange bolt specifications.</p>
+
+<h2>Class System: 1A/2A/3A and 1B/2B/3B</h2>
+<p>Thread classes define the tolerance range for the thread elements. External threads (bolts, studs, screws) use "A" classes; internal threads (nuts, tapped holes) use "B" classes:</p>
+<ul>
+<li><strong>Class 1A/1B — Loose fit:</strong> Widest tolerance — thread will assemble even with slight damage or contamination. Used for field-assembled connections where a wrench fit is acceptable (rough assembly, quick couplings). Class 1 threads have a mandatory allowance (clearance between maximum external and minimum internal thread) ensuring no metal-to-metal contact even at extreme tolerance conditions.</li>
+<li><strong>Class 2A/2B — Standard (most common):</strong> The default class for all commercial fasteners — bolts, nuts, machine screws. Class 2A has a small allowance (provides clearance for plating, coating). Class 2B has no allowance — designed to mate with Class 2A. The vast majority of ASME B18 fasteners are Class 2A; most tapped holes are Class 2B. In the absence of a class callout on a drawing, Class 2A/2B is assumed.</li>
+<li><strong>Class 3A/3B — Close fit:</strong> Tightest tolerance — no allowance. Parts must be precisely machined to meet Class 3 requirements. Used for precision mechanisms, instrumentation, aerospace fasteners (MIL-S-7742), and connections where thread-to-thread contact and minimal play are required. Class 3 threads are 30–50% more expensive to produce than Class 2 due to tighter inspection requirements.</li>
+</ul>
+
+<h2>Thread Callout on Drawings</h2>
+<p>Complete thread callout: NOMINAL DIAMETER — TPI THREAD SERIES — CLASS. Example: ½-13 UNC-2A specifies a ½" external thread, 13 TPI, Unified National Coarse series, Class 2A tolerance. For tapped holes: ½-13 UNC-2B. For metric: M12×1.75-6g (M12 nominal, 1.75mm pitch, 6g tolerance class — ISO 965 metric class system).
+    `.trim(),
+  },
+
+  {
+    slug: "iso-6983-1-g-code-cnc-programming-reference",
+    title: "ISO 6983-1: G-Code and M-Code Reference — What Every CNC Programmer Needs to Know About the Numerical Control Standard",
+    category: "Machine Shop",
+    readTime: "6 min read",
+    excerpt: "ISO 6983-1 defines the G-code and M-code language that programs CNC machines. Here's what the key G-codes do — G00 rapid, G01 linear feed, G02/G03 arcs, G41/G42 cutter compensation — and how modal groups determine which codes stay active between blocks.",
+    tags: ["ISO 6983-1", "G-Code", "CNC Programming", "M-Code", "Cutter Compensation", "CNC Machining", "Numerical Control", "CNC"],
+    toolCta: { label: "CNC G-code scanner and toolpath validator:", text: "G-Code Scanner →", path: "/machinist-gcode-scanner" },
+    content: `
+<h2>ISO 6983-1 and Machine Controller Variants</h2>
+<p>ISO 6983-1 (Numerical Control of Machines — Program Format and Definitions of Address Words — Part 1: Data Format for Positioning, Line Motion and Contouring Control Systems) is the international standard that defines the G-code/M-code programming language for CNC machine tools. Published in 2009, it provides the foundational definitions for G-codes, M-codes, address words, and program format. In practice, every CNC machine controller (Fanuc, Siemens SINUMERIK, Heidenhain, Haas, Mazak Mazatrol) implements a superset of ISO 6983-1 — they add proprietary codes and sometimes modify standard code behavior. A program written to ISO 6983-1 standards will run on most controllers, but machine-specific codes require documentation from the controller manufacturer.</p>
+
+<h2>Modal Groups: The Key to Understanding G-Code Behavior</h2>
+<p>G-codes are organized into modal groups — within a group, only one code can be active at a time. When a new code from the same group is programmed, it cancels the previous code in that group. This is why G01 (linear interpolation) stays active for multiple blocks without repeating it — it's modal. Key modal groups:</p>
+<ul>
+<li><strong>Group 1 (Motion):</strong> G00, G01, G02, G03, G33 — only one active at a time. G01 is the most common default in a feed block.</li>
+<li><strong>Group 3 (Plane selection):</strong> G17 (XY plane), G18 (ZX plane), G19 (YZ plane) — determines the plane for arc interpolation.</li>
+<li><strong>Group 6 (Units):</strong> G20 (inch), G21 (metric) — must be set correctly before any position words are interpreted.</li>
+<li><strong>Group 7 (Cutter compensation):</strong> G40 (cancel), G41 (left compensation), G42 (right compensation).</li>
+<li><strong>Group 9 (Coordinate system):</strong> G54–G59 (work coordinate offsets 1–6).</li>
+</ul>
+
+<h2>Key G-Codes Explained</h2>
+<p><strong>G00 — Rapid Positioning:</strong> Move at maximum machine speed (rapid traverse) to programmed position. No cutting — used for positioning between cuts. Format: G00 X__ Y__ Z__. All axes move simultaneously (linear interpolation at rapid rate on most modern controllers, though strictly ISO 6983 does not mandate linear interpolation for G00). Program G00 only when the tool is clear of the workpiece — rapid into a workpiece will crash the cutter.</p>
+
+<p><strong>G01 — Linear Interpolation (Feed):</strong> Move at programmed feedrate in a straight line. Format: G01 X__ Y__ Z__ F__. The F word (feedrate) is also modal — once set, it applies to subsequent G01 blocks until changed. Feedrate units depend on G20/G21 mode: in/min or mm/min for feed per minute (G94), in/rev or mm/rev for feed per revolution (G95 — for turning operations where feed is tied to spindle speed).</p>
+
+<p><strong>G02/G03 — Circular Interpolation:</strong> G02 = clockwise arc, G03 = counterclockwise arc (when viewed from positive end of the plane selection axis — with G17/XY plane, view from +Z). Format: G02 X__ Y__ I__ J__ F__ (where I and J are incremental distances from arc start to arc center) OR G02 X__ Y__ R__ F__ (where R is arc radius — positive R for arcs ≤ 180°, negative R for arcs > 180°). The R format is simpler but can have ambiguity for full circles — use I, J, K format for full circles.</p>
+
+<p><strong>G41/G42 — Cutter Radius Compensation (CRC):</strong> Automatically offsets the cutter path by the radius stored in the tool offset register, so the programmer programs the finished part profile rather than the cutter centerline path. G41 = left compensation (tool left of programmed path, climb milling for conventional setup). G42 = right compensation. Must be activated in a lead-in move (not in a plunge cut) — typically a linear move perpendicular to the first cut. G40 cancels compensation. CRC is critical for precision profiling — it allows one program to run with different cutter diameters simply by changing the tool offset value.</p>
+
+<p><strong>G54–G59 — Work Coordinate Offsets:</strong> Establish the program coordinate system relative to the machine home position. G54 is the most commonly used work offset — stores the distance from machine home to the workpiece datum (typically lower-left corner of part or part centerline). Operators set G54 values by touching the tool off the workpiece in X, Y, and Z. Multiple work offsets (G54–G59) allow machining multiple fixtures without reprogramming coordinates.</p>
+
+<h2>M-Codes: Machine Functions</h2>
+<p>M-codes control machine functions (not axis motion): M03 = spindle forward (CW), M04 = spindle reverse, M05 = spindle stop, M06 = tool change (stop for operator or auto tool change), M08 = coolant on, M09 = coolant off, M30 = end of program (rewind). M-code execution timing varies — most execute after the block's motion is complete, but some controllers execute M-codes simultaneously with motion for cycle time reduction.
+    `.trim(),
+  },
+
+  {
+    slug: "machinerys-handbook-reference-guide",
+    title: "Machinery's Handbook (31st Ed): The Complete Reference — What It Covers and How to Find What You Need Fast",
+    category: "Machine Shop",
+    readTime: "5 min read",
+    excerpt: "Machinery's Handbook is the most comprehensive reference for mechanical engineering and machining — 3,000+ pages covering cutting speeds, tolerances, thread data, gear design, and material properties. Here's a map of what's in each major section and how to use the index to find any machining problem's answer in under 2 minutes.",
+    tags: ["Machinery's Handbook", "Machining Reference", "Cutting Speeds", "Tool Geometry", "Mechanical Engineering", "Machine Shop", "Reference", "Handbook"],
+    toolCta: { label: "Cutting speed and feed rate calculator:", text: "Cutting Speed Calculator →", path: "/machinist-cutting-speeds" },
+    content: `
+<h2>The Handbook's Scope</h2>
+<p>Machinery's Handbook (31st edition, 2020, Industrial Press) is the single most comprehensive reference book in mechanical engineering and manufacturing — covering mathematics, mechanics, materials, fasteners, threads, gears, machine elements, cutting tools, machining data, manufacturing processes, and metrology. First published in 1914, the 31st edition runs over 3,000 pages in the large-format print edition. It is the book that every machinist, toolmaker, manufacturing engineer, and mechanical designer should have within arm's reach — not to read cover-to-cover, but to answer specific questions in minutes.</p>
+
+<h2>Major Section Map</h2>
+<p><strong>Mathematics (§1):</strong> Trigonometry for machining setups, geometric construction, interpolation, and logarithms. The sine-bar setup tables (pages 641–655) are frequently used for angle grinding and precision angle measurement — given a 5" sine bar and desired angle, the table gives the stack height immediately.</p>
+
+<p><strong>Mechanics and Strength of Materials (§2):</strong> Stress calculations, beam formulas, deflection formulas, column loading (Euler formula), fatigue, springs (helical compression, extension, torsion — complete design data). The spring tables provide wire diameters, spring rates, and space index for standard spring wire diameters in music wire, hard-drawn wire, and chrome-silicon.</p>
+
+<p><strong>Properties, Treatment, and Testing of Materials (§3):</strong> Chemical compositions and mechanical properties of carbon steels, alloy steels, stainless steels, aluminum alloys, titanium, and plastics. Heat treatment procedures — hardening temperatures, quench media, tempering temperature vs hardness tables for common tool steels (D2, M2, H13, 4140, 4340).</p>
+
+<p><strong>Dimensioning, Gaging, and Measuring (§4):</strong> ASME Y14.5 GD&T, surface finish specifications (Ra, Rz, RMS), gage block sets, coordinate measuring machines. The limit gauge tolerance tables provide go/no-go gauge dimensions for any thread or bore diameter and tolerance class.</p>
+
+<p><strong>Fasteners (§5):</strong> Bolt dimensions (ASME B18 series), nut dimensions, screw thread data (UNC, UNF, UNEF, metric, ACME, buttress, pipe), torque values, locking devices. The thread engagement length tables are critical — minimum engagement to develop full thread strength in steel, aluminum, and cast iron.</p>
+
+<p><strong>Threads and Threading (§6):</strong> Tap drill sizes for all thread types and materials (the most frequently referenced section by machinists). For example, ½-13 UNC in steel: tap drill = 27/64" (0.4219") for ~75% thread engagement. Metric tap drills: M10×1.5 = 8.5mm drill.</p>
+
+<p><strong>Machining Operations and Machine Tools (§7):</strong> Cutting speeds and feeds for turning, milling, drilling, and tapping. These tables (pages 995–1100 in the 31st edition) give starting speeds in SFM and chip loads in IPT for carbide and HSS tooling in various workpiece materials. The starting point for any new material-tool combination: find the material group, select the tool grade, read the starting SFM, calculate RPM = (SFM × 12) / (π × D).</p>
+
+<p><strong>Manufacturing Processes (§8):</strong> Casting, welding, grinding (wheel selection, dressing), sheet metal forming, injection molding — process parameters and design guidelines.</p>
+
+<p><strong>Gears, Splines, and Cams (§9):</strong> Spur gear geometry, pitch, tooth form, backlash, involute geometry. The gear tooth proportion tables give standard addendum, dedendum, and clearance for any diametral pitch. Spline standards (SAE, ANSI B92.1 involute splines).</p>
+
+<h2>Using the Index Effectively</h2>
+<p>The index is the fastest way to use Machinery's Handbook. Cross-references are extensive: "Cutting speeds" → 17 subtopics by material and operation. "Thread" → 50+ subtopics. The trick: search for the most specific term first. "Titanium cutting speed" finds the answer faster than "cutting speed" + hunting through 100 pages of tables. The digital edition (available as a PDF or interactive app) allows full-text search — the fastest way to find any specific value in the 3,000-page reference.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-142-2007-grounding-electrical-systems-guide",
+    title: "IEEE 142-2007 (Green Book): Grounding of Industrial and Commercial Power Systems — System Ground vs Equipment Ground",
+    category: "Electrical",
+    readTime: "6 min read",
+    excerpt: "IEEE 142 (the Green Book) is the foundational reference for electrical system grounding — explaining why we ground, how solidly grounded vs high-resistance grounded systems differ, and what the equipment grounding conductor requirements are for protecting people and equipment.",
+    tags: ["IEEE 142", "Green Book", "Electrical Grounding", "System Grounding", "Equipment Ground", "HRG", "Solidly Grounded", "Electrical Safety"],
+    toolCta: { label: "Electrical transformer and load sizing calculations:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    content: `
+<h2>Why Grounding Matters</h2>
+<p>IEEE 142-2007 (IEEE Recommended Practice for Grounding of Industrial and Commercial Power Systems — the "Green Book") is the comprehensive reference for grounding design in industrial and commercial electrical systems. Grounding serves three distinct functions that the standard carefully distinguishes: (1) system grounding — connecting the system neutral or one conductor to earth to establish a voltage reference and ensure fault protection devices operate on ground faults, (2) equipment grounding — connecting non-current-carrying metal parts (frames, enclosures, conduit) to ground to prevent shock hazard when insulation fails, and (3) static and lightning grounding — dissipating static charges and providing a low-impedance path for lightning surge currents.</p>
+
+<h2>System Grounding Options</h2>
+<p><strong>Solidly Grounded (directly grounded neutral):</strong> The transformer neutral is connected directly to earth with no impedance. Used for most 208/120V systems (utility distribution transformers are solidly grounded per NEC) and common for 480/277V systems. Advantage: ground fault protection devices (breakers, fuses) operate reliably on phase-to-ground faults because fault current is limited only by system impedance — typically hundreds to thousands of amperes, sufficient to trip overcurrent devices quickly. Disadvantage: a single phase-to-ground fault causes 100% voltage stress on the unaffected phases relative to ground — no overvoltage; the faulted phase voltage goes to zero. Service interruption on ground fault (device must trip). Solidly grounded systems must clear ground faults quickly because arcing ground faults can destroy switchgear if not cleared promptly.</p>
+
+<p><strong>Resistance Grounded — Low Resistance (LRG):</strong> A neutral grounding resistor (NGR) limits ground fault current to 200–1,000A. Used for medium voltage (4.16kV, 13.8kV) systems where limiting fault current protects equipment from arc-flash energy while still allowing relay protection to detect and isolate faults. The resistor limits the current enough to reduce arc flash energy significantly compared to solidly grounded systems.</p>
+
+<p><strong>High Resistance Grounded (HRG):</strong> The NGR limits ground fault current to &lt; 5A (typically 1–5A) — the capacitive charging current of the system. At this current level, the arc at the fault location cannot be sustained, and the fault does not trip the system. Production continues despite a phase-to-ground fault. An alarm system detects the fault condition (zero-sequence current detection) and alerts maintenance to find and repair the fault during planned downtime. Used in process industries (chemical plants, paper mills, continuous manufacturing) and at critical facilities where process interruption is more costly than delayed fault clearing. IEEE 142 provides detailed guidance on HRG design — resistor sizing, ground fault detection relay selection, and system capacitance measurement.</p>
+
+<p><strong>Ungrounded:</strong> The transformer neutral is not intentionally connected to ground. Similar to HRG in that a single ground fault does not trip the system. However, ungrounded systems can develop dangerous overvoltages (3× normal line-to-ground voltage) on the unfaulted phases if a sustained arcing ground fault causes intermittent contact — this overvoltage can destroy insulation on the unfaulted phases, leading to a second fault and a phase-to-phase fault that does trip the system. IEEE 142 recommends HRG over ungrounded for this reason — HRG provides the same operational benefit (fault ride-through) without the overvoltage risk.</p>
+
+<h2>Equipment Grounding</h2>
+<p>The equipment grounding conductor (EGC) — the bare copper or green insulated wire in non-metal conduit systems, or the conduit itself in metal conduit systems — connects all non-current-carrying metallic parts to the system ground. The EGC serves two purposes: (1) provides a low-impedance return path for fault current so overcurrent devices can detect and clear the fault rapidly, and (2) limits the voltage rise of the equipment enclosure during a fault (touch voltage must be ≤ 50V in the fault clearing time). NEC Table 250.122 gives minimum EGC sizes based on the overcurrent device rating. IEEE 142 provides the theoretical basis for EGC sizing that the NEC tables implement — impedance must be low enough that the fault current exceeds the overcurrent device trip threshold in the required time.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-1547-2018-distributed-energy-interconnection",
+    title: "IEEE 1547-2018: Interconnection of Distributed Energy Resources — Voltage, Frequency, and Anti-Islanding Requirements",
+    category: "Electrical",
+    readTime: "6 min read",
+    excerpt: "IEEE 1547-2018 governs how solar inverters, battery storage, and other DERs connect to the utility grid — specifying the voltage and frequency ride-through requirements, reactive power capability, and anti-islanding protection that every grid-connected inverter must implement.",
+    tags: ["IEEE 1547", "Distributed Energy", "Solar Interconnection", "Anti-Islanding", "Grid Connection", "DER", "Inverter", "Utility Grid"],
+    toolCta: { label: "Transformer load and power factor calculations:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    content: `
+<h2>Standard Scope and Significance</h2>
+<p>IEEE 1547-2018 (Standard for Interconnection and Interoperability of Distributed Energy Resources with Associated Electric Power Systems Interfaces) is the primary US standard for connecting solar PV systems, battery energy storage systems (BESS), wind generators, fuel cells, and other distributed energy resources (DERs) to the utility distribution or transmission grid. The 2018 edition substantially revised the 2003 edition — removing the prohibition on DER reactive power injection (which had impeded large-scale solar deployment) and adding mandatory voltage and frequency ride-through requirements (which improve grid stability when DERs are present at scale). IEEE 1547-2018 is incorporated into interconnection agreements by utilities across the US and referenced by UL 1741 (inverter listing standard) and NEC Article 705 (interconnected power production sources).</p>
+
+<h2>Voltage Ride-Through Requirements</h2>
+<p>A key change in IEEE 1547-2018: DERs must "ride through" voltage disturbances (abnormal voltage conditions) without tripping — rather than immediately disconnecting as required by the 2003 edition. The mandatory ride-through settings depend on the voltage category:</p>
+<p><strong>Category I (default — most residential and small commercial DERs):</strong></p>
+<table>
+<tr><th>Voltage Range (% of nominal)</th><th>Minimum Stay-Connected Time</th></tr>
+<tr><td>&lt; 45%</td><td>0.16 s (must trip)</td></tr>
+<tr><td>45–60%</td><td>1.0 s mandatory ride-through</td></tr>
+<tr><td>60–88%</td><td>2 s</td></tr>
+<tr><td>88–110%</td><td>Continuous operation</td></tr>
+<tr><td>110–120%</td><td>1.0 s</td></tr>
+<tr><td>&gt; 120%</td><td>0.16 s (must trip)</td></tr>
+</table>
+<p>Category II (for larger DERs serving bulk power system support functions) has more stringent ride-through requirements, extending mandatory ride-through to 13 seconds for undervoltage conditions. Category III is the most aggressive ride-through profile, for DERs in areas critical to grid reliability.</p>
+
+<h2>Frequency Ride-Through</h2>
+<p>DERs must operate continuously between 59.0 and 60.5 Hz (default settings). Required trip times for out-of-range frequency: below 58.5 Hz — trip within 300 ms; below 57.0 Hz — trip within 0.16 s; above 61.8 Hz — trip within 0.16 s. The frequency ride-through requirements prevent mass DER disconnection during grid disturbances (frequency dips from large generation loss) — a scenario that could cascade if millions of solar systems disconnected simultaneously when the grid frequency dropped slightly.</p>
+
+<h2>Reactive Power and Voltage Support</h2>
+<p>IEEE 1547-2018 requires that DERs above 200 kW (and smaller DERs in areas of high DER penetration) have reactive power capability and be capable of operating in voltage-reactive power (Q) modes: (a) constant power factor (PF = 1.0 default, adjustable 0.85 lagging to 0.85 leading), (b) constant reactive power (Q set point), (c) voltage-reactive power (Q-V droop characteristic — reactive power output proportional to voltage deviation from setpoint). Utilities enabling reactive power control can use these modes to provide local voltage support from DERs — reducing reliance on switched capacitors and regulators.</p>
+
+<h2>Anti-Islanding Protection</h2>
+<p>Anti-islanding prevents a DER from continuing to energize a section of the utility distribution system after that section has been isolated from the main grid (intentional or unintentional "island"). Islanding creates safety hazards for utility lineworkers who may be working on what they believe is de-energized lines. IEEE 1547-2018 requires anti-islanding protection that detects and disconnects within 2 seconds of island formation. Acceptable methods: passive detection (frequency/voltage deviation detection — simple but can be fooled by a very well-matched load-generation balance), active detection (frequency injection, reactive power injection — the inverter deliberately perturbs frequency or voltage to detect the absence of utility grid stiffness), and communication-based (direct SCADA trip from utility).
+    `.trim(),
+  },
+
+  {
+    slug: "irc-2021-residential-building-code-guide",
+    title: "IRC 2021: International Residential Code — Foundation Requirements, Wall Framing, and Energy Code Compliance",
+    category: "Civil / Construction",
+    readTime: "6 min read",
+    excerpt: "The 2021 International Residential Code governs construction of one- and two-family dwellings in most US jurisdictions. Here's what it requires for foundation design, wall framing span tables, and how the 2021 edition integrates with IECC 2021 for energy code compliance.",
+    tags: ["IRC 2021", "Residential Code", "Building Code", "Foundation", "Wall Framing", "Energy Code", "IECC", "Construction"],
+    toolCta: { label: "Foundation bearing and soil capacity calculations:", text: "Soil Bearing Capacity →", path: "/soil-bearing-capacity" },
+    content: `
+<h2>IRC Scope and Adoption</h2>
+<p>The International Residential Code for One- and Two-Family Dwellings (IRC), 2021 edition, is the model code for residential construction in the US — adopted by most states and local jurisdictions (sometimes with local amendments). The IRC covers: foundation design, framing (wood, light-gauge steel, concrete, masonry), mechanical systems (HVAC, plumbing, fuel gas), electrical, and energy efficiency for one- and two-family dwellings and townhouses up to three stories. Buildings outside this scope — multifamily (3+ units), commercial — use the International Building Code (IBC). The 2021 IRC includes significant updates to energy efficiency requirements (Chapter 11 now references IECC 2021 provisions) and moisture management.</p>
+
+<h2>Foundation Requirements: Chapter 4</h2>
+<p>IRC §R401 requires that all foundations rest on soil with adequate bearing capacity. The minimum presumptive bearing capacity for spread footings is 1,500 psf (Table R401.4.1) for most soil types without testing. When soil conditions are in doubt, a geotechnical investigation (soil borings, bearing capacity testing per ASTM D1143) is required. For a two-story wood-frame house with 40 ft × 60 ft footprint:</p>
+<ul>
+<li>Dead load: ~15 psf × 2 stories × 2,400 sq ft = 72,000 lb</li>
+<li>Live load: 40 psf × 2,400 sq ft = 96,000 lb</li>
+<li>Total factored load (simplified): ~168,000 lb distributed on perimeter walls</li>
+<li>Required footing area at 1,500 psf: 168,000 / 1,500 = 112 sq ft total footing area</li>
+<li>Perimeter: 2(40+60) = 200 linear ft → minimum footing width = 112 / 200 = 0.56 ft → use 12" wide minimum footing (IRC Table R403.1)</li>
+</ul>
+<p>IRC frost depth requirements (Section R403.1.4.1): footings must extend below the frost line (state/jurisdiction specific — ranges from 0 in (southern states) to 6 feet (northern Minnesota)) to prevent frost heave. Local amendments specify the required frost depth; the IRC maps provide general guidance.</p>
+
+<h2>Wall Framing: Span Tables</h2>
+<p>Chapter 6 provides prescriptive span tables for wood stud walls, headers, and bearing walls — eliminating the need for engineering calculations for standard construction. Key span table elements:</p>
+<ul>
+<li><strong>Wall stud spacing and height (Table R602.3.1):</strong> Standard 2×4 studs at 16" on center support walls up to 10 feet high in wind exposure B locations with standard load assumptions. 2×6 studs at 24" OC are required for taller walls or higher wind exposure.</li>
+<li><strong>Header spans (Table R602.7):</strong> Specifies required header size (double 2×6 through 4×12) for openings of 2–12 feet in load-bearing walls. Example: 6-foot opening in a load-bearing wall supporting one floor and roof: double 2×10 header in southern pine or equivalent species.</li>
+<li><strong>Braced wall panels (R602.10):</strong> Required for lateral load resistance (wind and seismic). Braced wall panels must be at least 4 feet wide (Method WSP — wood structural panel) or meet alternative narrower-width panel requirements with hold-downs. Quantity and distribution of braced panels depends on wind speed and seismic design category.</li>
+</ul>
+
+<h2>Energy Code Integration: Chapter 11 / IECC 2021</h2>
+<p>The 2021 IRC Chapter 11 references IECC 2021 compliance for residential energy efficiency. Required by 2021 IECC for most climate zones: attic insulation R-38 to R-60 (Climate Zones 3–8), wall insulation R-20 (CZ 4+), window maximum U-factor 0.35–0.30, air sealing requirement of ≤ 3 ACH50 (blower door tested). The 2021 IECC's air sealing requirement is a significant increase from the 2018 IECC (5 ACH50) — tighter air sealing requires more mechanical ventilation per ASHRAE 62.2 to maintain indoor air quality. IRC 2021 §N1102.4 requires a blower door test to demonstrate air barrier compliance before the CO is issued.
+    `.trim(),
+  },
+
+  {
+    slug: "awc-nds-2018-wood-construction-standard",
+    title: "AWC NDS 2018: National Design Specification for Wood Construction — Adjustment Factors, Connection Design, and Sawn Lumber Properties",
+    category: "Civil / Construction",
+    readTime: "6 min read",
+    excerpt: "The AWC NDS is the engineering standard for designing wood structures — beams, columns, connections, and shear walls. Here's how to apply the adjustment factor system, use the allowable stress design values for sawn lumber, and size wood connections with lag screws and through bolts.",
+    tags: ["AWC NDS", "Wood Construction", "Timber Design", "Adjustment Factors", "Sawn Lumber", "Wood Connections", "Structural Engineering", "NDS 2018"],
+    toolCta: { label: "Structural beam deflection and load calculation:", text: "Beam Calculator →", path: "/beam-calculator" },
+    content: `
+<h2>The NDS System</h2>
+<p>The AWC National Design Specification for Wood Construction (NDS, 2018 edition) is the American standard for designing wood-frame and timber structures — beams, columns, trusses, connections, shear walls, and diaphragms. Published by the American Wood Council (AWC), it provides reference design values for sawn lumber, glued laminated timber (glulam), structural composite lumber (SCL), and cross-laminated timber (CLT), along with the adjustment factor system that modifies those values for actual service conditions. The NDS uses Allowable Stress Design (ASD) — compare adjusted design values to actual stress from loading. The NDS is referenced by the IBC and IRC for all wood structural design.</p>
+
+<h2>Reference Design Values for Sawn Lumber</h2>
+<p>NDS Supplement Table 4A provides reference design values for visually graded lumber by species group and grade. For Douglas Fir-Larch No. 2, 2–4" thick (the most common structural lumber in western US):</p>
+<table>
+<tr><th>Property</th><th>Symbol</th><th>Value (psi)</th></tr>
+<tr><td>Bending</td><td>F_b</td><td>900</td></tr>
+<tr><td>Tension parallel to grain</td><td>F_t</td><td>575</td></tr>
+<tr><td>Shear parallel to grain</td><td>F_v</td><td>180</td></tr>
+<tr><td>Compression perpendicular to grain</td><td>F_c⊥</td><td>625</td></tr>
+<tr><td>Compression parallel to grain</td><td>F_c</td><td>1,350</td></tr>
+<tr><td>Modulus of Elasticity</td><td>E</td><td>1,600,000</td></tr>
+</table>
+<p>These are reference values — they must be adjusted by applicable adjustment factors before comparing to actual design stresses.</p>
+
+<h2>Adjustment Factor System</h2>
+<p>Adjusted design values = Reference value × (all applicable adjustment factors). Key factors:</p>
+<ul>
+<li><strong>C_D — Load Duration Factor:</strong> Wood can carry higher stresses for shorter durations. For normal load duration (10 years — live loads): C_D = 1.0. For wind/seismic (instantaneous): C_D = 1.6. For permanent loads (dead load only): C_D = 0.9.</li>
+<li><strong>C_M — Wet Service Factor:</strong> Reduces values when wood moisture content will exceed 19%. For dry service (heated buildings): C_M = 1.0. For wet service (decks, exterior) or untreated lumber below grade: C_M varies by property (F_b: 0.85, F_v: 0.97, E: 1.0).</li>
+<li><strong>C_F — Size Factor:</strong> Adjusts bending design value for beam depth greater than 12". C_F = (12/d)^(1/9) for d &gt; 12". A 2×14 joist (13.25" actual depth): C_F = (12/13.25)^0.111 = 0.99.</li>
+<li><strong>C_L — Beam Stability Factor:</strong> Reduces bending value for laterally unsupported beams that might buckle laterally. For fully braced beams (top of beam continuously sheathed): C_L = 1.0. For unbraced beams: C_L calculated from slenderness ratio.</li>
+</ul>
+<p><strong>Example adjusted F_b for a 2×10 Douglas Fir-Larch No. 2 floor joist (normal conditions):</strong> F_b' = 900 × C_D(1.0) × C_M(1.0) × C_F(1.0 for 10") × C_L(1.0, braced) = 900 psi</p>
+
+<h2>Wood Connection Design: Lag Screws</h2>
+<p>NDS §11.1 provides reference withdrawal and lateral design values for lag screws in sawn lumber. For a ½" diameter lag screw in Douglas Fir-Larch (specific gravity G = 0.50), loaded laterally (in shear):</p>
+<p>Z_∥ = reference lateral design value from NDS Appendix Table 11P. For ½" lag screw, main member 1.5" thick (2× lumber), side member ¾" plywood: Z_∥ = 220 lb per screw (approximate from NDS tables).</p>
+<p>Adjusted: Z' = Z × C_D × C_M × C_t (temperature) × C_eg (end grain) × C_di (diaphragm). For normal service: Z' = 220 × 1.0 × 1.0 × 1.0 × 1.0 × 1.0 = 220 lb/screw. Pre-drilling is required for lag screws: lead hole = 0.75 × lag shank diameter for the shank portion, 0.5–0.75 × lag root diameter for the threaded portion.
+    `.trim(),
+  },
+
+  {
+    slug: "astm-d-2487-unified-soil-classification-guide",
+    title: "ASTM D 2487: Unified Soil Classification System — How to Classify Any Soil Sample for Engineering Design",
+    category: "Civil / Construction",
+    readTime: "6 min read",
+    excerpt: "ASTM D 2487 defines the Unified Soil Classification System (USCS) — the standard classification that every geotechnical engineer uses to describe soils, predict their engineering behavior, and specify construction requirements. Here's how to classify any soil using the plasticity chart and sieve analysis results.",
+    tags: ["ASTM D 2487", "USCS", "Unified Soil Classification", "Soil Classification", "Geotechnical", "Plasticity Chart", "Atterberg Limits", "Soil Engineering"],
+    toolCta: { label: "Soil bearing capacity and foundation design:", text: "Soil Bearing Capacity →", path: "/soil-bearing-capacity" },
+    content: `
+<h2>Why Soil Classification Matters</h2>
+<p>ASTM D 2487-17 (Practice for Classification of Soils for Engineering Purposes — Unified Soil Classification System) provides a standardized system for classifying soils based on their physical properties — grain size distribution and plasticity characteristics. The USCS classification — a two-letter symbol like SW, CL, or CH — communicates the engineering behavior of a soil to all engineers and contractors on a project without requiring them to rerun tests. Classification drives: foundation type selection (shallow vs deep), bearing capacity presumptive values, compaction specification (acceptable compaction equipment and required relative density), drainage design (permeability estimation), and suitability for use as structural fill.</p>
+
+<h2>The Two Main Soil Categories</h2>
+<p><strong>Coarse-grained soils (> 50% retained on No. 200 sieve):</strong> First letter G (gravel — > 50% of coarse fraction retained on No. 4 sieve, 4.75mm) or S (sand — > 50% of coarse fraction passes No. 4). Second letter indicates gradation and fines content: W (well-graded, < 5% fines), P (poorly-graded, < 5% fines), M (silty fines, Atterberg limits plot below A-line), C (clay fines, limits plot above A-line).</p>
+<p>Well-graded vs poorly-graded determined by: Cu (coefficient of uniformity) = D60/D10, and Cc (coefficient of curvature) = D30² / (D10 × D60). For SW (well-graded sand): Cu ≥ 6 AND 1 ≤ Cc ≤ 3. If not meeting both criteria: SP (poorly-graded sand — "uniform" or "gap-graded"). Example: uniform beach sand (Cu = 1.5) → SP. Glacial outwash (Cu = 20, Cc = 1.8) → SW.</p>
+
+<p><strong>Fine-grained soils (> 50% passing No. 200 sieve):</strong> First letter M (silt) or C (clay) determined by where the Atterberg limits plot on the Casagrande A-line: A-line equation: PI = 0.73(LL − 20). Points above the A-line: clay (C). Points below: silt (M). Second letter indicates liquid limit: L (low plasticity, LL < 50%) or H (high plasticity, LL ≥ 50%). Special symbols: OL/OH (organic) and Pt (peat).</p>
+
+<h2>The Plasticity Chart</h2>
+<p>The Casagrande plasticity chart plots Liquid Limit (LL) on the horizontal axis vs Plasticity Index (PI = LL − PL, where PL = Plastic Limit) on the vertical axis. Key lines: A-line (PI = 0.73(LL−20)) separates clays from silts. U-line (PI = 0.9(LL−8)) is the theoretical upper bound for natural soils — data plotting above the U-line indicates testing error. Vertical line at LL = 50 separates low plasticity (L) from high plasticity (H) soils.</p>
+<p>Engineering behavior implications: CL (lean clay, low plasticity) — moderate compressibility, can be compacted to good bearing capacity. CH (fat clay, high plasticity) — high compressibility and shrink-swell potential, difficult to compact, low bearing capacity when wet. MH (elastic silt, high plasticity) — poor frost resistance, high compressibility — one of the most problematic engineering soils. SM (silty sand) — acceptable fill with proper compaction; low cohesion makes slopes unstable when saturated.</p>
+
+<h2>Compaction Specifications Using USCS Classification</h2>
+<p>USCS classification directly informs compaction specifications for structural fills:</p>
+<ul>
+<li>GW, GP, SW, SP: compact to 95–100% modified Proctor maximum dry density (ASTM D1557). These clean granular soils are excellent fill — high bearing capacity, low compressibility, free-draining. Vibratory compactor preferred.</li>
+<li>GM, GC, SM, SC: compact to 95% modified Proctor. Acceptable fill with proper moisture control. Sheepsfoot or padfoot compactor effective on cohesive-fines fraction.</li>
+<li>CL, ML: compact to 95% standard Proctor (ASTM D698) at ±2% of optimum moisture. Moisture sensitive — dry side compaction produces clods, wet side produces low density. Padfoot compactor required.</li>
+<li>CH, MH, OL, OH: generally unacceptable as structural fill. High plasticity, shrink-swell, compressibility, and drainage problems make these soils poor choices for fills supporting structures. Geotechnical engineer must approve any use of CH/MH as fill with specific treatment requirements.</li>
+</ul>
+<p>USCS classification with Atterberg limits and moisture-density relationship (Proctor test) is the minimum geotechnical characterization for any structural fill specification — used on every nuclear D&D project where contaminated soil must be removed and replaced with clean engineered fill.
+    `.trim(),
+  },
+
+  {
+    slug: "nist-sp-800-63b-authentication-password-guide",
+    title: "NIST SP 800-63B: Digital Identity Authentication Guidelines — Password Requirements, MFA, and Why Your Old Password Policy Is Wrong",
+    category: "Cybersecurity",
+    readTime: "6 min read",
+    excerpt: "NIST 800-63B (2017) completely rewrote the rules for password security — eliminating mandatory periodic resets, removing complexity requirements, and requiring MFA for high-assurance systems. Here's what the current guidance actually says, why it changed, and how to implement compliant authentication.",
+    tags: ["NIST 800-63B", "Authentication", "Password Policy", "MFA", "Digital Identity", "Cybersecurity", "IAL", "AAL"],
+    toolCta: { label: "CVSS vulnerability scoring and cybersecurity assessment:", text: "CVSS Calculator →", path: "/cvss-calculator" },
+    content: `
+<h2>Why NIST 800-63B Matters</h2>
+<p>NIST Special Publication 800-63B (Digital Identity Guidelines — Authentication and Lifecycle Management, 2017) is the US government's comprehensive guidance for authentication system design, used as the basis for federal agency authentication requirements (FISMA/FedRAMP compliance) and widely adopted by private-sector organizations as the evidence-based standard for authentication best practices. The 2017 edition represented a dramatic reversal of conventional password wisdom — based on actual research showing that traditional password policies (mandatory periodic changes, complexity rules, character restrictions) made authentication systems less secure, not more. Any organization still requiring mandatory 90-day password changes without a breach event is out of date with NIST 800-63B.</p>
+
+<h2>Authenticator Assurance Levels</h2>
+<p>NIST 800-63B defines three Authenticator Assurance Levels (AALs) that map to authentication strength and use context:</p>
+<p><strong>AAL1 — Single-factor:</strong> Password (memorized secret) alone. Appropriate for low-risk applications where the consequence of authentication failure is not significant. All NIST 800-63B password guidance applies.</p>
+<p><strong>AAL2 — Two-factor:</strong> Something you know (password) + something you have (TOTP authenticator app, hardware FIDO2 key, SMS OTP). Required for federal systems with personally identifiable information (PII) and recommended for any system with significant financial or safety impact. SMS OTP is permitted at AAL2 but is considered the weakest form of second factor due to SIM-swap and SS7 attacks.</p>
+<p><strong>AAL3 — Hardware-bound:</strong> FIDO2/WebAuthn hardware security key (YubiKey, Google Titan) with user verification (PIN or biometric). Required for highest-assurance federal systems and recommended for privileged access (admin accounts, VPN access to critical systems). The hardware key must be registered at the relying party — phishing-resistant because the credential is bound to the specific domain.</p>
+
+<h2>Password (Memorized Secret) Requirements</h2>
+<p>NIST 800-63B §5.1.1 establishes evidence-based password requirements:</p>
+<p><strong>What NIST now REQUIRES (previously not standard):</strong></p>
+<ul>
+<li>Minimum length: at least 8 characters for user-selected passwords, 6 characters for machine-generated passwords. Recommended to allow at least 64 characters maximum (many systems still arbitrarily cap at 16 or 20 — this is a security weakness).</li>
+<li>Check against breach databases: new passwords must be checked against lists of compromised passwords (Have I Been Pwned API or equivalent) and rejected if found. "Password1!" is complex but breached — it must be rejected.</li>
+<li>Support all printable ASCII characters and Unicode — including spaces (passphrases are explicitly encouraged).</li>
+</ul>
+<p><strong>What NIST now says NOT to do (but many orgs still do):</strong></p>
+<ul>
+<li>No mandatory periodic password changes unless there is evidence of compromise. Mandatory resets cause users to choose predictable patterns (Password1, Password2...).</li>
+<li>No complexity rules (uppercase, lowercase, numbers, special characters). Complexity requirements produce weak but technically "complex" passwords (P@ssw0rd). They don't prevent attacks and cause usability problems.</li>
+<li>No password hints or knowledge-based authentication (KBA) — "What was your first pet's name?" — these are easily defeated by social engineering and data breaches.</li>
+<li>No truncating or otherwise transforming the password — store the full hash.</li>
+</ul>
+
+<h2>Password Storage Requirements</h2>
+<p>Passwords must be salted (unique random value per password) and hashed with an approved memory-hard key derivation function: Argon2id (recommended), PBKDF2 with 600,000+ iterations of SHA-256, or bcrypt with cost factor ≥ 10. MD5, SHA-1, and unsalted SHA-256 are not acceptable for password storage — they are too fast to crack with GPU-based brute force. The salt prevents rainbow table attacks; the memory-hard function slows brute force by requiring significant memory for each hash computation, making large-scale cracking impractical even with GPUs.
+    `.trim(),
+  },
+
+  // ── PASS 6: INDUSTRIAL, MECHANICAL, SAFETY, CIVIL ──
+
+  {
+    slug: "isa-5-1-2009-instrumentation-symbols-p-id-guide",
+    title: "ISA 5.1-2009: Instrumentation Symbols and Identification — Reading P&IDs and What Every Tag Letter Means",
+    category: "Industrial / Automation",
+    readTime: "6 min read",
+    excerpt: "ISA 5.1 defines the symbols and tag notation used on Piping and Instrumentation Diagrams (P&IDs) — the language of process plant design. Here's how to decode any ISA tag, what the standard balloon shapes mean, and how functional requirements flow from the P&ID to instrument data sheets.",
+    tags: ["ISA 5.1", "P&ID", "Instrumentation Symbols", "Process Control", "Tag Identification", "Flow Measurement", "Industrial Automation", "Instrumentation"],
+    toolCta: { label: "Control loop response and tuning calculator:", text: "Control Loop Response →", path: "/control-loop-response" },
+    content: `
+<h2>P&IDs and ISA 5.1's Role</h2>
+<p>ANSI/ISA 5.1-2009 (Instrumentation Symbols and Identification) is the standard for the graphical symbols and alphanumeric identification used on Piping and Instrumentation Diagrams (P&IDs). P&IDs are the primary engineering document for process facilities — they show all process piping, instruments, control valves, vessels, and the control logic connecting them. ISA 5.1 is the universal language of P&IDs — a P&ID following ISA 5.1 can be read by any process engineer or instrument technician worldwide. The standard is referenced by OSHA's Process Safety Management regulation (29 CFR 1910.119) as a required process safety information document for highly hazardous chemicals.</p>
+
+<h2>Instrument Tag Structure</h2>
+<p>Every instrument on a P&ID has a tag number that identifies its function. ISA 5.1 tag format: FY-101A (example)</p>
+<ul>
+<li><strong>First letter — Measured variable:</strong> F = Flow, T = Temperature, P = Pressure, L = Level, A = Analysis, D = Density, H = Hand (manual), Z = Position</li>
+<li><strong>Subsequent letters — Function:</strong> I = Indicator (display), R = Recorder, T = Transmitter (signals output to control system), C = Controller (has setpoint and output), V = Valve (final control element), A = Alarm, Y = Relay or computation, S = Switch, E = Element (primary sensing element)</li>
+<li><strong>Number — Loop number:</strong> 101 identifies this as loop 101. All instruments in the same loop share the same number (FT-101 transmitter → FIC-101 controller → FY-101 positioner → FV-101 valve).</li>
+<li><strong>Suffix letter:</strong> A, B, C — used when multiple instruments of the same type exist in a loop</li>
+</ul>
+<p>Reading FT-101: Flow Transmitter, loop 101. FIC-101: Flow Indicating Controller, loop 101 (has a display plus a setpoint and output). FV-101: Flow Valve, loop 101 (the control valve operated by FIC-101).</p>
+
+<h2>P&ID Balloon Shapes</h2>
+<p>The circle (balloon) symbol on P&IDs indicates the instrument location and accessibility:</p>
+<ul>
+<li><strong>Circle:</strong> Field-mounted instrument (in the process area, accessible to field operators)</li>
+<li><strong>Circle with horizontal line through center:</strong> Mounted on the main control panel (in the control room)</li>
+<li><strong>Circle with double horizontal line:</strong> Mounted on a local panel in the field (not the main control room)</li>
+<li><strong>Square with diamond inside:</strong> PLC or DCS function — the control logic exists in a computer, not a physical instrument panel</li>
+<li><strong>Hexagon:</strong> Safety instrumented system (SIS) function — distinct from basic process control to emphasize independence</li>
+</ul>
+
+<h2>Line Types for Signal Connections</h2>
+<p>ISA 5.1 uses different line types to distinguish signal types:</p>
+<ul>
+<li>Solid line with arrows: pneumatic signal (3–15 psig or 6–30 psig instrument air signal)</li>
+<li>Dashed line: electrical signal (4–20 mA, 0–5V, HART, digital)</li>
+<li>Dash-dot line: capillary (filled thermal systems)</li>
+<li>Double dashed line: fiber optic</li>
+<li>Dash-triple-dot line: hydraulic</li>
+</ul>
+
+<h2>Common Instrument Types on P&IDs</h2>
+<p><strong>Flow measurement — orifice plate (primary element FE with secondary FT):</strong> The orifice plate symbol shows a perpendicular line through the process pipe, with taps on either side connecting to the differential pressure transmitter. ISA 5.1 doesn't specify the orifice plate design — that's ASME MFC-3M for flow measurement standards — but it shows how the instrument connects to the process and control system.</p>
+<p><strong>Control valve (FV):</strong> A globe valve symbol with an actuator (diaphragm or piston) on top, plus the positioner (FY) for accurate positioning. "FO" (fail open) or "FC" (fail closed) notation indicates the fail-safe position on loss of instrument air — critical safety information. On P&IDs for nuclear D&D facilities, control valve fail positions must align with the safety analysis assumptions in the PSA.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-9001-2015-quality-management-system-guide",
+    title: "ISO 9001:2015: Quality Management System Requirements — Context, Risk-Based Thinking, and Audit Preparation",
+    category: "Industrial / Quality",
+    readTime: "6 min read",
+    excerpt: "ISO 9001:2015 moved quality management from procedure-heavy documentation to risk-based thinking and organizational context. Here's what changed from the 2008 edition, what each major clause actually requires in practice, and how to prepare for a third-party certification audit.",
+    tags: ["ISO 9001", "Quality Management", "QMS", "Risk-Based Thinking", "ISO Certification", "Audit", "PDCA", "Process Approach"],
+    toolCta: { label: "Quality management documentation templates:", text: "QA Documentation →", path: "/qa-documentation" },
+    content: `
+<h2>What Changed in the 2015 Edition</h2>
+<p>ISO 9001:2015 (Quality Management Systems — Requirements) introduced significant structural and philosophical changes from ISO 9001:2008: adoption of the Annex SL high-level structure (same framework as ISO 14001, ISO 45001, ISO 27001 — enabling integrated management systems), addition of "context of the organization" requirements (understanding the internal and external factors that affect the QMS), explicit risk-based thinking replacing the prescriptive preventive action requirements of 2008, and removal of the requirement for a Quality Manual (a specific document called a Quality Manual is no longer required, though documented information serving the same purpose typically exists). The 2015 edition is more flexible — it says what must be achieved but less about how to document it.</p>
+
+<h2>Clause-by-Clause Requirements</h2>
+<p><strong>Clause 4 — Context of the Organization:</strong> The organization must determine: (4.1) internal and external issues relevant to the QMS purpose (SWOT-type analysis), (4.2) requirements of interested parties (customers, regulators, employees, suppliers), (4.3) QMS scope (boundaries and applicability), (4.4) processes needed for the QMS. This context drives everything else — a nuclear D&D contractor's QMS context includes NRC regulatory requirements, DOE Order compliance, contractual quality requirements, and workforce safety concerns.</p>
+<p><strong>Clause 5 — Leadership:</strong> Top management must demonstrate leadership (not delegate QMS responsibility entirely to a Quality Manager), establish quality policy, and assign organizational roles and responsibilities. "Top management" means the people with authority to allocate resources — for a D&D contractor, the Site Director or Project Manager.</p>
+<p><strong>Clause 6 — Planning:</strong> Risk-based thinking requires identifying risks and opportunities that could affect the QMS and planning actions to address them. This is risk management integrated into quality planning, not a separate risk register (though integration with a formal risk register is encouraged). Quality objectives must be measurable, communicated, and have action plans for achievement.</p>
+<p><strong>Clause 7 — Support:</strong> Competence (people doing quality-affecting work must be competent — training records and qualification documentation), awareness, communication, and documented information (what was called "documents and records" in 2008). The 2015 edition uses "documented information" for both — the organization decides what documentation is needed based on the complexity of the process and the consequences of failure.</p>
+<p><strong>Clause 8 — Operation:</strong> The operational planning and control of processes — design and development, procurement, production/service delivery, nonconforming outputs. For organizations doing design work (engineering firms, nuclear D&D planners), Clause 8.3 (Design and Development) requires design planning, inputs, outputs, controls (reviews, verifications, validation), and changes management.</p>
+<p><strong>Clause 9 — Performance Evaluation:</strong> Monitoring and measurement of products, processes, and the QMS. Customer satisfaction measurement (the customer's perception of whether requirements were met — not just your own view of quality). Internal audit program covering all QMS processes on a risk-based frequency. Management review at planned intervals.</p>
+<p><strong>Clause 10 — Improvement:</strong> Nonconformity and corrective action — when something goes wrong, fix it, investigate the cause, implement corrective actions, verify effectiveness. Continual improvement — the QMS must improve over time, not just maintain the status quo.</p>
+
+<h2>Certification Audit Process</h2>
+<p>ISO 9001 certification requires an audit by an accredited Certification Body (CB) — IAF-accredited bodies include Bureau Veritas, SGS, DNV GL, TÜV Rheinland. Stage 1 audit: document review — the auditor reviews your Quality Manual (or equivalent documented information), quality objectives, scope, and key process documentation to determine readiness for Stage 2. Stage 2 audit: on-site — the auditor follows your processes, interviews personnel, and reviews records to verify that the QMS is implemented and effective. Major nonconformities (the requirement is not met) must be closed before certification is issued. Minor nonconformities are closed within 90 days of certificate issue.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-61131-3-2013-plc-programming-guide",
+    title: "IEC 61131-3: PLC Programming Languages — Ladder Logic, Structured Text, Function Block, and Sequential Function Chart",
+    category: "Industrial / Automation",
+    readTime: "6 min read",
+    excerpt: "IEC 61131-3 defines the five standard programming languages for PLCs and industrial controllers — and knowing when to use Ladder vs Structured Text vs Function Block makes the difference between maintainable code and a maintenance nightmare. Here's what each language does best.",
+    tags: ["IEC 61131-3", "PLC Programming", "Ladder Logic", "Structured Text", "Function Block", "SFC", "Industrial Automation", "SCADA"],
+    toolCta: { label: "Control loop and PID tuning calculator:", text: "Control Loop Response →", path: "/control-loop-response" },
+    content: `
+<h2>The Five IEC 61131-3 Languages</h2>
+<p>IEC 61131-3:2013 (Programmable Controllers — Part 3: Programming Languages) defines five standard languages for programming PLCs, PACs (Programmable Automation Controllers), and DCS controllers. Before IEC 61131-3, every PLC manufacturer had a proprietary language — programs written for an Allen-Bradley PLC-5 had no resemblance to code for a Siemens S5. IEC 61131-3 provides a vendor-neutral language specification that all modern PLCs support, enabling code reuse and technician portability. In practice, each language suits different programming tasks — experienced PLC programmers use all five.</p>
+
+<h2>Language 1: Ladder Diagram (LD)</h2>
+<p>Ladder Diagram is the most widely used PLC language — developed to resemble relay ladder logic so electrical engineers could transition to PLC programming. The visual metaphor: horizontal "rungs" connect left and right "rails" (representing power rails). Each rung contains contacts (inputs — digital signals, coil status) and coils (outputs — digital signals, internal coils). Contact types: normally open (NO, ─┤├─), normally closed (NC, ─┤/├─), and positive/negative transition contacts. The rung is energized (outputs are set) when the logic combination of contacts creates a continuous path from left to right rail.</p>
+<p>Best for: discrete logic, interlocks, safety shutdowns, motor control sequences. Every PLC technician can read Ladder — it's the lingua franca of industrial control. Not ideal for: complex math, PID loops, string manipulation, or algorithm-intensive code where Structured Text is far more readable.</p>
+
+<h2>Language 2: Structured Text (ST)</h2>
+<p>Structured Text is a high-level language with syntax similar to Pascal or C. It supports: IF/THEN/ELSE, FOR/WHILE/REPEAT loops, CASE statements, and all standard arithmetic and comparison operators. Example:</p>
+<pre>
+IF Temp_PV &gt; Temp_HH_Setpoint THEN
+    Alarm_HH := TRUE;
+    Cooling_Valve := TRUE;
+ELSE
+    Alarm_HH := FALSE;
+END_IF;
+
+Flow_Error := Flow_SP - Flow_PV;
+PID_Output := Kp * Flow_Error + Ki * Integral + Kd * Derivative;
+</pre>
+<p>Best for: PID algorithm implementation, mathematical calculations, recipe management, complex data manipulation, analog signal processing. Much more compact and readable than Ladder for computational code. Not ideal for: discrete I/O logic that electrical technicians must maintain — Ladder is far more accessible for that audience.</p>
+
+<h2>Language 3: Function Block Diagram (FBD)</h2>
+<p>Function Block Diagram represents programs as blocks with inputs and outputs connected by lines — similar to electronic circuit diagrams. Standard function blocks include: AND, OR, NOT (Boolean logic), ADD, MUL, GT, EQ (comparison), SR (set-reset flip-flop), TON/TOF/TP (timers), CTU/CTD (counters), PID_MA (analog PID controller). Blocks can be user-defined — reusable code objects encapsulating a complex function.</p>
+<p>Best for: analog control loops, signal processing chains, and applications where the data flow between processing blocks is important to visualize. DCS systems (Honeywell DeltaV, Yokogawa CENTUM, Emerson DeltaV) use Function Block as their primary language because analog control loop configuration naturally maps to function blocks.</p>
+
+<h2>Language 4: Instruction List (IL)</h2>
+<p>Instruction List is an assembly-level language — very low-level, similar to early PLC code. Largely superseded by Structured Text and rarely used for new projects. Some legacy systems require IL maintenance. IL may be deprecated in future IEC 61131-3 revisions.</p>
+
+<h2>Language 5: Sequential Function Chart (SFC)</h2>
+<p>SFC is a graphical language for programming sequential processes — state machines where the controller moves through a defined sequence of steps with transitions between steps based on conditions. Each step can contain Ladder, ST, or FBD code for the actions taken in that step. Transitions are boolean conditions (written in LD or ST) that must be true to advance to the next step.</p>
+<p>Best for: batch processes (reactor fill → heat → react → cool → drain sequences), startup/shutdown sequences for complex machinery, and any application where the state machine model is natural. Nuclear D&D applications: remote characterization robot sequence control, waste drum processing sequences, ventilation system startup/shutdown interlocks.
+    `.trim(),
+  },
+
+  {
+    slug: "aiag-spc-statistical-process-control-guide",
+    title: "AIAG SPC Manual 2nd Ed: Control Charts, Process Capability Indices, and What Cp vs Cpk Actually Measures",
+    category: "Industrial / Quality",
+    readTime: "6 min read",
+    excerpt: "The AIAG SPC manual is the automotive and manufacturing industry's reference for statistical process control — explaining how to build X-bar/R charts, calculate Cp and Cpk, and distinguish between a capable and a stable process. Here's what each index means and when a Cpk of 1.33 is actually required.",
+    tags: ["AIAG SPC", "Statistical Process Control", "Control Charts", "Cp Cpk", "X-bar R Chart", "Process Capability", "Six Sigma", "Manufacturing Quality"],
+    toolCta: { label: "Tolerance stack-up and GD&T analysis:", text: "Tolerance Analysis →", path: "/tolerance-analysis" },
+    content: `
+<h2>SPC's Purpose and the AIAG Manual</h2>
+<p>Statistical Process Control (SPC) is the use of statistical methods to monitor and control manufacturing and service processes. The AIAG (Automotive Industry Action Group) SPC Reference Manual, 2nd edition (2005), is the automotive industry's standard reference — required reading for suppliers to GM, Ford, and Stellantis under IATF 16949 (automotive quality management system). The manual provides practical guidance for implementing control charts and process capability analysis, with worked examples relevant to manufacturing processes. While developed for automotive, SPC applies wherever process consistency matters — nuclear component fabrication, pharmaceutical manufacturing, and any quality-critical production process.</p>
+
+<h2>Control Chart Theory: Variation Sources</h2>
+<p>SPC rests on the distinction between two types of process variation:</p>
+<p><strong>Common cause variation (inherent, random):</strong> The natural variability of a stable process — from many small, unknown sources (material variation, environmental changes, operator technique variation). A process with only common cause variation is "in statistical control" — its output is predictable. No management action is needed on individual points within the control limits — attempting to adjust for common cause variation makes things worse (tampering).</p>
+<p><strong>Special cause variation (assignable):</strong> Unusual variation from a specific, identifiable source — a worn tool, a bad batch of material, a new operator, a machine malfunction. Signals of special cause variation (points outside control limits, runs, trends) require investigation and corrective action. The control chart is the mechanism for detecting special cause signals against the background of common cause noise.</p>
+
+<h2>X-bar/R Chart Construction</h2>
+<p>The most common control chart pair for continuous data: X-bar chart (monitors the process average) and R chart (monitors the process range/variation). Construction:</p>
+<ol>
+<li>Collect 25+ subgroups of n=4 or n=5 measurements each from the stable process</li>
+<li>Calculate subgroup averages (X-bar) and ranges (R = Max − Min)</li>
+<li>Calculate overall average (X-double-bar) and average range (R-bar)</li>
+<li>Control limits: UCL_X = X̄ + A₂ × R̄ ; LCL_X = X̄ − A₂ × R̄ (where A₂ = 0.577 for n=5)</li>
+<li>R chart limits: UCL_R = D₄ × R̄ ; LCL_R = D₃ × R̄ (D₄=2.114, D₃=0 for n=5)</li>
+<li>Plot ongoing production data against these limits. Investigate any out-of-control signals.</li>
+</ol>
+<p>The control limits are ±3σ limits — if the process is stable, 99.73% of points should fall within them. A point outside the limits has a 1 in 370 probability of being a false alarm — worth investigating.</p>
+
+<h2>Process Capability: Cp and Cpk</h2>
+<p>Process capability indices measure how well a process fits within its specification limits. These are calculated after confirming the process is in statistical control (otherwise the capability index is meaningless).</p>
+<p><strong>Cp (Process Capability Ratio) — potential capability:</strong> Cp = (USL − LSL) / (6σ). Compares the specification width to the process variation width (6σ). Cp does not account for where the process is centered — it measures only spread relative to tolerance. Cp = 1.0 means 6σ exactly fits the tolerance; Cp = 1.33 means 8σ fits the tolerance (process is narrower than the spec range). Cp = 1.0 produces 2,700 ppm defects if centered; Cp = 1.33 produces 63 ppm defects if centered.</p>
+<p><strong>Cpk (Process Capability Index) — actual capability, accounts for centering:</strong> Cpk = min[(USL − X̄) / 3σ, (X̄ − LSL) / 3σ]. Takes the lesser of the one-sided capability on each side. Cpk = Cp only when the process is perfectly centered. Cpk &lt; Cp indicates the process is off-center. A process can have high Cp (narrow variation) but low Cpk (off-center) — it is capable of meeting the spec if recentered, but currently not.</p>
+<p><strong>AIAG/IATF requirements:</strong> Most automotive specifications require Cpk ≥ 1.33 (equivalent to Cp ≥ 1.33 centered) for production processes and Cpk ≥ 1.67 for safety-critical characteristics. Nuclear component fabrication typically requires Cpk ≥ 1.33 for critical dimensions. A Cpk of 1.33 produces approximately 63 defects per million opportunities (DPMO) if the process is normally distributed — well below the 233 DPMO that corresponds to 5σ performance.
+    `.trim(),
+  },
+
+  {
+    slug: "tia-568-2-d-structured-cabling-standards-guide",
+    title: "TIA-568.2-D: Structured Cabling — Cat 6A vs Cat 8, Connector Types, and Channel Performance Testing",
+    category: "Industrial / Data",
+    readTime: "5 min read",
+    excerpt: "TIA-568.2-D is the US standard for balanced twisted-pair cabling systems — specifying Cat 5e through Cat 8 performance requirements, connector types, and channel testing parameters. Here's when to use Cat 6A vs Cat 8 and what the channel length limits actually are.",
+    tags: ["TIA-568", "Structured Cabling", "Cat 6A", "Cat 8", "Ethernet", "Data Center Cabling", "Network Infrastructure", "Cabling Standards"],
+    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>TIA-568 Series Structure</h2>
+<p>ANSI/TIA-568.2-D (Balanced Twisted-Pair Telecommunications Cabling and Components Standard) is the US standard for copper cabling systems in commercial buildings — specifying the performance requirements for cable, connectors, and channels from Category 5e through Category 8. It is part of the TIA-568 series: TIA-568.1 covers the overall cabling system, TIA-568.2 covers copper (balanced twisted-pair), and TIA-568.3 covers optical fiber cabling. The standard is the reference for specifying structured cabling in data centers, commercial buildings, industrial facilities, and telecommunications rooms.</p>
+
+<h2>Cable Category Performance Comparison</h2>
+<table>
+<tr><th>Category</th><th>Bandwidth</th><th>Max Speed</th><th>Max Channel Length</th><th>Typical Use</th></tr>
+<tr><td>Cat 5e</td><td>100 MHz</td><td>1 Gbps</td><td>100 m</td><td>Legacy 1GbE, voice</td></tr>
+<tr><td>Cat 6</td><td>250 MHz</td><td>1 Gbps (10G to 55m)</td><td>100 m</td><td>1GbE standard, limited 10GbE</td></tr>
+<tr><td>Cat 6A</td><td>500 MHz</td><td>10 Gbps</td><td>100 m</td><td>10GbE to full 100m, PoE+ applications</td></tr>
+<tr><td>Cat 8.1</td><td>2,000 MHz</td><td>25/40 Gbps</td><td>30 m</td><td>Top-of-rack data center switch connections</td></tr>
+<tr><td>Cat 8.2</td><td>2,000 MHz</td><td>25/40 Gbps</td><td>30 m</td><td>Same performance, different connector (TERA)</td></tr>
+</table>
+
+<h2>Cat 6A: The Data Center Floor Standard</h2>
+<p>Cat 6A (Augmented Category 6) is the current minimum recommended installation for new commercial data centers and server rooms per BICSI 002 (Data Center Design and Implementation Best Practices). The key advantage over Cat 6: full 10GbE performance to 100m (Cat 6 supports 10GbE only to approximately 55m in alien crosstalk-controlled environments). For data centers, Cat 6A enables 10GBASE-T connections from TOR switches to servers across the full structured cabling channel.</p>
+<p>Cat 6A comes in two physical designs: UTP (Unshielded Twisted Pair) and shielded (F/UTP or U/FTP). Shielded Cat 6A is physically smaller (easier to manage in high-density trays), provides better alien crosstalk isolation without bundle spacing requirements, and is preferred in industrial and EMI-heavy environments. Unshielded Cat 6A requires careful installation (bundle spacing limits, minimum bend radius) to control alien crosstalk (ANEXT) that limits 10GbE performance.</p>
+
+<h2>Cat 8: Top-of-Rack Only</h2>
+<p>Cat 8 supports 25GBASE-T (25 Gbps) and 40GBASE-T (40 Gbps) but only to 30m maximum channel length. This limits Cat 8 to intra-cabinet and top-of-rack switch-to-server connections in data centers. The 30m limit is not a practical limitation for most TOR connections (typically 1–10m), but makes Cat 8 unsuitable for any cross-floor horizontal cabling run. Cat 8 is always shielded — the 2,000 MHz bandwidth requirement cannot be met with UTP construction. Cat 8.1 uses standard 8P8C (RJ-45) connectors and is backward-compatible with Cat 6A jacks (at reduced performance). Cat 8.2 uses TERA or ARJ45 connectors — not backward-compatible.</p>
+
+<h2>Channel Testing: TIA TSB-184</h2>
+<p>TIA-568.2-D requires field verification testing of installed cabling using a Level IV accuracy field tester (Fluke DSX-8000, IDEAL LanTEK IV). Test parameters for Cat 6A channel: insertion loss (attenuation), NEXT (Near-End Crosstalk), FEXT (Far-End Crosstalk), return loss, propagation delay, delay skew, and ANEXT (Alien NEXT for 10GbE channels). Each parameter must meet the standard's pass thresholds for the frequency range up to 500 MHz. Failed parameters are reported as "FAIL" — identifying the specific frequency of failure helps diagnose the cause (excessive patch cord length, damaged jack, improper termination). Test records must be retained for the life of the installation.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b31-9-building-services-piping-guide",
+    title: "ASME B31.9: Building Services Piping — Pressure and Temperature Limits, Materials, and When B31.9 Applies vs B31.1",
+    category: "Mechanical",
+    readTime: "5 min read",
+    excerpt: "ASME B31.9 covers the piping in HVAC, plumbing, fire suppression, and building services systems — and its pressure/temperature limits determine when you need the more rigorous B31.1 Power Piping code instead. Here's what B31.9 allows and where the code boundary is.",
+    tags: ["ASME B31.9", "Building Piping", "HVAC Piping", "Pipe Design", "B31.1", "Pressure Temperature", "Plumbing", "Mechanical Piping"],
+    toolCta: { label: "Pipe sizing and wall thickness calculations:", text: "Pipe Wall Thickness →", path: "/pipe-wall-thickness" },
+    content: `
+<h2>B31.9 Scope and Coverage</h2>
+<p>ASME B31.9-2017 (Building Services Piping) covers piping in buildings for: heating, cooling, and chilled water systems (HVAC hydronic piping), domestic water, drain, waste and vent (DWV), fire protection, compressed air and gas, and steam and condensate. It is the lowest-pressure, easiest-to-comply-with code in the ASME B31 series — appropriate for the majority of commercial building mechanical systems. For systems that exceed B31.9's service limits, the more rigorous B31.1 (Power Piping, for steam and high-pressure systems) or B31.3 (Process Piping, for general process systems) applies instead.</p>
+
+<h2>Pressure and Temperature Limits</h2>
+<p>B31.9 applies when ALL of the following service conditions are met (§902.1):</p>
+<table>
+<tr><th>Service</th><th>Max Pressure</th><th>Max Temperature</th></tr>
+<tr><td>Steam</td><td>15 psig</td><td>250°F</td></tr>
+<tr><td>Water (hot/chilled)</td><td>160 psig</td><td>250°F</td></tr>
+<tr><td>Water (fire protection)</td><td>300 psig</td><td>—</td></tr>
+<tr><td>Compressed air/gas</td><td>150 psig</td><td>200°F</td></tr>
+<tr><td>Vacuum</td><td>1 atm external pressure</td><td>—</td></tr>
+</table>
+<p>Steam systems above 15 psig immediately require B31.1 Power Piping — this is the most common reason building mechanical engineers must step up from B31.9. A 30 psig steam system for humidification or process heating in a commercial building falls under B31.1, not B31.9, and requires significantly more rigorous design (higher material specification, more documentation, possibly stamped engineering).</p>
+
+<h2>Wall Thickness Design</h2>
+<p>B31.9 uses the same basic hoop stress formula as other B31 codes but with simplified allowable stresses for common building services materials. For carbon steel pipe (ASTM A53 Grade B, common for HVAC hydronic systems):</p>
+<p>t_min = PD / (2SE) where: P = design pressure (psig), D = outside diameter (in), S = allowable stress (6,000 psi for A53 Grade B in B31.9, vs 15,000 psi in B31.1 — B31.9 applies a more conservative allowable for building piping), E = longitudinal joint efficiency (1.0 for seamless or ERW).</p>
+<p>For a 4" nominal (4.500" OD) schedule 40 (0.237" wall) hydronic pipe at 160 psig: P_allowable = 2 × 6,000 × 0.237 × 1.0 / 4.500 = 632 psig — well above the 160 psig limit, so schedule 40 is adequate. The actual governing factor is usually pipe support spacing (deflection and stress from weight), not internal pressure.</p>
+
+<h2>When to Use B31.1 Instead of B31.9</h2>
+<p>Beyond pressure/temperature limits, there are applications where B31.1 is required even within B31.9's service limits: piping directly connected to boilers rated above 15 psig, piping in nuclear power plants (any service — nuclear piping codes apply), and piping in petroleum refineries or chemical plants (B31.3 applies). Nuclear D&D: utility systems that support decommissioning operations (chilled water, instrument air, domestic water) may use B31.9 if within service limits. Systems directly connected to contaminated process equipment may require engineered review under B31.1 or B31.3 regardless of pressure.
+    `.trim(),
+  },
+
+  {
+    slug: "tema-9th-edition-heat-exchanger-design-guide",
+    title: "TEMA 9th Edition: Shell and Tube Heat Exchanger Design — Class R/C/B, TEMA Types, and Bundle Specification",
+    category: "Mechanical",
+    readTime: "6 min read",
+    excerpt: "TEMA standards define three classes of shell-and-tube heat exchanger — R for severe petroleum refinery service, C for general commercial, and B for chemical process service. Here's how TEMA type letters describe the header and shell configuration, and what the class determines for design margins and materials.",
+    tags: ["TEMA", "Shell Tube Heat Exchanger", "Heat Exchanger Design", "TEMA Types", "Class R", "Mechanical Design", "Process Equipment", "Chemical Engineering"],
+    toolCta: { label: "Heat exchanger log mean temperature difference calculator:", text: "LMTD Calculator →", path: "/heat-exchanger-lmtd" },
+    content: `
+<h2>TEMA and Its Relationship to ASME BPVC</h2>
+<p>TEMA (Tubular Exchanger Manufacturers Association) Standards, 9th edition (2007) are the supplemental design, fabrication, and materials standards for shell-and-tube heat exchangers. TEMA Standards work with ASME BPVC Section VIII Div 1 (which governs pressure vessel design for the shell) and impose additional requirements specific to heat exchanger service — bundle construction, tube-to-tubesheet joint design, corrosion allowances, and vibration analysis. A heat exchanger manufactured to ASME BPVC alone does not meet TEMA; a TEMA exchanger is built to both standards. The project specification defines which TEMA class applies.</p>
+
+<h2>Three TEMA Classes</h2>
+<p><strong>Class R — Severe Service (Petroleum Refinery):</strong> The most stringent TEMA class — higher corrosion allowances (minimum 1/8" for carbon steel), heavier tube gauges (minimum 14 BWG for most services), more conservative design factors, and stricter fabrication tolerances. Required for: high-temperature (> 300°F), high-pressure (> 300 psig), or corrosive service in petroleum refinery applications. API 660 (Shell-and-Tube Heat Exchangers for General Refinery Service) references TEMA R and adds additional refinery-specific requirements. Cost premium: 20–40% over Class C.</p>
+<p><strong>Class B — Chemical Process Service:</strong> Intermediate between R and C — designed for general chemical process service. Corrosion allowance minimums between R and C; tube gauge requirements similar to Class R. Used when ASME pressure vessel code compliance is required but full Class R specification isn't justified. The most commonly specified class for new petrochemical plant heat exchangers where API 660 does not apply.</p>
+<p><strong>Class C — General Commercial Service:</strong> Minimum standards — lowest corrosion allowances (1/16" for many components), lighter tube gauges permitted. Appropriate for non-corrosive services (cooling water, steam heating of clean fluids), HVAC heat exchangers, and low-pressure, low-temperature services. Significant cost savings vs. Class R — appropriate when the service conditions are benign and heat exchanger replacement is low-consequence.</p>
+
+<h2>TEMA Type Designation: The Letter Code</h2>
+<p>TEMA types are described by three letters: front head type — shell type — rear head type. Example: BEU (B front head, E shell, U bundle).</p>
+<p><strong>Front head (stationary head) types:</strong> A = Channel with removable cover, B = Bonnet (integral cover), C = Channel integral with tubesheet (removable bundle), N = Fixed tubesheet (non-removable), D = Special closure (high pressure).</p>
+<p><strong>Shell types:</strong> E = Single-pass shell (most common — one shell-side pass), F = Two-pass shell with longitudinal baffle, G = Split-flow, H = Double split-flow, J = Divided flow, K = Kettle reboiler (vapor outlet above liquid level), X = Cross-flow.</p>
+<p><strong>Rear head (floating head) types:</strong> L = Fixed tubesheet (like A), M = Fixed tubesheet (like B), N = Fixed tubesheet (integral), P = Outside packed floating head (serviceable without breaking into lines), S = Floating head with backing device, T = Pull-through floating bundle (largest tube count, easiest bundle removal), U = U-tube bundle (lowest cost, no floating head required), W = Packed floating tubesheet with lantern ring.</p>
+<p><strong>Most common TEMA types:</strong> AES (removable channel, E-shell, floating head with backing device) — general process service, cleanable both sides. BEU (bonnet, E-shell, U-tube) — clean service, lowest cost. AEU (removable channel, E-shell, U-tube) — clean service with removable channel for tube access. AEW (for acidic or fouling tube-side services requiring packed floating head). BEW.</p>
+
+<h2>Tube Vibration Analysis: TEMA Section VI</h2>
+<p>TEMA requires vibration analysis for all heat exchangers where unsupported tube span and shell-side velocity could cause flow-induced tube vibration. Excessive tube vibration causes tube-to-baffle cutting (wear at the baffle holes), tube-to-tubesheet joint failure, and eventually tube rupture. TEMA Section VI provides: acoustic resonance criteria, fluid-elastic instability check (the dominant damage mechanism), and natural frequency calculation. If calculated shell-side crossflow velocity exceeds 75% of the critical velocity for fluid-elastic instability, the design must be revised (add baffles, change baffle type, or change orientation).
+    `.trim(),
+  },
+
+  {
+    slug: "osha-1910-212-machine-guarding-safety-guide",
+    title: "OSHA 29 CFR 1910.212: Machine Guarding — Point of Operation, Power Transmission, and the Four Types of Guards",
+    category: "Safety / OSHA",
+    readTime: "6 min read",
+    excerpt: "OSHA 1910.212 is the general machine guarding standard that applies to every machine in general industry. Here's what constitutes a 'point of operation,' when each of the four guard types is appropriate, and the specific requirements for guarding rotating parts, inrunning nip points, and cutting tools.",
+    tags: ["OSHA 1910.212", "Machine Guarding", "Point of Operation", "Safety Guard", "Industrial Safety", "Power Press", "Rotating Equipment", "OSHA General Industry"],
+    toolCta: { label: "ALARA and dose rate safety calculations:", text: "ALARA Calculator →", path: "/alara-calculator" },
+    content: `
+<h2>General Machine Guarding Requirements: §1910.212(a)</h2>
+<p>OSHA 29 CFR 1910.212 (General Requirements for All Machines) is the foundational machine guarding standard for general industry. Its key general requirement (§1910.212(a)(1)): "One or more methods of machine guarding shall be provided to protect the operator and other employees in the machine area from hazards such as those created by point of operation, ingoing nip points, rotating parts, flying chips and sparks." The standard then categorizes hazard zones and sets specific requirements for each type of guard.</p>
+<p>Machine guarding standards work as a hierarchy: §1910.212 (general), plus machine-specific standards: §1910.213 (woodworking machinery), §1910.215 (abrasive wheel machinery), §1910.216 (mills and calenders), §1910.217 (mechanical power presses — the most detailed machine-specific standard), §1910.218 (forging machines). The general standard applies where no specific standard exists.</p>
+
+<h2>Key Hazard Zones</h2>
+<p><strong>Point of operation:</strong> The area where work is performed — where the tool contacts the workpiece. This is the most hazardous zone because the operator's hands or body must be near it during normal operation. Examples: the die area of a power press (where metal is stamped), the blade of a table saw (where wood is cut), the chuck area of a lathe (where material is being turned). §1910.217 requires point-of-operation guarding for every power press — either physical guards or detection devices (light curtains, two-hand controls).</p>
+<p><strong>Power transmission apparatus:</strong> All components that transmit power from the motor to the point of operation — shafts, pulleys, belts, gears, chains, sprockets, couplings, clutches, flywheels, or any part rotating at a speed or torque that poses a hazard. Must be guarded regardless of whether the operator is nearby — maintenance personnel and passersby are also at risk. §1910.219 (mechanical power-transmission apparatus) provides specific dimensional requirements for guards on belts, pulleys, and gears.</p>
+<p><strong>Inrunning nip points:</strong> Where two counter-rotating components meet — between two meshing gears, between a belt and a pulley, between two calendar rolls. These are particularly dangerous because a hand or loose clothing drawn into the nip point is immediately trapped and cannot be withdrawn. Even slow-speed nip points create severe crush injuries — the required guard keeps hands and clothing from approaching within contact distance.</p>
+
+<h2>Four Types of Guards</h2>
+<p><strong>1. Fixed guards:</strong> Permanently attached barrier that does not allow access to the hazard zone during normal operation. The preferred guard type — no moving parts to fail. Used for power transmission hazards (belt/pulley guards, gear guards), and machine hazard zones not requiring operator access during normal operation. Material: sheet metal (minimum 18 gauge for light machines, heavier for larger equipment), perforated metal, safety glass. Must be strong enough to withstand normal production impacts without deflecting into the hazard zone.</p>
+<p><strong>2. Interlocked guards:</strong> Guard that automatically stops the machine (by interrupting power or engaging a brake) when opened or removed. Required where operators must occasionally access the hazard zone — die-setting on power presses, clearing jams on conveyors. Safety interlock must fail-safe (machine remains stopped if interlock fails). Key standard: ANSI/NFPA 79 (Electrical Standard for Industrial Machinery) for safety circuit requirements; ISO 13849-1 for safety function performance levels.</p>
+<p><strong>3. Adjustable guards:</strong> Guards with adjustable sections that can be set to accommodate different work sizes while continuing to guard the hazard zone. Common on woodworking machinery — the blade guard adjusts for different material thicknesses. The operator must set the guard correctly for each operation; improper adjustment defeats the guard.</p>
+<p><strong>4. Self-adjusting guards:</strong> Automatically adjust to the presence of the workpiece — a brush guard on a table saw blade that rides on the material surface, returning to fully close the blade opening when the material is removed. Cannot be set incorrectly, but must be maintained to ensure the self-adjusting mechanism works.
+    `.trim(),
+  },
+
+  {
+    slug: "niosh-lifting-equation-ergonomics-guide",
+    title: "NIOSH Lifting Equation (1994): RWL, Lifting Index, and Ergonomic Risk Assessment for Manual Material Handling",
+    category: "Safety / Ergonomics",
+    readTime: "6 min read",
+    excerpt: "The NIOSH Revised Lifting Equation calculates the Recommended Weight Limit and Lifting Index for any manual lift task — the primary ergonomic tool for evaluating musculoskeletal disorder risk. Here's how to calculate each multiplier factor and what a Lifting Index above 1.0 means for your work design.",
+    tags: ["NIOSH Lifting Equation", "RWL", "Lifting Index", "Ergonomics", "Manual Handling", "Musculoskeletal", "Industrial Ergonomics", "OSHA Ergonomics"],
+    toolCta: { label: "Industrial ergonomics and lift assessment tools:", text: "Lifting Equation Calculator →", path: "/lifting-equation" },
+    content: `
+<h2>The NIOSH Revised Lifting Equation</h2>
+<p>The NIOSH Revised Lifting Equation (1994, Waters et al.) is the primary tool for evaluating the risk of musculoskeletal disorders (MSDs) — particularly low back injuries — from manual lifting tasks in industrial and general industry settings. Developed by the National Institute for Occupational Safety and Health, the equation calculates: (1) the Recommended Weight Limit (RWL) — the maximum weight a healthy worker should lift in that task geometry without unacceptable MSD risk, and (2) the Lifting Index (LI) — the ratio of actual lift weight to the RWL.</p>
+<p>Formula: RWL = LC × HM × VM × DM × AM × FM × CM</p>
+<p>Where: LC = Load Constant (51 lbs — the maximum weight for an ideal lift with all multipliers = 1.0), and HM, VM, DM, AM, FM, CM are multipliers (each ≤ 1.0) that reduce the RWL based on task geometry departures from the ideal.</p>
+
+<h2>The Six Multiplier Factors</h2>
+<p><strong>HM — Horizontal Multiplier:</strong> HM = 10/H, where H = horizontal distance from midpoint between ankles to midpoint of hands at the origin (inches). Minimum H = 10" (HM = 1.0 — hands directly over feet). Maximum H = 25" (HM = 0.4). If H > 25", the lift is impractical to perform without extreme forward lean — RWL = 0. Most common degrader: reaching over a conveyor, lifting from the floor of a deep container, or loading high shelves with a forward reach.</p>
+<p><strong>VM — Vertical Multiplier:</strong> VM = 1 − (0.0075 × |V − 30|), where V = vertical height of hands at origin (inches from floor). Maximum VM = 1.0 at V = 30" (about waist height). VM decreases for lifts below or above 30". At V = 0 (floor level): VM = 1 − (0.0075 × 30) = 0.775. At V = 70" (above shoulder): VM = 1 − (0.0075 × 40) = 0.70. Lifts from floor level and above shoulder both degrade the RWL.</p>
+<p><strong>DM — Distance Multiplier:</strong> DM = 0.82 + (1.8/D), where D = vertical travel distance of the lift (inches). For a lift with no travel (constant height handle): D = 10" minimum. For a lift from floor to conveyor belt at 36": D = 36". DM degrades RWL for longer travel distances.</p>
+<p><strong>AM — Asymmetry Multiplier:</strong> AM = 1 − (0.0032 × A), where A = asymmetry angle (degrees of trunk rotation from the sagittal plane). A = 0° for a straight lift directly in front. A = 90° for a twist lift (turn 90° to deposit). At A = 90°: AM = 0.71. Twisting during a lift — reaching across the body to deposit a load — significantly increases low back injury risk.</p>
+<p><strong>FM — Frequency Multiplier:</strong> From NIOSH table — depends on lifts per minute and work duration. At 1 lift/minute for ≤ 1 hour: FM = 0.94. At 6 lifts/minute for 8 hours: FM = 0.45. Repetitive lifting degrades the RWL substantially — the body cannot recover from repeated high-load events.</p>
+<p><strong>CM — Coupling Multiplier:</strong> Good coupling (handles or cutouts sized for hand grip): CM = 1.0. Fair coupling (no handles, container has acceptable dimensions for palm grip): CM = 0.95. Poor coupling (irregular objects, flexible bags, no handles): CM = 0.90.</p>
+
+<h2>Lifting Index Interpretation</h2>
+<p>LI = Actual Load Weight / RWL</p>
+<ul>
+<li>LI ≤ 1.0: Acceptable risk. The lift is within the NIOSH recommended limit — most healthy workers can perform the task without elevated MSD risk.</li>
+<li>LI 1.0–2.0: Moderate risk. Some workers may be at elevated risk. Engineering controls (lift assist, height-adjustable workstations) should be evaluated.</li>
+<li>LI &gt; 2.0: High risk. The task design presents significant MSD risk for most workers. Engineering redesign is required — add mechanical assist, reduce load weight, change geometry to reduce H or increase V.</li>
+<li>LI &gt; 3.0: Very high risk — the task is unacceptable for most workers and requires immediate redesign.</li>
+</ul>
+<p>Nuclear D&D application: lifting depleted uranium drums, waste containers, or equipment sections in confined working postures commonly produces LI > 2.0. ALARA planning for nuclear D&D work should include ergonomic risk assessment alongside radiation dose minimization — workers spending excessive time in awkward postures to minimize dose exposure may be exchanging radiation risk for MSD risk.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-13-2022-fire-sprinkler-system-design",
+    title: "NFPA 13-2022: Fire Sprinkler System Design — Occupancy Hazard Classification, Density/Area Method, and Hydraulic Calculations",
+    category: "Civil / Fire Protection",
+    readTime: "6 min read",
+    excerpt: "NFPA 13 is the standard for automatic fire sprinkler systems — specifying occupancy hazard classification, the density/area method for designing pipe sizing, and hydraulic calculation requirements. Here's how to classify a building's occupancy, determine the design area, and understand what the hydraulic calculation must demonstrate.",
+    tags: ["NFPA 13", "Fire Sprinkler", "Sprinkler Design", "Hydraulic Calculation", "Occupancy Hazard", "Fire Protection", "Density Area", "Wet Pipe System"],
+    toolCta: { label: "Building HVAC and fire protection system sizing:", text: "HVAC CFM Calculator →", path: "/hvac-cfm-calculator" },
+    content: `
+<h2>NFPA 13 Scope</h2>
+<p>NFPA 13-2022 (Standard for the Installation of Sprinkler Systems) is the primary US standard for automatic fire sprinkler systems in commercial, industrial, and residential (not single-family) buildings. It covers system types (wet pipe, dry pipe, pre-action, deluge, foam-water), occupancy classification, sprinkler head selection, pipe sizing by the density/area method or pipe schedule method, hydraulic calculation requirements, and acceptance testing. NFPA 13 is referenced by the IBC, NFPA 101 (Life Safety Code), and most state fire codes — it is effectively mandatory for any commercial building where sprinklers are required.</p>
+
+<h2>Occupancy Hazard Classification</h2>
+<p>The first step in sprinkler design: classify the building occupancy by hazard level. The classification determines the design density (water application rate) and design area (the floor area over which that density must be supplied simultaneously).</p>
+<p><strong>Light Hazard (§11.1):</strong> Occupancies where the amount, combustibility, and rate of heat release of content is low. Examples: churches, hospitals, offices, schools, museums. Design density: 0.1 gpm/sq ft over a design area of 1,500 sq ft (or density/area curve per NFPA 13 Figure 22.2.2.1).</p>
+<p><strong>Ordinary Hazard Group 1 (§11.2.1):</strong> Occupancies with moderate combustibility, piled storage not exceeding 8 feet. Examples: parking garages, laundries, canneries, restaurant service areas. Design density: 0.15 gpm/sq ft over 1,500 sq ft.</p>
+<p><strong>Ordinary Hazard Group 2 (§11.2.2):</strong> Storage and processing with higher combustibility or piled storage 8–12 feet. Examples: chemical plants (low hazard chemicals), machine shops, metal working facilities, printing plants. Design density: 0.20 gpm/sq ft over 1,500 sq ft.</p>
+<p><strong>Extra Hazard Group 1 (§11.3.1):</strong> Facilities with severe fire hazard — large amounts of combustible materials with low flash point liquids. Examples: aircraft hangars, saw mills, paper mills, plywood plants. Design density: 0.30 gpm/sq ft over 2,500 sq ft.</p>
+<p><strong>Extra Hazard Group 2 (§11.3.2):</strong> Highest hazard — flammable liquids, aerosol operations, high-piled storage. Design density: 0.40–0.60 gpm/sq ft over 2,500 sq ft. Nuclear D&D facilities with flammable solvents or materials fall into Extra Hazard Group 2 in many cases.</p>
+
+<h2>Density/Area Method</h2>
+<p>The density/area design method (§22.2.2) specifies that the sprinkler system must simultaneously supply the design density over the design area. The design area is positioned at the hydraulically most remote and most demanding location — typically the highest elevation and farthest from the water supply. NFPA 13 Figure 22.2.2.1 provides a family of density/area curves that trade off density vs. area — a designer can choose any point on the curve for the applicable occupancy hazard. Typically, the design chooses the curve's inflection point (the "knee") which minimizes the required pipe sizes.</p>
+
+<h2>Hydraulic Calculation Requirements</h2>
+<p>NFPA 13 §22.1 permits either the pipe schedule method (prescriptive pipe sizing tables) or hydraulic calculation method (calculated based on actual flow demands). Hydraulic calculation is required for: new systems serving extra hazard occupancies, systems with unusual geometries, and anywhere precise sizing is needed to minimize material cost. The hydraulic calculation must demonstrate: (1) at the design density × design area, the water demand (Q, gpm) can be supplied by the available water supply at the required pressure at the base of the sprinkler riser (the connection to the water main), (2) the most remote design area receives the required density, and (3) the friction losses in all piping from the water main to the design area sprinklers are accounted for using Hazen-Williams (C = 120 for black steel, 140 for copper). The calculation is submitted with the permit application and reviewed by the AHJ (authority having jurisdiction) — typically the local fire marshal.
+    `.trim(),
+  },
+
+  {
+    slug: "ipc-2021-plumbing-code-guide",
+    title: "IPC 2021: International Plumbing Code — Drain Sizing, Trap Requirements, and Vent System Design",
+    category: "Civil / Plumbing",
+    readTime: "6 min read",
+    excerpt: "The IPC governs the design of plumbing systems in most US commercial buildings — including how to size drain pipes using drainage fixture units, what trap configurations are required, and how vent stacks and circuit vents prevent siphonage. Here's how the IPC drainage and venting system works.",
+    tags: ["IPC 2021", "Plumbing Code", "Drain Sizing", "DFU", "Vent Stack", "Trap", "Plumbing Design", "Building Plumbing"],
+    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    content: `
+<h2>IPC Scope and Adoption</h2>
+<p>The International Plumbing Code (IPC), 2021 edition, governs the design, installation, and maintenance of plumbing systems in commercial buildings — water supply, drainage and venting, storm drainage, special wastes, and fuel gas piping. The IPC is adopted by most states and municipalities (with local amendments) and is used alongside the International Residential Code (IRC) Plumbing Chapters for one- and two-family dwellings. The IPC uses a fixture unit load model to standardize the diverse water and drainage demands of different plumbing fixtures into a common design parameter.</p>
+
+<h2>Drainage Fixture Units: Sizing the DWV System</h2>
+<p>IPC Table 702.1 assigns Drainage Fixture Unit (DFU) values to each plumbing fixture — a dimensionless number that represents the fixture's drainage load relative to a standard wash basin (1 DFU). The DFU values account for peak flow rate, intermittency of use, and duration of drainage:</p>
+<table>
+<tr><th>Fixture</th><th>DFU Value</th></tr>
+<tr><td>Lavatory (bathroom sink)</td><td>1</td></tr>
+<tr><td>Bathtub or shower</td><td>2</td></tr>
+<tr><td>Water closet (toilet)</td><td>3 (gravity tank) / 6 (flushometer)</td></tr>
+<tr><td>Kitchen sink (residential)</td><td>2</td></tr>
+<tr><td>Dishwasher (residential)</td><td>2</td></tr>
+<tr><td>Floor drain (2" trap)</td><td>2</td></tr>
+<tr><td>Commercial sink (3-compartment)</td><td>6</td></tr>
+<tr><td>Floor drain (4" trap)</td><td>4</td></tr>
+</table>
+<p>Horizontal drain pipe sizing (IPC Table 710.1.2): for a branch drain serving a toilet group (1 toilet + 2 lavatories + 1 shower = 3 + 1 + 1 + 2 = 7 DFU), the minimum horizontal branch is 3" diameter at ¼" per foot slope — which can carry up to 20 DFU per Table 710.1.2.</p>
+
+<h2>Trap Requirements: §1002</h2>
+<p>Every fixture must have a trap — a water-sealed device that prevents sewer gas (methane, hydrogen sulfide) from entering the occupied space through the drain. Trap seal depth: minimum 2", maximum 4" (IPC §1002.4). Too little seal: siphoned away. Too much: slow to refill, seal evaporation risk.</p>
+<p>Prohibited traps (§1002.2): bell traps, crown-vented traps, running traps, S-traps (vertical drain immediately below trap outlet that siphons the trap), and trap designs that depend on moving parts. S-traps were common in old construction — the vertical discharge directly below the trap causes self-siphonage that empties the trap seal on each use, allowing sewer gas entry between uses. Replacing S-traps with P-traps requires proper venting (vent within 2 pipe diameters of the trap weir for 1½" pipe, 3 pipe diameters for 2" pipe per IPC §909).</p>
+
+<h2>Vent System Design</h2>
+<p>The vent system serves two functions: (1) admits air to prevent negative pressure siphonage of trap seals, and (2) allows positive pressure from sewer gases to escape through the vent stack to atmosphere rather than through fixture traps. IPC §903 requires all drainage systems to have a vent through roof (or air admittance valve per §918 where code permits).</p>
+<p><strong>Individual vents:</strong> Each trap vented separately — the most positive protection against siphonage. Required for fixtures with long trap arms or multiple fixtures on a single horizontal branch. Trap arm maximum length (IPC Table 909.1): 1¼" trap arm maximum 2.5', 1½" = 3.5', 2" = 5', 3" = 6'.</p>
+<p><strong>Circuit venting (§911):</strong> A single vent serves multiple fixtures in a horizontal branch — reduces vent pipe quantity. Maximum 8 water closets on a circuit vent. The vent connects at the downstream end of the fixture branch, upstream of the last fixture.</p>
+<p><strong>Wet venting (§912):</strong> A single pipe serves as both a drain and a vent for a limited number of fixtures (maximum 1 DFU upstream of a 2" wet vent). Common for bathroom groups (lavatory wet-venting the tub/shower) — reduces overall pipe count in residential and light commercial construction.
+    `.trim(),
+  },
+
+  // ── PASS 7: PROJECT CONTROLS AACE RPs, MECHANICAL, HVAC, DATACENTER ──
+
+  {
+    slug: "aace-rp-40r-08-contingency-risk-determination",
+    title: "AACE RP 40R-08: Contingency Risk Determination — Expected Value Method and Monte Carlo for Project Cost Risk",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "AACE RP 40R-08 provides the methodology for quantifying cost contingency through expected value calculation and Monte Carlo simulation. Here's how to build a three-point estimate, run the probability distribution, and set contingency at the P50 or P80 confidence level.",
+    tags: ["AACE RP 40R-08", "Contingency", "Risk Quantification", "Monte Carlo", "Expected Value", "Cost Risk", "Project Controls", "EVMS"],
+    toolCta: { label: "Project cost and contingency estimating tools:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>Contingency vs Management Reserve: The AACE Distinction</h2>
+<p>AACE International Recommended Practice 40R-08 (Contingency Estimating — General Principles, Revision 2017) defines the methodology for quantifying cost contingency — the budget allocated to cover known-unknown risks that have been identified but whose actual cost impact is uncertain. AACE RP 40R-08 distinguishes contingency from management reserve: contingency is the statistical expected cost of identified risks (quantified and included in the Performance Measurement Baseline); management reserve is an above-baseline budget for unknown-unknown risks (not included in the PMB but authorized in the contract). DOE Order 413.3B and EVMS standards require these to be tracked and reported separately.</p>
+
+<h2>Expected Value Method</h2>
+<p>The expected value (EV) method quantifies contingency for individual risk events: EV = Probability × Impact. For a risk register item: "Unexpected groundwater encountered during excavation — probability: 25%, additional cost if it occurs: $500,000." EV = 0.25 × $500,000 = $125,000 contingency for this risk. Summing EV across all identified risks gives total expected value of risk — which is the minimum contingency to include in the estimate.</p>
+<p>The EV method is appropriate for independent risks with well-characterized probability and impact distributions. Its limitation: it doesn't capture the combined effect of multiple risks occurring simultaneously or the skewness of the cost distribution (cost overruns are typically right-skewed — the downside is larger than the upside).</p>
+
+<h2>Three-Point Estimates: Triangular and PERT Distributions</h2>
+<p>For activities with uncertain cost, RP 40R-08 recommends three-point estimates: optimistic (O — 10th percentile cost), most likely (ML — mode), and pessimistic (P — 90th percentile cost). Two distribution models:</p>
+<p><strong>Triangular distribution:</strong> Mean = (O + ML + P) / 3. Used when all three values are equally credible and the distribution is roughly symmetric.</p>
+<p><strong>PERT (Beta) distribution:</strong> Mean = (O + 4ML + P) / 6. Weights the most likely value more heavily — appropriate when the most likely estimate is more reliable than the optimistic or pessimistic bounds. PERT distributions are the default in most project cost risk models because they produce more realistic central tendency estimates than triangular.</p>
+<p>Example: Electrical system installation — O=$800K (no rework needed), ML=$1.0M, P=$1.6M (significant change orders). PERT mean = (800 + 4,000 + 1,600) / 6 = $1,067K. Base estimate was $1.0M — the PERT mean indicates $67K contingency is needed just for this activity.</p>
+
+<h2>Monte Carlo Simulation</h2>
+<p>Monte Carlo simulation runs thousands of iterations, sampling from each activity's cost distribution independently, and summing to get a total project cost. The resulting frequency distribution gives the probability of achieving any particular total cost — P10 (10% probability of being below this cost), P50 (median — 50% probability), P80 (80% probability). Government agencies typically fund projects at P50 (DOE baseline) with management reserve to reach P80 or P90. The gap between P50 and P80 is the contingency range — how much could be needed beyond the expected value if risks materialize at the pessimistic end.</p>
+<p>The correlation between risks is critical in Monte Carlo: if costs increase across many activities simultaneously (correlated risks — market material price inflation, labor shortage), the tail of the distribution is much heavier than if risks are independent. RP 40R-08 requires correlation analysis — risks sharing a common driver (weather, material prices, regulatory delays) should be positively correlated in the model.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-52r-06-schedule-risk-analysis-guide",
+    title: "AACE RP 52R-06: Integrated Cost and Schedule Risk Analysis — How to Combine Cost Risk and Schedule Risk in One Monte Carlo Model",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "AACE RP 52R-06 extends risk quantification from cost-only models to integrated cost and schedule risk — because schedule delays directly create cost consequences. Here's how to link the CPM schedule to the cost estimate in a joint Monte Carlo simulation and what the integrated P80 completion date and cost curve looks like.",
+    tags: ["AACE RP 52R-06", "Schedule Risk Analysis", "Integrated Risk", "Monte Carlo", "Cost Schedule Risk", "Project Controls", "EVMS", "P80"],
+    toolCta: { label: "EVM schedule variance and cost performance analysis:", text: "EVM Calculator →", path: "/evm-calculator" },
+    content: `
+<h2>Why Integrated Cost-Schedule Risk Matters</h2>
+<p>AACE International Recommended Practice 52R-06 (Schedule Risk Analysis, Revision 2012) addresses a fundamental limitation of cost-only risk models: schedule delays have direct cost consequences that are not captured if risk is quantified only as a cost range for each work package. A construction schedule delay of 6 months causes: extended general conditions costs (site overhead — supervision, temporary facilities, site utilities) × 6 months, extended equipment rental, additional winter protection or environmental monitoring, and potential liquidated damages. Quantifying only the direct work cost risks without modeling the schedule delay consequences produces an underestimate of cost contingency that may be 30–50% below the true expected cost.</p>
+
+<h2>Joint Cost-Schedule Risk Model Structure</h2>
+<p>The integrated model links the CPM schedule (durations, logic) to cost estimate (activity costs, overhead rates) through common risk drivers. Construction:</p>
+<ol>
+<li><strong>Three-point activity durations:</strong> For each schedule activity: Optimistic, Most Likely, Pessimistic durations → Triangular or PERT distribution → drives completion date distribution</li>
+<li><strong>Risk events linked to both duration and cost:</strong> A risk event (e.g., "excavation encounters rock instead of soil") increases both the excavation activity duration (O: 0 days, ML: 10 days, P: 30 days additional) and direct cost (O: $0, ML: $150K, P: $400K additional). The same risk event drives both the schedule delay and the direct cost increase simultaneously.</li>
+<li><strong>General conditions cost as a function of duration:</strong> Monthly overhead rate × simulated project duration. If Monte Carlo pulls a long duration, the overhead cost automatically increases — capturing the time-value cost consequence of schedule risk.</li>
+<li><strong>Liquidated damages:</strong> If contract includes LD provisions (e.g., $10,000/day past guaranteed maximum date), the LD cost is calculated in each iteration as: max(0, simulated completion date − GMP date) × LD rate.</li>
+</ol>
+
+<h2>Reading the Integrated Output</h2>
+<p>The integrated Monte Carlo produces a joint probability distribution of cost AND schedule completion. The key output: the cost-date Correlation Plot — showing the tradeoff between completion probability and cost. At P50 schedule confidence, the P50 cost is $X. At P80 schedule confidence (more likely to finish on time), the cost is $X + Y (because the risk model includes more conservative cost assumptions in the higher-percentile iterations). This joint output helps owners answer: "What does it cost to be 80% confident of finishing by the required date?" — the answer drives the contingency and schedule reserve decisions.
+    `.trim(),
+  },
+
+  {
+    slug: "pmi-practice-standard-scheduling-3rd-ed",
+    title: "PMI Practice Standard for Scheduling (3rd Ed): Schedule Quality, Baseline Maintenance, and Critical Path Metrics",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "The PMI Practice Standard for Scheduling (3rd edition) operationalizes PMBOK scheduling theory — defining schedule quality attributes, how to maintain the Performance Measurement Baseline, and the key schedule metrics (SPI, CPLI, BEI) that predict project outcomes.",
+    tags: ["PMI Scheduling", "Critical Path Method", "SPI", "Schedule Quality", "CPM", "PMI", "Project Controls", "IMS"],
+    toolCta: { label: "EVM schedule performance index and variance analysis:", text: "EVM Dashboard →", path: "/evm-dashboard" },
+    content: `
+<h2>Standard's Purpose and Relationship to PMBOK</h2>
+<p>The PMI Practice Standard for Scheduling, 3rd edition provides the detailed implementation guidance for the scheduling knowledge covered at a higher level in PMBOK 7 and PMBOK 6. Where PMBOK describes what scheduling accomplishes (define activities, sequence activities, estimate durations, develop and control the schedule), the Practice Standard describes how — specific techniques, quality criteria, and metrics. It is the companion reference for PMP exam preparation and the methodological reference for project schedulers working on federal contracts that require EVMS-compliant scheduling.</p>
+
+<h2>Schedule Quality Attributes</h2>
+<p>The Practice Standard defines schedule quality across five dimensions:</p>
+<p><strong>Logic:</strong> The schedule must have continuous logic from start to finish. No "dangling" activities (open starts or finishes). Activity sequencing reflects actual technical and resource dependencies, not desired dates imposed as constraints.</p>
+<p><strong>Completeness:</strong> All in-scope work is represented. Activities cover 100% of the WBS work packages. No scope hidden in summary "hammock" activities without detail. Staffing, procurement, and management activities are included — not just physical work activities.</p>
+<p><strong>Reasonableness:</strong> Activity durations and resource assignments are based on realistic estimates, not compressed to show an optimistic schedule. Three-point estimates used for high-uncertainty activities. Historical productivity rates applied where available.</p>
+<p><strong>Credibility:</strong> The schedule can be used for decision-making. It is regularly updated with actual progress. Variances are explained and addressed. The critical path is logic-driven and represents the true project-controlling work sequence.</p>
+<p><strong>Usability:</strong> The schedule is maintained at the right level of detail for performance reporting. Not so detailed that it requires excessive maintenance effort; not so high-level that it doesn't detect problems early. WBS-linked activities enable earned value calculation.</p>
+
+<h2>Key Schedule Performance Metrics</h2>
+<p><strong>Schedule Performance Index (SPI):</strong> SPI = EV/PV. Earned Value / Planned Value. SPI &gt; 1.0: ahead of schedule. SPI &lt; 1.0: behind schedule. SPI trend over time is more informative than a single-period snapshot — a declining SPI trend signals worsening schedule performance even if SPI is still above 1.0.</p>
+<p><strong>Critical Path Length Index (CPLI):</strong> CPLI = (Critical Path Length + Longest Total Float) / Critical Path Length. A measure of schedule completeness relative to required completion date. CPLI ≥ 1.0: the project has enough schedule reserve to absorb near-term delays and still meet the completion date. CPLI &lt; 1.0: the project cannot meet the required date with current schedule — corrective action required. CPLI &lt; 0.9 is typically a red indicator requiring a formal schedule recovery plan.</p>
+<p><strong>To-Complete Schedule Performance Index (TSPI):</strong> TSPI = (Remaining Planned Duration) / (Available Time Remaining). Required schedule efficiency to finish on time. TSPI &gt; 1.1 is generally considered unachievable without significant schedule compression — if TSPI exceeds 1.1, the project schedule is optimistic.
+    `.trim(),
+  },
+
+  {
+    slug: "csi-masterformat-2020-construction-specifications",
+    title: "CSI MasterFormat 2020: Division Structure, Specification Numbering, and How to Write a Construction Spec Section",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "CSI MasterFormat 2020 is the standard numbering system for construction specifications — organizing all construction work into numbered Divisions and Sections. Here's the Division structure, how the six-digit section numbers work, and the Part 1/Part 2/Part 3 format that every specification section uses.",
+    tags: ["CSI MasterFormat", "Construction Specifications", "Division", "Specification Writing", "Construction Documents", "Project Controls", "Design-Build", "Bidding"],
+    toolCta: { label: "Construction cost estimating and feasibility tools:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>MasterFormat's Role in Construction Documents</h2>
+<p>CSI MasterFormat 2020 (Construction Specifications Institute Master List of Numbers and Titles for the Construction Industry) is the standard numbering and organization system for construction specifications in the US. It provides a consistent framework for organizing technical specifications, cost estimates, project manuals, and product data that all parties in a construction project — designers, estimators, contractors, suppliers — can navigate using the same section numbers. MasterFormat is used for: project specifications (technical requirements for materials and installation), cost estimating (cost databases use MasterFormat section numbers for unit cost data), facility management (maintenance specifications organized by MasterFormat), and electronic project management systems (Procore, Autodesk Construction Cloud use MasterFormat for spec organization).</p>
+
+<h2>Division Structure</h2>
+<p>MasterFormat 2020 organizes construction work into four procurement and contracting requirements groups and 50 numbered Divisions (some divisions are reserved for future use):</p>
+<p><strong>Introductory Information (Divisions 00–01):</strong> Division 00 = Procurement and Contracting Requirements (bid documents, agreement forms, bonds), Division 01 = General Requirements (project schedule, coordination, temporary facilities, quality requirements, closeout).</p>
+<p><strong>Facility Construction (Divisions 02–19):</strong> 02 = Existing Conditions (demolition, hazardous material abatement), 03 = Concrete, 04 = Masonry, 05 = Metals, 06 = Wood/Plastics/Composites, 07 = Thermal and Moisture Protection (roofing, insulation, waterproofing), 08 = Openings (doors, windows), 09 = Finishes, 10 = Specialties, 11 = Equipment, 12 = Furnishings, 13 = Special Construction (nuclear facilities, cleanrooms), 14 = Conveying Equipment (elevators), 15 (Reserved), 16 (Reserved).</p>
+<p><strong>Facility Services (Divisions 20–29):</strong> 21 = Fire Suppression, 22 = Plumbing, 23 = HVAC, 25 = Integrated Automation, 26 = Electrical, 27 = Communications, 28 = Electronic Safety and Security, 29 (Reserved).</p>
+<p><strong>Site and Infrastructure (Divisions 30–49):</strong> 31 = Earthwork, 32 = Exterior Improvements, 33 = Utilities, 34 = Transportation, 35 = Waterway and Marine Construction, 36–39 (Reserved).</p>
+<p><strong>Process Equipment (Divisions 40–49):</strong> 40 = Process Integration, 41 = Material Processing and Handling Equipment, 42 = Process Heating/Cooling/Drying, 43 = Gas and Liquid Handling, 44 = Pollution and Waste Control Equipment, 45 = Industry-Specific Manufacturing Equipment, 46 = Water and Wastewater Equipment.</p>
+
+<h2>Section Numbering: Six-Digit Format</h2>
+<p>Each specification section has a six-digit number: XX YY ZZ (Division — Level 2 — Level 3). Example: 03 30 00 = Cast-in-Place Concrete (Division 03, Level 2 "30", Level 3 "00" — no further subdivision). A specific concrete spec for a particular project might be 03 30 10 = Architectural Concrete. The deeper the number, the more specific the scope. For nuclear D&D projects: Division 02 (Existing Conditions) is heavily used — 02 41 00 (Demolition), 02 81 00 (Transportation and Disposal of Hazardous Materials), 02 82 00 (Asbestos Remediation), 02 83 00 (Lead Paint Remediation).</p>
+
+<h2>Specification Section Format: Three-Part Standard</h2>
+<p>Every MasterFormat specification section uses the CSI three-part format: Part 1 (General — scope, references, submittals, quality assurance, warranty), Part 2 (Products — materials specifications, manufactured product requirements, source quality control), Part 3 (Execution — installation requirements, field quality control, protection, and cleaning). The three-part format ensures every specification section addresses the complete lifecycle of a construction activity from procurement through installation and quality verification.
+    `.trim(),
+  },
+
+  {
+    slug: "rics-nrm2-construction-cost-planning-guide",
+    title: "RICS NRM2: New Rules of Measurement for Detailed Cost Plans — Elemental Breakdown and Quantities",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "RICS NRM2 provides the UK and international standard for measuring building works — the rules for taking off quantities, organizing elemental cost plans, and the cost plan level hierarchy from Order of Cost Estimate through Formal Cost Plans 1, 2, and 3.",
+    tags: ["RICS NRM2", "Cost Planning", "Quantity Surveying", "Bill of Quantities", "Elemental Cost", "NRM", "International Contracts", "Project Controls"],
+    toolCta: { label: "Construction cost estimate and EVM tools:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>NRM2 in the International Construction Context</h2>
+<p>RICS New Rules of Measurement, Volume 2: Detailed Measurement for Building Works (NRM2, 2nd edition, 2012) is the Royal Institution of Chartered Surveyors' standard for measuring building work quantities in the UK and international markets that use RICS measurement standards. NRM2 defines how to take off quantities for Bills of Quantities (BoQ) — the document listing all measured items of work with unit quantities that contractors price to produce a bid. NRM2 is companion to NRM1 (Order of Cost Estimating and Cost Planning) and is used on projects following the FIDIC, JCT, or NEC contract forms — the international and UK standard forms that dominate non-US construction markets.</p>
+
+<h2>Measurement Rules and Units</h2>
+<p>NRM2 Chapter 4 provides tabulated measurement rules for all building work elements — organized in the same elemental structure as the RICS cost plan. Key measurement principles: work is measured net (finished dimensions in the structure, without allowance for waste or over-ordering — waste allowances are included in the contractor's rates), measured in the units appropriate to the work element (m² for floor slabs, m³ for excavation and concrete, linear meter for pipes and beams, number for individual elements like doors and light fixtures), and classified by component type, material, and fixing method.</p>
+<p>The measurement process ("taking off"): read the drawings, identify each work item, measure the quantity using NRM2 rules, enter on a bill of quantities form. Traditionally done by hand on dimension paper; now typically done with CAD/BIM quantity takeoff software (CostX, Autodesk Takeoff) that automates measurement from 2D drawings or 3D models.</p>
+
+<h2>Cost Plan Levels</h2>
+<p>NRM1 (which NRM2 supports) defines a hierarchy of cost plans that parallel AACE estimate classification: Order of Cost Estimate (analogous to AACE Class 5 — concept stage, m² cost rates per BCIS data), Formal Cost Plan 1 (analogous to Class 4 — RIBA Stage 2/3, elemental breakdown with preliminary quantities), Formal Cost Plan 2 (analogous to Class 3 — developed design, detailed elemental quantities from preliminary drawings), Formal Cost Plan 3 (analogous to Class 2 — technical design, near-definitive quantities, close to BoQ). The BoQ prepared to NRM2 rules is the Class 1 equivalent — definitive quantities from completed design drawings used as the basis for competitive tender pricing.</p>
+
+<h2>Elemental Cost Structure</h2>
+<p>NRM2/NRM1 organize building costs into eight groups of elements: Substructure (foundations, piled foundations, underpinning), Superstructure (frame, upper floors, roof, stairs, external walls, windows, internal walls, internal doors), Finishes (floor, wall, ceiling), Fittings furnishings and equipment, Services (HVAC, mechanical, electrical, plumbing, fire protection, lift), Prefabricated buildings and building units, Work to existing buildings, and External works (site preparation, roads, drainage, landscaping). This elemental structure enables benchmarking against historical cost data from similar projects — "the structural frame cost £320/m² of GIA — is that in line with similar RC-framed office buildings?" — enabling early identification of high-cost elements.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-10s-90-cost-estimating-terminology",
+    title: "AACE RP 10S-90: Cost Engineering Terminology — The Vocabulary Every Project Controls Professional Must Know",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "AACE RP 10S-90 is the definitive glossary for project controls and cost engineering — defining over 1,200 terms from Actual Cost of Work Performed to Work Package. Here's a focused guide to the most important and frequently misused terms in nuclear D&D and construction project management.",
+    tags: ["AACE RP 10S-90", "Cost Engineering Terminology", "EVMS Glossary", "Project Controls", "EVM", "Earned Value", "PMB", "WBS"],
+    toolCta: { label: "Project EVM and performance measurement tools:", text: "EVM Calculator →", path: "/evm-calculator" },
+    content: `
+<h2>Why Terminology Matters in Project Controls</h2>
+<p>AACE International Recommended Practice 10S-90 (Cost Engineering Terminology, Revision 2021) is the standard glossary for cost engineering and project management — providing precise definitions for over 1,200 technical terms. In project controls and EVMS, imprecise use of terminology causes miscommunication that directly affects project outcomes: confusing "contingency" with "management reserve" leads to incorrect baseline setup; confusing "budget" with "estimate" leads to incorrect variance reporting. RP 10S-90 is the authoritative reference for all AACE recommended practices and the basis for the AACE CCT (Certified Cost Technician) and DRMP (Decision and Risk Management Professional) certifications.</p>
+
+<h2>Most Important and Frequently Confused Terms</h2>
+<p><strong>Actual Cost of Work Performed (ACWP) / Actual Cost (AC):</strong> The actual costs incurred and recorded for work performed in a given period. NOT the invoices received (accruals may differ from invoices). NOT the budget for the work — only what was actually spent. ACWP is the "C" in CPI = EV/AC. Confusing ACWP with incurred costs vs. paid costs causes CPI errors.</p>
+
+<p><strong>Budgeted Cost of Work Performed (BCWP) / Earned Value (EV):</strong> The budget for the work that has actually been completed — what the completed work was planned to cost, not what it actually cost. EV is calculated from the baseline (the PMB), not from actual invoices. If a $100K work package is 60% complete, EV = $60K regardless of whether the actual cost is $50K or $80K.</p>
+
+<p><strong>Budgeted Cost of Work Scheduled (BCWS) / Planned Value (PV):</strong> The authorized budget for work scheduled to be accomplished in a given period. The PMB's time-phased budget. PV accumulates over time according to the baseline schedule — it represents what should have been accomplished, not what was actually accomplished.</p>
+
+<p><strong>Performance Measurement Baseline (PMB):</strong> The time-phased budget plan against which project performance is measured — the sum of all authorized work packages and planning packages, organized by WBS and scheduled over time. The PMB does NOT include management reserve. Changes to the PMB require a Baseline Change Proposal (BCP) — not a unilateral adjustment.</p>
+
+<p><strong>Contract Budget Base (CBB):</strong> The negotiated contract cost (excluding fee/profit) + authorized unpriced changes. CBB = PMB + Management Reserve. The contractor cannot use MR without government authorization — unauthorized MR drawdown is an EVMS noncompliance finding.</p>
+
+<p><strong>Estimate at Completion (EAC):</strong> The best current estimate of total cost for authorized work. Multiple calculation methods: EAC = ACWP + (BAC − BCWP) [assumes future work performed at budget], or EAC = ACWP + (BAC − EV)/CPI [assumes past performance efficiency continues], or EAC = BAC/CPI [TCPI = 1.0]. The contractor's EAC must be independently validated by the government's Independent Estimate at Completion (IEAC).</p>
+
+<p><strong>Work Package:</strong> A discrete, manageable unit of work that has: a defined scope, an assigned organizational element (OBS), a measurable completion criteria, a budget phased over time (the time-phased budget is the work package's contribution to the PMB), and a duration ≤ two reporting periods (the "two-month rule" — work packages should not span more than two reporting periods without being subdivided). Work packages are the lowest level at which earned value is calculated in the WBS.
+    `.trim(),
+  },
+
+  {
+    slug: "mil-hdbk-61b-configuration-management-guide",
+    title: "MIL-HDBK-61B: Configuration Management — Baselines, Configuration Items, and Change Control for Defense and Nuclear Programs",
+    category: "Project Controls",
+    readTime: "6 min read",
+    excerpt: "MIL-HDBK-61B defines the Configuration Management principles that DOD, NASA, and DOE nuclear programs use to control design documents, hardware baselines, and approved configuration changes. Here's how the functional, allocated, and product baseline hierarchy works and what the Configuration Control Board does.",
+    tags: ["MIL-HDBK-61B", "Configuration Management", "Configuration Control Board", "Baseline", "Change Control", "DOD", "Nuclear CM", "ANSI/EIA-649"],
+    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/project-management" },
+    content: `
+<h2>MIL-HDBK-61B: A Handbook, Not a Specification</h2>
+<p>MIL-HDBK-61B (Configuration Management Guidance, 2012) is a Department of Defense handbook — guidance for implementing configuration management (CM) on defense programs. It provides the "how-to" behind ANSI/EIA-649 (the standard for CM in both government and commercial programs). MIL-HDBK-61B is not contractually binding by itself — the contract must invoke ANSI/EIA-649 or a specific DI (Data Item) for CM plan deliverables. However, on DOE nuclear cleanup and D&D programs, CM principles from MIL-HDBK-61B and ANSI/EIA-649 are applied through DOE Orders and the Integrated Contractor's technical procedures for document control, design change management, and hardware configuration.</p>
+
+<h2>Configuration Items: What Gets Controlled</h2>
+<p>A Configuration Item (CI) is an item designated for CM — subjected to the full discipline of baseline establishment, change control, configuration status accounting, and configuration audit. Not everything is a CI — the CM Plan must identify CIs based on: criticality (safety-significant, mission-critical), complexity, and the consequences of uncontrolled changes. For a nuclear D&D project, CIs typically include: Final Status Survey Plan and all revisions, Decommissioning Work Plan, License Termination Plan, waste characterization records, facility drawings (as-built), safety analysis reports, and software used for dose calculations or worker dose tracking.</p>
+
+<h2>Three Technical Baselines</h2>
+<p><strong>Functional Baseline (FBL):</strong> Established at System Requirements Review (SRR) — the approved system functional requirements documentation. For a nuclear D&D project: the approved Decommissioning Plan and associated Project Management Plan that define what the system must accomplish (complete dismantlement to a defined end state within budget and schedule with dose ALARA). Changes to the functional baseline require Configuration Control Board (CCB) approval at the owner level.</p>
+<p><strong>Allocated Baseline (ABL):</strong> Established at Preliminary Design Review (PDR) — the requirements allocated to each subsystem or work package. For D&D: the specific characterization survey approach, dismantlement methodology, waste stream characterization requirements, and monitoring program scope assigned to each facility area or work package. Changes require CCB approval at the project manager level.</p>
+<p><strong>Product Baseline (PBL):</strong> Established at Critical Design Review (CDR) and updated as work completes — the approved design documentation for each CI in its complete, ready-for-use configuration. For D&D: the as-built drawings, approved procedures, calibration records, and QA records that define the actual state of the facility and work products at each milestone. The product baseline is the authoritative record of what was actually done and what it looks like now — essential for the NRC Final Status Survey documentation that proves license termination criteria are met.</p>
+
+<h2>Configuration Control Board (CCB)</h2>
+<p>The CCB is the formal decision-making body for evaluating and approving (or rejecting) changes to controlled baselines. CCB membership: technical representative from each affected engineering discipline, project manager (or designee), contracting officer representative (for changes affecting contract scope), safety representative (for safety-significant changes), and quality assurance representative. The CCB process: engineering change proposal (ECP) submitted with technical evaluation, impact assessment (schedule, cost, safety, interfaces), and configuration documentation to be changed. CCB reviews and votes — majority approval required. Approved changes generate a revised CI document with revision level control. The CCB log is the complete audit trail of all configuration changes for the life of the program.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-828-2012-software-configuration-management",
+    title: "IEEE 828-2012: Software Configuration Management Plans — What the SCM Plan Must Cover for Nuclear and Safety-Critical Software",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "IEEE 828-2012 defines what a Software Configuration Management Plan must contain — covering SCM activities, software development environment control, problem reporting, and release management. For nuclear D&D software (dose calculation codes, tracking systems), IEEE 828 compliance is part of the QA program.",
+    tags: ["IEEE 828", "Software CM", "SCM Plan", "Software Configuration Management", "Safety Software", "Nuclear Software", "Cybersecurity", "Software QA"],
+    toolCta: { label: "Software quality and NIST compliance tracking:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>Scope and Nuclear Application</h2>
+<p>IEEE Std 828-2012 (Standard for Configuration Management in Systems and Software Engineering) defines the minimum required content for a Software Configuration Management (SCM) Plan. SCM plans are required for safety-critical software — software that, if it fails or behaves incorrectly, could directly result in a safety consequence. In nuclear D&D programs, safety-critical software includes: radiological dose calculation codes (used to calculate worker and public dose), ALARA planning software (used to plan work scope and protective measures), characterization data management systems (used to determine if areas meet license termination criteria), and any software embedded in or interfacing with safety system instrumentation.</p>
+
+<h2>Required SCM Plan Content (IEEE 828 §6)</h2>
+<p><strong>Introduction (§6.2):</strong> Purpose, scope, applicable documents, and acronyms/definitions. The SCM Plan introduction establishes which software systems are subject to this plan, why they are subject to CM, and what standards govern the CM activities.</p>
+<p><strong>SCM Management (§6.3):</strong> Organization — who is responsible for SCM activities (SCM Manager, Configuration Control Board, developers). Resources required — tools (version control system: Git, SVN, ClearCase; build system; defect tracking), personnel, and training. Responsibilities — who creates baselines, who approves changes, who performs audits.</p>
+<p><strong>SCM Activities (§6.4):</strong> The core of the plan. Must describe:<br>
+Configuration Identification — naming conventions for software items, versioning scheme (Semantic Versioning per SemVer 2.0 or custom), and what constitutes a new baseline (software release, major change, patch release).<br>
+Configuration Control — the process for requesting, evaluating, approving, and implementing changes. For nuclear software: Engineering Change Request → technical review → CCB approval → implementation → testing → re-baseline.<br>
+Configuration Status Accounting — the records system that tracks the current approved baseline, all changes since baseline establishment, the status of pending change requests, and the software release history.<br>
+Configuration Audits — Functional Configuration Audit (FCA): verifies that the software performs per its approved functional requirements. Physical Configuration Audit (PCA): verifies that the delivered software and documentation match the approved baseline configuration.</p>
+<p><strong>SCM Schedules (§6.5):</strong> Milestones for baseline establishment (SRR, PDR, CDR, software release), SCM audits, and required deliverables.</p>
+<p><strong>SCM Resources (§6.6):</strong> Tools, infrastructure, and training. Version control repository with access control, backup, and audit logging. For nuclear QA programs: the version control system itself must be qualified as meeting the software quality requirements.</p>
+
+<h2>Baseline and Release Control for Dose Calculation Software</h2>
+<p>For a site-specific dose calculation code used to derive DCGLs (license termination criteria): the code's baseline includes the source code, input data files, calculation method documentation, verification test cases, and the approved site-specific parameter inputs. Any change to site-specific parameters (soil type, pathway factors, groundwater model assumptions) requires a formal configuration change — reviewed by the radiological engineer, approved by the RSO, and documented in the SCM record. The NRC reviewer of the License Termination Plan will request the SCM records for the dose calculation code as part of their technical review — traceability from the DCGL calculation to the approved code baseline is a prerequisite for NRC acceptance.
+    `.trim(),
+  },
+
+  {
+    slug: "api-617-2014-centrifugal-compressor-guide",
+    title: "API 617: Axial and Centrifugal Compressors — Rotor Dynamics, Surge Control, and Vendor Data Requirements",
+    category: "Mechanical",
+    readTime: "6 min read",
+    excerpt: "API 617 covers the procurement specification for centrifugal and axial compressors used in petroleum, chemical, and gas processing facilities — including rotor dynamics requirements, API surge control system requirements, and what the vendor data package must include for critical machinery acceptance.",
+    tags: ["API 617", "Centrifugal Compressor", "Rotor Dynamics", "Surge Control", "Axial Compressor", "Rotating Equipment", "Process Machinery", "API Standards"],
+    toolCta: { label: "Compressor performance and gas compression calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>API 617 Scope and Edition</h2>
+<p>API Standard 617 (Axial and Centrifugal Compressors and Expander-Compressors, 9th edition, 2014) is the procurement specification for dynamic compressors in petroleum refinery, petrochemical, gas processing, and pipeline service. It supplements — not replaces — ASME PTC 10 (Performance Test Codes for Compressors and Exhausters) for acceptance testing. API 617 specifies mechanical requirements, rotor dynamics criteria, vibration limits, surge protection, and the data the vendor must provide to the purchaser. Compressors procured to API 617 are engineered-to-order equipment with significant engineering analysis required from the vendor.</p>
+
+<h2>Rotor Dynamics Requirements: §2.7</h2>
+<p>Rotor dynamics analysis is one of the most critical API 617 requirements — compressors operating above the first critical speed (super-critical operation, most industrial compressors) must demonstrate adequate separation margins between critical speeds and operating speed ranges. Required analyses:</p>
+<p><strong>Undamped critical speed map:</strong> Shows how critical speeds vary with bearing support stiffness — provides the foundation for understanding the rotor's dynamic behavior across the operating range. Must demonstrate that no undamped critical speed falls within the operating speed range × 1.0 separation margin.</p>
+<p><strong>Damped critical speed analysis:</strong> Includes actual bearing stiffness and damping coefficients. Damped critical speeds with logarithmic decrement (log dec) ≥ 0.1 are considered "well-damped" and need not meet the critical speed separation margins. Log dec &lt; 0.1 indicates potential instability risk — additional separation margin required.</p>
+<p><strong>Forced response analysis:</strong> Calculates rotor response to unbalance forces at operating speed. Predicted shaft displacement at bearing journals must be less than 75% of the API 617 vibration alarm limit and less than 50% of the trip limit.</p>
+<p><strong>Stability analysis:</strong> For compressors with high molecular weight gas, high differential pressure, or suspected aerodynamic cross-coupling forces: Level I stability analysis (Mach number, Hs/H ratio). If Level I results suggest instability risk: Level II damped eigenvalue analysis including aerodynamic cross-coupling forces. The stability report is submitted for purchaser review before final design approval.</p>
+
+<h2>Surge and Surge Control</h2>
+<p>Surge is the most dangerous operating condition for a centrifugal compressor — it occurs when the gas flow falls below the minimum stable flow for the current pressure ratio. At surge, the flow reverses momentarily, causing violent pressure oscillations that damage impellers, seals, and bearings. Repeated surge events cause progressive mechanical damage and eventual catastrophic failure. API 617 §2.6.5 requires a surge control system — an anti-surge valve (ASV) that automatically recycles gas to maintain flow above the surge line.</p>
+<p>The surge control system must: detect approach to surge using either volume flow measurement (preferred) or differential pressure across the compressor, open the ASV before flow reaches the surge line, respond within 2 seconds of surge detection (faster for critical applications), and have manual backup surge control capability. Surge controller tuning — particularly the reaction time and safety margin from the surge line to the ASV setpoint — is one of the most important commissioning activities for a new compressor installation.</p>
+
+<h2>Vendor Data Package</h2>
+<p>API 617 §2.13 defines the vendor data required with the proposal and with the purchase order equipment. Required with order: rotor dynamics analysis, material certifications, performance curves (flow vs pressure ratio at design speed and ±5% speed), mechanical running test data, and dimensional drawings. Final data package (after testing): final rotor dynamic analysis, as-built dimensions, completed performance test records, vibration records from running test, API 617 data sheets. For nuclear D&D applications: compressors on ventilation or fluid handling systems classified as "Important to Safety" require API 617 compliance plus additional QA documentation per 10 CFR 50 Appendix B criteria.
+    `.trim(),
+  },
+
+  {
+    slug: "smacna-sheet-metal-fabrication-guide",
+    title: "SMACNA Sheet Metal and Air Conditioning Manual: Gauge Selection, Seam Types, and Duct Construction Standards",
+    category: "HVAC",
+    readTime: "5 min read",
+    excerpt: "The SMACNA HVAC Duct Construction Standards define the gauge, joint, and reinforcement requirements for every duct pressure class — from ½\" w.g. residential to 10\" w.g. industrial. Here's how to select the right metal gauge, seam type, and reinforcement spacing for any duct application.",
+    tags: ["SMACNA Duct Construction", "Sheet Metal", "Duct Gauge", "Seam Types", "HVAC Fabrication", "Air Handler", "Duct Construction", "Sheet Metal Standards"],
+    toolCta: { label: "HVAC duct sizing and airflow calculations:", text: "Duct Sizing Calculator →", path: "/hvac-duct-sizing" },
+    content: `
+<h2>SMACNA Duct Construction Standards Overview</h2>
+<p>The SMACNA HVAC Duct Construction Standards — Metal and Flexible (4th edition, 2005) is the companion to the SMACNA HVAC Systems Duct Design Manual. Where the Design Manual determines what size duct to use, the Construction Standards specify how to build that duct — what gauge (thickness) of sheet metal, what type of longitudinal seam and transverse joint, and how to reinforce the duct to prevent deflection and leakage at the design pressure class. The Construction Standards are referenced by building codes (IBC, IMC) and are required by most state mechanical codes for duct fabrication. Sheet metal shops fabricating duct to specifications that say "per SMACNA" must follow the applicable pressure class tables in this standard.</p>
+
+<h2>Metal Gauge Selection by Pressure Class</h2>
+<p>SMACNA assigns duct construction requirements based on the maximum static pressure in the duct system — the pressure class. Gauge requirements for rectangular steel duct (galvanized steel per ASTM A653, G90 coating):</p>
+<table>
+<tr><th>Pressure Class</th><th>Longest Side ≤ 18"</th><th>Longest Side 19–30"</th><th>Longest Side 31–54"</th></tr>
+<tr><td>½" w.g.</td><td>26 gauge</td><td>26 gauge</td><td>24 gauge</td></tr>
+<tr><td>1" w.g.</td><td>26 gauge</td><td>24 gauge</td><td>22 gauge</td></tr>
+<tr><td>2" w.g.</td><td>24 gauge</td><td>22 gauge</td><td>20 gauge</td></tr>
+<tr><td>3" w.g.</td><td>22 gauge</td><td>20 gauge</td><td>18 gauge</td></tr>
+<tr><td>4" w.g.</td><td>20 gauge</td><td>18 gauge</td><td>18 gauge</td></tr>
+</table>
+<p>Gauge number decreases as metal thickness increases (26 gauge = 0.0187", 18 gauge = 0.0478"). The largest duct dimension governs the gauge — a 60"×12" duct at 2" w.g. would require 18 gauge (the 60" side governs even though the 12" side could use lighter gauge).</p>
+
+<h2>Longitudinal Seam Types</h2>
+<p><strong>Pittsburg lock (snap-lock):</strong> The most common seam type for rectangular duct — one edge formed into a pocket, the other edge inserted and mechanically locked. Fast fabrication, adequate for pressure classes up to 2" w.g. when sealed.</p>
+<p><strong>Button punch snap lock:</strong> Similar to Pittsburg but with intermittent mechanical locks — slightly stronger but slower to fabricate.</p>
+<p><strong>Grooved seam (hammer lock):</strong> Stronger than snap-lock seams — used for 3" and 4" pressure class duct.</p>
+<p><strong>Standing seam (welded or soldered):</strong> Airtight without additional sealant — used for 4" w.g. and above, kitchen exhaust, laboratory exhaust, and industrial ventilation.</p>
+
+<h2>Transverse Joints and Reinforcement</h2>
+<p>Transverse joints connect individual duct sections. SMACNA specifies joint type and reinforcement spacing based on pressure class and duct dimension. Common joint types: Drive cleats (S-cleats for low pressure), TDC/TDF flange connections (Transverse Duct Connection / Transverse Duct Flange — preferred for commercial systems: faster installation, better air-tightness), and flanged connections with angle iron frames (for high pressure, large duct).</p>
+<p>Reinforcement: duct sections exceeding specific panel dimensions require intermediate cross-breaks (diagonal indentations that stiffen the panel), hat channels (formed metal stiffeners), or tie rods across the duct. SMACNA Table 1-7 specifies maximum panel dimensions before reinforcement is required at each pressure class — for 1" w.g. duct with a 24" × 24" section, no intermediate reinforcement is needed; for a 60" × 36" panel, multiple hat channels or tie rods are required.
+    `.trim(),
+  },
+
+  {
+    slug: "imc-2021-international-mechanical-code-guide",
+    title: "IMC 2021: International Mechanical Code — Exhaust Systems, Equipment Room Requirements, and HVAC Duct Standards",
+    category: "HVAC",
+    readTime: "5 min read",
+    excerpt: "The IMC is the mechanical code adopted by most states alongside the IBC — governing HVAC equipment installation, exhaust system design, machinery room requirements, and the connection between mechanical systems and building fire-protection requirements.",
+    tags: ["IMC 2021", "Mechanical Code", "HVAC Code", "Exhaust Systems", "Machinery Room", "HVAC Installation", "Building Code", "Ventilation Code"],
+    toolCta: { label: "HVAC CFM and ventilation rate calculator:", text: "HVAC CFM Calculator →", path: "/hvac-cfm-calculator" },
+    content: `
+<h2>IMC Scope and IBC Relationship</h2>
+<p>The International Mechanical Code (IMC), 2021 edition, governs the design, installation, and maintenance of mechanical systems in commercial buildings — HVAC equipment, exhaust systems, refrigeration (for refrigerants not covered by ASHRAE 15), chimneys and vents, and fuel gas piping. The IMC is adopted alongside the IBC (International Building Code) — the two codes work together: the IBC specifies when mechanical systems are required (occupancy-based requirements), and the IMC specifies how to design and install them. For one- and two-family dwellings, the IRC Mechanical Chapters apply instead of the IMC. Most state mechanical codes are the IMC with local amendments; some states (New York, California, Massachusetts) have their own mechanical codes based on but diverging from the IMC.</p>
+
+<h2>Ventilation Requirements: Chapter 4</h2>
+<p>IMC Chapter 4 specifies minimum ventilation rates for occupancies that require mechanical ventilation. The IMC references ASHRAE 62.1 (Ventilation for Acceptable Indoor Air Quality) for commercial occupancy ventilation rates — the outdoor air CFM per person and per square foot for each occupancy type. Key occupancy ventilation rates (from IMC/ASHRAE 62.1 Table 6.2.2.1):</p>
+<ul>
+<li>Office space: 5 CFM/person + 0.06 CFM/sq ft (ventilation zone combined)</li>
+<li>Conference rooms: 5 CFM/person + 0.06 CFM/sq ft</li>
+<li>Classrooms: 10 CFM/person + 0.12 CFM/sq ft</li>
+<li>Labs: 10 CFM/person + 1.0 CFM/sq ft (high air change rate for fume control)</li>
+<li>Parking garages: 0.75 CFM/sq ft continuous ventilation (CO monitoring permitted as basis for demand-controlled ventilation)</li>
+</ul>
+<p>Demand-controlled ventilation (DCV): IMC §403.4 permits DCV using CO₂ monitoring to modulate outdoor air based on actual occupancy — reducing energy use in spaces with highly variable occupancy (assembly rooms, conference rooms, classrooms). CO₂ setpoints: typically 1,000–1,200 ppm controls the outdoor air damper to maintain IAQ without constant design ventilation rate.</p>
+
+<h2>Exhaust Systems: Chapter 5</h2>
+<p>IMC Chapter 5 covers exhaust for commercial kitchens, hazardous exhaust (chemical laboratories, industrial processes), environmental air (general exhaust), and product-conveying systems (dust collection). Commercial kitchen exhaust: Type I hoods (grease-laden vapors — requires grease filter, fire suppression, grease duct) vs. Type II hoods (heat and moisture only — standard exhaust without grease filter or fire suppression required). Type I hood exhaust velocity: minimum 500 FPM face velocity; grease duct minimum velocity 1,500 FPM; horizontal grease duct maximum run 75 feet without a cleanout.</p>
+
+<h2>Refrigerant Machinery Rooms: Chapter 11</h2>
+<p>IMC Chapter 11 adopts ASHRAE 15 requirements for refrigerant machinery rooms by reference — adding AHJ inspection requirements. IMC §1105 requires: machinery rooms of adequate size for servicing equipment (minimum 7-foot clear height), emergency lighting, emergency ventilation controls accessible outside the machinery room, posting of refrigerant safety data sheet, and detection equipment calibrated annually. IMC coordinates with IBC for occupancy classification of machinery rooms — large refrigerant charge may require special occupancy classification (Group H) with additional separation from occupied spaces.
+    `.trim(),
+  },
+
+  {
+    slug: "ashrae-fundamentals-2021-psychrometrics-guide",
+    title: "ASHRAE Fundamentals Handbook 2021: Psychrometric Chart, Design Weather Data, and Heat Transfer Fundamentals",
+    category: "HVAC",
+    readTime: "6 min read",
+    excerpt: "The ASHRAE Fundamentals Handbook is the reference behind every HVAC calculation — psychrometric properties, design weather data, heat transfer coefficients, and fluid flow fundamentals. Here's how to read the psychrometric chart, use ASHRAE design weather data for load calculations, and find the data needed for heat exchanger and duct design.",
+    tags: ["ASHRAE Fundamentals", "Psychrometrics", "Design Weather Data", "Heat Transfer", "HVAC Engineering", "Psychrometric Chart", "Cooling Load", "ASHRAE"],
+    toolCta: { label: "HVAC psychrometric and cooling load calculations:", text: "Psychrometric Calculator →", path: "/hvac-psychrometric" },
+    content: `
+<h2>Handbook Organization</h2>
+<p>The ASHRAE Handbook of Fundamentals (2021 edition, updated every 4 years) is the technical reference for the engineering principles behind all HVAC design calculations. It is organized in four SI and IP parts (alternating editions — Fundamentals, HVAC Applications, HVAC Systems and Equipment, Refrigeration). The Fundamentals handbook covers: thermodynamics and psychrometrics, fluid flow, heat transfer, sound and vibration, energy resources, indoor environmental quality, climatic design conditions, load calculations, and building envelope. Every HVAC engineer working in North America uses the Fundamentals handbook — it is the source for design weather data, psychrometric chart values, heat transfer coefficients, and ASHRAE 62.1 ventilation rates used in actual design work.</p>
+
+<h2>Psychrometrics: Reading the Psychrometric Chart</h2>
+<p>The psychrometric chart (ASHRAE Fundamentals, Chapter 1) represents the thermodynamic properties of moist air — the mixture of dry air and water vapor that HVAC systems condition. Key properties and chart axes:</p>
+<ul>
+<li><strong>Dry-bulb temperature (DBT):</strong> Horizontal axis — ordinary air temperature measured by a standard thermometer. The most basic parameter.</li>
+<li><strong>Wet-bulb temperature (WBT):</strong> Diagonal lines slanting from lower right to upper left. The temperature measured by a thermometer with a wet wick in moving air — represents the cooling effect of evaporation.</li>
+<li><strong>Dew point temperature:</strong> The temperature at which condensation begins. Follow the horizontal line from the state point to the saturation curve (100% RH) — the temperature at that intersection is the dew point.</li>
+<li><strong>Humidity ratio (W):</strong> Right axis — lbs of water vapor per lb of dry air. Horizontal lines. W = 0.0 at perfectly dry air; W ≈ 0.030 lbs/lb at near-saturated conditions.</li>
+<li><strong>Relative humidity (RH):</strong> Curved lines — percent of moisture content relative to the saturation moisture content at the same dry-bulb temperature. The saturation curve at 100% RH is the left boundary of the chart.</li>
+<li><strong>Enthalpy (h):</strong> Lines paralleling the wet-bulb lines — total energy content in BTU/lb dry air. The difference in enthalpy between two state points gives the sensible+latent energy change per lb of air.</li>
+</ul>
+<p>Design application: a summer day at 95°F DBT, 75°F WBT corresponds to approximately 52% RH, W = 0.0143 lb/lb, enthalpy h = 38.6 BTU/lb. The HVAC cooling system must process air from outdoor conditions (95°F/75°F WBT) to supply conditions (55°F DBT, 95% RH at the coil leaving condition). The difference in enthalpy × airflow rate (lbs/hr) = total cooling load in BTU/hr.</p>
+
+<h2>ASHRAE Design Weather Data: Chapter 14</h2>
+<p>ASHRAE Fundamentals Chapter 14 (Climatic Design Information) provides the statistical design weather conditions for over 6,000 locations worldwide. The data is the basis for HVAC load calculations per Manual J and ASHRAE 90.1. Key parameters:</p>
+<ul>
+<li><strong>Cooling design DBT (0.4% annual exceedance):</strong> The dry-bulb temperature exceeded only 0.4% of hours annually — approximately 35 hours. Used for sensible cooling load calculations. For Phoenix, AZ: 110°F DBT at 0.4% exceedance.</li>
+<li><strong>Coincident WBT:</strong> The wet-bulb temperature that occurs simultaneously with the design DBT. Used for latent cooling load and chiller design. Phoenix 0.4% conditions: 110°F DBT / 71°F WBT.</li>
+<li><strong>Heating design DBT (99.6% annual exceedance):</strong> The dry-bulb temperature exceeded 99.6% of hours — the temperature design for heating equipment. For Minneapolis, MN: −16°F at 99.6% exceedance.</li>
+<li><strong>Mean coincident WBT at peak enthalpy:</strong> Used for humidification loads — the maximum moisture content that outdoor air brings into the building on a peak enthalpy day.</li>
+</ul>
+
+<h2>Heat Transfer Fundamentals: Chapters 4–6</h2>
+<p>ASHRAE Fundamentals provides U-values and R-values for all common building assembly components — insulation, glazing systems, building envelopes — used in Manual J and ASHRAE 90.1 energy calculations. For mechanical engineers: heat transfer coefficient tables for forced convection inside tubes (for heat exchanger design), natural convection from surfaces, radiation view factors, and the ASHRAE CLTD/CLF (Cooling Load Temperature Difference/Cooling Load Factor) method for solar and conduction load calculations before computerized energy simulation replaced hand calculations.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-1100-2005-emerald-book-power-quality",
+    title: "IEEE 1100-2005 (Emerald Book): Powering and Grounding Electronic Equipment — Power Quality, UPS Specifications, and Data Center Grounding",
+    category: "Data Center",
+    readTime: "6 min read",
+    excerpt: "IEEE 1100 (the Emerald Book) is the comprehensive reference for powering and grounding sensitive electronic equipment — covering power quality parameters, UPS sizing, static grounding, and the grounding requirements specific to data centers and telecommunications facilities.",
+    tags: ["IEEE 1100", "Emerald Book", "Power Quality", "UPS", "Data Center Power", "Grounding", "Electronic Equipment", "Power Conditioning"],
+    toolCta: { label: "Electrical load and UPS sizing calculation:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    content: `
+<h2>Scope and Purpose</h2>
+<p>IEEE Recommended Practice 1100-2005 (Powering and Grounding Electronic Equipment — the "Emerald Book") is the comprehensive reference for the design, installation, and maintenance of electrical power systems serving sensitive electronic loads — computers, telecommunications equipment, process control systems, and data center infrastructure. It bridges the gap between electrical engineers (who design power distribution systems per NEC and IEEE 142) and IT/electronics engineers (who specify equipment power and grounding requirements). The Emerald Book is the reference for data center power system design before TIA-942-B (data center infrastructure standard) existed, and remains relevant for understanding the power quality and grounding engineering that TIA-942-B references.</p>
+
+<h2>Power Quality Parameters for Electronic Equipment</h2>
+<p>IEEE 1100 §5.2 defines the power quality parameters that affect electronic equipment reliability and performance:</p>
+<p><strong>Voltage sags (under-voltage events):</strong> Momentary reductions below nominal voltage — the most common power quality event causing equipment malfunction. IEEE 1159 (Power Quality Monitoring) classifies sags by duration: instantaneous (0.5–30 cycles), momentary (30 cycles–3 sec), temporary (3 sec–1 min). ITIC (Information Technology Industry Council) Curve: the power acceptability boundary for electronic equipment — sags of 70% voltage (30% reduction) are acceptable for 10ms but cause equipment malfunction if sustained longer. Sags below 40% for more than 0.5 cycles typically cause equipment shutdown.</p>
+<p><strong>Transients (voltage spikes):</strong> High-energy, very short duration voltage impulses from lightning strikes, switching operations, or load interruptions. IEEE C62.41 (Surge Withstand) defines test surge waveforms: 8/20 µs current surge (for surge protective devices), 1.2/50 µs voltage surge. Electronic equipment must withstand surges per IEC 61000-4-5 — 0.5 kV line-to-ground, 1.0 kV line-to-line for Class 2 equipment.</p>
+<p><strong>Harmonics:</strong> Non-sinusoidal waveform distortion from nonlinear loads (switching power supplies, VFDs, UPS systems). IEEE 519 limits total harmonic distortion (THD) at the point of common coupling: THD-V ≤ 5% for most systems. Switch-mode power supplies in computers are the primary harmonic source in data centers — typically 3rd harmonic (180 Hz) is largest. High harmonic currents cause neutral overloading (three-phase 4-wire circuits with high 3rd harmonic may have neutral current exceeding phase current), transformer heating, and interference with UPS systems.</p>
+
+<h2>UPS Sizing for Electronic Loads</h2>
+<p>IEEE 1100 §7.3 covers UPS system selection and sizing. Key sizing parameters:</p>
+<ul>
+<li><strong>VA rating:</strong> UPS must be rated ≥ connected load in kVA. Critical: electronic loads have power factors of 0.6–0.9 (not unity), so a 10 kW load may require a 12–16 kVA UPS. Modern server power supplies have power factors of 0.95–0.99 (active PFC). Check equipment nameplate for kVA input requirement.</li>
+<li><strong>Battery runtime:</strong> Required to cover the time from utility failure until generator startup and transfer (typically 10–15 minutes for automatic transfer) plus margin. Rule of thumb: 15–20 minutes battery at full load is minimum for data center UPS.</li>
+<li><strong>Transformer isolation:</strong> Isolation transformers in the UPS or between the UPS and critical loads eliminate common-mode noise and provide a clean reference for grounding. IEEE 1100 recommends isolation transformers for equipment sensitive to ground-referenced noise — particularly telecommunications and audio/video equipment.</li>
+</ul>
+
+<h2>Data Center Grounding Architecture</h2>
+<p>IEEE 1100 §8 defines the Integrated Equipment Grounding Conductor (IEGC) system for data centers — the grounding architecture that provides a clean, low-impedance reference for electronic equipment without introducing ground loops. The telecommunications bonding backbone (TBB) specified in ANSI/TIA-607-C connects equipment racks, raised floor grid, and building ground through a dedicated conductor — separate from the power system equipment grounding conductor. This provides both power-system safety grounding and a stable RF reference potential for equipment bonding, minimizing ground noise that causes bit errors in high-speed digital systems.
+    `.trim(),
+  },
+
+  // ── PASS 8: REMAINING 50 STANDARDS — SAFETY, CYBER, INDUSTRIAL, MECHANICAL, CIVIL, ELECTRICAL, DATACENTER ──
+
+  {
+    slug: "api-rp-505-h2s-detection-gas-detection-guide",
+    title: "API RP 505: Recommended Practice for Classification of Locations for Electrical Installations at Petroleum Facilities — H₂S and Flammable Gas Detection",
+    category: "Oil & Gas",
+    readTime: "5 min read",
+    excerpt: "API RP 505 covers electrical area classification at petroleum facilities — identifying Class I Division 1/2 zones where flammable gas or H₂S can be present and selecting the appropriate electrical equipment for each zone. Here's how area classification works and what fixed gas detection changes about the zone boundary.",
+    tags: ["API RP 505", "H2S Detection", "Area Classification", "Class I Division", "Petroleum Facilities", "Electrical Hazardous Area", "Flammable Gas", "Explosion Proof"],
+    toolCta: { label: "Hydrogen sulfide toxicity and safety threshold reference:", text: "Chemical Safety Lookup →", path: "/chemical-safety-lookup" },
+    content: `
+<h2>Electrical Area Classification Purpose</h2>
+<p>API RP 505 (Recommended Practice for Classification of Locations for Electrical Installations at Petroleum Facilities, 1st edition, 1997) provides guidance for applying NEC Article 500 (National Electrical Code — Hazardous Classified Locations) to petroleum production and processing facilities — wellheads, tank batteries, compressor stations, and offshore platforms. Area classification identifies zones where ignitable concentrations of flammable gas, vapors, or liquids may be present, so that electrical equipment in those zones can be selected and installed to prevent ignition of the hazardous atmosphere.</p>
+
+<h2>Division Classification System</h2>
+<p>NEC Article 500 uses Division classification for petroleum facilities (NFPA 496/497 also apply; IEC Zone system per NEC Article 505 is an alternative):</p>
+<p><strong>Class I, Division 1:</strong> Ignitable concentrations of flammable gas or vapor exist under normal operating conditions, or may exist frequently due to maintenance or repair operations, or where equipment failure might simultaneously release gas AND cause electrical failure. Examples: the inside of compressor buildings with gas seal venting, flare pits, open-top oil storage tanks. Electrical equipment must be listed "Explosion-Proof" (EX) — capable of containing an internal ignition without igniting the surrounding atmosphere.</p>
+<p><strong>Class I, Division 2:</strong> Flammable gas or vapor is normally handled in closed systems, is normally prevented by positive mechanical ventilation, or is adjacent to a Division 1 location. Ignitable concentrations possible only in case of accidental release or failure. Examples: the area within 5 feet of wellhead flanges, within 10 feet of open-ended pipes in atmospheric pressure service, within 25 feet of tank vents. Equipment may be "suitable for use in Division 2" — purged and pressurized (Type X, Y, or Z per NFPA 496), or Equipment not capable of producing arcs at normal operating temperatures (motors are often Division 2 rated without full explosion-proof enclosures if no brushes, slip rings, or switching contacts).</p>
+
+<h2>H₂S Hazard Considerations</h2>
+<p>Hydrogen sulfide (H₂S) has a Lower Flammability Limit (LFL) of 4.3% and an Upper Flammability Limit (UFL) of 46% — it is both toxic (IDLH: 100 ppm) and flammable. In sour gas service (H₂S > 5.7 ppm in gas phase), area classification must account for both the flammability hazard (electrical area classification) and the toxicity hazard (OSHA 29 CFR 1910.1000 and API RP 55 sour gas operations). The flammability LFL drives the electrical area boundary extent; the toxicity IDLH drives the personnel alarm threshold (10 ppm — action level for donning SCBA in most oil field H₂S programs).</p>
+
+<h2>Fixed Gas Detection and Area Classification Reduction</h2>
+<p>API RP 505 and NEC Article 500 recognize that fixed combustible gas detection systems can reduce area classification extent. When continuous gas monitoring provides an alarm at 20–25% LFL (25% LFL alarm setpoint per API RP 505), the Division 1 zone extent may be reduced because the detection system provides warning before ignitable concentrations are reached. The gas detection system must: be listed for the applicable gas type and concentration range, have an alarm output that prevents ignition sources before reaching LFL, be maintained and calibrated per manufacturer requirements, and have sensor placement that detects releases from the most probable release points. Fixed gas detection does not eliminate Division 2 classification — it may reduce Division 1 to Division 2 in specific cases with documented engineering analysis.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-101-2021-life-safety-code-egress-guide",
+    title: "NFPA 101-2021: Life Safety Code — Means of Egress Requirements, Occupancy Classifications, and High-Rise Building Requirements",
+    category: "Safety / Life Safety",
+    readTime: "6 min read",
+    excerpt: "NFPA 101 is the Life Safety Code — the standard for exit access, exit, and exit discharge requirements that protect building occupants during fire and emergencies. Here's how occupancy classification determines egress requirements, what the means of egress components are, and what high-rise buildings require differently.",
+    tags: ["NFPA 101", "Life Safety Code", "Egress", "Exit Requirements", "Occupancy Classification", "High-Rise", "Fire Safety", "Building Code"],
+    toolCta: { label: "ALARA and emergency dose rate reference:", text: "ALARA Calculator →", path: "/alara-calculator" },
+    content: `
+<h2>NFPA 101 vs IBC Chapter 10</h2>
+<p>NFPA 101-2021 (Life Safety Code) and IBC Chapter 10 (Means of Egress) are two different code paths for egress design — jurisdictions adopt one or the other (or both, with reconciliation). The key difference: NFPA 101 covers both new construction and existing buildings in detail and has more specific occupancy-based requirements; IBC Chapter 10 is the newer code developed from NFPA 101 principles. In states that adopt NFPA 101 (common in the Southeast, including DOE's Savannah River and Oak Ridge sites), it is the governing standard for all egress design, exit marking, emergency lighting, and occupant notification in occupied buildings.</p>
+
+<h2>Means of Egress Components</h2>
+<p>NFPA 101 §7.1.2 defines the three components of the means of egress:</p>
+<p><strong>Exit access:</strong> The portion of the egress path that leads to an exit — aisles, corridors, rooms, and spaces. Exit access does not need to be separated from the occupied space by fire-rated construction. Maximum exit access travel distance (the distance from the most remote point to the nearest exit): 200 feet for sprinklered assembly/business occupancies, 150 feet for non-sprinklered, 300 feet for sprinklered industrial occupancies. Nuclear D&D industrial occupancies (sprinklered): 300 feet maximum travel distance. Dead-end corridors: 35 feet maximum for non-sprinklered, 70 feet for sprinklered.</p>
+<p><strong>Exit:</strong> The protected path from the exit access to the exit discharge — typically an enclosed exit stair (stairwell), horizontal exit through a fire-rated wall to a separated section of the building, or a door directly to the exterior. Exits must be enclosed in fire-rated construction: 1-hour rated for 3 or fewer stories, 2-hour rated for buildings 4+ stories. No pipes, ducts, or electrical equipment (other than those necessary for the stair/exit) may penetrate or be installed in an exit enclosure.</p>
+<p><strong>Exit discharge:</strong> The path from the termination of the exit to the public way — the building exterior, a public street, or a discharge door. The exit discharge must be traversable to a public way without re-entering the building.</p>
+
+<h2>Occupancy Classification and Minimum Egress Width</h2>
+<p>NFPA 101 assigns specific life safety requirements based on occupancy type: Assembly (theaters, stadiums, meeting rooms ≥ 50 occupants), Educational, Day Care, Health Care, Detention and Correctional, Residential, Lodging and Rooming Houses, Apartments, Industrial, Storage, Special Structures. The minimum egress width and exit capacity factor depend on occupancy: Assembly — 0.22 inches per person for stairs (0.15" per person for corridors and ramps), Business/Industrial — 0.3" per person for stairs. For an industrial building with 100 occupants requiring egress from one floor: minimum stair width = 100 × 0.3 = 30 inches — the NFPA 101 absolute minimum is 28 inches clear, so this calculates to 36 inches minimum (the next standard stair width).</p>
+
+<h2>High-Rise Building Requirements: Chapter 11</h2>
+<p>High-rise buildings (NFPA 101: ≥ 75 feet in height above the lowest level of fire department vehicle access) require: voice communication fire alarm systems (not just bells/horns — intelligible voice instructions), automatic sprinklers throughout, pressurized stairwells (0.05–0.10 in. w.g. above the fire floor), emergency power (generator) for exit lighting, elevators, and essential fire protection systems, and a fire command center (FCC) in the building lobby where fire department operations are coordinated. Smoke control (stairwell pressurization and floor-level smoke exhaust) must be designed per NFPA 92.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-72-2022-fire-alarm-system-design-guide",
+    title: "NFPA 72-2022: National Fire Alarm and Signaling Code — Initiating Devices, Notification Appliances, and Mass Notification Systems",
+    category: "Safety / Fire Alarm",
+    readTime: "6 min read",
+    excerpt: "NFPA 72 is the standard for fire alarm system design and installation — governing smoke detector placement, heat detector selection, notification appliance sound levels, and the emergency communication system requirements that modern facilities must meet. Here's what each major chapter covers and how detection device selection affects response time.",
+    tags: ["NFPA 72", "Fire Alarm", "Smoke Detector", "Heat Detector", "Notification Appliance", "Mass Notification", "Fire Alarm System", "Life Safety"],
+    toolCta: { label: "ALARA and radiation emergency dose reference:", text: "ALARA Calculator →", path: "/alara-calculator" },
+    content: `
+<h2>NFPA 72 Scope and Key Chapters</h2>
+<p>NFPA 72-2022 (National Fire Alarm and Signaling Code) covers the application, installation, location, performance, inspection, testing, and maintenance of fire alarm and signaling systems. Key chapters: Chapter 17 (Initiating Devices — smoke detectors, heat detectors, flame detectors, manual pull stations), Chapter 18 (Notification Appliances — audible and visual devices), Chapter 24 (Emergency Communication Systems — mass notification, two-way telephone), Chapter 26 (Supervising Station Alarm Systems — central station monitoring), Chapter 14 (Inspection, Testing, and Maintenance). The 2022 edition added significant updates to mass notification system requirements and emergency communication system performance thresholds.</p>
+
+<h2>Initiating Devices: Detection Selection</h2>
+<p><strong>Smoke detectors (§17.7):</strong> Two primary technologies: Ionization (responds to particles produced by flaming combustion — fast flame fires, cooking fires; tends to respond more slowly to smoldering fires) and Photoelectric (responds to larger combustion particles from smoldering, obscures light beam — better for slow-developing fires). The 2022 edition NFPA 72 adds combination (multi-criteria) detector requirements for certain occupancies. Spacing: maximum 30-foot radius from detector to any point in a room (900 sq ft per detector on flat ceilings), reduced to 0.7× for slopes, beams, and high airflow environments. NFPA 72 §17.7.4: no smoke detector within 3 feet of a supply diffuser or return grille (air movement dilutes smoke and delays detection).</p>
+<p><strong>Heat detectors (§17.6):</strong> Fixed temperature (trips at a specific temperature: 135°F rate-compensated, 190°F or 212°F for high-temperature areas) or rate-of-rise (trips when temperature rises more than 15°F per minute, regardless of absolute temperature). Rate-of-rise heat detectors are faster than fixed-temperature for rapidly developing fires. Heat detectors are preferred where dust, steam, or humidity makes smoke detectors prone to false alarms — industrial facilities, parking garages, commercial kitchens. Maximum spacing: 50 feet on centers for standard detectors.</p>
+<p><strong>Flame detectors (§17.8):</strong> UV or IR sensors detecting the optical radiation signature of flames. Required where rapid-onset fires with minimal smoke are expected — flammable liquid storage, aircraft hangars, paint spray booths. Response time &lt; 1 second for most flame detectors vs. minutes for smoke detectors in the same scenario.</p>
+
+<h2>Notification Appliances: Audibility Requirements</h2>
+<p>NFPA 72 §18.4: audible notification appliances must produce a sound level at least 15 dB above the average ambient sound level, or 5 dB above the maximum sound level with a duration of 60 seconds or more. Minimum: 65 dBSPL throughout the protected area (75 dBSPL in sleeping areas — sufficient to wake a sleeping occupant). Maximum: 110 dBSPL at any location where a person might be present for any prolonged period. Industrial areas with high ambient noise (90+ dBSPL) require supplemental visual notification (strobe lights per §18.5) and may require high-dB horns or speaker clusters to achieve the 15 dB above ambient threshold.</p>
+<p>Temporal Code 3 is the standard fire alarm evacuation signal: 3 pulses — 0.5 second ON, 0.5 second OFF, 0.5 second ON, 0.5 second OFF, 0.5 second ON — then 1.5 second OFF, repeating. Required for all new fire alarm systems since NFPA 72-1996. Voice alarm systems can suspend Temporal Code 3 while delivering voice messages (no simultaneous tones and speech).</p>
+
+<h2>Mass Notification Systems: Chapter 24</h2>
+<p>NFPA 72-2022 Chapter 24 covers Emergency Communication Systems including Mass Notification Systems (MNS) for campus-wide or facility-wide emergency communication beyond traditional fire alarms. MNS requirements were driven by military base and campus emergency notification needs post-2007. An MNS must: deliver intelligible voice messages to all occupants simultaneously, have priority override capability (emergency messages override routine announcements), provide weather-related alerts, and have backup power for 24 hours of standby + 15 minutes of full operation. Large industrial sites, nuclear facilities, and university campuses increasingly implement MNS integrated with their fire alarm systems to provide all-hazards notification capability.
+    `.trim(),
+  },
+
+  {
+    slug: "nist-fips-180-4-hash-functions-sha-guide",
+    title: "NIST FIPS 180-4: Secure Hash Algorithm — SHA-256, SHA-384, SHA-512 and Their Use in Digital Signatures and Data Integrity",
+    category: "Cybersecurity",
+    readTime: "5 min read",
+    excerpt: "FIPS 180-4 defines the SHA family of cryptographic hash functions — including SHA-256, SHA-384, and SHA-512. Here's how each variant differs in output length and security strength, where each is required by US government standards, and why MD5 and SHA-1 are no longer acceptable.",
+    tags: ["NIST FIPS 180-4", "SHA-256", "SHA-512", "Hash Function", "Digital Signature", "Data Integrity", "Cryptography", "FIPS"],
+    toolCta: { label: "Cybersecurity compliance and CVSS scoring tools:", text: "CVSS Calculator →", path: "/cvss-calculator" },
+    content: `
+<h2>What FIPS 180-4 Covers</h2>
+<p>FIPS 180-4 (Secure Hash Standard, 2015) defines the Secure Hash Algorithm (SHA) family of one-way cryptographic hash functions approved for use by US federal agencies. The SHA algorithms convert an input message of any length into a fixed-length hash digest. Hash functions serve three security purposes: data integrity verification (a changed file produces a different hash), digital signature (the hash is what gets signed, not the full document), and password storage (store the hash of the password, not the password itself — though password storage requires specialized memory-hard variants per NIST 800-63B). FIPS 180-4 is mandated by FISMA and referenced by most federal cybersecurity standards including NIST 800-53 (SI-7 Software and Information Integrity) and CMMC (Cybersecurity Maturity Model Certification).</p>
+
+<h2>SHA Variants and Their Output Lengths</h2>
+<table>
+<tr><th>Algorithm</th><th>Output (bits)</th><th>Security Strength (bits)</th><th>Status</th></tr>
+<tr><td>SHA-1</td><td>160</td><td>~80 (broken)</td><td>Deprecated — do not use for new applications</td></tr>
+<tr><td>SHA-224</td><td>224</td><td>112</td><td>Approved (least common)</td></tr>
+<tr><td>SHA-256</td><td>256</td><td>128</td><td>Approved — most widely used</td></tr>
+<tr><td>SHA-384</td><td>384</td><td>192</td><td>Approved — used in TLS 1.3</td></tr>
+<tr><td>SHA-512</td><td>512</td><td>256</td><td>Approved — highest security applications</td></tr>
+<tr><td>SHA-512/256</td><td>256</td><td>128</td><td>Approved — faster than SHA-256 on 64-bit hardware</td></tr>
+<tr><td>SHA3-256</td><td>256</td><td>128</td><td>Approved (FIPS 202) — Keccak-based, alternative to SHA-2</td></tr>
+</table>
+
+<h2>SHA-256: The Workhorse</h2>
+<p>SHA-256 is the most widely deployed hash function — used in TLS certificates (X.509 certificates must use SHA-256 or stronger per CA/Browser Forum requirements since 2016), code signing (Microsoft Authenticode, Apple code signing), digital signatures (RSA-SHA256, ECDSA-SHA256), and blockchain (Bitcoin uses double SHA-256). The 128-bit security strength means a collision attack (finding two different inputs with the same hash) would require approximately 2^128 operations — computationally infeasible with all known computing technology. SHA-256 output: 64 hexadecimal characters (32 bytes). Example: SHA-256("hello") = 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824.</p>
+
+<h2>When to Use SHA-384 vs SHA-256</h2>
+<p>SHA-384 and SHA-512 are required when: the application requires 192-bit or 256-bit security strength (for long-term security of very sensitive data — classified information, financial records requiring 30-year security), the symmetric encryption key being protected is 256 bits (AES-256) — the hash should provide at least as much security as the key, or the application must comply with Suite B cryptography requirements (NSA Suite B mandates SHA-384 as minimum for SECRET classification and SHA-512 for TOP SECRET). For most commercial applications: SHA-256 is sufficient and preferred for performance reasons.</p>
+
+<h2>Why MD5 and SHA-1 Are Not Acceptable</h2>
+<p>MD5 (128-bit output): Practical collision attacks demonstrated in 2004. Two different documents can be created with the same MD5 hash in seconds on a modern laptop. Never use MD5 for security purposes. SHA-1 (160-bit output): Practical collision attack (SHAttered) demonstrated by Google in 2017 — created two different PDF files with identical SHA-1 hashes. SHA-1 is deprecated for all security applications by NIST (Disallowed after 2013 per SP 800-131A, legacy use deprecated after 2023). Legacy systems using SHA-1 for code signing or certificate validation must be upgraded — web browsers and operating systems now reject SHA-1 certificates.
+    `.trim(),
+  },
+
+  {
+    slug: "10-cfr-73-54-nuclear-cyber-security-guide",
+    title: "10 CFR 73.54: Nuclear Reactor Cyber Security — Critical Digital Assets, Defense-in-Depth, and the Cyber Security Plan",
+    category: "Cybersecurity / Nuclear",
+    readTime: "6 min read",
+    excerpt: "10 CFR 73.54 requires every commercial nuclear power plant licensee to submit a Cyber Security Plan protecting Critical Digital Assets from cyberattack. Here's what constitutes a CDA, how the defense-in-depth architecture is implemented, and how 73.54 differs from NERC CIP for the same nuclear plant systems.",
+    tags: ["10 CFR 73.54", "Nuclear Cyber Security", "Critical Digital Assets", "NRC", "Defense in Depth", "Nuclear Power Plant", "OT Security", "Nuclear Regulation"],
+    toolCta: { label: "CVSS cybersecurity vulnerability scoring tools:", text: "CVSS Calculator →", path: "/cvss-calculator" },
+    content: `
+<h2>10 CFR 73.54 Regulatory Basis</h2>
+<p>10 CFR 73.54 (Protection of Digital Computer and Communication Systems and Networks) is the NRC regulation requiring commercial nuclear power plant licensees to protect their nuclear safety, security, and emergency preparedness functions from cyberattacks. The rule became effective in 2009 — all operating plants were required to submit a Cyber Security Plan (CSP) to the NRC for review and approval. The CSP implementation was phased: Milestone 1 (immediate critical systems) through Milestone 8 (full implementation), with most plants completing full implementation by 2017. The rule applies to all operating nuclear power plants and is being applied to new reactor designs (AP1000, NuScale) in their combined license applications.</p>
+
+<h2>Critical Digital Assets: What Gets Protected</h2>
+<p>A Critical Digital Asset (CDA) is a digital device (programmable controller, workstation, communication system, or embedded digital system) that performs or has the ability to perform or adversely impact the performance of functions identified as: (1) Safety functions — systems required to shut down the reactor or prevent core damage, (2) Security functions — systems required to detect intrusions and protect against physical security threats, (3) Emergency preparedness functions — systems required for accident response and offsite notification. The CDA identification process starts from the safety analysis (FSAR) and security assessments — any digital device that could affect a listed function is a CDA candidate. Final CDA list is submitted to the NRC.</p>
+
+<h2>Defense-in-Depth Architecture</h2>
+<p>10 CFR 73.54 requires a defense-in-depth strategy with four levels of protection:</p>
+<p><strong>Level 4 (most critical — safety/security systems):</strong> CDAs performing safety functions. Must have no physical or logical connections to networks outside Level 4. Isolated by a "data diode" (one-way communication only, no bidirectional connection) or physical air gap. Portable media (laptops, USB drives, maintenance test equipment) that connects to Level 4 systems must be scanned and controlled — dedicated "clean" maintenance devices that never leave the Level 4 control zone.</p>
+<p><strong>Level 3:</strong> CDAs that don't perform safety functions but could affect safety functions — plant computer, monitoring systems, historian. Isolated from Level 2 by unidirectional security gateways (data can flow from Level 3 to Level 2 — operational data exported to business network — but not back into Level 3 from Level 2).</p>
+<p><strong>Level 2:</strong> Site network — operations support systems, radiation monitoring data systems, radiological emergency response systems. Isolated from Level 1 by firewall with application-layer inspection.</p>
+<p><strong>Level 1:</strong> General business network — email, HR systems, vendor access portals. Connected to the internet (with appropriate cybersecurity controls), but physically and logically isolated from Level 2 and above.</p>
+
+<h2>73.54 vs NERC CIP for Nuclear Plants</h2>
+<p>Nuclear plants are subject to BOTH 10 CFR 73.54 and NERC CIP for their BES-connected systems (the non-nuclear safety systems that connect to the grid). The standards have different requirements: 73.54 Level 4 = strict isolation (no remote access to safety systems), while NERC CIP permits remote access with MFA for High Impact systems. The more stringent standard applies at each system boundary. The plant must have a coordinated CSP and NERC CIP Implementation Plan that reconciles the two requirements — the NRC has jurisdiction over safety system cyber security and defers to FERC/NERC for grid-connected systems, but the plant's CSP must address both.
+    `.trim(),
+  },
+
+  {
+    slug: "owasp-asvs-v4-application-security-verification",
+    title: "OWASP ASVS v4.0: Application Security Verification Standard — Three Levels of Security Requirements for Web Applications",
+    category: "Cybersecurity",
+    readTime: "5 min read",
+    excerpt: "The OWASP Application Security Verification Standard v4.0 defines three verification levels for web application security — from basic security hygiene (Level 1) through full defense-in-depth (Level 3). Here's what each level requires and how to use ASVS as a security specification for development teams.",
+    tags: ["OWASP ASVS", "Application Security", "Web Application Security", "Security Testing", "OWASP", "DevSecOps", "Security Requirements", "Penetration Testing"],
+    toolCta: { label: "Cybersecurity vulnerability scoring tools:", text: "CVSS Calculator →", path: "/cvss-calculator" },
+    content: `
+<h2>ASVS Purpose and Structure</h2>
+<p>The OWASP Application Security Verification Standard (ASVS) v4.0 (2019) provides a basis for testing web application technical security controls. It defines 286 security requirements organized into 14 chapters covering the major web application security domains. ASVS is used for: security requirements specification (tell developers what they must build), security testing checklists (what must be verified), and supplier security assessments (contractual security requirements for software vendors). ASVS is referenced by NIST SSDF (Secure Software Development Framework), CMMC Practice CA.2.158 (penetration testing), and ISO/IEC 27034 (application security).</p>
+
+<h2>Three Verification Levels</h2>
+<p><strong>ASVS Level 1 — Opportunistic:</strong> Penetration testable requirements — security controls that can be verified through black-box testing without source code access. This is the minimum security bar for any application: protection against the OWASP Top 10, basic authentication controls, basic output encoding to prevent XSS. Level 1 represents roughly 30% of ASVS requirements. Appropriate for: low-risk public websites, marketing sites, apps handling no PII or financial data.</p>
+<p><strong>ASVS Level 2 — Standard:</strong> Recommended for most applications — adds requirements that need source code review or internal testing access to verify. Covers: complete session management security (JWT validation, session fixation), complete input validation and output encoding, secure file handling, proper cryptography implementation, secure communication (TLS configuration, certificate validation), access control architecture. Level 2 represents roughly 70% of ASVS requirements. Appropriate for: business applications, healthcare portals, e-commerce, SaaS applications handling customer data.</p>
+<p><strong>ASVS Level 3 — Advanced:</strong> The highest assurance level — requires formal security architecture review, threat modeling, penetration testing with source code access, and security code review of critical components. Additional requirements: hardware cryptographic key protection, side-channel attack resistance for security-critical code paths, formal security architecture documentation, security controls against advanced persistent threat (APT) techniques. Appropriate for: financial systems with high transaction values, healthcare infrastructure, government/defense systems, any application where a successful attack would cause catastrophic consequences.</p>
+
+<h2>Key Chapter Requirements (Level 2)</h2>
+<p><strong>V1 — Architecture, Design, and Threat Modeling:</strong> Threat model for the application exists and is updated when significant changes occur. Security controls are not layered in a single tier — defense in depth.</p>
+<p><strong>V2 — Authentication:</strong> Passwords checked against breach databases at registration and password change. MFA available for all users. No knowledge-based authentication (KBA). Account lockout after 10 failed attempts maximum.</p>
+<p><strong>V3 — Session Management:</strong> Session tokens at least 128 bits of entropy. Sessions invalidated after logout. Session tokens not in URLs. Idle session timeout ≤ 30 minutes for sensitive operations.</p>
+<p><strong>V5 — Validation, Sanitization, and Encoding:</strong> All user input validated against positive allowlist (whitelist). Output encoded for the context — HTML encoding for HTML output, JavaScript encoding for JavaScript contexts. SQL queries use parameterized queries or stored procedures — never string concatenation.</p>
+<p><strong>V9 — Communication:</strong> TLS 1.2+ enforced. Perfect forward secrecy enabled. HSTS header with minimum 1-year max-age. No mixed content (HTTP embedded in HTTPS pages). Certificate pinning for mobile applications handling sensitive data.
+    `.trim(),
+  },
+
+  {
+    slug: "rfc-1918-private-ip-addressing-cidr-guide",
+    title: "RFC 1918 / CIDR: Private IP Address Space, Network Segmentation, and How CIDR Notation Works",
+    category: "Cybersecurity / Networking",
+    readTime: "5 min read",
+    excerpt: "RFC 1918 defines the three private IP address ranges that every IT and OT network uses — and CIDR notation (RFC 4632) determines how those ranges are segmented into subnets. Here's how to read CIDR notation, calculate subnet sizes, and use private address space effectively for network security segmentation.",
+    tags: ["RFC 1918", "CIDR", "Private IP", "Subnetting", "Network Segmentation", "IP Addressing", "Network Security", "OT Network"],
+    toolCta: { label: "Data center network planning and segmentation tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>RFC 1918 Private Address Ranges</h2>
+<p>RFC 1918 (Address Allocation for Private Internets, 1996) defines three blocks of IPv4 address space reserved for private use — not routable on the public internet. Any router on the internet will discard packets destined for RFC 1918 addresses if they arrive from outside the private network. This provides inherent security for internal networks: internal hosts using RFC 1918 addresses are not directly reachable from the internet without NAT (Network Address Translation).</p>
+<table>
+<tr><th>Class</th><th>Range</th><th>CIDR Block</th><th>Available Hosts</th></tr>
+<tr><td>Class A private</td><td>10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>16,777,214</td></tr>
+<tr><td>Class B private</td><td>172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>1,048,574</td></tr>
+<tr><td>Class C private</td><td>192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>65,534</td></tr>
+</table>
+<p>10.0.0.0/8 (10.x.x.x addresses) is the most commonly used private range for large enterprise and industrial networks — over 16 million host addresses. 192.168.x.x is used for small office/home networks and consumer devices. 172.16–172.31 is the least commonly deployed private range — often seen in larger networks needing more addresses than 192.168 provides but structured differently than 10.x.x.x.</p>
+
+<h2>CIDR Notation Explained</h2>
+<p>CIDR (Classless Inter-Domain Routing, RFC 4632) notation replaces the old class-based (Class A/B/C) addressing with prefix-length notation: IP_address/prefix_length. The prefix length specifies how many bits of the 32-bit IPv4 address are the network portion — the remaining bits are host addresses within that subnet.</p>
+<p><strong>Reading /24 (most common subnet for plant networks):</strong> /24 means 24 bits are network, 8 bits are host. 2^8 = 256 total addresses; 254 usable hosts (subtract network address .0 and broadcast address .255). Example: 10.100.5.0/24 covers 10.100.5.1 through 10.100.5.254.</p>
+<p><strong>/16:</strong> 16 bits network, 16 bits host → 65,534 usable hosts. Common for large site networks.</p>
+<p><strong>/29:</strong> 29 bits network, 3 bits host → 6 usable hosts. Used for point-to-point links and very small segments (firewall DMZ with 2–6 hosts).</p>
+<p><strong>/30:</strong> 2 usable hosts. Standard for point-to-point WAN links between two routers.</p>
+
+<h2>Network Segmentation for OT Security</h2>
+<p>RFC 1918 private address space enables network segmentation for OT (Operational Technology) security — the practice of dividing the plant network into separate IP subnets separated by firewalls, with access control policies governing traffic between segments. IEC 62443-3-3 Zone and Conduit model implementation uses CIDR subnets to define zone boundaries: each zone gets its own CIDR block, and inter-zone traffic traverses a firewall conduit with ACL rules permitting only authorized protocol/port combinations. Example OT network segmentation using 10.x.x.x space: 10.0.1.0/24 — Field devices (PLCs, sensors), 10.0.2.0/24 — Control network (DCS workstations, HMIs), 10.0.3.0/24 — Operations network (historian, scheduling), 10.0.4.0/24 — DMZ (data aggregation servers), 10.0.5.0/24 — Enterprise/IT network. Each zone boundary has a firewall — east-west traffic is controlled, not just north-south to the internet.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-802-3-2022-ethernet-standard-guide",
+    title: "IEEE 802.3-2022: Ethernet Standard — Speed Variants, Twisted-Pair Physical Layers, and Industrial Ethernet",
+    category: "Cybersecurity / Networking",
+    readTime: "5 min read",
+    excerpt: "IEEE 802.3 defines Ethernet — the dominant wired networking standard from 10BASE-T to 400G. Here's a practical reference for the most common physical layer variants, their cable and distance requirements, and how IEEE 802.3bt enables high-power PoE for industrial devices and access control systems.",
+    tags: ["IEEE 802.3", "Ethernet", "Network Infrastructure", "Industrial Ethernet", "PoE", "10GBASE-T", "Network Standards", "Data Center Networking"],
+    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>IEEE 802.3 Standard Scope</h2>
+<p>IEEE 802.3-2022 (Ethernet) consolidates all Ethernet standards into a single comprehensive standard — from 10 Mbps (10BASE-T) to 400 Gbps (400GBASE-SR8). IEEE 802.3 defines the physical layer (PHY — cables, connectors, signal encoding) and the MAC (Media Access Control) layer (CSMA/CD for legacy half-duplex, now largely obsolete; full-duplex switched Ethernet eliminated CSMA/CD collisions). Each speed/medium variant has a clause number in 802.3 — the "802.3xx" designations (802.3ab, 802.3ae, etc.) refer to amendments that were later consolidated into the omnibus standard.</p>
+
+<h2>Common Physical Layer Variants</h2>
+<table>
+<tr><th>Standard</th><th>Speed</th><th>Medium</th><th>Max Distance</th></tr>
+<tr><td>100BASE-TX (Clause 25)</td><td>100 Mbps</td><td>Cat 5e or better</td><td>100 m</td></tr>
+<tr><td>1000BASE-T (Clause 40)</td><td>1 Gbps</td><td>Cat 5e or better</td><td>100 m</td></tr>
+<tr><td>1000BASE-SX (Clause 38)</td><td>1 Gbps</td><td>Multimode fiber (50µm)</td><td>550 m</td></tr>
+<tr><td>1000BASE-LX (Clause 38)</td><td>1 Gbps</td><td>Single-mode fiber</td><td>5 km</td></tr>
+<tr><td>10GBASE-T (Clause 55)</td><td>10 Gbps</td><td>Cat 6A or better</td><td>100 m</td></tr>
+<tr><td>10GBASE-SR (Clause 52)</td><td>10 Gbps</td><td>Multimode fiber (OM3)</td><td>300 m</td></tr>
+<tr><td>10GBASE-LR (Clause 52)</td><td>10 Gbps</td><td>Single-mode fiber</td><td>10 km</td></tr>
+<tr><td>25GBASE-T (Clause 98)</td><td>25 Gbps</td><td>Cat 8</td><td>30 m</td></tr>
+<tr><td>40GBASE-T (Clause 93)</td><td>40 Gbps</td><td>Cat 8</td><td>30 m</td></tr>
+</table>
+
+<h2>Power over Ethernet: IEEE 802.3bt</h2>
+<p>IEEE 802.3bt-2018 (Type 4 PoE — 4-Pair Power over Ethernet, "PoE++") delivers up to 90W of power over Cat 5e or better cabling — enabling high-power devices without separate power cabling: PTZ security cameras (30–60W), enterprise access points (60W), digital signage, video phones, and industrial sensors. Power delivery standards progression: 802.3af (Type 1, 15.4W), 802.3at (Type 2, 30W), 802.3bt (Type 3, 60W; Type 4, 90W). The powered device (PD) receives the specified wattage at its input — cable losses reduce what the power sourcing equipment (PSE, the switch) must deliver: a Type 4 PD receiving 90W requires the switch port to source up to 99.9W. Network switches with 802.3bt support must budget power carefully — a 48-port switch with all Type 4 PoE ports would require 48 × 99.9W = 4,795W of PoE budget, typically requiring a 6–7kW power supply plus overhead.</p>
+
+<h2>Industrial Ethernet</h2>
+<p>Standard IEEE 802.3 Ethernet (as used in office networks) is not deterministic — delivery time of any frame is not guaranteed. Industrial Ethernet protocols (PROFINET, EtherNet/IP, Modbus TCP, CC-Link IE) use standard 802.3 physical layer but add deterministic scheduling at the application layer: PROFINET IRT (Isochronous Real-Time) provides < 1 ms cycle times for motion control. Time-Sensitive Networking (TSN) standards (IEEE 802.1AS, 802.1Qbv, 802.1Qbu) are being incorporated into 802.3 infrastructure to add hardware-level determinism — enabling safety-critical control on standard Ethernet switches for the first time without proprietary protocols.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-802-11-2020-wifi-standard-guide",
+    title: "IEEE 802.11-2020: Wi-Fi Standards — 802.11ac vs 802.11ax (Wi-Fi 6), Security Protocols, and Industrial Wireless",
+    category: "Cybersecurity / Networking",
+    readTime: "5 min read",
+    excerpt: "IEEE 802.11-2020 consolidates all Wi-Fi standards — from 802.11n (Wi-Fi 4) through 802.11ax (Wi-Fi 6). Here's what differentiates Wi-Fi 6 from Wi-Fi 5, why WPA3 matters over WPA2, and the considerations for deploying wireless in industrial and nuclear facilities.",
+    tags: ["IEEE 802.11", "Wi-Fi 6", "802.11ax", "WPA3", "Wireless Security", "Industrial Wireless", "Network Infrastructure", "Wireless LAN"],
+    toolCta: { label: "Data center infrastructure and network planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>Wi-Fi Generation Designations</h2>
+<p>IEEE 802.11-2020 is the consolidated standard for all Wireless LAN (Wi-Fi) standards. The Wi-Fi Alliance's generational naming maps to specific 802.11 amendments:</p>
+<table>
+<tr><th>Wi-Fi Generation</th><th>802.11 Amendment</th><th>Max Speed</th><th>Frequency</th></tr>
+<tr><td>Wi-Fi 4</td><td>802.11n (2009)</td><td>600 Mbps</td><td>2.4/5 GHz</td></tr>
+<tr><td>Wi-Fi 5</td><td>802.11ac (2013)</td><td>3.5 Gbps</td><td>5 GHz only</td></tr>
+<tr><td>Wi-Fi 6</td><td>802.11ax (2019)</td><td>9.6 Gbps</td><td>2.4/5 GHz</td></tr>
+<tr><td>Wi-Fi 6E</td><td>802.11ax (6 GHz band)</td><td>9.6 Gbps</td><td>6 GHz</td></tr>
+<tr><td>Wi-Fi 7</td><td>802.11be (2024)</td><td>46 Gbps</td><td>2.4/5/6 GHz</td></tr>
+</table>
+
+<h2>What Wi-Fi 6 (802.11ax) Adds Over Wi-Fi 5</h2>
+<p>Wi-Fi 6 key improvements: OFDMA (Orthogonal Frequency Division Multiple Access) — allows a single AP to serve multiple clients simultaneously in a single transmission (vs Wi-Fi 5's single-client-per-transmission OFDM). This dramatically improves high-density environments (offices, warehouses, industrial floors with many devices). MU-MIMO expanded to 8 spatial streams (vs 4 in Wi-Fi 5) for uplink MU-MIMO (multiple clients transmitting to one AP simultaneously). BSS Coloring reduces interference from overlapping Wi-Fi networks in dense deployments by marking transmissions from different networks with different "colors" — client devices can ignore transmissions not intended for their BSS. Target Wake Time (TWT) — IoT and battery-powered devices negotiate scheduled wake times with the AP, dramatically reducing power consumption. Wi-Fi 6E adds the 6 GHz band (US: 1,200 MHz of new spectrum) — nearly eliminates interference and congestion since 6 GHz is Wi-Fi 6E only (no legacy devices).</p>
+
+<h2>Security: WPA3 Requirements</h2>
+<p>WPA3 (2018) is the current Wi-Fi security standard, required by Wi-Fi Alliance certification since 2020. WPA3 improvements over WPA2: Simultaneous Authentication of Equals (SAE) replaces Pre-Shared Key (PSK) handshake — SAE is resistant to offline dictionary attacks (each failed authentication requires interaction with the AP, not just a captured handshake). Forward secrecy: even if the passphrase is later compromised, captured traffic cannot be decrypted retrospectively. WPA3-Enterprise uses Suite B cryptography (192-bit security for federal and sensitive commercial use). WPA2 with AES-CCMP remains acceptable for secure networks with strong passphrase policies — but WPA2-TKIP is deprecated and must not be used.</p>
+
+<h2>Industrial and Nuclear Wireless Considerations</h2>
+<p>Industrial facilities face unique wireless challenges: metal structures cause multipath interference, high-power motors and VFDs generate RF noise in the ISM bands (2.4 GHz and 5.8 GHz — same frequencies as Wi-Fi), and critical systems require guaranteed connectivity. For nuclear D&D: NRC guidance (RIS 2016-07) recommends that wireless communications used for safety-critical functions (remote radiation monitoring, worker safety tracking) use dedicated licensed spectrum rather than unlicensed ISM bands. Wireless video surveillance, worker dose tracking, and remote camera systems using Wi-Fi are common in D&D applications — they must be evaluated for cyber security per 10 CFR 73.54 if they interface with CDAs.
+    `.trim(),
+  },
+
+  {
+    slug: "itil-4-service-management-guide",
+    title: "ITIL 4 (2019): IT Service Management — The Service Value System, Four Dimensions, and Key ITSM Practices",
+    category: "IT Management",
+    readTime: "5 min read",
+    excerpt: "ITIL 4 is the most widely adopted IT service management framework — replacing the ITIL v3 lifecycle with a Service Value System and 34 management practices. Here's what the SVS is, how the four dimensions prevent siloed thinking, and which ITIL practices matter most for nuclear facilities and data centers.",
+    tags: ["ITIL 4", "IT Service Management", "ITSM", "Service Value System", "Incident Management", "Change Management", "CMDB", "Service Desk"],
+    toolCta: { label: "Data center infrastructure planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>ITIL 4 vs ITIL v3</h2>
+<p>ITIL 4 (2019) replaced the ITIL v3 Service Lifecycle (Service Strategy, Service Design, Service Transition, Service Operation, Continual Service Improvement) with a more flexible and integrated framework — the Service Value System (SVS). The SVS recognizes that value creation requires coordination across the entire organization, not sequential lifecycle phases. ITIL 4 also explicitly integrates with Agile, DevOps, and Lean — addressing the criticism that ITIL v3 was too process-heavy for modern delivery organizations. The ITIL 4 Foundation certification remains the most widely held IT management certification globally, required by many IT service provider contracts and a prerequisite for most ITSM implementation roles.</p>
+
+<h2>The Service Value System</h2>
+<p>The SVS has five components: Opportunity/Demand (inputs), Guiding Principles (7 principles that guide decision-making — Focus on Value, Start Where You Are, Progress Iteratively with Feedback, Collaborate and Promote Visibility, Think and Work Holistically, Keep It Simple and Practical, Optimize and Automate), Governance (oversight and accountability), Service Value Chain (the operational model connecting demand to value delivery), Practices (34 management practices), and Value/Outcomes (outputs). The Service Value Chain activities: Plan, Improve, Engage (customer/stakeholder interaction), Design and Transition, Obtain/Build (acquire or develop services), Deliver and Support. These activities are not sequential — they combine differently for different types of work (new service deployment vs. incident response vs. continual improvement).</p>
+
+<h2>Key ITIL Practices for Nuclear Facilities</h2>
+<p><strong>Incident Management:</strong> Restore normal service operation as quickly as possible after an unplanned interruption. For nuclear D&D: incident management procedures for SCADA outages, radiation monitoring system failures, or worker safety system interruptions. ITIL defines: incident categorization/prioritization by impact and urgency, escalation paths (functional and hierarchical), target resolution times per priority level, and post-incident review for major incidents.</p>
+<p><strong>Change Enablement (formerly Change Management):</strong> Ensure changes are implemented with minimum risk and disruption. Critical for nuclear facilities: changes to safety-significant software or instrument systems require formal change authorization (in ITIL terms, a Change Advisory Board — CAB) coordinated with the plant's Configuration Control Board (CCB) per 10 CFR 73.54 and NQA-1 requirements. Standard changes (pre-authorized, low-risk, routine): OS patch updates on non-CDA systems. Normal changes: require CAB approval, risk assessment, rollback plan. Emergency changes: abbreviated process for urgent fixes, retroactive CAB review.</p>
+<p><strong>Configuration Management (Service Configuration Management):</strong> Maintains the Configuration Management Database (CMDB) — the repository of all Configuration Items (CIs) and their relationships. For a nuclear facility IT environment: CMDB maps servers, network devices, software, and their dependencies on safety system networks — essential for impact assessment when a change or incident threatens to affect CDA systems.</p>
+<p><strong>Problem Management:</strong> Identify and eliminate the root cause of recurring incidents. Prevents the same incident type from recurring — reducing overall incident volume and mean time between failures (MTBF). Post-incident root cause analysis using 5-Why or Fishbone (Ishikawa) analysis.
+    `.trim(),
+  },
+
+  {
+    slug: "dora-accelerate-devops-metrics-guide",
+    title: "DORA / Accelerate: The Four Key DevOps Metrics — Deployment Frequency, Lead Time, MTTR, and Change Failure Rate",
+    category: "Software Engineering",
+    readTime: "5 min read",
+    excerpt: "The DORA (DevOps Research and Assessment) metrics from Nicole Forsgren's Accelerate (2018) define four key measures of software delivery performance — and the research shows that high performers on all four are 2× more likely to achieve commercial goals. Here's how to measure each metric and what Elite vs Low performer benchmarks look like.",
+    tags: ["DORA Metrics", "DevOps", "Deployment Frequency", "Lead Time", "MTTR", "Change Failure Rate", "Accelerate", "Software Engineering"],
+    toolCta: { label: "Software quality and cybersecurity compliance tracking:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>The DORA Research Basis</h2>
+<p>The DORA metrics (2018) emerged from six years of research by Dr. Nicole Forsgren, Gene Kim, and Jez Humble published in Accelerate (2018). The research surveyed over 23,000 technology professionals across 1,900 organizations to identify what actually distinguishes high-performing technology organizations from low performers. The research found that four metrics — when measured together — predict both IT performance and organizational performance (revenue, profitability, market share, customer satisfaction). The DORA metrics are now industry-standard DevOps performance benchmarks — used by Google Cloud, DORA (acquired by Google), and the State of DevOps Report. For software teams supporting nuclear D&D programs (dose calculation software, project management tools, data management systems), DORA metrics provide the vocabulary for performance measurement and improvement discussions with operations leadership.</p>
+
+<h2>The Four DORA Metrics</h2>
+<p><strong>Deployment Frequency:</strong> How often the organization successfully deploys to production. Measures: releases per day/week/month. Elite performers: multiple times per day. High: between once per day and once per week. Medium: between once per week and once per month. Low: between once per month and once every six months. Improvement path: automate deployment pipelines (CI/CD), break large releases into smaller increments, reduce manual approval bottlenecks. For safety-critical nuclear software: deployment frequency is limited by regulatory requirements (NRC review, 10 CFR 50.59 screening) — the metric applies to non-safety software supporting D&D project management.</p>
+<p><strong>Lead Time for Changes:</strong> Time from code committed to production deployment. Measures: median time from git commit (or equivalent) to production. Elite: less than 1 hour. High: between 1 day and 1 week. Medium: between 1 week and 1 month. Low: between 1 month and 6 months. Improvement path: automated testing (reduces manual QA wait time), trunk-based development (reduces merge queue time), feature flags (deploy code before enabling features).</p>
+<p><strong>Change Failure Rate:</strong> Percentage of deployments that cause a production incident requiring hotfix, rollback, or patch. Measures: incidents / total deployments. Elite: 0–15%. High: 0–15% (Elite and High have same range — both are low). Medium: 16–30%. Low: 16–30%. Unlike the other three metrics, Elite and High performers are not distinguished by change failure rate — both achieve below 15%. Improvement path: automated testing (unit, integration, end-to-end), feature flags (enable for subset of users to detect problems early), canary deployments.</p>
+<p><strong>Mean Time to Restore (MTTR):</strong> Time to restore service after a production incident. Elite: less than 1 hour. High: less than 1 day. Medium: between 1 day and 1 week. Low: between 1 week and 1 month. Improvement path: improved observability (monitoring, logging, tracing — detect and diagnose faster), documented runbooks, practiced incident response procedures, on-call rotation with clear escalation paths.
+    `.trim(),
+  },
+
+  {
+    slug: "ipc-2221b-pcb-design-standard-guide",
+    title: "IPC-2221B: PCB Generic Design Standard — Trace Width, Clearance, and Layer Stack-Up for Electronic Assemblies",
+    category: "Electrical / Electronics",
+    readTime: "5 min read",
+    excerpt: "IPC-2221B is the generic standard for printed circuit board design — covering trace width for current carrying capacity, minimum clearance between conductors based on voltage, via design, and the layer stack-up considerations that determine signal integrity. Here's the trace width formula and the voltage-to-clearance table every PCB designer uses.",
+    tags: ["IPC-2221B", "PCB Design", "Trace Width", "PCB Clearance", "Printed Circuit Board", "Electronics Design", "IPC Standards", "Signal Integrity"],
+    toolCta: { label: "Electrical design and tolerance reference tools:", text: "Tolerance Calculator →", path: "/tolerance-calculator" },
+    content: `
+<h2>IPC-2221B Scope</h2>
+<p>IPC-2221B-2012 (Generic Standard on Printed Board Design) is the base standard for PCB design requirements — applicable to all PCB types (rigid, flexible, rigid-flex, multilayer). It specifies minimum design requirements that ensure boards can be fabricated reliably and perform their intended function. IPC-2221B is used alongside IPC-2222 (rigid PCBs), IPC-2223 (flexible PCBs), and IPC-2226 (HDI boards). For contract electronics manufacturing, the IPC-2221B requirements are the baseline the manufacturer expects — designs that violate IPC-2221B minimums may be rejected or quoted at premium due to manufacturing difficulty. NASA-STD-8739.3 (soldered electrical connections for space applications) and IPC-A-600 (PCB acceptability) reference IPC-2221B as the design foundation.</p>
+
+<h2>Trace Width for Current Capacity</h2>
+<p>Trace width must be sufficient to carry the design current without excessive temperature rise. IPC-2221B Tables 6-1 and 6-2 (internal vs external traces — external traces on surface layers have better heat dissipation than internal layers) provide minimum trace width vs current vs acceptable temperature rise. The underlying formula (IPC-2221B Appendix A):</p>
+<p>I = k × ΔT^0.44 × A^0.725</p>
+<p>Where: I = maximum current (A), ΔT = maximum allowable temperature rise above ambient (°C), A = cross-sectional area of trace (mils²) = (trace width × copper thickness), k = 0.048 for internal traces, 0.048 × 1.15 = 0.0548 for external traces.</p>
+<p>For a 1 oz copper (35 µm = 1.4 mil thick) trace carrying 2A with max 10°C rise: A_required = (2 / (0.0548 × 10^0.44))^(1/0.725) / 1.4 = approximately 31 mils² / 1.4 = 22 mils wide. In metric: 22 mil × 0.0254 mm/mil = 0.56 mm trace width. Online IPC-2221 calculators (based on the IPC formulas or empirical tables) are the fastest way to determine trace width for any current and temperature rise requirement.</p>
+
+<h2>Conductor Clearance vs Voltage</h2>
+<p>IPC-2221B Table 6-4 specifies minimum clearance between conductors based on the maximum peak voltage between them and the usage environment (B1 = uncoated boards in non-condensing environments, B2 = coated boards, B3 = coated boards in condensing environments). Key values for B1 (uncoated, non-condensing — most commercial products):</p>
+<table>
+<tr><th>Peak Voltage</th><th>Min Clearance (B1) External</th><th>Min Clearance (B1) Internal</th></tr>
+<tr><td>0–15V</td><td>0.05 mm (2 mil)</td><td>0.05 mm</td></tr>
+<tr><td>16–30V</td><td>0.05 mm</td><td>0.05 mm</td></tr>
+<tr><td>31–50V</td><td>0.6 mm</td><td>0.1 mm</td></tr>
+<tr><td>51–100V</td><td>0.6 mm</td><td>0.1 mm</td></tr>
+<tr><td>101–170V</td><td>1.25 mm</td><td>0.1 mm</td></tr>
+<tr><td>301–500V</td><td>2.5 mm</td><td>0.6 mm</td></tr>
+</table>
+<p>Safety-critical designs (medical, aerospace, industrial) use IPC-2221B Table 6-4B (reinforced insulation requirements per IEC 60950/62368) which have significantly larger clearance requirements — double insulation requires 2× basic clearance. For AC mains (120VAC, 170V peak): external trace clearance minimum 1.25mm for basic insulation — many designs use 2.5–3mm for manufacturing margin.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-60062-resistor-capacitor-color-codes-guide",
+    title: "IEC 60062: Resistor and Capacitor Color Codes and Marking Codes — Reading Any Component in 30 Seconds",
+    category: "Electrical / Electronics",
+    readTime: "4 min read",
+    excerpt: "IEC 60062 defines the color band system for resistors and the alphanumeric codes on capacitors — the fundamental electronics literacy that lets any technician read component values from the part itself. Here's the complete 4-band and 5-band resistor color code and how to decode capacitor marking codes.",
+    tags: ["IEC 60062", "Resistor Color Code", "Capacitor Code", "Component Marking", "Electronics", "Passive Components", "Circuit Assembly", "PCB Repair"],
+    toolCta: { label: "Electronic component and circuit reference:", text: "Tolerance Calculator →", path: "/tolerance-calculator" },
+    content: `
+<h2>Resistor Color Bands: 4-Band and 5-Band</h2>
+<p>IEC 60062-2016 (Marking Codes for Resistors and Capacitors) standardizes the color band system for carbon film, metal film, and wirewound resistors. Reading is always from the end with bands closest together (left to right). For most hobbyist and common resistors, 4-band color code applies; precision resistors (1% or 0.1% tolerance) use 5-band.</p>
+<p><strong>Color to digit:</strong> Black=0, Brown=1, Red=2, Orange=3, Yellow=4, Green=5, Blue=6, Violet=7, Gray=8, White=9. Mnemonic: "Brilliant Boys Rave Over Young Girls But Violet Gives Willingly" (or dozens of other mnemonics).</p>
+<p><strong>4-Band resistor:</strong> Band 1 = 1st digit, Band 2 = 2nd digit, Band 3 = Multiplier (10^n), Band 4 = Tolerance. Example: Brown-Black-Red-Gold = 1, 0, ×100, ±5% = 1,000Ω = 1kΩ at ±5%. Red-Red-Orange-Gold = 2, 2, ×1000 = 22,000Ω = 22kΩ ±5%.</p>
+<p><strong>5-Band resistor (precision):</strong> Bands 1-2-3 = three digits, Band 4 = Multiplier, Band 5 = Tolerance. Example: Brown-Black-Black-Red-Brown = 1, 0, 0, ×100, ±1% = 10,000Ω = 10kΩ ±1%. Tolerance band colors: Gold = ±5%, Silver = ±10%, Brown = ±1%, Red = ±2%, Green = ±0.5%, Blue = ±0.25%, Violet = ±0.1%.</p>
+
+<h2>Capacitor Marking Codes</h2>
+<p>Small ceramic and film capacitors use a 3-character alphanumeric code stamped on the body. Format: Two digits + one letter, all in picofarads (pF) with a multiplier:</p>
+<p>First two digits = significant figures. Third character = multiplier (same as resistor system but in pF): J=none(×1), K=×100, Μ=×1000, N=×10, P=×100 — actually the IEC 60062 letter codes are: A=×1, B=×10, C=×100, D=×1000, E=×10000. Or in the EIA/ANSI system (most common on through-hole capacitors): 103 = 10 × 10^3 = 10,000 pF = 10 nF = 0.01 µF; 104 = 10 × 10^4 = 100,000 pF = 100 nF = 0.1 µF; 472 = 47 × 10^2 = 4,700 pF = 4.7 nF.</p>
+<p>Voltage rating codes on small capacitors: Often single letter: Z=10V, Y=16V, 3=25V, 4=40V, 5=50V, 6=63V, 7=100V — varies by manufacturer. Check the manufacturer datasheets for voltage code interpretation if not clear from the marking.</p>
+<p>Electrolytic capacitors: Always marked with value (µF) and voltage directly (e.g., "100µF 25V"). The negative terminal is marked with "-" stripe on the capacitor body. Polarity MUST be observed — reversed polarity causes gas generation, swelling, and explosive failure in aluminum electrolytic capacitors.
+    `.trim(),
+  },
+
+  {
+    slug: "snia-dictionary-raid-storage-guide",
+    title: "SNIA Dictionary / RAID Advisory Board: RAID Levels, Storage Terms, and Data Center Storage Architecture Reference",
+    category: "Data Center",
+    readTime: "5 min read",
+    excerpt: "The SNIA (Storage Networking Industry Association) Dictionary standardizes storage industry terminology — and the RAID Advisory Board defined the RAID levels that every storage system still uses. Here's what RAID 0, 1, 5, 6, and 10 actually protect against, and how to choose the right RAID level for performance vs redundancy requirements.",
+    tags: ["SNIA", "RAID", "Storage Architecture", "Data Center Storage", "RAID 5", "RAID 6", "Redundancy", "Storage Networking"],
+    toolCta: { label: "Data center infrastructure planning and sizing:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>SNIA and Storage Standards</h2>
+<p>The Storage Networking Industry Association (SNIA) publishes the SNIA Dictionary — the definitive glossary of storage industry terminology covering storage networking (SAN, NAS, iSCSI, FC), RAID, file systems, and cloud storage concepts. The SNIA's RAID Advisory Board (RAB, now part of SNIA) defined and standardized the RAID levels (0-6) in the early 1990s — the taxonomy that all storage vendors use to describe drive array redundancy. Understanding RAID levels is fundamental to data center storage design, disaster recovery planning, and RTO/RPO analysis.</p>
+
+<h2>RAID Level Comparison</h2>
+<table>
+<tr><th>RAID Level</th><th>Min Drives</th><th>Redundancy</th><th>Usable Capacity</th><th>Performance</th></tr>
+<tr><td>RAID 0 (Stripe)</td><td>2</td><td>None — ANY drive failure loses all data</td><td>100% (N drives × capacity)</td><td>Highest read/write</td></tr>
+<tr><td>RAID 1 (Mirror)</td><td>2</td><td>1 drive failure</td><td>50%</td><td>Good read, write = single drive</td></tr>
+<tr><td>RAID 5 (Stripe + Parity)</td><td>3</td><td>1 drive failure</td><td>(N-1)/N</td><td>Good read, write penalty</td></tr>
+<tr><td>RAID 6 (Double Parity)</td><td>4</td><td>2 drive failure</td><td>(N-2)/N</td><td>Good read, write penalty (larger)</td></tr>
+<tr><td>RAID 10 (Mirror + Stripe)</td><td>4</td><td>1 drive per mirror pair</td><td>50%</td><td>Highest read/write of redundant options</td></tr>
+</table>
+
+<h2>Choosing the Right RAID Level</h2>
+<p><strong>RAID 0:</strong> Never use for data that matters. Use only for scratch storage (render farm temp files, encoding buffers) where performance matters and data loss is acceptable. The probability of data loss = 1 − (1 − p_drive)^N where p_drive is annual drive failure probability. For 10 drives at 2% annual failure probability: probability of losing the entire array in a year = 1 − 0.98^10 = 18%. RAID 0 is a liability.</p>
+<p><strong>RAID 5:</strong> The classic choice for read-heavy workloads (file servers, object storage). Write penalty: every write requires reading the parity stripe and writing both data and new parity — 4 I/O operations for 1 logical write. RAID 5 risk: during a drive rebuild (rebuilding from parity after a drive failure), the array reads every other drive — if any second drive fails during rebuild (increasingly likely as drives get larger and rebuild times extend to 24+ hours for large drives), all data is lost. For modern large-capacity drives (8TB+), RAID 5 is increasingly risky. RAID 6 or RAID 10 is recommended for production storage with large drives.</p>
+<p><strong>RAID 6:</strong> Double parity survives 2 simultaneous drive failures — tolerates one additional failure during rebuild. Write penalty is larger than RAID 5 (6 I/O per write vs 4). Recommended for archive/nearline storage with large-capacity drives where rebuild time risk is the primary concern.</p>
+<p><strong>RAID 10:</strong> Best performance of redundant options — no parity calculation write penalty. Most expensive per usable TB (50% overhead). Best for: databases (high random write), VMs with mixed I/O, any latency-sensitive application. The combination of performance, reliability, and fast rebuild (rebuild from mirror, not parity — much faster) makes RAID 10 the default for high-performance production storage in data centers.
+    `.trim(),
+  },
+
+  {
+    slug: "rfc-793-tcp-protocol-networking-guide",
+    title: "RFC 793 / TCP: Transmission Control Protocol — Three-Way Handshake, Flow Control, and Why TCP Matters for Industrial Networks",
+    category: "Cybersecurity / Networking",
+    readTime: "5 min read",
+    excerpt: "RFC 793 defined TCP — the protocol that makes the internet reliable. Here's how the three-way handshake works, what TCP flow control and congestion control do, and why industrial Ethernet protocols built on TCP/IP behave differently from UDP-based real-time protocols.",
+    tags: ["RFC 793", "TCP", "Three-Way Handshake", "Flow Control", "Network Protocol", "Industrial Networking", "Modbus TCP", "EtherNet/IP"],
+    toolCta: { label: "Data center network planning tools:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>TCP's Fundamental Service</h2>
+<p>RFC 793 (Transmission Control Protocol, 1981, updated by RFC 5681 for congestion control) defines TCP — the connection-oriented, reliable, ordered, byte-stream transport protocol that underlies HTTP, HTTPS, SMTP, FTP, SSH, Modbus TCP, EtherNet/IP, OPC-UA, and virtually all application protocols that require reliable delivery. TCP provides: reliability (all data delivered, not just best-effort), ordering (data arrives in the same order it was sent), error detection (checksum on every segment), and flow control (sender rate limited to receiver's capacity). These properties come at a cost: latency (connection establishment, acknowledgment round-trips) and processing overhead (state machine per connection). UDP (RFC 768) provides best-effort delivery without reliability — appropriate for real-time audio/video, gaming, and time-critical industrial control where a slightly old value is better than a delayed accurate value.</p>
+
+<h2>The Three-Way Handshake</h2>
+<p>TCP connections are established with a three-way handshake before any application data is exchanged:</p>
+<ol>
+<li><strong>SYN:</strong> Client sends TCP segment with SYN flag set, ISN (Initial Sequence Number) — a random 32-bit number that starts the sequence numbering for this connection. "I want to open a connection. My sequence numbers start at X."</li>
+<li><strong>SYN-ACK:</strong> Server responds with SYN and ACK flags set. Acknowledges client's ISN (ACK = client_ISN + 1), provides its own ISN. "Received your SYN. My sequence numbers start at Y. Send me sequence X+1 next."</li>
+<li><strong>ACK:</strong> Client acknowledges server's ISN (ACK = server_ISN + 1). Connection is now ESTABLISHED — both sides have synchronized sequence numbers. Application data transfer begins.</li>
+</ol>
+<p>Latency cost: one full round-trip time (RTT) before any application data. For connections to a server 50ms away (100ms RTT), the TCP handshake adds 100ms before the first HTTP request can be sent. This is why QUIC (HTTP/3) eliminates the TCP handshake by using UDP with built-in reliability — reducing connection setup latency by one RTT.</p>
+
+<h2>TCP Flow Control and Industrial Implications</h2>
+<p>TCP flow control prevents a fast sender from overwhelming a slow receiver — the receiver advertises a "receive window" (rwnd) — the buffer space it has available. The sender can only have that many unacknowledged bytes in flight. When the receive window shrinks (buffer filling up), the sender slows down automatically. For industrial control protocols over Modbus TCP or EtherNet/IP: TCP flow control means that if a SCADA server falls behind processing PLC data (full receive buffer), the PLC's Modbus TCP sends are delayed — the PLC appears to "stall." This can cause control loop timing problems if the SCADA system's processing rate is not matched to the PLC update rate. UDP-based real-time protocols (PROFINET IRT, EtherCAT) avoid this by using UDP or custom link-layer protocols without TCP's flow control mechanism.
+    `.trim(),
+  },
+
+  {
+    slug: "posix-1-2017-unix-standard-guide",
+    title: "POSIX.1-2017: The Unix/Linux API Standard — What POSIX Compliance Means and Why It Matters for Safety-Critical Software",
+    category: "Software Engineering",
+    readTime: "5 min read",
+    excerpt: "POSIX.1-2017 (IEEE Std 1003.1) defines the standard API for Unix and Linux systems — covering file I/O, processes, threads, signals, and real-time scheduling. Here's what POSIX compliance guarantees for software portability, and why real-time POSIX features matter for deterministic industrial and nuclear control software.",
+    tags: ["POSIX", "Linux API", "Unix Standard", "Software Portability", "Real-Time", "POSIX Threads", "Software Engineering", "Embedded Systems"],
+    toolCta: { label: "Software quality and compliance tracking tools:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>POSIX: Portable Operating System Interface</h2>
+<p>POSIX.1-2017 (IEEE Std 1003.1-2017, also published as The Open Group Base Specifications Issue 7, 2018 Edition) is the standard that defines the application programming interface (API) for Unix-compatible operating systems. A POSIX-compliant OS guarantees that programs written to POSIX APIs will compile and run correctly — enabling software portability across Linux, macOS, AIX, HP-UX, Solaris, and any other POSIX-certified OS. Windows is not POSIX-compliant natively (WSL — Windows Subsystem for Linux — provides POSIX compatibility on Windows). Nuclear and industrial control software written to POSIX APIs runs on any POSIX-certified real-time OS (QNX, LynxOS, VxWorks POSIX-compatible profile) without modification to OS-level calls.</p>
+
+<h2>Key POSIX API Domains</h2>
+<p><strong>File I/O:</strong> open(), read(), write(), close(), lseek() — the fundamental file operations. POSIX guarantees: read() returns exactly what was written, write() is atomic for writes ≤ PIPE_BUF (512 bytes minimum), file descriptors are integers inherited across fork(). For safety-critical software logging: POSIX fsync() flushes file data and metadata to disk (important for write-through journals in radiation monitoring databases).</p>
+<p><strong>Process management:</strong> fork(), exec(), wait(), exit(). POSIX fork creates an exact copy of the current process — the basis for Unix process management, daemon creation, and server architecture. fork()+exec() is the standard way to launch a subprocess.</p>
+<p><strong>Threads (pthreads):</strong> pthread_create(), pthread_mutex_lock(), pthread_mutex_unlock(), pthread_cond_wait(). The POSIX threads (pthreads) API provides portable multithreading. Mutex and condition variables are the primary synchronization primitives — correct mutex usage (always unlock, check return values) is the foundation of thread-safe code.</p>
+<p><strong>Real-Time Extensions (POSIX.1b, now Part of 1003.1):</strong> The features that matter for industrial and nuclear control software: SCHED_FIFO and SCHED_RR scheduling policies (deterministic real-time scheduling — a SCHED_FIFO thread at priority 90 will always preempt SCHED_OTHER threads, guaranteeing worst-case latency bounds), posix_memlatch() (lock all process memory to prevent page faults during real-time execution), clock_gettime() with CLOCK_REALTIME and CLOCK_MONOTONIC (nanosecond-resolution timestamps for precise timing and logging), mq_send()/mq_receive() (POSIX message queues for deterministic inter-process communication).</p>
+
+<h2>POSIX Compliance for Nuclear Software Qualification</h2>
+<p>DOE nuclear facilities and NRC-regulated plants that develop site-specific software (dose calculation codes, SCADA interfaces, tracking systems) benefit from POSIX compliance: the software can be executed on POSIX-certified operating systems that have demonstrated verification and validation (V&V) procedures per IEEE 1012 (Software Verification and Validation). The OS vendor's POSIX certification (by The Open Group) provides evidence that the OS API behaves predictably — reducing the V&V burden for the application layer by providing a certified, standardized runtime environment.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-iec-25010-software-quality-model-guide",
+    title: "ISO/IEC 25010:2011: Software Quality Model — The Eight Quality Characteristics and Measuring Software Quality",
+    category: "Software Engineering",
+    readTime: "5 min read",
+    excerpt: "ISO/IEC 25010 defines the eight quality characteristics for software products — from functional suitability and performance efficiency through maintainability and security. Here's how to use the quality model to specify measurable software quality requirements and evaluate vendor software against objective criteria.",
+    tags: ["ISO 25010", "Software Quality", "Quality Model", "Software Testing", "SQuaRE", "Software Requirements", "Maintainability", "Reliability"],
+    toolCta: { label: "Software quality and compliance tracking:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>ISO 25010 and the SQuaRE Series</h2>
+<p>ISO/IEC 25010:2011 (Systems and Software Engineering — Systems and Software Quality Requirements and Evaluation — System and Software Quality Models) is the product quality model in the SQuaRE (Systems and Software Quality Requirements and Evaluation) series. It replaces ISO 9126, which was the previous software quality standard. The 25010 quality model provides: a framework for specifying software quality requirements (what properties must the software have?), evaluation criteria for comparing software products (how does vendor A's product compare to vendor B's?), and a quality measurement framework (how do you measure whether a quality requirement is met?). The model is used in software procurement specifications, software engineering contracts, and quality assurance programs for safety-significant software in nuclear and industrial applications.</p>
+
+<h2>The Eight Quality Characteristics</h2>
+<p><strong>1. Functional Suitability:</strong> Does the software do what it's supposed to do? Sub-characteristics: Functional Completeness (all required functions implemented), Functional Correctness (correct results for intended use cases), Functional Appropriateness (functions facilitate achievement of user goals). Measure: test coverage of functional requirements, defect density for functional failures.</p>
+<p><strong>2. Performance Efficiency:</strong> Resources consumed relative to performance delivered under stated conditions. Sub-characteristics: Time Behavior (response times, throughput), Resource Utilization (CPU, memory, disk, network usage), Capacity (maximum throughput or storage limits). Measure: response time at 90th percentile under load testing, CPU utilization at peak load.</p>
+<p><strong>3. Compatibility:</strong> Ability to exchange information or perform functions in a shared environment. Sub-characteristics: Co-existence (no interference with other software sharing resources), Interoperability (exchange data with other systems). Critical for industrial control systems: interoperability with SCADA protocols (OPC-UA, Modbus, PROFINET).</p>
+<p><strong>4. Usability:</strong> Effectiveness, efficiency, and satisfaction with which users can achieve goals. Sub-characteristics: Appropriateness Recognizability (users can recognize suitability for their needs), Learnability, Operability, User Error Protection, Accessibility. Measure: task completion rate in usability testing, time-on-task, error rate.</p>
+<p><strong>5. Reliability:</strong> System performs specified functions under specified conditions for a specified period. Sub-characteristics: Maturity (frequency of failures in normal operation), Availability (uptime), Fault Tolerance (correct operation despite hardware/software faults), Recoverability (restore state after failure). Measure: MTBF, MTTR, availability = uptime/(uptime+downtime).</p>
+<p><strong>6. Security:</strong> Protect information and data, prevent unauthorized access. Sub-characteristics: Confidentiality, Integrity, Non-repudiation, Accountability, Authenticity. The security characteristics map to NIST 800-53 control families — confidentiality → AC (Access Control), integrity → SI (System and Information Integrity), non-repudiation → AU (Audit and Accountability).</p>
+<p><strong>7. Maintainability:</strong> Ease of modification to correct defects, improve performance, or adapt to changed environment. Sub-characteristics: Modularity, Reusability, Analysability (diagnosability), Modifiability, Testability. For safety-critical nuclear software: high testability (the ability to write unit tests and verify individual components) reduces V&V cost and improves confidence in modifications.</p>
+<p><strong>8. Portability:</strong> Ease of transferring to different hardware/software environments. Sub-characteristics: Adaptability, Installability, Replaceability. POSIX compliance (IEEE 1003.1) directly supports portability across Unix/Linux environments.
+    `.trim(),
+  },
+
+  {
+    slug: "semantic-versioning-2-0-0-software-versioning",
+    title: "Semantic Versioning 2.0.0 (SemVer): MAJOR.MINOR.PATCH — How Version Numbers Communicate API Changes",
+    category: "Software Engineering",
+    readTime: "4 min read",
+    excerpt: "Semantic Versioning 2.0.0 defines the MAJOR.MINOR.PATCH versioning system used by npm, PyPI, Maven, and virtually every modern software package manager. Here's what each version number increment means, why it matters for dependency management, and how pre-release and build metadata suffixes work.",
+    tags: ["SemVer", "Semantic Versioning", "Software Versioning", "Package Management", "API Compatibility", "Software Engineering", "Dependency Management", "npm"],
+    toolCta: { label: "Software quality and compliance tracking:", text: "NIST 800-171 Compliance →", path: "/nist-800-171" },
+    content: `
+<h2>Why Version Numbers Matter</h2>
+<p>Semantic Versioning 2.0.0 (semver.org, 2013) defines a precise versioning convention that communicates the nature of changes in a software release. Without a standard, version numbers are arbitrary — "2.0" could mean anything from "one small bug fix" to "completely rewritten, nothing is backward compatible." SemVer gives version numbers a specific meaning that package managers (npm, pip, cargo, Maven) use to automatically resolve compatible dependency versions. All major package registries — npm (JavaScript), PyPI (Python), crates.io (Rust), RubyGems, Packagist (PHP), NuGet (.NET) — enforce or strongly recommend SemVer for published packages.</p>
+
+<h2>MAJOR.MINOR.PATCH Rules</h2>
+<p><strong>PATCH (third number):</strong> Bug fixes that maintain backward compatibility. "I fixed something that was broken; nothing that was working will break." Increment PATCH when: fixing a bug without changing any public API. Example: 2.3.7 → 2.3.8 (fixed null pointer exception in edge case). Consumers can safely upgrade to any higher PATCH version without testing.</p>
+<p><strong>MINOR (second number):</strong> New features added in a backward-compatible manner. "I added something new; nothing that was working will break." Increment MINOR when: adding new public API functions, adding new optional parameters to existing functions, deprecating (but not removing) existing API. Example: 2.3.8 → 2.4.0 (added new export function). PATCH resets to 0. Consumers can generally upgrade safely but should review release notes for new features they may want to use.</p>
+<p><strong>MAJOR (first number):</strong> Breaking changes — incompatible API modifications. "Something that worked before may not work now." Increment MAJOR when: removing a public API function, changing function signature in an incompatible way, changing return type, changing behavior in a way that breaks existing callers. Example: 2.4.0 → 3.0.0 (removed deprecated legacy functions). MINOR and PATCH reset to 0. Consumers must review migration guide and update their code before upgrading.</p>
+<p><strong>MAJOR=0 (0.y.z):</strong> Initial development — anything may change at any time. Version 0.x is explicitly not stable API. Do not use 0.x packages in production if API stability matters.</p>
+
+<h2>Pre-release and Build Metadata</h2>
+<p>Pre-release version: 2.4.0-alpha.1, 2.4.0-beta.2, 2.4.0-rc.1. Pre-release versions have lower precedence than the release version (2.4.0-rc.1 &lt; 2.4.0). Package manager version ranges typically exclude pre-release versions unless explicitly requested — ^2.3.0 would not automatically install 2.4.0-alpha.1. Build metadata: 2.4.0+20240101. Build metadata is ignored for version precedence — two builds with the same MAJOR.MINOR.PATCH but different build metadata are considered the same version for compatibility purposes. Used for: build timestamp, git commit hash, CI build number embedded in the version string for traceability without affecting dependency resolution.
+
+<h2>SemVer in Package.json Range Specifiers</h2>
+<p>npm package.json uses SemVer range specifiers: ^2.3.0 (caret) — compatible with 2.x.x; allows MINOR and PATCH updates but not MAJOR. ~2.3.0 (tilde) — approximately equivalent; allows PATCH updates but not MINOR or MAJOR. 2.3.0 (exact) — only this specific version. >=2.3.0 <3.0.0 — explicit range. For production dependencies in safety-critical software: use exact versions (lock files) or tightly bounded ranges to prevent unintended dependency updates from affecting validated software behavior.
+    `.trim(),
+  },
+
+  {
+    slug: "nec4-2017-engineering-contract-guide",
+    title: "NEC4 (2017): Engineering and Construction Contract — Activity Schedules, Compensation Events, and the Early Warning System",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "NEC4 (the Engineering and Construction Contract, 4th edition) is the UK's dominant engineering contract form — used on major infrastructure projects worldwide. Here's how the activity schedule determines payment, what qualifies as a compensation event, and how NEC's early warning system proactively manages project risk.",
+    tags: ["NEC4", "Engineering Contract", "Compensation Events", "Activity Schedule", "Early Warning", "Construction Contracts", "Project Controls", "NEC Contract"],
+    toolCta: { label: "Project schedule and EVM management tools:", text: "EVM Calculator →", path: "/evm-calculator" },
+    content: `
+<h2>NEC4 Contract Structure</h2>
+<p>NEC4 (New Engineering Contract, 4th edition, 2017) is published by ICE (Institution of Civil Engineers) and is the preferred contract form for UK government projects (mandated for UK central government construction projects by the Construction Playbook, 2020) and widely used internationally. NEC4 consists of a set of core clauses (applicable to all NEC4 contracts) plus six main options (A through F) determining the pricing mechanism: Option A (priced contract with activity schedule — lump sum per activity), Option B (priced contract with bill of quantities), Option C (target contract with activity schedule), Option D (target contract with bill of quantities), Option E (cost-reimbursable), Option F (management contract). The choice of main option determines how risk is shared between parties and how payment is calculated.</p>
+
+<h2>Activity Schedule and Payment (Option A)</h2>
+<p>Option A (most common for lump-sum projects): the contractor provides an Activity Schedule — a list of activities that collectively describe all the work in the scope. Each activity has a price (lump sum). Payment: the contractor is paid the activity price when the activity is "completed" per the contract definition (typically when the supervisor certifies completion). Activities not yet completed are not paid — there are no milestone payments for partially completed activities. This creates a strong incentive for the contractor to properly define activities (not too large — cash flow risk; not too small — administrative burden) and to complete activities fully before submitting for payment. The activity schedule also serves as the programme baseline: each activity is linked to a programme activity for earned value measurement.</p>
+
+<h2>Compensation Events: Clause 60</h2>
+<p>NEC4's compensation event (CE) mechanism replaces traditional "variations" and "claims." Compensation events are circumstances that are at the client's risk — when they occur, the contractor is entitled to a change to the Prices AND the Completion Date. The 18 compensation events listed in Clause 60.1 include: a change to the Works Information (scope change), the client does not provide access by the access date, the supervisor notifies a defect (not caused by the contractor), an instruction to stop work, weather data that occurs less than 1 in 10 years, a physical condition that an experienced contractor would have judged had a less than 10% probability of occurring, and others. Key difference from traditional contract forms: compensation events are assessed prospectively (the contractor and project manager agree the impact before implementing the change) rather than retrospectively (after cost is incurred and contested). This reduces disputes significantly.</p>
+
+<h2>Early Warning System: Clause 15</h2>
+<p>NEC4's most distinctive feature: the mandatory early warning system. Both parties (contractor AND project manager) must notify an early warning whenever they become aware of anything that could: increase the total cost of the project, delay Completion, delay achieving a Key Date, or impair the performance of the works after Completion. Early warnings are submitted to the Early Warning Register — a live risk register maintained by the project manager. Upon receiving an early warning, the project manager may call an Early Warning Meeting to discuss how to avoid or reduce the impact. The commercial significance: if the contractor fails to give an early warning that an experienced contractor should have given, and a compensation event later arises from that issue, the compensation event is assessed as if the early warning had been given — the contractor loses the benefit of the delay they would have claimed if they had warned the client in time to take action.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-58r-10-integrated-cost-schedule-risk",
+    title: "AACE RP 58R-10: Integrated Baseline Review Methodology — How IBRs Validate the PMB Before Work Begins",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "AACE RP 58R-10 provides the methodology for conducting Integrated Baseline Reviews — the joint government-contractor deep-dive that validates the Performance Measurement Baseline before authorizing project performance. Here's what an IBR team examines, what findings it produces, and how risk is addressed.",
+    tags: ["AACE RP 58R-10", "Integrated Baseline Review", "IBR", "PMB Validation", "EVMS", "Project Controls", "DOE Contracts", "Baseline Review"],
+    toolCta: { label: "EVMS performance measurement and EVM tools:", text: "EVM Calculator →", path: "/evm-calculator" },
+    content: `
+<h2>What Is an Integrated Baseline Review?</h2>
+<p>AACE International Recommended Practice 58R-10 (Integrated Baseline Review Methodology, Revision 2020) provides guidance for conducting an Integrated Baseline Review (IBR) — the formal joint review by the government and contractor that validates the Performance Measurement Baseline (PMB) before authorizing the contractor to begin performing to the baseline. The IBR is required by FAR 52.234-4 (Earned Value Management System) within 180 days of contract award on contracts requiring EVMS compliance. The IBR is not a budget negotiation — the PMB has already been established. The IBR validates that: (1) the PMB reflects a realistic plan for completing the work, (2) the WBS and OBS are complete and properly linked, (3) risks are identified and adequately covered by management reserve, and (4) the technical, schedule, and cost plans are consistent with each other.</p>
+
+<h2>IBR Team Structure and Examination Areas</h2>
+<p>The IBR team consists of: the government's EVMS focal point (often DCMA for DOD, DOE IPT for DOE contracts), cost analysts, technical evaluators (engineers who understand the work scope), and schedule analysts. The contractor provides: EVMS system description, PMB documentation, work authorization documents (WADs), control account plans (CAPs), and network schedule. IBR examines:</p>
+<p><strong>Technical Review:</strong> For each Control Account (CA) — does the technical scope reflect the actual work required? Are all deliverables in the SOW covered? Does the scope match the WBS?</p>
+<p><strong>Schedule Review:</strong> Is the schedule logic complete and reasonable? Are resource-loaded activities adequately staffed? Are milestones connected to the work sequence? Is the critical path realistic?</p>
+<p><strong>Budget Review:</strong> Is the budget adequate for the scope? Are rates reasonable? Is the time-phasing (when the budget is planned to be spent) consistent with the schedule?</p>
+<p><strong>Risk Review:</strong> Has the contractor identified key risks? Is management reserve adequate to cover identified risks? Is contingency budgeted at the appropriate control account level?</p>
+
+<h2>IBR Findings and Disposition</h2>
+<p>IBR findings are classified: Corrective Action Required (CAR) — a significant finding that must be resolved before the PMB can be considered validated; Action Item — a finding that must be tracked and resolved within 30–60 days; Observation — a noted item for the contractor's awareness that does not require a formal response. Common IBR findings: control accounts with budgets below the independent cost estimate, schedule logic not connected to technical dependencies, work packages spanning more than two reporting periods, management reserve below the 10% rule of thumb for contract value, or EVMS system not yet implemented for specific WBS elements.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-66r-11-estimate-basis-documentation",
+    title: "AACE RP 66R-11: Estimate Basis Documentation — What the Cost Estimate Basis Report Must Include",
+    category: "Project Controls",
+    readTime: "4 min read",
+    excerpt: "AACE RP 66R-11 defines what must be documented in the Estimate Basis Document — the record of what assumptions, data sources, and methodologies were used to develop a cost estimate. Here's why the estimate basis is as important as the estimate itself, and what reviewers look for in a defensible basis document.",
+    tags: ["AACE RP 66R-11", "Estimate Basis", "Cost Estimate", "Estimate Documentation", "Project Controls", "EVMS", "Estimate Review", "Cost Engineering"],
+    toolCta: { label: "Project cost estimate and feasibility tools:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>The Estimate Basis Document Purpose</h2>
+<p>AACE International Recommended Practice 66R-11 (Estimate Basis Documentation, Revision 2016) defines the content and structure of the Estimate Basis Document (EBD) — the record that documents everything a reviewer needs to understand, evaluate, reproduce, and update a cost estimate. On nuclear D&D projects, DOE Order 413.3B requires that estimates supporting Critical Decision approvals (CD-0 through CD-4) include a formal EBD reviewed by an Independent Project Review (IPR) team. An estimate without a defensible EBD cannot be validated — the reviewer cannot determine if the estimate is reasonable without understanding the basis. The EBD is the difference between a number and a supportable cost estimate.</p>
+
+<h2>Required EBD Content</h2>
+<p><strong>Project Description and Scope:</strong> What is being estimated? Scope of work description, project phase, deliverables, exclusions (what is NOT included — as important as what is included), interfaces with other projects or contracts.</p>
+<p><strong>Estimating Methodology:</strong> How was the estimate developed? For each major cost category: parametric (cost per square foot, cost per pound), analogous (cost of a similar completed project, adjusted for differences), bottom-up (detailed quantity takeoff × unit cost), or engineering judgment. The methodology chosen for each element must match the available scope definition — detailed bottom-up is not possible with only a preliminary scope, and parametric is unreliable for highly unique scope.</p>
+<p><strong>Basis of Data:</strong> What cost data was used? Historical productivity rates (source: project records, RS Means, published indices), material prices (spot market quote, historical database, escalated from base year), labor rates (current project rates, prevailing wage per Davis-Bacon Act, EBA rates), equipment rates (company-owned, rental market).</p>
+<p><strong>Key Assumptions:</strong> Assumptions are conditions assumed to be true that, if they change, change the estimate. Examples: "Assumes groundwater depth exceeds 15 feet; groundwater encountered above 15 feet requires additional cost for dewatering." "Assumes all waste classified as LLW Class A; higher waste classification would increase disposal costs." Assumptions must be specific and testable — not "assumes normal conditions."</p>
+<p><strong>Exclusions:</strong> Explicitly state what is not in the estimate: scope items that will be handled by separate contracts, scope not yet defined, items awaiting regulatory decision.</p>
+<p><strong>Estimate Accuracy Range:</strong> State the expected range per AACE classification (Class 5: −50/+100%, Class 3: −20/+30%, Class 1: −10/+15%). Reviewers expect the stated range to be consistent with the level of scope definition and methodology used.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-25r-03-applied-contingency-practice",
+    title: "AACE RP 25R-03: Applied Contingency and Management Reserve Practice — Tracking and Reporting Reserves During Execution",
+    category: "Project Controls",
+    readTime: "4 min read",
+    excerpt: "AACE RP 25R-03 bridges risk quantification (RP 40R-08) and project execution — providing the framework for tracking contingency drawdown, authorizing management reserve, and reporting reserve usage to project stakeholders. Here's how reserve reporting integrates with EVMS monthly CPRs.",
+    tags: ["AACE RP 25R-03", "Contingency Tracking", "Management Reserve", "EVMS", "Project Controls", "CPR", "Risk Management", "Reserve Analysis"],
+    toolCta: { label: "Project EVM and performance tracking tools:", text: "EVM Dashboard →", path: "/evm-dashboard" },
+    content: `
+<h2>Contingency Drawdown During Execution</h2>
+<p>AACE International Recommended Practice 25R-03 (Estimating Lost Labor Productivity in Construction Claims — Applied Practice, Revision 2011) provides the methodology for tracking the consumption of contingency and management reserve during project execution. As risks materialize, contingency is drawn down from the PMB — the previously identified risk has now become an actual cost. Proper tracking requires: linking contingency drawdown events to specific risk register items, documenting the authorization to use contingency (who approved, what risk materialized, what the actual cost is vs. the expected value), and forecasting remaining reserve vs. remaining risk.</p>
+
+<h2>Contingency vs Management Reserve in EVMS Reports</h2>
+<p>Monthly EVMS Contract Performance Reports (CPR) must separately report: (1) the PMB (which includes contingency for identified risks), (2) management reserve (above-PMB, not included in PMB), and (3) undistributed budget (authorized work not yet assigned to a control account). The CPR Format 5 (Management Report) shows MR balance, authorization history, and forecast of remaining MR. DOE contractors must justify any MR drawdown with a formal Baseline Change Proposal (BCP) showing: which risk materialized, why it qualifies for MR (vs contingency or re-planning), and the technical basis for the amount drawn.</p>
+
+<h2>Reserve Waterfall Analysis</h2>
+<p>A reserve waterfall chart shows the sequence of reserve consumption from project start to completion: Starting MR → Drawn for risk 1 → Drawn for risk 2 → Current MR balance → Remaining identified risk exposure → Projected closing balance. When the reserve waterfall shows a negative projected closing balance (remaining risks exceed remaining reserve), a formal risk review must quantify: probability-weighted cost of remaining risks, opportunities to reduce cost that could offset overruns, and the need for additional reserve authorization or scope reduction. This is the early warning — before cost overruns appear in the CPI — that reserve analysis provides to experienced project controllers.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-17r-97-cost-estimate-classification-guide",
+    title: "AACE RP 17R-97: Cost Estimate Classification System — Class 1 Through Class 5 Explained for Nuclear and Construction Projects",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "AACE RP 17R-97 defines the five classes of cost estimates — from Class 5 (concept screening, −50%/+100%) to Class 1 (check estimate, −10%/+15%). Here's what differentiates each class, what level of design is required, and how the DOE applies these classes to nuclear cleanup project Critical Decisions.",
+    tags: ["AACE RP 17R-97", "Cost Estimate Classification", "Class 5 Estimate", "Class 1 Estimate", "Project Controls", "Cost Engineering", "DOE", "Nuclear Cleanup"],
+    toolCta: { label: "Construction cost estimating and feasibility analysis:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>The Five Estimate Classes</h2>
+<p>AACE International Recommended Practice 17R-97 (Cost Estimate Classification System, Revision 2011) defines the standard classification for cost estimates based on level of project definition and expected accuracy. The classification system gives a common vocabulary for estimate maturity — when a DOE project says "Class 3 estimate," everyone understands the expected accuracy, what scope definition is required, and what the estimate should and should not be used for. The five classes:</p>
+
+<table>
+<tr><th>Class</th><th>Other Names</th><th>Project Definition</th><th>Expected Accuracy</th><th>Primary Use</th></tr>
+<tr><td>Class 5</td><td>Order of magnitude, concept screening</td><td>0–2% design complete</td><td>−50% to +100%</td><td>Concept screening, project authorization</td></tr>
+<tr><td>Class 4</td><td>Study, preliminary, feasibility</td><td>1–15% design</td><td>−30% to +50%</td><td>Feasibility study, funding approval</td></tr>
+<tr><td>Class 3</td><td>Budget, authorization</td><td>10–40% design</td><td>−20% to +30%</td><td>Budget authorization, design approval</td></tr>
+<tr><td>Class 2</td><td>Control, sanction, project control</td><td>30–70% design</td><td>−15% to +20%</td><td>Project control baseline, construction authorization</td></tr>
+<tr><td>Class 1</td><td>Definitive, check, tender</td><td>50–100% design</td><td>−10% to +15%</td><td>Bid/tender, final budget, claims</td></tr>
+</table>
+
+<h2>DOE Application to Critical Decisions</h2>
+<p>DOE Order 413.3B maps estimate classes to Critical Decision (CD) milestones for capital projects: CD-0 (Mission Need) → Class 5 estimate, CD-1 (Conceptual Design Approved) → Class 4 estimate plus Class 3 for the preferred alternative, CD-2 (Performance Baseline Approved) → Class 2 estimate, CD-3 (Start of Construction) → Class 1 estimate recommended. The performance baseline established at CD-2 is the cost and schedule commitment — an estimate that proves insufficient to complete the project results in CD-2 rebaseline, which requires DOE approval and indicates project management problems. The independent cost estimate (ICE) prepared by DOE's Office of Project Management Oversight is compared to the contractor's estimate at each CD to validate reasonableness.
+
+<h2>Common Estimate Quality Issues by Class</h2>
+<p>Class 5 estimates: the most common failure mode is scope gaps — items that "everyone knows are in scope" that were not explicitly included. Use WBS coverage check (does every WBS element have at least one estimate line item?) to identify scope gaps. Class 3 estimates: the most common issue is inappropriate estimating methodology — using parametric rates for scope that requires detailed bottom-up (unique or difficult work), or vice versa. Class 1 estimates: the most common issue is escalation — material and labor cost increases between estimate base date and construction period are the primary source of Class 1 estimate error for multi-year construction projects. Escalate all materials and labor to the midpoint of construction using ENR CCI (Engineering News-Record Construction Cost Index) or equivalent.
+    `.trim(),
+  },
+
+  {
+    slug: "aace-rp-96r-21-risk-analysis-guide",
+    title: "AACE RP 96R-21: Risk Analysis and Contingency Determination Using Expected Value — Updated 2021 Methodology",
+    category: "Project Controls",
+    readTime: "4 min read",
+    excerpt: "AACE RP 96R-21 (2021) updates the expected value method for contingency determination — incorporating lessons from nuclear cleanup projects where initial estimates systematically underestimated risks. Here's the updated methodology for risk register development, probability elicitation, and contingency allocation across the work breakdown structure.",
+    tags: ["AACE RP 96R-21", "Risk Analysis", "Expected Value", "Contingency", "Project Controls", "Nuclear Cleanup", "Risk Quantification", "EVMS"],
+    toolCta: { label: "Project cost risk and contingency analysis:", text: "Construction Feasibility →", path: "/construction-feasibility" },
+    content: `
+<h2>RP 96R-21 Context and Updates</h2>
+<p>AACE International Recommended Practice 96R-21 (Risk Analysis and Contingency Determination Using Expected Value, 2021) updates and supplements RP 40R-08 with lessons learned from a decade of application on major infrastructure and nuclear cleanup projects. The 2021 edition addresses: systematic underestimation bias in initial risk identification (the most common failure mode — risks are identified, but key risks are missed), probabilistic risk elicitation techniques that reduce individual expert bias, and integration of risk analysis with schedule risk analysis (bridging to RP 52R-06). For nuclear D&D programs, RP 96R-21 is particularly relevant because DOE's Independent Cost Estimate program found that contingency in nuclear cleanup project estimates was systematically below the P50 confidence level by 20–40% — meaning project costs routinely exceeded the budget including contingency.</p>
+
+<h2>Risk Identification Techniques</h2>
+<p>RP 96R-21 §4 provides structured risk identification methods beyond basic brainstorming: Risk Checklist — a structured list of risk categories common to the project type. For nuclear D&D: characterization uncertainty (contamination extent unknown), regulatory processing delays (NRC/DOE submittal review times), waste classification changes (reclassification of waste to a higher class increases disposal cost), worker availability (qualified radiation workers in labor market), and technology uncertainty (first-of-a-kind decontamination techniques). Reference Class Forecasting — compare the project to similar completed projects; if similar projects regularly experience 30% cost overruns, the new project needs at least that much contingency plus additional for unique risks. Expert elicitation — structured interviews with independent technical experts who are not part of the project team (to reduce optimism bias from team members invested in the project's success).</p>
+
+<h2>WBS-Level Contingency Allocation</h2>
+<p>RP 96R-21 recommends allocating contingency to specific WBS elements rather than applying a single percentage to the total estimate. WBS-level allocation: each WBS element gets contingency proportional to its risk exposure. High-risk elements (characterization, first-of-a-kind work, regulatory submittals): 30–50% contingency. Medium-risk elements (standard construction in planned sequence): 15–25%. Low-risk elements (established contractors, defined scope): 5–15%. This allocation is more defensible than a single overall percentage — reviewers can validate that high-risk elements have appropriate coverage, and project managers can track contingency consumption by WBS element as risks materialize.
+    `.trim(),
+  },
+
+  {
+    slug: "ansi-eia-649-2011-configuration-management",
+    title: "ANSI/EIA-649-2011: Configuration Management Standard — The Commercial and Government CM Standard Behind MIL-HDBK-61B",
+    category: "Project Controls",
+    readTime: "4 min read",
+    excerpt: "ANSI/EIA-649-2011 is the US industry standard for configuration management — broader than MIL-HDBK-61B's defense focus. Here's what the five CM functions cover (CM Planning, Configuration Identification, Change Control, Status Accounting, and Verification/Audit) and how they apply to nuclear D&D programs.",
+    tags: ["ANSI EIA-649", "Configuration Management", "CM Standard", "Change Control", "Configuration Identification", "Status Accounting", "Nuclear CM", "Project Controls"],
+    toolCta: { label: "Project change management and document control:", text: "Project Management →", path: "/project-management" },
+    content: `
+<h2>ANSI/EIA-649 vs MIL-HDBK-61B</h2>
+<p>ANSI/EIA-649-2011 (Configuration Management Standard, 2011) is the US national standard for CM — applicable to both government and commercial programs. It defines the five core CM functions that apply regardless of whether the product is a defense system, commercial aircraft, nuclear power plant, or software application. MIL-HDBK-61B (the DOD handbook) provides implementation guidance for applying ANSI/EIA-649 in defense acquisition — it is guidance, not contractual. When a contract requires "CM per ANSI/EIA-649," it invokes the standard directly. ANSI/EIA-649 is also the basis for ISO 10007 (Quality Management — Guidelines for Configuration Management) — enabling international harmonization of CM practices.</p>
+
+<h2>The Five CM Functions</h2>
+<p><strong>1. CM Planning and Management:</strong> Establish the CM program — document the CM Plan covering: scope, applicable CIs, organization and responsibilities, tools and databases (CMDB, version control system), interface with other project management processes (change control interface with procurement, QA, and safety assurance). For nuclear D&D: the CM Plan is a required deliverable per 10 CFR 50 Appendix B criterion VI (Document Control) and DOE Order 414.1D.</p>
+<p><strong>2. Configuration Identification:</strong> Identify and document the functional and physical characteristics of each CI. Assign configuration documentation (drawings, specifications, procedures, software) to each CI. Establish the baseline. For nuclear facilities: configuration identification includes the design basis documents (Final Safety Analysis Report, Updated Safety Analysis Report) and all documents that record the approved design — any change must trace back to a CI and its baseline.</p>
+<p><strong>3. Configuration Change Control:</strong> The process for evaluating, coordinating, approving or disapproving, and implementing changes. Key step: impact analysis — what else changes when this CI changes? In complex systems, changes cascade (change one drawing → affects installation procedure → affects testing procedure → affects training material). Change control prevents unauthorized changes and ensures all impacts are addressed before implementation.</p>
+<p><strong>4. Configuration Status Accounting (CSA):</strong> Recording and reporting of configuration information — the current approved configuration, all changes since baseline, status of pending changes, and history. CSA provides the answer to "what is the current approved configuration of CI-X and how did it get to its current state?" The CSA database is the source of truth for configuration traceability.</p>
+<p><strong>5. Configuration Verification and Audit:</strong> Functional Configuration Audit (FCA) — verify that CI performance matches the requirements baseline. Physical Configuration Audit (PCA) — verify that the as-built or as-coded product matches the configuration documentation. Audits are performed at planned milestones (design completion, first article inspection, software release) and recorded in the CM system.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-60034-12-motor-starting-characteristics",
+    title: "IEC 60034-12: AC Motor Starting Characteristics — Starting Current, Torque Classes, and Variable Frequency Drive Compatibility",
+    category: "Industrial / Electrical",
+    readTime: "5 min read",
+    excerpt: "IEC 60034-12 defines the starting characteristics for cage induction motors — specifying Design Classes N, H, and the starting torque, starting current, and breakdown torque for each class. Here's how motor starting class affects system design and when to use a VFD or soft starter instead of DOL starting.",
+    tags: ["IEC 60034-12", "Motor Starting", "Induction Motor", "Starting Current", "VFD", "Motor Design Class", "Electrical Motor", "Industrial Motors"],
+    toolCta: { label: "Electrical motor and load calculation tools:", text: "Transformer Calculator →", path: "/transformer-calculator" },
+    content: `
+<h2>IEC 60034-12 Scope</h2>
+<p>IEC 60034-12 (Rotating Electrical Machines — Part 12: Starting Performance of Single-Speed Three-Phase Cage Induction Motors, 2016) defines the starting performance characteristics for three-phase cage induction motors that start across-the-line (Direct On Line, DOL). The standard specifies minimum starting torque, maximum starting current, and minimum breakdown torque for two design classes — Class N (normal starting torque) and Class H (high starting torque). NEMA (US standard) uses Design B, C, D classification for similar purposes — the IEC and NEMA design classes serve the same purpose but with different specific values.</p>
+
+<h2>Design Class N vs Design H</h2>
+<p><strong>Class N (Normal starting torque — most common industrial motors):</strong> Starting torque 0.5–2.0× rated torque (varies with pole count and power). Starting current 5.5–8.5× rated current (varies with kW). Breakdown torque: ≥ 2.0× rated torque. Used for: centrifugal pumps (low starting torque requirement), fans, blowers, compressors, machine tools — applications where the load torque at zero speed is low and starting torque requirements are modest.</p>
+<p><strong>Class H (High starting torque — special applications):</strong> Starting torque 1.5–2.5× rated torque (higher than Class N for same rating). Starting current similar to Class N (≤ Class N at same speed). Higher starting torque at limited starting current — achieved through high-resistance rotor design (double cage or deep bar rotor). Used for: conveyors (loaded starting), crushers, compressors that start under load, bucket elevators. Class H achieves high starting torque by increasing rotor resistance at standstill — this reduces efficiency at running speed (higher rotor losses at rated speed) compared to Class N. Class H motors run hotter and are less efficient at full speed — only specify Class H when the high starting torque is genuinely needed.</p>
+
+<h2>Starting Current Impact on System Design</h2>
+<p>Starting current (also called inrush current or locked rotor current) is 5.5–8.5× rated full-load current for DOL starting. This inrush: causes voltage sag on the supply bus (the supply impedance drops voltage across the inrush current — a 100 kW motor on a weak supply may sag bus voltage 10–20%), trips overloaded smaller circuit breakers on the same bus, and stresses motor windings thermally (the thermal model for motor protection must account for starting duty — repeated starts without cool-down damage winding insulation). For systems with multiple large motors, starting sequence matters — starting two large motors simultaneously compounds the voltage sag. Motor starters with soft-start or VFD reduce starting current to 2–4× rated, eliminating the starting current impact on the system.</p>
+
+<h2>VFD vs Soft Starter for Starting Reduction</h2>
+<p>Variable Frequency Drives (VFDs): control motor speed continuously — starting current is controlled by the VFD's current limit (typically programmed to 150% rated current during acceleration). Speed control enables process optimization (fan and pump affinity laws — reducing speed by 20% reduces power by 50%). Best for: variable torque loads (fans, pumps, compressors) where energy savings during partial load justify the VFD cost premium. Soft Starters: reduce starting voltage using thyristors — limits starting current but does not control speed after reaching full speed. Best for: applications requiring controlled acceleration (conveyors, belt drives) where DOL would cause mechanical shock, but variable speed operation is not needed after startup. Soft starters are less expensive than VFDs for the same motor size.
+    `.trim(),
+  },
+
+  {
+    slug: "tia-eia-485-a-rs-485-serial-guide",
+    title: "TIA/EIA-485-A: RS-485 Serial Interface — Differential Signaling, Bus Length, and Multidrop Applications",
+    category: "Industrial / Automation",
+    readTime: "5 min read",
+    excerpt: "RS-485 (TIA/EIA-485-A) defines the differential signaling standard used by Modbus RTU, PROFIBUS, BACnet MS/TP, and dozens of industrial protocols. Here's how the differential voltage levels work, why RS-485 can drive a 1,200-meter cable, and how to design a multi-drop bus with proper termination.",
+    tags: ["TIA/EIA-485", "RS-485", "Modbus RTU", "PROFIBUS", "Industrial Serial", "Differential Signaling", "BACnet", "Serial Communication"],
+    toolCta: { label: "Control loop and industrial communication tools:", text: "Control Loop Response →", path: "/control-loop-response" },
+    content: `
+<h2>RS-485 Differential Signaling</h2>
+<p>TIA/EIA-485-A (Electrical Characteristics of Generators and Receivers for Use in Balanced Digital Multipoint Systems) defines the electrical characteristics of the RS-485 differential bus — the standard underlying Modbus RTU, PROFIBUS DP, BACnet MS/TP, DMX512 (stage lighting), and many other industrial and AV protocols. RS-485 uses differential signaling: two conductors (D+ and D-) carry opposite polarity signals. A logic "1" is D+ > D- by at least 200mV; logic "0" is D- > D+ by at least 200mV. Receivers measure the voltage difference between D+ and D-, rejecting any common-mode voltage that appears equally on both conductors. This common-mode rejection is why RS-485 is immune to noise sources that would corrupt single-ended signaling: ground potential differences between nodes, electrically noisy industrial environments (VFD switching noise, welding equipment), and induced interference from power cables run parallel to the data cable.</p>
+
+<h2>Electrical Specifications</h2>
+<p>Driver output: minimum ±1.5V differential across a 54Ω load (worst case — 32 unit loads on the bus). Receiver input sensitivity: ±200mV (will detect as valid logic with only 200mV differential). Common-mode range: −7V to +12V (the receiver correctly interprets logic states even when the entire cable floats up to 12V above or 7V below the driver ground). Maximum data rate: 10 Mbps (at short cable lengths — the maximum data rate × cable length product is approximately 10^8 bit·m/s for 120Ω cable; at 1,200m maximum cable length, maximum data rate is approximately 100 kbps). Modbus RTU typically operates at 9,600–115,200 baud — well within RS-485 capability at normal cable lengths. PROFIBUS DP uses 9,600 baud to 12 Mbps depending on cable length (12 Mbps requires cable ≤ 100m).</p>
+
+<h2>Multi-Drop Bus Design</h2>
+<p>RS-485 supports up to 32 unit loads on a single bus (one driver + 31 receivers, or more with reduced unit load devices). All devices connect to the same two-wire pair — a "multi-drop" or "daisy-chain" topology. Critical design requirements:</p>
+<p><strong>Termination resistors:</strong> 120Ω termination resistors at both ends of the cable (matching the cable characteristic impedance) prevent signal reflections that cause data corruption at higher data rates. Termination is critical above approximately 19,200 baud. At lower baud rates (9,600 baud), the bit time is long enough that reflections decay before the receiver samples — termination is helpful but not always critical. Termination dissipates power from the driver — on battery-powered or power-limited buses, consider switched termination (enabled only when transmitting, disabled during receive periods).</p>
+<p><strong>Biasing resistors:</strong> When no device is driving (idle bus), the D+ and D- conductors float — the receiver may interpret the undefined state as valid data, causing framing errors. Biasing resistors (typically 560Ω to 680Ω) pull D+ high and D- low, ensuring a defined idle state (logic "1") that all receivers correctly interpret as idle.</p>
+<p><strong>Half-duplex flow control:</strong> RS-485 is typically half-duplex — one direction at a time. All drivers must be tri-stated (disabled) except the one currently transmitting. In Modbus RTU, the master transmits a request, then tri-states and waits for the addressed slave to respond. Driver enable timing is critical: the driver must be enabled before the first bit is transmitted and disabled immediately after the last bit (before turnaround time expires and the slave begins responding). Hardware RTS signal from the UART or software-controlled GPIO pin handles driver enable in most RS-485 interface chips.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-61784-2-fieldbus-profinet-guide",
+    title: "IEC 61784-2: Industrial Ethernet Fieldbus Profiles — PROFINET, EtherNet/IP, and Real-Time Ethernet Comparison",
+    category: "Industrial / Automation",
+    readTime: "5 min read",
+    excerpt: "IEC 61784-2 defines communication profile families for industrial Ethernet fieldbus systems — standardizing PROFINET, EtherNet/IP, SERCOS III, EtherCAT, and others. Here's how to compare the real-time performance of each system, when to use PROFINET IRT vs EtherNet/IP, and what cycle times each achieves.",
+    tags: ["IEC 61784-2", "PROFINET", "EtherNet/IP", "Industrial Ethernet", "Fieldbus", "Real-Time", "SCADA", "Industrial Automation"],
+    toolCta: { label: "Industrial control loop and automation tools:", text: "Control Loop Response →", path: "/control-loop-response" },
+    content: `
+<h2>IEC 61784-2 Standard Structure</h2>
+<p>IEC 61784-2 (Industrial Communication Networks — Profiles — Part 2: Additional Fieldbus Profiles for Real-Time Networks Based on ISO/IEC 8802-3) defines Communication Profile Families (CPFs) for industrial Ethernet systems. Each CPF describes a specific industrial Ethernet protocol's communication model, real-time performance class, and conformance requirements. IEC 61784-2 doesn't define the protocols themselves (PROFINET is defined by PROFIBUS International specifications, EtherNet/IP by ODVA) — it provides a standardized framework for describing and comparing them. The standard enables specification documents to reference a CPF number rather than naming a specific proprietary protocol.</p>
+
+<h2>Major Industrial Ethernet Protocols (CPFs)</h2>
+<p><strong>PROFINET (CPF 3, Siemens/PROFIBUS International):</strong> Three performance classes: PROFINET (standard TCP/IP communication, cycle times 5–100 ms), PROFINET RT (soft real-time, cycle times 1–100 ms using standard Ethernet hardware), PROFINET IRT (Isochronous Real-Time, cycle times 0.25–4 ms using hardware-timestamped packets on PROFINET-capable switches). PROFINET IRT requires specialized switches with PROFINET IRT support — standard managed switches cannot provide the hardware timestamping needed for &lt;1ms determinism. Used predominantly in Siemens automation ecosystems (SIMATIC S7, WinCC SCADA). Market dominant in Europe and increasingly worldwide.</p>
+<p><strong>EtherNet/IP (CPF 2, Rockwell Automation/ODVA):</strong> CIP (Common Industrial Protocol) transported over standard Ethernet/IP. Implicit messaging (I/O data, real-time) and explicit messaging (configuration, parameter changes). Cycle times: 1–100 ms for I/O messaging on standard Ethernet switches. CIP Motion extends EtherNet/IP to servo drive motion control with 1ms and sub-1ms cycle times. The ODVA model allows any vendor to implement EtherNet/IP — it is the most "open" of the major industrial Ethernet protocols, with over 1,000 vendor implementations. Market dominant in North America.</p>
+<p><strong>EtherCAT (CPF 12, Beckhoff):</strong> Processing On The Fly (POTF) — EtherCAT frames pass through slave devices in hardware, each slave extracting and inserting its data as the frame passes at wire speed. This enables very short cycle times: 100 µs for 100 axes of motion control is achievable. EtherCAT uses standard Ethernet physical layer (100BASE-TX hardware) with a custom protocol that bypasses TCP/IP. Used for high-performance motion control and fast process I/O applications where PROFINET IRT's 250 µs minimum is too slow.</p>
+
+<h2>Selecting Industrial Ethernet Protocol</h2>
+<p>Decision criteria: Existing infrastructure (Siemens PLCs → PROFINET; Rockwell PLCs → EtherNet/IP; Beckhoff controllers → EtherCAT), required cycle time (process control: 10–100 ms → any protocol works; servo motion control: 1–4 ms → PROFINET IRT or EtherNet/IP CIP Motion; ultra-high speed: &lt;1 ms → EtherCAT), IT/OT integration (EtherNet/IP and PROFINET RT use standard TCP/IP — firewalls and managed switches work normally; PROFINET IRT and EtherCAT require special network hardware). For nuclear D&D SCADA systems using remote characterization equipment or automated material handling: PROFINET or EtherNet/IP at 10–100 ms cycle times is typical — ultra-low latency motion control is not a common requirement.
+    `.trim(),
+  },
+
+  {
+    slug: "hi-9-6-1-pump-vibration-limits-guide",
+    title: "HI 9.6.1-2017: Pump Vibration Limits — Measurement Methods, Severity Zones, and Bearing Housing vs Shaft Vibration",
+    category: "Mechanical",
+    readTime: "5 min read",
+    excerpt: "HI 9.6.1 defines vibration limits for rotodynamic pumps — the severity zones that classify vibration from acceptable to dangerous, and the measurement methodology for both bearing housing (velocity) and shaft (displacement) vibration. Here's how to apply the zones to field measurements and when pump vibration requires action.",
+    tags: ["HI 9.6.1", "Pump Vibration", "Rotating Equipment", "Vibration Monitoring", "ISO 10816", "Pump Reliability", "Mechanical Engineering", "Predictive Maintenance"],
+    toolCta: { label: "Rotating equipment vibration and alignment tools:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>HI 9.6.1 Scope and ISO Alignment</h2>
+<p>HI 9.6.1-2017 (Rotodynamic Pumps — Vibration Measurement and Allowable Values) is the Hydraulic Institute standard for pump vibration — defining measurement methods, test conditions, and severity zones for acceptance testing and ongoing monitoring. HI 9.6.1 is harmonized with ISO 10816 (Mechanical Vibration — Evaluation of Machine Vibration by Measurements on Non-Rotating Parts) for bearing housing velocity measurements, extending it with pump-specific guidance for shaft relative displacement measurements and acceptance criteria applicable to the pump industry.</p>
+
+<h2>Vibration Measurement Types</h2>
+<p><strong>Bearing housing vibration (velocity, mm/s RMS):</strong> Measured with a handheld or permanently mounted accelerometer/velocity transducer on the pump bearing housing. Velocity measurement is most representative of vibration severity for pump reliability at typical pump speeds (1,000–3,600 RPM). Measurement directions: vertical, horizontal-radial, and axial at each bearing location. HI 9.6.1 references ISO 10816-3 measurement conditions.</p>
+<p><strong>Shaft relative displacement (µm peak-to-peak):</strong> Measured with non-contact proximity probes (eddy current probes) installed in the bearing housing to measure shaft motion relative to the housing. Required for large shaft pumps (≥ 500 kW) and API 610 pumps where proximity probes are part of the standard instrument package. Shaft displacement measurement detects rotor dynamic issues (unbalance, misalignment, rotor instability) more directly than housing velocity in high-power pumps.</p>
+
+<h2>Severity Zones: HI 9.6.1 / ISO 10816-3</h2>
+<p>HI 9.6.1 / ISO 10816-3 defines four severity zones for bearing housing vibration:</p>
+<table>
+<tr><th>Zone</th><th>Velocity (mm/s RMS)</th><th>Condition</th><th>Action</th></tr>
+<tr><td>A (New)</td><td>≤ 2.3</td><td>New/recently serviced machine</td><td>None — normal operation</td></tr>
+<tr><td>B (Acceptable)</td><td>2.3 – 4.5</td><td>Good long-term operation</td><td>Continue monitoring</td></tr>
+<tr><td>C (Alert)</td><td>4.5 – 7.1</td><td>Vibration excessive for long-term</td><td>Investigate cause, plan correction</td></tr>
+<tr><td>D (Danger)</td><td>&gt; 7.1</td><td>Machine damage likely</td><td>Immediate action or shutdown</td></tr>
+</table>
+<p>These limits apply to Group 3 pumps (15–300 kW, 600–3,600 RPM) on flexible-mounted supports. Group 1 pumps (larger, rigid-mounted) have slightly different limits. Accept testing limits for new pumps are Zone A (≤ 2.3 mm/s) — a new pump delivered above 2.3 mm/s requires investigation before acceptance. Field monitoring: Zone C triggers a predictive maintenance investigation (balance, alignment, bearing condition check). Zone D is the shutdown limit — continued operation risks impeller contact, bearing failure, and seal damage.</p>
+
+<h2>Common Causes by Frequency</h2>
+<p>Vibration frequency analysis identifies the root cause: 1× running speed (RPM) → unbalance or misalignment. 2× running speed → misalignment, bent shaft. Vane pass frequency (RPM × number of impeller vanes) → hydraulic instability, cavitation, or flow recirculation at off-BEP operation. Sub-synchronous frequency (0.3–0.5× RPM) → fluid-induced instability (whirl/whip) in close-clearance wear rings or seals. High-frequency broadband → cavitation, erosion.
+    `.trim(),
+  },
+
+  {
+    slug: "amca-210-16-fan-performance-testing-guide",
+    title: "AMCA 210-16: Fan Performance Testing — How Air Moving Devices Are Rated and What Fan Curve Data Means",
+    category: "Mechanical / HVAC",
+    readTime: "5 min read",
+    excerpt: "AMCA 210-16 is the standard test code for measuring and rating fan and blower performance — defining the ducted and unducted test installations, how to read a fan curve, and why fans are rated at standard air density (0.075 lb/ft³). Here's how to use fan curves to select the right fan for your system resistance.",
+    tags: ["AMCA 210", "Fan Performance", "Fan Testing", "Air Moving Devices", "Fan Curve", "Fan Selection", "HVAC Fan", "Centrifugal Fan"],
+    toolCta: { label: "HVAC duct sizing and fan selection tools:", text: "Duct Sizing Calculator →", path: "/hvac-duct-sizing" },
+    content: `
+<h2>AMCA 210 Standard Scope</h2>
+<p>AMCA Standard 210-16 (Laboratory Methods of Testing Fans for Certified Aerodynamic Performance Rating) defines the standard test procedures for measuring fan performance — airflow (CFM or m³/s), static pressure (in. w.g. or Pa), shaft power (hp or W), and efficiency. AMCA 210 establishes the testing laboratory conditions, test setups (inlet and outlet ducted configurations, free-inlet/free-outlet), measurement instrumentation, and calculation methods. Fan performance ratings published in AMCA-certified catalogs are tested and certified to AMCA 210 — enabling meaningful comparison of fans from different manufacturers. The AMCA 210 performance test is conducted at standard air density: 0.075 lb/ft³ (1.2 kg/m³) at sea level, 70°F (21°C), and relative humidity ≤ 75%.</p>
+
+<h2>The Fan Curve</h2>
+<p>The fan performance curve (fan curve) plots static pressure (y-axis) vs airflow (x-axis) at a specific fan speed (RPM). For a centrifugal fan, the curve is generally: high static pressure at low airflow (near shutoff), decreasing pressure as airflow increases, reaching maximum airflow at zero static pressure. The operating point is where the fan curve intersects the system curve (the static pressure vs airflow curve for the connected duct system — a parabolic curve rising steeply from zero at zero flow). Fan selection: choose a fan whose curve intersects the system curve at or near the fan's best efficiency point (BEP) — the flow and pressure at maximum efficiency on the fan curve. Operating away from BEP (too low or too high airflow relative to design) causes: noise, vibration, reduced efficiency, and potentially unstable "surge" operation for backward-curved centrifugal fans.</p>
+
+<h2>Air Density Correction</h2>
+<p>Fan performance is affected by air density. At higher elevations (lower density) or higher temperatures, a fan moves the same volume but less mass of air — the static pressure and power decrease proportionally. Correction factors: for a fan rated at 0.075 lb/ft³ (sea level, 70°F) operating at actual density ρ: SP_actual = SP_rated × (ρ/0.075); Power_actual = Power_rated × (ρ/0.075). At 5,000 feet altitude (density 0.0635 lb/ft³): SP = SP_rated × (0.0635/0.075) = 0.847 × SP_rated — the fan provides 15% less static pressure at the same airflow. The duct system resistance also decreases with lower density — the operating point shifts to slightly lower pressure and higher airflow, partially compensating. For precise calculations at non-standard conditions: use the AMCA fan laws (affinity laws) with density correction.</p>
+
+<h2>AMCA Fan Laws</h2>
+<p>When fan speed or air density changes, the AMCA fan laws predict the new performance: Q₂ = Q₁ × (N₂/N₁), SP₂ = SP₁ × (N₂/N₁)² × (ρ₂/ρ₁), Power₂ = Power₁ × (N₂/N₁)³ × (ρ₂/ρ₁). Cutting fan speed in half reduces airflow by 50%, static pressure by 75%, and power by 87.5% — the cubic relationship between speed and power is why Variable Frequency Drive speed control on fans provides dramatic energy savings for partial-load operation. A fan running at 80% speed uses only 51% of full-speed power while delivering 80% of design airflow.
+    `.trim(),
+  },
+
+  {
+    slug: "agma-2001-d04-gear-tooth-load-rating-guide",
+    title: "AGMA 2001-D04: Gear Tooth Load Rating — Service Factor, Overload Factor, and Pitting Resistance Rating",
+    category: "Mechanical",
+    readTime: "5 min read",
+    excerpt: "AGMA 2001-D04 is the standard for rating the strength and durability of spur and helical gears — calculating the allowable tangential load based on pitting resistance (contact stress) and bending strength. Here's how the overload factor, service factor, and geometry factor interact to determine gear life.",
+    tags: ["AGMA 2001", "Gear Rating", "Gear Strength", "Pitting Resistance", "Gear Design", "Service Factor", "Mechanical Engineering", "Power Transmission"],
+    toolCta: { label: "Mechanical power transmission and gear calculation tools:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>AGMA 2001 Standard Overview</h2>
+<p>AGMA Standard 2001-D04 (Fundamental Rating Factors and Calculation Methods for Involute Spur and Helical Gear Teeth) is the primary American gear rating standard — providing the methodology for calculating the maximum allowable transmitted power for gear sets based on material strength, geometry, operating conditions, and required service life. AGMA 2001 is used alongside AGMA 2101 (ISO-compatible metric gear rating) and AGMA 908 (geometry factor calculation reference). For most US industrial gearbox applications, AGMA 2001 is the governing standard — cited in gearbox purchase specifications for pumps, compressors, fans, and rotating equipment used in nuclear and industrial facilities.</p>
+
+<h2>Two Failure Modes and Their Rating Equations</h2>
+<p>AGMA 2001 addresses two independent gear failure modes, each with its own allowable load calculation:</p>
+<p><strong>Pitting Resistance (Contact Stress — Hertzian Fatigue):</strong> Surface fatigue from repeated contact stress between meshing gear teeth — leads to spalling (pitting) of the tooth surface. The allowable contact stress number (σ_c_all) is a material property from AGMA Material Class tables. The contact stress calculated for the actual load condition must be ≤ σ_c_all × Z_N / (S_H × K_T × K_R), where Z_N = stress cycle factor for pitting (decreases contact stress allowable for longer design life), S_H = safety factor for pitting, K_T = temperature factor, K_R = reliability factor.</p>
+<p><strong>Bending Strength (Root Stress — Fatigue):</strong> Tooth bending fatigue at the fillet radius — leads to tooth breakage. The allowable bending stress number (σ_F_all) is from AGMA Material Class tables. Calculated bending stress must be ≤ σ_F_all × Y_N / (S_F × K_T × K_R).</p>
+
+<h2>Key Rating Factors</h2>
+<p><strong>Overload Factor (K_o):</strong> Increases calculated stress for shock loads and non-uniform driving/driven machines. K_o = 1.0 for uniform power source (electric motor) driving uniform load (centrifugal pump). K_o = 1.25–1.50 for moderate shock (moderate shock driving machine). K_o = 1.50–1.75 or higher for heavy shock (reciprocating compressor). Incorrect K_o is the most common gear specification error — underestimating overload factor leads to premature pitting or tooth failure.</p>
+<p><strong>Service Factor (S_F and S_H):</strong> The safety factor for the rating — how much margin between allowable and calculated stress. AGMA recommends S_H ≥ 1.2 for pitting resistance (conservative design), S_F ≥ 1.5 for bending strength. Higher safety factors are used for critical applications where gear failure is catastrophic (nuclear facility process drives, aircraft gearboxes). Service factor specifications from gearbox purchasers (e.g., "AGMA 2001 with 1.5 service factor on both bending and pitting") translate directly to reduced allowable load capacity.</p>
+<p><strong>Geometry Factor (I and J):</strong> Accounts for the tooth geometry's effect on contact and bending stress distribution. Calculated per AGMA 908-B89 for standard tooth proportions or using the AGMA 908 procedures for non-standard proportions. Higher helix angles (helical gears) improve both I and J factors vs spur gears — helical gears are stronger and run quieter for the same center distance and module.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-281-2007-bearing-life-rating-guide",
+    title: "ISO 281:2007: Rolling Bearing Life Rating — L10h Calculation, the Life Modification Factor, and Lubrication Conditions",
+    category: "Mechanical",
+    readTime: "5 min read",
+    excerpt: "ISO 281 defines the calculation of basic dynamic load rating and L10 bearing life — the standard used by every bearing manufacturer. Here's how to calculate L10h hours from the bearing's C rating and the applied load, and how the life modification factor (a_ISO) adjusts L10 for lubrication and contamination conditions.",
+    tags: ["ISO 281", "Bearing Life", "L10h", "Dynamic Load Rating", "Rolling Bearing", "Bearing Selection", "Mechanical Engineering", "Reliability"],
+    toolCta: { label: "Rotating equipment reliability and mechanical design:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>Bearing Life Calculation Basis</h2>
+<p>ISO 281:2007 (Rolling Bearings — Dynamic Load Ratings and Rating Life) is the international standard for calculating the expected life of rolling element bearings (ball bearings, cylindrical roller bearings, tapered roller bearings). The L10 life is the fundamental design parameter — the life at which 10% of a population of identical bearings operating under the same conditions will have failed (90% survive). L10 is a statistical concept: it is not a guaranteed minimum life for any individual bearing, but the 10th percentile of the life distribution (Weibull distribution). Bearing manufacturers publish the Basic Dynamic Load Rating (C) — the constant radial load that gives exactly 1 million revolutions of L10 life. ISO 281 provides the formula to calculate L10 for any applied load, speed, and application factor.</p>
+
+<h2>Basic L10 Life Calculation</h2>
+<p>L10 (millions of revolutions) = (C/P)^p</p>
+<p>Where: C = Basic Dynamic Load Rating (from manufacturer catalog, kN or lbf), P = Dynamic Equivalent Bearing Load (combined radial and axial load on the bearing, calculated per ISO 281 §5), p = life exponent (p = 3 for ball bearings, p = 10/3 for roller bearings).</p>
+<p>L10h (hours) = L10 × 10^6 / (60 × n), where n = rotational speed (RPM).</p>
+<p><strong>Example:</strong> Deep groove ball bearing, C = 25 kN, P = 5 kN, n = 1,500 RPM: L10 = (25/5)^3 = 5^3 = 125 million revolutions. L10h = 125 × 10^6 / (60 × 1,500) = 1,389 hours. At a design target of L10h = 20,000 hours, this bearing is undersized by 14×. Correct choice: C = P × (L10_target × 60 × n / 10^6)^(1/3) = 5 × (20,000 × 60 × 1,500 / 10^6)^(1/3) = 5 × 1,800^(1/3) = 5 × 12.16 = 60.8 kN minimum C rating.</p>
+
+<h2>Life Modification Factor (a_ISO): ISO 281 §6</h2>
+<p>The basic L10 life formula assumes ideal lubrication and clean operating conditions. ISO 281 §6 provides the adjusted rating life L_nm = a_1 × a_ISO × L10, where a_1 = reliability factor (a_1 = 1.0 for L10/90% reliability; 0.53 for L5/95%; 0.21 for L1/99%) and a_ISO = life modification factor based on lubrication conditions and contamination.</p>
+<p>a_ISO depends on: Viscosity ratio κ (actual operating viscosity / required viscosity at operating speed) and contamination factor e_C (bearing environment cleanliness). When κ ≥ 1 (adequate lubrication) and e_C ≈ 1 (clean environment): a_ISO can be up to 50× the basic L10 — modern bearing life in clean, well-lubricated applications greatly exceeds the basic ISO 281 L10. When κ &lt; 1 (inadequate lubrication) or e_C &lt; 1 (contaminated): a_ISO &lt; 1, reducing the achievable life below L10. The most common bearing failures in industrial equipment are premature — from inadequate lubrication (wrong viscosity, insufficient quantity, degraded grease) or contamination (worn seals allowing dirt ingress) — not from reaching the statistical L10 life.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b17-1-key-keyway-standards-guide",
+    title: "ASME B17.1: Keys and Keyways — Standard Key Dimensions, Tolerances, and Keyway Stress Calculations",
+    category: "Mechanical / Machine Shop",
+    readTime: "5 min read",
+    excerpt: "ASME B17.1 defines the standard dimensions for parallel (straight) keys, Woodruff keys, and keyways — including the tolerances that determine whether the key-keyway fit is a clearance or interference. Here's the key dimension table for common shaft sizes and how to calculate shear and compression stress on the key.",
+    tags: ["ASME B17.1", "Keyways", "Keys and Keyseats", "Shaft Connection", "Power Transmission", "Mechanical Design", "Machine Shop", "Shaft Coupling"],
+    toolCta: { label: "Mechanical shaft and connection design reference:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    content: `
+<h2>Key and Keyway Function</h2>
+<p>ASME B17.1-1967 (R2013) (Keys and Keyseats) defines the standard dimensions for parallel keys and keyways — the positive-torque transmission connection between a shaft and a hub (gear, pulley, sprocket, coupling). A key fits into a keyway cut into the shaft and a matching keyseat cut into the hub bore — the key transmits torque by bearing against the keyway/keyseat side walls, and prevents relative rotation between shaft and hub. Keys are simple, inexpensive, and easily removed for maintenance — the dominant method for small-to-medium power transmission shaft-hub connections. For high-power or high-speed applications, splined shafts (ANSI B92.1 involute splines) provide higher torque capacity and better fatigue performance.</p>
+
+<h2>Standard Key Dimensions by Shaft Size</h2>
+<p>ASME B17.1 Table 1 provides standard key width and height for each shaft diameter range:</p>
+<table>
+<tr><th>Shaft Diameter</th><th>Key Width (W)</th><th>Key Height (H)</th><th>Keyway Depth (shaft)</th></tr>
+<tr><td>7/16" – 9/16"</td><td>3/32"</td><td>3/32"</td><td>3/64"</td></tr>
+<tr><td>9/16" – 7/8"</td><td>3/16"</td><td>3/16"</td><td>3/32"</td></tr>
+<tr><td>7/8" – 1¼"</td><td>¼"</td><td>¼"</td><td>1/8"</td></tr>
+<tr><td>1¼" – 1⅜"</td><td>5/16"</td><td>5/16"</td><td>5/32"</td></tr>
+<tr><td>1⅜" – 1¾"</td><td>3/8"</td><td>3/8"</td><td>3/16"</td></tr>
+<tr><td>1¾" – 2¼"</td><td>½"</td><td>½"</td><td>¼"</td></tr>
+<tr><td>2¼" – 2¾"</td><td>5/8"</td><td>9/16"</td><td>9/32"</td></tr>
+<tr><td>2¾" – 3¼"</td><td>¾"</td><td>5/8"</td><td>5/16"</td></tr>
+</table>
+<p>Key height = approximately W for square keys (most common for square-section keyways in hubs). Key class fits: Class 1 (clearance fit on all surfaces — easiest assembly, most common), Class 2 (close fit on width, clearance on height — better positioning), Class 3 (interference fit on width — for precision positive drive, requires pressing key into keyway).</p>
+
+<h2>Key Stress Calculations</h2>
+<p>For a key transmitting torque T (in-lb) on a shaft of radius r (in), the tangential force F = T/r (lb). The key experiences two failure modes:</p>
+<p><strong>Shear stress:</strong> τ = F / (W × L), where W = key width, L = key engagement length. Allowable shear stress for AISI 1018 steel key: τ_all = 0.6 × Sy = 0.6 × 32,000 = 19,200 psi. Minimum key length: L ≥ F / (W × τ_all).</p>
+<p><strong>Compression (bearing) stress:</strong> σ_c = F / (H/2 × L), where H/2 = half the key height (the portion in contact with the hub keyseat or shaft keyway). Allowable bearing stress for steel: σ_c_all = 2 × Sy = 64,000 psi (empirical, conservative for ductile materials). Compression typically governs for standard proportions (H/2 &lt; W, so bearing area &lt; shear area). Increasing key length reduces both stresses proportionally — key length is the primary design variable.
+    `.trim(),
+  },
+
+  {
+    slug: "aga-report-8-natural-gas-compressibility-guide",
+    title: "AGA Report No. 8: Natural Gas Compressibility Factor — Z-Factor Calculation Methods for Gas Measurement",
+    category: "Oil & Gas",
+    readTime: "5 min read",
+    excerpt: "AGA Report No. 8 defines the equations of state for calculating natural gas compressibility factor (Z-factor) — the correction applied to the ideal gas law for real gas behavior. Here's how Z-factor affects gas measurement accuracy, when to use the Gross and Detail characterization methods, and the pressure-temperature conditions where each method is valid.",
+    tags: ["AGA Report 8", "Compressibility Factor", "Z-Factor", "Natural Gas", "Gas Measurement", "Equation of State", "AGA", "Gas Flow Meter"],
+    toolCta: { label: "Natural gas and compressor performance calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>Why Z-Factor Matters for Gas Measurement</h2>
+<p>AGA Report No. 8 (Compressibility Factors of Natural Gas and Other Related Hydrocarbon Gases, 3rd edition, 2017) provides the standardized equations for calculating the compressibility factor (Z) of natural gas mixtures. The Z-factor corrects the ideal gas law (PV = nRT) for real gas behavior: PV = ZnRT. For billing purposes, natural gas is measured in standard cubic feet (SCF) at base conditions (60°F, 14.73 psia). The volume at flowing conditions (measured by the meter) is corrected to base conditions: V_base = V_flowing × (P_flowing/P_base) × (T_base/T_flowing) × (Z_base/Z_flowing). Errors in Z-factor calculation directly affect the volumetric quantity billed — a 1% error in Z translates to a 1% billing error. For large-volume interstate pipelines, a 1% billing error represents millions of dollars annually.</p>
+
+<h2>Two Characterization Methods</h2>
+<p><strong>Gross Method (fewer inputs, lower accuracy):</strong> Calculates Z using only the relative density (specific gravity) of the gas and the heating value — no full gas composition required. Appropriate for pipeline quality natural gas at pressures below 1,740 psia and temperatures from 17°F to 143°F. Accuracy: ±0.1% at conditions near 14.73 psia (base conditions). The Gross Method is widely used for fiscal metering at lower pressure distribution systems where full gas chromatography is not practical.</p>
+<p><strong>Detail Method (full composition, highest accuracy):</strong> Calculates Z using the full molar composition from gas chromatography analysis — individual fractions of methane, ethane, propane, i-butane, n-butane, i-pentane, n-pentane, hexane, heptane plus, nitrogen, CO₂, hydrogen sulfide, water, and helium. Valid pressure range: 0–40,000 psia; temperature: 17°F to 400°F. Accuracy: ±0.1% within the validated range. Required for: high-pressure pipeline measurement (above 1,740 psia), custody transfer metering on interstate pipelines, off-spec or variable composition gas streams. The Detail Method is the standard for AGA 9 (ultrasonic gas metering), AGA 7 (turbine gas metering), and AGA 3 (orifice metering) high-accuracy applications.</p>
+
+<h2>Z-Factor at Common Operating Conditions</h2>
+<p>For pipeline quality natural gas (primarily methane, ~0.60 specific gravity): at 14.73 psia and 60°F (base conditions): Z_base ≈ 0.9995 (nearly ideal). At 500 psia and 70°F: Z ≈ 0.92. At 1,000 psia and 70°F: Z ≈ 0.87. At 1,500 psia and 70°F: Z ≈ 0.83. The gas is 17% denser at 1,500 psia than ideal gas behavior predicts — failing to apply the Z correction would undercount delivered gas volume by 17%.
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-37-2021-stationary-combustion-engines",
+    title: "NFPA 37-2021: Stationary Combustion Engines and Gas Turbines — Installation Requirements for Fuel, Exhaust, and Safety Systems",
+    category: "Oil & Gas / Mechanical",
+    readTime: "5 min read",
+    excerpt: "NFPA 37 governs the installation of stationary combustion engines and gas turbines — including fuel supply requirements, exhaust system design, emergency shutdown provisions, and fire suppression requirements for engine enclosures. Here's what it requires for natural gas-fueled generator sets and industrial gas turbines.",
+    tags: ["NFPA 37", "Stationary Engines", "Gas Turbine", "Generator Set", "Engine Room", "Combustion Engine", "Fire Safety", "Emergency Shutdown"],
+    toolCta: { label: "Industrial combustion and compression calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>NFPA 37 Scope</h2>
+<p>NFPA 37-2021 (Standard for the Installation and Use of Stationary Combustion Engines and Gas Turbines) covers the installation requirements for reciprocating internal combustion engines (diesel, natural gas, dual-fuel) and gas turbines used for power generation, mechanical drive, or combined heat and power (CHP) applications. It addresses: engine room construction, fuel supply systems, exhaust systems, cooling systems, electrical systems for engine auxiliaries, emergency shutdown systems, and fire suppression. NFPA 37 complements NFPA 110 (Emergency and Standby Power Systems) — NFPA 110 covers the overall reliability and maintenance requirements for emergency generators, while NFPA 37 covers the installation safety of the engine itself.</p>
+
+<h2>Fuel Supply Requirements</h2>
+<p>Natural gas-fueled engines (§9.3): The fuel supply system from the gas main to the engine must include: manual main shutoff valve (readily accessible, labeled, and operable without tools), automatic gas safety shutoff valve (solenoid or motor-operated, failing closed on loss of power or safety signal), fuel pressure regulator (to maintain stable inlet pressure within engine manufacturer's specifications), and drip leg (dirt trap with drain valve to capture condensate and particulate). For units above 500 kW: dual automatic shutoff valves in series with leak test connection between them — required for Class I, Division 2 installations or where gas system reliability is critical. Minimum pipe sizing: from the meter to the engine, sized for maximum gas demand × 1.15 safety factor, at the minimum supply pressure with all other connected equipment operating.</p>
+
+<h2>Exhaust System Design</h2>
+<p>Engine exhaust systems must: use approved exhaust pipe (typically Schedule 40 black steel, insulated to prevent contact temperature exceeding 120°F at accessible surfaces), be separated from combustible construction by clearances or protective shielding (≥ 6 inch clearance to combustibles, ≥ 2 inch from non-combustible construction per §9.5), slope back toward the engine to prevent rain from entering the engine, include a rain cap, spark arrestor (for gasoline or diesel engines near combustible materials), and catalytic converter or exhaust aftertreatment if required by air permits. Flexible exhaust connectors at the engine connection are required to accommodate thermal expansion and vibration — rigid connections crack at the engine manifold.</p>
+
+<h2>Emergency Shutdown System</h2>
+<p>NFPA 37 §9.7 requires emergency shutdown capability for stationary engines: remote shutdown station at a location away from the engine (exterior of the building, at the main entry), operable without entering the engine room, connected to engine shutdown AND fuel gas shutoff. The remote shutdown must be clearly identified ("EMERGENCY ENGINE SHUTDOWN"). High-temperature interlock: automatic shutdown if engine compartment temperature exceeds 160°F (71°C) — prevents fuel ignition from engine compartment fires. Fire suppression systems (CO₂ total flooding, FM-200, or Novec 1230) are required in enclosed engine rooms above specified power levels — actuation automatically shuts down the engine and initiates an exhaust purge before discharge.
+    `.trim(),
+  },
+
+  {
+    slug: "api-11er-2019-oil-well-pump-guide",
+    title: "API 11ER-2019: Electric Rod Pump Systems — Components, Design, and Artificial Lift Selection",
+    category: "Oil & Gas",
+    readTime: "4 min read",
+    excerpt: "API 11ER covers electric rod pump (ERP) systems for artificial lift — the combination of surface power unit, rod string, and downhole pump used to lift oil from low-pressure wells. Here's how ERP differs from conventional beam pumping units, what the design variables are, and when ERP is the right artificial lift choice.",
+    tags: ["API 11ER", "Electric Rod Pump", "Artificial Lift", "Oil Well", "Rod Pump", "Petroleum Production", "Downhole Pump", "Oil Production"],
+    toolCta: { label: "Industrial pump and compressor performance tools:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>API 11ER Scope</h2>
+<p>API Recommended Practice 11ER-2019 (Electric Rod Pump Systems — Design, Installation, and Operations) covers the design, installation, and operation of electric rod pump (ERP) systems — artificial lift systems that use an electric linear actuator at the surface (instead of a conventional beam pumping unit) to drive a sucker rod string and downhole pump. ERP systems use a brushless linear motor, ball screw, or hydraulic actuator to directly drive the polished rod without the rotary-to-linear motion conversion of a conventional beam unit. This allows variable stroke length and speed, and eliminates the counterweighted beam mechanism.</p>
+
+<h2>ERP vs Conventional Beam Pump</h2>
+<p>Conventional beam pumping unit (API 11E): Rotary electric motor → gearbox → crank → pitman arm → horsehead → polished rod → rod string → downhole pump. The beam and counterweight mechanism converts rotary motor motion to reciprocating linear motion. Advantages: simple, rugged, proven 100+ years of field use. Disadvantages: large footprint, heavy structure, fixed stroke/speed ratio (requires gearbox sheave changes to adjust), poor efficiency at partial load.</p>
+<p>Electric Rod Pump: Linear actuator directly drives polished rod. Advantages: variable stroke length (programmable 0–full stroke), variable speed (0–100% independently controllable), small footprint, programmable pump-off control (detect fluid pound and automatically adjust stroke/speed to match inflow rate), remote monitoring and adjustment via SCADA, no counterweight (eliminates structural loading on wellhead). Higher initial cost than conventional beam units — justified for wells with variable inflow, deviated wells where beam units would interfere with wellbore geometry, or high-value wells where production optimization justifies the investment.</p>
+
+<h2>Design Variables</h2>
+<p>ERP design parameters: polished rod load (maximum upstroke load = buoyant weight of rod string + fluid load above pump; maximum downstroke load = buoyant weight of rod string), peak polished rod horsepower (product of peak load × peak velocity / 5,252), stroke length (adjustable 0–maximum stroke, programmed to match pump intake volume to well inflow), stroke speed (strokes per minute, adjusted to avoid fluid pound — the impact when the pump contacts fluid surface below a full pump barrel). Rod string design: API sucker rod grades (D, K, L — yield strength 60,000–115,000 psi), tapered string design to equalize stress (larger diameter rods at top of string, smaller at bottom). The ERP controller continuously monitors polished rod load card (dynamometer card) and adjusts stroke/speed parameters to maintain optimal downhole pump efficiency.
+    `.trim(),
+  },
+
+  {
+    slug: "manning-open-channel-hydraulics-guide",
+    title: "Manning's Open Channel Hydraulics: Uniform Flow, Manning's n, and Culvert and Channel Design",
+    category: "Civil / Hydraulics",
+    readTime: "5 min read",
+    excerpt: "Manning's equation is the fundamental tool for open channel flow design — calculating the velocity and flow rate in channels, streams, culverts, and storm sewers. Here's how to use Manning's n roughness coefficients, design a trapezoidal channel for a target flow rate, and size a circular culvert.",
+    tags: ["Manning's Equation", "Open Channel", "Hydraulics", "Channel Design", "Culvert Sizing", "Manning's n", "Stormwater", "Civil Engineering"],
+    toolCta: { label: "Pipe sizing and hydraulic flow calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    content: `
+<h2>Manning's Equation</h2>
+<p>Manning's open channel hydraulics (per ASCE Manual of Engineering Practice 36 — Engineering Practice in Water Resources) is based on Manning's equation for uniform flow in open channels: Q = (1.486/n) × A × R^(2/3) × S^(1/2) (US customary units), where: Q = flow rate (cfs), n = Manning's roughness coefficient (dimensionless — depends on channel surface material), A = cross-sectional area of flow (ft²), R = hydraulic radius (A / wetted perimeter, ft), S = channel slope (ft/ft, dimensionless). The equation is valid for uniform flow — where the channel cross-section, slope, and roughness are constant along the channel length, and the water surface is parallel to the channel bottom.</p>
+
+<h2>Manning's n Values</h2>
+<table>
+<tr><th>Channel Type</th><th>n (minimum)</th><th>n (typical)</th><th>n (maximum)</th></tr>
+<tr><td>Smooth concrete</td><td>0.011</td><td>0.012</td><td>0.013</td></tr>
+<tr><td>Corrugated metal pipe</td><td>0.021</td><td>0.024</td><td>0.030</td></tr>
+<tr><td>Clean, natural stream</td><td>0.025</td><td>0.030</td><td>0.033</td></tr>
+<tr><td>Stream with boulders, weeds</td><td>0.040</td><td>0.050</td><td>0.070</td></tr>
+<tr><td>Excavated earth channel, clean</td><td>0.016</td><td>0.020</td><td>0.025</td></tr>
+<tr><td>HDPE plastic pipe</td><td>0.009</td><td>0.010</td><td>0.011</td></tr>
+</table>
+
+<h2>Trapezoidal Channel Design Example</h2>
+<p>Design a trapezoidal channel to carry 100 cfs at a slope of 0.001 ft/ft, side slopes 2H:1V, Manning's n = 0.025 (excavated earth), maximum depth 3 feet:</p>
+<p>A = (b + z×y) × y = (b + 2×3) × 3 = 3b + 18, where b = bottom width, y = depth = 3 ft, z = 2 (side slope). Wetted perimeter P = b + 2y√(z²+1) = b + 2(3)√5 = b + 13.42. R = A/P = (3b + 18)/(b + 13.42). Iterate: try b = 10 ft → A = 48 ft², P = 23.42 ft, R = 2.05 ft, Q = (1.486/0.025) × 48 × 2.05^0.667 × 0.001^0.5 = 59.44 × 48 × 1.613 × 0.0316 = 145 cfs — too large. Try b = 5 ft → A = 33 ft², P = 18.42 ft, R = 1.79 ft, Q = 59.44 × 33 × 1.538 × 0.0316 = 95.6 cfs. Try b = 5.5 ft → A = 34.5 ft², P = 18.92 ft, R = 1.82 ft, Q = 59.44 × 34.5 × 1.55 × 0.0316 = 100.4 cfs ≈ 100 cfs. Use b = 5.5 ft, depth 3 ft, 2H:1V side slopes.</p>
+
+<h2>Culvert Sizing</h2>
+<p>For circular culverts, the hydraulic radius of a full circle is D/4 (where D = diameter). At full flow (flowing full, not pressure flow): Q_full = (1.486/n) × (πD²/4) × (D/4)^(2/3) × S^(1/2). Culverts typically operate most efficiently at 80% full depth (maximum velocity and flow for a partially-full circular conduit occurs at about 80% of diameter). For a concrete culvert (n = 0.012, S = 0.005, Q = 50 cfs): rearranging and solving: D ≈ 2.5 feet → use 30-inch diameter culvert (standard corrugated metal pipe or concrete pipe sizes). Headwater depth and inlet control vs outlet control calculations per FHWA HDS-5 (Hydraulic Design of Highway Culverts) further refine the design.
+    `.trim(),
+  },
+
+  {
+    slug: "asce-7-22-hydrology-stormwater-design-guide",
+    title: "ASCE 7-22 Hydrology / ASCE MOP 36: Stormwater Design — Rational Method, IDF Curves, and Return Period Selection",
+    category: "Civil / Stormwater",
+    readTime: "5 min read",
+    excerpt: "ASCE 7-22 Chapter 4 and ASCE Manual of Engineering Practice 36 provide the hydrologic methods for stormwater system design — including the Rational Method for peak flow, Intensity-Duration-Frequency (IDF) curve application, and how return period selection affects design storm depth and detention basin sizing.",
+    tags: ["ASCE 7 Hydrology", "Rational Method", "IDF Curves", "Stormwater Design", "Return Period", "Peak Flow", "Drainage Design", "Civil Engineering"],
+    toolCta: { label: "Open channel and stormwater hydraulic calculations:", text: "Pipe Sizing Calculator →", path: "/pipe-sizing-calculator" },
+    content: `
+<h2>ASCE Hydrology Scope</h2>
+<p>ASCE 7-22 Chapter 4 (Flood Loads) and the companion reference ASCE Manual of Engineering Practice (MOP) 36 (Engineering Practice in Water Resources: Hydrology) provide the hydrologic methods for designing stormwater infrastructure — storm sewers, detention basins, culverts, and drainage channels. The Rational Method is the standard technique for small watershed peak flow calculation (drainage area up to 200 acres — larger watersheds use computer hydrograph methods: TR-20, SWMM, HEC-HMS). NOAA Atlas 14 provides the precipitation frequency data (IDF curves) for all US locations — the current authoritative source for design storm depth and intensity.</p>
+
+<h2>The Rational Method</h2>
+<p>Q = C × i × A / 1.008 (US customary: Q in cfs, i in in/hr, A in acres; the 1.008 factor is often rounded to 1)</p>
+<p>Where: C = runoff coefficient (dimensionless, 0.0–1.0), i = rainfall intensity for design storm duration and return period (in/hr), A = drainage area (acres).</p>
+<p><strong>Runoff Coefficient (C):</strong> Represents the fraction of rainfall that becomes surface runoff. Ranges from 0.95 (impervious surfaces: asphalt pavement, rooftops) to 0.10–0.35 (heavily vegetated, undeveloped land). Composite C for mixed land use: area-weighted average of individual C values. For a site with 60% impervious (C = 0.90) and 40% lawn (C = 0.35): C_composite = 0.60 × 0.90 + 0.40 × 0.35 = 0.54 + 0.14 = 0.68.</p>
+<p><strong>Design Storm Duration:</strong> For the Rational Method, use the Time of Concentration (Tc) as the storm duration. Tc is the time for runoff to travel from the hydraulically most remote point in the watershed to the design point. Tc methods: kinematic wave (overland flow), Manning's for shallow concentrated flow, Manning's for channel flow. A typical urban watershed with 0.5-mile flow length and mixed land use: Tc = 15–30 minutes.</p>
+<p><strong>Rainfall Intensity from IDF Curves:</strong> Using NOAA Atlas 14 (hdsc.nws.noaa.gov), select the design return period (typically 10-year for minor storm sewers, 100-year for major drainage infrastructure, 500-year for critical facilities per FEMA NFIP requirements), and the storm duration = Tc. For a site with Tc = 20 minutes and 25-year return period: read the 20-minute, 25-year intensity from the IDF curve. Example: Atlanta, GA → i = approximately 3.5 in/hr at 20 minutes, 25-year.</p>
+
+<h2>Return Period Selection</h2>
+<p>The design return period (recurrence interval) expresses the probability of the design storm being equaled or exceeded in any given year: 10-year storm = 10% annual exceedance probability; 100-year storm = 1% AEP; 500-year storm = 0.2% AEP. For nuclear facilities under NRC regulatory requirements: plant safety-related drainage systems are typically designed for the Probable Maximum Flood (PMF) or Site Design Flood — typically far exceeding the 500-year storm. Non-safety-related site drainage follows local storm sewer design standards (typically 10–25 year return period for collection systems, 100-year for major outfalls and detention basins).
+    `.trim(),
+  },
+
+  {
+    slug: "mss-sp-58-pipe-hanger-design-guide",
+    title: "MSS SP-58: Pipe Hanger and Support Types, Dimensions, and Load Ratings — The Complete Reference for Pipe Support Selection",
+    category: "Mechanical / Piping",
+    readTime: "5 min read",
+    excerpt: "MSS SP-58 defines the standard types, dimensions, material, and load ratings for pipe hangers and supports — the components that suspend, guide, and restrain piping systems. Here's how to use MSS SP-58 type numbers, select the right hanger for your application, and understand spring hanger sizing for thermal pipe movement.",
+    tags: ["MSS SP-58", "Pipe Hangers", "Pipe Supports", "Pipe Support Design", "Spring Hanger", "Pipe Restraint", "Piping Engineering", "ASME B31"],
+    toolCta: { label: "Pipe wall thickness and support spacing calculations:", text: "Pipe Wall Thickness →", path: "/pipe-wall-thickness" },
+    content: `
+<h2>MSS SP-58 Standard Overview</h2>
+<p>MSS SP-58 (Pipe Hangers and Supports — Materials, Design, and Manufacture, 2009) is the Manufacturers Standardization Society standard for pipe support hardware — defining the dimensional standards, material requirements, and load ratings for all standard pipe support types. MSS SP-58 is the component standard; ASME B31.1 Power Piping and B31.3 Process Piping reference MSS SP-58 as the basis for acceptable pipe support components. Pipe supports serve four functions: support the pipe weight (preventing sag and excessive bending stress), guide the pipe movement direction (allowing axial thermal growth while restraining lateral and vertical movement), anchor the pipe at specific points (for expansion loop and bellows design), and restrain the pipe against dynamic loads (seismic, water hammer, wind).</p>
+
+<h2>MSS SP-58 Type Numbers</h2>
+<p>MSS SP-58 assigns type numbers 1-through-59 to each standard support configuration. Key types:</p>
+<ul>
+<li><strong>Type 3 (Pipe Clamp with U-Bolt):</strong> Two-bolt U-bolt around pipe, welded to a rod connecting to structural steel. Most common and lowest-cost support for room-temperature piping. Not suitable for insulated pipe (insulation crushed by U-bolt) or high-temperature pipe (no thermal growth accommodation).</li>
+<li><strong>Type 10 (Pipe Roller):</strong> Pipe rests on a roller — allows axial movement from thermal expansion while supporting the pipe weight. Used on long horizontal runs of high-temperature piping where the pipe must grow several inches axially.</li>
+<li><strong>Type 12 (Pipe Anchor):</strong> Bolted clamp that prevents pipe movement in all directions at a fixed point. Anchors define the expansion zones in piping systems — all thermal growth between two anchors is accommodated by expansion loops or expansion joints.</li>
+<li><strong>Type 30 (Variable Spring Hanger):</strong> Spring-loaded hanger that maintains support force across a range of vertical pipe movement (pipe moving up during thermal expansion). Variable spring — the support force varies with pipe position (25% variation allowed between cold and hot positions). Used where pipe movement is less than 2 inches vertical.</li>
+<li><strong>Type 28 (Constant Support Hanger):</strong> Mechanical or spring assembly that provides constant support force regardless of vertical pipe movement. Required when pipe movement is large (> 2–3 inches) and weight balance must be maintained precisely (critical for flange loads and equipment nozzle loads). More expensive than variable spring — used only when movement magnitude requires it.</li>
+</ul>
+
+<h2>Pipe Support Spacing</h2>
+<p>Maximum support spacing depends on pipe size, material, operating temperature, and insulation weight. ASME B31.1 Appendix A and MSS SP-69 (Pipe Hanger Selection and Application) provide recommended spans. Rule of thumb for carbon steel schedule 40: maximum span (feet) ≈ 1.5 × (OD in inches + 10) for water service at room temperature. Example: 4" schedule 40 (4.5" OD): span ≈ 1.5 × (4.5 + 10) = 21.75 ft → use 20-foot spans. High-temperature piping (above 600°F) requires shorter spans due to reduced allowable stress (creep range) and must be verified by pipe stress analysis (Caesar II, AutoPIPE) for the specific operating conditions.
+    `.trim(),
+  },
+
+  {
+    slug: "iso-3320-hydraulic-cylinder-bore-guide",
+    title: "ISO 3320: Hydraulic Cylinders — Bore Sizes, Piston Rod Diameters, and Recommended Mounting Configurations",
+    category: "Mechanical / Hydraulics",
+    readTime: "4 min read",
+    excerpt: "ISO 3320 defines the preferred bore diameters and rod diameters for hydraulic cylinders — the standardized sizes that enable interchangeable components from different manufacturers. Here's the standard bore/rod size table and how to calculate the force, speed, and flow rate for any cylinder application.",
+    tags: ["ISO 3320", "Hydraulic Cylinder", "Hydraulic Design", "Fluid Power", "Cylinder Bore", "Piston Rod", "Hydraulic Systems", "Machine Design"],
+    toolCta: { label: "Hydraulic cylinder force and flow calculations:", text: "Gas Compression →", path: "/gas-compression" },
+    content: `
+<h2>ISO 3320 Standard Scope</h2>
+<p>ISO 3320:2013 (Fluid Power Systems and Components — Cylinder Bores and Piston Rod Diameters for Fluid Power Cylinders — Inch Series) and companion ISO 3322 (metric series) define the preferred bore and rod dimensions for hydraulic and pneumatic cylinders. Standardized dimensions enable: component interchangeability (seals, pistons, rods from any ISO 3320-compliant manufacturer), predictable sizing calculations, and spare parts availability. Custom bore sizes are possible but cost significantly more and require longer lead times. ISO 3320 preferred cylinder bore diameters include: 1", 1.5", 2", 2.5", 3", 3.5", 4", 5", 6", 7", 8", 10", 12" and beyond. Corresponding preferred rod diameters: 5/8", 1", 1", 1", 1.5", 1.5", 2", 2.5", 3", 3.5", 4", 5", 6".</p>
+
+<h2>Cylinder Force Calculation</h2>
+<p>The cylinder force depends on the piston area and supply pressure:</p>
+<p><strong>Extend force (pressure on full bore side):</strong> F_extend = P × A_bore = P × π × D²/4, where D = cylinder bore diameter (in), P = supply pressure (psi).</p>
+<p><strong>Retract force (pressure on rod side — smaller area):</strong> F_retract = P × A_rod_side = P × π × (D² − d²)/4, where d = rod diameter (in).</p>
+<p><strong>Example (4" bore, 2" rod, 2,000 psi system):</strong> A_bore = π × 4²/4 = 12.57 in². F_extend = 2,000 × 12.57 = 25,140 lbf = 12.6 tons. A_rod_side = π × (4² − 2²)/4 = π × 12/4 = 9.42 in². F_retract = 2,000 × 9.42 = 18,850 lbf = 9.4 tons. The 2:1 area ratio between extend and retract (for 1:0.707 bore-to-rod ratio) is a common design target for applications requiring roughly equal force in both directions.</p>
+
+<h2>Cylinder Speed and Flow Rate</h2>
+<p>Cylinder speed = pump flow rate / piston area: v = Q / A, where v = velocity (in/min), Q = flow rate (in³/min = GPM × 231), A = piston area (in²). Pump flow required for a desired speed: Q = v × A. Example: 4" bore cylinder extending at 12 in/min: Q = 12 × 12.57 = 150.8 in³/min = 150.8/231 = 0.65 GPM. A 1 GPM pump would extend the cylinder at 1 × 231 / 12.57 = 18.4 in/min. Pressure and flow are the two design variables — size the cylinder bore for the required force at available system pressure, then size the pump/valve for the required speed.
+    `.trim(),
+  },
+
+  {
+    slug: "sae-hs-795-spring-design-manual-guide",
+    title: "SAE HS-795 Spring Design Manual: Helical Compression Springs — Wire Diameter, Spring Rate, and Stress Calculations",
+    category: "Mechanical",
+    readTime: "5 min read",
+    excerpt: "The SAE Spring Design Manual (HS-795) is the comprehensive reference for spring engineering — covering helical compression, extension, and torsion springs. Here's the Wahl stress correction formula for shear stress in helical springs, how to calculate spring rate, and material selection for temperature and fatigue applications.",
+    tags: ["SAE HS-795", "Spring Design", "Helical Compression Spring", "Spring Rate", "Wahl Factor", "Spring Engineering", "Mechanical Design", "Fatigue"],
+    toolCta: { label: "Mechanical component stress and tolerance calculations:", text: "Bolt Preload Calculator →", path: "/bolt-preload-calculator" },
+    content: `
+<h2>SAE HS-795 Spring Design Manual</h2>
+<p>The SAE Spring Design Manual (HS-795, 1996) is the Society of Automotive Engineers' comprehensive spring engineering reference — covering helical compression springs, extension springs, torsion springs, leaf springs, Belleville washers, and wire forms. It provides: material property data for all common spring materials (music wire, hard-drawn wire, oil-tempered wire, chrome-silicon, chrome-vanadium, stainless steel, phosphor bronze), design equations, fatigue analysis methods, and manufacturing tolerances. For helical compression springs — the most common type — HS-795 is the standard reference for design calculations from first principles.</p>
+
+<h2>Spring Rate (Stiffness)</h2>
+<p>Spring rate k (lb/in or N/mm) = Gd⁴ / (8D³N), where: G = shear modulus of spring material (psi), d = wire diameter (in), D = mean coil diameter (pitch circle diameter = OD − d, in), N = number of active coils (total coils minus typically 2 inactive coils for closed-end springs).</p>
+<p>For music wire (G = 11.5 × 10^6 psi), d = 0.100", D = 0.750", N = 8 active coils: k = (11.5 × 10^6 × 0.100^4) / (8 × 0.750^3 × 8) = 11.5 / (27 × 8) = 11.5 / 216,000 × 10^6 ... = 115 / 27 = 53.2 lb/in. The spring deflects 53.2 lb per inch of compression.</p>
+
+<h2>Shear Stress and Wahl Correction Factor</h2>
+<p>The shear stress in a helical compression spring under load P: τ = (8PD/πd³) × K_W, where K_W = Wahl stress correction factor = (4C − 1)/(4C − 4) + 0.615/C, C = spring index = D/d (typical range: 4–12).</p>
+<p>The Wahl factor corrects for two sources of stress concentration: the curvature of the coil (inner surface of the helix has higher stress than outer surface) and the direct shear stress distribution. For C = 7.5 (typical design): K_W = (30−1)/(30−4) + 0.615/7.5 = 29/26 + 0.082 = 1.115 + 0.082 = 1.197. The corrected shear stress is approximately 20% higher than the nominal shear stress. Maximum stress must be below the material's torsional yield strength at design load — with appropriate factors of safety for fatigue applications.</p>
+
+<h2>Material Selection by Temperature</h2>
+<p>Music wire (ASTM A228): best fatigue life and tensile strength, lowest cost — use for room temperature, non-corrosive, non-elevated temperature applications. Chrome-silicon (ASTM A401): for elevated temperatures up to 475°F and high shock/impact. Chrome-vanadium (ASTM A232): similar to chrome-silicon, slightly lower maximum temperature (425°F), very common for valve springs. 302 Stainless steel (ASTM A313): corrosion resistance to mild corrosives, elevated temperature to 550°F — spring rate decreases 15% at 400°F vs room temperature (allowance required in design). Inconel 718: for very high temperature (to 1,100°F) or highly corrosive environments — medical, aerospace, and petrochemical applications.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b5-10-machine-tapers-tool-shanks-guide",
+    title: "ASME B5.10: Machine Tapers — Morse, Brown & Sharpe, and R8 Taper Specifications for Tool Shanks",
+    category: "Machine Shop",
+    readTime: "4 min read",
+    excerpt: "ASME B5.10 defines the dimensional standards for machine tool tapers — Morse, Brown & Sharpe, Jarno, and R8 — specifying the taper angle, dimensions, and how to check taper accuracy with a test bar or ring gauge. Here's a quick reference for identifying which taper is in your machine and the key dimensions for each.",
+    tags: ["ASME B5.10", "Machine Tapers", "Morse Taper", "Brown Sharpe Taper", "R8 Taper", "Tool Shank", "Machine Tools", "CNC Tooling"],
+    toolCta: { label: "CNC machining and G-code programming reference:", text: "G-Code Scanner →", path: "/machinist-gcode-scanner" },
+    content: `
+<h2>Machine Taper Purpose and Self-Locking</h2>
+<p>ASME B5.10-1994 (R2008) (Machine Tapers — Self-Holding and Steep Machine Tapers) defines the dimensional standards for the tapered interfaces used to mount cutting tools, drills, arbors, and chuck shanks in machine spindles. Tapers provide: accurate centering (the taper self-centers the tool in the spindle), positive drive (friction between mating taper surfaces transmits cutting torque), and easy removal (tang, drawbar, or knock-out mechanism breaks the taper fit for tool change). Two categories: self-holding tapers (shallow angle — remain engaged through friction under cutting loads, require a tap to disengage) and steep tapers (steep angle — the spindle drawbar provides clamping force; tools change quickly without jamming).</p>
+
+<h2>Self-Holding Tapers: Morse and Brown & Sharpe</h2>
+<p><strong>Morse Taper (MT #0 through #7):</strong> The most widely used drill and reamer shank taper in US and European machine shops. Taper per foot approximately 0.6 in/ft (varies slightly by number — the taper is not a true cone angle series). Key dimensions:</p>
+<table>
+<tr><th>MT#</th><th>Shank Diameter (large end)</th><th>Taper/Ft</th><th>Common Use</th></tr>
+<tr><td>0</td><td>0.356"</td><td>0.6236"</td><td>Miniature drills</td></tr>
+<tr><td>1</td><td>0.475"</td><td>0.5986"</td><td>Small drill press, lathe tailstock</td></tr>
+<tr><td>2</td><td>0.700"</td><td>0.5994"</td><td>Most drill presses, lathe tailstock</td></tr>
+<tr><td>3</td><td>0.938"</td><td>0.6023"</td><td>Large drill press, milling machine</td></tr>
+<tr><td>4</td><td>1.231"</td><td>0.6234"</td><td>Large milling, boring machine</td></tr>
+<tr><td>5</td><td>1.748"</td><td>0.6315"</td><td>Large lathe headstock, machining center</td></tr>
+</table>
+<p><strong>Brown & Sharpe Taper (#1 through #18):</strong> Standard taper/ft = 0.5 in/ft for all B&S tapers — a true constant taper angle (2.39° per side). Used in Brown & Sharpe universal milling machines, screw machines, and many older US machine tools. Being replaced by Morse in many applications due to standardization.</p>
+
+<h2>Steep Tapers: R8 and CAT/BT (ISO)</h2>
+<p><strong>R8 Taper:</strong> Used in Bridgeport and Bridgeport-style manual vertical milling machines — 16.51° total included angle (7° half angle approximately). Not self-holding — held by drawbar. The R8 collet system (using 3/8"-16 drawbar) is the dominant toolholding standard for manual knee mills in US job shops.</p>
+<p><strong>CAT (V-Flange) Tapers — CAT 40, CAT 50, CAT 60:</strong> Standard 7:24 taper (3.5" per ft, or 8.33° half angle) used in CNC machining centers with automatic tool changers. CAT 40 (1.2500" diameter at gauge line) is most common for medium-duty CNC machining centers. The V-flange on the toolholder is gripped by the automatic tool changer. BT40 is the JIS equivalent (slight dimensional differences from CAT 40 — not interchangeable). HSK (Hollow Shank Taper — ISO 12164) is newer design for high-speed spindles: shorter taper with simultaneous face contact provides better rigidity at high RPM.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b4-1-preferred-limits-fits-inch-guide",
+    title: "ASME B4.1: Preferred Limits and Fits — Running Clearance, Locational, and Force Fit Designations for Inch Dimensions",
+    category: "Machine Shop",
+    readTime: "5 min read",
+    excerpt: "ASME B4.1 is the American standard for limits and fits for inch dimensions — defining the clearance and interference fit categories (RC, LC, LT, LN, FN) and the tolerance tables for each. Here's how B4.1 differs from ISO 286-1, and a quick reference for common fit selections.",
+    tags: ["ASME B4.1", "Limits and Fits", "Clearance Fit", "Interference Fit", "Tolerance", "Machining", "Shaft Hole Fit", "GD&T"],
+    toolCta: { label: "Mechanical tolerance and fit calculator:", text: "Tolerance Calculator →", path: "/tolerance-calculator" },
+    content: `
+<h2>B4.1 vs ISO 286-1</h2>
+<p>ASME B4.1-1967 (R2009) (Preferred Limits and Fits for Cylindrical Parts) is the American National Standard for inch-system limits and fits — the US equivalent of ISO 286-1 (the international metric fits standard). Both standards define fit classes from loose clearance through heavy interference, but use different notation systems and tolerance values. ISO 286-1 uses letter+number notation (H7/g6); B4.1 uses class names (RC = Running Clearance, LC = Locational Clearance, LT = Locational Transition, LN = Locational Interference, FN = Force/Shrink Fit) with numeric subclasses (RC1 through RC9, LC1 through LC11, etc.). B4.1 is a "hole basis" system — the hole tolerance is held constant within each class and the shaft tolerance is varied. Most US manufacturing still uses B4.1 for inch-dimension machined parts; ISO 286-1 is used for metric parts and internationally designed components.</p>
+
+<h2>Fit Class Summary</h2>
+<p><strong>RC (Running and Sliding Clearance Fits — RC1 through RC9):</strong> Progressively looser clearance fits for rotating or sliding motion between shaft and hole. RC1 = close sliding fit (minimum clearance — parts slide without perceptible play; precision instruments). RC2 = sliding fit (slow accurate turning). RC3 = precision running fit (journals in precision machines). RC6 = medium running fit (general machinery, common bearing fits). RC8 = loose running fit (wide clearance — dirty or distorted shafts). RC9 = very loose running (large clearance for freedom of movement despite misalignment or thermal expansion).</p>
+<p><strong>LC (Locational Clearance — LC1 through LC11):</strong> Clearance fits used for location of parts — parts can be assembled and disassembled freely but are located accurately in the assembled condition. LC1–LC3: snug fit for precision location (minimal clearance). LC9–LC11: very loose location for large clearances in light structures.</p>
+<p><strong>LT (Locational Transition — LT1 through LT6):</strong> May be clearance or interference depending on actual dimensions. Parts require careful selection for proper fit — used when location accuracy is needed but some interference is acceptable.</p>
+<p><strong>LN (Locational Interference — LN1 through LN3):</strong> Light interference — provides rigid location. Parts require press or mallet to assemble. Used for accurately positioned bushings, pins, dowels in precision fixtures.</p>
+<p><strong>FN (Force and Shrink Fits — FN1 through FN5):</strong> Designed to produce interference regardless of tolerance variation. FN1 = light drive fit (bronze, brass, or light-section steel). FN2 = medium drive fit (ordinary steel, cast iron keyways). FN3 = heavy drive fit (heavy steel). FN4 = force fit (heavy steel, for parts that cannot be disassembled). FN5 = heavy force/shrink fit — disassembly typically destroys one part.
+    `.trim(),
+  },
+
+  {
+    slug: "asme-b94-11m-twist-drill-sizes-guide",
+    title: "ASME B94.11M: Twist Drill Sizes — Jobber, Screw Machine, and Taper Length Drill Standards",
+    category: "Machine Shop",
+    readTime: "4 min read",
+    excerpt: "ASME B94.11M defines the dimensional standards for twist drills — the sizes, tolerances, point angles, and flute lengths for jobber-length, screw-machine, and taper-length drills. Here's the complete drill size reference from wire gauges through fractional and metric sizes, and how to select the right drill for any tapping or clearance application.",
+    tags: ["ASME B94.11M", "Twist Drill", "Drill Sizes", "Tap Drill", "Drill Chart", "Machine Shop", "Drilling", "Machining"],
+    toolCta: { label: "CNC machining and toolpath programming reference:", text: "G-Code Scanner →", path: "/machinist-gcode-scanner" },
+    content: `
+<h2>Drill Size Systems</h2>
+<p>ASME B94.11M-1993 (Twist Drills) defines three parallel drill size series used in US manufacturing: Fractional inch (1/64" increments from 1/64" to 1" diameter, then increasing increments to 3.5" and larger), Number/Wire gauge sizes (#1 through #97 — smaller sizes for instrument and precision work; #1 = 0.228", #60 = 0.040", #97 = 0.0059"), and Letter sizes (A through Z — 0.234" through 0.413", supplementing the Number series for letter-to-fractional bridges). For metric equivalent drilling: metric drill sets from 0.50mm through 25mm (or larger) follow ISO 521 metric drill standard. All three systems are carried by most US industrial distributors — knowing which size system applies is the first step in drill selection.</p>
+
+<h2>Drill Body and Flute Specifications</h2>
+<p>ASME B94.11M specifies three standard body lengths: Jobber length (most common — flute length approximately 9–14× drill diameter; overall length approximately 2-4"); Screw machine length (shorter — approximately 6× diameter; stiffer for cross-feed drilling, less deflection in short cuts); Taper length (longer — approximately 16-20× diameter; for deep holes in a single pass). For drilling to a specific depth: screw machine drills minimize drilling point deflection and are preferred for CNC work requiring close-tolerance hole location. Jobber drills are standard for general purpose drilling. Taper length drills are used where single-pass drilling of deep features is required without drill extension.</p>
+
+<h2>Point Angle and Geometry</h2>
+<p>Standard twist drill included point angle: 118° (general purpose — good for steel, cast iron, most materials). Alternate 135° split-point (self-centering — reduced walking without center drill, preferred for CNC and hard materials). For different materials: 90° included angle for copper and soft materials (aggressive cutting edge for soft materials that work-harden with standard geometry); 140° for hard materials (stronger edge geometry reduces chipping).</p>
+
+<h2>Tap Drill Sizes — The Most Referenced Table</h2>
+<p>Tap drill diameter for approximately 75% thread engagement (the most common specification for steel tapped holes):</p>
+<table>
+<tr><th>Thread</th><th>Tap Drill</th><th>Decimal Equiv.</th></tr>
+<tr><td>#6-32 UNC</td><td>#36</td><td>0.1065"</td></tr>
+<tr><td>#8-32 UNC</td><td>#29</td><td>0.1360"</td></tr>
+<tr><td>#10-24 UNC</td><td>#25</td><td>0.1495"</td></tr>
+<tr><td>#10-32 UNF</td><td>#21</td><td>0.1590"</td></tr>
+<tr><td>¼-20 UNC</td><td>#7 (0.201")</td><td>0.2010"</td></tr>
+<tr><td>¼-28 UNF</td><td>#3 (0.213")</td><td>0.2130"</td></tr>
+<tr><td>⅜-16 UNC</td><td>5/16"</td><td>0.3125"</td></tr>
+<tr><td>½-13 UNC</td><td>27/64"</td><td>0.4219"</td></tr>
+<tr><td>M6×1.0</td><td>5.0mm</td><td>0.1969"</td></tr>
+<tr><td>M10×1.5</td><td>8.5mm</td><td>0.3346"</td></tr>
+</table>
+
+<h2>ASME B1.1-2019 Update on Thread Engagement</h2>
+<p>ASME B1.1-2019 (the current edition of the unified thread standard) updated guidance on minimum thread engagement length: minimum length = 1× nominal diameter for steel-in-steel; 1.5× for aluminum or softer materials; 2× for plastics. Using a tap drill that produces 75% thread engagement with minimum engagement length meeting B1.1 requirements gives the maximum thread strength at minimum drilling and tapping force — higher thread engagement (85%+) marginally increases strength but dramatically increases tap breakage risk.
+    `.trim(),
+  },
+
+  {
+    slug: "apics-cpim-supply-chain-guide",
+    title: "APICS CPIM / ASCM Body of Knowledge: MRP, Capacity Planning, and Inventory Management for Nuclear and Industrial Programs",
+    category: "Industrial / Supply Chain",
+    readTime: "5 min read",
+    excerpt: "The APICS CPIM (Certified in Production and Inventory Management) body of knowledge covers the complete manufacturing and supply chain management framework — MRP, CRP, S&OP, and inventory control. Here's how these concepts apply to nuclear D&D project materials management and contractor supply chain.",
+    tags: ["APICS CPIM", "Supply Chain", "MRP", "Inventory Management", "Production Planning", "Operations Management", "Materials Management", "Project Controls"],
+    toolCta: { label: "Project resource planning and tracking tools:", text: "Project Management →", path: "/project-management" },
+    content: `
+<h2>APICS/ASCM and the CPIM Certification</h2>
+<p>APICS (Association for Operations Management, now ASCM — Association for Supply Chain Management) publishes the CPIM (Certified in Production and Inventory Management) body of knowledge — the most widely held supply chain and operations management certification globally, with over 100,000 certificants. The CPIM body of knowledge covers: demand management, master scheduling, material requirements planning (MRP), capacity management, production activity control, procurement and supplier management, and inventory management. For nuclear D&D programs, CPIM concepts directly apply to: materials management for decommissioning equipment and waste containers, procurement of specialty items with long lead times (casks, liners, radiation protection equipment), and planning the flow of materials from demolition through characterization, packaging, and disposal.</p>
+
+<h2>Material Requirements Planning (MRP)</h2>
+<p>MRP is the foundational calculation that drives production and procurement planning. MRP calculates planned orders by "exploding" the bill of materials (BOM) against the master production schedule (MPS). For nuclear D&D: the MPS is the decommissioning work plan schedule (which structures/systems will be demolished, when, and in what sequence); the BOM is the material requirements for each work package (waste containers per structure, protective equipment per worker-entry, surveying consumables per survey). MRP logic: Planned order = (Gross requirement) − (On-hand inventory) − (Scheduled receipts) + (Safety stock). If gross requirement exceeds available supply, MRP generates a planned order for procurement or production.</p>
+<p>MRP time-phasing: MRP calculates requirements week-by-week (or day-by-day) through the planning horizon, placing planned orders early enough to allow the supplier lead time for delivery. For specialty nuclear materials (lead-lined containers, cask seals, certified sampling media): lead times of 8–26 weeks require MRP to plan procurement a full season ahead of when the material is needed in the field.</p>
+
+<h2>Capacity Requirements Planning (CRP)</h2>
+<p>CRP extends MRP to include the labor and equipment capacity required to execute the planned orders. For nuclear D&D: CRP translates the work package schedule into weekly requirements for: radiation workers (qualified radworkers at each contamination zone level), health physics technicians (HP tech coverage requirement per work package), heavy equipment (crane, forklift), and specialized equipment (vacuum systems, gloveboxes, decontamination trailers). When CRP shows capacity overloads (more labor required in a week than available qualified workers): schedule compression (overtime), schedule leveling (spread work across more weeks), or subcontractor augmentation to resolve the overload.</p>
+
+<h2>Inventory Control Concepts</h2>
+<p>Safety stock: buffer inventory held to protect against demand uncertainty or supply lead time variability. For nuclear D&D materials management: safety stock of personal protective equipment (PPE — safety glasses, gloves, Tyvek suits, respirators) prevents work stoppages from stockouts. Economic Order Quantity (EOQ): the order quantity that minimizes the combined holding cost and ordering cost. ABC classification: A items (20% of SKUs, 80% of value — focus inventory control here), B items (30% of SKUs, 15% of value — moderate control), C items (50% of SKUs, 5% of value — simple reorder point/reorder quantity policies). For nuclear D&D: waste containers and casks are A items (high cost, long lead time, critical to project schedule); PPE consumables are C items (high volume, low cost, simple min/max reorder).
+    `.trim(),
+  },
+
+  {
+    slug: "scrum-guide-2020-agile-project-management",
+    title: "Scrum Guide 2020: Scrum Framework — Sprints, Ceremonies, Roles, and How Scrum Applies to Engineering Projects",
+    category: "Project Controls",
+    readTime: "5 min read",
+    excerpt: "The Scrum Guide 2020 (Ken Schwaber and Jeff Sutherland) defines the minimal Scrum framework — three roles, five events, and three artifacts. Here's what each Scrum element contributes to project delivery, how sprint planning works, and whether Scrum can complement EVMS on nuclear D&D programs.",
+    tags: ["Scrum Guide", "Agile", "Scrum", "Sprint Planning", "Product Backlog", "Scrum Master", "Project Controls", "Software Development"],
+    toolCta: { label: "Project management and schedule tools:", text: "EVM Dashboard →", path: "/evm-dashboard" },
+    content: `
+<h2>Scrum Framework Overview</h2>
+<p>The Scrum Guide (2020 edition, Ken Schwaber and Jeff Sutherland — the original creators of Scrum) defines Scrum as a lightweight framework for delivering complex products — particularly knowledge work where requirements are uncertain and evolving. Scrum is not a methodology with prescriptive processes; it is a framework that defines minimum structure for empirical process control: inspect frequently, adapt quickly, maintain transparency. The 2020 edition simplified the guide (reduced from 19 to 13 pages) and made Scrum explicitly applicable beyond software — to any complex work where outcomes require empirical adaptation.</p>
+
+<h2>Three Roles (Accountabilities)</h2>
+<p><strong>Product Owner:</strong> Maximizes the value of the product. Owns and manages the Product Backlog — the ordered list of everything that might be needed in the product. Sets priorities, accepts or rejects sprint output. For an engineering project: the Product Owner is the project sponsor or lead engineer who defines what features/deliverables are highest priority and accepts completed work each sprint.</p>
+<p><strong>Scrum Master:</strong> Facilitates the Scrum process — removes impediments that block the team, facilitates ceremonies, coaches the team and organization on Scrum principles. NOT a project manager (no authority over the team's work assignments) — a servant leader. For a D&D project: the Scrum Master might coach a team of engineers using Scrum for their engineering deliverables (drawing packages, procedure development) and remove process bottlenecks (design review delays, access to technical documentation).</p>
+<p><strong>Developers:</strong> Everyone who does the work — cross-functional team members who collectively have all the skills needed to create a "Done" increment each sprint. In Scrum, the team is self-managing — they decide how to accomplish sprint goals within the sprint boundary.</p>
+
+<h2>Five Events</h2>
+<p><strong>Sprint:</strong> Time-boxed period (typically 2–4 weeks) within which a "Done" Increment is created. The heart of Scrum — a fixed-length container for planning, work, and inspection. Sprint duration is fixed and does not change (no "this sprint ran long" — the sprint ends on schedule; incomplete items return to the backlog).</p>
+<p><strong>Sprint Planning:</strong> The team selects the Sprint Goal and the Product Backlog items to accomplish it. Three questions: Why is this Sprint valuable? What can be Done this Sprint? How will the chosen work get done? Output: Sprint Backlog (the plan for the sprint — selected items plus the team's plan for how to complete them).</p>
+<p><strong>Daily Scrum:</strong> 15-minute daily inspection — what did I do yesterday to progress toward the Sprint Goal? What will I do today? What impediments are in the way? Keeps the team synchronized and surfaces impediments early.</p>
+<p><strong>Sprint Review:</strong> Inspect the Done Increment with stakeholders at the end of the Sprint. Demonstrate working output, collect feedback, update the Product Backlog based on what was learned. Not a status meeting — a collaborative working session for adapting the plan.</p>
+<p><strong>Sprint Retrospective:</strong> Inspect the team's process and relationships. Identify the most helpful change for the next Sprint. Scrum's primary improvement mechanism — quality and efficiency improve sprint over sprint through deliberate process retrospection.
+    `.trim(),
+  },
+
+  // ── PASS 8 FINAL: ITU-T G.711 / G.729 ──
+
+  {
+    slug: "itu-t-g711-g729-voice-codec-guide",
+    title: "ITU-T G.711 / G.729: Voice Codec Standards — PCM vs CS-ACELP and Bandwidth Requirements for VoIP Systems",
+    category: "Cybersecurity / Networking",
+    readTime: "5 min read",
+    excerpt: "ITU-T G.711 and G.729 define the two most widely deployed voice codecs for telephony and VoIP — G.711 (PCM, highest quality, 64 kbps) and G.729 (CS-ACELP, compressed, 8 kbps). Here's how each codec works, the MOS score each achieves, and how to calculate VoIP bandwidth requirements for network planning.",
+    tags: ["ITU-T G.711", "G.729", "VoIP", "Voice Codec", "PCM", "CS-ACELP", "Voice Quality", "Network Planning"],
+    toolCta: { label: "Data center and network infrastructure planning:", text: "Data Center Planner →", path: "/data-center-planner" },
+    content: `
+<h2>ITU-T Voice Codec Standards</h2>
+<p>ITU-T (International Telecommunication Union — Telecommunication Standardization Sector) G-series recommendations define the voice codec standards used in telephony and VoIP (Voice over IP) systems worldwide. G.711 (1988) is the original PCM codec used in the PSTN (Public Switched Telephone Network) and remains the reference quality standard for VoIP systems. G.729 (1996) is the dominant compressed codec for bandwidth-limited IP networks. Both codecs define: the sampling rate (samples per second), bit depth (bits per sample), compression algorithm, bandwidth requirement (kbps), and the resulting voice quality (Mean Opinion Score — MOS).</p>
+
+<h2>G.711: Pulse Code Modulation (PCM)</h2>
+<p>G.711 encodes voice using PCM at 8,000 samples/second × 8 bits/sample = 64 kbps. Two companding variants: G.711 µ-law (used in North America and Japan — the PSTN standard in these regions) and G.711 A-law (used in Europe and internationally). Companding (compress + expand) applies a logarithmic amplitude transform before quantizing — more bits are allocated to low-amplitude sounds (quiet speech) where the ear is most sensitive, and fewer bits to high amplitudes. This gives G.711 a MOS of approximately 4.1 (out of 5.0) — the reference quality for digital telephony. For VoIP, G.711 requires 64 kbps raw audio bandwidth + IP/UDP/RTP header overhead: with 20ms packetization: each packet = 160 bytes audio + 40 bytes headers = 200 bytes every 20ms = 80 kbps per call (including headers).</p>
+
+<h2>G.729: CS-ACELP Compressed Voice</h2>
+<p>G.729 uses CS-ACELP (Conjugate-Structure Algebraic Code Excited Linear Prediction) — a model-based speech compression algorithm that analyzes each 10ms frame of speech to extract: the vocal tract filter coefficients (Linear Predictive Coding), the excitation signal (a codebook lookup that approximates the residual), and pitch/gain parameters. G.729 produces 8 kbps — 8× compression vs G.711 — with a MOS of approximately 3.92 (perceptually near-toll-quality). G.729a (Annexe A) is the reduced-complexity version with slightly lower quality (MOS ≈ 3.7) that is the most widely implemented variant. VoIP bandwidth with G.729: 8 kbps audio + 40 bytes header per 20ms packet = 8 + 16 kbps overhead = 24 kbps per call — 3.3× lower than G.711.</p>
+
+<h2>MOS Score Comparison and Codec Selection</h2>
+<table>
+<tr><th>Codec</th><th>Bandwidth</th><th>MOS</th><th>Best For</th></tr>
+<tr><td>G.711 µ-law/A-law</td><td>64 kbps</td><td>4.1</td><td>LAN calls, high-quality voice, PSTN interfaces</td></tr>
+<tr><td>G.729a</td><td>8 kbps</td><td>3.7</td><td>WAN/internet calls, bandwidth-limited links</td></tr>
+<tr><td>G.722 (HD Voice)</td><td>64 kbps</td><td>4.5</td><td>Wideband voice (7 kHz), conference systems</td></tr>
+<tr><td>G.726 ADPCM</td><td>16–40 kbps</td><td>3.8–4.0</td><td>Legacy analog interworking</td></tr>
+<tr><td>Opus (IETF)</td><td>6–510 kbps</td><td>4.5+</td><td>WebRTC, modern VoIP apps</td></tr>
+</table>
+<p>Selection guidance: G.711 for any call where the network has sufficient bandwidth (LAN calls between IP phones, PSTN gateway interfaces, emergency communications). G.729a for WAN links where each kbps costs money (satellite, MPLS, LTE backup links) — the bandwidth savings offset the slight quality reduction. For nuclear D&D facility communications: G.711 is preferred for site emergency communications systems and interoperable radio interfaces. G.729 may be used for routine VoIP calls over WAN to reduce bandwidth on remote site connections.</p>
+
+<h2>VoIP Bandwidth Planning</h2>
+<p>VoIP call bandwidth = (codec bit rate + RTP/UDP/IP header overhead) × (1 / packet duration). With G.729a and 20ms packetization on a 100-user site with 10% simultaneous call occupancy: 100 × 0.10 = 10 simultaneous calls × 24 kbps/call = 240 kbps one-way; 480 kbps bidirectional. Add 20% for call signaling (SIP/H.323) and network overhead: total ≈ 576 kbps = 0.58 Mbps for voice. On a 10 Mbps WAN link, voice calls consume only 5.8% of bandwidth — manageable. On a 1.5 Mbps T1 circuit (legacy sites): 38% of capacity — voice QoS prioritization (DSCP EF marking, priority queueing) is critical to prevent voice degradation when data traffic competes.
+    `.trim(),
+  },
+
   // ── NEW ARTICLES: REGULATIONS WITHOUT GUIDES ──
 
   {

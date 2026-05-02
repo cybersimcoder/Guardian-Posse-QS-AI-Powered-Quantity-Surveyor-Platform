@@ -312,6 +312,9 @@ const STANDARDS: Standard[] = [
     scope: "System grounding methods (solid, resistance, reactance, ungrounded), equipment grounding, safety grounding.",
     keyArticles: "Ch 1 System grounding; Ch 2 Equipment grounding; Ch 4 Static/lightning protection",
     tools: [{ name: "Grounding System Design", path: "/grounding-system-design" }],
+    guides: [
+      { title: "IEEE 142 Green Book: Solidly Grounded vs HRG — System and Equipment Grounding", slug: "ieee-142-2007-grounding-electrical-systems-guide" },
+    ],
     tags: ["electrical", "IEEE", "grounding", "industrial", "system grounding"],
     domain: "electrical",
   },
@@ -418,6 +421,9 @@ const STANDARDS: Standard[] = [
       { name: "Steam Pipe Sizing", path: "/steam-pipe-sizing" },
       { name: "Pipe Expansion Loop", path: "/pipe-expansion-loop" },
     ],
+    guides: [
+      { title: "ASME B31.9: Building Services Piping — Pressure Limits & When to Use B31.1", slug: "asme-b31-9-building-services-piping-guide" },
+    ],
     tags: ["mechanical", "ASME", "building", "HVAC", "steam", "piping"],
     domain: "mechanical",
   },
@@ -432,6 +438,9 @@ const STANDARDS: Standard[] = [
       { name: "PSV Sizing Calculator", path: "/psv-sizing" },
       { name: "Pressure Vessel Design", path: "/pressure-vessel-design" },
     ],
+    guides: [
+      { title: "ASME BPVC Section VIII Div 1: Shell Thickness, MAWP & PSV Connection", slug: "asme-bpvc-section-viii-div1-pressure-vessel-design" },
+    ],
     tags: ["mechanical", "ASME", "pressure vessel", "BPVC", "MAWP", "relief valve"],
     domain: "mechanical",
   },
@@ -443,6 +452,9 @@ const STANDARDS: Standard[] = [
     scope: "PSV orifice area sizing for gas, vapor, steam, and two-phase flow. Backpressure correction, ASME orifice designations.",
     keyArticles: "§5.3 Gas/vapor sizing; §5.5 Steam sizing; §5.6 Two-phase; Appendix B Discharge coefficient",
     tools: [{ name: "PSV Sizing Calculator", path: "/psv-sizing" }],
+    guides: [
+      { title: "API 520 Part I: PSV Orifice Area Calculations for Vapor, Liquid & Steam", slug: "api-520-part-1-relief-valve-sizing-orifice-area" },
+    ],
     tags: ["mechanical", "API", "PSV", "relief valve", "safety valve", "sizing"],
     domain: "mechanical",
   },
@@ -454,6 +466,9 @@ const STANDARDS: Standard[] = [
     scope: "Centrifugal compressor design, performance testing, surge margin, polytropic head, rotordynamic requirements.",
     keyArticles: "§4.3 Surge control; §4.9 Performance; §5 Mechanical design",
     tools: [{ name: "Gas Compressor Power", path: "/compressor-calculator" }],
+    guides: [
+      { title: "API 617: Centrifugal Compressor Rotor Dynamics, Surge Control & Vendor Data", slug: "api-617-2014-centrifugal-compressor-guide" },
+    ],
     tags: ["mechanical", "API", "compressor", "centrifugal", "surge", "polytropic"],
     domain: "mechanical",
   },
@@ -571,6 +586,9 @@ const STANDARDS: Standard[] = [
       { name: "Board Feet Calculator", path: "/carpenter-board-feet" },
       { name: "Paint Coverage Calculator", path: "/carpenter-paint-calculator" },
     ],
+    guides: [
+      { title: "IRC 2021: Foundation Requirements, Wall Framing Span Tables & IECC Energy Code", slug: "irc-2021-residential-building-code-guide" },
+    ],
     tags: ["civil", "residential", "IRC", "framing", "stairs", "rafters"],
     domain: "civil",
   },
@@ -585,6 +603,9 @@ const STANDARDS: Standard[] = [
       { name: "Structural Fastener Torque", path: "/carpenter-fastener-torque" },
       { name: "Post Footing Calculator", path: "/carpenter-post-footing" },
       { name: "Board Feet Calculator", path: "/carpenter-board-feet" },
+    ],
+    guides: [
+      { title: "AWC NDS 2018: Adjustment Factors, Sawn Lumber Values & Lag Screw Connections", slug: "awc-nds-2018-wood-construction-standard" },
     ],
     tags: ["civil", "structural", "wood", "NDS", "fastener", "lag screw"],
     domain: "civil",
@@ -616,6 +637,9 @@ const STANDARDS: Standard[] = [
     scope: "Whole-building ventilation rates for single-family and low-rise multifamily residences — fan airflow sizing.",
     keyArticles: "§4.1 Whole-building ventilation; §4.4 Airflow rate formula (7.5 × Nbr + 0.03 × Afl)",
     tools: [{ name: "CFM & ACH Calculator", path: "/hvac-cfm-calculator" }],
+    guides: [
+      { title: "ASHRAE 62.2-2022: Whole-House Ventilation CFM Formula and Local Exhaust", slug: "ashrae-62-2-2022-residential-ventilation-guide" },
+    ],
     tags: ["HVAC", "ASHRAE", "residential", "ventilation", "whole-building"],
     domain: "hvac",
   },
@@ -651,6 +675,9 @@ const STANDARDS: Standard[] = [
       { name: "Duct Static Pressure Drop", path: "/hvac-duct-pressure-drop" },
       { name: "Fan Sizing Calculator", path: "/fan-sizing" },
     ],
+    guides: [
+      { title: "SMACNA Duct Design Manual: Velocity Limits, Equal Friction & Pressure Class", slug: "smacna-hvac-duct-design-manual-duct-sizing-guide" },
+    ],
     tags: ["HVAC", "SMACNA", "duct", "air distribution", "sheet metal"],
     domain: "hvac",
   },
@@ -662,6 +689,9 @@ const STANDARDS: Standard[] = [
     scope: "Room-by-room residential cooling/heating load calculation — design temperatures, CLF, wall/glass heat gain factors.",
     keyArticles: "Ch 7 Cooling load; Ch 8 Heating load; Table 4A Design temperatures; Table 3A CLF values",
     tools: [{ name: "HVAC Cooling Load", path: "/hvac-cooling-load" }],
+    guides: [
+      { title: "ACCA Manual J: Cooling and Heating Load Calculations — Why Oversizing Fails", slug: "acca-manual-j-residential-cooling-load-calculation" },
+    ],
     tags: ["HVAC", "ACCA", "cooling load", "residential", "Manual J"],
     domain: "hvac",
   },
@@ -673,6 +703,9 @@ const STANDARDS: Standard[] = [
     scope: "Bend allowance, K-factors, gauge tables for galvanized steel, stainless steel, aluminum, copper fabrication.",
     keyArticles: "Ch 3 Bend allowance formulae; Table 5 Gauge thickness; Table 6 Material K-factors",
     tools: [{ name: "Sheet Metal Bend Allowance", path: "/hvac-bend-allowance" }],
+    guides: [
+      { title: "SMACNA Duct Construction Standards: Gauge, Seam Types & Reinforcement", slug: "smacna-sheet-metal-fabrication-guide" },
+    ],
     tags: ["HVAC", "SMACNA", "sheet metal", "bend allowance", "fabrication"],
     domain: "hvac",
   },
@@ -684,6 +717,9 @@ const STANDARDS: Standard[] = [
     scope: "Refrigerant handling rules, recovery requirements, approved refrigerants, phase-down schedule (AIM Act).",
     keyArticles: "§82.32 Refrigerant certification; §82.154 Prohibited purchases; Appendix A Refrigerant list",
     tools: [{ name: "Refrigerant Saturation Chart", path: "/hvac-refrigerant-saturation" }],
+    guides: [
+      { title: "EPA 608: Refrigerant Certification Types and the Venting Prohibition Explained", slug: "epa-608-refrigerant-certification-handling" },
+    ],
     tags: ["HVAC", "EPA", "refrigerant", "608 certification", "R-410A", "R-454B"],
     domain: "hvac",
   },
@@ -717,6 +753,9 @@ const STANDARDS: Standard[] = [
     scope: "Normal and emergency venting requirements for atmospheric storage tanks — thermal breathing, liquid movement, fire exposure.",
     keyArticles: "§4.3 Normal venting; §4.4 Emergency venting; §5.3 Fire case; Annex A Worked examples",
     tools: [{ name: "PSV Sizing Calculator", path: "/psv-sizing" }],
+    guides: [
+      { title: "API 2000: Storage Tank Venting — Inbreathing, Outbreathing & Emergency Venting", slug: "api-2000-storage-tank-venting-conservation-vents" },
+    ],
     tags: ["oil & gas", "API", "tank", "venting", "storage", "atmospheric"],
     domain: "oilgas",
   },
@@ -840,6 +879,9 @@ const STANDARDS: Standard[] = [
       { name: "Foundation Settlement", path: "/foundation-settlement" },
       { name: "Retaining Wall Stability", path: "/soil-bearing-capacity" },
     ],
+    guides: [
+      { title: "OSHA 1926: Fall Protection, Excavation, Scaffolding & OSHA 300 Log", slug: "osha-1926-construction-safety-standards-guide" },
+    ],
     tags: ["safety", "OSHA", "construction", "excavation", "fall protection"],
     domain: "safety",
   },
@@ -851,6 +893,9 @@ const STANDARDS: Standard[] = [
     scope: "OHS management system framework — risk assessment, hierarchy of controls, management review, continual improvement.",
     keyArticles: "§5.1 Hazard identification; §5.2 Risk assessment; §5.3 Hierarchy of controls; §6 Implementation",
     tools: [{ name: "ALARA Calculator", path: "/alara-calculator" }],
+    guides: [
+      { title: "ANSI/ASSP Z10.0: OHSMS PDCA Framework, VPP Alignment & ISO 45001 Comparison", slug: "ansi-assp-z10-occupational-health-safety-management" },
+    ],
     tags: ["safety", "ANSI", "OSHA", "management system", "risk", "hierarchy of controls"],
     domain: "safety",
   },
@@ -862,6 +907,9 @@ const STANDARDS: Standard[] = [
     scope: "Hazardous area classification for petroleum facilities — H2S release scenarios, zone definitions, equipment selection.",
     keyArticles: "Ch 3 Area classification; Ch 4 H2S release scenarios; Ch 5 Zone boundaries",
     tools: [{ name: "H2S Safety Calculator", path: "/h2s-safety-calculator" }],
+    guides: [
+      { title: "API RP 505: Area Classification, Class I Division 1/2 & Gas Detection at Petroleum Facilities", slug: "api-rp-505-h2s-detection-gas-detection-guide" },
+    ],
     tags: ["safety", "API", "H2S", "hazardous area", "classification", "petroleum"],
     domain: "safety",
   },
@@ -894,6 +942,9 @@ const STANDARDS: Standard[] = [
       { name: "Port Risk Reference", path: "/port-risk" },
       { name: "Modbus RTU Timing", path: "/modbus-rtu-timing" },
     ],
+    guides: [
+      { title: "NIST 800-82 Rev 3: Securing ICS, SCADA, and OT Networks", slug: "nist-sp-800-82-ics-scada-cybersecurity-guide" },
+    ],
     tags: ["cybersecurity", "NIST", "OT", "ICS", "SCADA", "industrial"],
     domain: "cybersecurity",
   },
@@ -908,6 +959,9 @@ const STANDARDS: Standard[] = [
       { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
       { name: "CVSS Calculator", path: "/cvss-calculator" },
     ],
+    guides: [
+      { title: "IEC 62443-3-3: Security Levels, Zone and Conduit Model for OT Networks", slug: "iec-62443-3-3-industrial-automation-security-guide" },
+    ],
     tags: ["cybersecurity", "IEC", "ICS", "security level", "SCADA", "foundational requirements"],
     domain: "cybersecurity",
   },
@@ -919,6 +973,9 @@ const STANDARDS: Standard[] = [
     scope: "Cybersecurity for bulk electric system — asset identification (CIP-002), system security management (CIP-007), incident reporting (CIP-008).",
     keyArticles: "CIP-002 BES asset ID; CIP-005 ESP/EAP; CIP-007 System security; CIP-010 Config management",
     tools: [{ name: "NIST 171 Compliance Tracker", path: "/nist-800-171" }],
+    guides: [
+      { title: "NERC CIP v6: BES Cyber Assets, ESP Requirements & Compliance Obligations", slug: "nerc-cip-v6-critical-infrastructure-protection" },
+    ],
     tags: ["cybersecurity", "NERC", "CIP", "power grid", "BES", "utility"],
     domain: "cybersecurity",
   },
@@ -950,6 +1007,9 @@ const STANDARDS: Standard[] = [
     scope: "SHA-1, SHA-224/256, SHA-384/512 algorithm specifications for data integrity and digital signatures.",
     keyArticles: "§4 SHA-1; §5 SHA-256; §6 SHA-512; Appendix B Example hashes",
     tools: [{ name: "Hash Generator", path: "/hash-generator" }],
+    guides: [
+      { title: "NIST FIPS 180-4: SHA-256 vs SHA-512 and Why MD5/SHA-1 Are No Longer Acceptable", slug: "nist-fips-180-4-hash-functions-sha-guide" },
+    ],
     tags: ["cybersecurity", "NIST", "FIPS", "SHA", "hash", "cryptography"],
     domain: "cybersecurity",
   },
@@ -998,6 +1058,9 @@ const STANDARDS: Standard[] = [
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
     ],
+    guides: [
+      { title: "PMBOK 7th Edition: 8 Performance Domains, 12 Principles & the Agile Shift", slug: "pmi-pmbok-7th-edition-performance-domains" },
+    ],
     tags: ["project controls", "PMI", "PMBOK", "project management", "EVM"],
     domain: "projectcontrols",
   },
@@ -1018,6 +1081,9 @@ const STANDARDS: Standard[] = [
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
       { name: "Construction Management", path: "/construction-management" },
+    ],
+    guides: [
+      { title: "AACE RP 18R-97: Class 1–5 Cost Estimate Classification System Explained", slug: "aace-rp-18r-97-cost-estimate-classification-system" },
     ],
     tags: ["project controls", "AACE", "cost estimate", "Class 5", "contingency", "Class 1", "Class 2", "basis of estimate"],
     domain: "projectcontrols",
@@ -1103,6 +1169,9 @@ const STANDARDS: Standard[] = [
       { name: "UPS Transfer Time", path: "/ups-transfer-time" },
       { name: "Generator Sizing Calculator", path: "/generator-sizing-calculator" },
     ],
+    guides: [
+      { title: "IEEE 1100 Emerald Book: Power Quality, UPS Sizing & Data Center Grounding", slug: "ieee-1100-2005-emerald-book-power-quality" },
+    ],
     tags: ["data center", "IEEE", "power quality", "grounding", "harmonics", "UPS"],
     domain: "datacenter",
   },
@@ -1120,6 +1189,9 @@ const STANDARDS: Standard[] = [
       { name: "MTBF Calculator", path: "/mtbf-calculator" },
       { name: "PLC I/O Sizing", path: "/plc-io-sizing" },
     ],
+    guides: [
+      { title: "IEC 61508: SIL Determination, Architectural Constraints & Safety Lifecycle", slug: "iec-61508-functional-safety-sil-determination-guide" },
+    ],
     tags: ["industrial", "IEC", "SIL", "functional safety", "PLC", "safety lifecycle"],
     domain: "industrial",
   },
@@ -1135,6 +1207,9 @@ const STANDARDS: Standard[] = [
       { name: "PID Tuning Calculator", path: "/pid-tuning" },
       { name: "PLC I/O Sizing", path: "/plc-io-sizing" },
     ],
+    guides: [
+      { title: "IEC 61511: LOPA, SIF Architecture & Proof Testing for Process Plants", slug: "iec-61511-safety-instrumented-systems-process-industry" },
+    ],
     tags: ["industrial", "IEC", "SIL", "SIS", "process safety", "PFD"],
     domain: "industrial",
   },
@@ -1146,6 +1221,9 @@ const STANDARDS: Standard[] = [
     scope: "Motor starting classes (N, NY, H, HY) — torque requirements at 60%/100% voltage, starting current limits.",
     keyArticles: "§5 Starting classes; Table 1 Torque requirements; Table 2 Starting current limits",
     tools: [{ name: "Motor Starting Analysis", path: "/motor-starting-analysis" }],
+    guides: [
+      { title: "IEC 60034-12: Class N vs Class H Motor Starting — Inrush Current & VFD vs Soft Starter", slug: "iec-60034-12-motor-starting-characteristics" },
+    ],
     tags: ["industrial", "IEC", "motor", "starting", "torque", "induction"],
     domain: "industrial",
   },
@@ -1162,6 +1240,9 @@ const STANDARDS: Standard[] = [
       { name: "Fastener Torque Calculator", path: "/fastener-torque-calculator" },
       { name: "Structural Fastener Torque", path: "/carpenter-fastener-torque" },
     ],
+    guides: [
+      { title: "ASME B18.2.1: Hex Bolt Dimensions, Grade Markings & Heavy Hex Explained", slug: "asme-b18-2-1-hex-bolt-dimensions-grade-guide" },
+    ],
     tags: ["machine shop", "ASME", "fastener", "bolt", "lag screw", "hex"],
     domain: "machineshop",
   },
@@ -1173,6 +1254,9 @@ const STANDARDS: Standard[] = [
     scope: "Tolerance grades (IT1–IT16), deviations (H, h, f, js, etc.), fundamental deviations for fits (clearance/transition/interference).",
     keyArticles: "§7 Fundamental deviations; Tables 3–5 Deviation values; Annex B Preferred fits",
     tools: [{ name: "Tolerancing Calculator", path: "/machinist-feeds-speeds" }],
+    guides: [
+      { title: "ISO 286-1: Limits & Fits — H7/g6, IT Grades, and Clearance vs Interference", slug: "iso-286-1-tolerance-fits-clearance-interference" },
+    ],
     tags: ["machine shop", "ISO", "tolerances", "fits", "GD&T", "geometric"],
     domain: "machineshop",
   },
@@ -1184,6 +1268,9 @@ const STANDARDS: Standard[] = [
     scope: "Running/sliding fits (RC), locational fits (LC/LT/LN), force fits (FN) — standard inch tolerances.",
     keyArticles: "Table 1 Running/sliding fits; Table 2 Clearance locational; Table 5 Force/shrink fits",
     tools: [{ name: "Tolerancing Calculator", path: "/machinist-feeds-speeds" }],
+    guides: [
+      { title: "ASME B4.1: RC, LC, LN, FN Fit Classes — American Limits and Fits for Inch Dimensions", slug: "asme-b4-1-preferred-limits-fits-inch-guide" },
+    ],
     tags: ["machine shop", "ASME", "fits", "tolerances", "RC", "FN", "inch"],
     domain: "machineshop",
   },
@@ -1197,6 +1284,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Lathe NPT Pipe Threading", path: "/machinist-pipe-threading" },
       { name: "Fitting Makeup & Spool Length", path: "/pipefitter-fitting-makeup" },
+    ],
+    guides: [
+      { title: "ASME B1.20.1: NPT Pipe Thread Taper, Engagement Length & Why Sealant Is Required", slug: "asme-b1-20-1-npt-pipe-threads-guide" },
     ],
     tags: ["machine shop", "ASME", "NPT", "pipe thread", "threading", "taper"],
     domain: "machineshop",
@@ -1304,6 +1394,9 @@ const STANDARDS: Standard[] = [
       { name: "Duct Sizing Calculator", path: "/hvac-duct-sizing" },
       { name: "HVAC Cooling Load", path: "/hvac-cooling-load" },
     ],
+    guides: [
+      { title: "NFPA 90A-2021: Fire Dampers, Smoke Dampers & Duct Material Requirements", slug: "nfpa-90a-2021-duct-fire-protection-guide" },
+    ],
     tags: ["HVAC", "NFPA", "duct", "fire damper", "smoke damper", "plenum", "fire resistance"],
     domain: "hvac",
   },
@@ -1316,6 +1409,9 @@ const STANDARDS: Standard[] = [
     keyArticles: "§7 System application requirements; §8 Machinery rooms; §9 Refrigerant detection; §11 Relief devices",
     tools: [
       { name: "Refrigerant Saturation Chart", path: "/hvac-refrigerant-saturation" },
+    ],
+    guides: [
+      { title: "ASHRAE 15-2022: Machinery Room Requirements, Concentration Limits & Leak Detection", slug: "ashrae-15-2022-refrigerant-safety-mechanical-rooms" },
     ],
     tags: ["HVAC", "ASHRAE", "refrigeration", "safety", "refrigerant", "machinery room", "A2L"],
     domain: "hvac",
@@ -1330,6 +1426,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Duct Sizing Calculator", path: "/hvac-duct-sizing" },
       { name: "CFM & ACH Calculator", path: "/hvac-cfm-calculator" },
+    ],
+    guides: [
+      { title: "IMC 2021: Ventilation Rates, Exhaust Systems & Refrigerant Machinery Rooms", slug: "imc-2021-international-mechanical-code-guide" },
     ],
     tags: ["HVAC", "IMC", "ICC", "mechanical code", "duct", "combustion", "exhaust"],
     domain: "hvac",
@@ -1346,6 +1445,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "PSV Sizing Calculator", path: "/psv-sizing" },
     ],
+    guides: [
+      { title: "API 521: Relief Scenarios, Flare Header Sizing & Emergency Depressurization", slug: "api-521-pressure-relieving-systems-depressurization" },
+    ],
     tags: ["oil & gas", "API", "PSV", "relief valve", "flare", "fire case", "safety"],
     domain: "oilgas",
   },
@@ -1359,6 +1461,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Pipe Wall Thickness", path: "/pipe-wall-thickness" },
       { name: "Darcy-Weisbach Pressure Drop", path: "/pipeline-pressure-drop" },
+    ],
+    guides: [
+      { title: "ASME B31.8: Location Class, Wall Thickness & MAOP for Gas Pipelines", slug: "asme-b31-8-gas-transmission-pipeline-design" },
     ],
     tags: ["oil & gas", "ASME", "gas", "pipeline", "Barlow", "hoop stress", "transmission"],
     domain: "oilgas",
@@ -1376,6 +1481,9 @@ const STANDARDS: Standard[] = [
       { name: "Bearing Life Calculator", path: "/bearing-life-calculator" },
       { name: "Gear Drive Calculator", path: "/gear-drive-calculator" },
     ],
+    guides: [
+      { title: "OSHA 1910.212: Machine Guarding — Point of Operation & Four Guard Types", slug: "osha-1910-212-machine-guarding-safety-guide" },
+    ],
     tags: ["safety", "OSHA", "machine guarding", "point-of-operation", "nip point", "industrial"],
     domain: "safety",
   },
@@ -1389,6 +1497,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "CFM & ACH Calculator", path: "/hvac-cfm-calculator" },
     ],
+    guides: [
+      { title: "NFPA 72-2022: Detector Spacing, Notification Appliance dB & Acceptance Testing", slug: "nfpa-72-2022-fire-alarm-systems-guide" },
+    ],
     tags: ["safety", "NFPA", "fire alarm", "notification", "detection", "smoke", "suppression"],
     domain: "safety",
   },
@@ -1401,6 +1512,9 @@ const STANDARDS: Standard[] = [
     keyArticles: "Ch 7 Means of egress; §7.3 Egress components; §7.4 Occupant load; Ch 18–19 New/existing business occupancies",
     tools: [
       { name: "Foundation Settlement", path: "/foundation-settlement" },
+    ],
+    guides: [
+      { title: "NFPA 101-2021: Life Safety Code — Means of Egress, Occupancy Classification & High-Rise Requirements", slug: "nfpa-101-2021-life-safety-code-egress-guide" },
     ],
     tags: ["safety", "NFPA", "life safety", "egress", "occupant load", "exit", "emergency lighting"],
     domain: "safety",
@@ -1418,6 +1532,9 @@ const STANDARDS: Standard[] = [
       { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
       { name: "CVSS Calculator", path: "/cvss-calculator" },
     ],
+    guides: [
+      { title: "10 CFR 73.54: Nuclear Reactor Cyber Security — CDAs, Defense-in-Depth & Cyber Security Plan", slug: "10-cfr-73-54-nuclear-cyber-security-guide" },
+    ],
     tags: ["cybersecurity", "NRC", "nuclear", "CDA", "defense-in-depth", "OT", "10 CFR 73"],
     domain: "cybersecurity",
   },
@@ -1431,6 +1548,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
       { name: "CVSS Calculator", path: "/cvss-calculator" },
+    ],
+    guides: [
+      { title: "ISO/IEC 27001:2022: ISMS Scope, Annex A Controls & Certification", slug: "iso-iec-27001-2022-information-security-management-guide" },
     ],
     tags: ["cybersecurity", "ISO", "IEC", "ISMS", "information security", "risk", "Annex A"],
     domain: "cybersecurity",
@@ -1448,6 +1568,9 @@ const STANDARDS: Standard[] = [
       { name: "DP Flow / Orifice Sizing", path: "/dp-flow-calculator" },
       { name: "Control Loop Response", path: "/control-loop-response" },
     ],
+    guides: [
+      { title: "ISA 5.1-2009: Reading P&IDs — Tag Letters, Balloon Shapes & Signal Lines", slug: "isa-5-1-2009-instrumentation-symbols-p-id-guide" },
+    ],
     tags: ["industrial", "ISA", "P&ID", "instrumentation", "symbols", "tag", "SCADA"],
     domain: "industrial",
   },
@@ -1460,6 +1583,9 @@ const STANDARDS: Standard[] = [
     keyArticles: "§4 Context; §6 Planning (risk/opportunity); §7 Support; §8 Operation; §9 Performance; §10 Improvement",
     tools: [
       { name: "Control Loop Response", path: "/control-loop-response" },
+    ],
+    guides: [
+      { title: "ISO 9001:2015: Context, Risk-Based Thinking & Certification Audit Preparation", slug: "iso-9001-2015-quality-management-system-guide" },
     ],
     tags: ["industrial", "ISO", "quality", "QMS", "management system", "risk", "continual improvement"],
     domain: "industrial",
@@ -1477,6 +1603,9 @@ const STANDARDS: Standard[] = [
       { name: "Tap Drill Size Calculator", path: "/machinist-tap-drill" },
       { name: "Fastener Torque Calculator", path: "/fastener-torque-calculator" },
     ],
+    guides: [
+      { title: "ASME B1.1: UNC vs UNF vs UNEF and Thread Class 1A/2A/3A Explained", slug: "asme-b1-1-unified-screw-threads-guide" },
+    ],
     tags: ["machine shop", "ASME", "screw threads", "UNC", "UNF", "pitch diameter", "tap"],
     domain: "machineshop",
   },
@@ -1490,6 +1619,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Tap Drill Size Calculator", path: "/machinist-tap-drill" },
       { name: "CNC Feeds & Speeds", path: "/machinist-feeds-speeds" },
+    ],
+    guides: [
+      { title: "ASME B94.11M: Twist Drill Sizes, Point Angles & Tap Drill Chart for All Common Threads", slug: "asme-b94-11m-twist-drill-sizes-guide" },
     ],
     tags: ["machine shop", "ASME", "twist drill", "drill geometry", "point angle", "helix", "CNC"],
     domain: "machineshop",
@@ -1576,6 +1708,9 @@ const STANDARDS: Standard[] = [
     scope: "Fire alarm system design — detector spacing (heat/smoke), notification appliance placement, mass notification, pathway survivability.",
     keyArticles: "Ch 17 Initiating devices; §17.6 Smoke detectors; §17.6.3.1 Spacing (0.7× listed spacing for 10 ft ceiling); Ch 18 Notification appliances",
     tools: [{ name: "NFPA 72 Detector Spacing", path: "/nfpa72-detector-spacing" }],
+    guides: [
+      { title: "NFPA 72-2022: Smoke/Heat Detectors, Notification Appliances & Mass Notification Systems", slug: "nfpa-72-2022-fire-alarm-system-design-guide" },
+    ],
     tags: ["safety", "NFPA", "fire alarm", "smoke detector", "heat detector", "notification"],
     domain: "safety",
   },
@@ -1587,6 +1722,9 @@ const STANDARDS: Standard[] = [
     scope: "Recommended weight limit (RWL) and lifting index (LI) for two-handed manual lifting tasks — horizontal, vertical, and asymmetric factors.",
     keyArticles: "Ch 4 Revised equation; Table 1 RWL = LC × HM × VM × DM × AM × FM × CM; LI = L/RWL; App A Task variable measurement",
     tools: [{ name: "NIOSH Lifting Equation", path: "/niosh-lifting-equation" }],
+    guides: [
+      { title: "NIOSH Lifting Equation: RWL, Lifting Index & All Six Multiplier Factors", slug: "niosh-lifting-equation-ergonomics-guide" },
+    ],
     tags: ["safety", "NIOSH", "lifting", "ergonomics", "manual handling", "RWL", "LI"],
     domain: "safety",
   },
@@ -1698,6 +1836,9 @@ const STANDARDS: Standard[] = [
     scope: "Five PLC programming languages (LD, FBD, ST, IL, SFC), data types, I/O variable declarations, programming model for industrial controllers.",
     keyArticles: "§6 Common elements; §7 Ladder diagram (LD); §8 Function block diagram (FBD); §9 Structured text (ST); §11 Sequential function chart (SFC)",
     tools: [{ name: "PLC I/O Sizing", path: "/plc-io-sizing" }],
+    guides: [
+      { title: "IEC 61131-3: Ladder Logic, Structured Text, FBD & SFC — When to Use Each", slug: "iec-61131-3-2013-plc-programming-guide" },
+    ],
     tags: ["industrial", "IEC", "PLC", "ladder logic", "structured text", "FBD", "SFC", "programming"],
     domain: "industrial",
   },
@@ -1713,6 +1854,9 @@ const STANDARDS: Standard[] = [
       { name: "OEE Dashboard", path: "/oee-dashboard" },
       { name: "Takt Time Calculator", path: "/takt-time-calculator" },
     ],
+    guides: [
+      { title: "APICS CPIM: MRP, CRP & Inventory Management for Nuclear and Industrial Programs", slug: "apics-cpim-supply-chain-guide" },
+    ],
     tags: ["industrial", "ISO", "OEE", "KPI", "manufacturing", "takt time", "performance", "quality"],
     domain: "industrial",
   },
@@ -1724,6 +1868,9 @@ const STANDARDS: Standard[] = [
     scope: "RS-485 electrical specifications — common-mode voltage range (±7 V), differential threshold (±200 mV), termination, max 32 unit loads at 100 kbps.",
     keyArticles: "§4 Driver requirements; §5 Receiver requirements; §6 Multipoint loading; Appendix A Termination calculations",
     tools: [{ name: "RS-485 Bus Design", path: "/rs485-bus-design" }],
+    guides: [
+      { title: "TIA/EIA-485-A RS-485: Differential Signaling, Bus Length & Multi-Drop Termination Design", slug: "tia-eia-485-a-rs-485-serial-guide" },
+    ],
     tags: ["industrial", "TIA", "RS-485", "serial", "bus design", "termination", "multipoint"],
     domain: "industrial",
   },
@@ -1735,6 +1882,9 @@ const STANDARDS: Standard[] = [
     scope: "Type 1–4 PoE power levels (15.4/30/60/100 W), PSE/PD classification, cable power loss, maximum cable length constraints.",
     keyArticles: "§33 Data terminal equipment; §145 PoE++ (Type 3/4); Table 145-1 PD power classes; §33.2.8 Cable power dissipation",
     tools: [{ name: "PoE Power Budget", path: "/poe-budget" }],
+    guides: [
+      { title: "IEEE 802.3bt PoE++: 90W Power Delivery, Switch Port Budget & Industrial Applications", slug: "ieee-802-3-2022-ethernet-standard-guide" },
+    ],
     tags: ["industrial", "IEEE", "PoE", "power over ethernet", "PSE", "PD", "networking"],
     domain: "industrial",
   },
@@ -1746,6 +1896,9 @@ const STANDARDS: Standard[] = [
     scope: "Cat 5e/6/6A/8 performance specifications, insertion loss, return loss, NEXT, channel models, fiber optical budget for structured cabling.",
     keyArticles: "§6.3 Channel attenuation; Table 4 Insertion loss limits; §8.3 Optical loss budget; Appendix B Fiber types",
     tools: [{ name: "Fiber Link Budget", path: "/fiber-link-budget" }],
+    guides: [
+      { title: "TIA-568.2-D: Cat 6A vs Cat 8, Connector Types & Channel Performance Testing", slug: "tia-568-2-d-structured-cabling-standards-guide" },
+    ],
     tags: ["industrial", "TIA", "fiber", "structured cabling", "Cat6", "optical loss", "link budget"],
     domain: "industrial",
   },
@@ -1759,6 +1912,9 @@ const STANDARDS: Standard[] = [
     scope: "Pump NPSH available vs required, suction specific speed, affinity laws, pump curve intersection (system curve), cavitation avoidance.",
     keyArticles: "§4 NPSH definitions; §5 NPSH margin ratios; §6 Suction specific speed Nss; Appendix A System curve construction",
     tools: [{ name: "Pump Power & Head Calculator", path: "/pump-calculator" }],
+    guides: [
+      { title: "HI 9.6.1: Pump Vibration Severity Zones, Measurement Methods & Root Cause by Frequency", slug: "hi-9-6-1-pump-vibration-limits-guide" },
+    ],
     tags: ["mechanical", "HI", "pump", "NPSH", "cavitation", "affinity laws", "system curve"],
     domain: "mechanical",
   },
@@ -1770,6 +1926,9 @@ const STANDARDS: Standard[] = [
     scope: "Fan test setups (A, B, C, D), fan laws, specific speed, specific diameter, performance curve testing — referenced by ASHRAE and SMACNA.",
     keyArticles: "§6 Test setups; §8 Fan laws (CFM, SP, HP vs speed); §9 Uncertainty analysis; Annex B Specific speed charts",
     tools: [{ name: "Fan Sizing Calculator", path: "/fan-sizing" }],
+    guides: [
+      { title: "AMCA 210-16: Fan Performance Testing, Fan Curves & Air Density Correction", slug: "amca-210-16-fan-performance-testing-guide" },
+    ],
     tags: ["mechanical", "AMCA", "fan", "testing", "airflow", "static pressure", "fan laws"],
     domain: "mechanical",
   },
@@ -1781,6 +1940,9 @@ const STANDARDS: Standard[] = [
     scope: "Shell-and-tube heat exchanger design — shell types (E/F/G/H/J/K/X), tube bundle configurations, LMTD correction factor (Ft), fouling factors.",
     keyArticles: "§RCB-1 Heat exchanger types; §RCB-4 Shell side (baffle spacing); §RGP-T-2.4 LMTD correction; Appendix E Fouling resistance",
     tools: [{ name: "Heat Exchanger LMTD", path: "/heat-exchanger-lmtd" }],
+    guides: [
+      { title: "TEMA 9th Ed: Class R/C/B, TEMA Type Letters & Tube Vibration Analysis", slug: "tema-9th-edition-heat-exchanger-design-guide" },
+    ],
     tags: ["mechanical", "TEMA", "heat exchanger", "LMTD", "shell and tube", "fouling", "Ft factor"],
     domain: "mechanical",
   },
@@ -1792,6 +1954,9 @@ const STANDARDS: Standard[] = [
     scope: "Gear tooth bending and contact stress — diametral pitch, face width, load distribution factor (Km), service factor (SF), Lewis form factor.",
     keyArticles: "§5 Gear geometry; §7 Bending stress (Wt × Ko / (F × m × J)); §8 Contact stress (Cp factor); §9 Service life",
     tools: [{ name: "Gear Drive Calculator", path: "/gear-drive-calculator" }],
+    guides: [
+      { title: "AGMA 2001-D04: Gear Pitting Resistance, Bending Strength & Service Factor Selection", slug: "agma-2001-d04-gear-tooth-load-rating-guide" },
+    ],
     tags: ["mechanical", "AGMA", "gear", "bending stress", "contact stress", "spur gear", "helical"],
     domain: "mechanical",
   },
@@ -1803,6 +1968,9 @@ const STANDARDS: Standard[] = [
     scope: "Basic rating life L10 = (C/P)^p × 10^6 rev, dynamic load rating C, equivalent dynamic load P, life modification factor aISO.",
     keyArticles: "§5 Basic rating life; Eq 1 L10h = (16667/n) × (C/P)^p; §6 Modified rating life (aISO); §7 Static load rating",
     tools: [{ name: "Bearing Life Calculator", path: "/bearing-life-calculator" }],
+    guides: [
+      { title: "ISO 281:2007: Bearing L10h Calculation, Life Modification Factor & Lubrication Conditions", slug: "iso-281-2007-bearing-life-rating-guide" },
+    ],
     tags: ["mechanical", "ISO", "bearing", "L10 life", "dynamic load", "fatigue", "rolling element"],
     domain: "mechanical",
   },
@@ -1814,6 +1982,9 @@ const STANDARDS: Standard[] = [
     scope: "Parallel and tapered key dimensions, keyway tolerances, key fit (close/free/normal) for shaft diameters 3/16\" to 6.5\".",
     keyArticles: "Table 1 Key and keyway dimensions; Table 2 Keyway tolerances; §4 Key fits; §5 Key design",
     tools: [{ name: "Shaft & Key Calculator", path: "/shaft-key-calculator" }],
+    guides: [
+      { title: "ASME B17.1: Key and Keyway Dimensions, Tolerances & Shear/Bearing Stress Calculation", slug: "asme-b17-1-key-keyway-standards-guide" },
+    ],
     tags: ["mechanical", "ASME", "key", "keyway", "shaft", "tolerance", "fit"],
     domain: "mechanical",
   },
@@ -1827,6 +1998,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Gas Z-Factor Calculator", path: "/gas-z-factor" },
       { name: "Gas Compressor Power", path: "/compressor-calculator" },
+    ],
+    guides: [
+      { title: "AGA Report No. 8: Z-Factor Calculation — Gross vs Detail Method for Gas Measurement", slug: "aga-report-8-natural-gas-compressibility-guide" },
     ],
     tags: ["oil & gas", "AGA", "Z-factor", "natural gas", "compressibility", "composition", "EOS"],
     domain: "oilgas",
@@ -1844,6 +2018,9 @@ const STANDARDS: Standard[] = [
       { name: "Drain & Rough-In Calculator", path: "/pipefitter-drain-roughin" },
       { name: "Pipe Slope Calculator", path: "/pipefitter-pipe-slope" },
     ],
+    guides: [
+      { title: "IPC 2021: DFU Drain Sizing, Trap Requirements & Vent System Design", slug: "ipc-2021-plumbing-code-guide" },
+    ],
     tags: ["civil", "IPC", "ICC", "plumbing", "drain", "slope", "DFU", "rough-in"],
     domain: "civil",
   },
@@ -1855,6 +2032,9 @@ const STANDARDS: Standard[] = [
     scope: "Pipe support type classification (Types 1–59), hanger rod sizing, spacing tables for various pipe materials, thermal movements.",
     keyArticles: "§5 Type definitions; Tables B1–B4 Hanger spacing; §6 Load calculations; Appendix B Maximum span tables",
     tools: [{ name: "Pipe Hanger Spacing", path: "/pipefitter-hanger-spacing" }],
+    guides: [
+      { title: "MSS SP-58: Pipe Hanger Types, Spring Hangers & Support Spacing for Piping Systems", slug: "mss-sp-58-pipe-hanger-design-guide" },
+    ],
     tags: ["mechanical", "MSS", "pipe hanger", "support", "spacing", "rod sizing", "piping"],
     domain: "mechanical",
   },
@@ -1869,6 +2049,9 @@ const STANDARDS: Standard[] = [
       { name: "Hazen-Williams Flow", path: "/hazen-williams" },
       { name: "Water Supply Pipe Sizing", path: "/pipefitter-pipe-sizing" },
     ],
+    guides: [
+      { title: "NFPA 13-2022: Occupancy Hazard Classification, Density/Area & Hydraulic Calcs", slug: "nfpa-13-2022-fire-sprinkler-system-design" },
+    ],
     tags: ["civil", "NFPA", "sprinkler", "fire protection", "Hazen-Williams", "hydraulic", "water supply"],
     domain: "civil",
   },
@@ -1880,6 +2063,9 @@ const STANDARDS: Standard[] = [
     scope: "Design rainfall intensity, IDF curve application, rain load on roofs, ponding instability, flood design (ASCE 24) cross-reference.",
     keyArticles: "§4.3 Rain loads (R = 0.00108i(ds + dh)); NOAA Atlas 14 IDF; §C26.6 Design precipitation; Appendix C Flood provisions",
     tools: [{ name: "Precipitation IDF Calculator", path: "/precipitation-idf" }],
+    guides: [
+      { title: "ASCE 7-22 Hydrology: Rational Method, IDF Curves & Return Period Selection", slug: "asce-7-22-hydrology-stormwater-design-guide" },
+    ],
     tags: ["civil", "ASCE", "hydrology", "IDF", "rainfall", "rain load", "stormwater", "flood"],
     domain: "civil",
   },
@@ -1893,6 +2079,9 @@ const STANDARDS: Standard[] = [
     scope: "Password strength rules — minimum 8 chars, no complexity rules, check against breach lists, 64-char maximum, guessing attack resistance.",
     keyArticles: "§5.1.1 Memorized secrets (passwords); §5.1.1.2 Verifier requirements; §5.2 Brute-force resistance; §10 Usability",
     tools: [{ name: "Password Entropy Calculator", path: "/password-entropy" }],
+    guides: [
+      { title: "NIST 800-63B: AAL Levels, Password Storage Requirements & What Not to Do", slug: "nist-sp-800-63b-authentication-password-guide" },
+    ],
     tags: ["cybersecurity", "NIST", "password", "authentication", "identity", "entropy", "800-63B"],
     domain: "cybersecurity",
   },
@@ -1907,6 +2096,9 @@ const STANDARDS: Standard[] = [
       { name: "HTTP Security Headers", path: "/http-security-headers" },
       { name: "JWT Decoder / Verifier", path: "/jwt-decoder" },
     ],
+    guides: [
+      { title: "OWASP ASVS v4.0: Three Verification Levels for Web Application Security Requirements", slug: "owasp-asvs-v4-application-security-verification" },
+    ],
     tags: ["cybersecurity", "OWASP", "ASVS", "HTTP headers", "CSP", "HSTS", "JWT", "security", "web"],
     domain: "cybersecurity",
   },
@@ -1920,6 +2112,9 @@ const STANDARDS: Standard[] = [
     scope: "Morse (MT0–MT7) and Brown & Sharpe tapers — taper-per-foot, small end diameter, gauge length, key dimensions for self-holding tapers.",
     keyArticles: "Table 1 Morse taper dimensions; Table 2 B&S taper dimensions; §5 Taper-per-foot (TPF) calculation; §6 Gauge tolerances",
     tools: [{ name: "Machinist Taper Calculator", path: "/machinist-taper-calculator" }],
+    guides: [
+      { title: "ASME B5.10: Morse, Brown & Sharpe, R8 & CAT Machine Taper Specifications", slug: "asme-b5-10-machine-tapers-tool-shanks-guide" },
+    ],
     tags: ["machine shop", "ASME", "taper", "Morse taper", "B&S taper", "CNC", "lathe"],
     domain: "machineshop",
   },
@@ -1933,6 +2128,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Thread Repair Calculator", path: "/machinist-thread-repair" },
       { name: "Tap Drill Size Calculator", path: "/machinist-tap-drill" },
+    ],
+    guides: [
+      { title: "ASME B1.1-2019: Unified Screw Threads — Thread Class, Engagement Length & B4.1 Fits", slug: "asme-b1-1-unified-screw-threads-guide" },
     ],
     tags: ["machine shop", "ASME", "thread", "UNC", "UNF", "thread repair", "tolerance", "tap drill"],
     domain: "machineshop",
@@ -1951,6 +2149,9 @@ const STANDARDS: Standard[] = [
       { name: "Fluid Properties Lookup", path: "/fluid-properties" },
       { name: "Refrigerant Saturation Chart", path: "/hvac-refrigerant-saturation" },
     ],
+    guides: [
+      { title: "ASHRAE Fundamentals 2021: Psychrometric Chart, Design Weather Data & Heat Transfer", slug: "ashrae-fundamentals-2021-psychrometrics-guide" },
+    ],
     tags: ["HVAC", "ASHRAE", "psychrometrics", "thermodynamics", "fluid properties", "refrigerant", "moist air"],
     domain: "hvac",
   },
@@ -1968,6 +2169,9 @@ const STANDARDS: Standard[] = [
       { name: "Gas Generator Fleet Topology", path: "/gas-generator-fleet-topology" },
       { name: "Generator Sizing Calculator", path: "/generator-sizing-calculator" },
     ],
+    guides: [
+      { title: "NFPA 37-2021: Engine Room Requirements, Fuel Safety & Emergency Shutdown Systems", slug: "nfpa-37-2021-stationary-combustion-engines" },
+    ],
     tags: ["power generation", "NFPA", "combustion engine", "gas turbine", "standby power", "installation"],
     domain: "oilgas",
   },
@@ -1982,6 +2186,9 @@ const STANDARDS: Standard[] = [
       { name: "On-Site Generation Sizing", path: "/on-site-generation" },
       { name: "BESS Sizing Calculator", path: "/bess-sizing" },
     ],
+    guides: [
+      { title: "IEEE 1547-2018: DER Voltage Ride-Through, Reactive Power & Anti-Islanding", slug: "ieee-1547-2018-distributed-energy-interconnection" },
+    ],
     tags: ["electrical", "IEEE", "DER", "distributed energy", "interconnection", "islanding", "grid"],
     domain: "electrical",
   },
@@ -1993,6 +2200,9 @@ const STANDARDS: Standard[] = [
     scope: "Wellhead completion equipment design, wellhead gas-to-power systems, production rates, gas composition specification, separator sizing.",
     keyArticles: "§5 Design requirements; §6 Testing; §8 Documentation; Appendix A Pressure rating calculations",
     tools: [{ name: "Wellhead Gas-to-Power", path: "/wellhead-gas-to-power" }],
+    guides: [
+      { title: "API 11ER-2019: Electric Rod Pump Systems — Components, Design & Artificial Lift Selection", slug: "api-11er-2019-oil-well-pump-guide" },
+    ],
     tags: ["oil & gas", "API", "wellhead", "gas-to-power", "completion", "offshore", "production"],
     domain: "oilgas",
   },
@@ -2006,6 +2216,9 @@ const STANDARDS: Standard[] = [
     scope: "Manning's equation Q = (1/n) × A × R^(2/3) × S^(1/2) for open channel and pipe-full flow — roughness coefficients for all pipe/channel materials.",
     keyArticles: "Manning's eq: V = (1.486/n)R^(2/3)S^(1/2); Table 1 n-values (concrete n=0.013, HDPE n=0.009); §4 Hydraulic radius; §5 Grade determination",
     tools: [{ name: "Manning's Equation Calculator", path: "/mannings-equation" }],
+    guides: [
+      { title: "Manning's Open Channel Hydraulics: Uniform Flow, n Values & Trapezoidal Channel Design", slug: "manning-open-channel-hydraulics-guide" },
+    ],
     tags: ["civil", "hydraulics", "Manning's equation", "open channel", "storm sewer", "pipe flow", "roughness"],
     domain: "civil",
   },
@@ -2017,6 +2230,9 @@ const STANDARDS: Standard[] = [
     scope: "Unified Soil Classification System (USCS) — soil group symbols (GW/GP/GM/GC/SW/SP/SM/SC/ML/CL/OL/MH/CH/OH/Pt) based on sieve and Atterberg limits.",
     keyArticles: "§9 Classification procedure; Table 1 Soil classification; §10 Atterberg limits (LL/PL/PI); Appendix X1 USCS flowchart",
     tools: [{ name: "Soil Profile Classifier", path: "/soil-profile" }],
+    guides: [
+      { title: "ASTM D 2487: Unified Soil Classification System — Classify Any Soil Sample", slug: "astm-d-2487-unified-soil-classification-guide" },
+    ],
     tags: ["civil", "ASTM", "soil", "USCS", "classification", "geotechnical", "Atterberg limits"],
     domain: "civil",
   },
@@ -2030,6 +2246,9 @@ const STANDARDS: Standard[] = [
     scope: "Preferred bore and rod diameters for hydraulic/pneumatic cylinders, cylinder force outputs (F = P × A), stroke end-loading, and buckling check.",
     keyArticles: "Table 1 Preferred bore sizes (25–1000 mm); Table 2 Rod diameters; §5 Force calculation (F = P × π × D²/4); §7 Column buckling (Euler)",
     tools: [{ name: "Hydraulic Cylinder Calculator", path: "/hydraulic-cylinder-calculator" }],
+    guides: [
+      { title: "ISO 3320: Hydraulic Cylinder Bore Sizes, Force Calculation & Flow Rate for Fluid Power", slug: "iso-3320-hydraulic-cylinder-bore-guide" },
+    ],
     tags: ["mechanical", "ISO", "hydraulic cylinder", "pneumatic", "bore", "force", "fluid power"],
     domain: "mechanical",
   },
@@ -2041,6 +2260,9 @@ const STANDARDS: Standard[] = [
     scope: "Helical compression, extension, and torsion spring design — spring rate k = Gd⁴/(8D³n), stress correction (Wahl factor), free length, solid height.",
     keyArticles: "§2.1 Compression spring rate; §2.3 Wahl stress factor; §2.5 Natural frequency; §3 Extension spring; §4 Torsion spring",
     tools: [{ name: "Spring Design Calculator", path: "/spring-design-calculator" }],
+    guides: [
+      { title: "SAE HS-795: Helical Spring Rate, Wahl Stress Factor & Material Selection by Temperature", slug: "sae-hs-795-spring-design-manual-guide" },
+    ],
     tags: ["mechanical", "SAE", "spring", "helical", "spring rate", "Wahl factor", "compression spring"],
     domain: "mechanical",
   },
@@ -2052,6 +2274,9 @@ const STANDARDS: Standard[] = [
     scope: "Standard G-code and M-code definitions for CNC machining — preparatory functions (G00–G99), miscellaneous functions (M00–M99), modal groups.",
     keyArticles: "§5 G-code preparatory functions; Table 1 G-function codes; §6 M-code miscellaneous functions; §7 Program format; §8 Address words",
     tools: [{ name: "G-Code Translator / Optimizer", path: "/machinist-gcode-translator" }],
+    guides: [
+      { title: "ISO 6983-1: G-Code and M-Code Reference for CNC Programming", slug: "iso-6983-1-g-code-cnc-programming-reference" },
+    ],
     tags: ["machine shop", "ISO", "G-code", "M-code", "CNC", "NC programming", "machining"],
     domain: "machineshop",
   },
@@ -2071,6 +2296,9 @@ const STANDARDS: Standard[] = [
       { name: "Wood Lathe Calculator", path: "/machinist-wood-lathe" },
       { name: "Router / Wood Speed Calculator", path: "/machinist-router-wood" },
     ],
+    guides: [
+      { title: "Machinery's Handbook: Section Map and How to Find Any Machining Answer Fast", slug: "machinerys-handbook-reference-guide" },
+    ],
     tags: ["machine shop", "machining", "speeds", "feeds", "spindle power", "knurling", "thread", "CNC"],
     domain: "machineshop",
   },
@@ -2088,6 +2316,9 @@ const STANDARDS: Standard[] = [
       { name: "VLSM Planner", path: "/vlsm-planner" },
       { name: "IP Address Classifier", path: "/ip-classifier" },
     ],
+    guides: [
+      { title: "RFC 1918 / CIDR: Private IP Ranges, Subnetting & OT Network Segmentation", slug: "rfc-1918-private-ip-addressing-cidr-guide" },
+    ],
     tags: ["networking", "IETF", "RFC 1918", "CIDR", "subnetting", "IPv4", "IP addressing"],
     domain: "cybersecurity",
   },
@@ -2102,6 +2333,9 @@ const STANDARDS: Standard[] = [
       { name: "Network PPS Calculator", path: "/network-pps" },
       { name: "Data Transfer Time", path: "/data-transfer-time" },
     ],
+    guides: [
+      { title: "IEEE 802.3-2022: Ethernet Speed Variants, Physical Layers & PoE for Industrial Devices", slug: "ieee-802-3-2022-ethernet-standard-guide" },
+    ],
     tags: ["networking", "IEEE", "Ethernet", "PPS", "frame rate", "bandwidth", "throughput"],
     domain: "cybersecurity",
   },
@@ -2113,6 +2347,9 @@ const STANDARDS: Standard[] = [
     scope: "Wi-Fi path loss models (Friis equation, log-distance), RSSI limits, 2.4/5/6 GHz channel plans, SNR requirements for MCS index, link budget.",
     keyArticles: "§17 OFDM PHY (802.11a/g/n/ac/ax); Friis: Pr = Pt + Gt + Gr - PL; §20 802.11n MCS table; Appendix E Path loss exponents",
     tools: [{ name: "Wi-Fi Path Loss Calculator", path: "/wifi-path-loss" }],
+    guides: [
+      { title: "IEEE 802.11-2020: Wi-Fi 6 vs Wi-Fi 5, WPA3 Security & Industrial Wireless Considerations", slug: "ieee-802-11-2020-wifi-standard-guide" },
+    ],
     tags: ["networking", "IEEE", "Wi-Fi", "path loss", "Friis", "RSSI", "link budget", "wireless"],
     domain: "cybersecurity",
   },
@@ -2124,6 +2361,9 @@ const STANDARDS: Standard[] = [
     scope: "VoIP codec bandwidth: G.711 = 64 kbps (or ~87 kbps with overhead), G.729 = 8 kbps. Packet overhead, jitter buffer, MOS score, simultaneous call capacity.",
     keyArticles: "G.711 §4 PCM encoding (A-law/μ-law); G.729 §3 CS-ACELP; RTP overhead = 40 bytes/packet; BW = (codec_kbps + overhead) × PPS / 1000",
     tools: [{ name: "VoIP Bandwidth Calculator", path: "/voip-bandwidth" }],
+    guides: [
+      { title: "ITU-T G.711 / G.729: PCM vs CS-ACELP — Voice Quality, Bandwidth & VoIP Planning", slug: "itu-t-g711-g729-voice-codec-guide" },
+    ],
     tags: ["networking", "ITU-T", "VoIP", "G.711", "G.729", "codec", "bandwidth", "call capacity"],
     domain: "cybersecurity",
   },
@@ -2137,6 +2377,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Industrial Ethernet Timing", path: "/industrial-ethernet" },
       { name: "SCADA Tag Bandwidth", path: "/scada-tag-bandwidth" },
+    ],
+    guides: [
+      { title: "IEC 61784-2: PROFINET vs EtherNet/IP vs EtherCAT — Real-Time Performance Comparison", slug: "iec-61784-2-fieldbus-profinet-guide" },
     ],
     tags: ["industrial", "IEC", "PROFINET", "EtherNet/IP", "EtherCAT", "industrial Ethernet", "real-time", "fieldbus"],
     domain: "industrial",
@@ -2153,6 +2396,9 @@ const STANDARDS: Standard[] = [
       { name: "DC Availability MTBF", path: "/dc-availability-mtbf" },
       { name: "DORA Metrics", path: "/dora-metrics" },
     ],
+    guides: [
+      { title: "ITIL 4: Service Value System, Incident Management & Configuration Management for IT", slug: "itil-4-service-management-guide" },
+    ],
     tags: ["IT", "ITIL", "SLA", "availability", "MTTR", "MTBF", "service management", "uptime"],
     domain: "cybersecurity",
   },
@@ -2166,6 +2412,9 @@ const STANDARDS: Standard[] = [
     scope: "X̄-R charts, Cpk/Cp/Pp/Ppk indices, control limits (UCL = X̄ + 3σ), measurement system analysis, process capability for automotive supply chain.",
     keyArticles: "§3 Control charts; §4 Process capability; Cp = (USL–LSL)/6σ; Cpk = min[(USL–μ)/3σ, (μ–LSL)/3σ]; Appendix D Constants (A2, D3, D4)",
     tools: [{ name: "Process Capability (Cpk)", path: "/process-capability" }],
+    guides: [
+      { title: "AIAG SPC Manual: X-bar/R Charts, Cp vs Cpk & Process Capability Explained", slug: "aiag-spc-statistical-process-control-guide" },
+    ],
     tags: ["manufacturing", "AIAG", "SPC", "Cpk", "control chart", "process capability", "quality"],
     domain: "industrial",
   },
@@ -2181,6 +2430,9 @@ const STANDARDS: Standard[] = [
       { name: "Queuing Theory Calculator", path: "/queuing-calculator" },
       { name: "Line Balancing Calculator", path: "/line-balancing" },
     ],
+    guides: [
+      { title: "APICS CPIM: MRP, Capacity Planning & Inventory Management for Industrial Programs", slug: "apics-cpim-supply-chain-guide" },
+    ],
     tags: ["manufacturing", "APICS", "EOQ", "queuing", "line balancing", "inventory", "operations management"],
     domain: "industrial",
   },
@@ -2194,6 +2446,9 @@ const STANDARDS: Standard[] = [
     scope: "Sprint planning, capacity, velocity, sprint backlog sizing — empirical process control for complex product development.",
     keyArticles: "§ Sprint Planning: capacity × velocity; § Daily Scrum; § Sprint Review/Retrospective; Definition of Done; Product Backlog refinement",
     tools: [{ name: "Sprint Planner / Capacity", path: "/sprint-planner" }],
+    guides: [
+      { title: "Scrum Guide 2020: Sprints, Ceremonies, Roles & Applying Scrum to Engineering Projects", slug: "scrum-guide-2020-agile-project-management" },
+    ],
     tags: ["agile", "Scrum", "sprint", "velocity", "capacity", "backlog", "DevOps"],
     domain: "projectcontrols",
   },
@@ -2210,6 +2465,9 @@ const STANDARDS: Standard[] = [
       { name: "Jenkins Capacity Planner", path: "/jenkins-capacity" },
       { name: "Jenkinsfile Generator", path: "/jenkinsfile-generator" },
     ],
+    guides: [
+      { title: "DORA / Accelerate: Deployment Frequency, Lead Time, MTTR & Change Failure Rate", slug: "dora-accelerate-devops-metrics-guide" },
+    ],
     tags: ["DevOps", "DORA", "deployment frequency", "lead time", "change failure", "MTTR", "CI/CD"],
     domain: "cybersecurity",
   },
@@ -2223,6 +2481,9 @@ const STANDARDS: Standard[] = [
     scope: "PCB copper trace width for current capacity — IPC-2221 formula: W = I / (k × ΔT^0.44 × A^0.725), internal vs external traces, temperature rise, via sizing.",
     keyArticles: "§6.2 Conductor spacing; §6.2.1 Minimum conductor width; Table 6-1 Conductor spacing vs voltage; §8 Thermal considerations",
     tools: [{ name: "PCB Trace Width Calculator", path: "/pcb-trace-width" }],
+    guides: [
+      { title: "IPC-2221B: PCB Trace Width, Conductor Clearance & Layer Stack-Up for Electronics Design", slug: "ipc-2221b-pcb-design-standard-guide" },
+    ],
     tags: ["electronics", "IPC", "PCB", "trace width", "current capacity", "temperature rise", "copper"],
     domain: "electrical",
   },
@@ -2240,6 +2501,9 @@ const STANDARDS: Standard[] = [
       { name: "RLC Resonance Calculator", path: "/rlc-resonance" },
       { name: "Op-Amp Gain Calculator", path: "/op-amp-gain" },
     ],
+    guides: [
+      { title: "IEC 60062: Resistor Color Bands, Capacitor Marking Codes & Component Reading Reference", slug: "iec-60062-resistor-capacitor-color-codes-guide" },
+    ],
     tags: ["electronics", "IEC", "resistor", "color code", "E-series", "capacitor", "RC circuit", "op-amp"],
     domain: "electrical",
   },
@@ -2253,6 +2517,9 @@ const STANDARDS: Standard[] = [
     scope: "RAID 0/1/5/6/10/50/60 — usable capacity, fault tolerance, write penalty, minimum drives, rebuild time estimation.",
     keyArticles: "RAID 5: usable = (n-1) × disk; RAID 6: usable = (n-2) × disk; RAID 10: usable = n/2 × disk; Write penalty: RAID 5 = 4 I/Os per write",
     tools: [{ name: "RAID Capacity Calculator", path: "/raid-calculator" }],
+    guides: [
+      { title: "SNIA / RAID Advisory Board: RAID 0/1/5/6/10 — Protection, Capacity & When to Use Each", slug: "snia-dictionary-raid-storage-guide" },
+    ],
     tags: ["IT", "SNIA", "RAID", "storage", "fault tolerance", "capacity", "redundancy"],
     domain: "datacenter",
   },
@@ -2268,6 +2535,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "TCP Throughput Calculator", path: "/tcp-throughput" },
       { name: "API Retry Backoff Calculator", path: "/api-retry-backoff" },
+    ],
+    guides: [
+      { title: "RFC 793 TCP: Three-Way Handshake, Flow Control & Industrial Protocol Implications", slug: "rfc-793-tcp-protocol-networking-guide" },
     ],
     tags: ["networking", "IETF", "TCP", "throughput", "congestion", "backoff", "RTT", "MSS"],
     domain: "cybersecurity",
@@ -2285,6 +2555,9 @@ const STANDARDS: Standard[] = [
       { name: "Cron Expression Builder", path: "/cron-builder" },
       { name: "Git Command Builder", path: "/git-command-builder" },
     ],
+    guides: [
+      { title: "POSIX.1-2017: POSIX APIs, Real-Time Extensions & Why It Matters for Safety Software", slug: "posix-1-2017-unix-standard-guide" },
+    ],
     tags: ["software", "POSIX", "IEEE", "cron", "shell", "git", "Unix", "utilities"],
     domain: "cybersecurity",
   },
@@ -2299,6 +2572,9 @@ const STANDARDS: Standard[] = [
       { name: "Load Test Planner", path: "/load-test-calculator" },
       { name: "K8s Resource Planner", path: "/k8s-resource-planner" },
     ],
+    guides: [
+      { title: "ISO/IEC 25010: Eight Software Quality Characteristics & How to Specify Them Measurably", slug: "iso-iec-25010-software-quality-model-guide" },
+    ],
     tags: ["software", "ISO", "quality", "performance", "reliability", "load testing", "resource utilization"],
     domain: "cybersecurity",
   },
@@ -2310,6 +2586,9 @@ const STANDARDS: Standard[] = [
     scope: "MAJOR.MINOR.PATCH versioning — MAJOR for breaking changes, MINOR for new backward-compatible features, PATCH for bug fixes. Pre-release labels, build metadata.",
     keyArticles: "§2 MAJOR.MINOR.PATCH; §4 MAJOR > 0 = stable; §8 Pre-release (alpha/beta/rc); §10 Build metadata (+001); §11 Precedence rules",
     tools: [{ name: "SemVer Calculator", path: "/semver-calculator" }],
+    guides: [
+      { title: "Semantic Versioning 2.0.0: MAJOR.MINOR.PATCH Rules & Package Range Specifiers", slug: "semantic-versioning-2-0-0-software-versioning" },
+    ],
     tags: ["software", "SemVer", "versioning", "release", "MAJOR", "MINOR", "PATCH", "API"],
     domain: "cybersecurity",
   },
@@ -2333,6 +2612,9 @@ const STANDARDS: Standard[] = [
       { name: "Project Status Report (RAG)", path: "/project-status-report" },
       { name: "Risk Register & Monte Carlo", path: "/risk-register" },
     ],
+    guides: [
+      { title: "DOE Order 413.3B: CD-0 to CD-4 Capital Project Gate Framework", slug: "doe-order-413-3b-capital-project-management-federal" },
+    ],
     tags: ["project controls", "DOE", "federal", "capital project", "CD gate", "TPC", "EVMS", "nuclear", "decommissioning"],
     domain: "projectcontrols",
   },
@@ -2349,6 +2631,9 @@ const STANDARDS: Standard[] = [
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
+    ],
+    guides: [
+      { title: "DCMA 14-Point: All 14 Schedule Health Checks and Acceptable Thresholds", slug: "dcma-14-point-schedule-assessment-guide" },
     ],
     tags: ["project controls", "DCMA", "schedule health", "14-point", "logic", "float", "BEI", "CPLI", "government"],
     domain: "projectcontrols",
@@ -2367,6 +2652,9 @@ const STANDARDS: Standard[] = [
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
     ],
+    guides: [
+      { title: "GAO Schedule Assessment Guide: 10 Best Practices for a Reliable IMS", slug: "gao-schedule-assessment-guide-2015" },
+    ],
     tags: ["project controls", "GAO", "schedule", "best practices", "critical path", "federal", "WBS", "government"],
     domain: "projectcontrols",
   },
@@ -2382,6 +2670,9 @@ const STANDARDS: Standard[] = [
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
       { name: "EVM Calculator", path: "/evm-calculator" },
+    ],
+    guides: [
+      { title: "AACE RP 29R-03: Forensic Schedule Analysis — Delay Claims & TIA Explained", slug: "aace-rp-29r-03-forensic-schedule-analysis-guide" },
     ],
     tags: ["project controls", "AACE", "forensic schedule", "delay analysis", "TIA", "claims", "As-Built", "As-Planned"],
     domain: "projectcontrols",
@@ -2402,6 +2693,9 @@ const STANDARDS: Standard[] = [
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
     ],
+    guides: [
+      { title: "AACE RP 40R-08: Expected Value Method & Monte Carlo for Cost Contingency", slug: "aace-rp-40r-08-contingency-risk-determination" },
+    ],
     tags: ["project controls", "AACE", "contingency", "risk reserve", "Monte Carlo", "expected value", "cost risk"],
     domain: "projectcontrols",
   },
@@ -2416,6 +2710,9 @@ const STANDARDS: Standard[] = [
       { name: "Schedule Compression", path: "/schedule-compression" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
+    ],
+    guides: [
+      { title: "AACE RP 52R-06: Integrated Cost-Schedule Risk — Joint Monte Carlo Simulation", slug: "aace-rp-52r-06-schedule-risk-analysis-guide" },
     ],
     tags: ["project controls", "AACE", "TIA", "time impact", "fragnet", "schedule delay", "claims", "construction"],
     domain: "projectcontrols",
@@ -2433,6 +2730,9 @@ const STANDARDS: Standard[] = [
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
       { name: "S-Curve Generator (EVM)", path: "/s-curve-generator" },
+    ],
+    guides: [
+      { title: "PMI Practice Standard for Scheduling: Schedule Quality, CPLI & SPI Metrics", slug: "pmi-practice-standard-scheduling-3rd-ed" },
     ],
     tags: ["project controls", "PMI", "schedule", "CPM", "PERT", "critical path", "crashing", "fast-tracking"],
     domain: "projectcontrols",
@@ -2453,6 +2753,9 @@ const STANDARDS: Standard[] = [
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
       { name: "EAC Calculator", path: "/eac-calculator" },
     ],
+    guides: [
+      { title: "ISO 31000:2018: Risk Management Principles, Framework, and Process", slug: "iso-31000-2018-risk-management-framework-guide" },
+    ],
     tags: ["project controls", "ISO", "risk management", "risk register", "risk matrix", "likelihood", "consequence", "treatment"],
     domain: "projectcontrols",
   },
@@ -2469,6 +2772,9 @@ const STANDARDS: Standard[] = [
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Construction Management", path: "/construction-management" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
+    ],
+    guides: [
+      { title: "CSI MasterFormat 2020: Division Structure, Section Numbering & Spec Format", slug: "csi-masterformat-2020-construction-specifications" },
     ],
     tags: ["project controls", "CSI", "MasterFormat", "WBS", "CBS", "division", "estimating", "BOQ", "construction"],
     domain: "projectcontrols",
@@ -2487,6 +2793,9 @@ const STANDARDS: Standard[] = [
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
     ],
+    guides: [
+      { title: "NEC4 2017: Activity Schedule Payment, Compensation Events & Early Warning System", slug: "nec4-2017-engineering-contract-guide" },
+    ],
     tags: ["project controls", "NEC4", "contract", "compensation event", "programme", "collaborative", "ECC", "UK"],
     domain: "projectcontrols",
   },
@@ -2502,6 +2811,9 @@ const STANDARDS: Standard[] = [
       { name: "Construction Management", path: "/construction-management" },
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "EVM Calculator", path: "/evm-calculator" },
+    ],
+    guides: [
+      { title: "FIDIC Yellow Book 2017: Risk Allocation, Notice Requirements & DAAB Process", slug: "fidic-yellow-book-2017-engineering-contracts" },
     ],
     tags: ["project controls", "FIDIC", "EPC", "design-build", "EOT", "claim", "variation", "international", "contract"],
     domain: "projectcontrols",
@@ -2519,6 +2831,9 @@ const STANDARDS: Standard[] = [
       { name: "Construction Feasibility", path: "/construction-feasibility" },
       { name: "Construction Management", path: "/construction-management" },
     ],
+    guides: [
+      { title: "RICS NRM2: Quantity Surveying, Bill of Quantities & Elemental Cost Plans", slug: "rics-nrm2-construction-cost-planning-guide" },
+    ],
     tags: ["project controls", "RICS", "NRM2", "quantity surveying", "BOQ", "bill of quantities", "SMM", "measurement", "QS"],
     domain: "projectcontrols",
   },
@@ -2535,6 +2850,9 @@ const STANDARDS: Standard[] = [
       { name: "EAC Calculator", path: "/eac-calculator" },
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
+    ],
+    guides: [
+      { title: "FAR / DFARS: EVMS, CAS & Quality Requirements for DOE Nuclear Contracts", slug: "far-dfars-government-contracting-nuclear-guide" },
     ],
     tags: ["project controls", "FAR", "DFARS", "federal contract", "CAS", "EVMS", "government", "acquisition", "cost accounting"],
     domain: "projectcontrols",
@@ -2555,6 +2873,9 @@ const STANDARDS: Standard[] = [
       { name: "Timeline Estimator", path: "/timeline-estimator" },
       { name: "Decon Method Selector", path: "/decon-method-selector" },
     ],
+    guides: [
+      { title: "10 CFR 50.82: PSDAR, License Termination Plan & NRC Release", slug: "10-cfr-50-82-nuclear-decommissioning-notification-certifications" },
+    ],
     tags: ["nuclear", "NRC", "decommissioning", "license termination", "PSDAR", "DCE", "DECON", "SAFSTOR", "10 CFR 50"],
     domain: "nuclear",
   },
@@ -2569,6 +2890,9 @@ const STANDARDS: Standard[] = [
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
+    ],
+    guides: [
+      { title: "10 CFR 50.75: Decommissioning Funding Trust Fund & Certification", slug: "10-cfr-50-75-decommissioning-funding-trust-fund" },
     ],
     tags: ["nuclear", "NRC", "financial assurance", "decommissioning fund", "trust fund", "10 CFR 50.75", "escalation"],
     domain: "nuclear",
@@ -2588,6 +2912,9 @@ const STANDARDS: Standard[] = [
       { name: "Volume Estimator", path: "/volume-estimator" },
       { name: "Decon Method Selector", path: "/decon-method-selector" },
     ],
+    guides: [
+      { title: "NUREG-1854: Stakeholder Involvement, SAFSTOR Monitoring & Alt Decom Tech", slug: "nureg-1854-stakeholder-involvement-nuclear-decommissioning" },
+    ],
     tags: ["nuclear", "NRC", "NUREG", "decommissioning", "reactor", "FSS", "radiological criteria", "PSDAR"],
     domain: "nuclear",
   },
@@ -2605,6 +2932,9 @@ const STANDARDS: Standard[] = [
       { name: "Waste Classification Calculator", path: "/waste-classification" },
       { name: "Groundwater Dose Model", path: "/groundwater-dose-model" },
     ],
+    guides: [
+      { title: "NRC Reg Guide 1.179: Final Status Survey WRS Test & MARSSIM Integration", slug: "nrc-reg-guide-1-179-radiation-surveys-decommissioning" },
+    ],
     tags: ["nuclear", "NRC", "regulatory guide", "license termination", "LTP", "decommissioning", "final survey", "25 mrem/yr"],
     domain: "nuclear",
   },
@@ -2621,6 +2951,9 @@ const STANDARDS: Standard[] = [
       { name: "Dose Rate & Stay Time", path: "/dose-rate-stay-time" },
       { name: "Groundwater Dose Model", path: "/groundwater-dose-model" },
       { name: "Specific Activity Calculator", path: "/specific-activity-calculator" },
+    ],
+    guides: [
+      { title: "DOE Order 458.1: EDE Limits, DCGs, and Environmental Monitoring Requirements", slug: "doe-order-458-1-radiation-protection-doe-sites" },
     ],
     tags: ["nuclear", "DOE", "dose limit", "public", "environment", "DCG", "100 mrem", "ALARA", "all-pathways"],
     domain: "nuclear",
@@ -2640,6 +2973,9 @@ const STANDARDS: Standard[] = [
       { name: "Smear Analysis Calculator", path: "/smear-analysis-calculator" },
       { name: "MDA / MDC Calculator", path: "/mda-calculator" },
     ],
+    guides: [
+      { title: "DOE-STD-1098: Radiation Work Permits, ALARA Checkpoints & Bioassay", slug: "doe-std-1098-2008-radiological-control-doe-facilities" },
+    ],
     tags: ["nuclear", "DOE", "radiological control", "RWP", "contamination", "dosimetry", "ALARA", "HRA", "VHRA"],
     domain: "nuclear",
   },
@@ -2658,6 +2994,9 @@ const STANDARDS: Standard[] = [
       { name: "Decon Method Selector", path: "/decon-method-selector" },
       { name: "Waste Classification Calculator", path: "/waste-classification" },
     ],
+    guides: [
+      { title: "IAEA GSR Part 6: Derived Consideration Levels & Site Clearance Framework", slug: "iaea-gsr-part-6-nuclear-decommissioning-remediation" },
+    ],
     tags: ["nuclear", "IAEA", "decommissioning", "clearance", "GSR", "international", "facility", "waste"],
     domain: "nuclear",
   },
@@ -2672,6 +3011,9 @@ const STANDARDS: Standard[] = [
       { name: "Air Sample Calculator", path: "/air-sample-calculator" },
       { name: "DAC Calculator", path: "/dac-calculator" },
       { name: "MDA / MDC Calculator", path: "/mda-calculator" },
+    ],
+    guides: [
+      { title: "ANSI N13.1: Workplace Air Sampling for Radioactivity — MDC & Isokinetic", slug: "ansi-n13-1-2011-air-sampling-radioactivity-workplace" },
     ],
     tags: ["nuclear", "ANSI", "air sampling", "DAC", "airborne", "HEPA", "isokinetic", "MDA", "workplace"],
     domain: "nuclear",
@@ -2688,6 +3030,9 @@ const STANDARDS: Standard[] = [
       { name: "Groundwater Dose Model", path: "/groundwater-dose-model" },
       { name: "ALARA Calculator", path: "/alara-calculator" },
       { name: "DCGL Calculator", path: "/dcgl-calculator" },
+    ],
+    guides: [
+      { title: "EPA FGR 13: Cancer Risk Coefficients for Radionuclide DCGL Calculations", slug: "epa-federal-guidance-report-13-dose-coefficients" },
     ],
     tags: ["nuclear", "EPA", "cancer risk", "dose coefficient", "FGR 13", "NEPA", "inhalation", "ingestion", "risk assessment"],
     domain: "nuclear",
@@ -2711,6 +3056,9 @@ const STANDARDS: Standard[] = [
       { name: "Project Status Report (RAG)", path: "/project-status-report" },
       { name: "Three-Point PERT Estimate", path: "/three-point-estimate" },
     ],
+    guides: [
+      { title: "AACE RP 10S-90: EVMS Terminology — PMB, EAC, CBB & Work Package Defined", slug: "aace-rp-10s-90-cost-estimating-terminology" },
+    ],
     tags: ["project controls", "AACE", "EVM", "terminology", "CPI", "SPI", "EAC", "TCPI", "VAC", "BAC", "glossary"],
     domain: "projectcontrols",
   },
@@ -2726,6 +3074,9 @@ const STANDARDS: Standard[] = [
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
       { name: "Decom Cost Estimate", path: "/decom-cost-estimate" },
       { name: "Construction Feasibility", path: "/construction-feasibility" },
+    ],
+    guides: [
+      { title: "AACE RP 58R-10: Integrated Baseline Review — PMB Validation Before Work Begins", slug: "aace-rp-58r-10-integrated-cost-schedule-risk" },
     ],
     tags: ["project controls", "AACE", "escalation", "ENR", "CEPCI", "cost index", "inflation", "future cost", "estimating"],
     domain: "projectcontrols",
@@ -2746,6 +3097,9 @@ const STANDARDS: Standard[] = [
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
     ],
+    guides: [
+      { title: "AACE RP 66R-11: Estimate Basis Documentation — Assumptions, Methodology & Accuracy Range", slug: "aace-rp-66r-11-estimate-basis-documentation" },
+    ],
     tags: ["project controls", "AACE", "basis of estimate", "BOE", "scope", "exclusions", "contingency", "pricing basis"],
     domain: "projectcontrols",
   },
@@ -2761,6 +3115,9 @@ const STANDARDS: Standard[] = [
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
       { name: "Float Burn Rate", path: "/float-burn-rate" },
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
+    ],
+    guides: [
+      { title: "AACE RP 25R-03: Contingency Drawdown Tracking & Management Reserve in EVMS Reports", slug: "aace-rp-25r-03-applied-contingency-practice" },
     ],
     tags: ["project controls", "AACE", "labor productivity", "measured mile", "claims", "overtime", "stacking", "delay"],
     domain: "projectcontrols",
@@ -2779,6 +3136,9 @@ const STANDARDS: Standard[] = [
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
       { name: "Labor Rate Calculator", path: "/labor-rate-calculator" },
     ],
+    guides: [
+      { title: "AACE RP 17R-97: Class 1 Through Class 5 Cost Estimate Classification System", slug: "aace-rp-17r-97-cost-estimate-classification-guide" },
+    ],
     tags: ["project controls", "AACE", "process industry", "EPC", "estimate class", "nuclear", "cost estimate", "design maturity"],
     domain: "projectcontrols",
   },
@@ -2795,6 +3155,9 @@ const STANDARDS: Standard[] = [
       { name: "EVM Calculator", path: "/evm-calculator" },
       { name: "Unit Rate Calculator", path: "/unit-rate-calculator" },
     ],
+    guides: [
+      { title: "AACE RP 96R-21: Risk Analysis & Contingency — Updated 2021 WBS-Level Allocation Method", slug: "aace-rp-96r-21-risk-analysis-guide" },
+    ],
     tags: ["project controls", "AACE", "estimate reconciliation", "waterfall", "variance", "scope change", "unit rate", "delta"],
     domain: "projectcontrols",
   },
@@ -2809,6 +3172,9 @@ const STANDARDS: Standard[] = [
       { name: "Config Management Register", path: "/config-management" },
       { name: "Change Control Register", path: "/change-control" },
     ],
+    guides: [
+      { title: "MIL-HDBK-61B: Configuration Management Baselines, CIs & CCB Process", slug: "mil-hdbk-61b-configuration-management-guide" },
+    ],
     tags: ["configuration management", "CM", "DoD", "MIL-HDBK", "CCB", "baseline", "CI", "engineering change", "ECP", "FCA", "PCA"],
     domain: "projectcontrols",
   },
@@ -2822,6 +3188,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Config Management Register", path: "/config-management" },
       { name: "Change Control Register", path: "/change-control" },
+    ],
+    guides: [
+      { title: "ANSI/EIA-649: Five CM Functions — Identification, Change Control & Configuration Audit", slug: "ansi-eia-649-2011-configuration-management" },
     ],
     tags: ["configuration management", "CM", "ANSI", "EIA-649", "commercial CM", "CCB", "CI", "ECN", "status accounting", "audit"],
     domain: "projectcontrols",
@@ -2838,6 +3207,9 @@ const STANDARDS: Standard[] = [
       { name: "Change Control Register", path: "/change-control" },
       { name: "Project Status Report (RAG)", path: "/project-status-report" },
     ],
+    guides: [
+      { title: "NQA-1-2008: The 18 Nuclear QA Requirements Every D&D Program Must Implement", slug: "nqa-1-2008-nuclear-quality-assurance-criteria" },
+    ],
     tags: ["nuclear quality assurance", "NQA-1", "ASME", "document control", "design control", "nonconformance", "NCR", "QA records", "nuclear", "DOE"],
     domain: "projectcontrols",
   },
@@ -2851,6 +3223,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Config Management Register", path: "/config-management" },
       { name: "Change Control Register", path: "/change-control" },
+    ],
+    guides: [
+      { title: "10 CFR 50 Appendix B: All 18 QA Criteria Explained", slug: "10-cfr-50-appendix-b-quality-assurance-nuclear-power" },
     ],
     tags: ["nuclear", "NRC", "10 CFR 50", "Appendix B", "quality assurance", "document control", "design control", "nonconformance", "QA records", "regulatory compliance"],
     domain: "projectcontrols",
@@ -2867,6 +3242,9 @@ const STANDARDS: Standard[] = [
       { name: "Change Control Register", path: "/change-control" },
       { name: "Project Status Report (RAG)", path: "/project-status-report" },
     ],
+    guides: [
+      { title: "DOE O 414.1D: 10 QA Criteria and How They Map to NQA-1", slug: "doe-o-414-1d-quality-assurance-nuclear-programs" },
+    ],
     tags: ["DOE", "quality assurance", "graded approach", "document control", "QA program", "nuclear", "federal", "configuration management", "DOE O 414.1D"],
     domain: "projectcontrols",
   },
@@ -2880,6 +3258,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Config Management Register", path: "/config-management" },
       { name: "Change Control Register", path: "/change-control" },
+    ],
+    guides: [
+      { title: "IEEE 828-2012: Software CM Plan — Baselines, Change Control & Audit for Safety Software", slug: "ieee-828-2012-software-configuration-management" },
     ],
     tags: ["configuration management", "IEEE", "software CM", "systems engineering", "CCB", "change control", "status accounting", "audit", "DCIM", "nuclear I&C"],
     domain: "projectcontrols",
