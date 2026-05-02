@@ -2714,7 +2714,7 @@ const DOMAINS = [
   { key: "civil", label: "Civil / Structural", icon: Building2, color: "text-emerald-400", border: "border-emerald-500/30" },
   { key: "hvac", label: "HVAC", icon: Waves, color: "text-sky-400", border: "border-sky-500/30" },
   { key: "oilgas", label: "Oil & Gas", icon: FlaskConical, color: "text-amber-400", border: "border-amber-500/30" },
-  { key: "safety", label: "Safety / OSHA", icon: HardHat, color: "text-red-400", border: "border-red-500/30" },
+  { key: "safety", label: "Safety / OSHA", icon: HardHat, color: "text-green-400", border: "border-green-500/30" },
   { key: "cybersecurity", label: "Cybersecurity", icon: Lock, color: "text-violet-400", border: "border-violet-500/30" },
   { key: "projectcontrols", label: "Project Controls", icon: BarChart2, color: "text-pink-400", border: "border-pink-500/30" },
   { key: "datacenter", label: "Data Center", icon: HardDrive, color: "text-indigo-400", border: "border-indigo-500/30" },
@@ -2765,7 +2765,7 @@ function StandardCard({ std }: { std: Standard }) {
               <Link
                 key={t.path}
                 to={t.path}
-                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 hover:bg-green-500/20 transition-colors"
               >
                 <Calculator className="w-3 h-3" />
                 {t.name}
