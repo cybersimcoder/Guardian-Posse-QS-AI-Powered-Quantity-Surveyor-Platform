@@ -560,6 +560,103 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Logic Sweep 18 scope**: AutoSpec `psm-applicability` (closes Sweep 11 gap), Kojie Tools `TransportIndexCalculator` + `RespiratoryProtectionAdvisor` (post–Sweep 12 additions), 5 Guardian QS panel components (ChangeLogSummaryPanel, NCRAlertPanel, WatchdogPanel, LookAheadPanel, HubAutoFill). Zero bugs found across all files. The platform's calculator surface is now **fully audited end-to-end** — every TQ/DAC/TI/APF/EVM/MARSSIM/ALARA/financial-projection formula across Guardian QS, Kojie Tools, AutoSpec, and the API server has been individually verified against its governing regulation. Cumulative bug count across Sweeps 1–18: **12 confirmed** (8 GQS/Kojie + 4 AutoSpec).
 
+- **Logic Sweep 19 COMPLETE** — Server-side `lib/` files + auth middleware, security-angled pass. Audited 11 lib files plus `middleware/security.ts`. Zero exploitable bugs. **Three hardening observations** documented (none are runtime defects, but each is worth a future patch):
+
+  **`promptSanitizer.ts` (7,976 B) — Prompt injection defense ✓ STRONG**
+  - 7 categorized pattern families (`instruction_override`, `role_switch`, `jailbreak_keyword`, `prompt_exfiltration`, `delimiter_injection`, `data_exfiltration`, `code_execution`) — covers the OWASP LLM01 attack surface comprehensively ✓
+  - Strips: NULL bytes, ASCII control chars (preserving `\n \r \t`), Unicode private use area `\uE000-\uF8FF`, BOM `\uFEFF`, zero-width chars `\u200B-\u200D` ✓ (defeats the common "invisible character" smuggling technique)
+  - Per-field length caps (`currentContent: 8000`, `fieldLabel: 200`, default `4000`) with `[truncated]` marker ✓
+  - `sanitizeAiInput` throws typed `PromptInjectionError` with HTTP 400 status + attack-type label ✓
+  - Recursive `sanitizeObject` traverses nested request bodies, distinguishes AI-bound fields (injection-checked) from passthrough fields (control-char strip only) ✓
+  - **Note**: `currentContent: 8_000` may be tight for long NRC license amendments (12–20 KB common). Truncation is graceful but content is lost. Future: bump to 16K for narrative fields, or shard at sentence boundaries.
+
+  **`dbCrypto.ts` (1,214 B) — AES-256-GCM ✓ CORRECT cipher**
+  - AES-256-GCM with **12-byte random IV per encryption** ✓ (NIST SP 800-38D recommended)
+  - Auth tag (16 B) appended ✓ (prevents ciphertext tampering)
+  - Format `iv:authTag:ciphertext` (all base64) ✓ deterministic and parseable
+  - Key derivation: `SHA-256(env)` → 32-byte key ✓ (correct length for AES-256)
+  - **🔒 HARDENING OBSERVATION**: silent fallback `process.env.PLATFORM_ENCRYPTION_KEY ?? "fallback-dev-key-not-for-production-use"`. If the env var is missing in production, all "encrypted" data is encrypted with a literal string visible in source code — i.e., effectively unencrypted. Recommend: `throw new Error(...)` in production when env var unset, or fail-closed at boot. Not a runtime bug today (env var IS set in this deployment), but a footgun for future operators.
+
+  **`middleware/security.ts` (124 lines) — JWT + Audit ✓ SOLID**
+  - JWT: HS256 signed with `SESSION_SECRET`, 30-day expiry ✓
+  - `getUserEmail` priority: verified Bearer JWT → null (if invalid token present) → `X-User-Email` header prefixed `unverified:` (legacy/public callers) ✓
+  - Critical correctness: when a Bearer token is **present but invalid**, the function returns `null` rather than falling back to the X-User-Email header — this prevents auth-spoofing via "send a bad token + a fake email header" ✓
+  - `requireAuth` middleware: 401 on missing/invalid token, attaches `verifiedEmail` + `verifiedIsAdmin` to request ✓
+  - Hardcoded admin allowlist (3 emails) — explicit, auditable, no dynamic grant path ✓
+  - `auditMiddleware` writes every request (status, latency, IP, user-agent, path) to `auditLogsTable` with `.catch(()=>{})` — non-blocking, audit failures don't break user requests ✓
+  - Health endpoints excluded from audit log ✓ (avoids spam)
+  - 4xx/5xx responses also emit structured JSON to stderr ✓ (operator visibility)
+  - Boot-time `console.error` if `SESSION_SECRET` missing ✓ (operators see immediately)
+
+  **`dbConnector.ts` (10,367 B) — Read-only DB query gate ✓ FUNCTIONAL with 2 notes**
+  - `assertReadOnly` strips line comments + block comments BEFORE the keyword check ✓ (defeats `--SELECT; DROP TABLE` / `/* */` smuggling)
+  - Uppercases input before regex test ✓ (case-insensitive)
+  - Forbidden keyword list (12 verbs): INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, EXEC, EXECUTE, GRANT, REVOKE, MERGE, CALL ✓
+  - Must start with SELECT or WITH ✓ (CTEs allowed)
+  - 500-row hard cap on Postgres/MySQL via appended `LIMIT 500` ✓
+  - 15s query timeout ✓
+  - **🔒 HARDENING OBSERVATION #1 (regex word-boundary)**: The forbidden regex includes `XP_|SP_` to catch SQL Server stored procs (`xp_cmdshell`, `sp_executesql`). However, the regex uses `\b...\b` boundaries, and since `_` is a word character followed by another word character (e.g. the `c` in `cmdshell`), `\bXP_\b` does **not** match `XP_CMDSHELL`. The fix is `\b(XP|SP)_\w*` or drop the trailing `\b`. **Mitigating factor**: the standalone `\bEXEC\b` and `\bEXECUTE\b` alternatives independently catch typical stored-proc invocations (which require `EXEC` in T-SQL). Not exploitable today via standard SQL Server semantics, but defense-in-depth weakness.
+  - **🔒 HARDENING OBSERVATION #2 (MSSQL row cap)**: For Postgres and MySQL, `runPg`/`runMysql` append `LIMIT ${MAX_ROWS}` to bound result size. For MSSQL, `runMssql` instead appends `; -- limit enforced by server` — but **no `TOP N` clause is injected and no MSSQL-side row cap is configured**. A query like `SELECT * FROM huge_table` against MSSQL would attempt to stream the full table back through the connection (subject only to the 15s timeout). UX/perf concern, not a security exploit. Suggested fix: prepend `SELECT TOP 500 * FROM (...) AS sub` or use `OFFSET 0 ROWS FETCH NEXT 500 ONLY` for MSSQL.
+
+  **`objectAcl.ts` (3,427 B) — ACL framework ✓ CORRECT (currently stub for non-owner rules)**
+  - `canAccessObject` decision tree:
+    1. No ACL policy → deny ✓
+    2. Public + READ → allow ✓
+    3. No userId → deny ✓
+    4. Owner === userId → allow ✓
+    5. Per-rule: group membership AND permission match → allow ✓
+  - `isPermissionAllowed`: WRITE grants both READ and WRITE; READ grants only READ ✓ (least-privilege correct)
+  - **Note**: `ObjectAccessGroupType` enum is currently empty (no group types implemented), so the `createObjectAccessGroup` switch will fall through for any rule. In practice the platform uses only owner+public ACL, so this is a deliberate stub awaiting future group-based access. Not a bug, but undocumented state to watch.
+
+  **`objectStorage.ts` (7,238 B) — Replit Object Storage sidecar ✓ CLEAN**
+  - Uses Replit sidecar's `/object-storage/signed-object-url` to mint short-lived signed URLs (TTL configurable per call) ✓
+  - 30s timeout on sidecar HTTP via `AbortSignal.timeout(30_000)` ✓
+  - UUID-named uploads via `randomUUID()` ✓ (no path-traversal risk from user-supplied filenames)
+  - Status code propagated on sidecar failure ✓
+
+  **`aiUtils.ts` (896 B) — AbortController timeout wrapper ✓ CLEAN**
+  - 30s default timeout, `AbortError` translated to readable `"AI request timed out after 30s"` ✓
+  - `clearTimeout` in `finally` block ✓ (no timer leak)
+
+  **`createIndexes.ts` (5,207 B) — Idempotent index creation ✓ CLEAN**
+  - All 23 indexes use `CREATE INDEX IF NOT EXISTS` ✓ (additive-only, safe on every boot)
+  - All scoped to `project_id` (the universal WHERE for pro-tool tables) ✓
+  - Multi-column indexes for time-series ordering: `(project_id, period_date)`, `(project_id, created_at DESC)`, `(user_email, created_at DESC)` ✓
+  - Header comment correctly notes Postgres FK constraints do NOT auto-create indexes on referencing columns ✓ (true; FK creates index only on the **referenced** unique column)
+  - Errors are non-fatal `console.warn` ✓ (boot succeeds even if a single index fails)
+
+  **`visionAnalysis.ts` (22,629 B) — Triad consensus statistics ✓ CORRECT**
+  - Triad math (3-agent consensus):
+    - `mean = Σv / n` ✓
+    - `median` — even n: average of two middle elements ✓; odd n: `values[floor(n/2)]` ✓ (correct for 0-indexed sorted array)
+    - `variance = Σ(v − mean)² / n` ✓ — **population variance** (divides by n, not n−1). Correct choice because the triad IS the population (3 agents, not a sample) ✓
+    - `stdDev = √variance` ✓
+    - `maxDev = (max − min) / median` ✓ (range-to-median ratio, dimensionless)
+  - Agreement bands: `≤2% UNANIMOUS / ≤5% STRONG / ≤15% MODERATE / >15% DISPUTED` ✓
+  - Confidence clamped to `[0, 1]` via `Math.min(1, Math.max(0, ...))` ✓
+  - Edge case: zero agents online → returns zeroed result with `DISPUTED` flag rather than crashing ✓
+  - Sovereign144 hash: `SHA-256(median + targetItem + agent values)` truncated to 32 hex chars ✓ (deterministic, audit-traceable)
+
+  **`visionTiling.ts` (18,093 B) — Tile decomposition + edge correction ✓ CORRECT**
+  - Tile API call: structured JSON return with `count`, `edgeCount`, `confidence`, `items[]` ✓
+  - Edge correction: `correctedCount = round(Σ(count + edgeCount × 0.5))` ✓
+    - Rationale (verified): an item straddling two adjacent tiles is reported in BOTH tiles' `edgeCount`. Each contributes 0.5, summing to 1.0 → correct dedup ✓
+    - Stated assumption (header comment): items are smaller than tile size. Under that assumption, math is exact ✓
+  - Calibration: `mmPerPixel = referenceObject.heightMm / pixelHeight` ✓; `pixelsPerSqM = (1000/mmPerPixel)²` (mm → m squared) ✓
+  - Reference object table: door 2032mm, ceiling tile 610mm, brick 76mm, conduit 19mm, etc. — all standard values ✓
+
+  **`guardianPosseRelay.ts` (17,797 B) — Cross-platform relay ✓ CLEAN**
+  - `CROSS_PLATFORM_SSO_SECRET` env var, no logging of the secret ✓
+  - Graceful local-only mode if secret missing ✓ (logs the fact, doesn't crash)
+  - 12s fetch timeout, 30s checkin interval ✓
+  - Job dispatch validates required fields (`photo_url`, `target_item`) before processing ✓
+
+  **`worldsocialService.ts` (7,306 B) — Social posting service ✓ CLEAN**
+  - API key from `WORLDSOCIAL_API_KEY` env var ✓
+  - Hardcoded fallback `BASE_URL` and `APP_ID` are public values (not secrets) ✓
+
+  **Logic Sweep 19 scope**: 11 server-side lib files + middleware/security.ts, security-angled audit. Zero exploitable bugs. **3 hardening observations** for future patches: (1) `dbCrypto.ts` silent fallback key, (2) `dbConnector.ts` `XP_/SP_` regex word-boundary weakness, (3) `dbConnector.ts` MSSQL path lacks row cap. All AES/JWT/ACL/audit/prompt-injection mechanisms verified correct under their stated threat models. Cumulative bug count across Sweeps 1–19: **12 confirmed** (8 GQS/Kojie + 4 AutoSpec) + **3 hardening observations** (Sweep 19, all in `lib/`).
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
