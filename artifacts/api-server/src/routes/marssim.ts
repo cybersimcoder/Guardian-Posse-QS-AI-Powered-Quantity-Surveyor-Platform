@@ -461,7 +461,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
       },
       "H-3": {
         halfLife: "12.32 yr",
-        dcglW: "Facility-specific 10,000–20,000 dpm/100cm² (LSC only)",
+        dcglW: "15,000 dpm/100cm² (site-specific, KDHE approved — LSC only)",
         instrument: "LSC ONLY — 18.6 keV beta is absorbed by air and probe window; no field scanner can detect H-3",
         notes: "Very low energy beta emitter (18.6 keV max). CANNOT be directly scanned. LSC of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4. DCGL_EMC = 3× DCGL_W. H-3 is volatile — absorbed into porous surfaces/concrete.",
       },
@@ -600,7 +600,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         { ref: "NUREG-1575 §5.5.2", flag: "Class 1 areas (hot zones + adjacent rooms) require 100% scan coverage. No surface (floor, walls N/S/E/W, ceiling) may be omitted. Static frisk 1 min per 3 m² grid centre.", severity: "critical" },
         { ref: "NUREG-1575 §5.5.2", flag: "Adjacent rooms sharing any wall, floor, or ceiling with 2013 Cell, Rm 3017, or Rm 2007 must be classified Class 1 and receive full 100% scan + smear survey. No exceptions.", severity: "critical" },
         { ref: "NUREG-1575 Ch.8", flag: "WRS statistical test required at α=0.05, β=0.10. Minimum n≥7 for Class 1 survey units. EMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance triggers HP notification.", severity: "high" },
-        { ref: "NUREG-1575 / NUREG-1757", flag: "C-14 DCGL_W = 5,000 dpm/100cm² (T½ = 5,730 yr · β⁻ 156 keV). H-3 DCGL_W = facility-specific 10,000–20,000 dpm/100cm² (T½ = 12.32 yr · β⁻ 18.6 keV). DCGL_EMC = 3× DCGL_W both isotopes. H-3 decay correction required for surveys spanning >6 months.", severity: "high" },
+        { ref: "NUREG-1575 / NUREG-1757", flag: "C-14 DCGL_W = 5,000 dpm/100cm² (T½ = 5,730 yr · β⁻ 156 keV). H-3 DCGL_W = 15,000 dpm/100cm² (site-specific, KDHE approved · T½ = 12.32 yr · β⁻ 18.6 keV). DCGL_EMC = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²). H-3 decay correction required for surveys spanning >6 months.", severity: "high" },
         { ref: "NUREG-1757 Vol.1 §4.3", flag: "Chain-of-custody documentation required for all hot zone entries. Each access to 2013 Cell, Rm 3017, Rm 2007 must be logged with surveyor name, date/time, instrument, and purpose.", severity: "high" },
         { ref: "NUREG-1757 Vol.1 §5", flag: "FSS Report must include: survey design rationale, all raw data tabulated, QA/QC results, WRS statistical test output, survey unit map with classification, and statement of regulatory compliance.", severity: "info" },
       ],

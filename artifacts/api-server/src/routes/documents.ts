@@ -612,7 +612,7 @@ router.get("/documents/marssim-checklist", async (_req, res) => {
           item("Confirm DCGL_W (whole-unit average) with state/NRC for each isotope"),
           item("Calculate DCGL_EMC = 3 × DCGL_W for each isotope (elevated measurement criterion)"),
           item("Document all DCGLs in the RSP with regulatory citation"),
-          note("C-14 DCGL_W = 5,000 dpm/100cm² · H-3 DCGL_W = 10,000–20,000 dpm/100cm² (facility-specific). Confirm with KDHE/NRC."),
+          note("C-14 DCGL_W = 5,000 dpm/100cm² · H-3 DCGL_W = 15,000 dpm/100cm² (site-specific, KDHE approved). DCGL_EMC = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²)."),
           blank(),
           p("Sample Size Calculations", { bold: true }),
           item("Calculate minimum sample sizes using WRS test parameters (α=0.05, β=0.10)"),
