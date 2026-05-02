@@ -277,7 +277,7 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
       ));
 
     let testType: string;
-    let passed: boolean;
+    let passed: boolean | null;   // null = INCONCLUSIVE (e.g. nEff < NUREG floor)
     let wrsStatistic: number;
     let wrsThreshold: number;
     let referenceAreaCount = 0;
@@ -317,43 +317,66 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
 
     } else if (unit.classification === "class_1" && refAreaUnits.length === 0) {
       // ── WRS with no ref area — use sign test as documented fallback ────────
-      const sMinus = svValues.filter(v => v < dcglW).length;
-      const sPlus  = svValues.filter(v => v > dcglW).length;
+      // sMinus = CLEAN count (readings < DCGL_W). Despite the legacy variable
+      // name, this is the count of "minus signs" in the MARSSIM Sign Test
+      // framing where each reading is mapped to (DCGL_W − reading); a positive
+      // (clean) reading produces a "minus" since reading < DCGL_W.
+      const sMinus = svValues.filter(v => v < dcglW).length;        // clean count
+      const sPlus  = svValues.filter(v => v > dcglW).length;        // exceedance count
       const nTied  = svValues.filter(v => v === dcglW).length;
       const nEff   = m_count - nTied;
       const mu_st  = nEff * 0.5;
       const sd_st  = Math.sqrt(nEff * 0.25);
+      // Continuity-corrected upper-tail Z: P(X ≥ sMinus) ≈ 1 − Φ((sMinus−0.5−μ)/σ).
       const Z_st   = nEff > 0 ? (sMinus - 0.5 - mu_st) / sd_st : 0;
       const pSign  = nEff > 0 ? 1 - normCDF(Z_st) : 1;
+      // NUREG-1575 §5.5.2 minimum n=7 for a valid Class 1 Sign Test. Below the
+      // floor, return inconclusive (passed=null) instead of an invalid clearance.
+      const nValid = nEff >= 7;
+      const sigPassed = nValid ? (pSign <= alpha && max <= dcglW) : null;
 
       testType = "Sign Test (NUREG-1575 §9.3.4) — no Reference Area defined";
-      passed = pSign <= alpha && max <= dcglW;
+      passed = sigPassed;
       wrsStatistic = pSign;
       wrsThreshold = alpha;
       testDetails = {
         sMinus, sPlus, nTied, nEff,
+        cleanCount: sMinus, exceedCount: sPlus, tiedCount: nTied,   // explicit aliases
         Z_score: +Z_st.toFixed(3),
         pValue: +pSign.toFixed(4),
-        alpha,
-        warning: "Class 1 area requires a Background Reference Area for the WRS test per NUREG-1575 §5.5.2. Designate a reference area unit and re-run the test for a statistically valid clearance decision.",
+        alpha, zCrit: 1.645, nFloor: 7, nValid,
+        warning: !nValid
+          ? `Insufficient sample size: nEff=${nEff} below NUREG-1575 §5.5.2 minimum of 7 — clearance decision is INCONCLUSIVE. Collect additional measurements before re-running.`
+          : "Class 1 area requires a Background Reference Area for the WRS test per NUREG-1575 §5.5.2. Designate a reference area unit and re-run the test for a statistically valid clearance decision.",
       };
 
     } else {
       // ── Sign Test for Class 2/3 (NUREG-1575 §9.3.4) ──────────────────────
-      const sMinus = svValues.filter(v => v < dcglW).length;
-      const sPlus  = svValues.filter(v => v > dcglW).length;
+      const sMinus = svValues.filter(v => v < dcglW).length;        // clean count
+      const sPlus  = svValues.filter(v => v > dcglW).length;        // exceedance count
       const nTied  = svValues.filter(v => v === dcglW).length;
       const nEff   = m_count - nTied;
       const mu_st  = nEff * 0.5;
       const sd_st  = Math.sqrt(nEff * 0.25);
       const Z_st   = nEff > 0 ? (sMinus - 0.5 - mu_st) / sd_st : 0;
       const pSign  = nEff > 0 ? 1 - normCDF(Z_st) : 1;
+      // Class 2 minimum n=5, Class 3 minimum n=4 (NUREG-1575 Table 5.5).
+      const nFloor = unit.classification === "class_2" ? 5 : 4;
+      const nValid = nEff >= nFloor;
+      const sigPassed = nValid ? (pSign <= alpha) : null;
 
       testType = `Sign Test (NUREG-1575 §9.3.4) — ${unit.classification.toUpperCase()}`;
-      passed = pSign <= alpha;
+      passed = sigPassed;
       wrsStatistic = pSign;
       wrsThreshold = alpha;
-      testDetails = { sMinus, sPlus, nTied, nEff, Z_score: +Z_st.toFixed(3), pValue: +pSign.toFixed(4), alpha };
+      testDetails = {
+        sMinus, sPlus, nTied, nEff,
+        cleanCount: sMinus, exceedCount: sPlus, tiedCount: nTied,
+        Z_score: +Z_st.toFixed(3),
+        pValue: +pSign.toFixed(4),
+        alpha, zCrit: 1.645, nFloor, nValid,
+        ...(nValid ? {} : { warning: `Insufficient sample size: nEff=${nEff} below NUREG-1575 Table 5.5 minimum of ${nFloor} for ${unit.classification.toUpperCase()} — clearance decision INCONCLUSIVE.` }),
+      };
     }
 
     // ── EMC (Elevated Measurement Comparison) ─────────────────────────────────
@@ -677,8 +700,26 @@ function wrsTest(background: number[], survey: number[]) {
 
   const Z = (W_s - mu_W) / sigma_W;
   const Z_critical = 1.645; // one-sided α = 0.05
-  const W_critical = mu_W + Z_critical * sigma_W;
-  const pValue = 1 - normCDF(Z);
+
+  // ── MARSSIM WRS hypothesis-test direction (NUREG-1575 §8.3 / §8.4) ────────
+  // H₀ : the survey unit is contaminated (median ≥ release criterion).
+  // H₁ : the survey unit is clean (median < release criterion).
+  // We compute W_s = sum of SURVEY ranks. Under H₀-of-equal-distributions
+  // (the boundary case for "dirty" when no DCGL adjustment is applied),
+  // E[W_s] = m(N+1)/2 = mu_W. If the survey is genuinely clean its readings
+  // sit at the LOW end of the combined sample, so its ranks — and W_s — are
+  // SMALL relative to mu_W. Therefore we reject H₀ (clear the unit) only
+  // when W_s is significantly **below** mu_W (one-sided lower tail).
+  //
+  // PRIOR BUG: the threshold used to be `mu_W + 1.645·sigma_W` with
+  // `pass = W_s ≤ W_critical`, which made every survey unit at or below the
+  // 50/50 split (W_s ≈ mu_W) pass the FSS — the opposite of MARSSIM's
+  // hypothesis framework, and an unsafe Type-II "absence of evidence ⇒
+  // evidence of absence" interpretation that NUREG-1575 §8.3.1 explicitly
+  // forbids. Fixed in Sweep 21 BUG #5: use the lower critical and the
+  // lower-tail p-value.
+  const W_critical = mu_W - Z_critical * sigma_W;
+  const pValue = normCDF(Z);                     // P(Z' ≤ Z) under H₀
   const pass = W_s <= W_critical;
 
   return { W_s, W_critical, Z, Z_critical, mu_W, sigma_W, pass, pValue, n, m, N };

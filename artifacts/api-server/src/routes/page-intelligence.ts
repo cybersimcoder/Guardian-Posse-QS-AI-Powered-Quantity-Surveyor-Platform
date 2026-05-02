@@ -225,14 +225,41 @@ async function loadPageData(page: string, projectId: number) {
       const exceedW     = atoms.filter(a => a.dcglStatus === "exceeds" || a.dcglStatus === "exceeds_emc").length;
       const exceedEmc   = atoms.filter(a => a.dcglStatus === "exceeds_emc").length;
       const c14Smears   = atoms.filter(a => a.accepted && a.atomType === "smear_c14").map(a => a.value).sort((a, b) => a - b);
+      // MARSSIM Sign Test (NUREG-1575 §9.3.4) — quick AI-context indicator only.
+      // H₀: survey unit is contaminated (median ≥ DCGL_W). Reject H₀ (clear)
+      // when the CLEAN-count z-score exceeds +1.645 (one-sided α=0.05). Ties
+      // at DCGL_W are excluded from the effective sample (matches marssim.ts
+      // §9.3.4). Forces pass=null when nEff<7 per NUREG-1575 §5.5.2 minimum.
+      // PRIOR BUG (Sweep 21 BUG #4): used exceedance count k with pass = z<1.645,
+      // which passed survey units at z=0 (50% exceedances). Same backwards
+      // direction as the reports.ts /reports/marssim-status fix.
       const wrsN        = c14Smears.length;
-      const wrsK        = c14Smears.filter(v => v > 5000).length;
-      const wrsZ        = wrsN > 0 ? ((2 * wrsK - wrsN) / Math.sqrt(wrsN)).toFixed(3) : null;
-      const wrsPass     = wrsZ !== null ? Number(wrsZ) < 1.645 : null;
+      const cleanN      = c14Smears.filter(v => v < 5000).length;
+      const exceedN     = c14Smears.filter(v => v > 5000).length;
+      const tiedN       = c14Smears.filter(v => v === 5000).length;
+      const nEff        = cleanN + exceedN;
+      const signZ       = nEff > 0 ? ((cleanN - 0.5) - nEff * 0.5) / Math.sqrt(nEff * 0.25) : null;
+      const wrsZ        = signZ !== null ? signZ.toFixed(3) : null;
+      const wrsPass     = (signZ !== null && nEff >= 7) ? signZ > 1.645 : null;
+      const wrsK        = exceedN; // back-compat alias
+
+      const signTestBlock = {
+        n: nEff,                        // effective n (ties excluded) used by the test
+        nRaw: wrsN,                     // raw observation count (incl. ties)
+        cleanCount: cleanN,
+        exceedCount: exceedN,
+        tiedCount: tiedN,
+        k: wrsK,                        // back-compat alias = exceedCount
+        Z: wrsZ,
+        zCrit: 1.645,
+        alpha: 0.05,
+        pass: wrsPass,                  // null when nEff < 7 (NUREG-1575 §5.5.2 floor)
+        wrsZ, wrsPass, wrsK,            // deprecated aliases for legacy callers
+      };
 
       if (!surveys.length) return {
         surveys: [], units: [], ncr: [], measurements: { total: 0, elevated: 0 },
-        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
+        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: signTestBlock },
       };
 
       const surveyIds = surveys.map(s => s.id);
@@ -267,7 +294,7 @@ async function loadPageData(page: string, projectId: number) {
         units: units.map(u => ({ id: u.id, name: u.name, class: u.classification, status: u.status, location: u.location })),
         ncr: ncrEvents.map(n => ({ id: n.id, status: n.status, unit: n.unitName, type: n.breachType, measured: n.measuredValue, limit: n.limitValue, factor: n.exceedanceFactor })),
         measurements: measurementSummary,
-        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
+        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: signTestBlock },
       };
     }
     case "survey-units": {
