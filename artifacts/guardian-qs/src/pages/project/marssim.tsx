@@ -283,7 +283,7 @@ const ClassificationPanel = ({ surveyClass, unitType, room, floor, onClassChange
       <div className="p-2 rounded-lg bg-card/50 border border-border/50 text-[10px] font-mono text-muted-foreground space-y-1">
         <div>
           <span className="font-bold text-primary">DCGL_W (site-specific): </span>
-          C-14 = 5,000 dpm/100cm² (beta, NUREG-1757 Vol.2) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only) · DCGL_EMC = 3× DCGL_W
+          C-14 = 5,000 dpm/100cm² (beta, NUREG-1757 Vol.2) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only) · DCGL_EMC = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²)
         </div>
         <div>
           <span className="font-bold text-primary">Instrument: </span>
@@ -1252,7 +1252,7 @@ export default function MarssimSurvey() {
             <table className="w-full text-[10px] font-mono">
               <thead>
                 <tr className="bg-card border-b border-border">
-                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Surveyor","Cal Date","BG (dpm)","β dpm","C-14 (dpm)","H-3 (dpm)","LSC Batch","Status","Edit"].map(h => (
+                  {["Date","Bldg","Fl","Room","Survey Unit","Class","Surface","Surveyor","Cal Date","BG (dpm)","β (dpm/100cm²)","C-14 (dpm/100cm²)","H-3 (dpm/100cm²)","LSC Batch","Status","Edit"].map(h => (
                     <th key={h} className="text-left px-3 py-2 text-muted-foreground font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -1432,10 +1432,15 @@ export default function MarssimSurvey() {
                 const clsSmears = smears.filter(s => s.surveyClass === c.clsKey);
                 const wipesMet  = clsSmears.length >= c.minWipes;
                 const scansMet  = clsScans.length >= c.minSamples;
-                const emcAlerts = [...clsScans, ...clsSmears].filter((s: any) => {
-                  const val = s.netDpm ?? ((s.readingCpm - s.bgCpm) || 0);
-                  return val > c.dcglEmc;
-                }).length;
+                // EMC check — units must match per measurement type:
+                //   Scans: cpm ≠ dpm/100cm², so use the pre-computed `elevated` flag
+                //   Smears: compare isotope-specific dpm values against their DCGL_EMC
+                //     C-14 DCGL_EMC = 15,000 dpm/100cm²  (3 × 5,000)
+                //     H-3  DCGL_EMC = 45,000 dpm/100cm²  (3 × 15,000)
+                const emcAlerts = [
+                  ...clsScans.filter((s: any) => s.elevated === true),
+                  ...clsSmears.filter((s: any) => (s.c14Dpm ?? 0) > 15000 || (s.h3Dpm ?? 0) > 45000),
+                ].length;
                 const colorCls =
                   c.color === "red" ? "border-red-500/40 bg-red-500/5" :
                   c.color === "orange" ? "border-orange-500/40 bg-orange-500/5" :
@@ -1616,7 +1621,7 @@ export default function MarssimSurvey() {
                     activity: "DCGL Compliance Verification", req: "critical",
                     cfr: "10 CFR 20.1402–1404", kansas: "K.A.R. 28-35-214a",
                     n1757: "Vol. 2 §2", n1575: "Ch. 4.3 — DCGL", hotzone: "✓", scan: "N/A",
-                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (beta) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only — site-specific, KDHE approved). DCGL_EMC = 3× DCGL_W. Net measurements (gross – background) compared against DCGL_W per survey unit. H-3 cannot be directly scanned — LSC of wipes only.",
+                    note: "DCGL_W: C-14 = 5,000 dpm/100cm² (beta) · H-3 = 15,000 dpm/100cm² (Smith-East Lab, LSC only — site-specific, KDHE approved). DCGL_EMC = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²). Net measurements (gross – background) compared against DCGL_W per survey unit. H-3 cannot be directly scanned — LSC of wipes only.",
                   },
                   {
                     activity: "FSS Report Preparation", req: "critical",
@@ -2405,8 +2410,8 @@ export default function MarssimSurvey() {
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {[
                     { key: "bgDpm", label: "Background (dpm)", placeholder: "e.g. 18" },
-                    { key: "alphaDpm", label: "Alpha (dpm)", placeholder: "e.g. 0" },
-                    { key: "betaDpm", label: "Beta (dpm)", placeholder: "e.g. 4200" },
+                    { key: "alphaDpm", label: "Alpha (dpm/100cm²)", placeholder: "e.g. 0" },
+                    { key: "betaDpm", label: "Beta (dpm/100cm²)", placeholder: "e.g. 4200" },
                     { key: "c14Dpm", label: "C-14 (dpm/100cm²) — Beta scan or LSC", placeholder: "e.g. 4800" },
                     { key: "h3Dpm", label: "H-3 (dpm/100cm²) — LSC only (not scannable)", placeholder: "e.g. 12000" },
                     { key: "lscBatch", label: "LSC Batch ID", placeholder: "e.g. LSC-2026-003" },
@@ -2513,7 +2518,7 @@ export default function MarssimSurvey() {
               {/* Auto-DCGL hint */}
               <div className="p-2.5 rounded-lg bg-card border border-border text-[10px] font-mono text-muted-foreground">
                 <span className="font-bold text-primary">DCGL limits: </span>
-                C-14 DCGL_W = 5,000 dpm/100cm² (beta/LSC) · H-3 DCGL_W = 15,000 dpm/100cm² (LSC only — not scannable) · DCGL_EMC = 3× DCGL_W
+                C-14 DCGL_W = 5,000 dpm/100cm² (beta/LSC) · H-3 DCGL_W = 15,000 dpm/100cm² (LSC only — not scannable) · DCGL_EMC = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²)
               </div>
 
               <div className="flex gap-3 pt-1">
@@ -2724,7 +2729,7 @@ export default function MarssimSurvey() {
                       <div><span className="text-muted-foreground">LSC Batch: </span><span className="font-mono text-cyan-400">{drillItem.lscBatch}</span></div>
                       <div><span className="text-muted-foreground">Surface: </span><span className="text-foreground">{drillItem.surface}</span></div>
                       <div><span className="text-muted-foreground">Background: </span><span className="text-foreground">{drillItem.bgDpm} dpm</span></div>
-                      <div><span className="text-muted-foreground">Beta Total: </span><span className="text-foreground">{drillItem.betaDpm?.toLocaleString()} dpm</span></div>
+                      <div><span className="text-muted-foreground">Beta Total: </span><span className="text-foreground">{drillItem.betaDpm?.toLocaleString()} dpm/100cm²</span></div>
                     </div>
                     {drillItem.notes && <p className="text-xs text-amber-400 mt-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">📝 {drillItem.notes}</p>}
                   </div>
@@ -3097,7 +3102,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
             { heading: "3. RELEASE CRITERION", content: `Standard: 10 CFR 20.1402 — Unrestricted Use · 25 mrem/yr effective dose equivalent above background\nKansas Equivalent: K.A.R. 28-35-214a · 25 mrem/yr (Agreement State mirror of 10 CFR 20.1402)\nDCGL derivation method: NRC DandD v2.1 dose modeling\nRelease documentation: FSS Report submitted to KDHE Bureau of Air and Radiation for review.` },
             { heading: "4. SURVEY UNIT CLASSIFICATION", content: `Class 1 (100% scan, ≥7 samples): 2013 Cell · Rm 3017 · Rm 2007 · all adjacent rooms (sharing wall/floor/ceiling)\nClass 2 (25% scan, ≥5 samples): Core corridors · mechanical rooms · support areas not Class 1\nClass 3 (judgmental, ≥4 samples): B1–B4 general office and low-use areas` },
             { heading: "5. SCAN METHODOLOGY", content: `Beta Scan (C-14): Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s in Class 1. MDC verified ≤1,000 dpm/100cm² before survey.\nTime Direct Frisk: 1-minute static measurement per 3 m² grid centre. Background subtracted — net beta count rate recorded as dpm/100cm².\nH-3 NOTE: H-3 (18.6 keV beta) CANNOT be scanned with any field instrument — beta particles are absorbed by air and probe window. H-3 determination requires LSC of wipes only.\nSurfaces: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2). All floor drains scanned + biased wipe required.\nGrid: Row (A–N) × Col (a–f) × Pos (1–9). Survey Unit ID: {Bldg}-{Room}-{RowColPos} e.g. Core-2013-Aa1.` },
-            { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Stored in sealed poly bag with chain-of-custody label.\nAnalysis: LSC for C-14 and H-3 isotope-specific dpm/100cm² (cocktail: HiSafe 3 or equivalent). Lab batch ≤50 smears. Turnaround 5–10 business days.\nWipe Counts — Class 1: 20 wipes (8 door surfaces · 2 sink · 2 fume hood · 2 bias drain/hot spot · 6 floor/bench)\nWipe Counts — Class 2 (adjacent/corridor): 8 wipes adjacent / 6 wipes corridor\nWipe Counts — Class 3 (restroom, closet, sink): 4 wipes · General areas: 4 wipes\nBiased wipes: ALL floor drains in Class 1 + Class 2 areas require drain collar wipe + adjacent floor wipe.\nFields recorded: Survey Unit ID · Surface · Surveyor · Cal date · BG dpm · β dpm · C-14 dpm/100cm² · H-3 dpm/100cm² · LSC Batch ID.\nDCGL comparison: C-14 net dpm vs 5,000 dpm/100cm² · H-3 net dpm vs 15,000 dpm/100cm² (site-specific, KDHE approved). EMC alert if net > 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²).` },
+            { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Stored in sealed poly bag with chain-of-custody label.\nAnalysis: LSC for C-14 and H-3 isotope-specific dpm/100cm² (cocktail: HiSafe 3 or equivalent). Lab batch ≤50 smears. Turnaround 5–10 business days.\nWipe Counts — Class 1: 20 wipes (8 door surfaces · 2 sink · 2 fume hood · 2 bias drain/hot spot · 6 floor/bench)\nWipe Counts — Class 2 (adjacent/corridor): 8 wipes adjacent / 6 wipes corridor\nWipe Counts — Class 3 (restroom, closet, sink): 4 wipes · General areas: 4 wipes\nBiased wipes: ALL floor drains in Class 1 + Class 2 areas require drain collar wipe + adjacent floor wipe.\nFields recorded: Survey Unit ID · Surface · Surveyor · Cal date · BG dpm · β dpm/100cm² · C-14 dpm/100cm² · H-3 dpm/100cm² · LSC Batch ID.\nDCGL comparison: C-14 net dpm vs 5,000 dpm/100cm² · H-3 net dpm vs 15,000 dpm/100cm² (site-specific, KDHE approved). EMC alert if net > 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²).` },
             { heading: "7. STATISTICAL APPROACH", content: `Test: Wilcoxon Rank Sum (WRS) at α = 0.05, β = 0.10 per NUREG-1575 Ch.8.\nMinimum sample counts: Class 1 = 7 · Class 2 = 5 · Class 3 = 4.\nSign test applied where no reference area available.\nEMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance = immediate HP notification.` },
             { heading: "8. COST ESTIMATE", content: `Pricing Method: $${pricingMode === "sqft" ? sqftRate + "/sqft" : hourlyRate + "/hr"}\nEstimated Total: $${selectedTotal.toLocaleString()}\nGrid centres: ${gridCentres.toLocaleString()} · Hot zone positions: ${hotZonePositions} · Smears required: ${smearsRequired.toLocaleString()}\nEstimated survey effort: ${totalHours} hours (excl. lab, HP oversight, regulatory fees)` },
           ].map(section => (

@@ -463,7 +463,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         halfLife: "12.32 yr",
         dcglW: "15,000 dpm/100cm² (site-specific, KDHE approved — LSC only)",
         instrument: "LSC ONLY — 18.6 keV beta is absorbed by air and probe window; no field scanner can detect H-3",
-        notes: "Very low energy beta emitter (18.6 keV max). CANNOT be directly scanned. LSC of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4. DCGL_EMC = 3× DCGL_W. H-3 is volatile — absorbed into porous surfaces/concrete.",
+        notes: "Very low energy beta emitter (18.6 keV max). CANNOT be directly scanned. LSC of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4. DCGL_EMC = 45,000 dpm/100cm² (3× DCGL_W). H-3 is volatile — absorbed into porous surfaces/concrete.",
       },
     };
 

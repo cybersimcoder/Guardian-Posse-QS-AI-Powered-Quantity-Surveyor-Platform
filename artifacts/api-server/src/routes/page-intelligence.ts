@@ -232,7 +232,7 @@ async function loadPageData(page: string, projectId: number) {
 
       if (!surveys.length) return {
         surveys: [], units: [], ncr: [], measurements: { total: 0, elevated: 0 },
-        atomFeed: { total: totalAtoms, accepted, pending, exceedW, exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
+        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
       };
 
       const surveyIds = surveys.map(s => s.id);
@@ -267,7 +267,7 @@ async function loadPageData(page: string, projectId: number) {
         units: units.map(u => ({ id: u.id, name: u.name, class: u.classification, status: u.status, location: u.location })),
         ncr: ncrEvents.map(n => ({ id: n.id, status: n.status, unit: n.unitName, type: n.breachType, measured: n.measuredValue, limit: n.limitValue, factor: n.exceedanceFactor })),
         measurements: measurementSummary,
-        atomFeed: { total: totalAtoms, accepted, pending, exceedW, exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
+        atomFeed: { total: totalAtoms, accepted, pending, exceedingDcglW: exceedW, exceedingEmC: exceedEmc, signTest: { n: wrsN, k: wrsK, Z: wrsZ, pass: wrsPass } },
       };
     }
     case "survey-units": {

@@ -634,7 +634,7 @@ router.get("/projects/:id/atoms", async (req, res) => {
           acceptedAt:   s.createdAt,
           acceptedBy:   s.surveyor || null,
           promotedToId: s.id,
-          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm/100cm²`,
+          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm`,
           createdAt:    s.createdAt,
         });
       }
@@ -662,7 +662,7 @@ router.get("/projects/:id/atoms", async (req, res) => {
           acceptedAt:   s.createdAt,
           acceptedBy:   s.surveyor || null,
           promotedToId: s.id,
-          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm/100cm²`,
+          notes:        `LSC Batch: ${s.lscBatch || "—"} · Bg: ${s.bgDpm} dpm`,
           createdAt:    s.createdAt,
         });
       }
