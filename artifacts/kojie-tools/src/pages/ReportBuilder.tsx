@@ -706,7 +706,7 @@ const CALCS: CalcDef[] = [
       const Z = I / c;
       const w_pipe = Math.PI / 4 * (od_in ** 2 - id_in ** 2) * rho_pipe;
       const w_fluid = Math.PI / 4 * id_in ** 2 * sg * 0.0361;
-      const w_total = (w_pipe + w_fluid) / 12;
+      const w_total = w_pipe + w_fluid;
       const L_ft = Math.sqrt(10 * s_allow * Z / w_total) / 12;
       return [
         { label: "Section Modulus (Z)", value: Z.toFixed(4), unit: "in³" },

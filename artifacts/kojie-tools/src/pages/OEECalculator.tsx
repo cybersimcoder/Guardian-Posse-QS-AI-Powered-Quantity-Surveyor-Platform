@@ -204,8 +204,8 @@ export default function OEECalculator() {
               tool="oee-calculator"
               toolLabel="OEE Calculator"
               inputs={{ plannedTime, downtime, idealCycle, totalParts, rejectParts }}
-              outputs={{ availability_pct: +(result.availability * 100).toFixed(1), performance_pct: +(result.performance * 100).toFixed(1), quality_pct: +(result.quality * 100).toFixed(1), oee_pct: +(result.oee * 100).toFixed(1) }}
-              resultSummary={`OEE ${(result.oee * 100).toFixed(1)}% · A=${(result.availability * 100).toFixed(0)}% P=${(result.performance * 100).toFixed(0)}% Q=${(result.quality * 100).toFixed(0)}%`}
+              outputs={{ availability_pct: +result.availability.toFixed(1), performance_pct: +result.performance.toFixed(1), quality_pct: +result.quality.toFixed(1), oee_pct: +result.oee.toFixed(1) }}
+              resultSummary={`OEE ${result.oee.toFixed(1)}% · A=${result.availability.toFixed(0)}% P=${result.performance.toFixed(0)}% Q=${result.quality.toFixed(0)}%`}
             />
           </div>
         )}

@@ -195,7 +195,7 @@ export default function TaktTimeCalculator() {
               tool="takt-time"
               toolLabel="Takt Time Calculator"
               inputs={{ availTime, demand, cycleTime, numStations }}
-              outputs={{ taktTime_s: +result.taktTime.toFixed(2), minStations: result.minStations, lineEff_pct: +(result.lineEff * 100).toFixed(1), meetsDemand: result.meetsDemand }}
+              outputs={{ taktTime_s: +result.taktTime.toFixed(2), minStations: result.minStations, lineEff_pct: +result.lineEff.toFixed(1), meetsDemand: result.meetsDemand }}
               resultSummary={`Takt ${result.taktTime.toFixed(1)}s · ${result.minStations} stations · ${(result.lineEff * 100).toFixed(0)}% eff.`}
             />
           </div>

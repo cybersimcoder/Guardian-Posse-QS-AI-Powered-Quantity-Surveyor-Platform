@@ -350,6 +350,28 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Guardian QS export-reports.ts:** CLEAN — pure PDF layout renderer, no math performed. DCGL constants (C-14=5,000; H-3=15,000 dpm/100cm²) and Sign Test display (Z=(2k−n)/√n, Z_crit=1.645) match NUREG-1575 exactly.
 
+- **Logic Sweep 12 COMPLETE** — Full audit of all remaining Kojie Tools pages (U, V, W — 16 files). Zero bugs found. All pages CLEAN.
+
+  **Pages audited CLEAN (no changes needed):**
+  - `UnitRateCalculator.tsx` — planned vs actual rate ratio (PI = actual/planned); project controls math correct.
+  - `UPSRuntimeCalculator.tsx` — runtimeH = (totalWh × eff) / load; totalWh = totalAh × volt; correct.
+  - `UPSTransferTime.tsx` — battBridgeMin = (Ah × V × eff) / (kW × 1000) × 60; correct.
+  - `VLSMPlanner.tsx` — prefixForHosts(h) = 32 − ceil(log₂(h+2)); hostsForPrefix(p) = 2^(32−p) − 2; VLSM boundary alignment correct.
+  - `VoIPBandwidthCalculator.tsx` — (pktTotalBytes × 8 × pps) / 1000 kbps/call; correct.
+  - `VoltageDivider.tsx` — Vout = Vin × R2_eff / (R1 + R2_eff); correct.
+  - `VoltageDropCalculator.tsx` — VDrop = I × R × factor (×2 single-phase, ×√3 three-phase); NEC resistance values correct.
+  - `VolumeEstimator.tsx` — volume = area × (depth_in / 12) ft³; container counts by max(byVol, byWeight); correct.
+  - `WallFramingCalculator.tsx` — BF = LF × (t×w/144) × 12; verified: 2×4 = 0.667 BF/LF, 2×6 = 1.0 BF/LF; correct.
+  - `WasteClassCalculator.tsx` — μCi/g × g/cm³ = μCi/cm³ = Ci/m³ (×10⁶ μCi/Ci ÷ 10⁶ cm³/m³); 10 CFR 61.55 SOF rule correct.
+  - `WaterConsumptionEstimator.tsx` — makeupGpd = makeupGpm × 60 × 24; annualM3 = annualGal × 0.003785; WUE = m³/MWh; correct.
+  - `WbgtHeatStressCalc.tsx` — WBGT outdoor = 0.7×WB + 0.2×BG + 0.1×DB; indoor = 0.7×WB + 0.3×DB; ISO 7243 correct.
+  - `WellheadGasToPower.tsx` — mmbtuDay = flowMscfd × netBtu / 1000; grossMw = (mmbtuHr × 1e6) / (heatRate × 1000); correct.
+  - `WiFiPathLossCalculator.tsx` — FSPL = 20·log₁₀(d_m) + 20·log₁₀(f_Hz) − 147.55; correct.
+  - `WireSizingCalculator.tsx` — NEC 310.15(B)(16) ampacity with 125% continuous factor, temp/fill derating; correct.
+  - `WrsCalculator.tsx` — WRS W_s, μ_W = m(N+1)/2, tie-correction variance; Sign Test Z=(2k−n)/√n Binomial approx; NUREG-1575 correct.
+
+  **Logic Sweep 12 scope**: Batches 1–31 (A–R pages) + all S-pages + all T-pages + all U/V/W-pages = full ~244-page Kojie Tools audit complete. Total bugs found across entire sweep: GearDriveCalculator, ShaftKeyCalculator, DCCoolingCalculator, OEECalculator, ReportBuilder (pipe-support-span), TaktTimeCalculator — all fixed in earlier sweeps. Sweeps 10–11 fixed additional nuclear/AutoSpec bugs. Sweep 12 closed the final 16 pages with zero new findings.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
