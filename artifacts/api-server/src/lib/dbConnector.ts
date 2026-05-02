@@ -47,7 +47,11 @@ function assertReadOnly(sql: string): void {
     .trim()
     .toUpperCase();
 
-  const forbidden = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|MERGE|CALL|XP_|SP_)\b/;
+  // Note on stored-proc prefixes: XP_ / SP_ use \w* (not \b) on the trailing edge
+  // because \b would not fire between two word chars (e.g. between "_" and "C" in
+  // XP_CMDSHELL), letting xp_cmdshell / sp_executesql slip past. \w* matches the
+  // proc-name suffix and the closing \b enforces a real word boundary after it.
+  const forbidden = /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|MERGE|CALL)\b|\b(XP|SP)_\w*\b/;
   if (forbidden.test(cleaned)) {
     throw new Error("Only SELECT statements are permitted in Database Intelligence.");
   }
@@ -75,7 +79,21 @@ async function runMssql(cfg: ConnectionConfig, sql: string): Promise<QueryResult
   const pool = await mssql.default.connect(config);
   try {
     const t0 = Date.now();
-    const result = await pool.request().query(`${sql.trimEnd().replace(/;$/, "")}; -- limit enforced by server`);
+    // MSSQL has no LIMIT clause — inject TOP N server-side so we don't stream
+    // millions of rows back over the wire. Only inject when the query starts
+    // with SELECT and doesn't already specify TOP. CTEs (WITH) are left alone
+    // and rely on the client-side slice below as the defense-in-depth cap.
+    const trimmedSql = sql.trimEnd().replace(/;$/, "");
+    const cleanedForCheck = trimmedSql
+      .replace(/--[^\n]*/g, " ")
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .trim()
+      .toUpperCase();
+    const cappedSql =
+      cleanedForCheck.startsWith("SELECT") && !/^SELECT\s+TOP\b/i.test(cleanedForCheck)
+        ? trimmedSql.replace(/^\s*SELECT\b/i, `SELECT TOP ${MAX_ROWS}`)
+        : trimmedSql;
+    const result = await pool.request().query(cappedSql);
     const durationMs = Date.now() - t0;
     const recordset = result.recordset ?? [];
     const sliced = recordset.slice(0, MAX_ROWS);

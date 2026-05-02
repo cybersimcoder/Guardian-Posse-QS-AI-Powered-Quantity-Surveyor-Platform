@@ -657,6 +657,16 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Logic Sweep 19 scope**: 11 server-side lib files + middleware/security.ts, security-angled audit. Zero exploitable bugs. **3 hardening observations** for future patches: (1) `dbCrypto.ts` silent fallback key, (2) `dbConnector.ts` `XP_/SP_` regex word-boundary weakness, (3) `dbConnector.ts` MSSQL path lacks row cap. All AES/JWT/ACL/audit/prompt-injection mechanisms verified correct under their stated threat models. Cumulative bug count across Sweeps 1–19: **12 confirmed** (8 GQS/Kojie + 4 AutoSpec) + **3 hardening observations** (Sweep 19, all in `lib/`).
 
+- **Sweep 19 Hardening Patches APPLIED** — All three observations from Sweep 19 fixed in the same session:
+
+  **Patch 1 — `dbCrypto.ts` fail-closed in production**: `deriveKey()` now throws `"PLATFORM_ENCRYPTION_KEY is not set. Refusing to encrypt with the dev fallback key in production."` when `NODE_ENV === "production"` and the env var is missing. Dev environments still boot (with a loud `console.warn`) so local development isn't broken. Closes the silent-fallback footgun for future operators.
+
+  **Patch 2 — `dbConnector.ts` `XP_/SP_` regex fix**: Changed `/\b...XP_|SP_\b/` to `/\b(...)\b|\b(XP|SP)_\w*\b/`. The new pattern uses `\w*` to consume the proc-name suffix and `\b` enforces a real word boundary after it, so `xp_cmdshell`, `sp_executesql`, `sp_executesql_n`, etc. now correctly trip the forbidden-keyword gate. Inline comment documents *why* the trailing `\b` was insufficient (boundary doesn't fire between two word chars).
+
+  **Patch 3 — `dbConnector.ts` MSSQL server-side row cap**: `runMssql` now injects `TOP ${MAX_ROWS}` server-side when the query starts with `SELECT` and doesn't already specify `TOP`. Re-strips comments locally before the start-keyword check so injected `TOP` isn't fooled by `--` smuggling. CTEs (`WITH ...`) are passed through unchanged and rely on the existing client-side `recordset.slice(0, MAX_ROWS)` as defense-in-depth. No more million-row stream-backs from MSSQL. Postgres/MySQL paths unchanged (already had `LIMIT ${MAX_ROWS}`).
+
+  **Verification**: api-server workflow restarted cleanly, all 23 DB indexes ready, no TypeScript errors. All 5 workflows (api-server, autospec, guardian-qs, kojie-tools, mockup-sandbox) running. Cumulative bug count across Sweeps 1–19 + patches: **12 confirmed bugs fixed** (Sweeps 1–18) + **3 hardening observations now also fixed** (Sweep 19). Server-side `lib/` security posture is now clean.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.

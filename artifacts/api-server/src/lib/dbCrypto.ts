@@ -1,7 +1,22 @@
 import crypto from "crypto";
 
+const DEV_FALLBACK_KEY = "fallback-dev-key-not-for-production-use";
+
 function deriveKey(): Buffer {
-  const raw = process.env.PLATFORM_ENCRYPTION_KEY ?? "fallback-dev-key-not-for-production-use";
+  const raw = process.env.PLATFORM_ENCRYPTION_KEY;
+  if (!raw) {
+    // Fail-closed in production. In dev, allow the fallback so local boots work,
+    // but log a loud warning so operators see the gap.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "PLATFORM_ENCRYPTION_KEY is not set. Refusing to encrypt with the dev fallback key in production."
+      );
+    }
+    console.warn(
+      "[dbCrypto] PLATFORM_ENCRYPTION_KEY not set — using dev fallback key. DO NOT use in production."
+    );
+    return crypto.createHash("sha256").update(DEV_FALLBACK_KEY).digest();
+  }
   return crypto.createHash("sha256").update(raw).digest();
 }
 
