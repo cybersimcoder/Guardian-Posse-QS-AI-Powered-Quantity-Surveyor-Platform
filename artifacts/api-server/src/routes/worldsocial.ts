@@ -130,7 +130,7 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
   }
 
   const fallbacks: Record<string, string> = {
-    dcgl: "Remember: DCGL_EMC = 3 × DCGL_W. Always verify your site-specific DCGLs against the characterisation report before classifying survey units.",
+    dcgl: "Remember: DCGL_EMC = 3 × DCGL_W (C-14: 15,000 dpm/100cm² · H-3: 45,000 dpm/100cm²). Always verify your site-specific DCGLs against the characterisation report before classifying survey units.",
     marssim: "Class 1 areas require the highest measurement density — plan for at least the minimum MARSSIM sample count to ensure your Wilcoxon Rank Sum test has statistical power.",
     radiation: "Always document calibration certificates alongside survey data. NRC reviewers expect traceability from instrument to NIST-traceable source.",
     compliance: "Submit your FSS report checklist against NUREG-1575 Appendix H before final submission — it prevents 90% of RAIs.",

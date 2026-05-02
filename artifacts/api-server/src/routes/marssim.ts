@@ -810,7 +810,7 @@ function generateAiAssistResponse(context: string, question: string, currentData
         "WRS test requires a reference area with the same number of measurements",
         "Use the Sign test if reference area data are unavailable",
         "EMC (Elevated Measurement Comparison) checks individual measurements against DCGL_EMC",
-        "DCGL_EMC is typically 3x DCGL_W for beta-gamma emitters",
+        "DCGL_EMC = 3× DCGL_W (C-14: 15,000 dpm/100cm² · H-3: 45,000 dpm/100cm²) — exceedance requires immediate HP notification and NCR",
       ],
       suggestedValues: null,
     }),
@@ -859,10 +859,10 @@ function measurementAdvice(q: string): string {
     return "Background measurements should be taken at a reference area with similar surface conditions (e.g., same building material or soil type) that is known to be free of site contamination. Take the same number of reference area measurements as survey unit measurements. Background levels are used to calculate net measurements: Net = Measured - Background. Reference areas should be geographically similar but unaffected by the site's operations.";
   }
   if (q.includes("scanning") || q.includes("scan")) {
-    return "Scanning is used to detect elevated areas (hot spots) that might be missed by statistical sampling. For Class 1 areas, 100% scanning coverage is required. For Class 2, a minimum of 25% coverage. For Class 3, judgmental scanning is appropriate. Scanning instruments (e.g., NaI scintillators for gamma, large-area proportional counters for beta/alpha) must have minimum detectable concentrations (MDC) at or below the scan DCGL. Move at ≤0.1 m/s for adequate sensitivity.";
+    return "Scanning is used to detect elevated areas (hot spots) that might be missed by statistical sampling. For Class 1 areas, 100% scanning coverage is required. For Class 2, a minimum of 25% coverage. For Class 3, judgmental scanning is appropriate. Scanning instruments (e.g., NaI scintillators for gamma, large-area proportional counters for beta/alpha) must have MDC at or below the scan DCGL. Scan speed: ≤0.05 m/s for Class 1 beta scan with pancake GM (Ludlum 44-9, NUREG-1757 Vol.2 §4.2); ≤0.1 m/s for gamma/NaI instruments. H-3 CANNOT be scanned by any field instrument — LSC of wipes only.";
   }
   if (q.includes("dcgl") || q.includes("limit") || q.includes("criteria")) {
-    return "The DCGL_W (Derived Concentration Guideline Level for the Whole survey unit) is the level below which a survey unit is considered to meet release criteria. It is calculated from the dose limit using approved dose modeling software (DandD, RESRAD). The DCGL_EMC (for Elevated Measurement Comparison) is the concentration that, if exceeded by any individual measurement, indicates a potential hot spot requiring investigation. DCGL_EMC is typically 3x DCGL_W for beta-gamma emitters.";
+    return "The DCGL_W (Derived Concentration Guideline Level for the Whole survey unit) is the level below which a survey unit is considered to meet release criteria. It is calculated from the dose limit using approved dose modeling software (DandD, RESRAD). For this site: C-14 DCGL_W = 5,000 dpm/100cm² · H-3 DCGL_W = 15,000 dpm/100cm² (site-specific, KDHE approved). The DCGL_EMC (Elevated Measurement Comparison) = 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²). Any individual measurement exceeding DCGL_EMC indicates a confirmed hot spot requiring immediate HP notification and NCR.";
   }
   return "MARSSIM measurements include both statistical sampling (discrete measurements at systematic or random grid points) and scanning (continuous or semi-continuous detector movement to find elevated areas). Net measurements (measured minus background) are compared to DCGL_W for the Wilcoxon Rank Sum test. Individual measurements are also compared to DCGL_EMC for the Elevated Measurement Comparison (EMC) check.";
 }
