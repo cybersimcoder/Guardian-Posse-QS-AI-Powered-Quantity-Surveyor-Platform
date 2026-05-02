@@ -1475,7 +1475,7 @@ export default function MarssimSurvey() {
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">DCGL_W</span>
+                        <span className="text-muted-foreground">{c.iso} DCGL_W</span>
                         <span className="text-foreground">{c.dcglW.toLocaleString()} dpm/100cm²</span>
                       </div>
                     </div>
