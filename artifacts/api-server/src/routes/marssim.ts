@@ -384,29 +384,34 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
     const emcFail  = hotspots.length > 0;
     const finalPass = passed && !emcFail;
 
-    // ── SOF check (multi-nuclide, if nuclideType is set on measurements) ──────
-    // Group measurements by nuclide and compute SOF = Σ(mean_i / DCGL_i)
-    const NUCLIDE_DCGL: Record<string, number> = {
-      "C-14": 5000, "H-3": 15000, "Co-60": 3700, "Cs-137": 8300,
-      "Sr-90": 4200, "Tc-99": 1100, "Ni-63": 18000, "Fe-55": 50000,
-      "Eu-152": 2000, "Eu-154": 1000, "Mn-54": 4000,
-    };
-    const byNuclide: Record<string, number[]> = {};
-    for (const m of measurements) {
-      const nuc = m.measurementType ?? "unknown";
-      if (!byNuclide[nuc]) byNuclide[nuc] = [];
-      byNuclide[nuc].push(m.netValue ?? m.value);
-    }
-    const sofTerms: { nuclide: string; meanConc: number; dcglW: number; fraction: number }[] = [];
-    let sof = 0;
-    for (const [nuc, vals] of Object.entries(byNuclide)) {
-      const nucDcgl = NUCLIDE_DCGL[nuc] ?? dcglW;
-      const meanConc = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const fraction = nucDcgl > 0 ? meanConc / nucDcgl : 0;
-      sof += fraction;
-      sofTerms.push({ nuclide: nuc, meanConc: +meanConc.toFixed(1), dcglW: nucDcgl, fraction: +fraction.toFixed(4) });
-    }
-    const sofPass = sof <= 1.0;
+    // ── SOF check (Sum of Fractions, NUREG-1575 §4.4.2) ──────────────────────
+    // Sweep 21 BUG #7 fix: the prior implementation grouped measurements by
+    // `m.measurementType` ("scan" / "smear" / "sample"), then keyed a
+    // nuclide-DCGL dictionary by those same strings. Lookup always missed
+    // (keys are nuclide names like "C-14", not measurement-type tokens),
+    // every group fell back to the survey-wide `dcglW`, and the resulting
+    // "SOF" = Σ(mean_per_measurement_type / dcglW) was meaningless.
+    //
+    // The proper SOF requires per-measurement nuclide tagging, but the
+    // current `radiationMeasurementsTable` schema only carries
+    // `measurementType` — `nuclideType` lives one level up on
+    // `surveyUnitsTable` (one nuclide per unit). With the existing data
+    // model a multi-nuclide SOF cannot be computed correctly, so we emit
+    // `sofCheck: null` to avoid showing misleading numbers, and surface a
+    // single-nuclide DCGL fraction (`dcglFractionCheck`) when the unit
+    // declares a `nuclideType`. This block is INFORMATIONAL only — it does
+    // NOT alter `passed` / `surveyUnitsTable.status` writes.
+    const meanConcAll = m_count > 0 ? svValues.reduce((a, b) => a + b, 0) / m_count : 0;
+    const dcglFractionCheck = (unit.nuclideType && Number.isFinite(dcglW) && dcglW > 0)
+      ? {
+          nuclide: unit.nuclideType,
+          meanConc: +meanConcAll.toFixed(1),
+          dcglW,
+          fraction: +(meanConcAll / dcglW).toFixed(4),
+          passed: meanConcAll <= dcglW,
+          note: "Single-nuclide DCGL fraction (informational). True multi-nuclide SOF per NUREG-1575 §4.4.2 requires per-measurement nuclide tagging in radiationMeasurementsTable, which the current schema does not provide.",
+        }
+      : null;
 
     // ── Persist result ────────────────────────────────────────────────────────
     const newStatus = finalPass ? "pass" : (emcFail || max > dcglEmc ? "fail" : "inconclusive");
@@ -439,7 +444,8 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
       testDetails,
       dcglWComparison: { mean: +mean.toFixed(2), max: +max.toFixed(2), exceedances },
       emcCheck: { hotspotCount: hotspots.length, maxValue: +max.toFixed(2), dcglEmc: survey?.dcglEmc ?? null, passed: !emcFail },
-      sofCheck: sofTerms.length > 1 ? { sof: +sof.toFixed(4), passed: sofPass, terms: sofTerms, note: "Sum of Fractions per NUREG-1575 §4.4.2" } : null,
+      sofCheck: null,                        // see Sweep 21 BUG #7 — schema cannot support multi-nuclide SOF
+      dcglFractionCheck,                     // single-nuclide DCGL fraction (informational, when unit.nuclideType is set)
       decisionBasis: finalPass
         ? `${classification} survey unit ${testType.split("—")[0].trim()} PASS. ${referenceAreaCount > 0 ? `W_s ≤ W_critical at n=${referenceAreaCount} background, m=${m_count} survey measurements.` : `p-value ≤ α, m=${m_count} measurements.`} No EMC violations. Unit may proceed to Final Status Survey documentation.`
         : emcFail

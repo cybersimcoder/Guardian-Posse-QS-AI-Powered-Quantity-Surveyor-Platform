@@ -661,10 +661,27 @@ router.post("/projects/:projectId/claims/ai-assist", async (req, res) => {
   const values = agents.map(a => a.suggestedValue);
   const mean = Math.round(values.reduce((s, v) => s + v, 0) / values.length);
   const sorted = [...values].sort((a, b) => a - b);
-  const median = Math.round((sorted[1] + sorted[2]) / 2);
+  // Length-aware median (Sweep 21 BUG #6 fix). Prior code hard-coded
+  // `(sorted[1] + sorted[2])/2` which only computes the median when the
+  // agents array has exactly 4 entries. Today the agents array is a hardcoded
+  // length-4 list above, but a future 3rd-party agent or removed agent would
+  // have silently returned an off-by-one quantile rather than the median.
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length === 0
+    ? 0
+    : sorted.length % 2 === 0
+      ? Math.round((sorted[mid - 1] + sorted[mid]) / 2)
+      : Math.round(sorted[mid]);
   const stdDev = Math.round(Math.sqrt(values.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / values.length));
-  const variance = stdDev / mean;
-  const agreementLevel = variance < 0.01 ? "UNANIMOUS" : variance < 0.03 ? "STRONG" : variance < 0.07 ? "MODERATE" : "DISPUTED";
+  // `coefficientOfVariation = stdDev / mean` (dimensionless, was mis-named
+  // `variance` previously — variance would be stdDev²). The agreementLevel
+  // thresholds below (0.01 / 0.03 / 0.07) are calibrated as CoV, not variance,
+  // so the arithmetic stays identical; only the name is corrected.
+  const coefficientOfVariation = mean > 0 ? stdDev / mean : 0;
+  const agreementLevel = coefficientOfVariation < 0.01 ? "UNANIMOUS"
+    : coefficientOfVariation < 0.03 ? "STRONG"
+    : coefficientOfVariation < 0.07 ? "MODERATE"
+    : "DISPUTED";
 
   const tradeBreakdown = Object.entries(byTrade).map(([trade, data]) => ({
     trade,
