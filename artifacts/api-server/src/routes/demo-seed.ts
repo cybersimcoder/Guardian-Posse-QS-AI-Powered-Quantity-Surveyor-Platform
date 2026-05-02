@@ -132,14 +132,14 @@ router.post("/demo/seed", async (req, res) => {
 
     // ── OEE Records (decon line, 8 weeks of shifts) ─────────────────────────
     await db.insert(oeeRecordTable).values([
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(8), shift: "Day",   plannedTimeMin: 480, availabilityPct: 91.2, performancePct: 87.4, qualityPct: 98.1, oeePct: 78.2, goodParts: 2480, rejectParts: 47 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(8), shift: "Night", plannedTimeMin: 480, availabilityPct: 88.5, performancePct: 91.2, qualityPct: 97.8, oeePct: 79.0, goodParts: 2510, rejectParts: 56 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(6), shift: "Day",   plannedTimeMin: 480, availabilityPct: 93.4, performancePct: 85.1, qualityPct: 98.8, oeePct: 78.6, goodParts: 2520, rejectParts: 29 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(6), shift: "Night", plannedTimeMin: 480, availabilityPct: 89.7, performancePct: 88.9, qualityPct: 99.1, oeePct: 79.0, goodParts: 2580, rejectParts: 23 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(4), shift: "Day",   plannedTimeMin: 480, availabilityPct: 84.2, performancePct: 89.3, qualityPct: 97.2, oeePct: 73.1, goodParts: 2340, rejectParts: 68, notes: "P-101 bearing alarm caused 55-min unplanned downtime" },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(4), shift: "Night", plannedTimeMin: 480, availabilityPct: 85.1, performancePct: 90.4, qualityPct: 96.9, oeePct: 74.4, goodParts: 2370, rejectParts: 75 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Day",   plannedTimeMin: 480, availabilityPct: 92.8, performancePct: 86.7, qualityPct: 99.3, oeePct: 79.9, goodParts: 2590, rejectParts: 18 },
-      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Night", plannedTimeMin: 480, availabilityPct: 94.1, performancePct: 84.2, qualityPct: 98.7, oeePct: 78.3, goodParts: 2540, rejectParts: 33 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(8), shift: "Day",   plannedTimeMin: 480, availabilityPct: 91.2, performancePct: 87.4, qualityPct: 98.1, goodParts: 2480, rejectParts: 47 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(8), shift: "Night", plannedTimeMin: 480, availabilityPct: 88.5, performancePct: 91.2, qualityPct: 97.8, goodParts: 2510, rejectParts: 56 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(6), shift: "Day",   plannedTimeMin: 480, availabilityPct: 93.4, performancePct: 85.1, qualityPct: 98.8, goodParts: 2520, rejectParts: 29 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(6), shift: "Night", plannedTimeMin: 480, availabilityPct: 89.7, performancePct: 88.9, qualityPct: 99.1, goodParts: 2580, rejectParts: 23 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(4), shift: "Day",   plannedTimeMin: 480, availabilityPct: 84.2, performancePct: 89.3, qualityPct: 97.2, goodParts: 2340, rejectParts: 68, notes: "P-101 bearing alarm caused 55-min unplanned downtime" },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(4), shift: "Night", plannedTimeMin: 480, availabilityPct: 85.1, performancePct: 90.4, qualityPct: 96.9, goodParts: 2370, rejectParts: 75 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Day",   plannedTimeMin: 480, availabilityPct: 92.8, performancePct: 86.7, qualityPct: 99.3, goodParts: 2590, rejectParts: 18 },
+      { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Night", plannedTimeMin: 480, availabilityPct: 94.1, performancePct: 84.2, qualityPct: 98.7, goodParts: 2540, rejectParts: 33 },
     ]);
 
     // ── EVM Snapshots ────────────────────────────────────────────────────────
