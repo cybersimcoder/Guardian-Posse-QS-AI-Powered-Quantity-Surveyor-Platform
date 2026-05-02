@@ -4759,4 +4759,707 @@ MDC = (2.33√(2·B/T_b) + 1.645/T_s) / (ε × A)
 <p>HIPAA, SOC 2, FedRAMP, and CMMC don't just constrain your data model — they constrain your stack. FedRAMP-authorized cloud services have a specific list of compliant providers; running your FastAPI container on an unapproved provider disqualifies the system. HIPAA requires encryption at rest and in transit, audit logging of all PHI access, and business associate agreements with every vendor processing PHI — including your hosting provider, logging service, and error tracking service. CMMC Level 2 requires specific authentication mechanisms (MFA on all CUI-system access), network segmentation, and STIG-compliant configurations that affect your OS choice, container hardening, and network architecture before you've written a line of application code. Build your compliance requirements into the stack selection decision at day one — retrofitting is 3–5× more expensive than designing for compliance from the start.</p>
     `.trim(),
   },
+
+  // ── NEW ARTICLES: REGULATIONS WITHOUT GUIDES ──
+
+  {
+    slug: "osha-psm-1910-119-process-safety-management-guide",
+    title: "OSHA PSM Standard (29 CFR 1910.119): What Each of the 14 Elements Requires",
+    category: "Safety",
+    readTime: "8 min read",
+    excerpt: "Process Safety Management applies to any process with quantities of listed hazardous chemicals above threshold — including H2S at 1,500 lbs. Here's exactly what each of the 14 PSM elements requires and how compliance auditors evaluate them.",
+    tags: ["Process Safety Management", "PSM", "OSHA", "HAZOP", "PHA", "MOC", "Incident Investigation", "29 CFR 1910.119"],
+    toolCta: { label: "Free PSM support tools:", text: "Run a HAZOP Worksheet →", path: "/hazop-worksheet" },
+    content: `
+<h2>When Does PSM Apply?</h2>
+<p>OSHA 29 CFR 1910.119 applies to any process — not just oil refineries — that involves a listed highly hazardous chemical above its threshold quantity. The threshold list (Appendix A) covers 137 chemicals. Common examples relevant to nuclear and industrial facilities: hydrogen sulfide at 1,500 lbs, anhydrous ammonia at 10,000 lbs, hydrogen fluoride at 1,000 lbs, chlorine at 1,500 lbs. If a single process holds quantities at or above threshold, all 14 PSM elements apply to that process.</p>
+
+<h2>The 14 PSM Elements: What the Standard Actually Requires</h2>
+<p><strong>§1910.119(c) Employee Participation:</strong> Written participation plan required. Employees who work with covered processes must have access to all process hazard analyses and must be consulted in the conduct of PHAs.</p>
+<p><strong>§1910.119(d) Process Safety Information (PSI):</strong> A documented compilation of written safety information must be in place before conducting PHAs. PSI must include: chemical hazard data (OSHA 1910.1200 SDS), process technology (block flow diagrams, process chemistry, maximum intended inventory, safe upper and lower limits for temperature/pressure/flow/composition), and equipment information (P&IDs, electrical classifications, design codes and standards, material and energy balances, safety systems, ventilation design).</p>
+<p><strong>§1910.119(e) Process Hazard Analysis:</strong> The centerpiece of PSM. Must use one of five methodologies: What-If, Checklist, What-If/Checklist, HAZOP, FMEA (Failure Mode and Effects Analysis), or Fault Tree Analysis. HAZOP is the most common for continuous processes. PHA must be revalidated every 5 years at minimum — revalidation means reviewing the PHA team's previous findings and updating for any changes. The PHA team must include one person with expertise in engineering and process operations, one with knowledge of the current operating procedures, and a person experienced in HAZOP facilitation.</p>
+<p><strong>§1910.119(f) Operating Procedures:</strong> Written procedures for each operating phase: initial startup, normal operations, temporary operations, emergency shutdown and startup, emergency operations, normal shutdown, and startup after turnaround. Procedures must be reviewed annually and certified as current. The date of review and certifying signature must appear on the procedure.</p>
+<p><strong>§1910.119(g) Training:</strong> Initial training required before employees operate covered processes. Refresher training every 3 years minimum. Training must cover operating procedures, emergency shutdown, and emergency response. Written test or other method to verify comprehension.</p>
+<p><strong>§1910.119(h) Contractors:</strong> Contract employer must ensure contractors are trained on PSM hazards, know what to do if emergency sirens activate, and understand process hazards in their work area. The host employer must screen contractors and must obtain contractor injury and illness logs as part of contractor selection.</p>
+<p><strong>§1910.119(i) Pre-Startup Safety Review (PSSR):</strong> Required before initial startup of a new or modified facility covered by PSM. PSSR must confirm: construction and equipment compliant with design specifications; PHAs are complete; safety, operating, maintenance, and emergency procedures are in place; training complete. PSSR must be documented.</p>
+<p><strong>§1910.119(j) Mechanical Integrity:</strong> Written procedures for maintenance of process equipment including pressure vessels, piping systems, relief and vent systems, controls, pumps. Inspection and testing must follow recognized and generally accepted good engineering practices (RAGAGEP). Inspection frequency, testing criteria, and corrective action process must be documented. Deficiencies outside acceptable limits must be corrected before further use or a safe work permit issued.</p>
+<p><strong>§1910.119(k) Hot Work Permit:</strong> Required before hot work (welding, cutting, grinding) on or near covered process equipment. Permit must verify fire prevention and protection requirements of 29 CFR 1910.252(a) are implemented. Permit must be kept on file until hot work is complete.</p>
+<p><strong>§1910.119(l) Management of Change (MOC):</strong> Any change except replacement-in-kind must go through MOC before implementation. MOC procedure must address: technical basis for the change, impact on safety and health, modifications to operating procedures, time period for the change, authorizations required. Affected employees must be informed and trained before startup after the change.</p>
+<p><strong>§1910.119(m) Incident Investigation:</strong> Any incident that resulted in — or could reasonably have resulted in — a catastrophic release must be investigated. Investigation must begin within 48 hours. Report must include: date, process involved, description, contributing factors, recommendations. Reports retained 5 years. Recommendations must be resolved and documented.</p>
+<p><strong>§1910.119(n) Emergency Planning and Response:</strong> Must establish an emergency action plan per 29 CFR 1910.38 or a full emergency response program per 1910.120. The plan must address the potential for a catastrophic release of a listed chemical and be integrated with community emergency response plans under EPCRA Section 302.</p>
+<p><strong>§1910.119(o) Compliance Audits:</strong> Must certify compliance with PSM at least every 3 years. Audit must be conducted by at least one person knowledgeable in the process. Audit report retained until next two audit cycles are complete. Deficiencies must be corrected and documented.</p>
+<p><strong>§1910.119(p) Trade Secrets:</strong> Employers may protect trade secrets from public disclosure, but may not withhold PSI or PHA from employees, contractors, or their designated representatives who have confidentiality agreements.</p>
+
+<h2>The Most Common PSM Violations</h2>
+<p>OSHA consistently cites §1910.119(d) (incomplete PSI — missing P&IDs or material and energy balances), §1910.119(j) (mechanical integrity deficiencies — no documented inspection frequency or failed equipment left in service), and §1910.119(l) (MOC bypassed for changes characterized as replacement-in-kind when they weren't). The PHA and MOC elements together account for more than 40% of all PSM citations in refining and chemical manufacturing.
+    `.trim(),
+  },
+
+  {
+    slug: "osha-loto-1910-147-lockout-tagout-energy-control",
+    title: "OSHA Lockout/Tagout (29 CFR 1910.147): Writing an Energy Control Procedure That Passes Inspection",
+    category: "Safety",
+    readTime: "7 min read",
+    excerpt: "Lockout/Tagout violations are consistently in OSHA's top 10 most-cited standards, costing employers over $150 million in penalties annually. Here's the exact structure of a compliant energy control procedure and the five most common deficiencies OSHA finds.",
+    tags: ["Lockout Tagout", "LOTO", "OSHA", "Hazardous Energy Control", "29 CFR 1910.147", "Arc Flash", "Energy Isolation"],
+    toolCta: { label: "Arc flash boundary and PPE category calculator:", text: "Arc Flash Calculator →", path: "/arc-flash-calculator" },
+    content: `
+<h2>What 29 CFR 1910.147 Covers</h2>
+<p>OSHA's Control of Hazardous Energy standard (29 CFR 1910.147) applies to the servicing and maintenance of machines or equipment in which the unexpected energization, startup, or release of stored energy could harm an employee. Energies covered: electrical, hydraulic, pneumatic, mechanical, thermal, chemical, and gravitational. The standard does not cover work performed during normal production operations (addressed separately by machine guarding standards), cord-and-plug connected equipment with control over the plug, or hot tap operations under continuous process conditions.</p>
+
+<h2>§1910.147(c)(4): The Energy Control Procedure</h2>
+<p>The written energy control procedure is the foundation of LOTO compliance. §1910.147(c)(4)(i) requires a procedure for every piece of equipment unless the equipment has no potential for stored or residual energy after shutdown AND has a single energy source that can be locked out AND locking out completely de-energizes and deactivates the machine. That exception is narrow; most industrial equipment requires a written procedure.</p>
+<p>A compliant energy control procedure must document:</p>
+<ul>
+<li><strong>Equipment identification:</strong> asset tag, location, equipment name</li>
+<li><strong>Steps to shut down:</strong> specific sequence to bring the machine to a zero-energy state (not just "turn off" — specify which switches, valves, breakers)</li>
+<li><strong>Location of all energy isolation devices:</strong> each disconnect, valve, and blocking point, with exact panel/valve identification</li>
+<li><strong>Type and magnitude of each energy source:</strong> "480V 3-phase at MCC-4 breaker 12," "150 psig pneumatic at V-301," "spring-loaded actuator — must block with pin"</li>
+<li><strong>Stored energy control steps:</strong> how to bleed hydraulic lines, drain pneumatic accumulators, release capacitor charge, block gravity loads, lock spring-loaded components</li>
+<li><strong>Verification steps:</strong> how to verify zero energy state before work begins (try-start, multimeter check, pressure gauge reading)</li>
+</ul>
+
+<h2>The 8-Step LOTO Sequence</h2>
+<p><strong>Step 1 — Notify:</strong> Inform all affected employees (operators who use the equipment) that it will be locked out and when.</p>
+<p><strong>Step 2 — Identify energy sources:</strong> Review the energy control procedure. Identify all energy sources — not just electrical. A pump motor may have electrical at the MCC, hydraulic pressure in the outlet piping, and pneumatic actuation on the inlet valve.</p>
+<p><strong>Step 3 — Shut down:</strong> Follow normal shutdown procedures. Do not skip steps — an improper shutdown can leave residual energy in unexpected locations.</p>
+<p><strong>Step 4 — Isolate:</strong> Activate all energy isolation devices — open each breaker, close each manual shutoff valve, activate each bleeder valve. Do not assume opening a breaker de-energizes the motor — verify.</p>
+<p><strong>Step 5 — Apply lockout/tagout devices:</strong> Each authorized employee performing maintenance applies their own personal padlock to each energy isolation device. If multiple employees work on the same equipment simultaneously, §1910.147(f) group lockout applies — a group lockout box holds one lock on each isolation device, and each employee applies their personal lock to the box.</p>
+<p><strong>Step 6 — Release stored energy:</strong> Bleed hydraulic lines to zero pressure (verify with gauge). Drain pneumatic accumulators. Allow capacitors to discharge (NFPA 70E requires wait time or meter verification). Block elevated machine components. Release or block spring-loaded components. Drain process fluids from piping sections.</p>
+<p><strong>Step 7 — Verify zero energy state:</strong> Attempt to start the machine (try-start). Verify with instruments: voltmeter on electrical circuits, pressure gauge on hydraulic/pneumatic lines, temperature probe on thermal sources. This step is not optional — it is the verification that the previous steps were performed correctly.</p>
+<p><strong>Step 8 — Perform work.</strong> If energy must be temporarily restored during maintenance (e.g., to test a circuit or jog a motor), all personnel must be clear of hazard zones, energy re-applied in controlled sequence, and LOTO re-applied before resuming maintenance work.</p>
+
+<h2>Tagout vs Lockout</h2>
+<p>§1910.147(c)(2)(iii) states that tagout devices shall be used when lockout devices cannot be applied — for example, when an energy isolation device has no hasp or locking capability. However, the employer must demonstrate that tagout provides equivalent protection to lockout through additional measures: removing and isolating a circuit element, blocking a controlling switch, opening an extra disconnecting device, or removing a valve handle.</p>
+
+<h2>Annual Periodic Inspection: §1910.147(c)(6)</h2>
+<p>At least annually, a periodic inspection of each energy control procedure must be performed by an authorized employee other than the one(s) using the procedure. The inspection must review the procedure with each authorized employee. The inspection date, equipment name, employees involved, and inspector name must be documented and certified. OSHA consistently cites employers for missing or undocumented annual inspections.</p>
+
+<h2>The Arc Flash Connection</h2>
+<p>NFPA 70E requires that before removing electrical PPE requirements for energized work, the equipment must be verified as electrically safe — which means LOTO under 29 CFR 1910.147 applied to the upstream disconnecting means. For arc flash work, the interaction between IEEE 1584-2018 incident energy calculations and OSHA LOTO procedures determines whether work is performed energized (with arc flash PPE) or de-energized (with LOTO but zero arc flash risk). De-energized with LOTO is always the preferred option when feasible.
+    `.trim(),
+  },
+
+  {
+    slug: "osha-pel-table-z1-air-contaminants-1910-1000",
+    title: "OSHA Table Z-1 Permissible Exposure Limits: H2S, Dusts, and 500+ Substances — PEL vs TLV vs REL",
+    category: "Safety",
+    readTime: "6 min read",
+    excerpt: "Three different agencies publish three different exposure limits for the same substance — and OSHA's PELs, last updated in 1971, are often the least protective. Here's how to read Table Z-1, calculate an 8-hour TWA, and understand when to use ACGIH TLVs instead.",
+    tags: ["PEL", "OSHA", "Table Z-1", "Exposure Limits", "H2S", "TLV", "REL", "Air Contaminants", "Industrial Hygiene", "29 CFR 1910.1000"],
+    toolCta: { label: "H2S safety zone and exposure calculator:", text: "H2S Safety Calculator →", path: "/h2s-safety-calculator" },
+    content: `
+<h2>Three Limits, Three Agencies</h2>
+<p>When evaluating worker exposure to a chemical, industrial hygienists consult three parallel sets of limits:</p>
+<ul>
+<li><strong>PEL (Permissible Exposure Limit):</strong> OSHA's legally enforceable limit under 29 CFR 1910.1000. Based on 1968 ACGIH TLVs — now more than 50 years old. Violation of a PEL is a citable OSHA offense.</li>
+<li><strong>TLV (Threshold Limit Value):</strong> ACGIH's annually reviewed recommendations. Not legally enforceable on their own, but OSHA's General Duty Clause (§5(a)(1)) has been used to cite exposures above TLVs that exceed PELs under certain conditions. More current than PELs.</li>
+<li><strong>REL (Recommended Exposure Limit):</strong> NIOSH's health-based recommendations. Often the most conservative. No enforcement authority but widely used as the basis for industrial hygiene programs.</li>
+</ul>
+
+<h2>Reading OSHA Table Z-1</h2>
+<p>Table Z-1 (§1910.1000(a)) lists 500+ substances with up to three types of limits:</p>
+<ul>
+<li><strong>TWA (Time-Weighted Average):</strong> Average exposure over an 8-hour workday, 40-hour week. Most substances have a TWA limit.</li>
+<li><strong>Ceiling (C):</strong> Concentration that shall not be exceeded during any part of the working day. More stringent than TWA for acute-toxicity substances.</li>
+<li><strong>Peak (P):</strong> Maximum concentration allowed for a maximum duration (e.g., 10 minutes).</li>
+</ul>
+<p>A substance with only a ceiling value means the instantaneous concentration shall never exceed that level — no averaging applies.</p>
+
+<h2>H2S Under Table Z-1</h2>
+<p>Hydrogen sulfide appears in Table Z-1 with a ceiling designation — not a TWA. OSHA's entry reads: <em>Ceiling = 20 ppm; Acceptable maximum peak above the acceptable ceiling concentration for an 8-hour shift = 50 ppm for 10 minutes maximum, if no other measurable exposure occurs.</em></p>
+<p>In practice this means: at no time should H2S exceed 20 ppm except for brief excursions up to 50 ppm for 10 minutes, once per shift, if the worker is not otherwise exposed. Compare to:</p>
+<ul>
+<li>ACGIH TLV: 1 ppm TWA, 5 ppm STEL (short-term 15-min average) — far more protective</li>
+<li>NIOSH REL: 1 ppm ceiling (10-min) — most conservative</li>
+<li>IDLH (Immediately Dangerous to Life or Health): 100 ppm — requires SCBA</li>
+</ul>
+<p>For H2S-exposed workers, applying only OSHA's PEL and treating 20 ppm as safe is insufficient. Current occupational health practice uses the ACGIH TLV-TWA of 1 ppm as the benchmark for continuous monitoring alarms and work zone entry limits.</p>
+
+<h2>Calculating an 8-Hour TWA</h2>
+<p>When exposure varies throughout the shift, the 8-hour TWA is calculated as:</p>
+<p><strong>TWA = (C₁T₁ + C₂T₂ + ... + CₙTₙ) / 8</strong></p>
+<p>Where Cᵢ = concentration during period i (in ppm or mg/m³) and Tᵢ = duration of that period in hours. The sum of all Tᵢ does not have to equal 8 — periods of zero exposure (clean air) contribute zero to the numerator.</p>
+<p>Example: Worker exposed to 50 ppm H2S for 2 hours, 10 ppm for 3 hours, 0 ppm for 3 hours. TWA = (50×2 + 10×3 + 0×3)/8 = 130/8 = 16.25 ppm. This is below the OSHA ceiling of 20 ppm (if no instantaneous peaks occurred) but well above the ACGIH TLV-TWA of 1 ppm.</p>
+
+<h2>The Skin Notation</h2>
+<p>Table Z-1 includes a "Skin" notation for substances that can be absorbed through intact skin in amounts sufficient to contribute significantly to total body burden. Examples: aniline (15 ppm TWA + Skin), dimethyl sulfate (0.1 ppm + Skin), hydrogen cyanide (10 ppm + Skin). Air monitoring alone understates exposure for these substances — skin contact must also be controlled through gloves, suits, and body wash protocols.</p>
+
+<h2>When OSHA PELs Are Not Enough</h2>
+<p>OSHA has not substantially updated Table Z-1 since 1971. OSHA's 2016 attempt to update 189 PELs was vacated in court. For many substances, the current scientific consensus on health effects supports limits 5–100× lower than the PEL. NIOSH publishes a "Pocket Guide to Chemical Hazards" with current RELs and recommends that employers use ACGIH TLVs as the minimum standard for programs that go beyond PEL compliance. Industrial hygiene programs in nuclear facilities, chemical plants, and oil & gas operations routinely use ACGIH TLVs as their administrative limits while maintaining PEL compliance as the regulatory floor.
+    `.trim(),
+  },
+
+  {
+    slug: "osha-confined-space-1910-146-permit-required-guide",
+    title: "OSHA Confined Space Standard (29 CFR 1910.146): Permit-Required vs Non-Permit Spaces — Entry Permit Checklist",
+    category: "Safety",
+    readTime: "7 min read",
+    excerpt: "More than 90 workers die in confined space incidents in the US each year — and the majority of fatalities involve would-be rescuers who entered without proper equipment. Here's how 29 CFR 1910.146 defines permit-required spaces and exactly what an entry permit must contain.",
+    tags: ["Confined Space", "OSHA", "Permit Required", "Atmospheric Monitoring", "29 CFR 1910.146", "H2S", "O2 Deficiency", "Entry Permit"],
+    toolCta: { label: "Classify your space and generate an entry permit checklist:", text: "Confined Space Classifier →", path: "/confined-space-classifier" },
+    content: `
+<h2>Confined Space vs Permit-Required Confined Space</h2>
+<p>OSHA defines a confined space (§1910.146(b)) as a space that: (1) is large enough and configured so an employee can bodily enter and perform work; (2) has limited or restricted means for entry or exit (manholes, small hatches, top openings); and (3) is not designed for continuous employee occupancy. The definition is intentionally broad — tanks, vessels, silos, storage bins, hoppers, vaults, pits, manholes, tunnels, agitators, and reaction vessels all qualify.</p>
+<p>A confined space becomes <em>permit-required</em> if it has or has the potential for any of the following:</p>
+<ul>
+<li>A hazardous atmosphere — flammable (≥ 10% LEL), oxygen-deficient (< 19.5% O₂), oxygen-enriched (> 23.5% O₂), toxic (above PEL), or any atmosphere IDLH</li>
+<li>Material that could engulf an entrant (flowing grain, liquid, friable solid)</li>
+<li>Internal configuration that could trap or asphyxiate (sloping walls that converge, inwardly sloping floors leading to smaller cross-sections)</li>
+<li>Any other recognized serious safety or health hazard</li>
+</ul>
+
+<h2>The Entry Permit: §1910.146(f) Requirements</h2>
+<p>Before any authorized entrant enters a permit space, a written entry permit must be completed and signed by the entry supervisor. The permit must remain posted at the entry point and retained for at least 1 year for program review. Required permit elements:</p>
+<ul>
+<li><strong>Space identification and purpose of entry</strong></li>
+<li><strong>Authorized entrants</strong> (by name or job title)</li>
+<li><strong>Authorized attendant(s)</strong> — must remain outside throughout the entry</li>
+<li><strong>Entry supervisor name</strong></li>
+<li><strong>Hazards of the permit space</strong> — specifically identified (not generic)</li>
+<li><strong>Isolation measures:</strong> lockout/tagout applied, blanks or blinds installed, lines disconnected</li>
+<li><strong>Acceptable entry conditions:</strong> minimum and maximum values for O₂, LEL, CO, H₂S, and any space-specific hazards</li>
+<li><strong>Atmospheric testing results:</strong> pre-entry test results with time, tester name, and instrument. Typical acceptable conditions: O₂: 19.5–23.5%; LEL: < 10%; CO: < 25 ppm; H₂S: < 10 ppm</li>
+<li><strong>Rescue and emergency services:</strong> how to summon, contact information, expected response time</li>
+<li><strong>Communication procedures</strong> between entrant and attendant</li>
+<li><strong>Equipment required:</strong> atmospheric monitor type, communications, rescue retrieval system, lighting, PPE</li>
+<li><strong>Permit duration</strong> and cancellation conditions</li>
+</ul>
+
+<h2>The Three Roles: Entrant, Attendant, Supervisor</h2>
+<p><strong>Authorized entrant</strong> (§1910.146(h)): Must know hazards, signs of exposure, and must communicate with attendant. Must exit immediately if ordered by attendant or if recognition of a warning sign or symptom of exposure, activation of an evacuation alarm, or a condition not allowed by the permit is detected.</p>
+<p><strong>Attendant</strong> (§1910.146(i)): Stationed outside the permit space throughout the entry — must not enter under any circumstances. Must monitor conditions inside the space, maintain count of entrants, maintain communication, call for rescue if needed. The attendant is the most critical safety function in confined space work — more fatalities occur from rescuers entering without proper equipment than from original victims. The attendant's non-entry rescue system (retrieval line, wristlet harness, mechanical advantage retrieval system) must be in place before entry begins.</p>
+<p><strong>Entry supervisor</strong> (§1910.146(j)): Signs the permit certifying that pre-entry conditions are acceptable. Monitors entry activities. Terminates permit when work is complete or conditions change.</p>
+
+<h2>Atmospheric Monitoring Requirements</h2>
+<p>§1910.146(d)(5) requires testing the atmosphere of the permit space before entry and monitoring continuously during the entry. Test in this order: oxygen first (flammable gas sensors are calibrated for 21% O₂ — low O₂ gives falsely low LEL readings), then flammables, then toxics.</p>
+<p>For layered hazards: test at multiple levels (top, middle, bottom) before entry and especially before each shift change. H₂S is heavier than air and concentrates at low points. CO is near-air-weight and distributes throughout. Oxygen depletion can occur from biological activity, oxidation, or displacement by inert gases.</p>
+
+<h2>Reclassification to Non-Permit Space</h2>
+<p>§1910.146(c)(7) allows reclassifying a permit space as non-permit if the employer can demonstrate — without entry — that all hazards have been eliminated. Typical reclassification actions: blanking/blinding all lines (so no hazardous material can enter), lockout of all agitators and moving parts, forced ventilation sufficient to maintain the space atmosphere below hazard thresholds continuously. A written certification documenting the basis for reclassification must be made available to entrants.
+    `.trim(),
+  },
+
+  {
+    slug: "api-754-process-safety-events-tier-1-classification",
+    title: "API 754 Process Safety Events: Tier 1, 2, 3, and 4 Classification with Examples from Oil, Gas, and Nuclear",
+    category: "Safety",
+    readTime: "7 min read",
+    excerpt: "API 754 defines four tiers of process safety performance indicators — from catastrophic LOPC events (Tier 1) to near-misses and management system failures (Tiers 3-4). Understanding the tier boundaries is essential for accurate benchmarking and OSHA PSM compliance.",
+    tags: ["API 754", "Process Safety", "PSE", "LOPC", "Tier 1", "Tier 2", "Process Safety Indicators", "Refining", "OSHA PSM"],
+    toolCta: { label: "Classify your process safety event and determine tier:", text: "API 754 Process Classifier →", path: "/api-754-classifier" },
+    content: `
+<h2>What API 754 Measures</h2>
+<p>API Recommended Practice 754 (3rd edition, 2021) defines a hierarchy of process safety performance indicators for the refining and petrochemical industries. The framework has been adopted well beyond its original industry scope — nuclear facilities, chemical plants, and industrial gas facilities use the same tier structure for their process safety metrics programs. The fundamental measurement is the LOPC: Loss of Primary Containment — any unplanned or uncontrolled release of material from the primary containment (piping, vessels, tanks, reactors) to a secondary containment or the environment.</p>
+
+<h2>Tier 1: Significant LOPC Events</h2>
+<p>A Tier 1 PSE is an LOPC that results in one or more of the following consequences:</p>
+<ul>
+<li>A fire, explosion, or toxic release causing <strong>one or more employee or contractor days-away-from-work injuries</strong></li>
+<li>A fire or explosion causing <strong>direct cost > $25,000</strong></li>
+<li>An unplanned demand on a safety system (PSV lift, emergency depressurization) that <strong>itself results in consequences</strong></li>
+<li>A toxic release causing <strong>community evacuation or shelter-in-place order</strong></li>
+<li>A toxic release causing a <strong>reportable environmental event</strong> under applicable regulations</li>
+</ul>
+<p>The LOPC threshold quantities (Table 1 of API 754) determine whether a release quality classifies. Examples: gasoline or diesel release > 500 lbs; H₂S release > 10 lbs; toxic release to atmosphere of an acutely toxic material > 5 lbs. A spill of gasoline below 500 lbs is not a Tier 1 LOPC even if there was a fire; a 10-lb H₂S leak with no injury is not Tier 1. These thresholds are deliberately set to capture significant events while excluding routine small leaks.</p>
+
+<h2>Tier 2: Less Serious LOPC Events</h2>
+<p>Tier 2 PSEs are LOPCs that exceed Tier 2 threshold quantities but do not meet Tier 1 consequence thresholds. Consequences include: fire or explosion causing direct cost $2,500–$25,000; worker recordable injury; first-aid-only injury caused by the release; or an LOPC between 10% and 100% of the Tier 1 mass threshold for that material. Tier 2 events are more frequent, more useful for trend analysis, and often precursors to Tier 1 events if root causes aren't addressed.</p>
+
+<h2>Tier 3: Challenges to Safety Systems (Leading Indicator)</h2>
+<p>Tier 3 metrics capture demands on the safety layer — events that tested or activated a protective system, which prevented a Tier 1 or Tier 2 event:</p>
+<ul>
+<li>Pressure relief valve lift that did not result in an LOPC above Tier 2 threshold</li>
+<li>Safety instrumented system (SIS) trip that successfully prevented a hazardous condition from developing</li>
+<li>Activation of a high-high or low-low alarm on a safety instrumented function that demanded operator action</li>
+<li>Emergency manual shutdown of a process by an operator responding to an abnormal condition</li>
+</ul>
+<p>High Tier 3 rates indicate processes operating close to their safety limits — a leading indicator that Tier 1 events are more likely. Tier 3 data is only useful if it's actually captured; many facilities under-report Tier 3 events because they "didn't result in anything."</p>
+
+<h2>Tier 4: Management System Indicators</h2>
+<p>Tier 4 covers operating discipline and management system failures that, if corrected, reduce the probability of Tier 1–3 events. Examples:</p>
+<ul>
+<li>Overdue PSM audit action items</li>
+<li>Operating procedure not followed (documented deviation)</li>
+<li>MOC not completed before implementing a change</li>
+<li>PHA revalidation past due (> 5 years)</li>
+<li>Mechanical integrity inspection overdue for a critical piece of equipment</li>
+</ul>
+<p>Tier 4 indicators are the most predictive but require cultural maturity to capture honestly — they document management system failures, not field-level incidents.</p>
+
+<h2>Benchmarking: PSE Rate Calculation</h2>
+<p>Tier 1 and Tier 2 PSE rates are normalized for comparison between facilities:</p>
+<p><strong>PSE Rate = (Number of Tier N events × 200,000) / Total employee-hours worked</strong></p>
+<p>200,000 hours represents 100 workers for 1 year (40 hrs × 50 weeks × 100 workers). Industry quartile benchmarks (API 754 Appendix A): Tier 1 PSE rate median ≈ 0.05–0.10 per 200K hours for refining; top-quartile performers achieve < 0.02. A facility with a CPI > 1.0 (better than median) is benchmarking well on Tier 1; but if Tier 3 rate is high and Tier 2 rate is low, events are being misclassified.
+    `.trim(),
+  },
+
+  {
+    slug: "iec-61882-hazop-guide-words-deviation-analysis-guide",
+    title: "IEC 61882 HAZOP: How to Run a Hazard and Operability Study — Guide Words, Nodes, and Action Tracking",
+    category: "Safety",
+    readTime: "8 min read",
+    excerpt: "A HAZOP is only as good as its facilitation. Most PHAs that fail OSHA scrutiny don't fail because the team didn't find enough hazards — they fail because the analysis wasn't systematic, documented, or complete. Here's the IEC 61882 methodology applied step by step.",
+    tags: ["HAZOP", "IEC 61882", "PHA", "Process Hazard Analysis", "Guide Words", "P&ID", "Process Safety", "Node Analysis"],
+    toolCta: { label: "Structured HAZOP worksheet with guide word matrix:", text: "HAZOP Worksheet →", path: "/hazop-worksheet" },
+    content: `
+<h2>What HAZOP Is and When to Use It</h2>
+<p>A Hazard and Operability Study (HAZOP) is a structured, systematic examination of a process design — specifically its P&IDs — to identify hazards arising from deviations from design intent. The methodology originated at ICI in the 1960s and was standardized in IEC 61882:2016. Under OSHA PSM (§1910.119(e)), HAZOP is one of five acceptable PHA methodologies and is the most common choice for continuous processes in refining, chemicals, and nuclear fuel cycle facilities.</p>
+<p>HAZOP is most effective when applied at the detailed design stage, after P&IDs are sufficiently developed (at 30–60% completion or after Issued for Design status). It can also be applied to existing processes for MOC review, incident investigation follow-up, or periodic revalidation.</p>
+
+<h2>Step 1: Study Preparation</h2>
+<p>Before the HAZOP sessions begin, the facilitator and process engineer must prepare:</p>
+<ul>
+<li><strong>P&IDs:</strong> Current revision, issued for design or as-built. All instruments, valves, vessels, line sizes, and safety systems visible.</li>
+<li><strong>Process description and PFD:</strong> Basis for understanding design intent at each node.</li>
+<li><strong>Equipment data sheets:</strong> Operating ranges, materials of construction, design pressures and temperatures.</li>
+<li><strong>SIL determination records:</strong> Any existing SIS design documents (IEC 61511) that already capture safety functions.</li>
+<li><strong>Node list:</strong> Divide the process into manageable sections, each with a clear design intent statement.</li>
+</ul>
+<p>The team typically includes: process engineer, instrument/controls engineer, operations representative (ideally an experienced operator), safety engineer, maintenance representative, and HAZOP facilitator. Five to seven people is optimal — larger teams lose focus.</p>
+
+<h2>Step 2: Define the Design Intent for Each Node</h2>
+<p>A HAZOP node is a section of the P&ID with a single purpose, defined by the design intent statement. Examples:</p>
+<ul>
+<li><em>"Transfer cooling water from storage basin T-101 to heat exchanger E-201 at 100 GPM and 80°F through centrifugal pump P-101."</em></li>
+<li><em>"Receive natural gas from upstream at 150 psig and regulate to 50 psig for supply to fired heater F-301."</em></li>
+</ul>
+<p>Nodes are typically defined around individual pieces of equipment or line sections — one pump with its suction and discharge lines, one vessel with its fill and drain connections, one pressure regulation train.</p>
+
+<h2>Step 3: Apply Guide Words Systematically</h2>
+<p>IEC 61882 Annex A defines seven guide words applied to each process parameter at each node:</p>
+<ul>
+<li><strong>NO/NOT:</strong> Complete negation of the intent (no flow, no reaction, no heating)</li>
+<li><strong>MORE:</strong> Quantitative increase (more flow, higher pressure, higher temperature)</li>
+<li><strong>LESS:</strong> Quantitative decrease (less flow, lower pressure, lower temperature)</li>
+<li><strong>AS WELL AS:</strong> Qualitative increase (additional component, contamination, extra phase)</li>
+<li><strong>PART OF:</strong> Qualitative decrease (only some components present, partial separation)</li>
+<li><strong>REVERSE:</strong> Opposite direction (reverse flow, reverse reaction, heating instead of cooling)</li>
+<li><strong>OTHER THAN:</strong> Complete substitution (wrong material, wrong operation, startup instead of normal operation)</li>
+</ul>
+<p>Parameters analyzed at each node: Flow, Temperature, Pressure, Level, Composition, Reaction, pH, Viscosity, Vibration, and Utility Failure (cooling water, steam, power, instrument air). Not every guide word applies to every parameter — NO + Level has a clear meaning (empty tank), but REVERSE + Level is less obviously applicable and may be skipped with documented justification.</p>
+
+<h2>Step 4: Document Cause, Consequence, Safeguard, Action</h2>
+<p>For each credible deviation, the team documents:</p>
+<ul>
+<li><strong>Cause:</strong> The initiating event (instrument failure, operator error, equipment failure, utility loss, external event)</li>
+<li><strong>Consequence:</strong> The outcome if no safeguards work (loss of containment, injury, process shutdown, environmental release, production loss)</li>
+<li><strong>Existing safeguard:</strong> Controls already in place (high-pressure alarm, SIS trip, check valve, operator procedure, PRV)</li>
+<li><strong>Risk ranking:</strong> Severity × Likelihood, per the team's risk matrix. Determines whether action is required.</li>
+<li><strong>Action:</strong> Recommended change — engineering control preferred over administrative control. Action must have an owner and a target completion date.</li>
+</ul>
+
+<h2>Worked Example: NO + Flow on Pump P-101</h2>
+<table>
+<tr><th>Item</th><th>Content</th></tr>
+<tr><td>Deviation</td><td>No flow from P-101 to E-201</td></tr>
+<tr><td>Cause</td><td>1) Pump P-101 failure; 2) Blocked strainer on suction; 3) Closed manual isolation valve V-301</td></tr>
+<tr><td>Consequence</td><td>Loss of cooling to E-201; process fluid temperature rises; possible tube failure; flammable vapor release to atmosphere</td></tr>
+<tr><td>Safeguard</td><td>High-temp alarm TAH-201 on E-201 outlet; operator response per procedure</td></tr>
+<tr><td>Risk</td><td>High — single alarm only, no automatic isolation</td></tr>
+<tr><td>Action</td><td>Add automatic flow switch low (FSL-101) to initiate E-201 bypass valve and alarm in DCS; consider flow transmitter for continuous indication. Owner: P.E. Smith. Due: 30 days.</td></tr>
+</table>
+
+<h2>Action Tracking: Where Most HAZOPs Fail</h2>
+<p>A HAZOP that generates 200 action items and closes 20 of them in the 5 years before the next revalidation is a failed HAZOP — not because the analysis was poor, but because the safety recommendations were never implemented. Every action item must be assigned a responsible party, a target completion date, and a formal closure mechanism. Open actions at project startup are unmitigated risks. During OSHA PSM audits, investigators routinely request the HAZOP action tracking log to verify that all actions have been resolved.
+    `.trim(),
+  },
+
+  {
+    slug: "wbgt-heat-stress-acgih-tlv-osha-work-rest-ratios",
+    title: "WBGT Heat Stress: ACGIH TLV Table, Work-Rest Ratios, and OSHA's Heat Index Action Levels",
+    category: "Safety",
+    readTime: "6 min read",
+    excerpt: "Heat illness kills more workers each year than any other weather-related hazard. WBGT (Wet Bulb Globe Temperature) is the industry standard metric — but most field supervisors still use air temperature. Here's how to calculate WBGT, apply the ACGIH TLV table, and implement work-rest ratios that comply with OSHA's heat illness prevention requirements.",
+    tags: ["Heat Stress", "WBGT", "ACGIH TLV", "OSHA", "Work Rest Ratio", "Heat Illness Prevention", "Acclimatization", "Outdoor Work Safety"],
+    toolCta: { label: "Calculate WBGT from field measurements and get work-rest ratios:", text: "WBGT Heat Stress Calculator →", path: "/wbgt-heat-stress" },
+    content: `
+<h2>Why Air Temperature Is the Wrong Metric</h2>
+<p>Two workers can experience completely different heat stress levels at the same air temperature. A shaded worker in low humidity with a light breeze is at minimal risk at 95°F. A worker in direct sunlight performing heavy labor at high humidity is at severe risk at the same temperature. Heat stroke can occur at air temperatures as low as 80°F under the right combination of conditions. Air temperature alone captures none of these factors.</p>
+<p>Wet Bulb Globe Temperature (WBGT) integrates all four environmental heat stressors: air temperature, humidity (evaporative cooling potential), radiant heat (sun and hot equipment surfaces), and air movement. It is the basis of the ACGIH Threshold Limit Value for heat stress and is required by OSHA's National Emphasis Program on Heat-Related Illness.</p>
+
+<h2>The WBGT Formula</h2>
+<p>WBGT is calculated from three measured temperatures:</p>
+<ul>
+<li><strong>Tnwb (Natural Wet Bulb Temperature):</strong> A wet-wick thermometer in natural air movement (not aspirated). Measures evaporative cooling capacity. This is the dominant component (70% weight).</li>
+<li><strong>Tg (Globe Temperature):</strong> A black-painted hollow metal globe thermometer measuring mean radiant temperature from sun and hot surfaces. 20% weight outdoors.</li>
+<li><strong>Tdb (Dry Bulb Temperature):</strong> Standard air temperature. 10% weight outdoors.</li>
+</ul>
+<p><strong>Outdoor (with solar load): WBGT = 0.7 × Tnwb + 0.2 × Tg + 0.1 × Tdb</strong></p>
+<p><strong>Indoor (no solar): WBGT = 0.7 × Tnwb + 0.3 × Tg</strong></p>
+<p>Direct measurement instruments (WBGT meters) are available and preferred; the calculation can also be made from standard meteorological data with correction factors when direct measurement isn't possible.</p>
+
+<h2>ACGIH TLV Table: Reading the Limit</h2>
+<p>The ACGIH TLV for heat stress provides WBGT limits by work rate and work-rest cycle for acclimatized and unacclimatized workers:</p>
+<table>
+<tr><th>Work Rate</th><th>Example Tasks</th><th>WBGT Limit (Acclimatized)</th><th>WBGT Limit (Unacclimatized)</th></tr>
+<tr><td>Light (< 200 W)</td><td>Seated desk work, light hand assembly</td><td>31°C (88°F)</td><td>28°C (82°F)</td></tr>
+<tr><td>Moderate (200–350 W)</td><td>Walking at 3.5 km/h, light lifting</td><td>28°C (82°F)</td><td>25°C (77°F)</td></tr>
+<tr><td>Heavy (350–500 W)</td><td>Shoveling, sustained digging, climbing</td><td>25°C (77°F)</td><td>22°C (72°F)</td></tr>
+<tr><td>Very Heavy (> 500 W)</td><td>Maximum sustained effort, military assault</td><td>23°C (73°F)</td><td>20°C (68°F)</td></tr>
+</table>
+<p>These limits apply for 100% work time. When WBGT exceeds the limit for a given work rate, the work must be modified by reducing the work rate, increasing rest, or moving the worker to a cooler environment.</p>
+
+<h2>Work-Rest Ratios</h2>
+<p>The ACGIH TLV table provides work-rest regimens when WBGT exceeds the continuous work limit. If WBGT is between the 75% work and 50% work limits for a given metabolic rate, use a 75% work/25% rest cycle (45 min work, 15 min rest per hour). Rest must be in a cooler environment (shade, air conditioning) — rest in an equally hot environment provides no physiological recovery.</p>
+<p>Example: Workers performing heavy work (digging) at WBGT = 28°C outdoors. The acclimatized limit for continuous heavy work is 25°C. WBGT exceeds limit → check the 75% work column for heavy work: limit is 26°C. Still exceeded. Check 50% work column: 27°C. Still exceeded. Check 25% work column: 30°C. WBGT (28°C) is below this limit → work at 25% work/75% rest (15 min work, 45 min rest per hour). This is a dramatic reduction; at this point, management should evaluate whether work should be suspended or shifted to cooler hours.</p>
+
+<h2>Acclimatization: The Most Underestimated Factor</h2>
+<p>Acclimatization — the physiological adaptation to heat stress that improves sweat rate, plasma volume, and cardiovascular efficiency — takes 7–14 days of daily heat exposure. The ACGIH TLV for unacclimatized workers is 3°C more conservative than for acclimatized workers. Most heat fatalities occur in the first 3 days of heat exposure, before acclimatization develops. OSHA's heat illness prevention guidance recommends:</p>
+<ul>
+<li>Day 1: 20% of full heat exposure duration</li>
+<li>Day 2: 40%; Day 3: 60%; Day 4: 80%; Day 5+: 100%</li>
+</ul>
+<p>Workers returning from illness, vacation of 1+ week, or who are new to the job should be treated as unacclimatized regardless of their prior work history at the same site.</p>
+
+<h2>OSHA's Heat Index Action Levels</h2>
+<p>OSHA does not have a specific numeric heat standard (the general duty clause applies), but OSHA's Heat Illness Prevention Program and National Emphasis Program use the Heat Index (a combination of air temperature and relative humidity) for practical field guidance:</p>
+<ul>
+<li><strong>91–103°F heat index (Caution/Moderate):</strong> Water, rest, shade. Establish buddy system. Train supervisors on heat illness recognition.</li>
+<li><strong>103–115°F (High):</strong> Limit exposure duration per work rate. Mandatory rest breaks. Cancel non-essential outdoor work during peak heat (10 AM–4 PM).</li>
+<li><strong>&gt; 115°F (Very High/Extreme):</strong> Consider work suspension. Only essential emergency work permitted. Medical monitoring required.</li>
+</ul>
+<p>Heat index is a weaker metric than WBGT because it ignores radiant heat and air movement, but it's calculated from standard weather data and is more accessible for field supervisors without WBGT instruments.
+    `.trim(),
+  },
+
+  {
+    slug: "ieee-80-2013-substation-ground-grid-touch-step-voltage",
+    title: "IEEE 80-2013: Substation Ground Grid Design — Touch Voltage, Step Voltage, and GPR Calculations",
+    category: "Electrical",
+    readTime: "8 min read",
+    excerpt: "A substation ground fault can raise the entire ground grid to thousands of volts above true earth. IEEE 80-2013 defines how to size conductors, calculate grid resistance, and limit touch and step voltages to safe levels for personnel inside and outside the fence.",
+    tags: ["IEEE 80", "Grounding", "Substation", "Ground Grid", "Touch Voltage", "Step Voltage", "GPR", "Ground Potential Rise", "Safety"],
+    toolCta: { label: "Ground grid resistance, touch voltage, and conductor sizing calculator:", text: "Grounding System Design Calculator →", path: "/grounding-system-design" },
+    content: `
+<h2>Why Substation Grounding Is a Life Safety Issue</h2>
+<p>During a phase-to-ground fault at a substation, ground fault current flows from the fault point through the earth to the remote neutral. The resistance of the ground grid to remote earth (Rg) creates a Ground Potential Rise (GPR = Ig × Rg) that can elevate the entire substation structure — fences, equipment cases, metal conduits — to thousands of volts above remote earth potential. A person standing inside the fence and touching a grounded structure (touch voltage scenario) or a person walking outside the fence in the GPR gradient zone (step voltage scenario) can receive a lethal current through their body if the ground grid is inadequately designed.</p>
+<p>IEEE 80-2013 (IEEE Guide for Safety in AC Substation Grounding) is the definitive standard for designing ground grids to limit touch and step voltages to levels that human bodies can tolerate within the fault clearing time.</p>
+
+<h2>Tolerable Touch and Step Voltages</h2>
+<p>The tolerable body voltage depends on two factors: body weight (50 kg or 70 kg person) and fault clearing time ts (in seconds). For a 50 kg person — the conservative design basis used in IEEE 80:</p>
+<p><strong>Tolerable touch voltage: Etouch50 = (1000 + 1.5 × ρs) × 0.116 / √ts</strong></p>
+<p><strong>Tolerable step voltage: Estep50 = (1000 + 6 × ρs) × 0.116 / √ts</strong></p>
+<p>Where ρs is the surface layer resistivity in Ω·m (usually crushed stone) and ts is the fault clearing time in seconds. The factors 1.5 and 6 represent the resistance of one foot contact with the surface material — higher surface resistivity dramatically raises tolerable voltage limits.</p>
+<p>Example: Fault clears in 0.5 seconds, 4-inch crushed stone surface (ρs = 3,000 Ω·m):</p>
+<ul>
+<li>Tolerable touch voltage = (1000 + 1.5 × 3000) × 0.116/√0.5 = (5500) × 0.164 = 902 V</li>
+<li>Tolerable step voltage = (1000 + 6 × 3000) × 0.164 = (19000) × 0.164 = 3,116 V</li>
+</ul>
+<p>Without the crushed stone surface layer: Tolerable touch = (1000 + 0) × 0.164 = 164 V — nearly 5.5× more restrictive. The surface layer of crushed stone is one of the most cost-effective grounding safety measures available.</p>
+
+<h2>Ground Grid Resistance: The Sverak Formula</h2>
+<p>For a uniform-resistivity soil, the ground grid resistance can be estimated using the simplified Sverak formula (IEEE 80 Eq. 57):</p>
+<p><strong>Rg = ρ × [1/(4 × √(π/A)) + 1/L × (1 + 1/(1 + h × √(20/A)))]</strong></p>
+<p>Where ρ = soil resistivity (Ω·m), A = grid area (m²), L = total buried conductor length (m), h = burial depth (m, typically 0.5 m). For a first approximation, this simplifies to:</p>
+<p><strong>Rg ≈ ρ/(4 × r) + ρ/L</strong></p>
+<p>Where r = equivalent radius of a circular grid of the same area. Larger grid area and longer conductor length both reduce Rg. Adding ground rods (especially into lower-resistivity soil layers) reduces Rg more effectively than adding horizontal conductors once the grid spacing is already dense.</p>
+
+<h2>Conductor Sizing: §11.3 of IEEE 80</h2>
+<p>Ground conductors must not fuse, melt, or lose mechanical strength during the maximum fault current for the maximum fault duration. IEEE 80 §11.3 provides the conductor sizing formula:</p>
+<p><strong>A(mm²) = I × √(tc/KCMIL) × K₀</strong></p>
+<p>For copper: the simplified equation is KCMIL = I²tc/TCAP (where TCAP is the thermal capacity factor for the material). Minimum size is typically 2/0 AWG bare stranded copper for 15–40 kA fault current and 0.5 second clearing time. For nuclear facility bus structures with 40–85 kA available fault current, 4/0 or 350 kcmil conductors are common.</p>
+
+<h2>Soil Resistivity Measurement</h2>
+<p>Soil resistivity is measured using the Wenner 4-pin method (IEEE 81): four pins equally spaced in a line, with current injected through the outer pins and voltage measured across the inner pins. Apparent resistivity ρa = 2π × a × V/I, where a = pin spacing. The depth of investigation is approximately equal to the pin spacing — by varying spacing from 1 m to 20+ m, a resistivity profile at depth is developed.</p>
+<p>Typical resistivity values: wet clay 10–100 Ω·m; sandy loam 100–1,000 Ω·m; dry sandy soil 1,000–5,000 Ω·m; rock 10,000–100,000 Ω·m. Two-layer soil models (low-resistivity surface over high-resistivity rock, or vice versa) are common and require the Wenner curve analysis method per IEEE 81 to separate layer properties.
+    `.trim(),
+  },
+
+  {
+    slug: "nema-mg1-motor-efficiency-nema-design-types-ie3-selection",
+    title: "NEMA MG1 Motor Standards: Efficiency Classes, NEMA Design Types A/B/C/D, and Frame Size Explained",
+    category: "Electrical",
+    readTime: "7 min read",
+    excerpt: "NEMA MG1 defines over 800 pages of motor standards — but for most applications, the critical decisions reduce to four questions: which efficiency class, which NEMA design type, which insulation class, and which frame size. Here's how to read MG1 for real motor selection decisions.",
+    tags: ["NEMA MG1", "Motor Efficiency", "IE3", "NEMA Premium", "Motor Standards", "Design Type B", "Frame Size", "EISA 2007", "Motor Starting"],
+    toolCta: { label: "Motor circuit sizing, starting current, and power factor:", text: "Motor Circuit Calculator →", path: "/motor-circuit-calculator" },
+    content: `
+<h2>NEMA MG1 Structure and Scope</h2>
+<p>NEMA MG1-2021 (Motors and Generators) is the comprehensive US standard for AC and DC electric motors published by the National Electrical Manufacturers Association. It covers polyphase induction motors, single-phase motors, synchronous motors, DC motors, and generators — over 800 pages of performance, testing, design, and dimension standards. For specifying and maintaining NFPA 70E and NEC-compliant motor circuits, the most relevant sections are: §1 Definitions, §4 Frame dimensions, §12 Polyphase squirrel-cage induction motors (most industrial motors), §12.40 Insulation, and §14 Motor efficiency.</p>
+
+<h2>Efficiency Classes: From IE1 to IE4</h2>
+<p>Motor efficiency is defined as output shaft power divided by electrical input power: η = Pout/Pin. NEMA MG1 §12.58 defines minimum efficiency levels, now harmonized with IEC 60034-30 efficiency classes:</p>
+<ul>
+<li><strong>IE1 (Standard):</strong> No longer legally sold in the US for most applications. Pre-EPAct motors.</li>
+<li><strong>IE2 (High Efficiency):</strong> Minimum required by EPAct 1992 for motors 1–500 HP, NEMA frame, general purpose, continuous duty. 4-pole 50 HP: ~93.0% efficiency.</li>
+<li><strong>IE3 (NEMA Premium®):</strong> Required by the Energy Independence and Security Act (EISA 2007) for general purpose motors 1–500 HP. 4-pole 50 HP: ~94.1% efficiency. Mandatory for most replacements after December 2010.</li>
+<li><strong>IE4 (Super Premium):</strong> Not yet mandated, used in premium applications with high run hours. 4-pole 50 HP: ~95.0%.</li>
+</ul>
+<p>The efficiency improvement from IE2 to IE3 for a 50 HP motor running 8,000 hours per year: ΔE = 50 × 0.746 × 8,000 × (1/0.930 − 1/0.941) ≈ 3,700 kWh/yr. At $0.10/kWh, this saves $370/year — meaning a premium-efficiency motor typically pays for its additional cost within 1–3 years of continuous duty operation.</p>
+
+<h2>NEMA Design Types: §12.38</h2>
+<p>The design type defines the torque-speed curve and locked-rotor (starting) current characteristics:</p>
+<ul>
+<li><strong>Design A:</strong> Standard torque (typically 125–175% of full-load torque), standard locked-rotor current (600–700% of FLC). For general duty when high starting current is acceptable. Less common than Design B.</li>
+<li><strong>Design B:</strong> Standard torque, low locked-rotor current (code letter F or G, typically 600% of FLC maximum). The NEC default when motor type is unspecified. Most industrial motors are Design B. Starting torque is 150–175% of full-load torque.</li>
+<li><strong>Design C:</strong> High starting torque (200–250% of FLC), low starting current. Double-wound rotor. Used for hard-to-start loads: loaded conveyors, air compressors, loaded pumps starting against closed discharge. Less efficient at running than Design B.</li>
+<li><strong>Design D:</strong> Very high starting torque (275%+ of FLC), high slip (5–8% at full load vs 3–5% for B). High-inertia cyclic loads: punch presses, hoists, elevators, centrifuges. The high slip makes them inefficient for continuous duty but necessary for high-inertia starting.</li>
+</ul>
+
+<h2>Locked-Rotor Code Letters: §10.37</h2>
+<p>The locked-rotor (starting) kVA per horsepower is indicated by the code letter stamped on the motor nameplate (per NEMA MG1 §10.37 and NEC Table 430.7(B)):</p>
+<table>
+<tr><th>Code Letter</th><th>kVA/HP (Starting)</th><th>Typical Design Type</th></tr>
+<tr><td>F</td><td>5.0–5.6</td><td>Design B (< 10 HP)</td></tr>
+<tr><td>G</td><td>5.6–6.3</td><td>Design B (typical)</td></tr>
+<tr><td>H</td><td>6.3–7.1</td><td>Design A or B</td></tr>
+<tr><td>J</td><td>7.1–8.0</td><td>Design A or C</td></tr>
+</table>
+<p>For a 50 HP, 460V, Code G motor: Starting kVA = 50 × 5.6–6.3 = 280–315 kVA. Starting current = 315,000 VA / (460V × √3) = 395 A. If this motor is served by a generator, the generator must be sized to provide this starting kVA without excessive voltage sag (typically ≤ 15% voltage dip for sensitive loads).</p>
+
+<h2>NEMA Frame Standards: §4</h2>
+<p>NEMA frame numbers encode physical dimensions. For T-frame motors (the current standard), the first two digits indicate the shaft centerline height: frame number ÷ 4 = shaft height in inches. Frame 143T: 14 ÷ 4 = 3.5" shaft height. Frame 213T: 21 ÷ 4 = 5.25" shaft height. The third digit encodes the motor body length (distance between mounting bolt holes). T-frame motors replaced the older U-frame series in the 1960s — T-frame motors are shorter and lighter for the same HP rating due to improved insulation and materials.</p>
+
+<h2>Insulation Class: §12.40</h2>
+<p>NEMA MG1 §12.40 defines temperature rise limits by insulation class. Class F insulation is rated for a maximum winding temperature of 155°C (the material can handle this temperature without degrading). The "Class B rise" designation (80°C rise above 40°C ambient = 120°C total) means the motor is built with Class F insulation but guaranteed to run cooler — providing a thermal margin that extends insulation life significantly. The rule of thumb: every 10°C reduction in operating temperature doubles insulation life. A motor guaranteed to operate at Class B temperature rise while using Class F insulation has roughly double the expected lifespan of a motor operating at its material limit.
+    `.trim(),
+  },
+
+  {
+    slug: "tia-942-b-data-center-tier-1-2-3-4-classification-guide",
+    title: "TIA-942-B Data Center Tiers 1–4: What Each Classification Actually Requires for Power, Cooling, and Redundancy",
+    category: "Data Center",
+    readTime: "8 min read",
+    excerpt: "TIA-942-B and Uptime Institute Tiers sound identical but certify completely different things. Here's what each tier actually requires for power distribution, cooling architecture, redundancy, and availability — and how to avoid the most common tier classification mistakes.",
+    tags: ["TIA-942-B", "Data Center Tier", "Uptime Institute", "Data Center Design", "Redundancy", "Concurrently Maintainable", "Fault Tolerant", "Availability"],
+    toolCta: { label: "Data center tier classifier and redundancy sizing:", text: "Data Center Tier Classifier →", path: "/dc-tier-classifier" },
+    content: `
+<h2>TIA-942-B vs Uptime Institute: The Critical Distinction</h2>
+<p>Two organizations publish tier classifications for data centers using nearly identical naming (Tier 1–4 or Tier I–IV) but they measure completely different things. ANSI/TIA-942-B (2017) is a design specification standard published by the Telecommunications Industry Association — it defines what a data center design must include to qualify for each tier rating. Uptime Institute's Tier Standard (currently v3.0) certifies actual built and operating facilities through a paid audit process. Designing to TIA-942-B Tier 3 does not make your facility Uptime Tier III; only Uptime Institute can certify that.</p>
+<p>For engineering design work, TIA-942-B provides the technical specifications. For contract language and SLA marketing, Uptime Institute certification is what operators typically reference. This article covers TIA-942-B.</p>
+
+<h2>Tier 1: Basic Site Infrastructure</h2>
+<p>Tier 1 provides dedicated space for IT systems with basic power and cooling capacity to serve the IT load but with no redundancy in any path. A single utility feed, single UPS system, single cooling path. Planned maintenance requires a full shutdown. Unplanned failures cause downtime. Target availability: 99.671% (28.8 hours of downtime per year). Typical application: small enterprise or departmental data rooms, test environments.</p>
+
+<h2>Tier 2: Redundant Site Infrastructure Components</h2>
+<p>Tier 2 adds redundant components to the single path: N+1 UPS modules (one can fail and capacity is maintained), N+1 cooling units, standby diesel generator for utility outages. The power distribution path from UPS to the load remains single — there is only one PDU (Power Distribution Unit) per rack. Maintenance on the redundant components can be performed without shutting down the IT load, but maintenance on the single distribution path still requires downtime. Target availability: 99.741% (22 hours/year). Typical application: small-to-medium enterprise data centers.</p>
+
+<h2>Tier 3: Concurrently Maintainable</h2>
+<p>The jump from Tier 2 to Tier 3 is the most significant engineering step. Tier 3 requires multiple active power distribution paths with only one path active at a time, plus sufficient capacity so that maintenance can be performed on any single component or path without taking down the IT load. Key Tier 3 requirements:</p>
+<ul>
+<li><strong>Dual utility feeds</strong> entering the facility from different utility substations (not just different circuits from the same substation)</li>
+<li><strong>Dual UPS systems</strong> (or dual UPS modules per PDU), each capable of supporting full load independently</li>
+<li><strong>Static Transfer Switch (STS)</strong> or parallel static switch to transfer between power paths with &lt; 8ms interruption — below the hold-up threshold of most IT power supplies</li>
+<li><strong>2N or N+N cooling distribution</strong> — cooling capacity exists to serve the full IT load with one cooling path completely offline for maintenance</li>
+<li><strong>All equipment, including generators and UPS systems, accessible for maintenance while the IT load runs</strong></li>
+</ul>
+<p>Tier 3 does not require both power paths to be simultaneously active — when one path is in maintenance mode, the load runs on the other. This is the distinction from Tier 4. Target availability: 99.982% (1.6 hours/year).</p>
+
+<h2>Tier 4: Fault Tolerant</h2>
+<p>Tier 4 requires that <em>any single unplanned failure — not just planned maintenance —</em> cannot impact the IT load. Both power distribution paths must be simultaneously active and each capable of supporting the full IT load independently. Key additions over Tier 3:</p>
+<ul>
+<li><strong>2N UPS systems</strong> (two complete, independent UPS systems, each carrying full load)</li>
+<li><strong>2N generators</strong> (two independent generator systems, one per active power path)</li>
+<li><strong>Dual independent cooling paths, both active simultaneously</strong></li>
+<li><strong>Compartmentalization:</strong> fire suppression discharge in one zone cannot affect IT equipment in another zone. This is a physical design requirement — fire walls between generator rooms, UPS rooms, and IT halls.</li>
+<li><strong>All cabling and distribution equipment duplicated</strong> with no single points of failure in the path from utility to rack</li>
+</ul>
+<p>Target availability: 99.995% (26 minutes of unplanned downtime per year). Tier 4 is the requirement for financial trading systems, critical government infrastructure, and hyperscale cloud availability zones.</p>
+
+<h2>Availability vs Reliability: The Numbers That Matter</h2>
+<p>The availability percentages cited above are theoretical design targets, not contractual commitments. A facility designed to Tier 3 specifications with poor maintenance practices can have worse actual availability than a well-operated Tier 2 facility. Human error (a technician disconnecting the wrong circuit during maintenance) accounts for a larger share of actual data center downtime than equipment failures across all tier levels. The Uptime Institute's annual survey consistently finds that 70%+ of data center downtime incidents are caused by human error and process failures, not hardware failure — a finding that holds regardless of the facility's infrastructure tier rating.
+    `.trim(),
+  },
+
+  {
+    slug: "ashrae-tc-9-9-data-center-a1-a4-thermal-envelope-guide",
+    title: "ASHRAE TC 9.9 Data Center Thermal Design: A1–A4 Equipment Classes, Allowable Envelopes, and Free Cooling Implications",
+    category: "Data Center",
+    readTime: "7 min read",
+    excerpt: "Raising server inlet temperature from 18°C to 27°C can reduce data center cooling energy by 40% or more. ASHRAE TC 9.9 defines exactly which temperatures IT equipment can operate at — and understanding the difference between A1, A2, A3, and A4 classes determines how much free cooling you can run.",
+    tags: ["ASHRAE TC 9.9", "Data Center Cooling", "Server Inlet Temperature", "PUE", "Free Cooling", "A1 A2 A3 A4", "Hot Aisle Cold Aisle", "Data Center Efficiency"],
+    toolCta: { label: "Data center cooling load and PUE optimization calculator:", text: "DC Cooling Calculator →", path: "/dc-cooling-calculator" },
+    content: `
+<h2>What ASHRAE TC 9.9 Defines</h2>
+<p>ASHRAE Technical Committee 9.9 on Mission Critical Facilities publishes "Thermal Guidelines for Data Processing Environments" — the most widely used reference for data center environmental design. Unlike TIA-942-B (which classifies data center infrastructure redundancy), TC 9.9 classifies the thermal tolerance of IT equipment and defines the temperature and humidity envelopes within which servers, storage, and network equipment must reliably operate. The guidelines are updated approximately every 3 years; the 2021 edition is current.</p>
+<p>TC 9.9 specifies <em>inlet air conditions</em> — the temperature and humidity of air entering the front face of IT equipment — not supply air leaving the CRAC/CRAH unit. The distinction matters: there is always a temperature rise between the cooling unit supply air and the server inlet due to bypass mixing (hot exhaust air recirculating to cold aisle). Proper containment eliminates bypass mixing and allows cooling systems to deliver controlled inlet conditions.</p>
+
+<h2>Equipment Classes A1 Through A4</h2>
+<ul>
+<li><strong>A1 (Enterprise servers):</strong> Allowable inlet range 15–32°C (59–90°F), 20–80% RH non-condensing, maximum dew point 17°C. Maximum humidity absolute value corresponds to 60% RH at 32°C. This is the most restrictive class — standard enterprise rack servers (Dell PowerEdge, HPE ProLiant typical configurations) are typically A1 rated.</li>
+<li><strong>A2 (Telecommunications and server):</strong> 10–35°C (50–95°F), 20–80% RH, 21°C dew point. Common for industrial-grade servers and telecom equipment. 3°C higher maximum than A1 provides meaningfully more economizer hours in most climates.</li>
+<li><strong>A3 (Industrial/rugged):</strong> 5–40°C (41–104°F), 8–85% RH, 24°C dew point. For servers deployed in factory floors, utilities, or outdoor enclosures.</li>
+<li><strong>A4 (High-temperature)::</strong> 5–45°C (41–113°F), 8–90% RH, 24°C dew point. Some open-compute and hyperscaler custom hardware is rated A4, enabling operation in facilities with minimal active cooling.</li>
+</ul>
+<p>The class defines the <em>allowable</em> range — IT equipment operated at the limits of its class experiences increased failure rates and may void warranty coverage. ASHRAE also defines a <em>recommended</em> range of 18–27°C (64.4–80.6°F) that provides best-practice operating margin regardless of equipment class.</p>
+
+<h2>The Free Cooling Opportunity by Class</h2>
+<p>Mechanical cooling (compressor-based refrigeration) is the largest energy consumer in most data centers. Economizer (free cooling) modes — using outside air directly or through a heat exchanger when outside conditions are favorable — dramatically reduce or eliminate compressor run time. The number of free cooling hours per year depends on local climate AND the maximum allowable server inlet temperature:</p>
+<table>
+<tr><th>Maximum Inlet Temp</th><th>Free Cooling Hours (Phoenix, AZ)</th><th>Free Cooling Hours (San Jose, CA)</th></tr>
+<tr><td>27°C (Recommended)</td><td>~3,500 hr/yr (40%)</td><td>~6,500 hr/yr (74%)</td></tr>
+<tr><td>32°C (A1 allowable)</td><td>~5,500 hr/yr (63%)</td><td>~7,800 hr/yr (89%)</td></tr>
+<tr><td>35°C (A2 allowable)</td><td>~7,000 hr/yr (80%)</td><td>~8,400 hr/yr (96%)</td></tr>
+</table>
+<p>Moving from A1 equipment (capped at 32°C inlet) to A2 equipment (35°C inlet) in Phoenix nearly eliminates compressor run time. Hyperscalers use this to drive PUE toward 1.1 in favorable climates.</p>
+
+<h2>Recommended vs Allowable Ranges</h2>
+<p>ASHRAE TC 9.9 distinguishes between the recommended envelope (conservative operating zone with best reliability) and the allowable envelope (maximum range the equipment is certified to tolerate). Operating in the allowable range but outside the recommended range typically:</p>
+<ul>
+<li>Increases fan speeds inside servers (server fans compensate for higher inlet temperatures by running faster, consuming more power — partially offsetting cooling savings)</li>
+<li>May increase DRAM and processor error rates above the allowable threshold of some SLAs</li>
+<li>Can void extended warranty coverage from some OEMs</li>
+<li>Requires careful monitoring — hot spots from airflow bypass can exceed allowable limits even when average inlet temperature is within range</li>
+</ul>
+
+<h2>Per-Rack Power Density and Cooling Architecture</h2>
+<p>ASHRAE TC 9.9 provides guidance on cooling technology selection by rack power density (W/rack):</p>
+<ul>
+<li><strong>&lt; 5 kW/rack:</strong> Traditional raised floor or overhead CRAC/CRAH with open floor plan. Usually adequate with proper cable management to avoid airflow obstruction.</li>
+<li><strong>5–10 kW/rack:</strong> Hot aisle/cold aisle containment required to maintain A1 inlet temperatures reliably. CRAC units struggle without containment.</li>
+<li><strong>10–20 kW/rack:</strong> In-row cooling or rear-door heat exchangers. Cold aisle containment alone insufficient at this density in most configurations.</li>
+<li><strong>&gt; 20 kW/rack:</strong> Direct liquid cooling (DLC) required — direct water cooling of processor cold plates, or rear-door heat exchangers with chilled water. A1 equipment at this density with air cooling is not practical; A3/A4 equipment designed for higher coolant temperatures enables DLC at 40–45°C supply water vs 7–12°C for chilled water, enabling economizer-based liquid cooling in many climates.</li>
+</ul>
+    `.trim(),
+  },
+
+  {
+    slug: "nfpa-110-emergency-power-supply-systems-epss-generator-guide",
+    title: "NFPA 110 Emergency Power Supply Systems: Type, Class, Level — Generator Sizing and Load Bank Testing Requirements",
+    category: "Data Center",
+    readTime: "7 min read",
+    excerpt: "An EPSS that hasn't been load bank tested annually will fail when you need it. NFPA 110 specifies not just installation requirements but mandatory testing protocols — and data centers often discover non-compliance only during an actual utility outage.",
+    tags: ["NFPA 110", "EPSS", "Emergency Power", "Generator Sizing", "Load Bank Testing", "UPS", "Transfer Switch", "Type 10", "Diesel Generator"],
+    toolCta: { label: "Generator sizing and load bank test planning:", text: "Generator Sizing Calculator →", path: "/generator-sizing-calculator" },
+    content: `
+<h2>What NFPA 110 Covers</h2>
+<p>NFPA 110 (2022 edition) covers the performance requirements for Emergency Power Supply Systems (EPSS) — the complete system from fuel storage through the prime mover (generator), automatic transfer switch (ATS), distribution, and to the protected loads. NFPA 110 is referenced by the Life Safety Code (NFPA 101), the National Electrical Code (NEC §700-702), and the International Building Code (IBC §2702) and is adopted by virtually all US jurisdictions for facilities with emergency power requirements: hospitals, high-rise buildings, and data centers.</p>
+
+<h2>The Three Classification Dimensions</h2>
+<p>Every EPSS is classified simultaneously by Type (transfer time), Class (fuel duration), and Level (consequence of failure):</p>
+
+<h3>Type — Transfer Time (§4.4)</h3>
+<ul>
+<li><strong>Type 10:</strong> Connected to load within 10 seconds. Required for life safety applications — emergency egress lighting, fire alarm systems, medical equipment, elevator recall. The 10-second limit is achieved with diesel generators using pre-lubrication systems and speed governors that reach rated frequency within 10 seconds. Gas turbines typically cannot meet Type 10.</li>
+<li><strong>Type 60:</strong> Connected within 60 seconds. For facilities where a 60-second interruption is tolerable — some HVAC systems, non-critical lighting.</li>
+<li><strong>Type 120:</strong> Connected within 2 minutes. Limited to equipment not connected to life safety.</li>
+</ul>
+<p>Data centers serving life safety functions (emergency exit lighting, fire suppression controls, security systems) require Type 10 systems. IT loads themselves are classified separately — typically the UPS provides the 10-second ride-through while the generator starts, making the generator Type 10 even though the IT load never experienced an interruption.</p>
+
+<h3>Class — Fuel Storage Duration (§4.5)</h3>
+<ul>
+<li><strong>Class 2:</strong> Minimum 2 hours of fuel on-site</li>
+<li><strong>Class 6:</strong> 6 hours (minimum for most code requirements)</li>
+<li><strong>Class 48:</strong> 48 hours (2 days)</li>
+<li><strong>Class X:</strong> Greater than 48 hours, with the specific duration agreed between owner and authority having jurisdiction (AHJ)</li>
+</ul>
+<p>Most data centers are designed to Class 48 or Class X with 72–96 hour tanks. During extended utility outages (ice storms, hurricanes), facilities with Class 6 tanks have shut down after 6 hours waiting for diesel delivery — especially problematic when multiple facilities compete for the same fuel supply during regional outages. The additional cost of a larger fuel tank is minimal compared to the cost of an outage.</p>
+
+<h3>Level — Consequence of Failure (§4.6)</h3>
+<ul>
+<li><strong>Level 1:</strong> Failure would result in loss of human life or serious illness. Hospitals, surgical facilities, high-rise emergency systems, emergency egress. Level 1 systems have more stringent installation, maintenance, and testing requirements.</li>
+<li><strong>Level 2:</strong> Failure would create discomfort, inconvenience, or financial loss but not risk to life. Most data center applications (IT loads themselves, not life safety systems) are Level 2 — unless the data center supports critical government, military, or life-safety applications.</li>
+</ul>
+
+<h2>Generator Sizing Under NFPA 110</h2>
+<p>NFPA 110 §7.2 requires that generators be sized to carry the connected load. The practical sizing challenge is motor starting: when a large motor starts, it draws 5–7× full-load current for 1–3 seconds. If a 100 kW motor (125 kVA running) starts while the generator is already running at 80% of its nameplate rating, the starting inrush can cause the generator's voltage to sag 20–30%, potentially triggering UPS transfers or tripping other loads.</p>
+<p>Generator sizing methodology: (1) Calculate total running load at design power factor (typically 0.8 pf). (2) Identify the largest motor that will start while other loads are running. (3) Calculate the starting kVA of that motor. (4) Size the generator so that starting the largest motor while running all other loads does not cause voltage to sag more than 15% below nominal. Diesel generators are typically limited to approximately 3× rated kVA for starting without excessive voltage sag.</p>
+
+<h2>Load Bank Testing Requirements: §8.4</h2>
+<p>This is where most data centers fall short of NFPA 110 compliance:</p>
+<ul>
+<li><strong>Monthly test (§8.4.2):</strong> 30-minute minimum under load — either connected building load or resistive load bank. Transfer switch must be exercised. Test results (start time, load %, voltage, frequency, fuel level) must be logged.</li>
+<li><strong>Annual load bank test (§8.4.2):</strong> 2 hours minimum at ≥ 30% of nameplate kW rating. If the building load cannot achieve 30% of generator nameplate rating (common in facilities with high UPS efficiency and low average IT utilization), a supplemental resistive load bank must be connected to reach 30%. Data centers with generators sized at 2N redundancy (generators sized at 100% of IT load but only 50% loaded normally) are particularly susceptible to this under-loading problem — their diesel engines wet-stack if never loaded to >30%.</li>
+<li><strong>Transfer switch testing (§8.4.4):</strong> Monthly exercise of each automatic transfer switch, including simulated loss of normal source and verification of proper transfer and retransfer timing.</li>
+</ul>
+<p>Wet-stacking in diesel generators — accumulation of unburned fuel in the exhaust system — is the most common mechanical problem from chronic under-loading and is both a fire hazard and a cause of generator failure at the worst possible time.
+    `.trim(),
+  },
+
+  {
+    slug: "ansi-eia-748-earned-value-management-evms-guide",
+    title: "ANSI/EIA-748 Earned Value Management: The 32 Guidelines Explained for Nuclear D&D and Capital Projects",
+    category: "Project Controls",
+    readTime: "8 min read",
+    excerpt: "DOE Order 413.3B mandates ANSI/EIA-748 EVMS compliance for all nuclear capital projects above $20M. Here's what the 32 guidelines require in practice — and how EVM data reveals schedule and cost performance problems months before they show up in cash flow reports.",
+    tags: ["EVMS", "ANSI/EIA-748", "Earned Value Management", "EVM", "DOE Order 413.3B", "Nuclear Decommissioning", "CPI", "SPI", "Project Controls"],
+    toolCta: { label: "S-Curve generator and EVM metrics dashboard:", text: "S-Curve Generator →", path: "/s-curve-generator" },
+    content: `
+<h2>What ANSI/EIA-748 Requires</h2>
+<p>ANSI/EIA-748-D (2019) is the US standard for Earned Value Management Systems (EVMS), originally developed for the US Department of Defense in the 1960s under the Cost/Schedule Control Systems Criteria (C/SCSC). Today it is required by: DOE Order 413.3B for capital projects > $20M (and recommended for all projects); FAR 34.2 for federal acquisitions with cost or incentive contracts above certain thresholds; and DoD contracts per DFARS 234.2. For nuclear D&D projects, DOE Order 413.3B is the primary driver — any project at a DOE site with a Total Project Cost above $20M must have a DOE-validated EVMS.</p>
+<p>The standard defines 32 guidelines organized in five groups. An EVMS is compliant when all 32 guidelines are implemented — compliance is validated by the DOE through a formal review of EVMS documentation and a demonstration that the system produces credible performance data.</p>
+
+<h2>Group 1: Organization (Guidelines 1–5)</h2>
+<p>The project must establish a Work Breakdown Structure (WBS) that subdivides all authorized work into manageable control accounts — discrete work packages with defined scope, schedule, and budget. The WBS must align with the Organizational Breakdown Structure (OBS) so that every work package has a single responsible manager. Planning Packages (future work too far out to plan in detail) and Management Reserve (budget held for unknown-unknowns) must be separately identified from the Performance Measurement Baseline (PMB).</p>
+
+<h2>Group 2: Planning, Scheduling, and Budgeting (Guidelines 6–16)</h2>
+<p>All authorized work must be incorporated into the PMB, time-phased so that planned value (PV, also called BCWS — Budget Cost Work Scheduled) can be read at any point in time. Work packages must have discrete earned value techniques — the most common are:</p>
+<ul>
+<li><strong>0/100:</strong> No earned value until work package is 100% complete. Used for short-duration packages. Prevents false progress claims.</li>
+<li><strong>50/50:</strong> 50% earned value when started, 50% when complete. For work packages spanning one or two periods.</li>
+<li><strong>Percent Complete:</strong> Objective measurement required (not subjective estimates). Best for continuous activities with measurable deliverables — cubic yards excavated, square feet surveyed, drawings issued.</li>
+<li><strong>Weighted Milestones:</strong> Earned value tied to completion of defined milestones within the work package.</li>
+<li><strong>Level of Effort (LOE):</strong> Earned value accrues with time passage (management overhead, surveillance). LOE should be minimized — it masks real schedule performance because it always shows SPI = 1.0.</li>
+</ul>
+
+<h2>The Core EVM Metrics</h2>
+<table>
+<tr><th>Metric</th><th>Formula</th><th>Meaning</th></tr>
+<tr><td>PV (Planned Value)</td><td>BCWS</td><td>Cumulative budget planned through today</td></tr>
+<tr><td>EV (Earned Value)</td><td>BCWP</td><td>Budget value of work actually completed</td></tr>
+<tr><td>AC (Actual Cost)</td><td>ACWP</td><td>Actual cost incurred through today</td></tr>
+<tr><td>CV (Cost Variance)</td><td>EV − AC</td><td>Negative = over budget</td></tr>
+<tr><td>SV (Schedule Variance)</td><td>EV − PV</td><td>Negative = behind schedule</td></tr>
+<tr><td>CPI (Cost Perf Index)</td><td>EV / AC</td><td>&lt; 1.0 = over budget; 0.85 = spending $1.18 per $1.00 earned</td></tr>
+<tr><td>SPI (Schedule Perf Index)</td><td>EV / PV</td><td>&lt; 1.0 = behind schedule; 0.90 = earning 90¢ per $1.00 planned</td></tr>
+<tr><td>EAC (Estimate at Completion)</td><td>BAC / CPI</td><td>Projected final cost if CPI continues</td></tr>
+<tr><td>TCPI (To-Complete Perf Index)</td><td>(BAC − EV) / (BAC − AC)</td><td>Required future CPI to complete at BAC</td></tr>
+</table>
+
+<h2>EAC Interpretation and the TCPI Test</h2>
+<p>The Estimate at Completion (EAC = BAC/CPI) tells you what the project will cost if current cost efficiency continues. For a $50M nuclear D&D project with cumulative CPI = 0.85, the EAC = $50M / 0.85 = $58.8M — $8.8M over budget if nothing changes. Research consistently shows that CPI stabilizes after 20% project completion and rarely improves significantly — the cumulative CPI at 20% complete is a reliable predictor of final project cost.</p>
+<p>The To-Complete Performance Index (TCPI) answers: "What CPI do we need on all remaining work to finish at the BAC?" If TCPI > 1.0, the remaining work must be done more efficiently than all work to date — which is rarely achievable. A TCPI > 1.10 should trigger project rebaselining: the current PMB is no longer a credible plan.</p>
+
+<h2>Application to Nuclear D&D</h2>
+<p>Nuclear D&D projects are particularly well-suited to EVM because the work is highly measurable: square feet of surface decontaminated, survey units cleared, cubic yards of contaminated material removed, waste containers packaged and shipped. Guardian QS's geotagged photo intelligence provides objective percent-complete data for these work packages — AI vision analysis of field photos determines actual completion status without relying on subjective supervisor estimates. This closes the most common EVMS weakness in D&D projects: earned value based on engineering judgment rather than objective measurement.
+    `.trim(),
+  },
+
+  {
+    slug: "ansi-ans-8-1-nuclear-criticality-safety-single-parameter-limits",
+    title: "ANSI/ANS-8.1-2014 Nuclear Criticality Safety: Single-Parameter Subcritical Limits for U-235, U-233, and Pu-239",
+    category: "Nuclear D&D",
+    readTime: "8 min read",
+    excerpt: "Nuclear criticality doesn't require a reactor — a sufficiently large accumulation of fissile material in the right geometry can go critical at room temperature with ordinary water as a moderator. ANSI/ANS-8.1 defines the single-parameter subcritical limits every D&D engineer must know before handling bulk fissile material.",
+    tags: ["Nuclear Criticality Safety", "ANSI ANS 8.1", "Subcritical Limits", "U-235", "Pu-239", "Fissile Material", "Double Contingency", "D&D", "Nuclear Safety"],
+    toolCta: { label: "Nuclear specific activity and source term calculator:", text: "Specific Activity Calculator →", path: "/specific-activity-calculator" },
+    content: `
+<h2>When Criticality Safety Applies to D&D Work</h2>
+<p>Most nuclear decommissioning projects involve radioactive contamination — surface activity from fission products like Cs-137, Co-60, and Sr-90. These materials cannot go critical: they are not fissile. But some D&D projects involve fissile material handling: decommissioning of research reactors with unirradiated or partially irradiated fuel elements, cleanup of fuel fabrication facilities with residual enriched uranium, laboratory cleanouts with accumulated plutonium from research programs, or processing of liquid radioactive waste from enrichment or reprocessing facilities. For these operations, ANSI/ANS-8.1-2014 provides the subcritical limits that prevent a catastrophic criticality event.</p>
+
+<h2>The Physics of Criticality</h2>
+<p>A criticality event (uncontrolled self-sustaining chain reaction) requires fissile material (U-233, U-235, Pu-239), neutrons to initiate fission, and geometry that prevents too many neutrons from escaping before causing another fission. Neutron moderators (water, graphite, polyethylene) slow fast neutrons to thermal energies where fission probability is dramatically higher. Water is the most significant moderator in D&D work — aqueous fissile solutions (dissolved uranium in acid, plutonium in nitric acid) are worst-case criticality configurations because water both moderates and reflects neutrons from all sides.</p>
+<p>This is why water intrusion into fissile material storage areas is a criticality hazard — and why D&D procedures for areas with fissile residuals must specifically address firefighting water control and flood prevention.</p>
+
+<h2>§4.1 Single-Parameter Subcritical Limits</h2>
+<p>ANSI/ANS-8.1-2014 Table 1 provides subcritical limits for individual fissile nuclides in the most reactive conditions (aqueous solution, unlimited moderator and reflector — worst case). These are the values below which criticality cannot occur for any geometry:</p>
+<table>
+<tr><th>Nuclide</th><th>Mass Limit</th><th>Volume Limit</th><th>Concentration Limit</th><th>Areal Density</th></tr>
+<tr><td>U-235 (any enrichment)</td><td>700 g</td><td>12.3 L</td><td>18 g/L</td><td>—</td></tr>
+<tr><td>U-235 (≤ 5% enrichment)</td><td>4,550 g</td><td>—</td><td>195 g U/L</td><td>35 g U-235/cm²</td></tr>
+<tr><td>U-233</td><td>500 g</td><td>6.2 L</td><td>10.8 g/L</td><td>—</td></tr>
+<tr><td>Pu-239 (≤ 240Pu fissile)</td><td>250 g</td><td>7.7 L</td><td>7.3 g/L</td><td>—</td></tr>
+<tr><td>Pu (any isotopic)</td><td>450 g total Pu</td><td>—</td><td>—</td><td>—</td></tr>
+</table>
+<p>These limits assume unlimited reflection by water. In dry storage or reflector-free environments, critical masses are significantly higher — U-235 metal bare sphere criticality requires approximately 52 kg; Pu-239 metal bare sphere approximately 10 kg. The aqueous solution limits are 74× more conservative for Pu-239 and 74× more conservative for U-235 than the dry metal limits — demonstrating how dramatically moderator/reflector conditions change criticality risk.</p>
+
+<h2>§4.2 The Double Contingency Principle</h2>
+<p>The single-parameter limits from §4.1 allow no margin for error — they are absolute limits, not operational targets with safety factors. For actual operations, §4.2 requires the Double Contingency Principle: the process must be designed so that at least two independent, unlikely, unforeseen, or unplanned changes must occur simultaneously to produce a critical configuration. No single credible failure or deviation from procedure shall be capable of producing criticality.</p>
+<p>Example application: A waste evaporation process concentrates uranium-bearing liquid waste. Single contingency: the evaporator could concentrate the uranium above the safe operating limit. Under double contingency, the process control must include at least two independent barriers — e.g., (1) a concentration monitor interlocked to shut off evaporator heating if uranium concentration exceeds 80% of the criticality limit, AND (2) a vessel geometry designed to be subcritical at any achievable concentration (even if the monitor fails). If both controls must fail simultaneously to produce criticality, double contingency is achieved.</p>
+
+<h2>The Hierarchy of Criticality Controls</h2>
+<p>ANSI/ANS-8.1 §4.4 establishes a preference order for criticality controls, from most reliable to least reliable:</p>
+<ol>
+<li><strong>Fixed geometry control:</strong> Physical dimensions of vessels, pipes, and equipment are inherently limited to subcritical values. A pipe smaller than the critical diameter for any achievable concentration cannot go critical regardless of any process failure. Most reliable — cannot be circumvented by human error.</li>
+<li><strong>Fixed concentration control:</strong> Process chemistry maintained below critical concentration at all achievable volumes. Reliable but requires verification of initial feed concentration.</li>
+<li><strong>Fixed moderation control:</strong> Excluding water/hydrogen from the process. Less reliable in D&D settings where water intrusion is a hazard.</li>
+<li><strong>Fixed neutron absorber control:</strong> Adding boron, cadmium, or gadolinium to solution. Reliable but must be verified analytically and through sampling — absorber depletion or improper mixing can defeat this control.</li>
+<li><strong>Administrative controls:</strong> Procedures, training, mass limits enforced by measurement. Least reliable — dependent on human performance.</li>
+</ol>
+
+<h2>Interaction Between Units: §4.3</h2>
+<p>Multiple subcritical units placed near each other can collectively achieve criticality through neutron interaction — neutrons leaking from one subcritical unit can increase fission rate in adjacent units. §4.3 provides guidance on safe spacing for storage arrays of fissile material. For D&D waste containers with low fissile content (below single-unit limits), array spacing requirements from ANS-8.7 (nuclear criticality safety in the storage of fissile materials) govern waste staging area design. Segregation and spacing of fissile waste is a required element of D&D criticality safety program documentation.
+    `.trim(),
+  },
 ];

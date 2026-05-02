@@ -266,6 +266,9 @@ const STANDARDS: Standard[] = [
     scope: "Ground grid design, touch/step voltage limits, soil resistivity, conductor sizing for AC substations.",
     keyArticles: "§16 Conductor sizing (Table 1); §17 Grid resistance (Sverak); §8 Permissible body current; §15 Soil resistivity models",
     tools: [{ name: "Grounding System Design", path: "/grounding-system-design" }],
+    guides: [
+      { title: "IEEE 80-2013: Substation Ground Grid — Touch Voltage, Step Voltage, and GPR Calculations", slug: "ieee-80-2013-substation-ground-grid-touch-step-voltage" },
+    ],
     tags: ["electrical", "IEEE", "grounding", "substation", "step voltage", "touch voltage"],
     domain: "electrical",
   },
@@ -354,6 +357,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Motor Circuit Calculator", path: "/motor-circuit-calculator" },
       { name: "Motor Starting Analysis", path: "/motor-starting-analysis" },
+    ],
+    guides: [
+      { title: "NEMA MG1 Motor Standards: Efficiency Classes, Design Types A/B/C/D, and Frame Size Explained", slug: "nema-mg1-motor-efficiency-nema-design-types-ie3-selection" },
     ],
     tags: ["electrical", "NEMA", "motors", "LRA", "code letter", "efficiency"],
     domain: "electrical",
@@ -781,6 +787,9 @@ const STANDARDS: Standard[] = [
       { name: "H2S Safety Calculator", path: "/h2s-safety-calculator" },
       { name: "WBGT Heat Stress", path: "/wbgt-heat-stress" },
     ],
+    guides: [
+      { title: "OSHA Table Z-1 PELs: H2S, Dusts, and 500+ Substances — PEL vs TLV vs REL", slug: "osha-pel-table-z1-air-contaminants-1910-1000" },
+    ],
     tags: ["safety", "OSHA", "H2S", "PEL", "exposure limits", "air contaminants"],
     domain: "safety",
   },
@@ -797,6 +806,9 @@ const STANDARDS: Standard[] = [
       { name: "Bow-Tie Risk Analyzer", path: "/bow-tie-analyzer" },
       { name: "API 754 Process Classifier", path: "/api-754-classifier" },
     ],
+    guides: [
+      { title: "OSHA PSM (29 CFR 1910.119): What Each of the 14 Elements Requires", slug: "osha-psm-1910-119-process-safety-management-guide" },
+    ],
     tags: ["safety", "OSHA", "PSM", "hazardous chemicals", "PHA", "MOC"],
     domain: "safety",
   },
@@ -810,6 +822,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "Arc Flash Calculator", path: "/arc-flash-calculator" },
       { name: "Motor Starting Analysis", path: "/motor-starting-analysis" },
+    ],
+    guides: [
+      { title: "OSHA Lockout/Tagout (29 CFR 1910.147): Writing an Energy Control Procedure That Passes Inspection", slug: "osha-loto-1910-147-lockout-tagout-energy-control" },
     ],
     tags: ["safety", "OSHA", "LOTO", "lockout", "tagout", "hazardous energy"],
     domain: "safety",
@@ -957,6 +972,9 @@ const STANDARDS: Standard[] = [
       { name: "Baseline Comparison Tool", path: "/baseline-comparison" },
       { name: "Project Status Report (RAG)", path: "/project-status-report" },
     ],
+    guides: [
+      { title: "ANSI/EIA-748 Earned Value Management: The 32 Guidelines Explained for Nuclear D&D and Capital Projects", slug: "ansi-eia-748-earned-value-management-evms-guide" },
+    ],
     tags: ["project controls", "EVM", "EVMS", "earned value", "ANSI", "EIA-748"],
     domain: "projectcontrols",
   },
@@ -1023,6 +1041,9 @@ const STANDARDS: Standard[] = [
       { name: "Containerized DC Power Balance", path: "/containerized-dc-power-balance" },
       { name: "SLA Uptime Calculator", path: "/sla-uptime" },
     ],
+    guides: [
+      { title: "TIA-942-B Data Center Tiers 1–4: What Each Classification Actually Requires", slug: "tia-942-b-data-center-tier-1-2-3-4-classification-guide" },
+    ],
     tags: ["data center", "TIA", "tier", "redundancy", "fault tolerant"],
     domain: "datacenter",
   },
@@ -1043,6 +1064,9 @@ const STANDARDS: Standard[] = [
       { name: "Economizer Analysis", path: "/economizer-analysis" },
       { name: "Containerized DC Power Balance", path: "/containerized-dc-power-balance" },
     ],
+    guides: [
+      { title: "ASHRAE TC 9.9: A1–A4 Equipment Classes, Allowable Envelopes, and Free Cooling Implications", slug: "ashrae-tc-9-9-data-center-a1-a4-thermal-envelope-guide" },
+    ],
     tags: ["data center", "ASHRAE", "thermal", "cooling", "PUE", "economizer"],
     domain: "datacenter",
   },
@@ -1059,6 +1083,9 @@ const STANDARDS: Standard[] = [
       { name: "UPS Transfer Time", path: "/ups-transfer-time" },
       { name: "On-Site Generation Sizing", path: "/on-site-generation" },
       { name: "Gas Generator Fleet Topology", path: "/gas-generator-fleet-topology" },
+    ],
+    guides: [
+      { title: "NFPA 110 Emergency Power Supply Systems: Type, Class, Level — Generator Sizing and Load Bank Testing", slug: "nfpa-110-emergency-power-supply-systems-epss-generator-guide" },
     ],
     tags: ["data center", "NFPA", "generator", "emergency power", "UPS", "transfer switch"],
     domain: "datacenter",
@@ -1220,6 +1247,9 @@ const STANDARDS: Standard[] = [
     keyArticles: "§4.1 Single-parameter limits; §4.2 Double contingency; Table 1 Subcritical limits for U-235; Table 3 Pu-239",
     tools: [
       { name: "DCGL Calculator", path: "/dcgl-calculator" },
+    ],
+    guides: [
+      { title: "ANSI/ANS-8.1-2014 Nuclear Criticality Safety: Single-Parameter Subcritical Limits for U-235 and Pu-239", slug: "ansi-ans-8-1-nuclear-criticality-safety-single-parameter-limits" },
     ],
     tags: ["nuclear", "ANS", "criticality", "fissile", "U-235", "Pu-239", "subcritical"],
     domain: "nuclear",
@@ -1532,6 +1562,9 @@ const STANDARDS: Standard[] = [
     scope: "Permit-required confined space identification, entry procedures, atmospheric monitoring, rescue requirements for general industry.",
     keyArticles: "§1910.146(c) General requirements; §1910.146(d) Permit system; §1910.146(k) Rescue and emergency services; Appendix A Decision flowchart",
     tools: [{ name: "Confined Space Classifier", path: "/confined-space-classifier" }],
+    guides: [
+      { title: "OSHA Confined Space (29 CFR 1910.146): Permit-Required vs Non-Permit — Entry Permit Checklist", slug: "osha-confined-space-1910-146-permit-required-guide" },
+    ],
     tags: ["safety", "OSHA", "confined space", "permit", "atmospheric monitoring", "entry"],
     domain: "safety",
   },
@@ -1565,6 +1598,9 @@ const STANDARDS: Standard[] = [
     scope: "WBGT-based heat stress exposure limits, acclimatization schedules, rest-work ratios, heat illness prevention program requirements.",
     keyArticles: "ACGIH TLV Table: WBGT vs work rate; §II WBGT measurement; §III Work-rest ratios; Appendix A Heat index action levels",
     tools: [{ name: "WBGT Heat Stress", path: "/wbgt-heat-stress" }],
+    guides: [
+      { title: "WBGT Heat Stress: ACGIH TLV Table, Work-Rest Ratios, and OSHA Heat Index Action Levels", slug: "wbgt-heat-stress-acgih-tlv-osha-work-rest-ratios" },
+    ],
     tags: ["safety", "OSHA", "ACGIH", "heat stress", "WBGT", "heat illness", "thermal exposure"],
     domain: "safety",
   },
@@ -1579,6 +1615,9 @@ const STANDARDS: Standard[] = [
       { name: "API 754 Process Classifier", path: "/api-754-classifier" },
       { name: "Bow-Tie Risk Analyzer", path: "/bow-tie-analyzer" },
     ],
+    guides: [
+      { title: "API 754 Process Safety Events: Tier 1, 2, 3, and 4 Classification with Examples", slug: "api-754-process-safety-events-tier-1-classification" },
+    ],
     tags: ["safety", "API", "process safety", "PSE", "LOPC", "refining", "petrochemical"],
     domain: "safety",
   },
@@ -1592,6 +1631,9 @@ const STANDARDS: Standard[] = [
     tools: [
       { name: "HAZOP Worksheet", path: "/hazop-worksheet" },
       { name: "Bow-Tie Risk Analyzer", path: "/bow-tie-analyzer" },
+    ],
+    guides: [
+      { title: "IEC 61882 HAZOP: How to Run a Hazard and Operability Study Step by Step", slug: "iec-61882-hazop-guide-words-deviation-analysis-guide" },
     ],
     tags: ["safety", "IEC", "HAZOP", "process safety", "PHA", "guide words", "risk analysis"],
     domain: "safety",
