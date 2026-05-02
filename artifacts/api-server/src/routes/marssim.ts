@@ -503,7 +503,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
         confidence: 91,
         role: "Survey methodology & instrument selection",
         findings: [
-          `For C-14 (beta emitter, 156 keV max): Use Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s Class 1. 1-min static frisk per 3 m² grid centre. MDC ≤1,000 dpm/100cm² (50% DCGL_W) before survey.`,
+          `For C-14 (beta emitter, 156 keV max): Use Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s Class 1. 1-min static frisk per 3 m² grid centre. MDC ≤2,500 dpm/100cm² (50% DCGL_W per NUREG-1575 §6.3.3) before survey.`,
           `H-3 CRITICAL: 18.6 keV beta particles are fully absorbed by air and the probe window — NO field scanner can detect H-3. H-3 determination requires LSC of wipes ONLY per NUREG-1757 Vol.2 §3.4. Survey plan must explicitly state this.`,
           `Grid centre method: ${gridPointsRequired.toLocaleString()} grid centres total (32,000 sqft ≈ 2,973 m² ÷ 3 m² per grid). Hot rooms: ${hotRoomGridPoints} positions across 3 hot rooms. All surfaces — floor, walls (N/S/E/W), ceiling — scanned per NUREG-1575 §5.5.2.`,
           `NUREG-1575 Fig. 5-1: Adjacent rooms to 2013 Cell must be Class 1 (100% scan). Rms 3017 and 2007 trigger own adjacent room requirements. Floor drains in all hot zones require biased wipe (drain collar + adjacent floor).`,
@@ -586,7 +586,7 @@ router.post("/marssim/decommission-intelligence", async (req, res) => {
       regulatoryFlags: [
         // NRC 10 CFR 20 flags
         { ref: "10 CFR 20.1402", flag: "Release criterion: 25 mrem/yr effective dose above background (unrestricted use). All DCGLs must derive from NRC-approved dose model (DandD v2.1 or RESRAD).", severity: "critical" },
-        { ref: "10 CFR 20.1501(a)(1)", flag: "Direct beta scan (Ludlum 44-9 pancake GM) required for all C-14 areas. Scan speed ≤0.05 m/s Class 1. MDC verified ≤1,000 dpm/100cm² before survey starts. H-3 CANNOT be directly scanned — LSC of wipes only.", severity: "critical" },
+        { ref: "10 CFR 20.1501(a)(1)", flag: "Direct beta scan (Ludlum 44-9 pancake GM) required for all C-14 areas. Scan speed ≤0.05 m/s Class 1. MDC verified ≤2,500 dpm/100cm² (50% DCGL_W, NUREG-1575 §6.3.3) before survey starts. H-3 CANNOT be directly scanned — LSC of wipes only.", severity: "critical" },
         { ref: "10 CFR 20.1501(a)(2)", flag: "Wipe/smear tests with LSC required for isotope-specific C-14 and H-3 dpm. Beta scan cannot distinguish isotopes and cannot detect H-3 — LSC mandatory for all Class 1 areas.", severity: "critical" },
         { ref: "10 CFR 20.2101", flag: "All survey records must be maintained until licence termination + 3 years minimum. Chain-of-custody required for hot zone entries (2013 Cell, Rm 3017, Rm 2007).", severity: "high" },
         // Kansas KDHE flags

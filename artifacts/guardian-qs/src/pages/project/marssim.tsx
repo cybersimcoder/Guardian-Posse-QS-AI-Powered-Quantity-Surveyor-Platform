@@ -2183,8 +2183,8 @@ export default function MarssimSurvey() {
                       const DCGL_W = 5000;
                       const k = ds.filter((v: number) => v > DCGL_W).length;
                       // Normal approximation: Z = (2k − n) / √n  (one-tailed, α=0.05, z_crit=1.645)
-                      const Z = n > 0 ? (2 * k - n) / Math.sqrt(n) : 0;
-                      const pass = Z < 1.645;
+                      const Z = n > 0 ? (2 * k - n) / Math.sqrt(n) : null;
+                      const pass = Z !== null ? Z < 1.645 : null;
                       const insufficientData = n < 7;
                       // Median
                       const sorted = [...ds].sort((a, b) => a - b);
@@ -2208,7 +2208,7 @@ export default function MarssimSurvey() {
                             {[
                               { label: "n (total)", value: n, color: "text-foreground" },
                               { label: "k (exceed DCGL_W)", value: k, color: k === 0 ? "text-green-400" : "text-orange-400" },
-                              { label: "Z statistic", value: Z.toFixed(3), color: Math.abs(Z) >= 1.645 ? "text-red-400" : "text-green-400" },
+                              { label: "Z statistic", value: Z !== null ? Z.toFixed(3) : "N/A", color: Z !== null && Math.abs(Z) >= 1.645 ? "text-red-400" : "text-green-400" },
                               { label: "z_crit (α=0.05)", value: "1.645", color: "text-muted-foreground" },
                             ].map(s => (
                               <div key={s.label} className="bg-background/60 rounded-lg p-2 text-center border border-border/40">
@@ -2220,14 +2220,17 @@ export default function MarssimSurvey() {
                           <div className="grid grid-cols-2 gap-2">
                             <div className="bg-background/60 rounded-lg p-2.5 border border-border/40">
                               <p className="text-[9px] font-mono text-muted-foreground">Median of dataset</p>
-                              <p className="text-xs font-mono font-bold text-foreground">{median.toLocaleString()} dpm/100cm² <span className="text-muted-foreground">({medFrac}% of DCGL_W)</span></p>
-                            </div>
-                            <div className={`rounded-lg p-2.5 border font-mono text-center ${pass ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
-                              <p className={`text-base font-bold ${pass ? "text-green-400" : "text-red-400"}`}>
-                                {pass ? "✓ PASS" : "✗ FAIL"}
+                              <p className="text-xs font-mono font-bold text-foreground">
+                                {n > 0 ? `${median.toLocaleString()} dpm/100cm²` : "—"}
+                                {n > 0 && <span className="text-muted-foreground"> ({medFrac}% of DCGL_W)</span>}
                               </p>
-                              <p className={`text-[8px] ${pass ? "text-green-400" : "text-red-400"}`}>
-                                {pass ? "Z < 1.645 — survey unit below DCGL_W" : "Z ≥ 1.645 — DCGL_W exceeded · NCR required"}
+                            </div>
+                            <div className={`rounded-lg p-2.5 border font-mono text-center ${pass === null ? "bg-muted/20 border-border/40" : pass ? "bg-green-500/10 border-green-500/30" : "bg-red-500/10 border-red-500/30"}`}>
+                              <p className={`text-base font-bold ${pass === null ? "text-muted-foreground" : pass ? "text-green-400" : "text-red-400"}`}>
+                                {pass === null ? "— N/A" : pass ? "✓ PASS" : "✗ FAIL"}
+                              </p>
+                              <p className={`text-[8px] ${pass === null ? "text-muted-foreground" : pass ? "text-green-400" : "text-red-400"}`}>
+                                {pass === null ? "No data — add accepted C-14 smear atoms" : pass ? "Z < 1.645 — survey unit below DCGL_W" : "Z ≥ 1.645 — DCGL_W exceeded · NCR required"}
                               </p>
                             </div>
                           </div>
@@ -3101,7 +3104,7 @@ function SurveyPlanTab({ projectId, scansCount, smearsCount }: { projectId: numb
             { heading: "2. RADIONUCLIDES OF CONCERN", content: `Primary: Carbon-14 (C-14) — T½ = 5,730 yr · β⁻ (156 keV max) · DCGL_W = 5,000 dpm/100cm² (beta/LSC) · DCGL_EMC = 15,000 dpm/100cm²\nPrimary: Tritium (H-3) — T½ = 12.32 yr · β⁻ (18.6 keV max, very low E) · DCGL_W = 15,000 dpm/100cm² (site-specific, KDHE approved) · DCGL_EMC = 45,000 dpm/100cm² (3× DCGL_W)\nCo-contamination confirmed in 2013 Cell, Rm 3017, Rm 2007 (Smith-East Lab records — last use 2024, 2018, 2007).\nNote: C-14 detectable by Ludlum 44-9 pancake GM (beta scan) + LSC for isotope-specific wipe confirmation. H-3 CANNOT be directly scanned (18.6 keV beta absorbed by air/window) — LSC of wipes is the only valid measurement method per NUREG-1757 Vol.2 §3.4.\nNote: Platform supports beta-emitting isotopes including C-14 and H-3. Isotopes are configurable per survey unit.` },
             { heading: "3. RELEASE CRITERION", content: `Standard: 10 CFR 20.1402 — Unrestricted Use · 25 mrem/yr effective dose equivalent above background\nKansas Equivalent: K.A.R. 28-35-214a · 25 mrem/yr (Agreement State mirror of 10 CFR 20.1402)\nDCGL derivation method: NRC DandD v2.1 dose modeling\nRelease documentation: FSS Report submitted to KDHE Bureau of Air and Radiation for review.` },
             { heading: "4. SURVEY UNIT CLASSIFICATION", content: `Class 1 (100% scan, ≥7 samples): 2013 Cell · Rm 3017 · Rm 2007 · all adjacent rooms (sharing wall/floor/ceiling)\nClass 2 (25% scan, ≥5 samples): Core corridors · mechanical rooms · support areas not Class 1\nClass 3 (judgmental, ≥4 samples): B1–B4 general office and low-use areas` },
-            { heading: "5. SCAN METHODOLOGY", content: `Beta Scan (C-14): Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s in Class 1. MDC verified ≤1,000 dpm/100cm² before survey.\nTime Direct Frisk: 1-minute static measurement per 3 m² grid centre. Background subtracted — net beta count rate recorded as dpm/100cm².\nH-3 NOTE: H-3 (18.6 keV beta) CANNOT be scanned with any field instrument — beta particles are absorbed by air and probe window. H-3 determination requires LSC of wipes only.\nSurfaces: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2). All floor drains scanned + biased wipe required.\nGrid: Row (A–N) × Col (a–f) × Pos (1–9). Survey Unit ID: {Bldg}-{Room}-{RowColPos} e.g. Core-2013-Aa1.` },
+            { heading: "5. SCAN METHODOLOGY", content: `Beta Scan (C-14): Ludlum 44-9 pancake GM probe. Scan speed ≤0.05 m/s in Class 1. MDC verified ≤2,500 dpm/100cm² (50% DCGL_W per NUREG-1575 §6.3.3) before survey.\nTime Direct Frisk: 1-minute static measurement per 3 m² grid centre. Background subtracted — net beta count rate recorded as dpm/100cm².\nH-3 NOTE: H-3 (18.6 keV beta) CANNOT be scanned with any field instrument — beta particles are absorbed by air and probe window. H-3 determination requires LSC of wipes only.\nSurfaces: Floor · Wall-N · Wall-S · Wall-E · Wall-W · Ceiling · Equipment. No surface omitted in Class 1 (NUREG-1575 §5.5.2). All floor drains scanned + biased wipe required.\nGrid: Row (A–N) × Col (a–f) × Pos (1–9). Survey Unit ID: {Bldg}-{Room}-{RowColPos} e.g. Core-2013-Aa1.` },
             { heading: "6. SMEAR / WIPE METHODOLOGY", content: `Method: Standard 100 cm² wipe per NUREG-1575 Ch.6.4. Stored in sealed poly bag with chain-of-custody label.\nAnalysis: LSC for C-14 and H-3 isotope-specific dpm/100cm² (cocktail: HiSafe 3 or equivalent). Lab batch ≤50 smears. Turnaround 5–10 business days.\nWipe Counts — Class 1: 20 wipes (8 door surfaces · 2 sink · 2 fume hood · 2 bias drain/hot spot · 6 floor/bench)\nWipe Counts — Class 2 (adjacent/corridor): 8 wipes adjacent / 6 wipes corridor\nWipe Counts — Class 3 (restroom, closet, sink): 4 wipes · General areas: 4 wipes\nBiased wipes: ALL floor drains in Class 1 + Class 2 areas require drain collar wipe + adjacent floor wipe.\nFields recorded: Survey Unit ID · Surface · Surveyor · Cal date · BG dpm · β dpm/100cm² · C-14 dpm/100cm² · H-3 dpm/100cm² · LSC Batch ID.\nDCGL comparison: C-14 net dpm vs 5,000 dpm/100cm² · H-3 net dpm vs 15,000 dpm/100cm² (site-specific, KDHE approved). EMC alert if net > 3× DCGL_W (C-14: 15,000 · H-3: 45,000 dpm/100cm²).` },
             { heading: "7. STATISTICAL APPROACH", content: `Test: Wilcoxon Rank Sum (WRS) at α = 0.05, β = 0.10 per NUREG-1575 Ch.8.\nMinimum sample counts: Class 1 = 7 · Class 2 = 5 · Class 3 = 4.\nSign test applied where no reference area available.\nEMC check: all individual measurements compared to DCGL_EMC (3× DCGL_W). Exceedance = immediate HP notification.` },
             { heading: "8. COST ESTIMATE", content: `Pricing Method: $${pricingMode === "sqft" ? sqftRate + "/sqft" : hourlyRate + "/hr"}\nEstimated Total: $${selectedTotal.toLocaleString()}\nGrid centres: ${gridCentres.toLocaleString()} · Hot zone positions: ${hotZonePositions} · Smears required: ${smearsRequired.toLocaleString()}\nEstimated survey effort: ${totalHours} hours (excl. lab, HP oversight, regulatory fees)` },
