@@ -145,8 +145,12 @@ ${preview}`;
         Authorization: `Bearer ${OPENAI_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-5.2",
-        max_completion_tokens: 1024,
+        // gpt-4o-mini matches the lightweight-classification pattern used by
+        // compliance-review.ts and other column/category detection routes.
+        // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
+        // the AI column detector to silently fall through to {} (manual map).
+        model: "gpt-4o-mini",
+        max_tokens: 1024,
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" },
       }),

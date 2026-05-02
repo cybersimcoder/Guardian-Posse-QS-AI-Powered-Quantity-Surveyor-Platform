@@ -210,11 +210,20 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
     });
 
     // ── Pending changes → probabilistic cost/schedule events ───────────────
+    // Materialisation probability per AACE TCM 7R-08 (contingency for unapproved
+    // changes): "pending" = 50% (under review, may be rejected), "on-hold"
+    // = 80% (already triaged into the project, paused for sequencing/funding,
+    // historically materialises far more often than fresh pending requests).
     const pendingChanges = changeLogs.filter(c => c.status === "pending" || c.status === "on-hold");
-    type ChangeEvent = { ref: string; title: string; costImpact: number; schedImpact: number };
+    type ChangeEvent = {
+      ref: string; title: string; status: string;
+      prob: number; costImpact: number; schedImpact: number;
+    };
     const changeEvents: ChangeEvent[] = pendingChanges.map(c => ({
       ref:         c.changeRef,
       title:       c.title,
+      status:      c.status,
+      prob:        c.status === "on-hold" ? 0.80 : 0.50,
       costImpact:  c.costImpact ?? 0,
       schedImpact: c.scheduleImpactDays ?? 0,
     }));
@@ -264,11 +273,12 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
         ? sampleTriangular(-boqVariancePct, 0, boqVariancePct) * remainingWork
         : 0;
 
-      // Pending changes: each materialises with 50% probability for pending, 80% for on-hold
+      // Pending changes: each materialises with status-dependent probability
+      // (50% pending / 80% on-hold — see ChangeEvent.prob assigned above).
       let changeCostSim  = 0;
       let changeSchedSim = 0;
       for (const chg of changeEvents) {
-        if (Math.random() < 0.50) {
+        if (Math.random() < chg.prob) {
           changeCostSim  += chg.costImpact;
           changeSchedSim += chg.schedImpact;
         }
@@ -417,18 +427,18 @@ router.post("/projects/:projectId/monte-carlo", async (req, res) => {
       });
     }
 
-    // Pending change contributions
+    // Pending change contributions — Bernoulli variance with status-dependent p
     for (const chg of changeEvents) {
-      const p  = 0.50;
+      const p  = chg.prob;
       const cv = p * (1 - p) * chg.costImpact ** 2;
       const sv = p * (1 - p) * chg.schedImpact ** 2;
       if (cv > 0 || sv > 0) {
         tornadoItems.push({
-          label:         `Change: ${chg.ref} ${chg.title.slice(0, 30)}`,
+          label:         `Change (${chg.status}): ${chg.ref} ${chg.title.slice(0, 24)}`,
           type:          "change",
           costVariance:  cv,
           schedVariance: sv,
-          firedRate:     50,
+          firedRate:     Math.round(p * 100),
         });
       }
     }

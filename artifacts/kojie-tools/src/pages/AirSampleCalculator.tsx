@@ -32,9 +32,12 @@ import { useEffect } from "react";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const CF_DPM_TO_UCI = 4.5e-7;  // 1 dpm = 4.5×10⁻⁷ μCi
-const FT3_TO_ML = 28320;       // 1 ft³ = 28,320 mL
-const L_TO_ML = 1000;          // 1 L = 1,000 mL
+// Exact derivations (matches RadiationUnitConverter.tsx and SI definitions):
+//   1 dpm = (1/60) Bq = 1/(60 × 3.7×10⁴) µCi = 4.5045045×10⁻⁷ µCi
+//   1 ft³ = (0.3048 m)³ × 10⁶ mL/m³ = 0.028316846592 m³ × 10⁶ = 28,316.846592 mL
+const CF_DPM_TO_UCI = 4.5045e-7;   // 1 dpm = 4.5045×10⁻⁷ µCi (exact 4.5045045e-7)
+const FT3_TO_ML = 28316.846592;    // 1 ft³ = 28,316.85 mL (exact, ft³ = 0.3048³ m³)
+const L_TO_ML = 1000;              // 1 L = 1,000 mL (exact)
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Issue {

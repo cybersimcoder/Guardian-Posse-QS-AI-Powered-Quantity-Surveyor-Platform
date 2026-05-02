@@ -466,10 +466,33 @@ router.get("/reports/marssim-status", async (req, res) => {
   const atomsExceedW    = atoms.filter((a: any) => a.dcglStatus === "exceeds" || a.dcglStatus === "exceeds_emc").length;
   const atomsExceedEmc  = atoms.filter((a: any) => a.dcglStatus === "exceeds_emc").length;
   const c14Dataset      = atomsAccepted.filter((a: any) => a.atomType === "smear_c14").map((a: any) => a.value).sort((a: number, b: number) => a - b);
-  const wrsN            = c14Dataset.length;
-  const wrsK            = c14Dataset.filter((v: number) => v > 5000).length;
-  const wrsZ            = wrsN > 0 ? (2 * wrsK - wrsN) / Math.sqrt(wrsN) : null;
-  const wrsPass         = wrsZ !== null ? wrsZ < 1.645 : null;
+  // MARSSIM Sign Test (NUREG-1575 §9.3.4) — quick dashboard indicator only.
+  // The full statistical test (with continuity correction + p-value) lives in
+  // marssim.ts /surveys/:id/units/:uid/test. Here we replicate just enough to
+  // surface a pass/fail flag on the FSS Report dashboard for C-14.
+  //
+  // H₀: survey unit is contaminated (median ≥ DCGL_W).
+  // Test statistic uses the count of CLEAN readings (below DCGL_W). Readings
+  // exactly at DCGL_W are TIES and excluded from the effective sample size,
+  // matching marssim.ts /:uid/test (lines 320-356). Reject H₀ (clear the unit)
+  // when the clean-count z-score exceeds the one-sided α=0.05 critical value
+  // of 1.645 — i.e., we observed significantly more clean readings than the
+  // 50/50 split expected under H₀.
+  const wrsN            = c14Dataset.length;                                                  // raw n incl. ties
+  const cleanN          = c14Dataset.filter((v: number) => v < 5000).length;                  // S+ (clean)
+  const exceedN         = c14Dataset.filter((v: number) => v > 5000).length;                  // S- (exceedance)
+  const tiedN           = c14Dataset.filter((v: number) => v === 5000).length;                // discarded
+  const nEff            = cleanN + exceedN;                                                   // effective n (excludes ties)
+  const signZ           = nEff > 0 ? ((cleanN - 0.5) - nEff * 0.5) / Math.sqrt(nEff * 0.25) : null;
+  // NUREG-1575 §5.5.2 / §9.3.4 require n≥7 for the Class 1 Sign Test. Below
+  // that floor we surface signZ for diagnostic display but force pass=null so
+  // no downstream consumer can treat an under-sampled result as a clearance
+  // decision. Matches the regulatory-safety posture used in marssim.ts.
+  const signPass        = (signZ !== null && nEff >= 7) ? signZ > 1.645 : null;
+  // Back-compat aliases (legacy clients keyed off wrsZ / wrsPass / wrsK):
+  const wrsK            = exceedN;
+  const wrsZ            = signZ;
+  const wrsPass         = signPass;
 
   const nuclearProject = projects.find(p => /marssim|kumc|smith|nuclear|survey/i.test(p.name + (p.clientName ?? ""))) ?? projects[0];
 
@@ -542,17 +565,28 @@ router.get("/reports/marssim-status", async (req, res) => {
       exceedingDcglW: atomsExceedW,
       exceedingEmC: atomsExceedEmc,
       signTest: {
-        n: wrsN,
-        k: wrsK,
-        Z: wrsZ !== null ? Number(wrsZ.toFixed(3)) : null,
-        zCrit: 1.645,
-        alpha: 0.05,
-        pass: wrsPass,
-        note: wrsN < 7
-          ? `Insufficient data (n=${wrsN}). NUREG-1575 requires n≥7 for Class 1 Sign Test.`
-          : wrsPass
-          ? `PASS — Z=${wrsZ?.toFixed(3)} < 1.645. Survey unit median is below DCGL_W (5,000 dpm/100cm²).`
-          : `FAIL — Z=${wrsZ?.toFixed(3)} ≥ 1.645. DCGL_W exceedance confirmed. NCR required per NUREG-1575 §8.3.`,
+        n:          nEff,            // effective n used by the test (ties excluded)
+        nRaw:       wrsN,            // raw observation count (incl. ties)
+        cleanCount: cleanN,
+        exceedCount: exceedN,
+        tiedCount:  tiedN,
+        k:          wrsK,            // back-compat alias = exceedCount
+        Z:          signZ !== null ? Number(signZ.toFixed(3)) : null,
+        zCrit:      1.645,
+        alpha:      0.05,
+        pass:       signPass,
+        // Back-compat alias keys for legacy frontend clients keyed off the old
+        // wrs* names. Deprecated — prefer n / k / Z / pass / cleanCount.
+        wrsZ:       signZ !== null ? Number(signZ.toFixed(3)) : null,
+        wrsPass:    signPass,
+        wrsK:       wrsK,
+        // Direction reminder: H₀ = unit is contaminated. Z is the clean-count
+        // z-score; we REJECT H₀ (clear the unit) when Z > +1.645.
+        note: nEff < 7
+          ? `Insufficient data (nEff=${nEff}${tiedN > 0 ? `, ${tiedN} ties at DCGL_W discarded` : ""}). NUREG-1575 requires n≥7 for Class 1 Sign Test.`
+          : signPass
+          ? `PASS — Z=${signZ?.toFixed(3)} > 1.645 (one-sided α=0.05). ${cleanN}/${nEff} non-tied readings below DCGL_W (5,000 dpm/100cm²)${tiedN > 0 ? ` (${tiedN} ties discarded)` : ""} — H₀ (contaminated) rejected.`
+          : `FAIL — Z=${signZ?.toFixed(3)} ≤ 1.645 (one-sided α=0.05). Insufficient clean readings (${cleanN}/${nEff})${tiedN > 0 ? ` (${tiedN} ties discarded)` : ""} to reject H₀. NCR required per NUREG-1575 §8.3.`,
       },
       c14Dataset: c14Dataset.slice(0, 50),
     },
