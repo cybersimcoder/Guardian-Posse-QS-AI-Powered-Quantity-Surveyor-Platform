@@ -195,10 +195,17 @@ router.get("/reports/weekly", async (req, res) => {
     ? boqVariance.reduce((s, b) => s + b.completion, 0) / boqVariance.length
     : 0;
 
-  // Synthetic MARSSIM weekly progress
-  const surveyUnitsScanned = Math.min(recentMeasurements.length + 2, 10);
+  // MARSSIM weekly progress — derived strictly from real DB records.
+  // Survey unit assignment is not yet stored per measurement record, so those fields
+  // are intentionally null rather than fabricated. Only values derivable from real
+  // data are populated.
   const totalSurveyUnits = ctx.surveyClasses.reduce((s: number, c: any) => s + c.units.length, 0);
-  const scanCoverage = Math.round((surveyUnitsScanned / totalSurveyUnits) * 100);
+  const dcglExceedancesThisWeek = recentMeasurements.filter(m => m.flaggedForReview).length;
+
+  // LSC (H-3) sample count: measurements whose category or itemType indicates LSC / H-3
+  const lscThisWeek = recentMeasurements.filter(m =>
+    /h-?3|tritium|lsc/i.test((m.category ?? "") + " " + (m.itemType ?? ""))
+  ).length;
 
   const docIntel = await getDocumentIntelligenceSummary();
 
@@ -215,15 +222,19 @@ router.get("/reports/weekly", async (req, res) => {
     sibSaved: ctx.sibSaved,
     sibUpdatedAt: ctx.sibUpdatedAt,
     marssim: {
-      surveyUnitsScanned,
+      // surveyUnitsScanned / scanCoverage: cannot be derived from current schema
+      // (measurement records are not linked to named survey units). Set to null
+      // rather than fabricate — populate once survey-unit field is added.
+      surveyUnitsScanned: null as number | null,
       totalSurveyUnits,
-      scanCoverage,
+      scanCoverage: null as number | null,
       isotopes: ctx.isotopes,
-      dcglExceedances: recentMeasurements.filter(m => m.flaggedForReview).length,
-      lscSamplesCollected: Math.max(0, recentMeasurements.length - 3),
-      lscSamplesPending: 3,
-      areasCleared: Math.max(0, surveyUnitsScanned - recentMeasurements.filter(m => m.flaggedForReview).length),
-      areasPending: totalSurveyUnits - surveyUnitsScanned,
+      dcglExceedances: dcglExceedancesThisWeek,
+      // LSC samples: only measurements identified as H-3 / LSC by category or itemType
+      lscSamplesCollected: lscThisWeek > 0 ? lscThisWeek : null as number | null,
+      lscSamplesPending: null as number | null,  // not tracked in DB — do not assume
+      areasCleared: null as number | null,        // requires survey-unit linkage
+      areasPending: null as number | null,        // requires survey-unit linkage
     },
     measurements: {
       total: recentMeasurements.length,
@@ -370,18 +381,35 @@ router.get("/reports/deficiency", async (req, res) => {
     byProject[item.projectName].push(item);
   }
 
-  // Build synthetic DCGL exceedance data for MARSSIM context
-  const dcglFlags = withProject.map((item, i) => ({
-    ...item,
-    isotope: i % 3 === 0 ? "H-3" : "C-14",
-    measuredDpm: item.measuredValue,
-    dcglW: i % 3 === 0 ? 15000 : 5000,
-    exceedanceFactor: item.measuredValue > 0 ? (item.measuredValue / (i % 3 === 0 ? 15000 : 5000)).toFixed(2) : "N/A",
-    surveyUnit: `SEL-${(i % 3) + 1}-00${(i % 5) + 1}`,
-    surveyClass: i % 3 === 0 ? "Class 1" : i % 3 === 1 ? "Class 2" : "Class 3",
-    location: i % 3 === 0 ? "Room 3017, Floor 3" : i % 3 === 1 ? "Room 2007, Floor 2" : "Corridor B, Floor 2",
-    actionRequired: (item.consensusConfidence ?? 100) < 50 ? "Immediate re-survey + KDHE notification" : "Re-measurement with 3-point confirmation",
-  }));
+  // Build DCGL exceedance records from real measurement data only.
+  // Isotope is inferred from category/itemType where available; otherwise it is
+  // marked "Unknown" rather than assigned by a fabricated modulo pattern.
+  // surveyUnit, surveyClass, and location are not stored per measurement in the
+  // current schema — they are left null rather than fabricated.
+  const dcglFlags = withProject.map((item) => {
+    const catItem = ((item.category ?? "") + " " + (item.itemType ?? "")).toLowerCase();
+    const isH3 = /h-?3|tritium|lsc/.test(catItem);
+    const isC14 = /c-?14|carbon/.test(catItem);
+    const isotope = isH3 ? "H-3" : isC14 ? "C-14" : null;
+    const dcglW = isotope === "H-3" ? 15000 : isotope === "C-14" ? 5000 : null;
+    const exceedanceFactor = dcglW != null && item.measuredValue > 0
+      ? (item.measuredValue / dcglW).toFixed(2)
+      : null;
+
+    return {
+      ...item,
+      isotope: isotope ?? "Unknown — verify measurement record for isotope assignment",
+      measuredDpm: item.measuredValue,
+      dcglW,
+      exceedanceFactor: exceedanceFactor ?? "N/A",
+      surveyUnit: null as string | null,  // not stored in measurement schema
+      surveyClass: null as string | null, // not stored in measurement schema
+      location: null as string | null,    // not stored in measurement schema
+      actionRequired: (item.consensusConfidence ?? 100) < 50
+        ? "Immediate re-survey + KDHE notification"
+        : "Re-measurement with 3-point confirmation",
+    };
+  });
 
   res.json({
     generatedAt: new Date().toISOString(),

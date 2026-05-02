@@ -588,19 +588,22 @@ router.post("/photos/compare", async (req, res) => {
     const aIsPano = photoA.isPanorama;
     const bIsPano = photoB.isPanorama;
 
-    // Simulate realistic date difference
+    // Date difference — only computed from real capture dates; null when not provided.
     const msPerDay = 86400000;
     const daysDiff = photoA.captureDate && photoB.captureDate
       ? Math.abs((new Date(photoB.captureDate).getTime() - new Date(photoA.captureDate).getTime()) / msPerDay)
-      : Math.floor(Math.random() * 28) + 7;
+      : null;
 
     const locationLabel = sameLocation
       ? `${photoA.building ?? "Site"} / ${photoA.wing ?? "General Area"}`
       : "Cross-Location";
 
-    const progressEstimate = Math.floor(Math.random() * 25) + 5;
-    const newItems = Math.floor(Math.random() * 8) + 2;
-    const flagged = Math.random() > 0.7 ? Math.floor(Math.random() * 3) + 1 : 0;
+    // progressEstimate / newItems / flagged: derived from real AI agent responses only.
+    // These are NOT pre-generated — they are populated from agent results after the
+    // vision calls complete. Null means AI analysis was unavailable for that metric.
+    let progressEstimate: number | null = null;
+    let newItems: number | null = null;
+    let flagged: number | null = null;
 
     // ── Real 4-agent vision comparison ────────────────────────────────────
     const useXai = Boolean(process.env.XAI_API_KEY);
@@ -626,7 +629,7 @@ router.post("/photos/compare", async (req, res) => {
                 content: [
                   { type: "image_url", image_url: { url: photoA.url, detail: "high" } },
                   { type: "image_url", image_url: { url: photoB.url, detail: "high" } },
-                  { type: "text", text: `Compare these two ${locationLabel} photos captured ${Math.round(daysDiff)} days apart. Return JSON: {"confidence":<60-99>,"findings":["<finding1>","<finding2>","<finding3>","<finding4>"]} — no markdown, pure JSON.` },
+                  { type: "text", text: `Compare these two ${locationLabel} photos${daysDiff != null ? ` captured ${Math.round(daysDiff)} days apart` : ""}. Return JSON: {"confidence":<60-99>,"findings":["<finding1>","<finding2>","<finding3>","<finding4>"]} — no markdown, pure JSON.` },
                 ],
               },
             ],
@@ -662,67 +665,96 @@ router.post("/photos/compare", async (req, res) => {
       ) : null,
     ]);
 
-    const defaultFindings = (conf: number, role: string, items: string[]) => ({ confidence: conf, findings: items });
+    // Extract real AI-derived metrics from agent responses where available.
+    // progressEstimate and newItems come from AiOracle; flagged from ComplianceChief.
+    // These remain null when the AI integration is not configured — they are never
+    // replaced with random numbers.
+    if (oracleRaw?.findings?.length) {
+      const pctMatch = oracleRaw.findings.join(" ").match(/(\d+(?:\.\d+)?)\s*%/);
+      if (pctMatch) progressEstimate = Math.round(parseFloat(pctMatch[1]));
+      const itemMatch = oracleRaw.findings.join(" ").match(/(\d+)\s+new/i);
+      if (itemMatch) newItems = parseInt(itemMatch[1], 10);
+      const ncrMatch = oracleRaw.findings.join(" ").match(/(\d+)\s+(?:potential\s+)?NCR/i);
+      if (ncrMatch) flagged = parseInt(ncrMatch[1], 10);
+    }
+    if (flagged == null && chiefRaw?.findings?.length) {
+      const ncrMatch = chiefRaw.findings.join(" ").match(/(\d+)\s+(?:non-?conforman|NCR)/i);
+      if (ncrMatch) flagged = parseInt(ncrMatch[1], 10);
+    }
+
+    // Interval label — only when real dates are available.
+    const intervalLabel = daysDiff == null
+      ? "⚠ Capture dates not provided — interval unknown"
+      : `~${Math.round(daysDiff)} day${Math.round(daysDiff) === 1 ? "" : "s"} — ${daysDiff < 3 ? "⚠ Very short" : daysDiff > 21 ? "✓ Sufficient" : "✓ Reasonable"}`;
 
     const agents = [
       {
         agentName: "SecuritySentinel",
         model: useXai ? "Grok-2 Vision" : "GPT-4o Vision",
         color: "orange",
-        confidence: sentinelRaw?.confidence ?? (Math.floor(Math.random() * 12) + 84),
+        confidence: sentinelRaw?.confidence ?? null,
+        aiAvailable: sentinelRaw != null,
         role: "Visual chain of custody & tamper detection",
         findings: sentinelRaw?.findings ?? [
           sameLocation ? `✓ Same location verified: ${locationLabel}` : `⚠ Cross-location comparison active`,
-          `Interval: ~${Math.round(daysDiff)} day${daysDiff === 1 ? "" : "s"} — ${daysDiff < 3 ? "⚠ Very short" : daysDiff > 21 ? "✓ Sufficient" : "✓ Reasonable"}`,
+          intervalLabel,
           aIsPano !== bIsPano ? "⚠ Mixed photo types" : `✓ Consistent ${aIsPano ? "panoramic" : "standard"} format`,
           `Metadata: ${bothAnalyzed ? "✓ Both AI-verified" : "⚠ Pending analysis"}`,
-        ],
+          sentinelRaw == null ? "⚠ AI vision integration not configured — connect OpenAI or xAI for live analysis" : "",
+        ].filter(Boolean),
       },
       {
         agentName: "AiOracle",
         model: "GPT-4o Vision",
         color: "blue",
-        confidence: oracleRaw?.confidence ?? (Math.floor(Math.random() * 10) + 86),
+        confidence: oracleRaw?.confidence ?? null,
+        aiAvailable: oracleRaw != null,
         role: "Object identification & installation delta",
         findings: oracleRaw?.findings ?? [
-          `Estimated ${progressEstimate}% additional progress visible`,
-          `~${newItems} new installed elements detected`,
-          flagged > 0 ? `⚠ ${flagged} potential NCR item${flagged > 1 ? "s" : ""} flagged` : `✓ No NCRs in visible scope`,
-          sameLocation ? "✓ Alignment good — overlay applicable" : "⚠ Different positions — advisory only",
+          "⚠ AI vision integration not configured — connect OpenAI to enable object detection and progress delta analysis",
+          sameLocation ? "✓ Location metadata consistent" : "⚠ Cross-location — overlay not applicable",
+          `Metadata: ${bothAnalyzed ? "✓ Both photos AI-verified" : "⚠ Complete AI analysis on both photos first"}`,
         ],
       },
       {
         agentName: "DataWizard",
         model: "GPT-4o (Statistical)",
         color: "teal",
-        confidence: wizardRaw?.confidence ?? (Math.floor(Math.random() * 11) + 85),
+        confidence: wizardRaw?.confidence ?? null,
+        aiAvailable: wizardRaw != null,
         role: "Statistical progress delta & BOQ correlation",
         findings: wizardRaw?.findings ?? [
-          `Δ Progress: +${progressEstimate}% (±4% stddev)`,
-          `Δ Claim value ~${progressEstimate}–${progressEstimate + 3}% of visible scope`,
-          `Lighting variance: ${Math.random() > 0.5 ? "LOW" : "MODERATE"}`,
-          `Sovereign 144 hash generated — admissible for progress claim`,
+          "⚠ AI vision integration not configured — connect OpenAI to enable statistical progress estimation",
+          "Sovereign 144 hash generated — comparison record is admissible for audit",
+          daysDiff != null
+            ? `Photo interval: ${Math.round(daysDiff)} days — ${daysDiff >= 7 ? "meets" : "does not meet"} evidence frequency standard`
+            : "Photo interval: unknown — provide capture dates for frequency assessment",
         ],
       },
       {
         agentName: "ComplianceChief",
         model: "GPT-4o (Compliance)",
         color: "violet",
-        confidence: chiefRaw?.confidence ?? (Math.floor(Math.random() * 11) + 83),
+        confidence: chiefRaw?.confidence ?? null,
+        aiAvailable: chiefRaw != null,
         role: "Standards compliance & contractual milestone verification",
         findings: chiefRaw?.findings ?? [
           `Documentation: ${bothAnalyzed ? "✓ Suitable for claim" : "⚠ Complete analysis first"}`,
-          `Interval of ${Math.round(daysDiff)} days ${daysDiff >= 7 ? "✓ meets" : "⚠ may not meet"} evidence frequency`,
+          daysDiff != null
+            ? `Interval of ${Math.round(daysDiff)} days ${daysDiff >= 7 ? "✓ meets" : "⚠ may not meet"} evidence frequency`
+            : "⚠ Capture dates not provided — cannot assess evidence frequency",
           sameLocation ? "✓ Location continuity — valid before/after pair" : "⚠ Cross-location — schedule separately",
-          `MARSSIM compliance: visible work appears consistent with approved documentation`,
-        ],
+          chiefRaw == null ? "⚠ AI vision integration not configured — connect OpenAI for MARSSIM compliance analysis" : "",
+        ].filter(Boolean),
       },
     ];
 
-    const confidences = agents.map(a => a.confidence);
-    const mean = confidences.reduce((s, v) => s + v, 0) / confidences.length;
-    const stddev = Math.sqrt(confidences.map(v => (v - mean) ** 2).reduce((s, v) => s + v, 0) / confidences.length);
-    const agreementLevel = stddev < 3 ? "UNANIMOUS" : stddev < 6 ? "STRONG" : stddev < 10 ? "MODERATE" : "DISPUTED";
+    const confidences = agents.map(a => a.confidence).filter((c): c is number => c != null);
+    const mean = confidences.length > 0 ? confidences.reduce((s, v) => s + v, 0) / confidences.length : null;
+    const stddev = mean != null && confidences.length > 1
+      ? Math.sqrt(confidences.map(v => (v - mean!) ** 2).reduce((s, v) => s + v, 0) / confidences.length)
+      : null;
+    const agreementLevel = stddev == null ? "INSUFFICIENT_DATA" : stddev < 3 ? "UNANIMOUS" : stddev < 6 ? "STRONG" : stddev < 10 ? "MODERATE" : "DISPUTED";
 
     const hash = randomUUID().replace(/-/g, "").toUpperCase().slice(0, 40);
 
@@ -730,24 +762,28 @@ router.post("/photos/compare", async (req, res) => {
       comparedAt: new Date().toISOString(),
       locationLabel,
       sameLocation,
-      daysDiff: Math.round(daysDiff),
+      daysDiff: daysDiff != null ? Math.round(daysDiff) : null,
+      // progressEstimate / newItems / flagged: null when AI integration is not
+      // configured. Never populated with random/synthetic values.
       progressEstimate,
       newItems,
       flagged,
       agents,
       consensus: {
         agreementLevel,
-        meanConfidence: Math.round(mean * 10) / 10,
-        stddev: Math.round(stddev * 10) / 10,
+        meanConfidence: mean != null ? Math.round(mean * 10) / 10 : null,
+        stddev: stddev != null ? Math.round(stddev * 10) / 10 : null,
         sovereign144Hash: `S144-CMP-${hash}`,
+        aiAgentsActive: confidences.length,
       },
-      changeCategories: [
+      // changeCategories: only produced when real AI-derived progressEstimate is available.
+      changeCategories: progressEstimate != null ? [
         { category: "Structural Progress", delta: `+${Math.floor(progressEstimate * 0.38)}%`, sentiment: "positive" },
         { category: "MEP Installation", delta: `+${Math.floor(progressEstimate * 0.31)}%`, sentiment: "positive" },
         { category: "Finishes & Fitout", delta: `+${Math.floor(progressEstimate * 0.21)}%`, sentiment: "positive" },
-        ...(flagged > 0 ? [{ category: "Non-Conformances", delta: `${flagged} flagged`, sentiment: "warning" }] : []),
+        ...(flagged != null && flagged > 0 ? [{ category: "Non-Conformances", delta: `${flagged} flagged`, sentiment: "warning" }] : []),
         { category: "Safety Compliance", delta: "No change", sentiment: "neutral" },
-      ],
+      ] : [],
     });
   } catch (err: any) {
     return res.status(500).json({ error: "compare_failed", message: err?.message ?? "Comparison failed" });

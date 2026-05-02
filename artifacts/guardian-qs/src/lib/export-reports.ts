@@ -261,11 +261,27 @@ export function exportWeeklyPDF(data: any) {
   // Stat boxes
   const m = data.marssim ?? {};
   const bw4 = (pageW - 28 - 9) / 4;
-  statBox(doc, 14, y, bw4, "Survey Units Scanned", `${m.surveyUnitsScanned ?? 0} / ${m.totalSurveyUnits ?? 10}`, TEAL_P);
-  statBox(doc, 14 + bw4 + 3, y, bw4, "Scan Coverage", `${m.scanCoverage ?? 0}%`, CYAN_P);
-  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "LSC Samples Collected", String(m.lscSamplesCollected ?? 0), GOLD_P);
+  statBox(doc, 14, y, bw4, "Survey Units Scanned", m.surveyUnitsScanned != null ? `${m.surveyUnitsScanned} / ${m.totalSurveyUnits ?? 10}` : "N/A", TEAL_P);
+  statBox(doc, 14 + bw4 + 3, y, bw4, "Scan Coverage", m.scanCoverage != null ? `${m.scanCoverage}%` : "N/A", CYAN_P);
+  statBox(doc, 14 + (bw4 + 3) * 2, y, bw4, "LSC Samples Collected", m.lscSamplesCollected != null ? String(m.lscSamplesCollected) : "N/A", GOLD_P);
   statBox(doc, 14 + (bw4 + 3) * 3, y, bw4, "DCGL Exceedances", String(m.dcglExceedances ?? 0), (m.dcglExceedances ?? 0) > 0 ? ORANGE_P : TEAL_P);
   y += 30;
+
+  // Note: fields showing "N/A" are not yet linked to named survey units in the DB schema.
+  // Values shown are derived solely from real measurement records — no estimates or assumptions.
+  if (m.surveyUnitsScanned == null) {
+    doc.setFillColor(245, 248, 255);
+    doc.roundedRect(14, y - 6, pageW - 28, 9, 2, 2, "F");
+    doc.setDrawColor(...RULE);
+    doc.setLineWidth(0.2);
+    doc.roundedRect(14, y - 6, pageW - 28, 9, 2, 2, "S");
+    doc.setTextColor(...SLATE);
+    doc.setFontSize(6);
+    doc.setFont("helvetica", "italic");
+    doc.text("Note: Survey unit tracking (scan coverage, areas cleared/pending, LSC samples) is not yet linked to named survey units in the database. "
+      + "Fields marked N/A contain no assumed or estimated values — add survey-unit field to measurements to enable these metrics.", 18, y - 1);
+    y += 6;
+  }
 
   // DCGL reference table
   y = sectionHeading(doc, "ISOTOPE DCGL REFERENCE", y);
@@ -313,7 +329,7 @@ export function exportWeeklyPDF(data: any) {
   doc.setTextColor(...TEAL_P);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text(String(m.areasCleared ?? 0), 14 + halfW / 2, y + 14.5, { align: "center" });
+  doc.text(m.areasCleared != null ? String(m.areasCleared) : "N/A", 14 + halfW / 2, y + 14.5, { align: "center" });
 
   doc.setFillColor(...CARD_BG);
   doc.roundedRect(14 + halfW + 4, y, halfW, 18, 2, 2, "F");
@@ -329,7 +345,7 @@ export function exportWeeklyPDF(data: any) {
   doc.setTextColor(...ORANGE_P);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text(String(m.areasPending ?? 0), 14 + halfW + 4 + halfW / 2, y + 14.5, { align: "center" });
+  doc.text(m.areasPending != null ? String(m.areasPending) : "N/A", 14 + halfW + 4 + halfW / 2, y + 14.5, { align: "center" });
   y += 26;
 
   // Additional stats
@@ -688,7 +704,7 @@ export function exportDeficiencyPDF(data: any) {
       doc.text(String(item.dcglW ?? "—"), cx[4] + 2, y + 5);
       doc.setTextColor(...RED_P);
       doc.setFont("helvetica", "bold");
-      doc.text(`${item.exceedanceFactor}×`, cx[5] + 2, y + 5);
+      doc.text(item.exceedanceFactor != null && item.exceedanceFactor !== "N/A" ? `${item.exceedanceFactor}×` : "N/A", cx[5] + 2, y + 5);
       doc.setTextColor(...NAVY);
       doc.setFont("helvetica", "normal");
       doc.text((item.location ?? "—").substring(0, 18), cx[6] + 2, y + 5);
