@@ -65,6 +65,13 @@ export const radiationMeasurementsTable = pgTable("marssim_radiation_measurement
   locationY: doublePrecision("location_y"),
   depth: doublePrecision("depth"),
   scanOrSample: text("scan_or_sample").notNull().default("sample"),
+  // Per-measurement radionuclide tag (e.g. "C-14", "H-3", "Co-60"). Nullable
+  // for backward compatibility with rows seeded before Sweep 21 BATCH 5; new
+  // POSTs are expected to populate this so multi-nuclide Sum-of-Fractions
+  // (NUREG-1575 §4.4.2) can be computed correctly. When null, the SOF
+  // computation falls back to the parent surveyUnit's `nuclideType` (treating
+  // the row as belonging to the unit's primary nuclide).
+  nuclideType: text("nuclide_type"),
   exceededDcglW: boolean("exceeded_dcgl_w").notNull().default(false),
   exceededDcglEmc: boolean("exceeded_dcgl_emc").notNull().default(false),
   photoId: integer("photo_id").references(() => photosTable.id),

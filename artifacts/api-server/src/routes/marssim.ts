@@ -140,7 +140,8 @@ router.post("/marssim/units/:unitId/measurements", async (req, res) => {
     const {
       measurementType, instrumentType, value, unit,
       backgroundValue, locationX, locationY, depth,
-      scanOrSample, photoId, measuredAt, measuredBy
+      scanOrSample, photoId, measuredAt, measuredBy,
+      nuclideType,
     } = req.body;
 
     if (!measurementType || value === undefined || !unit || !scanOrSample) {
@@ -173,6 +174,7 @@ router.post("/marssim/units/:unitId/measurements", async (req, res) => {
       locationY: locationY ? Number(locationY) : undefined,
       depth: depth ? Number(depth) : undefined,
       scanOrSample,
+      nuclideType: nuclideType ?? undefined,
       exceededDcglW,
       exceededDcglEmc,
       photoId: photoId ? Number(photoId) : undefined,
@@ -385,22 +387,76 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
     const finalPass = passed && !emcFail;
 
     // ── SOF check (Sum of Fractions, NUREG-1575 §4.4.2) ──────────────────────
-    // Sweep 21 BUG #7 fix: the prior implementation grouped measurements by
-    // `m.measurementType` ("scan" / "smear" / "sample"), then keyed a
-    // nuclide-DCGL dictionary by those same strings. Lookup always missed
-    // (keys are nuclide names like "C-14", not measurement-type tokens),
-    // every group fell back to the survey-wide `dcglW`, and the resulting
-    // "SOF" = Σ(mean_per_measurement_type / dcglW) was meaningless.
+    // Sweep 21 BATCH 5 — SOF restoration. The prior Sweep 21 BUG #7 fix
+    // disabled this block because `radiationMeasurementsTable` lacked a
+    // per-measurement nuclide column, so the only available grouping key
+    // (`measurementType` = "scan"/"smear"/"sample") could not be reconciled
+    // with the nuclide-keyed DCGL dictionary. BATCH 5 added a nullable
+    // `nuclideType` column to `radiationMeasurementsTable` (defaulting to the
+    // parent survey unit's `nuclideType` when omitted), restoring the
+    // schema's ability to support a true multi-nuclide SOF per NUREG-1575
+    // §4.4.2: Σ(C_i / DCGL_i) ≤ 1 across all radionuclides of concern.
     //
-    // The proper SOF requires per-measurement nuclide tagging, but the
-    // current `radiationMeasurementsTable` schema only carries
-    // `measurementType` — `nuclideType` lives one level up on
-    // `surveyUnitsTable` (one nuclide per unit). With the existing data
-    // model a multi-nuclide SOF cannot be computed correctly, so we emit
-    // `sofCheck: null` to avoid showing misleading numbers, and surface a
-    // single-nuclide DCGL fraction (`dcglFractionCheck`) when the unit
-    // declares a `nuclideType`. This block is INFORMATIONAL only — it does
-    // NOT alter `passed` / `surveyUnitsTable.status` writes.
+    // Implementation notes:
+    //   • Per-nuclide DCGL_W defaults come from the NUCLIDE_DCGL dictionary
+    //     below (typical NUREG-1575 / DOE STD-1196 surface DCGL_W values for
+    //     common D&D nuclides). If a nuclide is not in the dictionary, the
+    //     survey-wide `dcglW` is used as a conservative fallback (and a
+    //     warning flag is set on the term so the frontend can surface it).
+    //   • A measurement's effective nuclide is `m.nuclideType ?? unit.nuclideType
+    //     ?? "unknown"`. Rows with the literal "unknown" group are folded into
+    //     the survey-wide DCGL fallback as well.
+    //   • `sofCheck` is emitted only when ≥2 distinct nuclides are present
+    //     (single-nuclide cases are covered more precisely by the
+    //     `dcglFractionCheck` block below).
+    //   • The block remains INFORMATIONAL — `passed` and `surveyUnitsTable.status`
+    //     are still driven exclusively by the WRS / Sign Test result and the
+    //     EMC check. SOF is surfaced for the regulator-facing report; gating
+    //     clearance on SOF is a separate policy decision left to a future sweep.
+    const NUCLIDE_DCGL: Record<string, number> = {
+      "C-14": 5000, "H-3": 15000, "Co-60": 3700, "Cs-137": 8300,
+      "Sr-90": 4200, "Tc-99": 1100, "Ni-63": 18000, "Fe-55": 50000,
+      "Eu-152": 2000, "Eu-154": 1000, "Mn-54": 4000,
+    };
+    const byNuclide: Record<string, number[]> = {};
+    for (const m of measurements) {
+      const nuc = (m.nuclideType ?? unit.nuclideType ?? "unknown").trim();
+      if (!byNuclide[nuc]) byNuclide[nuc] = [];
+      byNuclide[nuc].push(m.netValue ?? m.value);
+    }
+    const sofTerms: Array<{ nuclide: string; meanConc: number; dcglW: number; fraction: number; dcglSource: "nuclide_default" | "survey_fallback"; n: number }> = [];
+    let sofTotal = 0;
+    for (const [nuc, vals] of Object.entries(byNuclide)) {
+      if (vals.length === 0) continue;
+      const dictDcgl = NUCLIDE_DCGL[nuc];
+      const nucDcgl = dictDcgl ?? dcglW;
+      const meanConc = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const fraction = nucDcgl > 0 ? meanConc / nucDcgl : 0;
+      sofTotal += fraction;
+      sofTerms.push({
+        nuclide: nuc,
+        meanConc: +meanConc.toFixed(2),
+        dcglW: nucDcgl,
+        fraction: +fraction.toFixed(4),
+        dcglSource: dictDcgl != null ? "nuclide_default" : "survey_fallback",
+        n: vals.length,
+      });
+    }
+    const sofCheck = sofTerms.length >= 2
+      ? {
+          sof: +sofTotal.toFixed(4),
+          passed: sofTotal <= 1.0,
+          terms: sofTerms,
+          note: "Sum of Fractions per NUREG-1575 §4.4.2 (Σ Cᵢ/DCGLᵢ ≤ 1). Informational only — survey unit pass/fail is driven by the WRS / Sign Test result and EMC check above; SOF is surfaced for the regulator-facing report. Terms with dcglSource='survey_fallback' use the survey-wide dcglW because no per-nuclide default exists in the dictionary.",
+        }
+      : null;
+
+    // ── DCGL fraction (single-nuclide informational) ──────────────────────────
+    // Retained as a precise single-nuclide reading even after SOF restoration:
+    // when the survey unit declares a `nuclideType`, this surfaces the mean /
+    // dcglW ratio for the unit's primary nuclide regardless of how many
+    // measurement-level nuclide tags exist. Useful for survey units that are
+    // single-nuclide by design (where SOF would always have only 1 term).
     const meanConcAll = m_count > 0 ? svValues.reduce((a, b) => a + b, 0) / m_count : 0;
     const dcglFractionCheck = (unit.nuclideType && Number.isFinite(dcglW) && dcglW > 0)
       ? {
@@ -409,7 +465,7 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
           dcglW,
           fraction: +(meanConcAll / dcglW).toFixed(4),
           passed: meanConcAll <= dcglW,
-          note: "Single-nuclide DCGL fraction (informational). True multi-nuclide SOF per NUREG-1575 §4.4.2 requires per-measurement nuclide tagging in radiationMeasurementsTable, which the current schema does not provide.",
+          note: "Single-nuclide DCGL fraction (informational, scoped to the unit's primary nuclide). For mixed-nuclide units see sofCheck.",
         }
       : null;
 
@@ -444,8 +500,8 @@ router.post("/marssim/units/:unitId/statistical-test", async (req, res) => {
       testDetails,
       dcglWComparison: { mean: +mean.toFixed(2), max: +max.toFixed(2), exceedances },
       emcCheck: { hotspotCount: hotspots.length, maxValue: +max.toFixed(2), dcglEmc: survey?.dcglEmc ?? null, passed: !emcFail },
-      sofCheck: null,                        // see Sweep 21 BUG #7 — schema cannot support multi-nuclide SOF
-      dcglFractionCheck,                     // single-nuclide DCGL fraction (informational, when unit.nuclideType is set)
+      sofCheck,                              // multi-nuclide Sum of Fractions per NUREG-1575 §4.4.2 (informational; null when <2 distinct nuclides)
+      dcglFractionCheck,                     // single-nuclide DCGL fraction for unit.nuclideType (informational)
       decisionBasis: finalPass
         ? `${classification} survey unit ${testType.split("—")[0].trim()} PASS. ${referenceAreaCount > 0 ? `W_s ≤ W_critical at n=${referenceAreaCount} background, m=${m_count} survey measurements.` : `p-value ≤ α, m=${m_count} measurements.`} No EMC violations. Unit may proceed to Final Status Survey documentation.`
         : emcFail

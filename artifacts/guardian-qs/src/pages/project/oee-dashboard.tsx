@@ -72,11 +72,19 @@ export default function OeeDashboard() {
   });
 
   const addMut = useMutation({
-    mutationFn: (body: typeof EMPTY) =>
-      fetch(`${API_BASE}/api/projects/${projectId}/oee-records`, {
+    mutationFn: (body: typeof EMPTY) => {
+      // Sweep 21 BATCH 5 future-sweep item #3: strip the now-server-derived
+      // `oeePct` field from the request body. The server computes the OEE
+      // composite from availabilityPct × performancePct × qualityPct and
+      // ignores any client-supplied `oeePct`. The local form still carries
+      // `oeePct` for the live preview field (auto-calc readout in the form
+      // input at L220) — we just don't transmit it.
+      const { oeePct: _drop, ...sanitized } = body;
+      return fetch(`${API_BASE}/api/projects/${projectId}/oee-records`, {
         method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }).then(r => r.json()),
+        body: JSON.stringify(sanitized),
+      }).then(r => r.json());
+    },
     onSuccess: (res) => {
       if (res.ok) {
         qc.invalidateQueries({ queryKey: ["oee-records", projectId] });

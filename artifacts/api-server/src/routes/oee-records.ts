@@ -29,9 +29,21 @@ function clampPct(v: unknown): number {
   return n;
 }
 
+// Validate a percent input strictly: returns the numeric value when it is a
+// finite number in [0, 100], otherwise returns null. Used by the ?strict=true
+// branch of the OEE POST so out-of-range inputs reject with a 400 instead of
+// being silently clamped (Sweep 21 BATCH 5, future-sweep item #2).
+function validatePctStrict(v: unknown): number | null {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  if (n < 0 || n > 100) return null;
+  return n;
+}
+
 router.post("/projects/:projectId/oee-records", async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const strict = req.query.strict === "true" || req.query.strict === "1";
     const {
       lineName, recordDate, shift, plannedTimeMin,
       availabilityPct, performancePct, qualityPct,
@@ -48,11 +60,33 @@ router.post("/projects/:projectId/oee-records", async (req, res) => {
     // arbitrary `oeePct` body field with `Number(oeePct) || 0`, which would
     // silently store 0 on missing input AND allow the three components to drift
     // inconsistent with the stored composite (e.g. A=80, P=90, Q=95, oeePct=42
-    // would all coexist, breaking dashboard rollups). Components are also
-    // clamped to [0, 100] to reject out-of-range inputs before the multiply.
-    const aPct = clampPct(availabilityPct);
-    const pPct = clampPct(performancePct);
-    const qPct = clampPct(qualityPct);
+    // would all coexist, breaking dashboard rollups).
+    //
+    // Sweep 21 BATCH 5 future-sweep item #2: optional strict-mode validation.
+    // When `?strict=true` is passed the route returns 400 on any out-of-range
+    // (negative, >100, or non-numeric) input instead of silently clamping.
+    // Default behaviour remains the silent clamp so existing UI flows that
+    // rely on data continuity (free-text typing, paste of "95.5%", etc.) are
+    // not broken — strict mode is opt-in for new clients that want hard
+    // validation, e.g. CSV import paths or AI-driven bulk loaders.
+    let aPct: number, pPct: number, qPct: number;
+    if (strict) {
+      const aStrict = validatePctStrict(availabilityPct);
+      const pStrict = validatePctStrict(performancePct);
+      const qStrict = validatePctStrict(qualityPct);
+      if (aStrict === null || pStrict === null || qStrict === null) {
+        return res.status(400).json({
+          error: "validation_failed",
+          message: "strict mode: availabilityPct, performancePct, and qualityPct must each be a finite number in [0, 100].",
+          received: { availabilityPct, performancePct, qualityPct },
+        });
+      }
+      aPct = aStrict; pPct = pStrict; qPct = qStrict;
+    } else {
+      aPct = clampPct(availabilityPct);
+      pPct = clampPct(performancePct);
+      qPct = clampPct(qualityPct);
+    }
     const oeePct = +((aPct * pPct * qPct) / 10000).toFixed(2);
 
     const [row] = await db.insert(oeeRecordTable).values({
