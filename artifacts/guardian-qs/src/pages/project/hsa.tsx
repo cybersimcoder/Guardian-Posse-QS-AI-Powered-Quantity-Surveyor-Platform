@@ -21,6 +21,7 @@ import {
   Building2, FlaskConical, Plus, Trash2, Info,
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -489,6 +490,8 @@ export default function HSABuilder() {
           </div>
         </CardContent>
       </Card>
+
+      <RegContextPanel pageContext="risk" title="DOE PC/PM — Hazard Site Assessment Regs" />
     </div>
   );
 }

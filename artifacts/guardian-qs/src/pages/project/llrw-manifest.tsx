@@ -22,6 +22,7 @@
 import { useState } from "react";
 import { useParams } from "wouter";
 import { HubAutoFill } from "@/components/HubAutoFill";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   Truck, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Info, AlertTriangle, Plus, Trash2, Package, Shield, FileText,
@@ -480,6 +481,8 @@ export default function LLRWManifest() {
           </Card>
         );
       })}
+
+      <RegContextPanel pageContext="waste" title="DOE PC/PM — LLRW Manifest & Transport Regs" />
     </div>
   );
 }

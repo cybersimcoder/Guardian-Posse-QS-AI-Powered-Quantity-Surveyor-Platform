@@ -14,6 +14,7 @@ import {
   Trash2, PlusCircle, Info,
 } from "lucide-react";
 import AIInsightPanel from "@/components/AIInsightPanel";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -634,6 +635,8 @@ export default function ProgressClaims() {
       />
 
       <AIInsightPanel projectId={projectId} page="claims" />
+
+      <RegContextPanel pageContext="claims" title="DOE PC/PM — Cost & Progress Claims Regs" />
     </div>
   );
 }

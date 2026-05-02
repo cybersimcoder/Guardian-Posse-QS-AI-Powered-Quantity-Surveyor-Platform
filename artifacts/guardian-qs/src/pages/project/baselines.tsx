@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "wouter";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   Layers, Plus, Loader2, XCircle, Lock, Unlock, Trash2,
   CheckCircle2, ClipboardCheck, Clock, ShieldCheck, ShieldAlert,
@@ -1114,6 +1115,8 @@ export default function BaselinesPage() {
         })()}
 
       </div>
+
+      <RegContextPanel pageContext="controls" title="DOE PC/PM — Performance Baseline Regs" />
     </div>
   );
 }

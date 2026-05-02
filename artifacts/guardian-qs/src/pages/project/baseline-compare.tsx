@@ -12,6 +12,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   ArrowRightLeft, Upload, X, ChevronDown, ChevronUp,
   AlertTriangle, CheckCircle2,
@@ -869,6 +870,8 @@ export default function BaselineComparePage() {
           </div>
         )}
       </div>
+
+      <RegContextPanel pageContext="controls" title="DOE PC/PM — Baseline Change Control Regs" />
     </div>
   );
 }

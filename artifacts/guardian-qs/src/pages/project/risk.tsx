@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, Plus, X, TrendingUp, TrendingDown, Minus,
@@ -1168,6 +1169,8 @@ export default function RiskRegister() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RegContextPanel pageContext="risk" title="DOE PC/PM — Risk Management Regs" />
     </div>
   );
 }

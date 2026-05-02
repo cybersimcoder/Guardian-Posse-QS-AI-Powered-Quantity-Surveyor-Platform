@@ -16,6 +16,7 @@
 import { useState } from "react";
 import { useParams } from "wouter";
 import { AIAssistButton } from "@/components/AIAssistButton";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import {
   HardHat, Printer, CheckCircle2, AlertCircle, ChevronDown, ChevronUp,
   Shield, Trash2, ClipboardList, Activity, AlertTriangle, Layers, Info, Plus,
@@ -503,6 +504,8 @@ export default function DWPPage() {
           </p>
         </CardContent>
       </Card>
+
+      <RegContextPanel pageContext="documents" title="DOE PC/PM — Documented Work Plan Regs" />
     </div>
   );
 }

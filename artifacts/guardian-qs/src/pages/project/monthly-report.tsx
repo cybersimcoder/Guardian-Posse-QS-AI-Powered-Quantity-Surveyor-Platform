@@ -23,6 +23,7 @@ import {
   CalendarDays, Activity, ArrowLeft, BarChart2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -616,6 +617,7 @@ export default function MonthlyReport() {
           <span>Generated: {reportDate} · Project ID: {id} · Guardian QS Platform</span>
         </div>
 
+        <RegContextPanel pageContext="report" title="DOE PC/PM — Monthly Project Report Regs" />
       </div>
     </>
   );

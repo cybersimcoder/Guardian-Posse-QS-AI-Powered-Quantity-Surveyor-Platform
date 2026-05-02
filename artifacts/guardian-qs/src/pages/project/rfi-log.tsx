@@ -20,6 +20,7 @@ import {
   AlertTriangle, XCircle, Filter, X, Save, ChevronDown, Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -370,6 +371,8 @@ export default function RFILog() {
           </table>
         </div>
       )}
+
+      <RegContextPanel pageContext="documents" title="DOE PC/PM — RFI & Communication Regs" />
     </div>
   );
 }

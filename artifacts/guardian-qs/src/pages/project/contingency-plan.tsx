@@ -21,6 +21,7 @@ import {
   Phone, Shield, Users, Activity, Info, FileText, Radio,
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -352,6 +353,8 @@ export default function ContingencyPlan() {
           </div>
         </CardContent>
       </Card>
+
+      <RegContextPanel pageContext="risk" title="DOE PC/PM — Contingency & Risk Regs" />
     </div>
   );
 }

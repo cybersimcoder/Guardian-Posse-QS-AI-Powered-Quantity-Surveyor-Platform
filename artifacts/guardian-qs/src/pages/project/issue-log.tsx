@@ -6,6 +6,7 @@ import {
   Trash2, ArrowRight, Info, ShieldAlert, DollarSign, Calendar,
   ChevronDown, ChevronUp, ExternalLink, FileWarning,
 } from "lucide-react";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -495,6 +496,8 @@ export default function IssueLog() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RegContextPanel pageContext="general" title="DOE PC/PM — Issue & Corrective Action Regs" />
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
   XCircle, RefreshCw, Filter, ChevronDown, Send, FileText, X, Save,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RegContextPanel } from "@/components/RegContextPanel";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -319,6 +320,8 @@ export default function SubmittalRegister() {
           </table>
         </div>
       )}
+
+      <RegContextPanel pageContext="documents" title="DOE PC/PM — Submittals & Document Control Regs" />
     </div>
   );
 }
