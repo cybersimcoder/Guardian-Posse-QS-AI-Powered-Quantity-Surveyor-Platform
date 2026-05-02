@@ -871,7 +871,7 @@ export function exportMarsSimStatusPDF(data: any) {
     // Sign Test result panel
     const st = af.signTest;
     if (st) {
-      const passColor: [number, number, number] = st.pass ? TEAL_P : RED_P;
+      const passColor: [number, number, number] = st.pass === null ? SLATE : st.pass ? TEAL_P : RED_P;
       doc.setFillColor(...CARD_BG);
       doc.roundedRect(14, y, pageW - 28, 26, 2, 2, "F");
       doc.setDrawColor(...passColor);
@@ -892,7 +892,7 @@ export function exportMarsSimStatusPDF(data: any) {
         ["k (exceed DCGL_W)", String(st.k ?? "—")],
         ["Z = (2k−n)/√n", st.Z != null ? st.Z.toFixed(4) : "—"],
         ["Z_crit (α=0.05)", String(st.zCrit ?? "1.645")],
-        ["Verdict", st.pass ? "PASS" : "FAIL"],
+        ["Verdict", st.pass === null ? "N/A" : st.pass ? "PASS" : "FAIL"],
       ];
       const colW = (pageW - 46) / vals.length;
       vals.forEach(([label, val], i) => {
