@@ -295,61 +295,104 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@gmail.com", "cpweaeo@gmail.com"]);
   const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
 
-  type NavItem = { name: string; path: string; icon: React.ElementType; highlight?: string };
-  type NavGroup = { label: string; items: NavItem[] };
+  type NavItem = { name: string; path: string; icon: React.ElementType };
+  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald";
+  type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
+
+  const GROUP_STYLES: Record<GroupColor, {
+    dot: string; label: string;
+    text: string; hover: string;
+    active: string; icon: string; iconHover: string; iconActive: string;
+  }> = {
+    default: {
+      dot: "bg-zinc-500",      label: "text-emerald-400/80",
+      text: "text-zinc-300",   hover: "hover:bg-emerald-500/5 hover:text-emerald-200",
+      active: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+      icon: "text-zinc-400",   iconHover: "group-hover:text-emerald-300", iconActive: "text-emerald-400",
+    },
+    sky: {
+      dot: "bg-sky-500",       label: "text-sky-400/80",
+      text: "text-sky-300/80", hover: "hover:bg-sky-500/10 hover:text-sky-200",
+      active: "bg-sky-500/10 text-sky-300 border border-sky-500/20",
+      icon: "text-sky-400/60", iconHover: "group-hover:text-sky-300", iconActive: "text-sky-400",
+    },
+    orange: {
+      dot: "bg-orange-500",       label: "text-orange-400/80",
+      text: "text-orange-300/80", hover: "hover:bg-orange-500/10 hover:text-orange-200",
+      active: "bg-orange-500/10 text-orange-300 border border-orange-500/20",
+      icon: "text-orange-400/60", iconHover: "group-hover:text-orange-300", iconActive: "text-orange-400",
+    },
+    amber: {
+      dot: "bg-amber-400",       label: "text-amber-400/80",
+      text: "text-amber-300/80", hover: "hover:bg-amber-500/10 hover:text-amber-200",
+      active: "bg-amber-500/10 text-amber-300 border border-amber-500/20",
+      icon: "text-amber-400/60", iconHover: "group-hover:text-amber-300", iconActive: "text-amber-400",
+    },
+    emerald: {
+      dot: "bg-emerald-500",       label: "text-emerald-400/80",
+      text: "text-emerald-300/80", hover: "hover:bg-emerald-500/10 hover:text-emerald-200",
+      active: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+      icon: "text-emerald-400/60", iconHover: "group-hover:text-emerald-300", iconActive: "text-emerald-400",
+    },
+  };
 
   const globalNavGroups: NavGroup[] = [
     {
       label: "Platform",
+      color: "default",
       items: [
-        { name: "All Projects",           path: "/",              icon: LayoutDashboard },
-        { name: "System Reports",         path: "/reports",       icon: FileText },
-        { name: "Project Calendar",       path: "/calendar",      icon: CalendarDays,  highlight: "teal" },
-        { name: "Command Log",            path: "/command-log",   icon: NotebookPen },
+        { name: "All Projects",   path: "/",            icon: LayoutDashboard },
+        { name: "System Reports", path: "/reports",     icon: FileText },
+        { name: "Project Calendar", path: "/calendar",  icon: CalendarDays },
+        { name: "Command Log",    path: "/command-log", icon: NotebookPen },
       ],
     },
     {
       label: "AI Intelligence",
+      color: "sky",
       items: [
         { name: "Project Data Hub",        path: "/project-data-hub",      icon: Database },
         { name: "Document Intelligence",   path: "/documents",             icon: FileCode2 },
-        { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network,   highlight: "teal" },
-        { name: "Database Intelligence",   path: "/database-intelligence", icon: Database,  highlight: "teal" },
-        { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles,  highlight: "teal" },
-        { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search,     highlight: "blue"  },
-        { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck, highlight: "orange" },
+        { name: "Knowledge Graph",         path: "/knowledge-graph",       icon: Network },
+        { name: "Database Intelligence",   path: "/database-intelligence", icon: Database },
+        { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles },
+        { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search },
+        { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck },
       ],
     },
     {
       label: "NRC Document Builders",
+      color: "orange",
       items: [
-        { name: "PSDAR Builder",           path: "/psdar-builder",       icon: BookOpen,    highlight: "orange" },
-        { name: "LTP Builder",             path: "/ltp-builder",         icon: FileText,    highlight: "orange" },
-        { name: "Funding Plan Report",     path: "/funding-plan",        icon: DollarSign,  highlight: "orange" },
-        { name: "LT Readiness Checklist",  path: "/lt-checklist",        icon: CheckSquare, highlight: "orange" },
-        { name: "50.82 Certifications",    path: "/certifications-5082",         icon: FileCode2,     highlight: "orange" },
-        { name: "License Termination Rpt", path: "/license-termination-report",   icon: CheckSquare,   highlight: "orange" },
-        { name: "License Amendment (LAR)", path: "/license-amendment-request",    icon: FileText,      highlight: "orange" },
-        { name: "PSDAR Annual Update",     path: "/psdar-annual-update",          icon: RefreshCw,     highlight: "orange" },
+        { name: "PSDAR Builder",           path: "/psdar-builder",              icon: BookOpen },
+        { name: "LTP Builder",             path: "/ltp-builder",                icon: FileText },
+        { name: "Funding Plan Report",     path: "/funding-plan",               icon: DollarSign },
+        { name: "LT Readiness Checklist",  path: "/lt-checklist",               icon: CheckSquare },
+        { name: "50.82 Certifications",    path: "/certifications-5082",        icon: FileCode2 },
+        { name: "License Termination Rpt", path: "/license-termination-report", icon: CheckSquare },
+        { name: "License Amendment (LAR)", path: "/license-amendment-request",  icon: FileText },
+        { name: "PSDAR Annual Update",     path: "/psdar-annual-update",        icon: RefreshCw },
       ],
     },
     {
       label: "ALARA & Dose Compliance",
+      color: "orange",
       items: [
-        { name: "Occupational Dose / ALARA",  path: "/occupational-dose",  icon: Radiation,   highlight: "orange" },
+        { name: "Occupational Dose / ALARA", path: "/occupational-dose", icon: Radiation },
       ],
     },
     {
       label: "Community",
+      color: "default",
       items: [
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
         ...(isAdminUser ? [
           { name: "Lead Capture", path: "/leads", icon: Mail },
-          { name: "Admin Panel",  path: "/admin", icon: Lock, highlight: "teal" },
+          { name: "Admin Panel",  path: "/admin", icon: Lock },
         ] : []),
-        { name: "Settings",          path: "/settings", icon: Settings },
-        { name: "Legal & Compliance",path: "/legal",    icon: Scale },
+        { name: "Settings",           path: "/settings", icon: Settings },
+        { name: "Legal & Compliance", path: "/legal",    icon: Scale },
       ],
     },
   ];
@@ -357,53 +400,63 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const projectNavGroups: NavGroup[] = projectId ? [
     {
       label: `Project #${projectId}`,
+      color: "default",
       items: [
-        { name: "Project Overview",      path: `/projects/${projectId}`,              icon: HardHat },
-        { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`,  icon: NotebookPen, highlight: "orange" },
-        { name: "Ask Agent",             path: `/projects/${projectId}/ask`,           icon: MessageSquare },
+        { name: "Project Overview", path: `/projects/${projectId}`, icon: HardHat },
+      ],
+    },
+    {
+      label: "AI & Intelligence",
+      color: "sky",
+      items: [
+        { name: "Intelligence Notebook", path: `/projects/${projectId}/intel-notes`, icon: NotebookPen },
+        { name: "Ask Agent",             path: `/projects/${projectId}/ask`,          icon: MessageSquare },
       ],
     },
     {
       label: "Field Operations",
+      color: "emerald",
       items: [
-        { name: "Photo Library",      path: `/projects/${projectId}/photos`,       icon: Camera },
-        { name: "Measurement & BOQ",  path: `/projects/${projectId}/measurements`, icon: LineChart },
-        { name: "Progress Claims",    path: `/projects/${projectId}/claims`,       icon: FileSpreadsheet },
+        { name: "Photo Library",     path: `/projects/${projectId}/photos`,       icon: Camera },
+        { name: "Measurement & BOQ", path: `/projects/${projectId}/measurements`, icon: LineChart },
+        { name: "Progress Claims",   path: `/projects/${projectId}/claims`,       icon: FileSpreadsheet },
       ],
     },
     {
       label: "Radiation & NRC Compliance",
+      color: "orange",
       items: [
-        { name: "Historical Site Assessment", path: `/projects/${projectId}/hsa`,              icon: BookOpen,      highlight: "orange" },
-        { name: "MARSSIM Surveys",            path: `/projects/${projectId}/marssim`,          icon: Shield,        highlight: "orange" },
-        { name: "ALARA Dose Tracking",        path: `/projects/${projectId}/alara`,            icon: Zap,           highlight: "orange" },
-        { name: "Radiation Work Permits",     path: `/projects/${projectId}/rwp`,              icon: ShieldCheck,   highlight: "orange" },
-        { name: "Survey Unit Classes",        path: `/projects/${projectId}/survey-units`,     icon: Grid3x3,       highlight: "orange" },
-        { name: "Survey Plan & DQO",          path: `/projects/${projectId}/survey-plan`,      icon: ClipboardList, highlight: "orange" },
-        { name: "D&D Work Plan (DWP)",        path: `/projects/${projectId}/dwp`,              icon: HardHat,       highlight: "orange" },
-        { name: "Char Survey Report",         path: `/projects/${projectId}/char-survey`,      icon: FlaskConical,  highlight: "orange" },
-        { name: "Waste Char Report",          path: `/projects/${projectId}/waste-char`,       icon: Trash2,        highlight: "orange" },
-        { name: "Remediation Verification",   path: `/projects/${projectId}/remediation-verify`, icon: CheckSquare, highlight: "orange" },
-        { name: "Final Status Survey Rpt",    path: `/projects/${projectId}/fssr`,             icon: FileText,      highlight: "orange" },
-        { name: "Contingency Plan",           path: `/projects/${projectId}/contingency-plan`,  icon: ShieldAlert,    highlight: "orange" },
-        { name: "RP Annual Report",           path: `/projects/${projectId}/rp-annual-report`,  icon: Activity,       highlight: "orange" },
-        { name: "Restricted Release (20.1403)", path: `/projects/${projectId}/restricted-release`, icon: Shield,      highlight: "orange" },
-        { name: "LLRW Shipping Manifest",     path: `/projects/${projectId}/llrw-manifest`,     icon: FileSpreadsheet,highlight: "orange" },
+        { name: "Historical Site Assessment",   path: `/projects/${projectId}/hsa`,                  icon: BookOpen },
+        { name: "MARSSIM Surveys",              path: `/projects/${projectId}/marssim`,              icon: Shield },
+        { name: "ALARA Dose Tracking",          path: `/projects/${projectId}/alara`,                icon: Zap },
+        { name: "Radiation Work Permits",       path: `/projects/${projectId}/rwp`,                  icon: ShieldCheck },
+        { name: "Survey Unit Classes",          path: `/projects/${projectId}/survey-units`,         icon: Grid3x3 },
+        { name: "Survey Plan & DQO",            path: `/projects/${projectId}/survey-plan`,          icon: ClipboardList },
+        { name: "D&D Work Plan (DWP)",          path: `/projects/${projectId}/dwp`,                  icon: HardHat },
+        { name: "Char Survey Report",           path: `/projects/${projectId}/char-survey`,          icon: FlaskConical },
+        { name: "Waste Char Report",            path: `/projects/${projectId}/waste-char`,           icon: Trash2 },
+        { name: "Remediation Verification",     path: `/projects/${projectId}/remediation-verify`,   icon: CheckSquare },
+        { name: "Final Status Survey Rpt",      path: `/projects/${projectId}/fssr`,                 icon: FileText },
+        { name: "Contingency Plan",             path: `/projects/${projectId}/contingency-plan`,     icon: ShieldAlert },
+        { name: "RP Annual Report",             path: `/projects/${projectId}/rp-annual-report`,     icon: Activity },
+        { name: "Restricted Release (20.1403)", path: `/projects/${projectId}/restricted-release`,   icon: Shield },
+        { name: "LLRW Shipping Manifest",       path: `/projects/${projectId}/llrw-manifest`,        icon: FileSpreadsheet },
       ],
     },
     {
       label: "Risk & Project Controls",
+      color: "amber",
       items: [
-        { name: "Cybersecurity",       path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck,   highlight: "orange" },
-        { name: "Risk Register",       path: `/projects/${projectId}/risk`,             icon: ShieldAlert,   highlight: "orange" },
-        { name: "Issue Log",           path: `/projects/${projectId}/issue-log`,        icon: AlertTriangle, highlight: "orange" },
-        { name: "Risk Report",         path: `/projects/${projectId}/risk-report`,      icon: FileText,      highlight: "orange" },
-        { name: "Project Timeline",    path: `/projects/${projectId}/timeline`,         icon: CalendarDays,  highlight: "teal" },
-        { name: "Monte Carlo Analysis",path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp,    highlight: "orange" },
-        { name: "Supply Chain Intel",  path: `/projects/${projectId}/supply-chain`,     icon: Network,       highlight: "orange" },
-        { name: "Baseline Management", path: `/projects/${projectId}/baselines`,        icon: Layers,        highlight: "orange" },
-        { name: "Baseline Comparison", path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft,highlight: "orange" },
-        { name: "Calculation Report",  path: `/projects/${projectId}/report`,           icon: FileText,      highlight: "orange" },
+        { name: "Cybersecurity",        path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck },
+        { name: "Risk Register",        path: `/projects/${projectId}/risk`,             icon: ShieldAlert },
+        { name: "Issue Log",            path: `/projects/${projectId}/issue-log`,        icon: AlertTriangle },
+        { name: "Risk Report",          path: `/projects/${projectId}/risk-report`,      icon: FileText },
+        { name: "Project Timeline",     path: `/projects/${projectId}/timeline`,         icon: CalendarDays },
+        { name: "Monte Carlo Analysis", path: `/projects/${projectId}/monte-carlo`,      icon: TrendingUp },
+        { name: "Supply Chain Intel",   path: `/projects/${projectId}/supply-chain`,     icon: Network },
+        { name: "Baseline Management",  path: `/projects/${projectId}/baselines`,        icon: Layers },
+        { name: "Baseline Comparison",  path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft },
+        { name: "Calculation Report",   path: `/projects/${projectId}/report`,           icon: FileText },
       ],
     },
   ] : [];
@@ -455,83 +508,73 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       <div className="flex-1 overflow-y-auto px-4 py-2 space-y-6">
 
         {/* Project Nav — grouped */}
-        {projectId && projectNavGroups.map((group) => (
-          <div key={group.label}>
-            <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
-              {group.label}
-            </h2>
-            <nav className="space-y-0.5">
-              {group.items.map((item) => {
-                const isActive = location === item.path ||
-                  (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
-                const isOrange = item.highlight === "orange";
-                return (
-                  <Link
-                    key={item.path}
-                    href={item.path}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                      isActive
-                        ? "bg-orange-500/10 text-orange-400 border border-orange-500/20"
-                        : isOrange
-                        ? "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
-                        : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
-                    )}
-                  >
-                    <item.icon className={cn(
-                      "w-4 h-4 shrink-0",
-                      isActive ? "text-orange-400"
-                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
-                      : "text-zinc-400 group-hover:text-emerald-300"
-                    )} />
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
+        {projectId && projectNavGroups.map((group) => {
+          const s = GROUP_STYLES[group.color ?? "default"];
+          return (
+            <div key={group.label}>
+              <h2 className={cn("text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5", s.label)}>
+                <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", s.dot)} />
+                {group.label}
+              </h2>
+              <nav className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = location === item.path ||
+                    (item.path !== `/projects/${projectId}` && location.startsWith(item.path));
+                  return (
+                    <Link
+                      key={item.path}
+                      href={item.path}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                        isActive ? s.active : cn(s.text, s.hover)
+                      )}
+                    >
+                      <item.icon className={cn(
+                        "w-4 h-4 shrink-0",
+                        isActive ? s.iconActive : cn(s.icon, s.iconHover)
+                      )} />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          );
+        })}
 
         {/* Global Nav — grouped */}
-        {globalNavGroups.map((group) => (
-          <div key={group.label}>
-            <h2 className="text-[10px] font-mono font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-2">
-              {group.label}
-            </h2>
-            <nav className="space-y-0.5">
-              {group.items.map((item) => {
-                const isActive = location === item.path;
-                const isOrange = item.highlight === "orange";
-                const isBlue = item.highlight === "blue";
-                return (
-                  <Link
-                    key={item.path}
-                    href={item.path}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
-                      isActive
-                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                        : isOrange
-                        ? "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
-                        : isBlue
-                        ? "text-sky-300/80 hover:bg-sky-500/10 hover:text-sky-200"
-                        : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
-                    )}
-                  >
-                    <item.icon className={cn(
-                      "w-4 h-4 shrink-0",
-                      isActive ? "text-emerald-400"
-                      : isOrange ? "text-orange-400/60 group-hover:text-orange-300"
-                      : isBlue ? "text-sky-400/60 group-hover:text-sky-300"
-                      : "text-zinc-400 group-hover:text-emerald-300"
-                    )} />
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
+        {globalNavGroups.map((group) => {
+          const s = GROUP_STYLES[group.color ?? "default"];
+          return (
+            <div key={group.label}>
+              <h2 className={cn("text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5", s.label)}>
+                <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", s.dot)} />
+                {group.label}
+              </h2>
+              <nav className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = location === item.path;
+                  return (
+                    <Link
+                      key={item.path}
+                      href={item.path}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
+                        isActive ? s.active : cn(s.text, s.hover)
+                      )}
+                    >
+                      <item.icon className={cn(
+                        "w-4 h-4 shrink-0",
+                        isActive ? s.iconActive : cn(s.icon, s.iconHover)
+                      )} />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          );
+        })}
 
         {/* Pro Tools */}
         <div>

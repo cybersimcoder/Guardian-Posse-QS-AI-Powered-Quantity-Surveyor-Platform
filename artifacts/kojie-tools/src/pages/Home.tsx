@@ -60,6 +60,8 @@ const NUCLEAR_TOOLS: ToolDef[] = [
   { slug: "confined-space-classifier",    label: "Confined Space Classifier",     desc: "OSHA 1910.146 PRCS vs. NPCS determination — atmospheric monitoring requirements and entry permit checklist", icon: <AlertTriangle className="w-5 h-5" />, onlyFree: true },
   { slug: "transport-index-calculator",  label: "RAM Transport Index Calculator", desc: "TI = H_1m via ISL · White-I / Yellow-II / Yellow-III label · A1/A2 table (29 nuclides) · Excepted / Type A / Type B package — 49 CFR 173.403, 173.416, 173.431", icon: <Truck className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "respiratory-protection-advisor", label: "Respiratory Protection Advisor", desc: "Air concentration / DAC fraction → required APF → N95 / half-face / full-face / PAPR / SCBA selection — OSHA 29 CFR 1910.134 Table I / 10 CFR 20 App B / NRC RG 8.15", icon: <Wind className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "occupational-dose-ledger",      label: "Occupational Dose Ledger",       desc: "TLD/badge quarterly tracking: TEDE, lens, extremity, shallow dose — ALARA Action Level tiers (NRC RG 8.29: AL-1 = 500 mrem; AL-2 = 1,500 mrem), projected annual dose, 5-year cumulative per 10 CFR 20.2104, DAC-hours log per 10 CFR 835.209", icon: <Activity className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "neshaps-stack-screener",        label: "NESHAPs Radionuclide Stack Screener", desc: "Screening EDE from airborne radionuclide releases — FGR-12 inhalation + FGR-13 ground-shine pathways, EPA Pasquill-Gifford χ/Q at 100m–5km. Compare to 10 mrem/yr limit (40 CFR 61 Subpart H/I). Conservative screener for CAP-88 go/no-go decision.", icon: <Wind className="w-5 h-5" />, hot: true, onlyFree: true },
 ];
 
 const ELECTRICAL_TOOLS: ToolDef[] = [
@@ -259,6 +261,7 @@ const CYBERSECURITY_TOOLS: ToolDef[] = [
   { slug: "http-security-headers",  label: "HTTP Security Headers Analyzer",   desc: "Paste response headers → OWASP grade (A–F), CSP analysis, HSTS check, X-Frame-Options, Referrer-Policy, Permissions-Policy — recommended value for every missing header", icon: <Eye className="w-5 h-5" /> },
   { slug: "ip-classifier",          label: "IP Address Classifier",            desc: "Any IPv4 → RFC category (private/loopback/APIPA/CGNAT/multicast/documentation/public), binary+hex, reverse PTR, firewall recommendation — incident response ready", icon: <Network className="w-5 h-5" /> },
   { slug: "port-risk",              label: "Firewall Port Risk Reference",      desc: "26 critical ports with risk level (Critical–Low), exploit history, and block/allow recommendation — RDP, SMB, Redis, MongoDB, Docker API, Elasticsearch. NIST 800-171 mapped.", icon: <Layers className="w-5 h-5" /> },
+  { slug: "nerc-cip-classifier",    label: "NERC CIP-002 BES Cyber Classifier", desc: "CIP-002-5.1a Attachment 1 questionnaire: 6 High Impact + 6 Medium Impact criteria → High/Medium/Low classification → required CIP-003 through CIP-014 standards matrix → audit-ready citation. Nuclear BES cross-reference: 10 CFR 73.54 / NRC RG 5.71 dual-authority alert.", icon: <ShieldCheck className="w-5 h-5" />, hot: true },
 ];
 
 const CARPENTER_TOOLS: ToolDef[] = [

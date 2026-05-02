@@ -99,6 +99,9 @@ import NistCsfAssessor from "@/pages/NistCsfAssessor";
 import Iec62443SlAssessor from "@/pages/Iec62443SlAssessor";
 import NistAiRmf from "@/pages/NistAiRmf";
 import NuclearCyberScreener from "@/pages/NuclearCyberScreener";
+import NercCipClassifier from "@/pages/NercCipClassifier";
+import OccupationalDoseLedger from "@/pages/OccupationalDoseLedger";
+import NeshapsStackScreener from "@/pages/NeshapsStackScreener";
 import MetaPromptBuilder from "@/pages/MetaPromptBuilder";
 import TechStackAdvisor from "@/pages/TechStackAdvisor";
 import IdeaEngineering from "@/pages/IdeaEngineering";
@@ -417,6 +420,9 @@ function Router() {
           <Route path="/iec62443-sl-assessor" component={Iec62443SlAssessor} />
           <Route path="/nist-ai-rmf" component={NistAiRmf} />
           <Route path="/nuclear-cyber-screener" component={NuclearCyberScreener} />
+          <Route path="/nerc-cip-classifier" component={NercCipClassifier} />
+          <Route path="/occupational-dose-ledger" component={OccupationalDoseLedger} />
+          <Route path="/neshaps-stack-screener" component={NeshapsStackScreener} />
           <Route path="/idea-engineering" component={IdeaEngineering} />
           <Route path="/meta-prompt-builder" component={MetaPromptBuilder} />
           <Route path="/tech-stack-advisor" component={TechStackAdvisor} />
