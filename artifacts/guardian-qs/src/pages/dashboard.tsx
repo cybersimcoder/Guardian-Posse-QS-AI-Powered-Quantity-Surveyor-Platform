@@ -32,6 +32,15 @@ const AUTOSPEC_TOOLS = [
   { key: "pid-tuning",          label: "PID Tuning",            iconColor: "text-emerald-400",iconBg: "bg-emerald-400/10",tools: ["IMC / Ziegler-Nichols", "Cohen-Coon", "Loop Response"] },
 ];
 
+const CYBER_GOV_TOOLS = [
+  { key: "nist-csf-assessment",    label: "NIST CSF 2.0",         color: "text-purple-400", bg: "bg-purple-400/10", regs: ["6 Functions · 22 Categories", "Tiers 1–4 · AI Governance", "EO 14028 / CISA Target T4"] },
+  { key: "iec62443-sl-assessor",   label: "IEC 62443 SL",          color: "text-blue-400",   bg: "bg-blue-400/10",   regs: ["7 Foundational Requirements", "Zone/Conduit SL Gap", "Nuclear CDAs · SCADA · DCS"] },
+  { key: "nist-ai-rmf",            label: "NIST AI RMF",           color: "text-cyan-400",   bg: "bg-cyan-400/10",   regs: ["Govern · Map · Measure · Manage", "EU AI Act Risk Class", "ISO 42001 · EO 14110"] },
+  { key: "nuclear-cyber-screener", label: "10 CFR 73.54 CDA",      color: "text-orange-400", bg: "bg-orange-400/10", regs: ["7-Question CDA Determination", "Security Level 1–4", "NRC RG 5.71 · NEI 08-09 Rev 6"] },
+  { key: "nist-800-171",           label: "NIST 800-171",          color: "text-emerald-400",bg: "bg-emerald-400/10",regs: ["110 Requirements · 14 Families", "CMMC Level 2 Readiness", "CUI Protection"] },
+  { key: "cvss-calculator",        label: "CVSS v3.1",             color: "text-red-400",    bg: "bg-red-400/10",    regs: ["NVD Base Score", "AV·AC·PR·UI·CIA", "Tenable / Qualys Vector"] },
+];
+
 const DISCIPLINES = [
   { key: "nuclear",           label: "Nuclear D&D",         icon: Atom,        iconBg: "bg-primary/10",      iconColor: "text-primary",      tools: ["DCGL Calculator", "WRS / Sign Test", "Waste Classification"] },
   { key: "electrical",        label: "Electrical & I&C",    icon: Zap,         iconBg: "bg-yellow-400/10",   iconColor: "text-yellow-400",   tools: ["Arc Flash Calc", "NEC Wire Sizing", "Motor Circuit"] },
@@ -45,7 +54,7 @@ const DISCIPLINES = [
   { key: "scada-ctrl",        label: "SCADA & Controls",    icon: Gauge,       iconBg: "bg-sky-400/10",      iconColor: "text-sky-400",      tools: ["PID Tuning (IMC/ZN)", "SCADA Tag BW", "Control Loop"] },
   { key: "automation",        label: "Automation",          icon: Cpu,         iconBg: "bg-amber-400/10",    iconColor: "text-amber-400",    tools: ["PLC I/O BOM", "4-20 mA Loop", "RTD · Thermocouple"] },
   { key: "computer",          label: "Network & Electronics", icon: Network,   iconBg: "bg-indigo-400/10",   iconColor: "text-indigo-400",   tools: ["Subnet / VLSM", "TCP Throughput", "Wi-Fi Path Loss"] },
-  { key: "cybersecurity",     label: "Cybersecurity",       icon: Shield,      iconBg: "bg-emerald-500/10",  iconColor: "text-emerald-400",  tools: ["CVSS v3.1", "JWT Decoder", "NIST 800-171"] },
+  { key: "cybersecurity",     label: "Cybersecurity",       icon: Shield,      iconBg: "bg-emerald-500/10",  iconColor: "text-emerald-400",  tools: ["NIST CSF 2.0", "IEC 62443 SL", "AI RMF / 73.54"] },
   { key: "innovation-forge",  label: "Innovation Forge",    icon: Rocket,      iconBg: "bg-indigo-500/10",   iconColor: "text-indigo-400",   tools: ["Meta-Prompt Builder", "Tech Stack Advisor", "GPCybersecurity"] },
 ];
 
@@ -277,6 +286,41 @@ export default function Dashboard() {
               </div>
               <div className={`text-[9px] font-mono transition-colors mt-auto ${d.iconColor} opacity-50 group-hover:opacity-100`}>
                 Open tools →
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Cyber Governance & AI Compliance ─────────────────────────────────── */}
+      <div className="pt-6 border-t border-border/40">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-sm font-bold text-foreground font-mono uppercase tracking-widest">Cyber Governance &amp; AI Compliance</h2>
+            <p className="text-xs text-muted-foreground mt-0.5 font-mono">NIST CSF 2.0 · IEC 62443 · NIST AI RMF · 10 CFR 73.54 · ISO 42001 · EO 14110 — regulation-grounded assessors</p>
+          </div>
+          <a
+            href={`${KOJIE_BASE}/#cybersecurity`}
+            className="text-xs text-emerald-400 hover:underline font-mono flex items-center gap-1"
+          >
+            All Cyber tools <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+          {CYBER_GOV_TOOLS.map(t => (
+            <a
+              key={t.key}
+              href={`${KOJIE_BASE}/${t.key}`}
+              className={`group p-3 rounded-xl border border-border/50 hover:border-current/30 bg-card transition-all duration-200 flex flex-col gap-2 ${t.color}`}
+            >
+              <div className={`self-start px-1.5 py-0.5 rounded text-[9px] font-bold font-mono ${t.bg} ${t.color}`}>{t.label}</div>
+              <div className="space-y-0.5">
+                {t.regs.map(r => (
+                  <div key={r} className="text-[9px] text-muted-foreground/50 leading-snug">{r}</div>
+                ))}
+              </div>
+              <div className={`text-[9px] font-mono transition-colors mt-auto ${t.color} opacity-50 group-hover:opacity-100`}>
+                Assess →
               </div>
             </a>
           ))}
