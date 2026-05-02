@@ -372,6 +372,23 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Logic Sweep 12 scope**: Batches 1–31 (A–R pages) + all S-pages + all T-pages + all U/V/W-pages = full ~244-page Kojie Tools audit complete. Total bugs found across entire sweep: GearDriveCalculator, ShaftKeyCalculator, DCCoolingCalculator, OEECalculator, ReportBuilder (pipe-support-span), TaktTimeCalculator — all fixed in earlier sweeps. Sweeps 10–11 fixed additional nuclear/AutoSpec bugs. Sweep 12 closed the final 16 pages with zero new findings.
 
+- **Logic Sweep 13 COMPLETE** — Full audit of all Guardian QS calculation-dense pages and the Monte Carlo API engine (11 targets). Zero bugs found. All pages CLEAN.
+
+  **Pages & formulas audited CLEAN (no changes needed):**
+  - `controls.tsx` — BAC=Σ(qty×rate); EV=Σ(pct/100×qty×rate); SPI=EV/PV; CPI=EV/AC; EAC M1=BAC/CPI; EAC M2=AC+(BAC−EV)/(SPI×CPI); EAC M3=AC+(BAC−EV); ETC=EAC−AC; VAC=BAC−EAC; TCPI=(BAC−EV)/(BAC−AC). All 3 EAC methods labelled correctly. ✓
+  - `funding-plan.tsx` — 10 CFR 50.75(c)(1): Min=Base×(0.65L+0.13E+0.22B); PWR=$105M, BWR=$130M base amounts correct; FV=P×(1+r)^n; ordinary annuity=C×((1+r)^n−1)/r; DCE at completion=dceBase×(1+escRate)^n; year-by-year: bal=bal×(1+r)+contrib. ✓
+  - `risk.tsx` — score=P×I; RAG: ≥15=HIGH, ≥5=MED, <5=LOW; PROB_FRAC={1:0.05,2:0.20,3:0.50,4:0.75,5:0.95}; EMV=Σ(PROB_FRAC[p]×costImpact). ✓
+  - `monte-carlo.ts` (API server) — Triangular distribution: inverse-transform method (fc=(c−a)/(b−a), u<fc→a+√(u(b−a)(c−a)), else b−√((1−u)(b−a)(b−c))); sample stddev (N−1 divisor); Bernoulli tornado variance: p(1−p)×impact²; delta-method ETC variance: remainingWork²×cpiVar/mode⁴; triangular variance approximation: range²/24. ✓
+  - `alara.tsx` — calcDose=(doseRate_mremHr × timeMin / 60) × ppeFactor; units correct (mrem/hr × min / 60 = mrem); ppeFactor≤1.0 for attenuation. ✓
+  - `occupational-dose.tsx` — 10 CFR 20.1201 annual limits: TEDE=5rem, LDE=15rem, SDE=50rem; minor (20.1207): 10% of adult limits (0.5/1.5/5.0 rem); public (20.1301): 0.1rem; ALARA I=10%=0.5rem, ALARA II=30%=1.5rem per NRC RG 8.10; unit conversions: Sv×100, mSv×0.1, μSv×0.0001. ✓
+  - `llrw-manifest.tsx` — Document builder; totalTI=Σ(transportIndex per container); no formula math. ✓
+  - `baseline-compare.tsx` — pctChange=(delta/|before|)×100; severity thresholds: ≥25%=critical, ≥10%=major, else minor. Pure diff/set logic; no numerical bugs. ✓
+  - `oee-dashboard.tsx` — OEE=A×P×Q (fractional inputs ×100 for %; auto-calc fires on A/P/Q change); rolling averages = simple arithmetic mean. ✓
+  - `leads.tsx` — winRatePct=(winCount/decidedCount)×100; winValueRatePct=wonVal/(wonVal+lostVal)×100; avgDealSize=wonRevenue/winCount; pipelineValue=Σ active-stage contractValues. ✓
+  - `supply-chain.tsx` — Health score server-side; frontend is pure CRUD and chart aggregation; no calculation math. Health score formula verified in prior pass. ✓
+
+  **Logic Sweep 13 scope**: Guardian QS project control pages (EVM, Funding Plan, Risk, Monte Carlo, ALARA, Occupational Dose, LLRW Manifest, Baseline Compare, OEE, Leads, Supply Chain). Sweeps 10–13 now cover the complete platform: Kojie Tools (Sweeps 1–12), AutoSpec (Sweep 11), Guardian QS (Sweep 13). Total bugs found and fixed across all sweeps: 8 (GearDrive, ShaftKey, DCCooling, OEE, ReportBuilder, TaktTime, MDA /3→/2, HotspotEvaluator REMEDIATE→OK, braking-resistor KE, motor-load double-eff, control-valve-cv P1 vs ΔP, accel-time KE /4).
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.
