@@ -334,6 +334,22 @@ The application is a monorepo built with `pnpm workspaces`. The frontend is a Re
 
   **Observation (not a bug — conservative design)**: `SourceGeometryCalculator.tsx` and `DoseRateStayTime.tsx` both post VHRA at 500,000 mrem/hr at the measurement point. This over-triggers relative to the 10 CFR 835.603(d) threshold measured at 1 m, but is protective, not unsafe.
 
+- **Logic Sweep 10 COMPLETE** — MDACalculator.tsx and HotspotEvaluator.tsx fixed. All 13 Kojie Tools nuclear pages + calcDataBridge.ts audited clean.
+  - MDACalculator.tsx — MDC adequacy threshold /3→/2 (NUREG-1575 §6.3.3); "DCGL_W/3" label→"DCGL_W/2"; 8 occurrences.
+  - HotspotEvaluator.tsx — REMEDIATE_HOTSPOT→HOTSPOT_OK for weighted average ≤ DCGL_W (no EMC case).
+
+- **Logic Sweep 11 COMPLETE** — AutoSpec (all pages) + Guardian QS export-reports.ts audited. 4 bugs found and fixed:
+
+  **AutoSpec bugs fixed:**
+  - `braking-resistor.tsx` — KE constant `0.000310` → `0.000619` (J in lb·in·s², N in RPM: KE = J×N²×π²/1800). Code under-calculated kinetic energy by 50%, causing braking resistors to be sized at half the required wattage. **SAFETY CRITICAL.**
+  - `motor-load.tsx` (ball screw tab) — `hp = (torque × speed) / (63025 × effDec)` → `/ 63025`. Efficiency was already applied inside the torque formula `torque = F×lead/(2π×η)`; dividing by effDec again over-estimated HP by factor 1/η ≈ 11% at 90% efficiency.
+  - `control-valve-cv.tsx` — Added Inlet Pressure P1 (psig) input to liquid tab. Fixed choked flow formula from `FL²×(ΔP−Pvc)` → `FL²×(P1_abs−Pvc)` per ISA 75.01. Original code referenced ΔP (differential) instead of P1 (absolute inlet), causing choked-flow warning to fire on virtually every liquid calculation regardless of actual conditions.
+  - `accel-time.tsx` — KE display: `totalWK2/(4×32.174)` → `totalWK2/32.174`. WK² in lb·ft² gives J = WK²/g slug·ft² (no extra /4 factor). KE was displayed 4× too small (display only; accel time formula was unaffected).
+
+  **AutoSpec pages audited clean (no changes needed):** sil-pfd, lopa, psv-sizing, sff-hft, epa-rmp-screening, cobot-pfl, harmonic-thd, vfd-sizer, panel-heat, motion-profile, robot-safety-distance, inertia, power-factor, pid-tuning, alarm-rationalization, haz-area-class, iec60079-14-install, isa106-proc-auto, api521-flare, robot-joint, starter-selector.
+
+  **Guardian QS export-reports.ts:** CLEAN — pure PDF layout renderer, no math performed. DCGL constants (C-14=5,000; H-3=15,000 dpm/100cm²) and Sign Test display (Z=(2k−n)/√n, Z_crit=1.645) match NUREG-1575 exactly.
+
 ## External Dependencies
 
 - **Replit Object Storage**: GCS-backed object storage via `@google-cloud/storage`.

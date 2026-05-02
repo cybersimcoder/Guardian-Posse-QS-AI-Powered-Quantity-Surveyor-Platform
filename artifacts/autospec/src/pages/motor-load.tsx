@@ -53,7 +53,7 @@ export default function MotorLoad() {
     const effDec = linEff / 100;
     const torque = (force * lead) / (2 * Math.PI * effDec);
     const speed = velocity / lead;
-    const hp = (torque * speed) / (63025 * effDec);
+    const hp = (torque * speed) / 63025;
     const jLoad = (mass / 386.4) * Math.pow(lead / (2 * Math.PI), 2);
     return { torque, speed, hp, jLoad };
   }, [force, velocity, lead, linEff, mass]);

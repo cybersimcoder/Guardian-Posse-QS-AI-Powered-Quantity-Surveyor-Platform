@@ -50,9 +50,9 @@ export default function AccelTime() {
     const rampHz = (60 * speedChangePct / 100) / Math.max(tAccel, 0.001);
 
     // Kinetic energy stored at full speed (kWh)
-    // E_joules = WK²_total × (2π×N/60)² / (4 × 32.174)
+    // E_joules = WK²_total × (2π×N/60)² / (2 × 32.174)  [WK² in lb·ft²; J = WK²/g slug·ft²]
     const omega = (2 * Math.PI * rpm) / 60;
-    const I_slugFt2 = totalWK2 / (4 * 32.174);
+    const I_slugFt2 = totalWK2 / 32.174;
     const eJoules = 0.5 * I_slugFt2 * omega * omega;
     const eKwh = eJoules / 3_600_000;
 

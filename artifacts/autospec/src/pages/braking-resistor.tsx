@@ -21,7 +21,7 @@ export default function BrakingResistor() {
   const [dutyCycle, setDutyCycle] = useState(10);
 
   const calc = useMemo(() => {
-    const keJoules = jTotal * Math.pow(n, 2) * 0.000310;
+    const keJoules = jTotal * Math.pow(n, 2) * 0.000619;
     const pBrakeAvg = keJoules / tDecel;
     const pResistor = pBrakeAvg * (dutyCycle / 100);
     const pResistorPeak = pBrakeAvg * 2;
@@ -158,7 +158,7 @@ export default function BrakingResistor() {
                 <div className="text-xs font-mono text-muted-foreground uppercase mb-1">Stored Kinetic Energy</div>
                 <div className="text-3xl font-mono font-bold">{calc.keJoules.toFixed(0)}<span className="text-xl text-muted-foreground ml-1">J</span></div>
                 <div className="text-[10px] font-mono text-muted-foreground mt-4 border-t border-border pt-2">
-                  KE = J × N² × 0.000310
+                  KE = J × N² × 0.000619  (π²/1800, J in lb·in·s²)
                 </div>
               </CardContent>
             </Card>

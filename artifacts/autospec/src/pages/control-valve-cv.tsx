@@ -36,12 +36,13 @@ interface GasResult {
 }
 
 function calcLiquid(
-  flowGPM: number, SG: number, dP_psi: number, Pv_psia: number, Pc_psia: number
+  flowGPM: number, SG: number, dP_psi: number, Pv_psia: number, Pc_psia: number, P1_psia: number
 ): LiquidResult {
   const FL = 0.9;
   const Ff = 0.96 - 0.28 * Math.sqrt(Pv_psia / Math.max(Pc_psia, 0.01));
   const Pvc = Ff * Pv_psia;
-  const deltaP_choked = FL * FL * (dP_psi - Pvc);
+  // ISA 75.01: ΔP_choked = FL² × (P1 − Ff·Pv)  where P1 is absolute inlet pressure
+  const deltaP_choked = FL * FL * (Math.max(P1_psia, dP_psi + 0.1) - Pvc);
   const chokedWarning = dP_psi > deltaP_choked;
   const dPeff = chokedWarning ? deltaP_choked : dP_psi;
   const Cv = flowGPM * Math.sqrt(SG / Math.max(dPeff, 0.1));
@@ -80,6 +81,7 @@ export default function ControlValveCv() {
   // Liquid
   const [flowGPM, setFlowGPM]   = useState(120);
   const [SG, setSG]             = useState(1.0);
+  const [P1liq, setP1liq]       = useState(100);
   const [dP, setDP]             = useState(20);
   const [Pv, setPv]             = useState(0.5);
   const [Pc, setPc]             = useState(3208);
@@ -100,7 +102,7 @@ export default function ControlValveCv() {
 
   const result = useMemo(() => {
     if (fluid === "liquid") {
-      return calcLiquid(flowGPM, SG, dP, Pv, Pc);
+      return calcLiquid(flowGPM, SG, dP, Pv, Pc, P1liq + 14.7);
     }
     if (fluid === "gas") {
       const T_R = TdegF + 459.67;
@@ -119,7 +121,7 @@ export default function ControlValveCv() {
 
   function handleReset() {
     setFluid("liquid");
-    setFlowGPM(120); setSG(1.0); setDP(20); setPv(0.5); setPc(3208);
+    setFlowGPM(120); setSG(1.0); setP1liq(100); setDP(20); setPv(0.5); setPc(3208);
     setFlowSCFH(50000); setP1g(150); setP2g(100); setTdegF(80); setSGgas(0.65); setKRatio(1.4);
     setFlowLBH(5000); setP1s(150); setP2s(50); setSuperF(0);
   }
@@ -166,6 +168,11 @@ export default function ControlValveCv() {
                   <div className="space-y-1">
                     <Label className="font-mono text-xs">Specific Gravity (water = 1.0)</Label>
                     <Input type="number" min={0.1} step={0.01} value={SG} onChange={e => setSG(+e.target.value)} className="font-mono" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="font-mono text-xs">Inlet Pressure  P1  (psig)</Label>
+                    <Input type="number" min={0} step={5} value={P1liq} onChange={e => setP1liq(+e.target.value)} className="font-mono" />
+                    <p className="text-[10px] text-muted-foreground font-mono">Required for ISA 75.01 choked-flow check</p>
                   </div>
                   <div className="space-y-1">
                     <Label className="font-mono text-xs">Pressure Drop  ΔP  (psi)</Label>
@@ -360,7 +367,7 @@ export default function ControlValveCv() {
                 <p>Liquid pressure recovery factor  FL = {liqRes.FL}</p>
                 <p>Liquid critical pressure ratio  Ff = {liqRes.Ff.toFixed(4)}</p>
                 <p>Apparent vena contracta pressure  Pvc = {liqRes.Pvc.toFixed(2)} psia</p>
-                <p>Choked ΔP limit = FL² · (P₁ − Pvc) = {(liqRes.FL ** 2 * (dP + 14.7 - liqRes.Pvc)).toFixed(1)} psi</p>
+                <p>Choked ΔP limit = FL² · (P₁ − Pvc) = {(liqRes.FL ** 2 * (P1liq + 14.7 - liqRes.Pvc)).toFixed(1)} psi</p>
               </CardContent>
             </Card>
           )}
