@@ -349,6 +349,66 @@ export const knowledgeBankTable = pgTable("knowledge_bank", {
 export type KnowledgeBankEntry = typeof knowledgeBankTable.$inferSelect;
 export type InsertKnowledgeBankEntry = typeof knowledgeBankTable.$inferInsert;
 
+// ── Universal Data Atom Pipeline ──────────────────────────────────────────────
+// The smallest typed radiological measurement unit produced by any input source.
+// Any photo, document, scan, smear, or typed value is reduced to a DataAtom.
+// Atoms carry full DCGL compliance math and traceability back to the source.
+// Accepted atoms are promoted to fieldScansTable / fieldSmearsTable entries.
+// This table is the single source of truth for the circular reporting loop:
+//   input → parse-universal → DataAtom → DCGL math → accept → MARSSIM entry
+//   → WRS test → FSS compliance → page-intelligence context → AI → next input
+export const dataAtomsTable = pgTable("data_atoms", {
+  id:           serial("id").primaryKey(),
+  projectId:    integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+
+  // ── Source traceability ─────────────────────────────────────────────────
+  source:       text("source").notNull(),      // "photo" | "document" | "scan" | "smear" | "calc" | "manual"
+  sourceId:     text("source_id"),             // stringified FK to originating row (photo ID, doc UUID, etc.)
+  sourceLabel:  text("source_label"),          // "Photo #42 — Rm 2007" / "Survey Report 2026-01-20.pdf"
+
+  // ── Atom type — the most specific classification of the measurement ─────
+  atomType:     text("atom_type").notNull(),   // "scan_cpm" | "smear_c14" | "smear_h3" | "dose_rate_mrem" | "air_dac" | "net_cpm" | "background_cpm"
+
+  // ── The measurement — reduced to its irreducible numeric form ───────────
+  value:        doublePrecision("value").notNull(),
+  unit:         text("unit").notNull(),        // "cpm" | "dpm/100cm²" | "mrem/hr" | "DAC-hr"
+  isotope:      text("isotope"),               // "C-14" | "H-3" | null (for scan_cpm or dose_rate)
+
+  // ── Location context ────────────────────────────────────────────────────
+  location:     text("location"),              // free-form location from source: "Rm 2007 · Level 2"
+  surveyUnit:   text("survey_unit"),           // formal MARSSIM survey unit ID: "SEL-2007-Aa1"
+  floor:        text("floor"),                 // "2"
+  room:         text("room"),                  // "2007"
+
+  // ── Timestamp of the original measurement (not the atom creation time) ──
+  measuredAt:   timestamp("measured_at"),
+
+  // ── DCGL compliance math (computed at parse time, stored for instant UI) ─
+  // dcglW: the site-specific DCGL_W applicable to this isotope/source type
+  // dcglFraction = value / dcglW  (dimensionless; 1.0 = exactly at limit)
+  // dcglStatus thresholds: below <0.5; approaching 0.5–1.0; exceeds >1.0; exceeds_emc >3.0
+  dcglW:         doublePrecision("dcgl_w"),
+  dcglFraction:  doublePrecision("dcgl_fraction"),
+  dcglStatus:    text("dcgl_status"),          // "below" | "approaching" | "exceeds" | "exceeds_emc"
+
+  // ── Confidence and chain-of-custody ────────────────────────────────────
+  confidence:   doublePrecision("confidence").notNull().default(1.0),  // 0.0–1.0
+  traceability: text("traceability"),          // source hash / photo URL / doc UUID
+
+  // ── Acceptance workflow ─────────────────────────────────────────────────
+  // Accepted atoms are promoted to a confirmed MARSSIM field scan or smear.
+  accepted:     boolean("accepted").notNull().default(false),
+  acceptedAt:   timestamp("accepted_at"),
+  acceptedBy:   text("accepted_by"),
+  promotedToId: integer("promoted_to_id"),     // ID in fieldScansTable or fieldSmearsTable
+
+  notes:        text("notes"),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+
+export type DataAtom = typeof dataAtomsTable.$inferSelect;
+export type InsertDataAtom = typeof dataAtomsTable.$inferInsert;
+
 // ── Saved Calculator Sessions ─────────────────────────────────────────────────
 // Persists calculator inputs + outputs linked to a project.
 // Created from Kojie Tools "Save to Project" button; displayed in Guardian QS project detail.

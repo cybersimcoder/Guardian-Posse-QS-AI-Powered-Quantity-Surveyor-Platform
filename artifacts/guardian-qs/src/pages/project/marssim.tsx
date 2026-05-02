@@ -437,6 +437,91 @@ export default function MarssimSurvey() {
   const [surveyPhase, setSurveyPhase] = useState("characterization");
   const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 
+  // ── Universal Data Atom Feed state ─────────────────────────────────────────
+  const [atomSourceFilter, setAtomSourceFilter] = useState("all");
+  const [atomIsotopeFilter, setAtomIsotopeFilter] = useState("all");
+  const [atomStatusFilter, setAtomStatusFilter] = useState("all");
+  const [atomAcceptingId, setAtomAcceptingId] = useState<number | null>(null);
+  const [atomDeletingId, setAtomDeletingId] = useState<number | null>(null);
+  const [atomParseInput, setAtomParseInput] = useState("");
+  const [atomParseSource, setAtomParseSource] = useState<"photo" | "document" | "manual">("document");
+  const [atomParsing, setAtomParsing] = useState(false);
+  const [atomParseManual, setAtomParseManual] = useState({
+    atomType: "smear_c14", value: "", unit: "dpm/100cm²", isotope: "C-14",
+    room: "", floor: "2", notes: "",
+  });
+
+  const { data: atomFeed, refetch: refetchAtoms } = useQuery<any>({
+    queryKey: ["atom-feed", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/atoms`, { headers: apiHeaders() });
+      return r.ok ? r.json() : { atoms: [], summary: {}, count: 0 };
+    },
+    refetchInterval: 30_000,
+  });
+
+  const acceptAtomMutation = useMutation({
+    mutationFn: async ({ atomId, acceptedBy }: { atomId: number; acceptedBy: string }) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/atoms/${atomId}/accept`, {
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ acceptedBy }),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    },
+    onSuccess: () => {
+      refetchAtoms();
+      qc.invalidateQueries({ queryKey: ["marssim-scans", projectId] });
+      qc.invalidateQueries({ queryKey: ["marssim-smears", projectId] });
+    },
+  });
+
+  const deleteAtomMutation = useMutation({
+    mutationFn: async (atomId: number) => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/atoms/${atomId}`, {
+        method: "DELETE", headers: apiHeaders(),
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    },
+    onSuccess: () => refetchAtoms(),
+  });
+
+  const parseUniversal = async () => {
+    if (!atomParseInput.trim() && atomParseSource !== "manual") return;
+    setAtomParsing(true);
+    try {
+      let body: Record<string, any>;
+      if (atomParseSource === "manual") {
+        const val = parseFloat(atomParseManual.value);
+        if (isNaN(val)) { setAtomParsing(false); return; }
+        body = {
+          source: "manual", projectId,
+          atomType: atomParseManual.atomType,
+          value: val, unit: atomParseManual.unit,
+          isotope: atomParseManual.isotope || null,
+          room: atomParseManual.room || undefined,
+          floor: atomParseManual.floor || undefined,
+          notes: atomParseManual.notes || undefined,
+          sourceLabel: "Manual entry",
+        };
+      } else if (atomParseSource === "photo") {
+        body = { source: "photo", projectId, imageUrl: atomParseInput.trim(), sourceLabel: `Photo URL` };
+      } else {
+        body = { source: "document", projectId, text: atomParseInput.trim(), sourceLabel: "Pasted document text" };
+      }
+      await fetch(`${API_BASE}/api/parse-universal`, {
+        method: "POST", headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      setAtomParseInput("");
+      setAtomParseManual({ atomType: "smear_c14", value: "", unit: "dpm/100cm²", isotope: "C-14", room: "", floor: "2", notes: "" });
+      refetchAtoms();
+    } finally {
+      setAtomParsing(false);
+    }
+  };
+
   // Stats
   const elevatedScans = scans.filter(s => s.elevated).length;
   const elevatedSmears = smears.filter(s => s.elevated).length;
@@ -739,6 +824,7 @@ export default function MarssimSurvey() {
             { value: "hotzones", label: "Sheet 3 · Hot Zones", icon: Radiation },
             { value: "regmap", label: "Regulation Map", icon: Scale },
             { value: "surveyplan", label: "Survey Plan & Cost", icon: ClipboardList },
+            { value: "feed", label: "Data Atom Feed", icon: Activity },
           ].map(t => (
             <TabsTrigger key={t.value} value={t.value} className="text-xs data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400 flex items-center gap-1.5">
               <t.icon className="w-3.5 h-3.5" /> {t.label}
@@ -1563,6 +1649,479 @@ export default function MarssimSurvey() {
         {/* ── TAB 6: Survey Plan & Cost ───────────────────────────────────── */}
         <TabsContent value="surveyplan" className="space-y-5 mt-4">
           <SurveyPlanTab projectId={projectId} scansCount={scans.length} smearsCount={smears.length} />
+        </TabsContent>
+
+        {/* ── TAB 7: Universal Data Atom Feed ─────────────────────────────── */}
+        <TabsContent value="feed" className="space-y-5 mt-4">
+          {(() => {
+            const atoms: any[] = atomFeed?.atoms ?? [];
+            const summary = atomFeed?.summary ?? {};
+
+            // ── DCGL fraction colour band ───────────────────────────────────
+            function fractionBand(frac: number | null) {
+              if (frac == null) return { bar: "bg-muted-foreground/30", text: "text-muted-foreground", label: "—" };
+              if (frac >= 3.0)  return { bar: "bg-red-600",    text: "text-red-400",    label: "EMC BREACH" };
+              if (frac >= 1.0)  return { bar: "bg-orange-500", text: "text-orange-400", label: "EXCEEDS DCGL_W" };
+              if (frac >= 0.5)  return { bar: "bg-yellow-500", text: "text-yellow-400", label: "APPROACHING" };
+              return { bar: "bg-green-500", text: "text-green-400", label: "BELOW DCGL_W" };
+            }
+
+            // ── Source badge style ──────────────────────────────────────────
+            const sourceBadge: Record<string, string> = {
+              photo:    "bg-blue-500/20 text-blue-400 border-blue-500/30",
+              document: "bg-violet-500/20 text-violet-400 border-violet-500/30",
+              scan:     "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
+              smear:    "bg-teal-500/20 text-teal-400 border-teal-500/30",
+              calc:     "bg-amber-500/20 text-amber-400 border-amber-500/30",
+              manual:   "bg-gray-500/20 text-gray-400 border-gray-500/30",
+            };
+
+            // ── Atom type label ─────────────────────────────────────────────
+            const atomTypeLabel: Record<string, string> = {
+              scan_cpm:        "Direct Scan",
+              background_cpm:  "Background",
+              net_cpm:         "Net Reading",
+              smear_c14:       "C-14 Smear",
+              smear_h3:        "H-3 Smear",
+              dose_rate_mrem:  "Dose Rate",
+              air_dac:         "Air DAC",
+              dcgl_value:      "DCGL Ref",
+            };
+
+            // ── Apply filters ───────────────────────────────────────────────
+            const filtered = atoms.filter(a => {
+              if (atomSourceFilter !== "all" && a.source !== atomSourceFilter) return false;
+              if (atomIsotopeFilter !== "all" && a.isotope !== atomIsotopeFilter) return false;
+              if (atomStatusFilter !== "all") {
+                if (atomStatusFilter === "pending" && a.accepted) return false;
+                if (atomStatusFilter === "accepted" && !a.accepted) return false;
+                if (atomStatusFilter === "exceeds" && !(a.dcglStatus === "exceeds" || a.dcglStatus === "exceeds_emc")) return false;
+              }
+              return true;
+            });
+
+            return (
+              <div className="space-y-5">
+
+                {/* ── Header + circular loop diagram ───────────────────────── */}
+                <div className="glass-panel rounded-xl border border-border/60 p-4">
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center border border-primary/30 shrink-0">
+                      <Activity className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h2 className="text-sm font-display font-bold text-foreground mb-0.5">Universal Data Atom Feed</h2>
+                      <p className="text-[10px] font-mono text-muted-foreground mb-3">
+                        Every input — photo, document, scan, smear, or typed value — is parsed to its smallest typed atomic form.
+                        Atoms carry DCGL compliance math computed at parse time. Accept any atom to promote it to a confirmed MARSSIM entry.
+                      </p>
+                      {/* Circular loop visualisation */}
+                      <div className="flex items-center gap-1.5 flex-wrap text-[9px] font-mono text-muted-foreground">
+                        {[
+                          { label: "INPUT", color: "text-blue-400 border-blue-500/40 bg-blue-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "PARSE", color: "text-violet-400 border-violet-500/40 bg-violet-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "DataAtom", color: "text-primary border-primary/40 bg-primary/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "DCGL math", color: "text-orange-400 border-orange-500/40 bg-orange-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "ACCEPT", color: "text-green-400 border-green-500/40 bg-green-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "MARSSIM entry", color: "text-cyan-400 border-cyan-500/40 bg-cyan-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "WRS test", color: "text-teal-400 border-teal-500/40 bg-teal-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "FSS report", color: "text-amber-400 border-amber-500/40 bg-amber-500/10" },
+                          { label: "→", color: "text-muted-foreground/40", noBox: true },
+                          { label: "AI context", color: "text-foreground border-border/60 bg-card" },
+                          { label: "↩", color: "text-muted-foreground/40", noBox: true },
+                        ].map((s, i) => s.noBox
+                          ? <span key={i} className={s.color}>{s.label}</span>
+                          : <span key={i} className={`px-1.5 py-0.5 rounded border font-bold uppercase tracking-wider ${s.color}`}>{s.label}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Summary stat bar ─────────────────────────────────────── */}
+                <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+                  {[
+                    { label: "Total Atoms",    value: summary.totalAtoms     ?? 0, color: "text-primary" },
+                    { label: "Pending Review", value: summary.pendingReview  ?? 0, color: "text-yellow-400" },
+                    { label: "Accepted",       value: summary.accepted       ?? 0, color: "text-green-400" },
+                    { label: "Exceed DCGL_W",  value: summary.exceedingDcglW ?? 0, color: "text-orange-400" },
+                    { label: "EMC Breach",     value: summary.exceedingEmC   ?? 0, color: "text-red-400" },
+                    { label: "WRS Dataset (n)",value: (summary.wrsDataset ?? []).length, color: "text-cyan-400" },
+                  ].map(s => (
+                    <div key={s.label} className="glass-panel rounded-lg p-2.5 border border-border/50 text-center">
+                      <p className={`text-xl font-mono font-bold ${s.color}`}>{s.value}</p>
+                      <p className="text-[9px] font-mono text-muted-foreground uppercase mt-0.5">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* ── Max DCGL fractions ────────────────────────────────────── */}
+                {(summary.maxC14Fraction != null || summary.maxH3Fraction != null) && (
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { iso: "C-14", frac: summary.maxC14Fraction, dcglW: 5000 },
+                      { iso: "H-3",  frac: summary.maxH3Fraction,  dcglW: 15000 },
+                    ].filter(r => r.frac != null).map(r => {
+                      const band = fractionBand(r.frac);
+                      const pct  = Math.min(100, (r.frac * 100));
+                      return (
+                        <div key={r.iso} className="glass-panel rounded-xl border border-border/60 p-3">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-xs font-mono font-bold text-foreground">{r.iso} — Peak Atom</span>
+                            <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                              r.frac >= 3 ? "bg-red-500/20 text-red-400 border-red-500/30" :
+                              r.frac >= 1 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" :
+                              r.frac >= 0.5 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" :
+                              "bg-green-500/20 text-green-400 border-green-500/30"
+                            }`}>{band.label}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[10px] font-mono mb-2">
+                            <span className={`font-bold ${band.text}`}>{(r.frac * 100).toFixed(1)}%</span>
+                            <span className="text-muted-foreground">of DCGL_W ({r.dcglW.toLocaleString()} dpm/100cm²)</span>
+                          </div>
+                          <div className="w-full h-2 rounded-full bg-muted/30 overflow-hidden">
+                            <div className={`h-full rounded-full ${band.bar} transition-all`} style={{ width: `${Math.min(100, pct)}%` }} />
+                          </div>
+                          {r.frac >= 1 && (
+                            <p className="text-[9px] font-mono text-red-400 mt-1.5 font-bold">
+                              ⚠ Exceeds DCGL_W — MARSSIM NUREG-1575 §8.3 requires NCR and remediation planning
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ── Input parser ─────────────────────────────────────────── */}
+                <div className="glass-panel rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Zap className="w-3.5 h-3.5 text-primary" />
+                    <p className="text-xs font-mono font-bold text-primary uppercase tracking-wider">Parse Any Input → DataAtom</p>
+                  </div>
+                  <div className="flex gap-2">
+                    {(["document", "photo", "manual"] as const).map(s => (
+                      <button key={s}
+                        onClick={() => setAtomParseSource(s)}
+                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-mono font-bold transition-all ${
+                          atomParseSource === s
+                            ? "border-primary bg-primary/20 text-primary"
+                            : "border-border text-muted-foreground hover:border-border/80"
+                        }`}>
+                        {s === "document" ? "Document / Text" : s === "photo" ? "Photo URL" : "Manual Entry"}
+                      </button>
+                    ))}
+                  </div>
+
+                  {atomParseSource === "manual" ? (
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Atom Type</Label>
+                        <Select value={atomParseManual.atomType} onValueChange={v => setAtomParseManual(p => ({ ...p, atomType: v }))}>
+                          <SelectTrigger className="text-xs h-8 bg-background/50"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(atomTypeLabel).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Value</Label>
+                        <Input value={atomParseManual.value} onChange={e => setAtomParseManual(p => ({ ...p, value: e.target.value }))}
+                          placeholder="e.g. 4200" className="text-xs h-8 bg-background/50 font-mono" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Unit</Label>
+                        <Select value={atomParseManual.unit} onValueChange={v => setAtomParseManual(p => ({ ...p, unit: v }))}>
+                          <SelectTrigger className="text-xs h-8 bg-background/50"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {["dpm/100cm²", "cpm", "mrem/hr", "DAC-hr", "dpm"].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Isotope</Label>
+                        <Select value={atomParseManual.isotope} onValueChange={v => setAtomParseManual(p => ({ ...p, isotope: v }))}>
+                          <SelectTrigger className="text-xs h-8 bg-background/50"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="C-14">C-14</SelectItem>
+                            <SelectItem value="H-3">H-3</SelectItem>
+                            <SelectItem value="">None / Unknown</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Room</Label>
+                        <Input value={atomParseManual.room} onChange={e => setAtomParseManual(p => ({ ...p, room: e.target.value }))}
+                          placeholder="e.g. 2007" className="text-xs h-8 bg-background/50 font-mono" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-mono text-muted-foreground uppercase">Floor</Label>
+                        <Select value={atomParseManual.floor} onValueChange={v => setAtomParseManual(p => ({ ...p, floor: v }))}>
+                          <SelectTrigger className="text-xs h-8 bg-background/50"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {["1","2","3","4"].map(f => <SelectItem key={f} value={f}>Floor {f}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  ) : (
+                    <Textarea value={atomParseInput} onChange={e => setAtomParseInput(e.target.value)}
+                      placeholder={atomParseSource === "photo"
+                        ? "Paste photo URL — e.g. /api/storage/gcs/bucket/photos/photo-42.jpg"
+                        : "Paste document text, survey report excerpt, or measurement log — C-14/H-3 dpm values, cpm readings, DCGL references, room IDs..."}
+                      className="text-xs font-mono bg-background/50 min-h-[80px] resize-none"
+                    />
+                  )}
+
+                  <Button onClick={parseUniversal} disabled={atomParsing}
+                    className="bg-primary text-primary-foreground text-xs h-8 px-4">
+                    {atomParsing
+                      ? <><div className="w-3 h-3 border border-primary-foreground border-t-transparent rounded-full animate-spin mr-1.5" />Parsing…</>
+                      : <><Zap className="w-3.5 h-3.5 mr-1.5" />Parse → DataAtom</>}
+                  </Button>
+                </div>
+
+                {/* ── Filter bar ───────────────────────────────────────────── */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">Filter:</span>
+                  <Select value={atomSourceFilter} onValueChange={setAtomSourceFilter}>
+                    <SelectTrigger className="h-7 text-xs bg-background/50 w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Sources</SelectItem>
+                      <SelectItem value="photo">Photo</SelectItem>
+                      <SelectItem value="document">Document</SelectItem>
+                      <SelectItem value="scan">Scan</SelectItem>
+                      <SelectItem value="smear">Smear</SelectItem>
+                      <SelectItem value="calc">Calculator</SelectItem>
+                      <SelectItem value="manual">Manual</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={atomIsotopeFilter} onValueChange={setAtomIsotopeFilter}>
+                    <SelectTrigger className="h-7 text-xs bg-background/50 w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Isotopes</SelectItem>
+                      <SelectItem value="C-14">C-14</SelectItem>
+                      <SelectItem value="H-3">H-3</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={atomStatusFilter} onValueChange={setAtomStatusFilter}>
+                    <SelectTrigger className="h-7 text-xs bg-background/50 w-32"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="pending">Pending Review</SelectItem>
+                      <SelectItem value="accepted">Accepted</SelectItem>
+                      <SelectItem value="exceeds">Exceeds DCGL</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <span className="text-[9px] font-mono text-muted-foreground ml-auto">{filtered.length} atom{filtered.length !== 1 ? "s" : ""}</span>
+                </div>
+
+                {/* ── Atom list ────────────────────────────────────────────── */}
+                {filtered.length === 0 ? (
+                  <div className="glass-panel rounded-xl border border-dashed border-border/60 p-10 text-center">
+                    <Activity className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
+                    <p className="text-sm font-mono text-muted-foreground">No atoms in this view</p>
+                    <p className="text-[10px] text-muted-foreground/60 mt-1">
+                      Use the parser above to extract readings from any photo, document, or type a value manually.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {filtered.map((atom: any) => {
+                      const band  = fractionBand(atom.dcglFraction);
+                      const pct   = atom.dcglFraction != null ? Math.min(100, atom.dcglFraction * 100) : null;
+                      const dots  = Math.round((atom.confidence ?? 0) * 5);
+                      const isNeg = atom.id < 0;  // live scan/smear atom (not in data_atoms)
+
+                      return (
+                        <div key={atom.id} className={`glass-panel rounded-xl border p-3 transition-all ${
+                          atom.dcglStatus === "exceeds_emc" ? "border-red-500/40 bg-red-500/5" :
+                          atom.dcglStatus === "exceeds"     ? "border-orange-500/40 bg-orange-500/5" :
+                          atom.dcglStatus === "approaching" ? "border-yellow-500/30 bg-yellow-500/5" :
+                          atom.accepted                     ? "border-green-500/20 bg-green-500/5" :
+                          "border-border/60"
+                        }`}>
+                          <div className="flex items-start gap-3">
+                            {/* Left: source badge + atom type */}
+                            <div className="flex flex-col gap-1 shrink-0 w-20">
+                              <span className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${sourceBadge[atom.source] ?? sourceBadge.manual}`}>
+                                {atom.source}
+                              </span>
+                              <span className="text-[8px] font-mono text-muted-foreground/70 uppercase tracking-wider truncate">
+                                {atomTypeLabel[atom.atomType] ?? atom.atomType}
+                              </span>
+                            </div>
+
+                            {/* Centre: value + DCGL bar */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-baseline gap-2 mb-1">
+                                <span className={`text-base font-mono font-bold ${band.text}`}>
+                                  {typeof atom.value === "number" ? atom.value.toLocaleString() : atom.value}
+                                </span>
+                                <span className="text-[10px] font-mono text-muted-foreground">{atom.unit}</span>
+                                {atom.isotope && (
+                                  <span className="text-[9px] font-mono font-bold px-1 py-0.5 rounded bg-card border border-border text-foreground">{atom.isotope}</span>
+                                )}
+                              </div>
+
+                              {/* DCGL progress bar */}
+                              {pct != null ? (
+                                <div className="space-y-0.5 mb-1.5">
+                                  <div className="w-full h-1.5 rounded-full bg-muted/30 overflow-hidden">
+                                    <div className={`h-full rounded-full ${band.bar} transition-all`}
+                                      style={{ width: `${Math.min(100, pct)}%` }} />
+                                  </div>
+                                  <div className="flex items-center justify-between text-[8px] font-mono">
+                                    <span className={band.text}>{band.label}</span>
+                                    <span className="text-muted-foreground">
+                                      {(atom.dcglFraction * 100).toFixed(1)}% of DCGL_W ({atom.dcglW?.toLocaleString()} dpm/100cm²)
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="text-[8px] font-mono text-muted-foreground/50 mb-1.5">No DCGL comparison (cpm or dose rate — requires smear for isotope-specific DCGL)</div>
+                              )}
+
+                              {/* Location + survey unit */}
+                              {(atom.location || atom.surveyUnit) && (
+                                <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground mb-1">
+                                  {atom.location && <span><MapPin className="w-2.5 h-2.5 inline mr-0.5" />{atom.location}</span>}
+                                  {atom.surveyUnit && <span><Hash className="w-2.5 h-2.5 inline mr-0.5" />{atom.surveyUnit}</span>}
+                                </div>
+                              )}
+
+                              {/* Source label + timestamp */}
+                              <div className="flex items-center gap-3 text-[8px] font-mono text-muted-foreground/60">
+                                <span className="truncate max-w-[200px]">{atom.sourceLabel}</span>
+                                {atom.createdAt && <span>{new Date(atom.createdAt).toLocaleString()}</span>}
+                              </div>
+
+                              {/* Notes */}
+                              {atom.notes && (
+                                <p className="text-[8px] font-mono text-muted-foreground/70 mt-1 italic truncate">{atom.notes}</p>
+                              )}
+                            </div>
+
+                            {/* Right: confidence + actions */}
+                            <div className="flex flex-col items-end gap-2 shrink-0">
+                              {/* Confidence dots */}
+                              <div className="flex gap-0.5" title={`Confidence: ${Math.round((atom.confidence ?? 0) * 100)}%`}>
+                                {[1,2,3,4,5].map(d => (
+                                  <div key={d} className={`w-1.5 h-1.5 rounded-full ${d <= dots ? "bg-primary" : "bg-muted/40"}`} />
+                                ))}
+                              </div>
+
+                              {/* Accept / already accepted */}
+                              {atom.accepted || isNeg ? (
+                                <div className="flex items-center gap-1 text-[8px] font-mono text-green-400">
+                                  <CheckCircle className="w-3 h-3" /> Accepted
+                                </div>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  onClick={async () => {
+                                    setAtomAcceptingId(atom.id);
+                                    try {
+                                      await acceptAtomMutation.mutateAsync({ atomId: atom.id, acceptedBy: "Guardian QS User" });
+                                    } finally {
+                                      setAtomAcceptingId(null);
+                                    }
+                                  }}
+                                  disabled={atomAcceptingId === atom.id}
+                                  className={`h-6 px-2 text-[9px] font-mono ${
+                                    atom.dcglStatus === "exceeds_emc" || atom.dcglStatus === "exceeds"
+                                      ? "bg-orange-500 hover:bg-orange-600 text-white"
+                                      : "bg-primary/80 hover:bg-primary text-primary-foreground"
+                                  }`}>
+                                  {atomAcceptingId === atom.id
+                                    ? <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                                    : <><CheckSquare className="w-3 h-3 mr-1" />Accept</>}
+                                </Button>
+                              )}
+
+                              {/* Delete (only for non-accepted, non-live atoms) */}
+                              {!atom.accepted && !isNeg && (
+                                <Button variant="ghost" size="sm"
+                                  onClick={async () => {
+                                    setAtomDeletingId(atom.id);
+                                    try {
+                                      await deleteAtomMutation.mutateAsync(atom.id);
+                                    } finally {
+                                      setAtomDeletingId(null);
+                                    }
+                                  }}
+                                  disabled={atomDeletingId === atom.id}
+                                  className="h-5 px-1 text-muted-foreground/50 hover:text-red-400">
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* NCR alert for exceeding atoms */}
+                          {(atom.dcglStatus === "exceeds" || atom.dcglStatus === "exceeds_emc") && !atom.accepted && (
+                            <div className="mt-2 pt-2 border-t border-red-500/20 flex items-start gap-1.5 text-[9px] font-mono text-red-300">
+                              <AlertTriangle className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
+                              <span>
+                                {atom.dcglStatus === "exceeds_emc"
+                                  ? `EMC exceedance — ${(atom.dcglFraction * 100).toFixed(0)}% of DCGL_W (${(atom.dcglFraction / 3 * 100).toFixed(0)}% of DCGL_EMC). NUREG-1575 §5.5.2: area-weighted averaging required. Immediate remediation planning recommended.`
+                                  : `DCGL_W exceedance — ${(atom.dcglFraction * 100).toFixed(0)}% of DCGL_W. NUREG-1575 §8.3: NCR auto-triggered on accept. WRS test will fail if majority of survey unit readings exceed DCGL_W.`
+                                }
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ── WRS-ready dataset ─────────────────────────────────────── */}
+                {(summary.wrsDataset ?? []).length >= 3 && (
+                  <div className="glass-panel rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <BarChart2 className="w-3.5 h-3.5 text-cyan-400" />
+                      <p className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">WRS Test Dataset — C-14 Smear Atoms (Accepted)</p>
+                      <span className="text-[9px] font-mono text-muted-foreground ml-auto">n = {summary.wrsDataset.length}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {(summary.wrsDataset as number[]).map((v, i) => {
+                        const frac = v / 5000;
+                        const b = fractionBand(frac);
+                        return (
+                          <span key={i} className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                            frac >= 1 ? "bg-orange-500/20 text-orange-400 border-orange-500/30" :
+                            frac >= 0.5 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" :
+                            "bg-green-500/20 text-green-400 border-green-500/30"
+                          }`}>
+                            {v.toLocaleString()}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground flex-wrap">
+                      <span>Min: <span className="text-foreground">{Math.min(...summary.wrsDataset).toLocaleString()} dpm</span></span>
+                      <span>Max: <span className="text-foreground">{Math.max(...summary.wrsDataset).toLocaleString()} dpm</span></span>
+                      <span>Mean: <span className="text-foreground">{(summary.wrsDataset.reduce((a: number, b: number) => a + b, 0) / summary.wrsDataset.length).toFixed(0)} dpm</span></span>
+                      <span>DCGL_W: <span className="text-orange-400">5,000 dpm/100cm²</span></span>
+                      <a href="/wrs-calculator" target="_blank" rel="noopener noreferrer"
+                        className="ml-auto flex items-center gap-1 text-primary hover:underline">
+                        <ExternalLink className="w-2.5 h-2.5" /> Run WRS Test
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            );
+          })()}
         </TabsContent>
 
       </Tabs>
