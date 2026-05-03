@@ -4,9 +4,9 @@ import { db } from "@workspace/db";
 import {
   cmConfigItemsTable, cmRevisionsTable, cmBaselinesTable,
   cmRepositoriesTable, cmCommitsTable, cmBranchesTable, cmTagsTable,
-  changeLogTable, projectsTable,
+  changeLogTable, projectsTable, auditLogsTable, baselinesTable,
 } from "@workspace/db/schema";
-import { eq, and, asc, desc } from "drizzle-orm";
+import { eq, and, asc, desc, inArray, like, sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -30,6 +30,64 @@ async function ownsRepo(projectId: number, id: number): Promise<boolean> {
   return !!c;
 }
 const denyScope = (res: any) => res.status(404).json({ error: "not_found_in_project" });
+
+// ── Sweep 30 — Circular-logic wiring ─────────────────────────────────────────
+// Three loops formerly open:
+//   (a) Change-authority loop: changeRequestId accepted on revs/baselines/
+//       commits but never validated; records export listed CRs without their
+//       CM impact. Now: validateChangeRequest enforces same-project + approved;
+//       a new /cm/change-requests/:crId/impact endpoint reverses the lookup.
+//   (b) Status-accounting loop: cm.ts wrote no qs_audit_logs entries. Now:
+//       every CM mutation emits a `cm.<event>` audit event with metadata.
+//   (c) EVM ↔ CMII loop: qs_baselines (cost/schedule, BAC) and qs_cm_baselines
+//       (configuration) were disconnected. Now: product/operational CMII
+//       baselines auto-snapshot the latest active EVM baseline as
+//       `evmBridge` metadata, closing the cost-schedule ↔ configuration loop
+//       referenced by changeLogTable.rebaselineApprovalId.
+
+async function validateChangeRequest(
+  projectId: number,
+  crId: number | null | undefined,
+): Promise<{ ok: true; row: any } | { ok: false; error: string }> {
+  if (crId === null || crId === undefined) return { ok: true, row: null };
+  const id = Number(crId);
+  if (!Number.isFinite(id) || id <= 0) {
+    return { ok: false, error: "invalid_change_request_id" };
+  }
+  const [cr] = await db.select().from(changeLogTable)
+    .where(and(eq(changeLogTable.id, id), eq(changeLogTable.projectId, projectId))).limit(1);
+  if (!cr) return { ok: false, error: "change_request_not_found_in_project" };
+  if (cr.status !== "approved") return { ok: false, error: "change_request_not_approved" };
+  return { ok: true, row: cr };
+}
+
+async function audit(
+  req: any,
+  eventType: string,
+  metadata: Record<string, unknown>,
+  statusCode = 200,
+): Promise<void> {
+  const ip = ((req.headers?.["x-forwarded-for"] as string) ?? "")
+    .split(",")[0].trim() || req.socket?.remoteAddress || null;
+  await db.insert(auditLogsTable).values({
+    eventType: `cm.${eventType}`,
+    userEmail: userOf(req),
+    ipAddress: ip,
+    userAgent: (req.headers?.["user-agent"] as string) ?? null,
+    method: req.method ?? "POST",
+    path: req.originalUrl ?? null,
+    statusCode,
+    latencyMs: 0,
+    metadata,
+  }).catch(() => { /* never let audit failure abort a CM mutation */ });
+}
+
+async function latestActiveEvmBaseline(projectId: number) {
+  const [b] = await db.select().from(baselinesTable)
+    .where(and(eq(baselinesTable.projectId, projectId), eq(baselinesTable.status, "active")))
+    .orderBy(desc(baselinesTable.id)).limit(1);
+  return b ?? null;
+}
 
 function nextRevLabel(prev: string | null | undefined, scheme: "alpha" | "numeric" | "semver" = "alpha"): string {
   if (!prev || prev === "-") return scheme === "alpha" ? "A" : scheme === "semver" ? "1.0.0" : "1";
@@ -74,8 +132,16 @@ router.post("/projects/:projectId/cm/config-items", async (req, res) => {
       ownerEmail: ownerEmail ?? userOf(req),
       tags: tags ?? [],
     }).returning();
+    await audit(req, "ci.created", { projectId, ciId: row.id, ciNumber, ciType, classification: row.classification });
     res.json({ ok: true, row });
   } catch (err: any) {
+    // Sweep 30: surface the (project_id, ci_number) unique-index violation as
+    // a clean 409 instead of a generic 500.
+    const pgCode = err?.code ?? err?.cause?.code;
+    const errStr = `${err?.message ?? ""}|${err?.cause?.message ?? ""}|${err?.cause?.detail ?? ""}|${err?.cause?.constraint ?? ""}`;
+    if (pgCode === "23505" || /qs_cm_config_items_project_ci_number_uniq|duplicate key/.test(errStr)) {
+      return res.status(409).json({ error: "ci_number_already_exists_in_project" });
+    }
     console.error("[CM CI POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -91,6 +157,7 @@ router.patch("/projects/:projectId/cm/config-items/:id", async (req, res) => {
     for (const k of allowed) if (req.body[k] !== undefined) update[k] = req.body[k];
     const [row] = await db.update(cmConfigItemsTable).set(update)
       .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId))).returning();
+    await audit(req, "ci.updated", { projectId, ciId: id, fields: Object.keys(update) });
     res.json({ ok: true, row });
   } catch (err: any) {
     console.error("[CM CI PATCH]", err?.message);
@@ -105,6 +172,7 @@ router.delete("/projects/:projectId/cm/config-items/:id", async (req, res) => {
     if (!(await ownsCi(projectId, id))) return denyScope(res);
     await db.delete(cmConfigItemsTable)
       .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId)));
+    await audit(req, "ci.deleted", { projectId, ciId: id });
     res.json({ ok: true });
   } catch (err: any) {
     console.error("[CM CI DELETE]", err?.message);
@@ -137,6 +205,12 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, re
     const [ci] = await db.select().from(cmConfigItemsTable)
       .where(and(eq(cmConfigItemsTable.id, ciId), eq(cmConfigItemsTable.projectId, projectId))).limit(1);
     if (!ci) return denyScope(res);
+
+    // Sweep 30: enforce change-authority — every revision must reference an
+    // approved CR scoped to this project, OR be unattributed. No dangling /
+    // cross-project / pending CR references allowed.
+    const crCheck = await validateChangeRequest(projectId, changeRequestId);
+    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
 
     // Use a transaction so prior-rev supersede + CI pointer move are atomic with
     // the new revision insert. Critically, draft revisions DO NOT supersede the
@@ -194,6 +268,11 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, re
       return rev;
     });
 
+    await audit(req, approve ? "revision.released" : "revision.drafted", {
+      projectId, ciId, ciNumber: ci.ciNumber, revId: result.id, revLabel: result.revLabel,
+      contentHash: result.contentHash, changeRequestId: changeRequestId ?? null,
+      changeRequestRef: crCheck.row?.changeRef ?? null,
+    });
     res.json({ ok: true, revision: result });
   } catch (err: any) {
     console.error("[CM REV POST]", err?.message);
@@ -224,6 +303,10 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
     } = req.body;
     if (!baselineRef || !name) return res.status(400).json({ error: "baselineRef, name required" });
 
+    // Sweep 30 (a): change-authority validation
+    const crCheck = await validateChangeRequest(projectId, changeRequestId);
+    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+
     let snapshot: any[] = [];
     if (Array.isArray(providedSnapshot) && providedSnapshot.length) {
       snapshot = providedSnapshot;
@@ -240,15 +323,47 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
       }
     }
 
+    // Sweep 30 (c): EVM ↔ CMII bridge — for product/operational baselines,
+    // automatically capture the active EVM cost-schedule baseline (BAC + lock
+    // state) into the snapshot as `evmBridge`, so the configuration baseline
+    // and the cost-schedule baseline are auditably co-released.
+    const blType = baselineType ?? "functional";
+    if ((blType === "product" || blType === "operational")) {
+      const evm = await latestActiveEvmBaseline(projectId);
+      if (evm) {
+        snapshot = [
+          ...snapshot,
+          {
+            kind: "evmBridge",
+            evmBaselineId: evm.id,
+            evmCode: evm.code,
+            evmName: evm.name,
+            snapshotBac: evm.snapshotBac,
+            evmStatus: evm.status,
+            lockedAt: evm.lockedAt,
+            lockedBy: evm.lockedBy,
+            note: "Cost-schedule baseline pinned at CMII baseline freeze (Sweep 30 EVM↔CMII bridge).",
+          },
+        ];
+      }
+    }
+
     const [row] = await db.insert(cmBaselinesTable).values({
       projectId, baselineRef, name,
       description: description ?? "",
-      baselineType: baselineType ?? "functional",
+      baselineType: blType,
       changeRequestId: changeRequestId ?? null,
       snapshot,
       createdBy: userOf(req),
       notes: notes ?? "",
     }).returning();
+    await audit(req, "baseline.created", {
+      projectId, baselineId: row.id, baselineRef, baselineType: blType,
+      itemCount: snapshot.filter((s: any) => s.ciId).length,
+      hasEvmBridge: snapshot.some((s: any) => s.kind === "evmBridge"),
+      changeRequestId: changeRequestId ?? null,
+      changeRequestRef: crCheck.row?.changeRef ?? null,
+    });
     res.json({ ok: true, row });
   } catch (err: any) {
     console.error("[CM BL POST]", err?.message);
@@ -290,6 +405,10 @@ router.post("/projects/:projectId/cm/baselines/:id/approve", async (req, res) =>
     });
 
     if (!result) return denyScope(res);
+    await audit(req, "baseline.approved", {
+      projectId, baselineId: result.id, baselineRef: result.baselineRef,
+      baselineType: result.baselineType,
+    });
     res.json({ ok: true, row: result });
   } catch (err: any) {
     console.error("[CM BL APPROVE]", err?.message);
@@ -327,6 +446,83 @@ router.get("/projects/:projectId/cm/baselines/:idA/diff/:idB", async (req, res) 
   }
 });
 
+// ── Sweep 30: Change Authority impact (reverse lookup CR → CM) ───────────────
+// Returns every CM artifact (revision, baseline, commit) that cites this CR.
+// Closes the change-authority loop: PCO/CCN approval can be traced into the
+// configuration record without manual cross-referencing.
+router.get("/projects/:projectId/cm/change-requests/:crId/impact", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const crId = Number(req.params.crId);
+    const [cr] = await db.select().from(changeLogTable)
+      .where(and(eq(changeLogTable.id, crId), eq(changeLogTable.projectId, projectId))).limit(1);
+    if (!cr) return res.status(404).json({ error: "change_request_not_found_in_project" });
+
+    // Revisions referencing this CR (need to scope via CI → project)
+    const projectCis = await db.select({ id: cmConfigItemsTable.id, ciNumber: cmConfigItemsTable.ciNumber, title: cmConfigItemsTable.title })
+      .from(cmConfigItemsTable).where(eq(cmConfigItemsTable.projectId, projectId));
+    const ciIds = projectCis.map(c => c.id);
+    const ciMap = new Map(projectCis.map(c => [c.id, c]));
+    const revs = ciIds.length
+      ? await db.select().from(cmRevisionsTable)
+          .where(and(eq(cmRevisionsTable.changeRequestId, crId), inArray(cmRevisionsTable.ciId, ciIds)))
+          .orderBy(desc(cmRevisionsTable.id))
+      : [];
+
+    const baselines = await db.select().from(cmBaselinesTable)
+      .where(and(eq(cmBaselinesTable.projectId, projectId), eq(cmBaselinesTable.changeRequestId, crId)))
+      .orderBy(desc(cmBaselinesTable.id));
+
+    const projectRepos = await db.select({ id: cmRepositoriesTable.id, name: cmRepositoriesTable.name })
+      .from(cmRepositoriesTable).where(eq(cmRepositoriesTable.projectId, projectId));
+    const repoIds = projectRepos.map(r => r.id);
+    const repoMap = new Map(projectRepos.map(r => [r.id, r]));
+    const commits = repoIds.length
+      ? await db.select().from(cmCommitsTable)
+          .where(and(eq(cmCommitsTable.changeRequestId, crId), inArray(cmCommitsTable.repositoryId, repoIds)))
+          .orderBy(desc(cmCommitsTable.id))
+      : [];
+
+    res.json({
+      changeRequest: cr,
+      impact: {
+        revisions: revs.map(r => ({ ...r, ci: ciMap.get(r.ciId) ?? null })),
+        baselines,
+        commits: commits.map(c => ({ ...c, repo: repoMap.get(c.repositoryId) ?? null })),
+      },
+      counts: { revisions: revs.length, baselines: baselines.length, commits: commits.length },
+    });
+  } catch (err: any) {
+    console.error("[CM CR IMPACT]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Sweep 30: CM audit-trail readback ────────────────────────────────────────
+// Surfaces all `cm.*` events for this project from qs_audit_logs, so the
+// status-accounting timeline (CMII Principle 7) is visible without giving
+// the UI the global ADMIN_KEY needed by /admin/audit.
+router.get("/projects/:projectId/cm/audit", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const limit = Math.min(Math.max(Number(req.query.limit ?? 100), 1), 500);
+    // Filter in SQL — `event_type LIKE 'cm.%'` AND metadata->>'projectId' =
+    // projectId. Avoids the prior in-memory pre-fetch window that could miss
+    // older project events on busy tenants.
+    const rows = await db.select().from(auditLogsTable)
+      .where(and(
+        like(auditLogsTable.eventType, "cm.%"),
+        sql`${auditLogsTable.metadata}->>'projectId' = ${String(projectId)}`,
+      ))
+      .orderBy(desc(auditLogsTable.createdAt))
+      .limit(limit);
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM AUDIT GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
 // ── Software Repositories ────────────────────────────────────────────────────
 router.get("/projects/:projectId/cm/repositories", async (req, res) => {
   try {
@@ -358,6 +554,7 @@ router.post("/projects/:projectId/cm/repositories", async (req, res) => {
       repositoryId: repo.id, name: branch, headHash: null,
       isProtected: true, createdBy: userOf(req),
     });
+    await audit(req, "repo.created", { projectId, repoId: repo.id, name: repo.name, kind: repo.kind, defaultBranch: branch });
     res.json({ ok: true, row: repo });
   } catch (err: any) {
     console.error("[CM REPO POST]", err?.message);
@@ -372,6 +569,7 @@ router.delete("/projects/:projectId/cm/repositories/:id", async (req, res) => {
     if (!(await ownsRepo(projectId, id))) return denyScope(res);
     await db.delete(cmRepositoriesTable)
       .where(and(eq(cmRepositoriesTable.id, id), eq(cmRepositoriesTable.projectId, projectId)));
+    await audit(req, "repo.deleted", { projectId, repoId: id });
     res.json({ ok: true });
   } catch (err: any) {
     console.error("[CM REPO DELETE]", err?.message);
@@ -438,6 +636,10 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
       .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1);
     if (!repo) return denyScope(res);
 
+    // Sweep 30 (a): change-authority validation on commits
+    const crCheck = await validateChangeRequest(projectId, changeRequestId);
+    if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+
     const [br] = await db.select().from(cmBranchesTable)
       .where(and(eq(cmBranchesTable.repositoryId, repoId), eq(cmBranchesTable.name, branchName))).limit(1);
     const parents: string[] = Array.isArray(parentHashes)
@@ -474,6 +676,13 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
       await db.update(cmRepositoriesTable).set({ headHash: commitHash }).where(eq(cmRepositoriesTable.id, repoId));
     }
 
+    await audit(req, "commit.created", {
+      projectId, repoId, repoName: repo.name, branch: branchName,
+      commitHash: c.commitHash, parentHashes: parents,
+      changeRequestId: changeRequestId ?? null,
+      changeRequestRef: crCheck.row?.changeRef ?? null,
+      signedOffBy: signedOffBy ?? null,
+    });
     res.json({ ok: true, commit: c });
   } catch (err: any) {
     console.error("[CM COMMIT POST]", err?.message);
@@ -498,6 +707,7 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res
       repositoryId: repoId, name, headHash: head,
       isProtected: false, createdBy: userOf(req),
     }).returning();
+    await audit(req, "branch.created", { projectId, repoId, branch: name, fromBranch: fromBranch ?? null });
     res.json({ ok: true, branch: b });
   } catch (err: any) {
     console.error("[CM BR POST]", err?.message);
@@ -518,6 +728,7 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", async (req, res) =>
       baselineId: baselineId ?? null,
       taggedBy: userOf(req),
     }).returning();
+    await audit(req, "tag.created", { projectId, repoId, tag: name, commitHash, baselineId: baselineId ?? null });
     res.json({ ok: true, tag: t });
   } catch (err: any) {
     console.error("[CM TAG POST]", err?.message);
@@ -630,13 +841,80 @@ router.get("/projects/:projectId/cm/records-export", async (req, res) => {
     if (!changes.length) {
       md += `_No change requests._\n\n`;
     } else {
-      md += `| CR # | Title | Status | DBI | Lic | Safety | 50.59 |\n|---|---|---|---|---|---|---|\n`;
+      // Sweep 30: build a CR → CM impact map (reverse index) so each CR shows
+      // exactly which revisions, baselines, and commits it actually drove.
+      const revImpact = new Map<number, any[]>();
+      const blImpact  = new Map<number, any[]>();
+      const ciByIdMap = new Map(cis.map(c => [c.id, c]));
+      for (const r of allRevs) {
+        if (r.changeRequestId == null) continue;
+        const list = revImpact.get(r.changeRequestId) ?? [];
+        const ci = ciByIdMap.get(r.ciId);
+        list.push({ rev: r, ci });
+        revImpact.set(r.changeRequestId, list);
+      }
+      for (const b of baselines) {
+        if (b.changeRequestId == null) continue;
+        const list = blImpact.get(b.changeRequestId) ?? [];
+        list.push(b);
+        blImpact.set(b.changeRequestId, list);
+      }
+      const cmImpact = new Map<number, any[]>();
+      const repoById = new Map(repos.map(r => [r.id, r]));
+      for (const c of allCommits) {
+        if (c.changeRequestId == null) continue;
+        const list = cmImpact.get(c.changeRequestId) ?? [];
+        list.push({ commit: c, repo: repoById.get(c.repositoryId) });
+        cmImpact.set(c.changeRequestId, list);
+      }
+
+      md += `| CR # | Title | Status | DBI | Lic | Safety | 50.59 | Revs | BLs | Commits |\n|---|---|---|---|---|---|---|---|---|---|\n`;
       for (const c of changes) {
-        md += `| ${esc(c.changeRef)} | ${esc(c.title)} | ${esc(c.status)} | ${esc((c as any).designBasisImpact)} | ${esc((c as any).licensingImpact)} | ${esc((c as any).safetyClassification)} | ${esc((c as any).screeningStatus)} |\n`;
+        const rImp = revImpact.get(c.id) ?? [];
+        const bImp = blImpact.get(c.id) ?? [];
+        const cImp = cmImpact.get(c.id) ?? [];
+        md += `| ${esc(c.changeRef)} | ${esc(c.title)} | ${esc(c.status)} | ${esc((c as any).designBasisImpact)} | ${esc((c as any).licensingImpact)} | ${esc((c as any).safetyClassification)} | ${esc((c as any).screeningStatus)} | ${rImp.length} | ${bImp.length} | ${cImp.length} |\n`;
+      }
+
+      md += `\n#### CR → CM Impact Detail\n\n`;
+      for (const c of changes) {
+        const rImp = revImpact.get(c.id) ?? [];
+        const bImp = blImpact.get(c.id) ?? [];
+        const cImp = cmImpact.get(c.id) ?? [];
+        if (!rImp.length && !bImp.length && !cImp.length) continue;
+        md += `**${esc(c.changeRef)} — ${esc(c.title)}**\n`;
+        for (const { rev, ci } of rImp) {
+          md += `- Revision: ${esc(ci?.ciNumber ?? `#${rev.ciId}`)} rev ${esc(rev.revLabel)} (${esc(rev.status)}) · hash \`${(rev.contentHash ?? "").slice(0, 16)}\`\n`;
+        }
+        for (const b of bImp) {
+          md += `- Baseline: **${esc(b.baselineRef)}** (${esc(b.baselineType)}, ${esc(b.status)})\n`;
+        }
+        for (const { commit, repo } of cImp) {
+          md += `- Commit: \`${(commit.commitHash ?? "").slice(0, 12)}\` on ${esc(repo?.name ?? `repo#${commit.repositoryId}`)}/${esc(commit.branchName)}\n`;
+        }
+        md += `\n`;
       }
     }
 
-    md += `\n---\n\n_End of Records Management Plan Export. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length}._\n`;
+    // Sweep 30: EVM ↔ CMII bridge section — surfaces the cost-schedule
+    // baselines pinned into product/operational CMII baselines.
+    const evmBridges = baselines.flatMap(b => {
+      const snap: any[] = (b.snapshot as any) ?? [];
+      return snap.filter(s => s?.kind === "evmBridge").map(s => ({ b, s }));
+    });
+    md += `## 6 · EVM ↔ CMII Bridge (Cost-Schedule ↔ Configuration)\n\n`;
+    if (!evmBridges.length) {
+      md += `_No CMII baseline currently pins an EVM cost-schedule baseline._\n\n`;
+    } else {
+      md += `| CMII Baseline | Type | Status | EVM Code | EVM Name | BAC | EVM Status | Locked At |\n|---|---|---|---|---|---|---|---|\n`;
+      for (const { b, s } of evmBridges) {
+        const lockedAt = s.lockedAt ? String(s.lockedAt).slice(0, 10) : "—";
+        const bac = s.snapshotBac != null ? `$${Number(s.snapshotBac).toLocaleString()}` : "—";
+        md += `| **${esc(b.baselineRef)}** | ${esc(b.baselineType)} | ${esc(b.status)} | ${esc(s.evmCode)} | ${esc(s.evmName)} | ${bac} | ${esc(s.evmStatus)} | ${lockedAt} |\n`;
+      }
+    }
+
+    md += `\n---\n\n_End of Records Management Plan Export. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length} · EVM Bridges: ${evmBridges.length}._\n`;
 
     if (req.query.format === "json") {
       res.json({

@@ -1,4 +1,4 @@
-import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -651,7 +651,14 @@ export const cmConfigItemsTable = pgTable("qs_cm_config_items", {
   ownerEmail:       text("owner_email"),
   tags:             jsonb("tags").default([]),
   createdAt:        timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => ({
+  // Sweep 30: enforce unique CI number per project (closes deferred MEDIUM
+  // from Sweep 28 architect review). Prevents two CIs with the same ciNumber
+  // inside one project — a CMII Principle 1 (Configuration Identification)
+  // hard requirement.
+  ciProjectNumberUnique: uniqueIndex("qs_cm_config_items_project_ci_number_uniq")
+    .on(t.projectId, t.ciNumber),
+}));
 export type CmConfigItem = typeof cmConfigItemsTable.$inferSelect;
 
 export const cmRevisionsTable = pgTable("qs_cm_revisions", {
