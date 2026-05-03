@@ -292,7 +292,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     prevLocationRef.current = location;
   }, [location, mobileOpen, onMobileClose]);
 
-  const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@gmail.com", "cpweaeo@gmail.com"]);
+  const ADMIN_EMAILS = new Set(["kojie@kojie.works", "racollins@nls.solutions", "cpweaeo@gmail.com"]);
   const isAdminUser = !!userEmail && ADMIN_EMAILS.has(userEmail);
 
   type NavItem = { name: string; path: string; icon: React.ElementType };

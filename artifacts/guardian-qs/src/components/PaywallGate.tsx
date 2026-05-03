@@ -26,7 +26,7 @@ declare global {
 const firePixel = (event: string, params?: Record<string, unknown>) => {
   try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
 };
-const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
+const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 

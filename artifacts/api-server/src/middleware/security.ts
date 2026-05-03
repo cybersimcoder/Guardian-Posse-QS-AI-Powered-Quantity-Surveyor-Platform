@@ -4,7 +4,7 @@ import { auditLogsTable } from "@workspace/db";
 import jwt from "jsonwebtoken";
 
 export const ADMIN_EMAILS = [
-  "racollins@gmail.com",
+  "racollins@nls.solutions",
   "kojie@kojie.works",
   "cpweaeo@gmail.com",
 ];

@@ -8,7 +8,7 @@ import { sanitizeForPrompt } from "../lib/promptSanitizer.js";
 
 const router = Router();
 
-const ADMIN_EMAILS = ["racollins@gmail.com", "kojie@kojie.works", "cpweaeo@gmail.com"];
+const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com"];
 
 const ALLOWED_VISIBILITY  = new Set(["public", "private"]);
 const ALLOWED_CATEGORIES  = new Set(["general", "dcgl", "marssim", "radiation", "compliance", "reporting"]);

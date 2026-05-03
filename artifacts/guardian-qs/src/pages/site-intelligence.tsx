@@ -106,7 +106,7 @@ const INITIAL_QA: QA[] = [
     id: "team",
     category: "Project Team",
     question: "Who is the Radiation Protection Supervisor (RPS), client, and consulting organization for this project?",
-    answer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins (racollins@gmail.com). RPS: confirm with KUMC Radiation Safety Office — must be named on the KDHE license. Upload the license document to auto-extract the RPS name.",
+    answer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins (racollins@nls.solutions). RPS: confirm with KUMC Radiation Safety Office — must be named on the KDHE license. Upload the license document to auto-extract the RPS name.",
     defaultAnswer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins. RPS: to be confirmed per KUMC license.",
     source: "default",
     regulatory: "10 CFR 30.36; NUREG-1757 Vol. 1 §4.2 (DSAR team identification)",
