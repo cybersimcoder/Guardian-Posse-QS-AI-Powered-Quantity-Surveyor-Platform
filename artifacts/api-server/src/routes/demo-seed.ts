@@ -140,7 +140,7 @@ router.post("/demo/seed", async (req, res) => {
       { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(4), shift: "Night", plannedTimeMin: 480, availabilityPct: 85.1, performancePct: 90.4, qualityPct: 96.9, goodParts: 2370, rejectParts: 75 },
       { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Day",   plannedTimeMin: 480, availabilityPct: 92.8, performancePct: 86.7, qualityPct: 99.3, goodParts: 2590, rejectParts: 18 },
       { projectId: pid, lineName: "Decon Crew Alpha", recordDate: weeksAgo(2), shift: "Night", plannedTimeMin: 480, availabilityPct: 94.1, performancePct: 84.2, qualityPct: 98.7, goodParts: 2540, rejectParts: 33 },
-    ]);
+    ].map(r => ({ ...r, oeePct: +(r.availabilityPct * r.performancePct * r.qualityPct / 10000).toFixed(2) })));
 
     // ── EVM Snapshots ────────────────────────────────────────────────────────
     await db.insert(evmSnapshotsTable).values([

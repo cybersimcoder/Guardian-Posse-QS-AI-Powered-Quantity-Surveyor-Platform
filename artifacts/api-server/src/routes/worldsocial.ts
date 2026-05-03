@@ -177,7 +177,7 @@ router.post("/worldsocial/post", async (req, res) => {
       name,
       email || "community@kojie.works",
       visibility,
-      image_url,
+      image_url ?? undefined,
     );
     return res.status(201).json(post);
   } catch (err: any) {

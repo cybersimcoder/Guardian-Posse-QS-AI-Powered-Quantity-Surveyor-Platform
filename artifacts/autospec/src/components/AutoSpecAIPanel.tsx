@@ -33,6 +33,10 @@ interface Props {
   inputs?: Record<string, unknown>;
   outputs?: Record<string, unknown>;
   context?: string;
+  /** Optional human-readable tool label (callers may pass for self-documentation; not currently rendered) */
+  toolName?: string;
+  /** Optional tool slug (callers may pass for self-documentation; not currently rendered) */
+  toolId?: string;
 }
 
 const SEVERITY_CONFIG = {
