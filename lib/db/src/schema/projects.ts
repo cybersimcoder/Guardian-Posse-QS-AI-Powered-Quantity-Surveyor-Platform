@@ -1,4 +1,5 @@
-import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, doublePrecision, boolean, date, jsonb, serial, varchar, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -658,6 +659,21 @@ export const cmConfigItemsTable = pgTable("qs_cm_config_items", {
   // hard requirement.
   ciProjectNumberUnique: uniqueIndex("qs_cm_config_items_project_ci_number_uniq")
     .on(t.projectId, t.ciNumber),
+  // Sweep 30 follow-up: defense-in-depth enum CHECK constraints. API-layer
+  // validation can be bypassed by direct SQL; the database itself must reject
+  // out-of-vocabulary values to keep CMII status accounting trustworthy.
+  ciTypeCheck: check(
+    "qs_cm_config_items_ci_type_check",
+    sql`${t.ciType} in ('document','drawing','photo','spec','procedure','software','firmware','hardware')`,
+  ),
+  ciClassificationCheck: check(
+    "qs_cm_config_items_classification_check",
+    sql`${t.classification} in ('non-safety','augmented','safety-related','safety-significant')`,
+  ),
+  ciStatusCheck: check(
+    "qs_cm_config_items_status_check",
+    sql`${t.status} in ('draft','in-review','released','superseded','obsolete')`,
+  ),
 }));
 export type CmConfigItem = typeof cmConfigItemsTable.$inferSelect;
 
@@ -677,7 +693,12 @@ export const cmRevisionsTable = pgTable("qs_cm_revisions", {
   approvedAt:       timestamp("approved_at"),
   status:           text("status").notNull().default("released"),           // draft | released | superseded
   createdAt:        timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => ({
+  revStatusCheck: check(
+    "qs_cm_revisions_status_check",
+    sql`${t.status} in ('draft','released','superseded')`,
+  ),
+}));
 export type CmRevision = typeof cmRevisionsTable.$inferSelect;
 
 export const cmBaselinesTable = pgTable("qs_cm_baselines", {
@@ -696,7 +717,25 @@ export const cmBaselinesTable = pgTable("qs_cm_baselines", {
   createdBy:        text("created_by").notNull().default(""),
   notes:            text("notes").notNull().default(""),
   createdAt:        timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => ({
+  // Sweep 30 follow-up: at most one APPROVED baseline per (project, type) at
+  // any moment. Closes the architect-flagged baseline-approval race window —
+  // CMII Principle 6 (Releases) requires exactly one current release per
+  // baseline class. Older approved baselines must be transitioned to
+  // 'superseded' before a new one can be approved, which the API enforces
+  // explicitly via auto-supersession in the approve handler.
+  baselineApprovedUnique: uniqueIndex("qs_cm_baselines_project_type_approved_uniq")
+    .on(t.projectId, t.baselineType)
+    .where(sql`status = 'approved'`),
+  baselineTypeCheck: check(
+    "qs_cm_baselines_type_check",
+    sql`${t.baselineType} in ('functional','allocated','product','operational')`,
+  ),
+  baselineStatusCheck: check(
+    "qs_cm_baselines_status_check",
+    sql`${t.status} in ('proposed','approved','superseded','recalled')`,
+  ),
+}));
 export type CmBaseline = typeof cmBaselinesTable.$inferSelect;
 
 export const cmRepositoriesTable = pgTable("qs_cm_repositories", {
@@ -709,7 +748,12 @@ export const cmRepositoriesTable = pgTable("qs_cm_repositories", {
   headHash:         text("head_hash"),
   createdBy:        text("created_by").notNull().default(""),
   createdAt:        timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => ({
+  repoKindCheck: check(
+    "qs_cm_repositories_kind_check",
+    sql`${t.kind} in ('software','firmware','config','iac','data')`,
+  ),
+}));
 export type CmRepository = typeof cmRepositoriesTable.$inferSelect;
 
 export const cmCommitsTable = pgTable("qs_cm_commits", {

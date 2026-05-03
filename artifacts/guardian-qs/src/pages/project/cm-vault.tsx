@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Layers, FileText, GitBranch, GitCommit, Tag as TagIcon, ScrollText, Plus,
   Download, ShieldCheck, Hash, Trash2, ArrowLeft, FilePlus2, CheckCircle2,
-  GitMerge, AlertTriangle, FolderGit2, Loader2, Send,
+  GitMerge, AlertTriangle, FolderGit2, Loader2, Send, Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +101,7 @@ export default function CMVault() {
   const projectId = Number(params?.id ?? 0);
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<"items" | "baselines" | "repos" | "records">("items");
+  const [activeTab, setActiveTab] = useState<"items" | "baselines" | "repos" | "records" | "audit">("items");
 
   // ── Data ─────────────────────────────────────────────────────────────────
   const ciQ = useQuery<ConfigItem[]>({
@@ -181,11 +181,12 @@ export default function CMVault() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={v => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid grid-cols-4 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
           <TabsTrigger value="items">    <FileText  className="w-3 h-3 mr-1" /> Config Items </TabsTrigger>
           <TabsTrigger value="baselines"><Layers    className="w-3 h-3 mr-1" /> Baselines    </TabsTrigger>
           <TabsTrigger value="repos">    <FolderGit2 className="w-3 h-3 mr-1" /> Software Repos </TabsTrigger>
           <TabsTrigger value="records">  <ScrollText className="w-3 h-3 mr-1" /> Records Plan </TabsTrigger>
+          <TabsTrigger value="audit">    <Activity   className="w-3 h-3 mr-1" /> Audit Trail </TabsTrigger>
         </TabsList>
 
         <TabsContent value="items">
@@ -199,6 +200,9 @@ export default function CMVault() {
         </TabsContent>
         <TabsContent value="records">
           <RecordsTab projectId={projectId} />
+        </TabsContent>
+        <TabsContent value="audit">
+          <AuditTab projectId={projectId} />
         </TabsContent>
       </Tabs>
     </div>
@@ -1116,6 +1120,153 @@ function RecordsTab({ projectId }: { projectId: number }) {
           </pre>
         )}
       </div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// AUDIT TRAIL TAB — surfaces the cm.* events written by audit() in cm.ts
+// (Sweep 30). Closes CMII Principle 7 (Status Accounting) by giving humans
+// a live UI view of every change-authority decision, not just the .md export.
+// ════════════════════════════════════════════════════════════════════════════
+type AuditEvent = {
+  id: number;
+  eventType: string;
+  userEmail: string | null;
+  metadata: Record<string, any>;
+  createdAt: string;
+};
+
+const EVENT_CFG: Record<string, { label: string; cls: string; icon: any }> = {
+  "cm.ci.created":            { label: "CI Created",           cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: FileText },
+  "cm.ci.updated":            { label: "CI Updated",           cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",       icon: FileText },
+  "cm.ci.deleted":            { label: "CI Deleted",           cls: "border-red-500/30 bg-red-500/10 text-red-300",          icon: Trash2 },
+  "cm.revision.released":     { label: "Revision Released",    cls: "border-green-500/30 bg-green-500/10 text-green-300",    icon: CheckCircle2 },
+  "cm.revision.drafted":      { label: "Revision Drafted",     cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300", icon: FilePlus2 },
+  "cm.baseline.created":      { label: "Baseline Created",     cls: "border-violet-500/30 bg-violet-500/10 text-violet-300", icon: Layers },
+  "cm.baseline.approved":     { label: "Baseline Approved",    cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300", icon: ShieldCheck },
+  "cm.repository.created":    { label: "Repository Created",   cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: FolderGit2 },
+  "cm.commit.created":        { label: "Commit Created",       cls: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",       icon: GitCommit },
+  "cm.branch.created":        { label: "Branch Created",       cls: "border-blue-500/30 bg-blue-500/10 text-blue-300",       icon: GitBranch },
+  "cm.tag.created":           { label: "Tag Created",          cls: "border-orange-500/30 bg-orange-500/10 text-orange-300", icon: TagIcon },
+};
+
+function AuditTab({ projectId }: { projectId: number }) {
+  const auditQ = useQuery<AuditEvent[]>({
+    queryKey: ["cm-audit", projectId],
+    queryFn: async () =>
+      (await fetch(`${API_BASE}/api/projects/${projectId}/cm/audit?limit=200`, { headers: apiHeaders() })).json(),
+    refetchInterval: 15000,
+  });
+  const events = auditQ.data ?? [];
+
+  // Summary counters
+  const counters = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const e of events) c[e.eventType] = (c[e.eventType] ?? 0) + 1;
+    return c;
+  }, [events]);
+
+  return (
+    <div className="space-y-3 mt-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold flex items-center gap-2">
+          <Activity className="w-4 h-4 text-primary" /> CM Audit Trail
+          <span className="text-xs text-muted-foreground font-normal">({events.length} events)</span>
+        </h3>
+        <span className="text-[10px] font-mono text-muted-foreground">
+          CMII Principle 7 · auto-refresh 15s
+        </span>
+      </div>
+
+      {/* Counter strip */}
+      {events.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(counters).map(([et, n]) => {
+            const cfg = EVENT_CFG[et] ?? { label: et, cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300", icon: Activity };
+            const Icon = cfg.icon;
+            return (
+              <span key={et} className={cn("text-[10px] font-mono px-2 py-1 rounded border inline-flex items-center gap-1", cfg.cls)}>
+                <Icon className="w-2.5 h-2.5" /> {cfg.label} · {n}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {auditQ.isLoading ? (
+        <div className="text-sm text-muted-foreground py-6 text-center">Loading…</div>
+      ) : events.length === 0 ? (
+        <EmptyState
+          icon={Activity}
+          title="No audit events yet"
+          desc="Every CMII action — CI created, revision released, baseline approved, commit pushed — is auto-logged here with author, timestamp, and full metadata. Create a configuration item or release a revision to see the trail populate."
+        />
+      ) : (
+        <div className="rounded-xl border border-border/50 overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/30 text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="text-left px-3 py-2 w-44">When</th>
+                <th className="text-left px-3 py-2 w-44">Event</th>
+                <th className="text-left px-3 py-2 w-48">Actor</th>
+                <th className="text-left px-3 py-2">Subject</th>
+                <th className="text-left px-3 py-2 w-28">Change Auth.</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {events.map((e) => {
+                const cfg = EVENT_CFG[e.eventType] ?? { label: e.eventType, cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300", icon: Activity };
+                const Icon = cfg.icon;
+                const md = e.metadata ?? {};
+                // Pull a useful "subject" string from common metadata fields
+                const subjectParts: string[] = [];
+                if (md.ciNumber)     subjectParts.push(`${md.ciNumber}`);
+                if (md.revLabel)     subjectParts.push(`rev ${md.revLabel}`);
+                if (md.baselineRef)  subjectParts.push(`${md.baselineRef}${md.baselineType ? ` (${md.baselineType})` : ""}`);
+                if (md.repoName)     subjectParts.push(`repo ${md.repoName}`);
+                if (md.commitHash)   subjectParts.push(`commit ${String(md.commitHash).slice(0, 8)}`);
+                if (md.branchName && !md.commitHash) subjectParts.push(`branch ${md.branchName}`);
+                if (md.tagName)      subjectParts.push(`tag ${md.tagName}`);
+                if (md.title && subjectParts.length === 0) subjectParts.push(md.title);
+                const subject = subjectParts.join(" · ") || "—";
+                const cr = md.changeRequestId ?? null;
+                const bridge = md.hasEvmBridge === true;
+                return (
+                  <tr key={e.id} className="hover:bg-muted/10 align-top">
+                    <td className="px-3 py-2 font-mono text-[10px] text-muted-foreground">
+                      {new Date(e.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded border inline-flex items-center gap-1", cfg.cls)}>
+                        <Icon className="w-2.5 h-2.5" /> {cfg.label}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-[10px] text-muted-foreground font-mono">{e.userEmail ?? "system"}</td>
+                    <td className="px-3 py-2">
+                      <div className="font-mono text-xs">{subject}</div>
+                      {bridge && (
+                        <div className="mt-1 text-[9px] font-mono text-emerald-400 inline-flex items-center gap-1">
+                          <GitMerge className="w-2.5 h-2.5" /> EVM↔CMII bridge pinned
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      {cr ? (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary inline-flex items-center gap-1">
+                          <Hash className="w-2.5 h-2.5" /> CR #{cr}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

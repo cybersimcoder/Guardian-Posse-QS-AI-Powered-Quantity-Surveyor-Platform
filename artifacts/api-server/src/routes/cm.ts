@@ -82,6 +82,37 @@ async function audit(
   }).catch(() => { /* never let audit failure abort a CM mutation */ });
 }
 
+// Sweep 30 follow-up: map Postgres constraint violations to clean 4xx
+// responses. Drizzle wraps the pg error in `err.cause`, so check both layers.
+//   23505 = unique_violation         → 409 Conflict
+//   23514 = check_violation          → 400 Bad Request (out-of-vocab enum)
+//   23503 = foreign_key_violation    → 400 Bad Request (dangling FK)
+function pgConstraintError(err: any): { status: number; body: any } | null {
+  const code = err?.code ?? err?.cause?.code;
+  const constraint = err?.constraint ?? err?.cause?.constraint ?? "";
+  const rawDetail = err?.detail ?? err?.cause?.detail ?? "";
+  const text = `${err?.message ?? ""}|${err?.cause?.message ?? ""}|${rawDetail}|${constraint}`;
+  // Sweep 30.1 architect MEDIUM: redact "Failing row contains (..." which
+  // leaks raw column values and internal IDs back to the client.
+  const detail = /^Failing row contains/i.test(rawDetail) ? "" : rawDetail;
+  if (code === "23505" || /duplicate key/.test(text)) {
+    if (/qs_cm_config_items_project_ci_number_uniq/.test(text)) {
+      return { status: 409, body: { error: "ci_number_already_exists_in_project" } };
+    }
+    if (/qs_cm_baselines_project_type_approved_uniq/.test(text)) {
+      return { status: 409, body: { error: "another_approved_baseline_of_this_type_exists" } };
+    }
+    return { status: 409, body: { error: "unique_constraint_violation", constraint } };
+  }
+  if (code === "23514" || /violates check constraint/.test(text)) {
+    return { status: 400, body: { error: "invalid_enum_value", constraint } };
+  }
+  if (code === "23503" || /violates foreign key/.test(text)) {
+    return { status: 400, body: { error: "foreign_key_violation", constraint } };
+  }
+  return null;
+}
+
 async function latestActiveEvmBaseline(projectId: number) {
   const [b] = await db.select().from(baselinesTable)
     .where(and(eq(baselinesTable.projectId, projectId), eq(baselinesTable.status, "active")))
@@ -135,13 +166,8 @@ router.post("/projects/:projectId/cm/config-items", async (req, res) => {
     await audit(req, "ci.created", { projectId, ciId: row.id, ciNumber, ciType, classification: row.classification });
     res.json({ ok: true, row });
   } catch (err: any) {
-    // Sweep 30: surface the (project_id, ci_number) unique-index violation as
-    // a clean 409 instead of a generic 500.
-    const pgCode = err?.code ?? err?.cause?.code;
-    const errStr = `${err?.message ?? ""}|${err?.cause?.message ?? ""}|${err?.cause?.detail ?? ""}|${err?.cause?.constraint ?? ""}`;
-    if (pgCode === "23505" || /qs_cm_config_items_project_ci_number_uniq|duplicate key/.test(errStr)) {
-      return res.status(409).json({ error: "ci_number_already_exists_in_project" });
-    }
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM CI POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -160,6 +186,8 @@ router.patch("/projects/:projectId/cm/config-items/:id", async (req, res) => {
     await audit(req, "ci.updated", { projectId, ciId: id, fields: Object.keys(update) });
     res.json({ ok: true, row });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM CI PATCH]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -275,6 +303,8 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, re
     });
     res.json({ ok: true, revision: result });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM REV POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -366,6 +396,8 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
     });
     res.json({ ok: true, row });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM BL POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -411,6 +443,8 @@ router.post("/projects/:projectId/cm/baselines/:id/approve", async (req, res) =>
     });
     res.json({ ok: true, row: result });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM BL APPROVE]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -557,6 +591,8 @@ router.post("/projects/:projectId/cm/repositories", async (req, res) => {
     await audit(req, "repo.created", { projectId, repoId: repo.id, name: repo.name, kind: repo.kind, defaultBranch: branch });
     res.json({ ok: true, row: repo });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM REPO POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -685,6 +721,8 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
     });
     res.json({ ok: true, commit: c });
   } catch (err: any) {
+    const ce = pgConstraintError(err);
+    if (ce) return res.status(ce.status).json(ce.body);
     console.error("[CM COMMIT POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -710,6 +748,8 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res
     await audit(req, "branch.created", { projectId, repoId, branch: name, fromBranch: fromBranch ?? null });
     res.json({ ok: true, branch: b });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM BR POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
@@ -731,6 +771,8 @@ router.post("/projects/:projectId/cm/repositories/:id/tags", async (req, res) =>
     await audit(req, "tag.created", { projectId, repoId, tag: name, commitHash, baselineId: baselineId ?? null });
     res.json({ ok: true, tag: t });
   } catch (err: any) {
+    const c = pgConstraintError(err);
+    if (c) return res.status(c.status).json(c.body);
     console.error("[CM TAG POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
   }
