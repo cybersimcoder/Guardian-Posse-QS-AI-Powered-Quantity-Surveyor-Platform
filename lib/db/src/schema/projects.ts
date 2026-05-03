@@ -612,6 +612,18 @@ export const changeLogTable = pgTable("qs_change_log", {
   dateSubmitted:       date("date_submitted").notNull(),
   dateDecided:         date("date_decided"),
   notes:               text("notes").notNull().default(""),
+  // ── Nuclear / DOE configuration-management fields ─────────────────────────
+  // Per ASME NQA-1 Req.3 (Design Control), 10 CFR 50.59 (Changes/Tests/Exps),
+  // and DOE O 413.3B (Critical Decision threshold tracking).
+  designBasisImpact:    text("design_basis_impact").notNull().default("unknown"),  // none | indirect | direct | unknown
+  licensingImpact:      text("licensing_impact").notNull().default("unknown"),     // none | tech-spec | license-amendment | unknown
+  safetyClassification: text("safety_classification").notNull().default("unknown"),// non-safety | augmented | safety-related | safety-significant | unknown
+  screeningStatus:      text("screening_status").notNull().default("not-required"),// not-required | required | in-progress | screened-out | proceed-under-50.59 | requires-license-amendment
+  screeningAnswers:     jsonb("screening_answers").default({}),                    // { sq1..sq3, eq1..eq8, notes }
+  screeningCompletedBy: text("screening_completed_by"),
+  screeningCompletedAt: timestamp("screening_completed_at"),
+  cdGateBreached:       boolean("cd_gate_breached").notNull().default(false),      // computed by API on PCO approval
+  rebaselineApprovalId: integer("rebaseline_approval_id"),                          // FK to qs_approvals.id, nullable
   createdAt:           timestamp("created_at").defaultNow().notNull(),
 });
 export type ChangeLogItem = typeof changeLogTable.$inferSelect;

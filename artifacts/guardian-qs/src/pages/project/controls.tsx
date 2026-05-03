@@ -5,8 +5,10 @@ import {
   TrendingUp, TrendingDown, Minus, Plus, Trash2, Edit2, X, CheckCircle2,
   Clock, AlertTriangle, BarChart3, DollarSign, Calendar, Brain,
   FileText, AlertCircle, Loader2, Info, Zap, Shield, Target, TrendingUp as Up,
+  ShieldAlert, FileSearch,
 } from "lucide-react";
 import { RegContextPanel } from "@/components/RegContextPanel";
+import Section5059ScreeningModal from "@/components/Section5059ScreeningModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,10 +69,61 @@ type ChangeItem = {
   id: number; changeRef: string; title: string; description: string; requestedBy: string;
   status: string; costImpact: number | null; scheduleImpactDays: number | null;
   dateSubmitted: string; dateDecided: string | null; notes: string;
+  designBasisImpact?: string;
+  licensingImpact?: string;
+  safetyClassification?: string;
+  screeningStatus?: string;
+  screeningAnswers?: any;
+  cdGateBreached?: boolean;
+};
+
+type CdGateStatus = {
+  bac: number;
+  approvedCostDelta: number;
+  approvedScheduleDelta: number;
+  costThreshold: number;
+  scheduleThreshold: number;
+  costBreached: boolean;
+  scheduleBreached: boolean;
+  breached: boolean;
+  pendingRebaselineApprovalId: number | null;
+};
+
+const DBI_CFG: Record<string, { label: string; cls: string; short: string }> = {
+  none:     { label: "No DB Impact",   cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400",    short: "DB:None" },
+  indirect: { label: "Indirect DB",    cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300", short: "DB:Indirect" },
+  direct:   { label: "Direct DB",      cls: "border-red-500/30 bg-red-500/10 text-red-300",       short: "DB:Direct" },
+  unknown:  { label: "DB Unscreened",  cls: "border-border bg-muted/20 text-muted-foreground",    short: "DB:?" },
+};
+const LIC_CFG: Record<string, { label: string; cls: string }> = {
+  none:                 { label: "No License Impact",        cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400" },
+  "tech-spec":          { label: "Tech Spec Impact",         cls: "border-orange-500/30 bg-orange-500/10 text-orange-300" },
+  "license-amendment":  { label: "License Amendment Req'd",  cls: "border-red-500/30 bg-red-500/10 text-red-300" },
+  unknown:              { label: "License Unassessed",       cls: "border-border bg-muted/20 text-muted-foreground" },
+};
+const SAFETY_CFG: Record<string, { label: string; cls: string }> = {
+  "non-safety":          { label: "Non-Safety",          cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400" },
+  "augmented":           { label: "Augmented Quality",   cls: "border-blue-500/30 bg-blue-500/10 text-blue-300" },
+  "safety-related":      { label: "Safety-Related",      cls: "border-orange-500/30 bg-orange-500/10 text-orange-300" },
+  "safety-significant":  { label: "Safety-Significant",  cls: "border-red-500/30 bg-red-500/10 text-red-300" },
+  unknown:               { label: "Unclassified",        cls: "border-border bg-muted/20 text-muted-foreground" },
+};
+const SCREEN_CFG: Record<string, { label: string; cls: string }> = {
+  "not-required":               { label: "50.59: N/R",            cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400" },
+  "required":                   { label: "50.59: Required",       cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300" },
+  "in-progress":                { label: "50.59: In Progress",    cls: "border-blue-500/30 bg-blue-500/10 text-blue-300" },
+  "screened-out":               { label: "50.59: Screened Out",   cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300" },
+  "proceed-under-50.59":        { label: "Proceed Under 50.59",   cls: "border-green-500/30 bg-green-500/10 text-green-300" },
+  "requires-license-amendment": { label: "License Amendment Req'd", cls: "border-red-500/30 bg-red-500/10 text-red-300" },
 };
 
 const EMPTY_SNAP = { periodLabel: "", periodDate: new Date().toISOString().slice(0, 10), plannedPct: "", earnedPct: "", actualCost: "", notes: "" };
-const EMPTY_CHANGE = { changeRef: "", title: "", description: "", requestedBy: "", status: "pending", costImpact: "", scheduleImpactDays: "", dateSubmitted: new Date().toISOString().slice(0, 10), dateDecided: "", notes: "" };
+const EMPTY_CHANGE = {
+  changeRef: "", title: "", description: "", requestedBy: "", status: "pending",
+  costImpact: "", scheduleImpactDays: "",
+  dateSubmitted: new Date().toISOString().slice(0, 10), dateDecided: "", notes: "",
+  designBasisImpact: "unknown", licensingImpact: "unknown", safetyClassification: "unknown",
+};
 
 type BriefAction = "changes" | "regs" | "addSnap" | "logChange";
 type BriefBullet = { type: "critical"|"warning"|"good"|"info"; msg: string; cta?: string; action?: BriefAction };
@@ -199,6 +252,17 @@ export default function ProjectControls() {
       const r = await fetch(`${API_BASE}/api/projects/${projectId}/evm-snapshots`, { headers: apiHeaders() });
       return r.json();
     },
+  });
+  const [screeningChange, setScreeningChange] = useState<ChangeItem | null>(null);
+
+  const cdGateQ = useQuery<CdGateStatus>({
+    queryKey: ["cd-gate-status", projectId],
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE}/api/projects/${projectId}/change-log/cd-gate-status`, { headers: apiHeaders() });
+      if (!r.ok) throw new Error("cd-gate fetch failed");
+      return r.json();
+    },
+    staleTime: 15_000,
   });
   const changeQ = useQuery<ChangeItem[]>({
     queryKey: ["change-log", projectId],
@@ -448,6 +512,9 @@ export default function ProjectControls() {
   const openEditChange = (c: ChangeItem) => {
     setEditingChange(c);
     setChangeForm({
+      designBasisImpact: c.designBasisImpact ?? "unknown",
+      licensingImpact: c.licensingImpact ?? "unknown",
+      safetyClassification: c.safetyClassification ?? "unknown",
       changeRef: c.changeRef, title: c.title, description: c.description,
       requestedBy: c.requestedBy, status: c.status,
       costImpact: c.costImpact != null ? String(c.costImpact) : "",
@@ -481,6 +548,9 @@ export default function ProjectControls() {
         dateSubmitted: changeForm.dateSubmitted,
         dateDecided: changeForm.dateDecided || null,
         notes: changeForm.notes,
+        designBasisImpact: changeForm.designBasisImpact,
+        licensingImpact: changeForm.licensingImpact,
+        safetyClassification: changeForm.safetyClassification,
       },
     });
   };
@@ -1207,6 +1277,48 @@ export default function ProjectControls() {
               </div>
             )}
 
+            {/* DOE 413.3B CD-Gate breach banner */}
+            {cdGateQ.data?.breached && (
+              <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
+                <div className="flex items-start gap-3">
+                  <ShieldAlert className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-sm font-bold text-red-300">DOE O 413.3B Threshold Exceeded — Re-Baseline Required</span>
+                      {cdGateQ.data.pendingRebaselineApprovalId != null && (
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded-full border border-yellow-500/40 bg-yellow-500/10 text-yellow-300">
+                          CCB APPROVAL #{cdGateQ.data.pendingRebaselineApprovalId} PENDING
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-[11px]">
+                      <div className={cn("rounded-lg border p-2", cdGateQ.data.costBreached ? "border-red-500/30 bg-red-500/5" : "border-border/40")}>
+                        <div className="font-mono uppercase text-[9px] text-muted-foreground mb-1">Cumulative Cost Δ (Approved)</div>
+                        <div className={cn("font-mono font-bold", cdGateQ.data.costBreached ? "text-red-300" : "text-foreground")}>
+                          {cdGateQ.data.approvedCostDelta >= 0 ? "+" : ""}{fmt$(cdGateQ.data.approvedCostDelta)}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-1">
+                          Threshold: {fmt$(cdGateQ.data.costThreshold)} (lesser of $5M or 5% of BAC {fmt$(cdGateQ.data.bac)})
+                        </div>
+                      </div>
+                      <div className={cn("rounded-lg border p-2", cdGateQ.data.scheduleBreached ? "border-red-500/30 bg-red-500/5" : "border-border/40")}>
+                        <div className="font-mono uppercase text-[9px] text-muted-foreground mb-1">Cumulative Schedule Δ (Approved)</div>
+                        <div className={cn("font-mono font-bold", cdGateQ.data.scheduleBreached ? "text-red-300" : "text-foreground")}>
+                          {cdGateQ.data.approvedScheduleDelta >= 0 ? "+" : ""}{cdGateQ.data.approvedScheduleDelta}d
+                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-1">Threshold: ±{cdGateQ.data.scheduleThreshold}d (6 months)</div>
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-red-200/80 mt-2 leading-relaxed">
+                      Per DOE O 413.3B §14, a Performance Measurement Baseline change of this magnitude requires re-approval by the
+                      DOE Acquisition Executive. A pending CCB approval has been auto-generated — review it on the
+                      Baselines &amp; Approvals page before continuing execution.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Filter chips */}
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -1250,7 +1362,8 @@ export default function ProjectControls() {
                       <th className="text-right pr-3">Cost</th>
                       <th className="text-right pr-3">Days</th>
                       <th className="text-right pr-3">Submitted</th>
-                      <th className="w-28 text-right pr-1 text-[10px]">CCB</th>
+                      <th className="text-left pr-3 text-[10px]">DB / Lic / 50.59</th>
+                      <th className="w-32 text-right pr-1 text-[10px]">CCB / Screen</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/40">
@@ -1281,8 +1394,44 @@ export default function ProjectControls() {
                             {c.scheduleImpactDays != null ? (c.scheduleImpactDays > 0 ? "+" : "") + c.scheduleImpactDays + "d" : "—"}
                           </td>
                           <td className="text-right pr-3 text-muted-foreground font-mono text-[10px]">{c.dateSubmitted}</td>
+                          <td className="pr-3">
+                            <div className="flex flex-wrap gap-1">
+                              {(() => {
+                                const dbi = DBI_CFG[c.designBasisImpact ?? "unknown"];
+                                return <span title={dbi.label} className={cn("text-[8px] px-1.5 py-0.5 rounded border font-mono font-bold", dbi.cls)}>{dbi.short}</span>;
+                              })()}
+                              {c.licensingImpact && c.licensingImpact !== "unknown" && c.licensingImpact !== "none" && (() => {
+                                const lc = LIC_CFG[c.licensingImpact];
+                                return <span title={lc.label} className={cn("text-[8px] px-1.5 py-0.5 rounded border font-mono font-bold", lc.cls)}>LIC</span>;
+                              })()}
+                              {c.safetyClassification && c.safetyClassification !== "unknown" && c.safetyClassification !== "non-safety" && (() => {
+                                const sc = SAFETY_CFG[c.safetyClassification];
+                                return <span title={sc.label} className={cn("text-[8px] px-1.5 py-0.5 rounded border font-mono font-bold", sc.cls)}>SR</span>;
+                              })()}
+                              {c.screeningStatus && c.screeningStatus !== "not-required" && (() => {
+                                const sc = SCREEN_CFG[c.screeningStatus] ?? SCREEN_CFG["required"];
+                                return <span title={sc.label} className={cn("text-[8px] px-1.5 py-0.5 rounded border font-mono font-bold", sc.cls)}>{sc.label}</span>;
+                              })()}
+                            </div>
+                          </td>
                           <td>
                             <div className="flex gap-1 justify-end">
+                              {(c.designBasisImpact === "direct" || c.designBasisImpact === "indirect") && (
+                                <button
+                                  title="10 CFR 50.59 Screening"
+                                  onClick={() => setScreeningChange(c)}
+                                  className={cn(
+                                    "px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors flex items-center gap-0.5",
+                                    c.screeningStatus === "requires-license-amendment"
+                                      ? "border-red-500/40 bg-red-500/15 text-red-300 hover:bg-red-500/25"
+                                      : c.screeningStatus === "proceed-under-50.59" || c.screeningStatus === "screened-out"
+                                      ? "border-green-500/40 bg-green-500/15 text-green-300 hover:bg-green-500/25"
+                                      : "border-yellow-500/40 bg-yellow-500/15 text-yellow-300 hover:bg-yellow-500/25",
+                                  )}
+                                >
+                                  <FileSearch className="w-2.5 h-2.5" />50.59
+                                </button>
+                              )}
                               {c.status === "pending" && (
                                 <>
                                   <button title="Approve" onClick={() => quickDecide("approved")}
@@ -1525,6 +1674,55 @@ export default function ProjectControls() {
               <Label className="text-xs">Description</Label>
               <Textarea rows={2} value={changeForm.description} onChange={e => setChangeForm(f => ({ ...f, description: e.target.value }))} className="mt-1 resize-none" />
             </div>
+
+            {/* Configuration-management classification — NQA-1 / 50.59 */}
+            <div className="col-span-2 rounded-lg border border-border/50 bg-muted/10 p-3 space-y-2">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-primary font-bold">CM Classification (NQA-1 Req.3 / 10 CFR 50.59)</p>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <Label className="text-[10px]">Design Basis Impact</Label>
+                  <Select value={changeForm.designBasisImpact} onValueChange={v => setChangeForm(f => ({ ...f, designBasisImpact: v }))}>
+                    <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unknown">Unknown / TBD</SelectItem>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="indirect">Indirect</SelectItem>
+                      <SelectItem value="direct">Direct</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-[10px]">Licensing Impact</Label>
+                  <Select value={changeForm.licensingImpact} onValueChange={v => setChangeForm(f => ({ ...f, licensingImpact: v }))}>
+                    <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unknown">Unknown / TBD</SelectItem>
+                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="tech-spec">Tech Spec Change</SelectItem>
+                      <SelectItem value="license-amendment">License Amendment</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-[10px]">Safety Class</Label>
+                  <Select value={changeForm.safetyClassification} onValueChange={v => setChangeForm(f => ({ ...f, safetyClassification: v }))}>
+                    <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="unknown">Unclassified</SelectItem>
+                      <SelectItem value="non-safety">Non-Safety</SelectItem>
+                      <SelectItem value="augmented">Augmented Quality</SelectItem>
+                      <SelectItem value="safety-related">Safety-Related</SelectItem>
+                      <SelectItem value="safety-significant">Safety-Significant</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground italic">
+                If Design Basis Impact is <span className="font-bold text-yellow-300">Direct</span> or <span className="font-bold text-yellow-300">Indirect</span>,
+                a 10 CFR 50.59 screening will be required. Open the screening from the Change Register row after saving.
+              </p>
+            </div>
+
             <div>
               <Label className="text-xs">Cost Impact ($)</Label>
               <Input type="number" placeholder="+15000 or -5000" value={changeForm.costImpact} onChange={e => setChangeForm(f => ({ ...f, costImpact: e.target.value }))} className="mt-1 font-mono" />
@@ -1554,6 +1752,20 @@ export default function ProjectControls() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* 10 CFR 50.59 Screening Modal */}
+      {screeningChange && (
+        <Section5059ScreeningModal
+          open={!!screeningChange}
+          onClose={() => setScreeningChange(null)}
+          projectId={projectId}
+          changeId={screeningChange.id}
+          changeRef={screeningChange.changeRef}
+          changeTitle={screeningChange.title}
+          initialAnswers={screeningChange.screeningAnswers ?? null}
+          initialStatus={screeningChange.screeningStatus as any}
+        />
+      )}
 
       <RegContextPanel pageContext="controls" title="DOE PC/PM Regulatory Context" />
     </div>

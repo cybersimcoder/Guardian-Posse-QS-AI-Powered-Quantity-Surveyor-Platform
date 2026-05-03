@@ -33,7 +33,26 @@ interface ChangeItem {
   dateSubmitted: string;
   dateDecided: string | null;
   notes: string;
+  designBasisImpact?: string;
+  licensingImpact?: string;
+  safetyClassification?: string;
+  screeningStatus?: string;
+  cdGateBreached?: boolean;
 }
+
+const DBI_SHORT: Record<string, { short: string; cls: string }> = {
+  none:     { short: "DB:None",     cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-400" },
+  indirect: { short: "DB:Indirect", cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300" },
+  direct:   { short: "DB:Direct",   cls: "border-red-500/30 bg-red-500/10 text-red-300" },
+  unknown:  { short: "DB:?",        cls: "border-border bg-muted/20 text-muted-foreground" },
+};
+const SCREEN_SHORT: Record<string, { short: string; cls: string }> = {
+  "required":                   { short: "50.59 ⏳",    cls: "border-yellow-500/30 bg-yellow-500/10 text-yellow-300" },
+  "in-progress":                { short: "50.59 ⋯",    cls: "border-blue-500/30 bg-blue-500/10 text-blue-300" },
+  "screened-out":               { short: "50.59 ✓",    cls: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300" },
+  "proceed-under-50.59":        { short: "50.59 OK",   cls: "border-green-500/30 bg-green-500/10 text-green-300" },
+  "requires-license-amendment": { short: "LICENSE!",   cls: "border-red-500/30 bg-red-500/10 text-red-300" },
+};
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
@@ -128,6 +147,19 @@ function PCORow({ item, onManage }: { item: ChangeItem; onManage: () => void }) 
         <span className={cn("inline-flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded border", sc.badge)}>
           {sc.icon} {sc.label}
         </span>
+        {item.designBasisImpact && item.designBasisImpact !== "unknown" && item.designBasisImpact !== "none" && (() => {
+          const d = DBI_SHORT[item.designBasisImpact] ?? DBI_SHORT.unknown;
+          return <span title={`Design Basis: ${item.designBasisImpact}`} className={cn("inline-flex items-center text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border", d.cls)}>{d.short}</span>;
+        })()}
+        {item.screeningStatus && item.screeningStatus !== "not-required" && SCREEN_SHORT[item.screeningStatus] && (() => {
+          const s = SCREEN_SHORT[item.screeningStatus];
+          return <span title={`10 CFR 50.59: ${item.screeningStatus}`} className={cn("inline-flex items-center text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border", s.cls)}>{s.short}</span>;
+        })()}
+        {item.cdGateBreached && (
+          <span title="DOE 413.3B threshold breached — re-baseline required" className="inline-flex items-center text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border border-red-500/40 bg-red-500/15 text-red-300">
+            CD-GATE!
+          </span>
+        )}
       </div>
     </div>
   );
