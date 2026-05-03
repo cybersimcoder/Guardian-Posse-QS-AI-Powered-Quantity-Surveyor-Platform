@@ -41,6 +41,7 @@ import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
 import ScheduleSnapshot from "@/pages/schedule-snapshot";
 import ProjectControls from "@/pages/project/controls";
+import CMVault from "@/pages/project/cm-vault";
 import Cybersecurity from "@/pages/project/cybersecurity";
 import MonteCarloAnalysis from "@/pages/project/monte-carlo";
 import SupplyChain from "@/pages/project/supply-chain";
@@ -123,6 +124,7 @@ function Router() {
         <Route path="/projects/:id/asset-register" component={AssetRegister} />
         <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
         <Route path="/projects/:id/controls" component={ProjectControls} />
+        <Route path="/projects/:id/cm-vault" component={CMVault} />
         <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
         <Route path="/projects/:id/monte-carlo" component={MonteCarloAnalysis} />
         <Route path="/projects/:id/supply-chain" component={SupplyChain} />

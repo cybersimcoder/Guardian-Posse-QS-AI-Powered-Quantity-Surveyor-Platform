@@ -1,0 +1,658 @@
+import { Router } from "express";
+import crypto from "crypto";
+import { db } from "@workspace/db";
+import {
+  cmConfigItemsTable, cmRevisionsTable, cmBaselinesTable,
+  cmRepositoriesTable, cmCommitsTable, cmBranchesTable, cmTagsTable,
+  changeLogTable, projectsTable,
+} from "@workspace/db/schema";
+import { eq, and, asc, desc } from "drizzle-orm";
+
+const router = Router();
+
+const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
+const userOf = (req: any): string => (req.verifiedEmail as string) ?? "anonymous";
+
+// ── Project-scope guards (defends against cross-project IDOR) ────────────────
+async function ownsCi(projectId: number, ciId: number): Promise<boolean> {
+  const [c] = await db.select({ id: cmConfigItemsTable.id }).from(cmConfigItemsTable)
+    .where(and(eq(cmConfigItemsTable.id, ciId), eq(cmConfigItemsTable.projectId, projectId))).limit(1);
+  return !!c;
+}
+async function ownsBaseline(projectId: number, id: number): Promise<boolean> {
+  const [c] = await db.select({ id: cmBaselinesTable.id }).from(cmBaselinesTable)
+    .where(and(eq(cmBaselinesTable.id, id), eq(cmBaselinesTable.projectId, projectId))).limit(1);
+  return !!c;
+}
+async function ownsRepo(projectId: number, id: number): Promise<boolean> {
+  const [c] = await db.select({ id: cmRepositoriesTable.id }).from(cmRepositoriesTable)
+    .where(and(eq(cmRepositoriesTable.id, id), eq(cmRepositoriesTable.projectId, projectId))).limit(1);
+  return !!c;
+}
+const denyScope = (res: any) => res.status(404).json({ error: "not_found_in_project" });
+
+function nextRevLabel(prev: string | null | undefined, scheme: "alpha" | "numeric" | "semver" = "alpha"): string {
+  if (!prev || prev === "-") return scheme === "alpha" ? "A" : scheme === "semver" ? "1.0.0" : "1";
+  if (scheme === "numeric") return String((parseInt(prev, 10) || 0) + 1);
+  if (scheme === "semver") {
+    const m = prev.match(/^(\d+)\.(\d+)\.(\d+)$/);
+    if (!m) return prev + ".1";
+    return `${m[1]}.${m[2]}.${parseInt(m[3], 10) + 1}`;
+  }
+  // alpha A..Z then AA, AB...
+  const last = prev[prev.length - 1];
+  if (last < "Z") return prev.slice(0, -1) + String.fromCharCode(last.charCodeAt(0) + 1);
+  return prev + "A";
+}
+
+// ── Configuration Items ──────────────────────────────────────────────────────
+router.get("/projects/:projectId/cm/config-items", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(cmConfigItemsTable)
+      .where(eq(cmConfigItemsTable.projectId, projectId))
+      .orderBy(asc(cmConfigItemsTable.ciNumber));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM CIs GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/config-items", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const { ciNumber, ciType, title, description, classification, authorityLevel, ownerEmail, tags } = req.body;
+    if (!ciNumber || !ciType || !title) {
+      return res.status(400).json({ error: "ciNumber, ciType, title required" });
+    }
+    const [row] = await db.insert(cmConfigItemsTable).values({
+      projectId, ciNumber, ciType, title,
+      description: description ?? "",
+      classification: classification ?? "non-safety",
+      authorityLevel: authorityLevel ?? "project",
+      ownerEmail: ownerEmail ?? userOf(req),
+      tags: tags ?? [],
+    }).returning();
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[CM CI POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.patch("/projects/:projectId/cm/config-items/:id", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const id = Number(req.params.id);
+    if (!(await ownsCi(projectId, id))) return denyScope(res);
+    const allowed = ["title", "description", "classification", "authorityLevel", "status", "ownerEmail", "tags"] as const;
+    const update: any = {};
+    for (const k of allowed) if (req.body[k] !== undefined) update[k] = req.body[k];
+    const [row] = await db.update(cmConfigItemsTable).set(update)
+      .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId))).returning();
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[CM CI PATCH]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.delete("/projects/:projectId/cm/config-items/:id", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const id = Number(req.params.id);
+    if (!(await ownsCi(projectId, id))) return denyScope(res);
+    await db.delete(cmConfigItemsTable)
+      .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId)));
+    res.json({ ok: true });
+  } catch (err: any) {
+    console.error("[CM CI DELETE]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Revisions (immutable, hash-chained) ─────────────────────────────────────
+router.get("/projects/:projectId/cm/config-items/:id/revisions", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const id = Number(req.params.id);
+    if (!(await ownsCi(projectId, id))) return denyScope(res);
+    const rows = await db.select().from(cmRevisionsTable)
+      .where(eq(cmRevisionsTable.ciId, id))
+      .orderBy(desc(cmRevisionsTable.id));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM REV GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const ciId = Number(req.params.id);
+    const { message, payload, changeRequestId, scheme, approve, authorName } = req.body;
+
+    const [ci] = await db.select().from(cmConfigItemsTable)
+      .where(and(eq(cmConfigItemsTable.id, ciId), eq(cmConfigItemsTable.projectId, projectId))).limit(1);
+    if (!ci) return denyScope(res);
+
+    // Use a transaction so prior-rev supersede + CI pointer move are atomic with
+    // the new revision insert. Critically, draft revisions DO NOT supersede the
+    // currently released revision — CMII Principle 6 requires the prior baseline
+    // remain in force until the successor is approved.
+    const result = await db.transaction(async (tx) => {
+      const [latest] = await tx.select().from(cmRevisionsTable)
+        .where(eq(cmRevisionsTable.ciId, ciId)).orderBy(desc(cmRevisionsTable.id)).limit(1);
+
+      const revScheme: "alpha" | "numeric" | "semver" =
+        scheme === "numeric" || scheme === "semver" ? scheme : "alpha";
+      const nextLabel = nextRevLabel(latest?.revLabel ?? ci.currentRevLabel, revScheme);
+      const author = userOf(req);
+      const payloadJson = JSON.stringify(payload ?? {});
+      const ts = Date.now();
+      // Bind parent hash into this revision's hash so the chain is cryptographically linked.
+      const parentHash = latest?.contentHash ?? "";
+      const contentHash = sha256(`${ciId}|${nextLabel}|${parentHash}|${author}|${message ?? ""}|${payloadJson}|${ts}`);
+
+      const [rev] = await tx.insert(cmRevisionsTable).values({
+        ciId,
+        revLabel: nextLabel,
+        contentHash,
+        parentRevId: latest?.id ?? null,
+        message: message ?? "",
+        authorEmail: author,
+        authorName: authorName ?? author.split("@")[0],
+        payload: payload ?? {},
+        changeRequestId: changeRequestId ?? null,
+        status: approve ? "released" : "draft",
+        approvedBy: approve ? author : null,
+        approvedAt: approve ? new Date() : null,
+      }).returning();
+
+      // Only supersede prior released revision when this new one is itself released.
+      if (approve && latest && latest.status === "released") {
+        await tx.update(cmRevisionsTable)
+          .set({ status: "superseded" })
+          .where(eq(cmRevisionsTable.id, latest.id));
+      }
+
+      // CI's "current" pointer only advances on release; drafts leave the released
+      // pointer in place so users still see the authoritative revision.
+      if (approve) {
+        await tx.update(cmConfigItemsTable).set({
+          currentRevId: rev.id,
+          currentRevLabel: nextLabel,
+          status: "released",
+        }).where(eq(cmConfigItemsTable.id, ciId));
+      } else {
+        await tx.update(cmConfigItemsTable).set({ status: "in-review" })
+          .where(eq(cmConfigItemsTable.id, ciId));
+      }
+
+      return rev;
+    });
+
+    res.json({ ok: true, revision: result });
+  } catch (err: any) {
+    console.error("[CM REV POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Baselines ────────────────────────────────────────────────────────────────
+router.get("/projects/:projectId/cm/baselines", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(cmBaselinesTable)
+      .where(eq(cmBaselinesTable.projectId, projectId))
+      .orderBy(desc(cmBaselinesTable.id));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM BL GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/baselines", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const {
+      baselineRef, name, description, baselineType, changeRequestId, notes,
+      includeAllReleased, snapshot: providedSnapshot,
+    } = req.body;
+    if (!baselineRef || !name) return res.status(400).json({ error: "baselineRef, name required" });
+
+    let snapshot: any[] = [];
+    if (Array.isArray(providedSnapshot) && providedSnapshot.length) {
+      snapshot = providedSnapshot;
+    } else if (includeAllReleased !== false) {
+      const cis = await db.select().from(cmConfigItemsTable)
+        .where(and(eq(cmConfigItemsTable.projectId, projectId), eq(cmConfigItemsTable.status, "released")));
+      for (const ci of cis) {
+        if (!ci.currentRevId) continue;
+        const [r] = await db.select().from(cmRevisionsTable).where(eq(cmRevisionsTable.id, ci.currentRevId)).limit(1);
+        if (r) snapshot.push({
+          ciId: ci.id, ciNumber: ci.ciNumber, ciTitle: ci.title,
+          revId: r.id, revLabel: r.revLabel, contentHash: r.contentHash,
+        });
+      }
+    }
+
+    const [row] = await db.insert(cmBaselinesTable).values({
+      projectId, baselineRef, name,
+      description: description ?? "",
+      baselineType: baselineType ?? "functional",
+      changeRequestId: changeRequestId ?? null,
+      snapshot,
+      createdBy: userOf(req),
+      notes: notes ?? "",
+    }).returning();
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[CM BL POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/baselines/:id/approve", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const projectId = Number(req.params.projectId);
+    const now = new Date();
+
+    // Atomic: scope-check, supersede prior approved-of-type, then approve target.
+    // Wrapped in a transaction with explicit scoping so concurrent approvals
+    // cannot leave multiple "approved" baselines of the same type.
+    const result = await db.transaction(async (tx) => {
+      const [target] = await tx.select().from(cmBaselinesTable)
+        .where(and(eq(cmBaselinesTable.id, id), eq(cmBaselinesTable.projectId, projectId))).limit(1);
+      if (!target) return null;
+
+      // Step 1: supersede any currently-approved baseline of this type
+      // (excluding the target so a re-approval is a no-op).
+      await tx.update(cmBaselinesTable).set({ status: "superseded" })
+        .where(and(
+          eq(cmBaselinesTable.projectId, projectId),
+          eq(cmBaselinesTable.baselineType, target.baselineType),
+          eq(cmBaselinesTable.status, "approved"),
+        ));
+
+      // Step 2: approve the target.
+      const [row] = await tx.update(cmBaselinesTable).set({
+        status: "approved",
+        approvedBy: userOf(req),
+        approvedAt: now,
+        releasedAt: now,
+      }).where(and(eq(cmBaselinesTable.id, id), eq(cmBaselinesTable.projectId, projectId))).returning();
+      return row;
+    });
+
+    if (!result) return denyScope(res);
+    res.json({ ok: true, row: result });
+  } catch (err: any) {
+    console.error("[CM BL APPROVE]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.get("/projects/:projectId/cm/baselines/:idA/diff/:idB", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const a = Number(req.params.idA), b = Number(req.params.idB);
+    const [bA] = await db.select().from(cmBaselinesTable)
+      .where(and(eq(cmBaselinesTable.id, a), eq(cmBaselinesTable.projectId, projectId))).limit(1);
+    const [bB] = await db.select().from(cmBaselinesTable)
+      .where(and(eq(cmBaselinesTable.id, b), eq(cmBaselinesTable.projectId, projectId))).limit(1);
+    if (!bA || !bB) return denyScope(res);
+
+    const sA: any[] = (bA.snapshot as any) ?? [];
+    const sB: any[] = (bB.snapshot as any) ?? [];
+    const mapA = new Map(sA.map((x: any) => [x.ciId, x]));
+    const mapB = new Map(sB.map((x: any) => [x.ciId, x]));
+    const added: any[] = [], removed: any[] = [], changed: any[] = [], unchanged: any[] = [];
+    for (const [ciId, eB] of mapB) {
+      const eA = mapA.get(ciId);
+      if (!eA) added.push(eB);
+      else if (eA.contentHash !== eB.contentHash) changed.push({ before: eA, after: eB });
+      else unchanged.push(eB);
+    }
+    for (const [ciId, eA] of mapA) if (!mapB.has(ciId)) removed.push(eA);
+
+    res.json({ a: bA, b: bB, added, removed, changed, unchanged });
+  } catch (err: any) {
+    console.error("[CM BL DIFF]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Software Repositories ────────────────────────────────────────────────────
+router.get("/projects/:projectId/cm/repositories", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const rows = await db.select().from(cmRepositoriesTable)
+      .where(eq(cmRepositoriesTable.projectId, projectId))
+      .orderBy(asc(cmRepositoriesTable.name));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM REPO GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/repositories", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const { name, kind, description, defaultBranch } = req.body;
+    if (!name) return res.status(400).json({ error: "name required" });
+    const branch = defaultBranch ?? "main";
+    const [repo] = await db.insert(cmRepositoriesTable).values({
+      projectId, name,
+      kind: kind ?? "software",
+      description: description ?? "",
+      defaultBranch: branch,
+      createdBy: userOf(req),
+    }).returning();
+    await db.insert(cmBranchesTable).values({
+      repositoryId: repo.id, name: branch, headHash: null,
+      isProtected: true, createdBy: userOf(req),
+    });
+    res.json({ ok: true, row: repo });
+  } catch (err: any) {
+    console.error("[CM REPO POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.delete("/projects/:projectId/cm/repositories/:id", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const id = Number(req.params.id);
+    if (!(await ownsRepo(projectId, id))) return denyScope(res);
+    await db.delete(cmRepositoriesTable)
+      .where(and(eq(cmRepositoriesTable.id, id), eq(cmRepositoriesTable.projectId, projectId)));
+    res.json({ ok: true });
+  } catch (err: any) {
+    console.error("[CM REPO DELETE]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.get("/projects/:projectId/cm/repositories/:id/log", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
+    const branch = req.query.branch as string | undefined;
+    const wh = branch
+      ? and(eq(cmCommitsTable.repositoryId, repoId), eq(cmCommitsTable.branchName, branch))
+      : eq(cmCommitsTable.repositoryId, repoId);
+    const commits = await db.select().from(cmCommitsTable).where(wh).orderBy(desc(cmCommitsTable.id));
+    res.json(commits);
+  } catch (err: any) {
+    console.error("[CM LOG]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.get("/projects/:projectId/cm/repositories/:id/branches", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
+    const rows = await db.select().from(cmBranchesTable)
+      .where(eq(cmBranchesTable.repositoryId, repoId))
+      .orderBy(asc(cmBranchesTable.name));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM BR GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.get("/projects/:projectId/cm/repositories/:id/tags", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
+    const rows = await db.select().from(cmTagsTable)
+      .where(eq(cmTagsTable.repositoryId, repoId))
+      .orderBy(desc(cmTagsTable.id));
+    res.json(rows);
+  } catch (err: any) {
+    console.error("[CM TAG GET]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    const { branch, message, treeJson, parentHashes, changeRequestId, signedOffBy, authorName } = req.body;
+    if (!message) return res.status(400).json({ error: "message required" });
+    const branchName = branch ?? "main";
+
+    const [repo] = await db.select().from(cmRepositoriesTable)
+      .where(and(eq(cmRepositoriesTable.id, repoId), eq(cmRepositoriesTable.projectId, projectId))).limit(1);
+    if (!repo) return denyScope(res);
+
+    const [br] = await db.select().from(cmBranchesTable)
+      .where(and(eq(cmBranchesTable.repositoryId, repoId), eq(cmBranchesTable.name, branchName))).limit(1);
+    const parents: string[] = Array.isArray(parentHashes)
+      ? parentHashes
+      : (br?.headHash ? [br.headHash] : []);
+
+    const author = userOf(req);
+    const treeStr = JSON.stringify(treeJson ?? {});
+    const ts = Date.now();
+    const commitHash = sha256(`${repoId}|${parents.join(",")}|${treeStr}|${message}|${author}|${ts}`).slice(0, 40);
+
+    const [c] = await db.insert(cmCommitsTable).values({
+      repositoryId: repoId,
+      commitHash,
+      parentHashes: parents,
+      branchName,
+      message,
+      authorEmail: author,
+      authorName: authorName ?? author.split("@")[0],
+      treeJson: treeJson ?? {},
+      changeRequestId: changeRequestId ?? null,
+      signedOffBy: signedOffBy ?? null,
+    }).returning();
+
+    if (br) {
+      await db.update(cmBranchesTable).set({ headHash: commitHash }).where(eq(cmBranchesTable.id, br.id));
+    } else {
+      await db.insert(cmBranchesTable).values({
+        repositoryId: repoId, name: branchName, headHash: commitHash,
+        isProtected: false, createdBy: author,
+      });
+    }
+    if (branchName === repo.defaultBranch) {
+      await db.update(cmRepositoriesTable).set({ headHash: commitHash }).where(eq(cmRepositoriesTable.id, repoId));
+    }
+
+    res.json({ ok: true, commit: c });
+  } catch (err: any) {
+    console.error("[CM COMMIT POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
+    const { name, fromBranch } = req.body;
+    if (!name) return res.status(400).json({ error: "name required" });
+    let head: string | null = null;
+    if (fromBranch) {
+      const [src] = await db.select().from(cmBranchesTable)
+        .where(and(eq(cmBranchesTable.repositoryId, repoId), eq(cmBranchesTable.name, fromBranch))).limit(1);
+      head = src?.headHash ?? null;
+    }
+    const [b] = await db.insert(cmBranchesTable).values({
+      repositoryId: repoId, name, headHash: head,
+      isProtected: false, createdBy: userOf(req),
+    }).returning();
+    res.json({ ok: true, branch: b });
+  } catch (err: any) {
+    console.error("[CM BR POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+router.post("/projects/:projectId/cm/repositories/:id/tags", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const repoId = Number(req.params.id);
+    if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
+    const { name, commitHash, message, baselineId } = req.body;
+    if (!name || !commitHash) return res.status(400).json({ error: "name, commitHash required" });
+    const [t] = await db.insert(cmTagsTable).values({
+      repositoryId: repoId, name, commitHash,
+      message: message ?? "",
+      baselineId: baselineId ?? null,
+      taggedBy: userOf(req),
+    }).returning();
+    res.json({ ok: true, tag: t });
+  } catch (err: any) {
+    console.error("[CM TAG POST]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+// ── Records Management Plan Export ───────────────────────────────────────────
+// Generates a Markdown report covering CMII Principles 1, 2, 4, 6, 7 evidence
+// suitable for inclusion in the project's physical Records Management Plan.
+router.get("/projects/:projectId/cm/records-export", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+    if (!proj) return res.status(404).json({ error: "project_not_found" });
+
+    const cis       = await db.select().from(cmConfigItemsTable).where(eq(cmConfigItemsTable.projectId, projectId)).orderBy(asc(cmConfigItemsTable.ciNumber));
+    const baselines = await db.select().from(cmBaselinesTable).where(eq(cmBaselinesTable.projectId, projectId)).orderBy(asc(cmBaselinesTable.id));
+    const repos     = await db.select().from(cmRepositoriesTable).where(eq(cmRepositoriesTable.projectId, projectId));
+    const changes   = await db.select().from(changeLogTable).where(eq(changeLogTable.projectId, projectId)).orderBy(asc(changeLogTable.id));
+
+    const ciIds = cis.map(c => c.id);
+    const allRevs = ciIds.length
+      ? await db.select().from(cmRevisionsTable).orderBy(asc(cmRevisionsTable.ciId), asc(cmRevisionsTable.id))
+      : [];
+    const revsByCi = new Map<number, any[]>();
+    for (const r of allRevs) {
+      if (!ciIds.includes(r.ciId)) continue;
+      const list = revsByCi.get(r.ciId) ?? [];
+      list.push(r);
+      revsByCi.set(r.ciId, list);
+    }
+
+    const repoIds = repos.map(r => r.id);
+    const allCommits = repoIds.length
+      ? await db.select().from(cmCommitsTable).orderBy(asc(cmCommitsTable.repositoryId), asc(cmCommitsTable.id))
+      : [];
+    const commitsByRepo = new Map<number, any[]>();
+    for (const c of allCommits) {
+      if (!repoIds.includes(c.repositoryId)) continue;
+      const list = commitsByRepo.get(c.repositoryId) ?? [];
+      list.push(c);
+      commitsByRepo.set(c.repositoryId, list);
+    }
+
+    const now = new Date().toISOString();
+    const esc = (s: any) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+
+    let md = `# Records Management Plan Export\n\n`;
+    md += `**Project**: ${proj.name}\n`;
+    md += `**Generated**: ${now}\n`;
+    md += `**Standard**: CMII (Vince Guess) Principles 1–13 — Configuration Identification, Change Management, Status Accounting, Audits, Releases\n`;
+    md += `**References**: EIA-649C, ASME NQA-1 Req.3, 10 CFR 50.59, DOE O 413.3B\n\n---\n\n`;
+
+    md += `## 1 · Configuration Identification (CMII Principle 1)\n\n`;
+    if (cis.length === 0) {
+      md += `_No configuration items defined._\n\n`;
+    } else {
+      md += `| CI Number | Type | Title | Class | Status | Cur. Rev | Owner |\n|---|---|---|---|---|---|---|\n`;
+      for (const ci of cis) {
+        md += `| ${esc(ci.ciNumber)} | ${esc(ci.ciType)} | ${esc(ci.title)} | ${esc(ci.classification)} | ${esc(ci.status)} | ${esc(ci.currentRevLabel)} | ${esc(ci.ownerEmail)} |\n`;
+      }
+    }
+
+    md += `\n## 2 · Status Accounting — Revision History (CMII Principles 4 & 7)\n\n`;
+    for (const ci of cis) {
+      const revs = revsByCi.get(ci.id) ?? [];
+      md += `### ${ci.ciNumber} — ${ci.title}\n\n`;
+      if (!revs.length) { md += `_No revisions on file._\n\n`; continue; }
+      md += `| Rev | Date | Author | Status | CR # | Hash (16) | Message |\n|---|---|---|---|---|---|---|\n`;
+      for (const r of revs) {
+        const date = (r.createdAt as any)?.toISOString?.()?.slice(0, 10) ?? "—";
+        md += `| ${esc(r.revLabel)} | ${date} | ${esc(r.authorEmail)} | ${esc(r.status)} | ${r.changeRequestId ?? "—"} | \`${(r.contentHash ?? "").slice(0, 16)}\` | ${esc(r.message)} |\n`;
+      }
+      md += `\n`;
+    }
+
+    md += `## 3 · Baselines (CMII Principle 6 — Releases)\n\n`;
+    if (!baselines.length) {
+      md += `_No baselines._\n\n`;
+    } else {
+      md += `| Baseline | Type | Status | Items | Approved By | Approved On |\n|---|---|---|---|---|---|\n`;
+      for (const b of baselines) {
+        const snap: any[] = (b.snapshot as any) ?? [];
+        const date = b.approvedAt ? (b.approvedAt as any).toISOString().slice(0, 10) : "—";
+        md += `| **${esc(b.baselineRef)}** ${esc(b.name)} | ${esc(b.baselineType)} | ${esc(b.status)} | ${snap.length} | ${esc(b.approvedBy)} | ${date} |\n`;
+      }
+    }
+
+    md += `\n## 4 · Software Configuration Management (CMII Principles 1, 4, 7 — applied to code)\n\n`;
+    if (!repos.length) {
+      md += `_No software repositories._\n\n`;
+    } else {
+      for (const repo of repos) {
+        md += `### Repository: \`${repo.name}\` (${repo.kind})\n\n`;
+        md += `${repo.description ? esc(repo.description) : "_No description._"}\n\n`;
+        md += `**Default branch**: \`${repo.defaultBranch}\` · **HEAD**: \`${(repo.headHash ?? "(empty)").slice(0, 12)}\`\n\n`;
+        const log = (commitsByRepo.get(repo.id) ?? []).slice(-50).reverse();
+        if (!log.length) { md += `_No commits._\n\n`; continue; }
+        md += `| Hash | Branch | Author | Date | CR # | Signed-off | Message |\n|---|---|---|---|---|---|---|\n`;
+        for (const c of log) {
+          const date = (c.createdAt as any)?.toISOString?.()?.slice(0, 10) ?? "—";
+          md += `| \`${(c.commitHash ?? "").slice(0, 12)}\` | ${esc(c.branchName)} | ${esc(c.authorEmail)} | ${date} | ${c.changeRequestId ?? "—"} | ${esc(c.signedOffBy)} | ${esc(c.message).slice(0, 80)} |\n`;
+        }
+        md += `\n`;
+      }
+    }
+
+    md += `## 5 · Change Authority — Linked Change Requests (CMII Principle 2)\n\n`;
+    if (!changes.length) {
+      md += `_No change requests._\n\n`;
+    } else {
+      md += `| CR # | Title | Status | DBI | Lic | Safety | 50.59 |\n|---|---|---|---|---|---|---|\n`;
+      for (const c of changes) {
+        md += `| ${esc(c.changeRef)} | ${esc(c.title)} | ${esc(c.status)} | ${esc((c as any).designBasisImpact)} | ${esc((c as any).licensingImpact)} | ${esc((c as any).safetyClassification)} | ${esc((c as any).screeningStatus)} |\n`;
+      }
+    }
+
+    md += `\n---\n\n_End of Records Management Plan Export. Total CIs: ${cis.length} · Baselines: ${baselines.length} · Repositories: ${repos.length} · Change Requests: ${changes.length}._\n`;
+
+    if (req.query.format === "json") {
+      res.json({
+        markdown: md,
+        counts: { cis: cis.length, baselines: baselines.length, repos: repos.length, changes: changes.length },
+      });
+    } else {
+      const safeName = proj.name.replace(/\W+/g, "-");
+      res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="records-mgmt-plan-${safeName}-${now.slice(0, 10)}.md"`);
+      res.send(md);
+    }
+  } catch (err: any) {
+    console.error("[CM RECORDS EXPORT]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+export default router;

@@ -629,6 +629,122 @@ export const changeLogTable = pgTable("qs_change_log", {
 export type ChangeLogItem = typeof changeLogTable.$inferSelect;
 export type InsertChangeLogItem = typeof changeLogTable.$inferInsert;
 
+// ── CMII Configuration Management Vault ──────────────────────────────────────
+// Implements CMII (Vince Guess, 13 Principles): Configuration Identification,
+// Change Management, Status Accounting, Audits, Releases, plus software CM
+// (git-style commit/branch/tag history). Aligned with EIA-649C, ASME NQA-1
+// Req.3, 10 CFR 50.59, and DOE O 413.3B for a defensible records-management
+// plan and full configuration audit trail.
+
+export const cmConfigItemsTable = pgTable("qs_cm_config_items", {
+  id:               serial("id").primaryKey(),
+  projectId:        integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  ciNumber:         text("ci_number").notNull(),                       // CI-DOC-001, CI-DWG-014
+  ciType:           text("ci_type").notNull(),                          // document | drawing | photo | spec | procedure | software | firmware | hardware
+  title:            text("title").notNull(),
+  description:      text("description").notNull().default(""),
+  classification:   text("classification").notNull().default("non-safety"), // non-safety | augmented | safety-related | safety-significant
+  authorityLevel:   text("authority_level").notNull().default("project"),   // project | program | program-office | dept-of-energy
+  currentRevId:     integer("current_rev_id"),                              // FK qs_cm_revisions.id (nullable until first revision)
+  currentRevLabel:  text("current_rev_label").notNull().default("-"),
+  status:           text("status").notNull().default("draft"),              // draft | in-review | released | superseded | obsolete
+  ownerEmail:       text("owner_email"),
+  tags:             jsonb("tags").default([]),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmConfigItem = typeof cmConfigItemsTable.$inferSelect;
+
+export const cmRevisionsTable = pgTable("qs_cm_revisions", {
+  id:               serial("id").primaryKey(),
+  ciId:             integer("ci_id").notNull().references(() => cmConfigItemsTable.id, { onDelete: "cascade" }),
+  revLabel:         text("rev_label").notNull(),                            // A, B, C  /  1, 2, 3  /  1.0.0
+  contentHash:      text("content_hash").notNull(),                         // sha256 of payload + metadata (immutable receipt)
+  parentRevId:      integer("parent_rev_id"),
+  message:          text("message").notNull().default(""),
+  authorEmail:      text("author_email").notNull().default(""),
+  authorName:       text("author_name").notNull().default(""),
+  payload:          jsonb("payload").default({}),                           // {kind, value, mimeType, byteSize, objectKey?}
+  changeRequestId:  integer("change_request_id"),                           // FK qs_change_log.id (drives the rev)
+  baselineId:       integer("baseline_id"),                                 // FK qs_cm_baselines.id (when locked into a baseline)
+  approvedBy:       text("approved_by"),
+  approvedAt:       timestamp("approved_at"),
+  status:           text("status").notNull().default("released"),           // draft | released | superseded
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmRevision = typeof cmRevisionsTable.$inferSelect;
+
+export const cmBaselinesTable = pgTable("qs_cm_baselines", {
+  id:               serial("id").primaryKey(),
+  projectId:        integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  baselineRef:      text("baseline_ref").notNull(),                         // FBL-001, ABL-001, PBL-001
+  name:             text("name").notNull(),
+  description:      text("description").notNull().default(""),
+  baselineType:     text("baseline_type").notNull().default("functional"),  // functional | allocated | product | operational
+  status:           text("status").notNull().default("proposed"),           // proposed | approved | superseded | recalled
+  snapshot:         jsonb("snapshot").notNull().default([]),                // [{ciId, ciNumber, ciTitle, revId, revLabel, contentHash}]
+  changeRequestId:  integer("change_request_id"),                           // FK qs_change_log.id (driving CR)
+  approvedBy:       text("approved_by"),
+  approvedAt:       timestamp("approved_at"),
+  releasedAt:       timestamp("released_at"),
+  createdBy:        text("created_by").notNull().default(""),
+  notes:            text("notes").notNull().default(""),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmBaseline = typeof cmBaselinesTable.$inferSelect;
+
+export const cmRepositoriesTable = pgTable("qs_cm_repositories", {
+  id:               serial("id").primaryKey(),
+  projectId:        integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  name:             text("name").notNull(),
+  kind:             text("kind").notNull().default("software"),             // software | firmware | config | iac | data
+  description:      text("description").notNull().default(""),
+  defaultBranch:    text("default_branch").notNull().default("main"),
+  headHash:         text("head_hash"),
+  createdBy:        text("created_by").notNull().default(""),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmRepository = typeof cmRepositoriesTable.$inferSelect;
+
+export const cmCommitsTable = pgTable("qs_cm_commits", {
+  id:               serial("id").primaryKey(),
+  repositoryId:     integer("repository_id").notNull().references(() => cmRepositoriesTable.id, { onDelete: "cascade" }),
+  commitHash:       text("commit_hash").notNull(),                          // sha256 truncated to 40
+  parentHashes:     jsonb("parent_hashes").default([]),                     // [] root, [h] normal, [h1,h2] merge
+  branchName:       text("branch_name").notNull().default("main"),
+  message:          text("message").notNull().default(""),
+  authorEmail:      text("author_email").notNull().default(""),
+  authorName:       text("author_name").notNull().default(""),
+  treeJson:         jsonb("tree_json").default({}),                         // {"path/to/file": {hash, byteSize, mimeType, contentRef|inline}}
+  changeRequestId:  integer("change_request_id"),
+  baselineId:       integer("baseline_id"),
+  signedOffBy:      text("signed_off_by"),                                  // CMII Principle 5: independent sign-off
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmCommit = typeof cmCommitsTable.$inferSelect;
+
+export const cmBranchesTable = pgTable("qs_cm_branches", {
+  id:               serial("id").primaryKey(),
+  repositoryId:     integer("repository_id").notNull().references(() => cmRepositoriesTable.id, { onDelete: "cascade" }),
+  name:             text("name").notNull(),
+  headHash:         text("head_hash"),
+  isProtected:      boolean("is_protected").notNull().default(false),
+  createdBy:        text("created_by").notNull().default(""),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmBranch = typeof cmBranchesTable.$inferSelect;
+
+export const cmTagsTable = pgTable("qs_cm_tags", {
+  id:               serial("id").primaryKey(),
+  repositoryId:     integer("repository_id").notNull().references(() => cmRepositoriesTable.id, { onDelete: "cascade" }),
+  name:             text("name").notNull(),                                 // v1.0.0, REL-001
+  commitHash:       text("commit_hash").notNull(),
+  message:          text("message").notNull().default(""),
+  baselineId:       integer("baseline_id"),                                 // optional pin to a CMII baseline
+  taggedBy:         text("tagged_by").notNull().default(""),
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+export type CmTag = typeof cmTagsTable.$inferSelect;
+
 // ── Cybersecurity Findings ────────────────────────────────────────────────
 export const cyberFindingTable = pgTable("qs_cyber_findings", {
   id:             serial("id").primaryKey(),

@@ -456,6 +456,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Supply Chain Intel",   path: `/projects/${projectId}/supply-chain`,     icon: Network },
         { name: "Baseline Management",  path: `/projects/${projectId}/baselines`,        icon: Layers },
         { name: "Baseline Comparison",  path: `/projects/${projectId}/baseline-compare`, icon: ArrowRightLeft },
+        { name: "CMII Vault",           path: `/projects/${projectId}/cm-vault`,         icon: Layers },
         { name: "Calculation Report",   path: `/projects/${projectId}/report`,           icon: FileText },
       ],
     },
