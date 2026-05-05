@@ -915,17 +915,17 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="flex justify-center mb-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
                 <Atom className="w-3 h-3 animate-pulse" />
-                Nuclear Decommissioning Platform
+                Verified AI Systems
               </div>
             </div>
 
             <h2 className="text-4xl font-display font-black leading-tight mb-4 text-center">
-              <span style={{ color: "#d4a843" }}>The D&amp;D Report</span><br />
-              <span className="text-primary">NRC Reviewers</span><br />
-              <span className="text-foreground">Accept First Time.</span>
+              <span style={{ color: "#d4a843" }}>We Eliminate</span><br />
+              <span className="text-primary">Hallucinations in AI</span><br />
+              <span className="text-foreground">Using Multi-Agent Verification.</span>
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm text-center mx-auto">
-              MARSSIM-native. 4-agent AI consensus. Crypto-signed at every step. Your survey data, photos, and compliance records formatted for NRC submission — not for more rework. And your whole team gets 200+ free engineering calculators, no account ever needed.
+              Four independent AI agents must agree before any number, citation, or compliance call lands in your output. The same verified-AI stack proven on NRC-ready MARSSIM reports — applied to every decision across your project, with 200+ free engineering calculators on top.
             </p>
 
             <div className="grid grid-cols-2 gap-2.5 mb-6">
@@ -1395,13 +1395,13 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
-            <Atom className="w-3 h-3 animate-pulse" /> Nuclear Decommissioning Platform
+            <Atom className="w-3 h-3 animate-pulse" /> Verified AI Systems
           </div>
           <h1 className="text-4xl md:text-5xl font-display font-black text-foreground">
-            The D&amp;D Report<br /><span className="text-primary">NRC Reviewers</span> Accept.
+            We Eliminate Hallucinations in AI<br /><span className="text-primary">Using Multi-Agent Verification.</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            MARSSIM-native. 4-agent AI consensus. Crypto-signed audit trail. Every calculation, photo, and compliance note — ready for submission. Choose your plan below.
+            Four independent AI agents must agree before any number lands in your output. Verified math. Verified citations. Verified compliance — across MARSSIM, EVM, and 200+ engineering calculators. Choose your plan below.
           </p>
         </div>
 

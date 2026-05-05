@@ -38,10 +38,10 @@ const en = {
     tryKojie: "Try Kojie →",
   },
   hero: {
-    badge: "NRC · MARSSIM · NFPA · NEC · ISO · NUREG",
-    headline1: "Regulation Requires It.",
-    headline2: "Math Proves It. Kojie Builds It.",
-    subtext: "Nuclear decommissioning · Electrical & I&C · Civil & Structural · Data center · Project controls. Calculators built by licensed engineers that share data across disciplines — DCGL flows to Sample Size, Scan MDC confirms adequacy, dose rates pre-fill ALARA. Core tools free. Pro unlocks export, print, and Guardian QS integration.",
+    badge: "VERIFIED AI SYSTEMS",
+    headline1: "We Eliminate Hallucinations in AI",
+    headline2: "Using Multi-Agent Verification.",
+    subtext: "Every calculation, every regulatory decision, every report — checked by four independent AI agents that must agree before a number lands in your output. No silent hallucinations. No solo-LLM guesses. Just verified math, verified citations, and verified compliance across 200+ engineering calculators.",
   },
   blog: {
     title: "Knowledge Base",
@@ -88,10 +88,10 @@ const es: typeof en = {
     tryKojie: "Probar Kojie →",
   },
   hero: {
-    badge: "NRC · MARSSIM · NFPA · NEC · ISO · NUREG",
-    headline1: "La Regulación lo Exige.",
-    headline2: "Las Matemáticas lo Prueban. Kojie lo Construye.",
-    subtext: "Desmantelamiento nuclear · Eléctrico e I&C · Civil y Estructural · Centro de datos · Control de proyectos. Calculadoras construidas por ingenieros certificados que comparten datos entre disciplinas. Herramientas básicas gratuitas. Pro desbloquea exportación, impresión e integración con Guardian QS.",
+    badge: "SISTEMAS DE IA VERIFICADA",
+    headline1: "Eliminamos las Alucinaciones de la IA",
+    headline2: "Mediante Verificación Multi-Agente.",
+    subtext: "Cada cálculo, cada decisión regulatoria, cada informe — verificado por cuatro agentes de IA independientes que deben coincidir antes de que un número llegue a su resultado. Sin alucinaciones silenciosas. Sin conjeturas de un solo LLM. Solo matemáticas verificadas, citas verificadas y cumplimiento verificado en más de 200 calculadoras de ingeniería.",
   },
   blog: {
     title: "Base de conocimiento",
