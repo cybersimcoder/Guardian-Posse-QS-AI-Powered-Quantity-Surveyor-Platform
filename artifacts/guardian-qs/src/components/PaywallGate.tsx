@@ -892,68 +892,65 @@ export function PaywallGate({ children }: PaywallGateProps) {
           </div>
         </div>
       )}
-      <div className="min-h-screen bg-background flex">
-        <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 bg-[#050a14] border-r border-border relative overflow-hidden">
+      <div className="min-h-screen bg-background">
+        {/* ── Centered hero header ── */}
+        <header className="relative overflow-hidden bg-[#050a14] border-b border-border">
           <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-            <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-3xl translate-x-1/4 translate-y-1/4" />
+            <div className="absolute top-0 left-1/2 w-[800px] h-[600px] bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px] bg-secondary/5 rounded-full blur-3xl" />
           </div>
-
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-12">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-                <Atom className="w-4 h-4 text-primary" />
+          <div className="relative z-10 max-w-4xl mx-auto px-6 pt-10 pb-12 text-center">
+            {/* Brand wordmark — centered */}
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+                <Atom className="w-5 h-5 text-primary" />
               </div>
-              <div>
-                <p className="text-base font-display font-black leading-none tracking-widest">
+              <div className="text-left">
+                <p className="text-lg font-display font-black leading-none tracking-widest">
                   <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
                 <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
               </div>
             </div>
 
-            <div className="flex justify-center mb-6">
+            {/* Verified AI Systems badge */}
+            <div className="flex justify-center mb-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-wider">
                 <Atom className="w-3 h-3 animate-pulse" />
                 Verified AI Systems
               </div>
             </div>
 
-            <h2 className="text-4xl font-display font-black leading-tight mb-4 text-center">
-              <span style={{ color: "#d4a843" }}>We Eliminate</span><br />
-              <span className="text-primary">Hallucinations in AI</span><br />
+            {/* Page title — centered, the header */}
+            <h1 className="text-3xl md:text-5xl font-display font-black leading-tight mb-4">
+              <span style={{ color: "#d4a843" }}>We Eliminate</span>{" "}
+              <span className="text-primary">Hallucinations in AI</span>
+              <br />
               <span className="text-foreground">Using Multi-Agent Verification.</span>
-            </h2>
-            <p className="text-muted-foreground text-base leading-relaxed mb-7 max-w-sm text-center mx-auto">
-              Four independent AI agents must agree before any number, citation, or compliance call lands in your output. The same verified-AI stack proven on NRC-ready MARSSIM reports — applied to every decision across your project, with 200+ free engineering calculators on top.
+            </h1>
+            <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+              Four independent AI agents must agree before any number, citation, or compliance call lands in your output. The same verified-AI stack proven on NRC-ready MARSSIM reports — applied to every decision across your project.
             </p>
+          </div>
+        </header>
 
-            <div className="grid grid-cols-2 gap-2.5 mb-6">
+        {/* ── Main grid: proof on left, login on right (login starts high) ── */}
+        <main className="max-w-6xl mx-auto px-6 py-10 grid lg:grid-cols-[1fr_440px] gap-10 lg:gap-12">
+
+          {/* LEFT — proof points */}
+          <div className="space-y-6 order-2 lg:order-1">
+            {/* Stats */}
+            <div className="grid grid-cols-2 gap-3">
               {HERO_STATS.map(({ value, label, sub }) => (
                 <div key={label} className="bg-primary/5 border border-primary/10 rounded-xl p-3 text-center">
-                  <p className="text-primary font-display font-black text-lg leading-none">{value}</p>
-                  <p className="text-foreground/80 text-[10px] font-semibold mt-1 leading-tight">{label}</p>
-                  <p className="text-muted-foreground text-[9px] mt-0.5">{sub}</p>
+                  <p className="text-primary font-display font-black text-xl leading-none">{value}</p>
+                  <p className="text-foreground/80 text-[11px] font-semibold mt-1 leading-tight">{label}</p>
+                  <p className="text-muted-foreground text-[10px] mt-0.5">{sub}</p>
                 </div>
               ))}
             </div>
 
-            {/* Hero photo — nuclear + AI data center */}
-            <div className="mb-7 rounded-xl overflow-hidden border border-primary/15 relative">
-              <img
-                src="/nuclear-datacenter-hero.png"
-                alt="Stranded gas-powered AI data center — NRC decommissioning and mission-critical compute infrastructure"
-                className="w-full object-cover"
-                style={{ aspectRatio: "16/9" }}
-                loading="lazy"
-              />
-              <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/80 to-transparent">
-                <p className="text-[10px] font-mono text-white/70 uppercase tracking-wider">
-                  Stranded Gas → AI Compute · Nuclear Decommission → Mission Critical Infrastructure
-                </p>
-              </div>
-            </div>
-
+            {/* Features */}
             <div className="grid grid-cols-1 gap-4">
               {FEATURES.map(({ icon: Icon, text, sub }) => (
                 <div key={text} className="flex items-start gap-3">
@@ -968,8 +965,24 @@ export function PaywallGate({ children }: PaywallGateProps) {
               ))}
             </div>
 
-            {/* Free tools + GPCybersecurity crosslinks */}
-            <div className="mt-8 pt-6 border-t border-border/40 space-y-3">
+            {/* Hero photo */}
+            <div className="rounded-xl overflow-hidden border border-primary/15 relative">
+              <img
+                src="/nuclear-datacenter-hero.png"
+                alt="Stranded gas-powered AI data center — NRC decommissioning and mission-critical compute infrastructure"
+                className="w-full object-cover"
+                style={{ aspectRatio: "16/9" }}
+                loading="lazy"
+              />
+              <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/80 to-transparent">
+                <p className="text-[10px] font-mono text-white/70 uppercase tracking-wider">
+                  Stranded Gas → AI Compute · Nuclear Decommission → Mission Critical Infrastructure
+                </p>
+              </div>
+            </div>
+
+            {/* Free access cross-links */}
+            <div className="pt-2 space-y-3">
               <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Free access — no login required</p>
               <a href={KOJIE_TOOLS_BASE} className="flex items-start gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors group">
                 <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
@@ -990,384 +1003,334 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 </div>
               </a>
             </div>
-          </div>
 
-          <div className="relative z-10">
-            <blockquote className="border-l-2 border-primary/40 pl-4 mb-3">
+            {/* Quote */}
+            <blockquote className="border-l-2 border-primary/40 pl-4 mt-6">
               <p className="text-sm text-foreground/70 italic leading-relaxed">
-                "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
+                "Nuclear D&amp;D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
               </p>
+              <p className="text-xs text-muted-foreground font-mono mt-2">Robert Collins · Collins Federal Services</p>
             </blockquote>
-            <p className="text-xs text-muted-foreground font-mono">Robert Collins · Collins Federal Services</p>
           </div>
-        </div>
 
-        <div className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16">
-          <div className="w-full max-w-md mx-auto">
+          {/* RIGHT — login form (top-aligned, sticky on desktop) */}
+          <div className="order-1 lg:order-2">
+            <div className="lg:sticky lg:top-6">
+              <div className="w-full">
 
-            {/* Guardian Posse Nuclear Logo — centered above login */}
-            <div className="flex justify-center mb-6 hidden lg:flex">
-              <img
-                src="/guardian-posse-nuclear-logo.png?v=4"
-                alt="Guardian Posse Nuclear"
-                className="w-36 h-36 object-contain rounded-xl"
-                loading="eager"
-                style={{
-                  filter: "drop-shadow(0 0 8px rgba(255,255,255,0.35))",
-                }}
-              />
-            </div>
-
-            <div className="flex items-center gap-3 mb-8 lg:hidden">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-                <Atom className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <p className="text-base font-display font-black leading-none tracking-widest">
-                  <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
-                </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
-              </div>
-            </div>
-
-            {/* ── Tool & Feature Discovery Search ── */}
-            <div className="mb-5 relative">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  type="text"
-                  value={toolSearch}
-                  onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
-                  onFocus={() => setSearchOpen(true)}
-                  onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                  placeholder="Search 200+ calculators, tools &amp; features…"
-                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
-                />
-                {toolSearch && (
-                  <button type="button" onClick={() => { setToolSearch(""); setSearchOpen(false); }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Results dropdown */}
-              {searchOpen && toolSearch.length >= 2 && (
-                <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-card border border-border rounded-xl overflow-hidden shadow-xl">
-                  {searchResults.length > 0 ? searchResults.slice(0, 5).map((item, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onMouseDown={e => {
-                        e.preventDefault();
-                        setSearchOpen(false);
-                        if (item.tier === "free" && item.path) {
-                          window.open(`${window.location.origin}/kojie-tools${item.path}`, "_blank");
-                        }
-                      }}
-                      className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-primary/5 transition-colors text-left border-b border-border/40 last:border-0 group"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm text-foreground font-medium truncate">{item.label}</p>
-                        <p className="text-[11px] text-muted-foreground">{item.cat}</p>
-                      </div>
-                      <span className={`shrink-0 ml-2 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${item.tier === "free" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
-                        {item.tier === "free" ? "Free" : "Pro"}
-                      </span>
-                    </button>
-                  )) : (
-                    <div className="px-4 py-3 text-sm text-muted-foreground">
-                      No results for &ldquo;{toolSearch}&rdquo; —{" "}
-                      <a className="text-primary hover:underline" href={`${window.location.origin}/kojie-tools`} target="_blank" rel="noopener">browse all</a>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Static hint when not searching */}
-              {!toolSearch && (
-                <a
-                  href={`${window.location.origin}/kojie-tools`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
-                >
-                  <FlaskConical className="w-3 h-3" />
-                  Browse 200+ free calculators — no account needed
-                </a>
-              )}
-            </div>
-
-            {/* #3 Social proof + #4 Urgency */}
-            <div className="flex items-center gap-3 mb-6 flex-wrap">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
-                <Users className="w-3 h-3" />
-                DOE contractors &amp; HP teams
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-xs text-secondary font-medium">
-                <Star className="w-3 h-3" />
-                Founding member pricing
-              </div>
-            </div>
-
-            {/* Step indicator */}
-            <div className="flex items-center gap-2 mb-5">
-              {[1, 2, 3].map(n => (
-                <div key={n} className="flex items-center gap-2">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all ${signupStep >= n ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>{n}</div>
-                  {n < 3 && <div className={`h-px w-6 transition-all ${signupStep > n ? "bg-primary" : "bg-border"}`} />}
-                </div>
-              ))}
-              <span className="text-xs text-muted-foreground ml-2 font-mono">
-                {signupStep === 1 ? "Your Details" : signupStep === 2 ? "Your Organization" : "Last Question"}
-              </span>
-            </div>
-
-            {/* ── Step 1: Name + Email ── */}
-            {signupStep === 1 && (
-              <>
-                <div className="mb-6">
-                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Create your account</h1>
-                  <p className="text-sm text-muted-foreground">Free DCGL &amp; WRS calculators included — no card required.</p>
-                </div>
-                <form onSubmit={handleStep1} className="space-y-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
-                    <input type="text" value={inputName} onChange={e => setInputName(e.target.value)} placeholder="Jane Doe"
-                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
-                  </div>
-                  {/* #6 Real-time email validation */}
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
-                    <div className="relative">
-                      <input type="email" required value={inputEmail}
-                        onChange={e => { setInputEmail(e.target.value); setEmailTouched(true); }}
-                        onBlur={() => setEmailTouched(true)}
-                        placeholder="you@yourfirm.com"
-                        className={`w-full px-4 py-3 pr-10 rounded-xl bg-card border text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors ${emailTouched && !emailValid ? "border-red-400/60 focus:border-red-400/80" : emailTouched && emailValid ? "border-primary/60" : "border-border focus:border-primary/60"}`}
-                      />
-                      {emailTouched && emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />}
-                      {emailTouched && !emailValid && inputEmail && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-400" />}
-                    </div>
-                    {emailTouched && emailValid && isFreeDomain && (
-                      <p className="text-[11px] text-secondary flex items-center gap-1"><Zap className="w-3 h-3" />Corporate email unlocks higher support priority</p>
+                {/* ── Tool & Feature Discovery Search ── */}
+                <div className="mb-5 relative">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <input
+                      type="text"
+                      value={toolSearch}
+                      onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
+                      onFocus={() => setSearchOpen(true)}
+                      onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+                      placeholder="Search 200+ calculators, tools &amp; features…"
+                      className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
+                    />
+                    {toolSearch && (
+                      <button type="button" onClick={() => { setToolSearch(""); setSearchOpen(false); }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     )}
                   </div>
-                  <label className="flex items-start gap-3 cursor-pointer group">
-                    <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer" />
-                    <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
-                      I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organization.
-                    </span>
-                  </label>
-                  {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
-                  <button type="submit" disabled={!agreedToTerms || !emailValid}
-                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                    Continue <ArrowRight className="w-4 h-4" />
-                  </button>
-                </form>
-              </>
-            )}
 
-            {/* ── Step 2: Company + Role ── */}
-            {signupStep === 2 && (
-              <>
-                <div className="mb-5">
-                  <h1 className="text-2xl font-display font-black text-foreground mb-1">Your Organization</h1>
-                  <p className="text-sm text-muted-foreground">Helps us personalize your onboarding. Optional but recommended.</p>
-                </div>
-                <form onSubmit={handleStep2} className="space-y-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organization</label>
-                    <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Collins Federal Services"
-                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Your Role</label>
-                    <select value={inputRole} onChange={e => setInputRole(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
-                      <option value="">Select your role…</option>
-                      <optgroup label="Business Owner">
-                        <option>Business Owner / Entrepreneur</option>
-                      </optgroup>
-                      <optgroup label="Nuclear &amp; Radiation">
-                        <option>Health Physicist / RSO</option>
-                        <option>Radiation Protection Technician</option>
-                        <option>D&amp;D Project Manager</option>
-                        <option>D&amp;D Contractor / Field Supervisor</option>
-                        <option>NRC / Agreement State Consultant</option>
-                        <option>Federal Agency (DOE / NRC / Army Corps)</option>
-                      </optgroup>
-                      <optgroup label="Skilled Trades">
-                        <option>Machinist / CNC Operator</option>
-                        <option>Pipefitter / Steamfitter</option>
-                        <option>Carpenter / Finish Carpenter</option>
-                        <option>HVAC Technician / Refrigeration Mechanic</option>
-                        <option>Sheet Metal Worker / Ductwork Fabricator</option>
-                        <option>Plumber / Pipefitter Apprentice</option>
-                        <option>Electrician (Journeyman / Master)</option>
-                        <option>Welder / Boilermaker</option>
-                        <option>Iron Worker / Structural Steel</option>
-                        <option>Millwright / Industrial Mechanic</option>
-                        <option>Operating Engineer / Heavy Equipment</option>
-                        <option>Insulator / Asbestos / Abatement Worker</option>
-                      </optgroup>
-                      <optgroup label="Electrical &amp; Power">
-                        <option>Electrical / Power Systems Engineer</option>
-                        <option>Arc Flash / NEC Safety Engineer</option>
-                      </optgroup>
-                      <optgroup label="Civil &amp; Mechanical">
-                        <option>Civil / Structural Engineer</option>
-                        <option>Mechanical / HVAC Engineer</option>
-                        <option>Quantity Surveyor / Cost Estimator</option>
-                      </optgroup>
-                      <optgroup label="Data Center &amp; Critical Facilities">
-                        <option>Data Center / Critical Facilities Engineer</option>
-                        <option>Uptime / Tier Compliance Engineer</option>
-                      </optgroup>
-                      <optgroup label="Controls, Automation &amp; SCADA">
-                        <option>SCADA / Control Systems Engineer</option>
-                        <option>Automation / Instrumentation Engineer</option>
-                        <option>PLC / DCS Programmer</option>
-                      </optgroup>
-                      <optgroup label="Cybersecurity">
-                        <option>Cybersecurity / InfoSec Analyst</option>
-                        <option>NIST 800-171 / CMMC Compliance Engineer</option>
-                        <option>OT / ICS Security Specialist</option>
-                      </optgroup>
-                      <optgroup label="Oil, Gas &amp; Pipeline">
-                        <option>Oil, Gas &amp; Pipeline Engineer</option>
-                        <option>Process Safety / HAZOP Engineer</option>
-                      </optgroup>
-                      <optgroup label="Industrial &amp; Manufacturing">
-                        <option>Industrial / Manufacturing Engineer</option>
-                        <option>Safety / Reliability (SIL) Engineer</option>
-                        <option>Quality Control / Metrology Technician</option>
-                      </optgroup>
-                      <optgroup label="Software &amp; Computer">
-                        <option>Software / Systems Engineer</option>
-                        <option>Computer / Network Engineer</option>
-                      </optgroup>
-                      <optgroup label="Innovation &amp; R&amp;D">
-                        <option>R&amp;D / Innovation Engineer</option>
-                        <option>University / Research Institute</option>
-                      </optgroup>
-                      <optgroup label="Project &amp; Business">
-                        <option>Project Controls / Scheduler</option>
-                        <option>Executive / Principal Consultant</option>
-                        <option>Other</option>
-                      </optgroup>
-                    </select>
-                  </div>
-
-                  {/* Business name field — shown only when Business Owner is selected */}
-                  {inputRole === "Business Owner / Entrepreneur" && (
-                    <div className="space-y-1 animate-in fade-in duration-200">
-                      <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Business Name</label>
-                      <input
-                        type="text"
-                        value={inputBusinessName}
-                        onChange={e => setInputBusinessName(e.target.value)}
-                        placeholder="e.g. Collins Federal Services"
-                        className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
-                      />
+                  {searchOpen && toolSearch.length >= 2 && (
+                    <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-card border border-border rounded-xl overflow-hidden shadow-xl">
+                      {searchResults.length > 0 ? searchResults.slice(0, 5).map((item, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onMouseDown={e => {
+                            e.preventDefault();
+                            setSearchOpen(false);
+                            if (item.tier === "free" && item.path) {
+                              window.open(`${window.location.origin}/kojie-tools${item.path}`, "_blank");
+                            }
+                          }}
+                          className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-primary/5 transition-colors text-left border-b border-border/40 last:border-0 group"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm text-foreground font-medium truncate">{item.label}</p>
+                            <p className="text-[11px] text-muted-foreground">{item.cat}</p>
+                          </div>
+                          <span className={`shrink-0 ml-2 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full ${item.tier === "free" ? "bg-primary/10 text-primary" : "bg-secondary/10 text-secondary"}`}>
+                            {item.tier === "free" ? "Free" : "Pro"}
+                          </span>
+                        </button>
+                      )) : (
+                        <div className="px-4 py-3 text-sm text-muted-foreground">
+                          No results for &ldquo;{toolSearch}&rdquo; —{" "}
+                          <a className="text-primary hover:underline" href={`${window.location.origin}/kojie-tools`} target="_blank" rel="noopener">browse all</a>
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  <button type="submit"
-                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
-                    Continue <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button type="button" onClick={() => setSignupStep(1)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
-                </form>
-
-                {/* Calendly CTA */}
-                <div className="mt-5 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                    <PhoneCall className="w-5 h-5 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-foreground">Prefer to talk first?</p>
-                    <p className="text-xs text-muted-foreground">15-min call with Kojie — no pitch, just answers.</p>
-                  </div>
-                  <a
-                    href="https://calendly.com/cpwe"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
-                  >
-                    Schedule a Call
-                  </a>
+                  {!toolSearch && (
+                    <a
+                      href={`${window.location.origin}/kojie-tools`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors w-fit"
+                    >
+                      <FlaskConical className="w-3 h-3" />
+                      Browse 200+ free calculators — no account needed
+                    </a>
+                  )}
                 </div>
-              </>
-            )}
 
-            {/* ── Step 3: Attribution ── */}
-            {signupStep === 3 && (
-              <>
-                <div className="mb-6">
-                  <h1 className="text-2xl font-display font-black text-foreground mb-1">One last thing</h1>
-                  <p className="text-sm text-muted-foreground">How did you hear about Kojie.works?</p>
+                {/* Social proof badges */}
+                <div className="flex items-center gap-3 mb-6 flex-wrap">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
+                    <Users className="w-3 h-3" />
+                    DOE contractors &amp; HP teams
+                  </div>
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/10 border border-secondary/20 text-xs text-secondary font-medium">
+                    <Star className="w-3 h-3" />
+                    Founding member pricing
+                  </div>
                 </div>
-                <form onSubmit={handleSignup} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    {["LinkedIn", "Google / Search", "NRC / Industry Forum", "Colleague Referral", "Conference / Event", "Podcast / Webinar", "Reddit / Social", "Other"].map(opt => (
-                      <button key={opt} type="button"
-                        onClick={() => setHowFound(opt)}
-                        className={`py-3 px-4 rounded-xl border text-sm text-left transition-all ${howFound === opt ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}>
-                        {opt}
+
+                {/* Step indicator */}
+                <div className="flex items-center gap-2 mb-5">
+                  {[1, 2, 3].map(n => (
+                    <div key={n} className="flex items-center gap-2">
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all ${signupStep >= n ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>{n}</div>
+                      {n < 3 && <div className={`h-px w-6 transition-all ${signupStep > n ? "bg-primary" : "bg-border"}`} />}
+                    </div>
+                  ))}
+                  <span className="text-xs text-muted-foreground ml-2 font-mono">
+                    {signupStep === 1 ? "Your Details" : signupStep === 2 ? "Your Organization" : "Last Question"}
+                  </span>
+                </div>
+
+                {/* ── Step 1: Name + Email ── */}
+                {signupStep === 1 && (
+                  <>
+                    <div className="mb-6">
+                      <h2 className="text-2xl font-display font-black text-foreground mb-1">Create your account</h2>
+                      <p className="text-sm text-muted-foreground">Free DCGL &amp; WRS calculators included — no card required.</p>
+                    </div>
+                    <form onSubmit={handleStep1} className="space-y-4">
+                      <div className="space-y-1">
+                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
+                        <input type="text" value={inputName} onChange={e => setInputName(e.target.value)} placeholder="Jane Doe"
+                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
+                        <div className="relative">
+                          <input type="email" required value={inputEmail}
+                            onChange={e => { setInputEmail(e.target.value); setEmailTouched(true); }}
+                            onBlur={() => setEmailTouched(true)}
+                            placeholder="you@yourfirm.com"
+                            className={`w-full px-4 py-3 pr-10 rounded-xl bg-card border text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors ${emailTouched && !emailValid ? "border-red-400/60 focus:border-red-400/80" : emailTouched && emailValid ? "border-primary/60" : "border-border focus:border-primary/60"}`}
+                          />
+                          {emailTouched && emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />}
+                          {emailTouched && !emailValid && inputEmail && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-400" />}
+                        </div>
+                        {emailTouched && emailValid && isFreeDomain && (
+                          <p className="text-[11px] text-secondary flex items-center gap-1"><Zap className="w-3 h-3" />Corporate email unlocks higher support priority</p>
+                        )}
+                      </div>
+                      <label className="flex items-start gap-3 cursor-pointer group">
+                        <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer" />
+                        <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
+                          I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organization.
+                        </span>
+                      </label>
+                      {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                      <button type="submit" disabled={!agreedToTerms || !emailValid}
+                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                        Continue <ArrowRight className="w-4 h-4" />
                       </button>
-                    ))}
-                  </div>
-                  {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
-                  <button type="submit"
-                    className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
-                    Create My Account <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button type="button" onClick={() => setSignupStep(2)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
-                </form>
-              </>
-            )}
+                    </form>
+                  </>
+                )}
 
-            {signupStep === 1 && (
-            <>
-            <div className="mt-6 flex items-center gap-2">
-              <div className="flex-1 h-px bg-border" />
-              <span className="text-xs text-muted-foreground">or</span>
-              <div className="flex-1 h-px bg-border" />
-            </div>
-            <button onClick={() => { setError(""); setStep("signin"); }}
-              className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
-              Sign in to existing account
-            </button>
-            <p className="mt-4 text-center text-xs text-muted-foreground leading-relaxed">
-              <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing & plans →</button>
-            </p>
-            {/* Free tools callout — bigger, more prominent */}
-            <div className="mt-5 rounded-xl border border-primary/15 bg-primary/5 p-4 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                  <Zap className="w-3.5 h-3.5 text-primary" />
+                {/* ── Step 2: Company + Role ── */}
+                {signupStep === 2 && (
+                  <>
+                    <div className="mb-5">
+                      <h2 className="text-2xl font-display font-black text-foreground mb-1">Your Organization</h2>
+                      <p className="text-sm text-muted-foreground">Helps us personalize your onboarding. Optional but recommended.</p>
+                    </div>
+                    <form onSubmit={handleStep2} className="space-y-4">
+                      <div className="space-y-1">
+                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organization</label>
+                        <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Collins Federal Services"
+                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Your Role</label>
+                        <select value={inputRole} onChange={e => setInputRole(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
+                          <option value="">Select your role…</option>
+                          <optgroup label="Business Owner">
+                            <option>Business Owner / Entrepreneur</option>
+                          </optgroup>
+                          <optgroup label="Nuclear &amp; Radiation">
+                            <option>Health Physicist / RSO</option>
+                            <option>Radiation Protection Technician</option>
+                            <option>D&amp;D Project Manager</option>
+                            <option>D&amp;D Contractor / Field Supervisor</option>
+                            <option>NRC / Agreement State Consultant</option>
+                            <option>Federal Agency (DOE / NRC / Army Corps)</option>
+                          </optgroup>
+                          <optgroup label="Skilled Trades">
+                            <option>Machinist / CNC Operator</option>
+                            <option>Pipefitter / Steamfitter</option>
+                            <option>Carpenter / Finish Carpenter</option>
+                            <option>HVAC Technician / Refrigeration Mechanic</option>
+                            <option>Sheet Metal Worker / Ductwork Fabricator</option>
+                            <option>Plumber / Pipefitter Apprentice</option>
+                            <option>Electrician (Journeyman / Master)</option>
+                            <option>Welder / Boilermaker</option>
+                            <option>Iron Worker / Structural Steel</option>
+                            <option>Millwright / Industrial Mechanic</option>
+                            <option>Operating Engineer / Heavy Equipment</option>
+                            <option>Insulator / Asbestos / Abatement Worker</option>
+                          </optgroup>
+                          <optgroup label="Electrical &amp; Power">
+                            <option>Electrical / Power Systems Engineer</option>
+                            <option>Arc Flash / NEC Safety Engineer</option>
+                          </optgroup>
+                          <optgroup label="Civil &amp; Mechanical">
+                            <option>Civil / Structural Engineer</option>
+                            <option>Mechanical / HVAC Engineer</option>
+                            <option>Quantity Surveyor / Cost Estimator</option>
+                          </optgroup>
+                          <optgroup label="Data Center &amp; Critical Facilities">
+                            <option>Data Center / Critical Facilities Engineer</option>
+                            <option>Uptime / Tier Compliance Engineer</option>
+                          </optgroup>
+                          <optgroup label="Controls, Automation &amp; SCADA">
+                            <option>SCADA / Control Systems Engineer</option>
+                            <option>Automation / Instrumentation Engineer</option>
+                            <option>PLC / DCS Programmer</option>
+                          </optgroup>
+                          <optgroup label="Cybersecurity">
+                            <option>Cybersecurity / InfoSec Analyst</option>
+                            <option>NIST 800-171 / CMMC Compliance Engineer</option>
+                            <option>OT / ICS Security Specialist</option>
+                          </optgroup>
+                          <optgroup label="Oil, Gas &amp; Pipeline">
+                            <option>Oil, Gas &amp; Pipeline Engineer</option>
+                            <option>Process Safety / HAZOP Engineer</option>
+                          </optgroup>
+                          <optgroup label="Industrial &amp; Manufacturing">
+                            <option>Industrial / Manufacturing Engineer</option>
+                            <option>Safety / Reliability (SIL) Engineer</option>
+                            <option>Quality Control / Metrology Technician</option>
+                          </optgroup>
+                          <optgroup label="Software &amp; Computer">
+                            <option>Software / Systems Engineer</option>
+                            <option>Computer / Network Engineer</option>
+                          </optgroup>
+                          <optgroup label="Innovation &amp; R&amp;D">
+                            <option>R&amp;D / Innovation Engineer</option>
+                            <option>University / Research Institute</option>
+                          </optgroup>
+                          <optgroup label="Project &amp; Business">
+                            <option>Project Controls / Scheduler</option>
+                            <option>Executive / Principal Consultant</option>
+                            <option>Other</option>
+                          </optgroup>
+                        </select>
+                      </div>
+
+                      {inputRole === "Business Owner / Entrepreneur" && (
+                        <div className="space-y-1 animate-in fade-in duration-200">
+                          <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Business Name</label>
+                          <input
+                            type="text"
+                            value={inputBusinessName}
+                            onChange={e => setInputBusinessName(e.target.value)}
+                            placeholder="e.g. Collins Federal Services"
+                            className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                          />
+                        </div>
+                      )}
+
+                      <button type="submit"
+                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
+                        Continue <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button type="button" onClick={() => setSignupStep(1)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                    </form>
+
+                    <div className="mt-5 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                        <PhoneCall className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-foreground">Prefer to talk first?</p>
+                        <p className="text-xs text-muted-foreground">15-min call with Kojie — no pitch, just answers.</p>
+                      </div>
+                      <a
+                        href="https://calendly.com/cpwe"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
+                      >
+                        Schedule a Call
+                      </a>
+                    </div>
+                  </>
+                )}
+
+                {/* ── Step 3: Attribution ── */}
+                {signupStep === 3 && (
+                  <>
+                    <div className="mb-6">
+                      <h2 className="text-2xl font-display font-black text-foreground mb-1">One last thing</h2>
+                      <p className="text-sm text-muted-foreground">How did you hear about Kojie.works?</p>
+                    </div>
+                    <form onSubmit={handleSignup} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        {["LinkedIn", "Google / Search", "NRC / Industry Forum", "Colleague Referral", "Conference / Event", "Podcast / Webinar", "Reddit / Social", "Other"].map(opt => (
+                          <button key={opt} type="button"
+                            onClick={() => setHowFound(opt)}
+                            className={`py-3 px-4 rounded-xl border text-sm text-left transition-all ${howFound === opt ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}>
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                      {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                      <button type="submit"
+                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
+                        Create My Account <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button type="button" onClick={() => setSignupStep(2)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                    </form>
+                  </>
+                )}
+
+                {signupStep === 1 && (
+                <>
+                <div className="mt-6 flex items-center gap-2">
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-xs text-muted-foreground">or</span>
+                  <div className="flex-1 h-px bg-border" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-primary">200+ free calculators — no account needed</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Nuclear D&D, Electrical, Civil, Cybersecurity, Stranded Gas, Data Center, Machine Shop, and more — 22 disciplines. Free forever at kojie.works/kojie-tools.</p>
-                </div>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <a href={KOJIE_TOOLS_BASE}
-                  className="flex-1 py-2.5 px-4 rounded-lg border border-primary/30 text-primary text-xs font-bold text-center hover:bg-primary/10 transition-colors">
-                  Browse Free Tools →
-                </a>
-                <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-4 rounded-lg border border-emerald-500/25 text-emerald-400 text-xs font-bold text-center hover:bg-emerald-500/5 transition-colors">
-                  GPCybersecurity.com ↗
-                </a>
+                <button onClick={() => { setError(""); setStep("signin"); }}
+                  className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
+                  Sign in to existing account
+                </button>
+                <p className="mt-4 text-center text-xs text-muted-foreground leading-relaxed">
+                  <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing &amp; plans →</button>
+                </p>
+                </>
+                )}
               </div>
             </div>
-            </>
-            )}
           </div>
-        </div>
+        </main>
       </div>
       </>
     );
