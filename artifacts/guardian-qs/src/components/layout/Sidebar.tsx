@@ -492,7 +492,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             className="text-[9px] font-bold tracking-widest uppercase leading-none hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap"
             style={{ color: "#d4a843" }}
           >
-            Powered by Guardian Posse ↗
+            A Verified AI Systems Product ↗
           </a>
         </div>
         {mobileOpen && onMobileClose && (

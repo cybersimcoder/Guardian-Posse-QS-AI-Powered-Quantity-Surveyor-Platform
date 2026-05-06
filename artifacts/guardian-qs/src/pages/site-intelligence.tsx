@@ -398,7 +398,7 @@ export default function SiteIntelligenceBrief() {
   const briefText = `SITE INTELLIGENCE BRIEF
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Project: KUMC Smith-East Lab Decommissioning
-Platform: Kojie.works · Powered by Guardian Posse
+Platform: Verified AI Systems · Guardian QS · by Guardian Posse, LLC
 Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
 Document Sources: ${documentCount > 0 ? files.filter(f => f.status === "done").map(f => f.name).join(", ") : "Platform intelligence (no documents uploaded)"}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

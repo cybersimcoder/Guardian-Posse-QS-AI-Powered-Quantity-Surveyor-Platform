@@ -398,7 +398,7 @@ export default function Nav() {
               <span className="text-sm font-bold text-primary font-display tracking-wider">
                 KOJIE<span className="text-foreground">.WORKS</span>
               </span>
-              <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">Nuclear Tools</div>
+              <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
             </div>
           </button>
 

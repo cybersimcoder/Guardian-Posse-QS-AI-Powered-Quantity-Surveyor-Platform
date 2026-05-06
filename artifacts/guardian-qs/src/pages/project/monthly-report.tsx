@@ -379,7 +379,7 @@ export default function MonthlyReport() {
 
         {/* ── Report Header ── */}
         <div className="report-header-block report-section">
-          <div className="report-logo">Kojie.works · Guardian Posse · Collins Federal Services · Monthly Project Controller's Report</div>
+          <div className="report-logo">Verified AI Systems · Guardian QS · Guardian Posse, LLC · Collins Federal Services · Monthly Project Controller's Report</div>
           <div className="report-title-text">{project?.name ?? "Project"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--muted-foreground)", fontWeight: 600, marginBottom: "0.4rem" }}>
             Monthly Performance Report — {reportPeriod}

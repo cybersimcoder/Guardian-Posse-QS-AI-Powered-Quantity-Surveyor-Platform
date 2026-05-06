@@ -75,7 +75,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4 z-50">
             <Link href="/" className="font-mono font-bold text-xl tracking-tighter flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
-              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// engineering suite</span>
+              <span className="text-foreground">AUTO</span>SPEC<span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden sm:inline">// a Verified AI Systems product</span>
             </Link>
             <a
               href="/kojie-tools/"
@@ -179,7 +179,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="opacity-30">·</span>
             <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">GPCYBERSECURITY.COM ↗</a>
             <span className="opacity-30">·</span>
-            <span>CPWE.BIZ (GUARDIAN POSSE), LLC</span>
+            <span>VERIFIED AI SYSTEMS · GUARDIAN POSSE, LLC</span>
           </div>
         </div>
       </footer>

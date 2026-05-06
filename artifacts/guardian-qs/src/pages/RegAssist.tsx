@@ -320,7 +320,7 @@ export default function RegAssist() {
                 Regulatory Intelligence
               </h1>
               <p className="text-xs text-muted-foreground">
-                Powered by Guardian Posse &middot; cpwe.biz, LLC
+                A Verified AI Systems Product &middot; Guardian Posse, LLC
               </p>
             </div>
             <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-primary/30 bg-primary/10">

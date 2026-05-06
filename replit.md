@@ -1,12 +1,14 @@
-# Guardian Posse / Kojie.works / AutoSpec — Multi-Product Platform
+# Verified AI Systems — Multi-Product Engineering Platform
 
 ## Overview
 
-This multi-product platform integrates AI-powered solutions for quantity surveying, radiation survey management, and engineering calculations. It aims to enhance efficiency, accuracy, and compliance in construction, industrial automation, and various engineering fields.
+**Master brand: Verified AI Systems** by Guardian Posse, LLC. Tagline: *"We eliminate hallucinations in AI using multi-agent verification."* Three product lines all deliver the same multi-agent-verified AI stack to different audiences:
 
-- **Guardian Posse QS**: An AI-powered system for quantity surveying and MARSSIM radiation survey management, utilizing multi-model vision AI for verification and offering comprehensive tools for environmental and radiation survey compliance. It includes AI-driven document builders and co-pilots for regulatory guidance.
-- **AutoSpec**: A suite of brand-agnostic engineering calculators with integrated gear recommendations and AI-powered engineering review, targeting industrial automation. It features tools for process safety, electrical, and mechanical calculations.
-- **Kojie.works**: A collection of over 198 free engineering tools spanning 18 domains, including specialized tools for data centers, sheet metal, HVAC, carpentry, and pipefitting, with live API integrations and an AI interpreter for peer review.
+- **Guardian QS** (a Verified AI Systems product) — MARSSIM-native nuclear D&D project management. 4-agent vision consensus, crypto-signed audit trail, DCGL tracking, NRC-ready FSS reports.
+- **AutoSpec** (a Verified AI Systems product) — Brand-agnostic industrial automation calculators with multi-agent verified AI engineering review. VFD/drives, IEEE 519, NEMA WK², process safety.
+- **Kojie Tools** (a Verified AI Systems product) — 189+ free engineering calculators spanning 22 disciplines (nuclear, electrical, mechanical, project controls, HVAC, ICS cybersecurity), with multi-agent verified AI peer review.
+
+**Brand lockup pattern (Step 2 visual system):** Atom-icon-square + product wordmark + gold "A VERIFIED AI SYSTEMS PRODUCT" tagline (#d4a843, 9px font-mono, uppercase, tracking-widest). Footers across all 3 apps + email templates use "Verified AI Systems · Guardian Posse, LLC · Kansas City, KS".
 
 The platform provides advanced AI, robust data management, and comprehensive toolsets to revolutionize accuracy, and compliance in engineering and construction.
 

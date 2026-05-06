@@ -108,7 +108,7 @@ function addFooter(doc: jsPDF) {
   doc.setTextColor(...muted);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Kojie · Powered by Guardian Posse  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
+  doc.text("Verified AI Systems · Guardian QS  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
   doc.text("KOJIE", w - 10, h - 9, { align: "right" });

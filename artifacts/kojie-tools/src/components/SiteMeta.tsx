@@ -62,7 +62,7 @@ export default function SiteMeta({
     setMeta("og:url", resolvedUrl, true);
     setMeta("og:image", image, true);
     setMeta("og:image:alt", title, true);
-    setMeta("og:site_name", "Kojie.works — Nuclear Decommissioning Tools", true);
+    setMeta("og:site_name", "Verified AI Systems", true);
     setMeta("og:locale", "en_US", true);
 
     // Twitter / X

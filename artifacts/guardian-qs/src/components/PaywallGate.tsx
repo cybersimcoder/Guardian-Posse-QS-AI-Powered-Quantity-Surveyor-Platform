@@ -677,7 +677,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <h1 className="text-3xl font-display font-black text-foreground">
               <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
             </h1>
-            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
+            <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
           </div>
 
           {!otpSent ? (
@@ -909,7 +909,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 <p className="text-lg font-display font-black leading-none tracking-widest">
                   <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
               </div>
             </div>
 
@@ -1353,7 +1353,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 <p className="text-lg font-display font-black leading-none tracking-widest">
                   <span className="text-primary">KOJIE</span><span className="text-foreground">.WORKS</span>
                 </p>
-                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>Powered by Guardian Posse</p>
+                <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
               </div>
             </div>
           </div>
@@ -1783,7 +1783,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Kojie.works · Powered by Guardian Posse LLC · Kansas City, KS ·{" "}
+          Verified AI Systems · Guardian Posse, LLC · Kansas City, KS ·{" "}
           <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
         </p>
       </div>

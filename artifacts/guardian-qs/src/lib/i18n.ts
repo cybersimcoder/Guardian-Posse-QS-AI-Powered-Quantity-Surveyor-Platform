@@ -23,7 +23,7 @@ export function setStoredLang(code: LangCode) {
 
 const en = {
   guardianQs: {
-    poweredBy: "Powered by Guardian Posse",
+    poweredBy: "A Verified AI Systems Product",
     platform: "Nuclear Decommissioning Platform",
     heroHeadline1: "The D&D Report",
     heroHeadline2: "NRC Reviewers",
@@ -57,7 +57,7 @@ const en = {
 
 const es: typeof en = {
   guardianQs: {
-    poweredBy: "Impulsado por Guardian Posse",
+    poweredBy: "Un Producto de Verified AI Systems",
     platform: "Plataforma de desmantelamiento nuclear",
     heroHeadline1: "El informe D&D",
     heroHeadline2: "que los revisores de la NRC",
