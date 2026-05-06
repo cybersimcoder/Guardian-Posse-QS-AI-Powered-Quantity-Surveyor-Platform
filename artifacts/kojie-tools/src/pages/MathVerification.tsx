@@ -15,8 +15,8 @@ export default function MathVerification() {
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
   const borderHi = "rgba(255,255,255,0.14)";
-  const muted = "rgba(255,255,255,0.62)";
-  const mutedHi = "rgba(255,255,255,0.62)";
+  const muted = "rgba(255,255,255,0.78)";
+  const mutedHi = "rgba(255,255,255,0.78)";
   const fg = "#eef2f6";
   const orange = "#f97316";
   const violet = "#a78bfa";
@@ -184,7 +184,7 @@ export default function MathVerification() {
             <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
               CV = 0.212% &lt; 1.0% ✓ &nbsp; max |Mᵢ| = 0.95 &lt; 3.5 ✓ &nbsp; κ = 1.00 (perfect agreement on equivalence class) ✓ &nbsp; quorum q = 4 ≥ 3 ✓ &nbsp; <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span>
             </p>
-            <p style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.58)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.72)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
               Citation equivalence class <span style={{ color: mutedHi }}>EC-DCGL-C14</span> = { "{" } 10 CFR 20.1402, NUREG-1757 Vol 2 §4.4.1, NUREG-1575 Rev 1 §6.7.1 { "}" } — release-criterion + implementation guidance for the same regulated quantity. All 4 agents map into EC-DCGL-C14, so categorical raters agree → κ = 1.00. Statistics derived from sample SD on n=4 (σ = √(Σ(xᵢ−μ)²/(n−1)) = √(338/3) = 10.6); MAD = 8.5.
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function MathVerification() {
 
           {/* Authority footer */}
           <div style={{ textAlign: "center", paddingTop: 24, borderTop: `1px solid ${border}` }}>
-            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               VERIFIED AI SYSTEMS · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · Guardian Posse, LLC
             </p>
           </div>

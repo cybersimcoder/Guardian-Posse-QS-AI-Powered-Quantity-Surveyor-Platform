@@ -11,8 +11,8 @@ export default function AuditTrail() {
   const card = "#0f1316";
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
-  const muted = "rgba(255,255,255,0.62)";
-  const mutedHi = "rgba(255,255,255,0.62)";
+  const muted = "rgba(255,255,255,0.78)";
+  const mutedHi = "rgba(255,255,255,0.78)";
   const fg = "#eef2f6";
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.10)";
@@ -238,10 +238,10 @@ export default function AuditTrail() {
 
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
+            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
               VERIFIED AI SYSTEMS · Guardian Posse, LLC · Kansas City, KS
             </p>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               EIA-649C · ASME NQA-1 Req.3 · 10 CFR 50.59 · NIST SP 800-92
             </p>
           </div>
