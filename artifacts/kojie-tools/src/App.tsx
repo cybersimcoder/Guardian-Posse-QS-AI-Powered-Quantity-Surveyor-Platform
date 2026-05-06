@@ -230,6 +230,7 @@ import MachinistWoodLathe from "@/pages/MachinistWoodLathe";
 import MachinistRouterWood from "@/pages/MachinistRouterWood";
 import MathVerification from "@/pages/MathVerification";
 import AuditTrail from "@/pages/AuditTrail";
+import About from "@/pages/About";
 import MachinistPipeThreading from "@/pages/MachinistPipeThreading";
 import MachinistThreadRepair from "@/pages/MachinistThreadRepair";
 import CarpenterJoistBoring from "@/pages/CarpenterJoistBoring";
@@ -274,6 +275,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/math-verification" component={MathVerification} />
           <Route path="/audit-trail" component={AuditTrail} />
+          <Route path="/about" component={About} />
           <Route path="/dac-calculator" component={DacCalculator} />
           <Route path="/sum-of-fractions" component={SumOfFractionsCalculator} />
           <Route path="/air-sample-calculator" component={AirSampleCalculator} />
