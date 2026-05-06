@@ -19,10 +19,10 @@ export function MathVerificationLayer() {
   const gold = "#d4a843";
 
   const agents = [
-    { name: "Agent A — GPT-4o",       value: 4987, cite: "NUREG-1757 Vol 2 §4.4.1", delta: -0.26, ok: true  },
-    { name: "Agent B — Claude Sonnet", value: 5012, cite: "10 CFR 20.1402",          delta:  0.24, ok: true  },
-    { name: "Agent C — Gemini 2.5",    value: 4995, cite: "NUREG-1575 Rev 1 §6.7.1", delta: -0.10, ok: true  },
-    { name: "Agent D — Grok-2",        value: 5006, cite: "10 CFR 20.1402 / NUREG-1757", delta: 0.12, ok: true },
+    { name: "Agent A — GPT-4o",        value: 4988, cite: "NUREG-1757 Vol 2 §4.4.1",     delta: -1.13, ok: true },
+    { name: "Agent B — Claude Sonnet", value: 5012, cite: "10 CFR 20.1402",              delta:  1.13, ok: true },
+    { name: "Agent C — Gemini 2.5",    value: 4995, cite: "NUREG-1575 Rev 1 §6.7.1",     delta: -0.47, ok: true },
+    { name: "Agent D — Grok-2",        value: 5005, cite: "10 CFR 20.1402 / NUREG-1757", delta:  0.47, ok: true },
   ];
   const consensus = 5000;
   const stdDev = 10.6;
@@ -148,8 +148,11 @@ export function MathVerificationLayer() {
             <span style={{ textAlign: "center", color: primary, fontWeight: 700 }}>4/4</span>
           </div>
 
-          <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 0, letterSpacing: "0.02em" }}>
-            CV = 0.212% &lt; 1.0%  ✓     max |Mᵢ| = 0.50 &lt; 3.5  ✓     κ = 1.00 (perfect citation agreement)  ✓     quorum q = 4 ≥ 3  ✓     <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span>
+          <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
+            CV = 0.212% &lt; 1.0%  ✓     max |Mᵢ| = 0.95 &lt; 3.5  ✓     κ = 1.00 (perfect agreement on equivalence class)  ✓     quorum q = 4 ≥ 3  ✓     <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span>
+          </p>
+          <p style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.34)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
+            Citation equivalence class <span style={{ color: mutedHi }}>EC-DCGL-C14</span> = { "{" } 10 CFR 20.1402, NUREG-1757 Vol 2 §4.4.1, NUREG-1575 Rev 1 §6.7.1 { "}" } — release-criterion + implementation guidance for the same regulated quantity. All 4 agents map into EC-DCGL-C14, so categorical raters agree → κ = 1.00. Statistics derived from sample SD on n=4 (σ = √(Σ(xᵢ−μ)²/(n−1)) = √(338/3) = 10.6); MAD = 8.5.
           </p>
         </div>
 
@@ -160,7 +163,7 @@ export function MathVerificationLayer() {
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 36 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: 14, marginBottom: 36 }}>
           {tests.map(t => (
             <div key={t.title} style={{ padding: "20px 22px", background: card, border: `1px solid ${border}`, borderRadius: 14 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
@@ -181,7 +184,7 @@ export function MathVerificationLayer() {
         </div>
 
         {/* Output / audit */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 14, marginBottom: 32 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 14, marginBottom: 32 }}>
           <div style={{ padding: "20px 22px", background: card, border: `1px solid ${primaryBorder}`, borderRadius: 14 }}>
             <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 8px" }}>Output payload (JSON, sha256-chained)</p>
             <pre style={{ margin: 0, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: fg, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>

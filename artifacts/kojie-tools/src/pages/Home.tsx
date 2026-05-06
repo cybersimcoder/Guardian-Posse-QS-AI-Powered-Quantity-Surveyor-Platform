@@ -1204,6 +1204,12 @@ export default function Home() {
                 Access Guardian Posse →
               </a>
               <button
+                onClick={() => nav("/math-verification")}
+                className="px-6 py-3 rounded-xl border border-primary/40 text-primary hover:bg-primary/10 transition-colors text-sm sm:text-base font-semibold"
+              >
+                See the Verification Math →
+              </button>
+              <button
                 onClick={() => nav("/marssim-software")}
                 className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors text-sm sm:text-base"
               >
