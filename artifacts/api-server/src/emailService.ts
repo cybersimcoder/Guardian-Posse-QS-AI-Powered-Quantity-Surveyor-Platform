@@ -42,13 +42,13 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
     <p class="note">If you did not request this code, you can safely ignore this email.<br />Someone may have entered your address by mistake.</p>
   </div>
   <div class="footer">
-    <p class="footer-text">Verified AI Systems &middot; Guardian Posse, LLC &middot; Kansas City, KS</p>
+    <p class="footer-text">Verified AI Systems &middot; Guardian Posse, LLC &middot; Russellville, AR 72802</p>
   </div>
 </div>
 </body>
 </html>`.trim();
 
-  const text = `Your Verified AI Systems sign-in code: ${code}\n\nThis code expires in 15 minutes. Do not share it.\n\nIf you did not request this, ignore this email.\n\nVerified AI Systems · Guardian Posse, LLC · Kansas City, KS`;
+  const text = `Your Verified AI Systems sign-in code: ${code}\n\nThis code expires in 15 minutes. Do not share it.\n\nIf you did not request this, ignore this email.\n\nVerified AI Systems · Guardian Posse, LLC · Russellville, AR 72802`;
 
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
@@ -233,7 +233,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
 
   <div class="footer">
     <p class="footer-text">
-      Verified AI Systems &middot; Guardian Posse, LLC &middot; Kansas City, KS<br />
+      Verified AI Systems &middot; Guardian Posse, LLC &middot; Russellville, AR 72802<br />
       <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">Free Tools</a>
@@ -310,7 +310,7 @@ Guardian Posse, LLC
 kojie@kojie.works
 
 ────────────────────────────────────────
-Verified AI Systems · Guardian Posse, LLC · Kansas City, KS
+Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802
 You received this message because you registered at Kojie.works.
 To unsubscribe, reply with "unsubscribe" in the subject line.`.trim();
 
@@ -476,7 +476,7 @@ export async function sendLeadMagnetEmail(to: string, name: string, magnetValue:
   </div>
   <div class="footer">
     <p class="footer-text">
-      Verified AI Systems &middot; Guardian Posse, LLC &middot; Kansas City, KS<br />
+      Verified AI Systems &middot; Guardian Posse, LLC &middot; Russellville, AR 72802<br />
       <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">166 Free Tools</a>
@@ -528,7 +528,7 @@ Robert A. Collins
 Principal Consultant — Radiological Engineering
 Guardian Posse, LLC · kojie@kojie.works
 
-Verified AI Systems · Guardian Posse, LLC · Kansas City, KS
+Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802
 You received this because you requested a resource from Kojie.works.`.trim();
 
   const { error } = await resend.emails.send({

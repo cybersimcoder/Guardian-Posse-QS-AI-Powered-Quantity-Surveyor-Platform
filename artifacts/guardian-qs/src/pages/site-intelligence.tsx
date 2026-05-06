@@ -258,7 +258,7 @@ export default function SiteIntelligenceBrief() {
       const payload = {
         projectId: selectedProjectId,
         facilityName: "Smith-East Lab (SEL)",
-        address: "3901 Rainbow Blvd, Kansas City, KS 66160",
+        address: "3901 Rainbow Blvd, Russellville, AR 72802 66160",
         licenseNumber: licenseMatch?.[1] ?? null,
         isotopes: ["C-14", "H-3"],
         dcglValues: { "C-14": 5000, "H-3": 15000 },

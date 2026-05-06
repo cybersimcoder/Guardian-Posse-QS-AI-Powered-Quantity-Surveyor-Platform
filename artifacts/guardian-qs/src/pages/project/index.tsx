@@ -1060,7 +1060,7 @@ export default function ProjectDetail() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Site Address</Label>
-              <Input value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" className="bg-background/50" />
+              <Input value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))} placeholder="e.g. 3901 Rainbow Blvd, Russellville, AR 72802 66160" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Client / Organization</Label>

@@ -264,7 +264,7 @@ export default function BrandSystem() {
         {/* Footer authority strip */}
         <div style={{ marginTop: 44, paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.32)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-            VERIFIED AI SYSTEMS · Brand &amp; Design System v1.0 · Guardian Posse, LLC · Kansas City, KS
+            VERIFIED AI SYSTEMS · Brand &amp; Design System v1.0 · Guardian Posse, LLC · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.32)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
             artifacts/mockup-sandbox/.../BrandSystem.tsx

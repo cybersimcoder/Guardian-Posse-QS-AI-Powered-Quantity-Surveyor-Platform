@@ -91,7 +91,7 @@ router.get("/contract/marssim", async (_req, res) => {
         p("CLIENT:", { bold: true }),
         p("University of Kansas Medical Center (KUMC)"),
         p("Office of Research & Radiation Safety"),
-        p("3901 Rainbow Boulevard, Kansas City, KS 66160"),
+        p("3901 Rainbow Boulevard, Russellville, AR 72802 66160"),
         p("Attention: Director of Environmental Health & Radiation Safety"),
         blank(),
 
@@ -107,7 +107,7 @@ router.get("/contract/marssim", async (_req, res) => {
 
         // ── RECITALS ────────────────────────────────────────────────────────
         sectionHeader("RECITALS", "Background & Purpose"),
-        p("WHEREAS, the University of Kansas Medical Center operates the Smith-East Laboratory (Smith-East Lab), a multi-level research facility located at 3901 Rainbow Boulevard, Kansas City, KS 66160, comprising approximately 32,600 square feet across four (4) levels;"),
+        p("WHEREAS, the University of Kansas Medical Center operates the Smith-East Laboratory (Smith-East Lab), a multi-level research facility located at 3901 Rainbow Boulevard, Russellville, AR 72802 66160, comprising approximately 32,600 square feet across four (4) levels;"),
         blank(),
         p("WHEREAS, historical records confirm that Rooms 2007 (Floor 2, last use 2007) and 3017 (Floor 3, last use 2018) were used for radiological operations involving Carbon-14 (C-14) and Tritium (H-3);"),
         blank(),
@@ -476,7 +476,7 @@ router.get("/contract/marssim", async (_req, res) => {
                   signatureLine("Date"),
                   blank(),
                   new Paragraph({ children: [new TextRun({ text: "Address: 3901 Rainbow Blvd,", font: "Calibri", size: 20 })] }),
-                  new Paragraph({ children: [new TextRun({ text: "Kansas City, KS 66160", font: "Calibri", size: 20 })] }),
+                  new Paragraph({ children: [new TextRun({ text: "Russellville, AR 72802 66160", font: "Calibri", size: 20 })] }),
                 ],
               }),
               new TableCell({ width: { size: 4, type: WidthType.PERCENTAGE }, children: [blank()] }),

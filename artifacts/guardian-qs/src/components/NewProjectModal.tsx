@@ -356,7 +356,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                 </Field>
                 <Field label="Site Address">
                   <div className="flex gap-2">
-                    <Input value={address} onChange={(v: string) => { setAddress(v); setEpaSearched(false); }} placeholder="e.g. 3901 Rainbow Blvd, Kansas City, KS 66160" />
+                    <Input value={address} onChange={(v: string) => { setAddress(v); setEpaSearched(false); }} placeholder="e.g. 3901 Rainbow Blvd, Russellville, AR 72802 66160" />
                     <button
                       type="button"
                       onClick={searchEpaFacilities}

@@ -17,7 +17,7 @@ const MARSSIM_CONTEXT = {
   facility: "Smith-East Lab (SEL)",
   client: "University of Kansas Medical Center (KUMC)",
   consultant: "Collins Federal Services",
-  address: "3901 Rainbow Blvd, Kansas City, KS 66160",
+  address: "3901 Rainbow Blvd, Russellville, AR 72802 66160",
   contractValue: 326000,
   isotopes: [
     { name: "C-14", dcglW: 5000, unit: "dpm/100cm²", method: "Gas proportional / LSC", scannable: true },

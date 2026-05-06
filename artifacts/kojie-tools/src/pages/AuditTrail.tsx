@@ -239,7 +239,7 @@ export default function AuditTrail() {
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-              VERIFIED AI SYSTEMS · Guardian Posse, LLC · Kansas City, KS
+              VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
             </p>
             <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               EIA-649C · ASME NQA-1 Req.3 · 10 CFR 50.59 · NIST SP 800-92

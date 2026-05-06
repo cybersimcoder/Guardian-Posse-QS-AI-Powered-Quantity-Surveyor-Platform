@@ -255,7 +255,7 @@ export function exportWeeklyPDF(data: any) {
   doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("3901 Rainbow Blvd, Kansas City, KS 66160  ·  32,600 sqft  ·  4 Levels  ·  1 Building  ·  Isotopes: C-14 & H-3", 18, y + 3);
+  doc.text("3901 Rainbow Blvd, Russellville, AR 72802 66160  ·  32,600 sqft  ·  4 Levels  ·  1 Building  ·  Isotopes: C-14 & H-3", 18, y + 3);
   y += 14;
 
   // Stat boxes
@@ -803,7 +803,7 @@ export function exportMarsSimStatusPDF(data: any) {
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `${data.address ?? "3901 Rainbow Blvd, Kansas City, KS 66160"}  ·  ${bs.totalSqft?.toLocaleString()} sqft  ·  ${bs.levels} Levels  ·  ${bs.buildings} Building  ·  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`,
+    `${data.address ?? "3901 Rainbow Blvd, Russellville, AR 72802 66160"}  ·  ${bs.totalSqft?.toLocaleString()} sqft  ·  ${bs.levels} Levels  ·  ${bs.buildings} Building  ·  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`,
     18, y + 3
   );
   y += 14;

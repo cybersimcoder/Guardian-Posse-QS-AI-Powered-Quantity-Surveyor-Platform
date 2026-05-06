@@ -75,7 +75,7 @@ export default function AuditTrail() {
           <div style={{ width: 36, height: 36, borderRadius: 8, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 16 }}>⚛</div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>VERIFIED AI SYSTEMS</div>
-            <div style={{ fontSize: 9, color: gold, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>by Guardian Posse, LLC · Kansas City, KS</div>
+            <div style={{ fontSize: 9, color: gold, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>by Guardian Posse, LLC · Russellville, AR 72802</div>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ export default function AuditTrail() {
         {/* Footer authority */}
         <div style={{ paddingTop: 20, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.32)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-            VERIFIED AI SYSTEMS · Guardian Posse, LLC · Kansas City, KS
+            VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.32)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
             EIA-649C · ASME NQA-1 Req.3 · 10 CFR 50.59 · NIST SP 800-92

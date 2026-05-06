@@ -186,7 +186,7 @@ export function exportLegalPDF(tab: string) {
 
   if (tab === "privacy") {
     y = addSection(doc, y, "1. Who We Are", [
-      "Kojie is operated by Guardian Posse LLC, deployed for Collins Federal Services for the KUMC Smith-East Lab nuclear decommissioning project at 3901 Rainbow Blvd, Kansas City, KS 66160.",
+      "Kojie is operated by Guardian Posse LLC, deployed for Collins Federal Services for the KUMC Smith-East Lab nuclear decommissioning project at 3901 Rainbow Blvd, Russellville, AR 72802 66160.",
       "This platform operates under Kansas law, federal NRC regulations (10 CFR Part 20), and Kansas Department of Health and Environment (KDHE) K.A.R. 28-35 radiation protection regulations.",
     ], pageW, tab);
     y = addSection(doc, y, "2. Data We Collect", [
@@ -269,7 +269,7 @@ export function exportLegalPDF(tab: string) {
       "• Applying C-14 DCGL_W (5,000 dpm/100cm²) to H-3 or H-3 DCGL_W (15,000 dpm/100cm²) to C-14",
       "REGULATORY VIOLATIONS:",
       "• Submitting Kojie MARSSIM outputs to KDHE or NRC without Collins Federal Services RPS certification",
-      "• Using platform for any facility other than Smith-East Lab at 3901 Rainbow Blvd, Kansas City, KS 66160",
+      "• Using platform for any facility other than Smith-East Lab at 3901 Rainbow Blvd, Russellville, AR 72802 66160",
       "FRAUDULENT CLAIMS:",
       "• Uploading documentation of incomplete work to generate false progress claims against KUMC",
       "• Manipulating AI inputs to inflate quantity measurements or claim values",

@@ -1783,7 +1783,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Verified AI Systems · Guardian Posse, LLC · Kansas City, KS ·{" "}
+          Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802 ·{" "}
           <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
         </p>
       </div>

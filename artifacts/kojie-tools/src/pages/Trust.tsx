@@ -70,7 +70,7 @@ export default function Trust() {
     { role: "ENGINEERING",  who: "James \"Kojie\" Collins",       acct: "Architecture · build · runtime",      ev: "Authors every CI · signs every release tag" },
     { role: "VERIFICATION", who: "4× independent AI agents",       acct: "Math gating · citation agreement",     ev: "GPT-4o · Claude Sonnet · Gemini · Grok — quorum q ≥ 3" },
     { role: "RECORDS",      who: "CMII Vault (project #3)",        acct: "Status accounting · baselines · CRs", ev: "FBL-PLATFORM-SWEEP28 · PBL-PLATFORM-SWEEP28 · 5 repos · 6 spec CIs" },
-    { role: "COMPLIANCE",   who: "Guardian Posse, LLC",            acct: "Regulatory authority · NRC posture",   ev: "Kansas City, KS · Verified AI Systems brand owner" },
+    { role: "COMPLIANCE",   who: "Guardian Posse, LLC",            acct: "Regulatory authority · NRC posture",   ev: "Russellville, AR 72802 · Verified AI Systems brand owner" },
   ];
 
   return (
@@ -254,7 +254,7 @@ export default function Trust() {
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-              VERIFIED AI SYSTEMS · Guardian Posse, LLC · Kansas City, KS
+              VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
             </p>
             <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               NIST CSF 2.0 · IEC 62443-3-3 · NIST AI RMF 1.0 · 10 CFR 73.54 · NIST SP 800-52 · EIA-649C

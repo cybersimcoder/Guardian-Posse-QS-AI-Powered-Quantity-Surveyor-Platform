@@ -99,7 +99,7 @@ export function AboutPage({
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
             <span style={{ fontSize: 9, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>§ origin</span>
             <div style={{ flex: 1, height: 1, background: border }} />
-            <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>Kansas City, KS</span>
+            <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>Russellville, AR 72802</span>
           </div>
           <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: 0 }}>
             Verified AI Systems was founded by <span style={{ color: fg, fontWeight: 700 }}>James "Kojie" Collins</span> — twenty-plus years working around technology, always the guy called in to make things work. A Computer Programming degree from <span style={{ color: fg }}>Southwestern College in Kansas</span> got him into the field; a mechanical background kept him grounded. Today he lives in the best of both worlds as a <span style={{ color: fg }}>Maintenance Technician for Flight Simulators</span> — and built the math engine behind multiple platforms on nights and weekends after the full-time day was already done. The work speaks for itself. So we built the verification layer first and the products second. The math gates came before any design. That's on <a href="https://sovereign144.com" target="_blank" rel="noreferrer" style={{ color: gold, textDecoration: "none", fontWeight: 700 }}>sovereign144.com</a>.
@@ -271,7 +271,7 @@ export function AboutPage({
         {/* Footer */}
         <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
-            VERIFIED AI SYSTEMS · Guardian Posse, LLC · Kansas City, KS
+            VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
           </p>
           <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
             We eliminate hallucinations. Cryptographically.
