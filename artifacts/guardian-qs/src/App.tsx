@@ -30,6 +30,7 @@ import Reports from "@/pages/reports";
 import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
+import About from "@/pages/about";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -163,6 +164,7 @@ function Router() {
         <Route path="/documents" component={Documents} />
         <Route path="/settings" component={Settings} />
         <Route path="/legal" component={Legal} />
+        <Route path="/about" component={About} />
         <Route path="/leads" component={Leads} />
         <Route path="/blogs" component={Blogs} />
         <Route path="/community" component={Community} />
@@ -182,15 +184,26 @@ function Router() {
   );
 }
 
+function PublicOrGated() {
+  const [location] = useLocation();
+  const normalized = location.replace(/\/+$/, "") || "/";
+  if (normalized === "/about") {
+    return <About />;
+  }
+  return (
+    <PaywallGate>
+      <Router />
+    </PaywallGate>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <PaywallGate>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-        </PaywallGate>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <PublicOrGated />
+        </WouterRouter>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
