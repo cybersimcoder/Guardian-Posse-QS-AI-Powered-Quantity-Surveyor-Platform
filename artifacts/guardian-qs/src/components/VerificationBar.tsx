@@ -72,6 +72,16 @@ export function VerificationBar() {
             Audit chain →
           </a>
           <span style={{ color: muted }}>·</span>
+          <a
+            href="https://kojie.works/kojie-tools/trust"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: teal, textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            data-testid="link-trust"
+          >
+            Trust →
+          </a>
+          <span style={{ color: muted }}>·</span>
           <button
             onClick={() => navigate("/about")}
             style={{ background: "transparent", border: "none", color: fg, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}

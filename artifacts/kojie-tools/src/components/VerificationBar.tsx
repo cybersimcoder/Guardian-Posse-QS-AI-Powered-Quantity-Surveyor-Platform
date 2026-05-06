@@ -70,6 +70,14 @@ export function VerificationBar() {
           </button>
           <span style={{ color: muted }}>·</span>
           <button
+            onClick={() => navigate("/trust")}
+            style={{ background: "transparent", border: "none", color: teal, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
+            data-testid="link-trust"
+          >
+            Trust →
+          </button>
+          <span style={{ color: muted }}>·</span>
+          <button
             onClick={() => navigate("/about")}
             style={{ background: "transparent", border: "none", color: fg, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
             data-testid="link-about"
