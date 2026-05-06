@@ -1210,6 +1210,12 @@ export default function Home() {
                 See the Verification Math →
               </button>
               <button
+                onClick={() => nav("/audit-trail")}
+                className="px-6 py-3 rounded-xl border border-amber-400/40 text-amber-400 hover:bg-amber-400/10 transition-colors text-sm sm:text-base font-semibold"
+              >
+                See the Audit Chain →
+              </button>
+              <button
                 onClick={() => nav("/marssim-software")}
                 className="px-6 py-3 rounded-xl border border-border text-foreground hover:border-primary/50 transition-colors text-sm sm:text-base"
               >

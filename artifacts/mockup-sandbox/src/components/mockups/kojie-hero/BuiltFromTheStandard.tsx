@@ -2,8 +2,8 @@ export function BuiltFromTheStandard() {
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.12)";
   const primaryBorder = "rgba(0,200,160,0.25)";
-  const bg = "#0b0d0f";
-  const card = "#111418";
+  const bg = "#080b0d";
+  const card = "#0f1316";
   const border = "rgba(255,255,255,0.08)";
   const muted = "rgba(255,255,255,0.45)";
   const fg = "#f1f5f9";
@@ -62,7 +62,7 @@ export function BuiltFromTheStandard() {
 
         {/* CTA row */}
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10, marginBottom: 52 }}>
-          <button style={{ padding: "12px 22px", borderRadius: 12, background: primary, color: "#0b0d0f", fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
+          <button style={{ padding: "12px 22px", borderRadius: 12, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
             <span>⚛</span> DCGL Calculator
           </button>
           <button style={{ padding: "12px 22px", borderRadius: 12, background: primaryDim, border: `1px solid ${primaryBorder}`, color: primary, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>

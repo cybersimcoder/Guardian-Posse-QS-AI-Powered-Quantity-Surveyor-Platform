@@ -274,6 +274,12 @@ export default function MathVerification() {
               >
                 ⚛ Try the DCGL Calculator <ArrowRight style={{ width: 14, height: 14 }} />
               </button>
+              <button
+                onClick={() => nav("/audit-trail")}
+                style={{ padding: "12px 22px", borderRadius: 12, background: "transparent", color: gold, fontWeight: 700, fontSize: 14, border: `1px solid ${gold}`, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+              >
+                ◆ See the Audit Chain <ArrowRight style={{ width: 14, height: 14 }} />
+              </button>
               <a
                 href={PLATFORM_URL}
                 style={{ padding: "12px 22px", borderRadius: 12, background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`, color: fg, fontWeight: 600, fontSize: 14, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 }}
