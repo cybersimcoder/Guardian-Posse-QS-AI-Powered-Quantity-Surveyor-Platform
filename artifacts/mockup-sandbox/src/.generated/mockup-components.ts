@@ -2,5 +2,6 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/kojie-hero/BuiltFromTheStandard.tsx": () => import("../components/mockups/kojie-hero/BuiltFromTheStandard.tsx"),
+  "./components/mockups/kojie-hero/MathVerificationLayer.tsx": () => import("../components/mockups/kojie-hero/MathVerificationLayer.tsx"),
   "./components/mockups/kojie-hero/RegulationDrivesEverything.tsx": () => import("../components/mockups/kojie-hero/RegulationDrivesEverything.tsx")
 };
