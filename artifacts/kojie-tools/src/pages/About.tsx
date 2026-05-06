@@ -75,7 +75,7 @@ export function AboutPage({
             <div style={{ width: 44, height: 44, borderRadius: 10, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 20 }}>⚛</div>
             <div>
               <div style={{ fontSize: 16, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>VERIFIED AI SYSTEMS</div>
-              <div style={{ fontSize: 9, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 3 }}>by Guardian Posse, LLC</div>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 9, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 3, display: "inline-block", textDecoration: "none" }}>Powered by Guardian Posse ↗</a>
             </div>
           </div>
         </div>
