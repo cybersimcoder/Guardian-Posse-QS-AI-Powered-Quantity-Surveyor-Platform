@@ -4,6 +4,7 @@ import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { VerificationBar } from "@/components/VerificationBar";
 
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
@@ -62,6 +63,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col overflow-hidden relative">
         {/* Mobile top bar */}
         <MobileHeader onOpenNav={() => setMobileNavOpen(true)} />
+
+        <VerificationBar />
 
         <div className="absolute top-0 left-1/4 w-1/2 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
         <main className="flex-1 overflow-y-auto p-4 md:p-8">

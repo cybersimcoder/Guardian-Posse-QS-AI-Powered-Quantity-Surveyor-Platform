@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { VerificationBar } from "@/components/VerificationBar";
 
 const categories = [
   {
@@ -162,6 +163,8 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+
+      <VerificationBar />
 
       <main className="flex-1 container mx-auto px-4 py-8">
         {children}

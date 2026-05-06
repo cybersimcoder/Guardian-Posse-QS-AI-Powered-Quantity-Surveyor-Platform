@@ -133,6 +133,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider, useTheme } from "@/hooks/useTheme";
 import { Sun, Moon } from "lucide-react";
 import Nav from "@/components/Nav";
+import { VerificationBar } from "@/components/VerificationBar";
 import GlobalSearch from "@/components/GlobalSearch";
 import { PLATFORM_URL } from "@/lib/platform";
 import Home from "@/pages/Home";
@@ -270,6 +271,7 @@ function Router() {
       <ScrollToTop />
       <GlobalSearch />
       <Nav />
+      <VerificationBar />
       <main>
         <Switch>
           <Route path="/" component={Home} />
