@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { ArrowRight, Atom, Radiation, FileCheck2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ArrowRight, Atom, Radiation, FileCheck2, ShieldCheck, AlertTriangle, Scale, Calculator, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 
 export default function HotCellDecommissioning() {
@@ -136,6 +136,105 @@ export default function HotCellDecommissioning() {
     { v: "sha256", label: "per CI", sub: "every revision · every baseline" },
   ];
 
+  // Full regulatory framework — every layer that touches a hot-cell D&D job
+  const regulations: Array<{ layer: string; tone: string; refs: { code: string; title: string }[] }> = [
+    { layer: "NRC — DECOMMISSIONING", tone: primary, refs: [
+      { code: "10 CFR 20 Subpart E",   title: "Radiological criteria for license termination — 25 mrem/yr TEDE + ALARA" },
+      { code: "10 CFR 20.1402",        title: "Unrestricted use criteria" },
+      { code: "10 CFR 20.1403",        title: "Restricted use + institutional controls (≤ 100 mrem/yr w/ controls)" },
+      { code: "10 CFR 20.1404",        title: "Alternate criteria with NRC approval" },
+      { code: "10 CFR 30.36",          title: "Materials-license termination — byproduct material licensees" },
+      { code: "10 CFR 35.92",          title: "Decay-in-storage for medical-use isotopes" },
+      { code: "10 CFR 50.75 / 50.82",  title: "Power-reactor financial assurance + license-termination plan" },
+    ]},
+    { layer: "NRC — WORKER & WASTE", tone: primary, refs: [
+      { code: "10 CFR 20 Subpart C",   title: "Occupational dose limits — 5 rem/yr TEDE · 50 rem/yr extremity" },
+      { code: "10 CFR 20.1003",        title: "Definitions — TEDE, CEDE, DAC, ALI, derived limits" },
+      { code: "10 CFR 20 App. B",      title: "Annual Limits on Intake + DAC per radionuclide" },
+      { code: "10 CFR 20.1601 / 1602", title: "Control of high & very-high radiation areas" },
+      { code: "10 CFR 61.55",          title: "Waste classification — Class A / B / C concentration tables" },
+      { code: "10 CFR 71",             title: "Packaging & transportation of radioactive material (Type A / B)" },
+    ]},
+    { layer: "GUIDANCE — NUREG / EPA-MARSSIM", tone: gold, refs: [
+      { code: "NUREG-1575",        title: "MARSSIM — the survey & site-investigation manual the FSS lives in" },
+      { code: "NUREG-1576",        title: "MARLAP — laboratory analytical protocols (sample chain → result)" },
+      { code: "NUREG-1505",        title: "Nonparametric statistics — Sign + WRS test theory + tables" },
+      { code: "NUREG-1507",        title: "Minimum Detectable Concentrations with typical field instruments" },
+      { code: "NUREG-1727",        title: "NMSS Decommissioning Standard Review Plan" },
+      { code: "NUREG-1757 Vol 1–3", title: "Consolidated decommissioning guidance — process · planning · financial assurance" },
+      { code: "NUREG-1854",        title: "NRC staff guidance on use of dose models for decommissioning" },
+      { code: "NUREG-1713",        title: "Standard format & content of License Termination Plan" },
+      { code: "NUREG/CR-3474",     title: "Long-lived activation products in concrete + structural steel" },
+      { code: "NUREG/CR-5849",     title: "Manual for conducting radiological surveys (MARSSIM precursor)" },
+      { code: "NUREG/CR-6174",     title: "Re-evaluation of decommissioning cost estimates — unit-factor basis" },
+      { code: "NUREG/CR-6364",     title: "DCGL derivation from screening dose models" },
+    ]},
+    { layer: "STANDARDS — ANSI / HPS / ASTM / ISO / ASME", tone: violet, refs: [
+      { code: "ANSI N13.12",       title: "Surface + volume contamination — release criteria for materials & equipment" },
+      { code: "ANSI/HPS N13.30",   title: "Performance criteria for radiobioassay" },
+      { code: "ANSI N42.49 Pt 1",  title: "Portable handheld radiation detection instrumentation performance" },
+      { code: "ANSI N42.50",       title: "Performance criteria for installed radiation portal monitors" },
+      { code: "ASTM E1854",        title: "Ensuring testing consistency among multiple radiochemistry labs" },
+      { code: "ASTM E1894",        title: "Selecting dosimetry systems for routine occupational use" },
+      { code: "ISO 7503-1 / 2 / 3", title: "Surface contamination evaluation — α, β, low-energy β" },
+      { code: "ASME NQA-1",        title: "Quality assurance for nuclear facility applications" },
+    ]},
+    { layer: "FEDERAL — EPA / DOT / OSHA", tone: gold, refs: [
+      { code: "40 CFR 190",         title: "EPA — Environmental radiation protection standards" },
+      { code: "40 CFR 192",         title: "EPA — Standards for uranium / thorium mill tailings" },
+      { code: "40 CFR 61 Subpart H", title: "EPA — NESHAPS · radionuclide air emissions from DOE facilities" },
+      { code: "EPA 402-R-97-016",   title: "MARSSIM joint authorship — EPA / NRC / DOE / DOD" },
+      { code: "49 CFR 172",         title: "DOT — Hazardous materials table, special provisions, hazcom" },
+      { code: "49 CFR 173",         title: "DOT — Shippers · general requirements for shipments & packagings (Class 7)" },
+      { code: "29 CFR 1910.1096",   title: "OSHA — Ionizing radiation occupational safety standard" },
+      { code: "29 CFR 1910.1450",   title: "OSHA — Lab standard for hazardous chemicals (lead, asbestos co-hazards)" },
+    ]},
+    { layer: "INTERNATIONAL — IAEA", tone: violet, refs: [
+      { code: "IAEA GSR Part 6",   title: "Decommissioning of facilities — general safety requirements" },
+      { code: "IAEA GSG-15",       title: "Storage of radioactive waste" },
+      { code: "IAEA SSG-47",       title: "Decommissioning of nuclear power plants, research reactors and other nuclear fuel cycle facilities" },
+      { code: "IAEA TRS-389",      title: "Cleaning + decontamination techniques for equipment & facilities" },
+      { code: "IAEA SRS-2 / 19",   title: "Research-reactor decommissioning · radiological characterization" },
+    ]},
+    { layer: "DOE & DOE COMPLEX", tone: primary, refs: [
+      { code: "10 CFR 835",      title: "DOE — Occupational radiation protection" },
+      { code: "DOE O 458.1",     title: "Radiation protection of the public + the environment" },
+      { code: "DOE O 413.3B",    title: "Program & project management for capital asset projects" },
+      { code: "DOE O 435.1",     title: "Radioactive waste management" },
+      { code: "DOE-STD-1120",    title: "Integration of ES&H into facility disposition activities" },
+      { code: "DOE-STD-1153",    title: "Graded approach for evaluating doses to aquatic + terrestrial biota" },
+    ]},
+    { layer: "ICRP — DOSE COEFFICIENTS", tone: gold, refs: [
+      { code: "ICRP 60 / 103",  title: "Recommendations of the International Commission on Radiological Protection" },
+      { code: "ICRP 66",         title: "Human respiratory tract model — inhalation pathway DCFs" },
+      { code: "ICRP 67 / 78",    title: "Age-dependent doses + bioassay interpretation for intakes" },
+      { code: "ICRP 107",        title: "Nuclear decay data for dosimetric calculations (NuDat basis)" },
+      { code: "ICRP 119",        title: "Compendium of dose coefficients based on Publication 60" },
+    ]},
+  ];
+
+  // Calculation stack — every formula a hot-cell job actually needs
+  const calculations: Array<{ kind: string; name: string; formula: string; what: string; cite: string; tool?: { label: string; path: string } }> = [
+    { kind: "DECAY",            name: "Radioactive decay",                       formula: "A(t) = A₀ · e^(−λt)     λ = ln 2 / T½",                         what: "Source-term decay between operational shutdown and survey date.",                            cite: "ICRP 107 · NuDat 3.0",                       tool: { label: "Radioactive Decay",   path: "/radioactive-decay-calculator" } },
+    { kind: "MDC (STATIC)",     name: "Currie minimum detectable concentration", formula: "MDC = (4.65√(Bt) + 3) / (T · ε · A · R)",                       what: "Demonstrates the instrument can resolve DCGL/4 in a static count.",                          cite: "NUREG-1507 §6 · Currie (1968)",              tool: { label: "MDA / MDC Calculator", path: "/mda-calculator" } },
+    { kind: "MDC (SCAN)",       name: "Scan minimum detectable concentration",   formula: "MDC_scan = (d′ · √Bᵢ) / (Bᵢ · p · √(60/i)) · 1/(εᵢ · εₛ · A)", what: "Continuous-scan MDC at walking speed. p = surveyor efficiency.",                              cite: "NUREG-1507 §6.7 · MARSSIM Eq 6-10",          tool: { label: "Scan Grid Planner",   path: "/scan-planner" } },
+    { kind: "DCGL_W",           name: "Derived concentration guideline level",    formula: "DCGL_W = (25 mrem yr⁻¹) / DCF_pathway      (RESRAD / DandD)",   what: "Surface or volume concentration corresponding to the 25 mrem/yr public-dose limit.",          cite: "10 CFR 20.1402 · NUREG/CR-6364",             tool: { label: "DCGL Calculator",      path: "/dcgl-calculator" } },
+    { kind: "DCGL_EMC",         name: "Elevated measurement comparison",          formula: "DCGL_EMC = AF(A) · DCGL_W                   AF from MARSSIM Tab 8.4", what: "Area factor scales the limit for the size of a hotspot survey unit.",                         cite: "MARSSIM §8.5.2 · §8.5.3",                    tool: { label: "Hot Spot Evaluator",  path: "/hotspot-evaluator" } },
+    { kind: "Σ FRACTIONS",      name: "Multi-isotope clearance",                  formula: "Σᵢ (Cᵢ / DCGLᵢ) ≤ 1",                                            what: "Each isotope contributes its fraction of the dose limit; gate the mixture.",                  cite: "MARSSIM §4.3.3 · 10 CFR 20.1402",            tool: { label: "Sum of Fractions",    path: "/sum-of-fractions" } },
+    { kind: "N (SIGN)",         name: "Sign-test sample size",                    formula: "N = ((Z_{1−α} + Z_{1−β})²) / (Sign p − 0.5)²    (× 1.2 inflation)", what: "Class 1/2 areas without a reference area; non-radiological-concern test.",                    cite: "MARSSIM §5.5.2.4 · NUREG-1505",              tool: { label: "Sample Size Calc",    path: "/sample-size-calculator" } },
+    { kind: "N (WRS)",          name: "Wilcoxon Rank Sum sample size",            formula: "N = ((Z_{1−α} + Z_{1−β})² · 1) / (3(Pr − 0.5)²)   per area",     what: "Class 1 areas with a reference background area.",                                             cite: "MARSSIM §5.5.2.5 · NUREG-1505",              tool: { label: "WRS / Sign Test",     path: "/wrs-calculator" } },
+    { kind: "Δ/σ",              name: "Relative shift — drives the sample count", formula: "Δ/σ = (DCGL_W − LBGR) / σ",                                       what: "Sets Pr (the WRS power parameter). < 1 → many more samples; > 3 → few.",                       cite: "MARSSIM §5.5.2.3",                           tool: undefined },
+    { kind: "ACTIVATION",       name: "Neutron-activation buildup",               formula: "N(t) = (Φ · σ · N₀ / λ) · (1 − e^(−λt))",                       what: "Inventory of Co-60, Eu-152/154, Cs-134 in shield from operating history (Φ × t × σ).",         cite: "NUREG/CR-3474 · IAEA TRS-389",               tool: undefined },
+    { kind: "SHIELDING",        name: "Broad-beam attenuation w/ buildup",        formula: "I(x) = I₀ · B(μx) · e^(−μx)",                                    what: "Pb / concrete / steel / water shield design + survey-position dose check.",                   cite: "NCRP 49 · NCRP 151",                         tool: { label: "Radiation Shielding", path: "/radiation-shielding-calculator" } },
+    { kind: "DOSE RATE",        name: "Point-source gamma dose rate",             formula: "Ḋ(r) = Γ · A / r²       (line/area sources by integration)",     what: "Stay-time computation against 10 CFR 835.603 area-posting limits.",                           cite: "10 CFR 835.603 · NCRP 151",                  tool: { label: "Dose Rate & Stay Time", path: "/dose-rate-stay-time" } },
+    { kind: "INTERNAL",         name: "DAC-hour intake → CEDE",                   formula: "CEDE = (DAC-hours / 2000) · 5 rem        per inhalation pathway", what: "Bioassay-driven internal-dose accounting for PET / radiopharm hot-cell workers.",             cite: "10 CFR 20.1201 · 10 CFR 20 App. B · ICRP 66/78", tool: { label: "Air Sample Report",   path: "/air-sample-calculator" } },
+    { kind: "TEDE",             name: "Total effective dose equivalent",          formula: "TEDE = EDE_external + CEDE_internal",                            what: "Compliance summation per worker / per public receptor.",                                       cite: "10 CFR 20.1003 · ICRP 60/103",               tool: { label: "ALARA Estimator",     path: "/alara-calculator" } },
+    { kind: "SMEAR → Aₛ",       name: "Removable surface activity",               formula: "Aₛ = (CPM_net · 100) / (ε · A_smear · R)        [dpm/100 cm²]",  what: "Direct conversion from swipe count to release-criteria units.",                                cite: "ISO 7503-1 · 10 CFR 835 App. D",             tool: { label: "Smear Analysis",      path: "/smear-analysis-calculator" } },
+    { kind: "WASTE CLASS",      name: "10 CFR 61.55 LLW class",                   formula: "Σ (Cᵢ / Lᵢ_Class A) ≤ 1     then re-test for B / C tables",      what: "Class A vs B vs C disposal pathway determination per radionuclide table.",                    cite: "10 CFR 61.55 · NUREG-1854",                  tool: { label: "Waste Classification", path: "/waste-classification" } },
+    { kind: "TI · A1/A2",       name: "Transport Index + Type A/B threshold",     formula: "TI = Ḋ_max(1 m) [mrem h⁻¹]      A_pkg / A1 ≤ 1 → Type A package", what: "DOT Class-7 shipping classification — package contents vs A1/A2 limits.",                     cite: "10 CFR 71 · 49 CFR 173.435",                 tool: undefined },
+    { kind: "PSDAR COST",       name: "Decommissioning cost estimate",            formula: "C_total = Σⱼ (UF_j · Q_j) · (1 + contingency)     per WBS",      what: "NUREG/CR-6174 unit-factor cost roll-up + Monte Carlo P50/P80 contingency.",                    cite: "NUREG/CR-6174 · NUREG-1713 · 10 CFR 50.75",  tool: { label: "Decom Cost Estimate", path: "/decom-cost-estimate" } },
+  ];
+
   return (
     <>
       <SiteMeta
@@ -238,6 +337,100 @@ export default function HotCellDecommissioning() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Regulatory framework */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, marginBottom: 18 }}>
+            <div style={{ height: 1, flex: 1, background: border }} />
+            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The full regulatory framework that governs the work</p>
+            <div style={{ height: 1, flex: 1, background: border }} />
+          </div>
+
+          <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 26px", marginBottom: 36 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <Scale style={{ width: 16, height: 16, color: gold }} />
+              <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: fg }}>Eight regulatory layers — every line is a hard cite</span>
+            </div>
+            <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 18px" }}>
+              A hot cell isn't governed by a single rule. NRC sets the dose limits and the survey rigor; EPA owns the air emissions and shares MARSSIM authorship; DOT owns the truck;
+              OSHA owns the worker; IAEA and DOE add their own overlays for research reactors and federal sites; ANSI/HPS/ASTM/ISO/ASME translate the rules into testable methods; ICRP supplies the dose coefficients underneath all of it.
+              <span style={{ color: gold }}> Anything missing here gets a sha256-receipted CI added to the project's regulatory baseline.</span>
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 12 }}>
+              {regulations.map(g => (
+                <div key={g.layer} style={{ padding: "16px 18px", background: card, border: `1px solid ${border}`, borderTop: `3px solid ${g.tone}`, borderRadius: 10 }}>
+                  <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: g.tone, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 12 }}>§ {g.layer}</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {g.refs.map(r => (
+                      <div key={r.code} style={{ display: "grid", gridTemplateColumns: "165px 1fr", gap: 10, alignItems: "baseline" }}>
+                        <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.02em", fontWeight: 600 }}>{r.code}</span>
+                        <span style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.45 }}>{r.title}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Calculation stack */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
+            <div style={{ height: 1, flex: 1, background: border }} />
+            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The calculation stack — every formula a hot-cell job actually needs</p>
+            <div style={{ height: 1, flex: 1, background: border }} />
+          </div>
+
+          <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 26px", marginBottom: 36 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+              <Calculator style={{ width: 16, height: 16, color: primary }} />
+              <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: fg }}>18 calculations · cited · in your cart</span>
+            </div>
+            <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 18px" }}>
+              Every number on a hot-cell submittal can be traced back to one of the formulas below.
+              We carry each one as a math-receipted CI: the inputs, the reference, the version of the constant table, and the answer — sha256-linked to its parent revision.
+              <span style={{ color: gold }}> If a regulator wants to re-run our math on their own paper, they can.</span>
+            </p>
+
+            {/* desktop table-like grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 6 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "120px 1.4fr 2.2fr 1.6fr 165px", gap: 12, padding: "8px 10px", borderBottom: `1px solid ${border}` }}>
+                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Kind</span>
+                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Name</span>
+                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Formula</span>
+                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>What it does</span>
+                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase", textAlign: "right" }}>Citation · Tool</span>
+              </div>
+              {calculations.map((c, i) => (
+                <div key={c.kind + c.name} style={{ display: "grid", gridTemplateColumns: "120px 1.4fr 2.2fr 1.6fr 165px", gap: 12, padding: "12px 10px", background: i % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent", borderRadius: 8, alignItems: "start" }}>
+                  <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.08em" }}>{c.kind}</span>
+                  <span style={{ fontSize: 12, color: fg, fontWeight: 600, lineHeight: 1.4 }}>{c.name}</span>
+                  <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, lineHeight: 1.55, letterSpacing: "0.01em" }}>{c.formula}</span>
+                  <span style={{ fontSize: 11, color: mutedHi, lineHeight: 1.5 }}>{c.what}</span>
+                  <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                    <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.02em", lineHeight: 1.4 }}>{c.cite}</span>
+                    {c.tool && (
+                      <button
+                        onClick={() => nav(c.tool!.path)}
+                        style={{ background: "transparent", border: "none", color: primary, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, padding: 0, letterSpacing: "0.02em" }}
+                        data-testid={`calc-tool-${c.tool.path.replace(/\//g, "-")}`}
+                      >
+                        {c.tool.label} →
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ marginTop: 18, padding: "12px 14px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "center", gap: 10 }}>
+              <BookOpen style={{ width: 14, height: 14, color: gold, flexShrink: 0 }} />
+              <p style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.6, margin: 0 }}>
+                <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>READING ORDER &nbsp;·&nbsp;</span>
+                For a clean derivation chain on a hot-cell project, the math runs in this order:
+                <span style={{ color: fg }}> Decay → MDC (static) → MDC (scan) → DCGL_W → DCGL_EMC → Σ Fractions → N (Sign or WRS via Δ/σ) → Activation → Shielding → Dose Rate → Internal → TEDE → Smear → Waste Class → TI/A1·A2 → PSDAR Cost.</span>
+                {" "}Skip a step and you'll re-do the FSS twice.
+              </p>
+            </div>
           </div>
 
           {/* What we deliver */}
