@@ -235,6 +235,7 @@ import About from "@/pages/About";
 import Trust from "@/pages/Trust";
 import HotCellDecommissioning from "@/pages/HotCellDecommissioning";
 import LeadOnPipeCalculator from "@/pages/LeadOnPipeCalculator";
+import NondestructiveAssayReport from "@/pages/NondestructiveAssayReport";
 import MachinistPipeThreading from "@/pages/MachinistPipeThreading";
 import MachinistThreadRepair from "@/pages/MachinistThreadRepair";
 import CarpenterJoistBoring from "@/pages/CarpenterJoistBoring";
@@ -284,6 +285,7 @@ function Router() {
           <Route path="/trust" component={Trust} />
           <Route path="/hot-cell-decommissioning" component={HotCellDecommissioning} />
           <Route path="/lead-on-pipe-calculator" component={LeadOnPipeCalculator} />
+          <Route path="/nda-report" component={NondestructiveAssayReport} />
           <Route path="/dac-calculator" component={DacCalculator} />
           <Route path="/sum-of-fractions" component={SumOfFractionsCalculator} />
           <Route path="/air-sample-calculator" component={AirSampleCalculator} />
