@@ -237,6 +237,9 @@ import HotCellDecommissioning from "@/pages/HotCellDecommissioning";
 import LeadOnPipeCalculator from "@/pages/LeadOnPipeCalculator";
 import NondestructiveAssayReport from "@/pages/NondestructiveAssayReport";
 import SmearSwipeRollup from "@/pages/SmearSwipeRollup";
+import ContaminationAreaMapper from "@/pages/ContaminationAreaMapper";
+import AlaraDoseBudget from "@/pages/AlaraDoseBudget";
+import RwpBuilder from "@/pages/RwpBuilder";
 import MachinistPipeThreading from "@/pages/MachinistPipeThreading";
 import MachinistThreadRepair from "@/pages/MachinistThreadRepair";
 import CarpenterJoistBoring from "@/pages/CarpenterJoistBoring";
@@ -288,6 +291,9 @@ function Router() {
           <Route path="/lead-on-pipe-calculator" component={LeadOnPipeCalculator} />
           <Route path="/nda-report" component={NondestructiveAssayReport} />
           <Route path="/smear-rollup" component={SmearSwipeRollup} />
+          <Route path="/contamination-mapper" component={ContaminationAreaMapper} />
+          <Route path="/alara-dose-budget" component={AlaraDoseBudget} />
+          <Route path="/rwp-builder" component={RwpBuilder} />
           <Route path="/dac-calculator" component={DacCalculator} />
           <Route path="/sum-of-fractions" component={SumOfFractionsCalculator} />
           <Route path="/air-sample-calculator" component={AirSampleCalculator} />
