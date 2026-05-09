@@ -320,7 +320,7 @@ const INNOVATION_FORGE_TOOLS: ToolDef[] = [
   { slug: "tech-stack-advisor",  label: "Tech Stack Advisor",    desc: "8 questions → ranked stack recommendation with trade-off analysis — Next.js, FastAPI, Go, Flutter, React Native, Django — deploy targets and reasoning included", icon: <Code2 className="w-5 h-5" />, hot: true },
 ];
 
-const CATEGORY_META = [
+export const CATEGORY_META = [
   {
     key: "nuclear",
     label: "Nuclear Decommissioning",

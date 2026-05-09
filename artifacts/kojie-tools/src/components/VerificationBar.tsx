@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { ToolsMenu } from "./ToolsMenu";
 
 export function VerificationBar() {
   const [, navigate] = useLocation();
@@ -60,6 +61,8 @@ export function VerificationBar() {
           >
             Math layer →
           </button>
+          <span style={{ color: muted }}>·</span>
+          <ToolsMenu />
           <span style={{ color: muted }}>·</span>
           <button
             onClick={() => navigate("/audit-trail")}
