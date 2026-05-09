@@ -336,8 +336,8 @@ export const CATEGORY_META = [
     glow: "from-primary/10 to-transparent",
     badge: "bg-primary/10 text-primary border-primary/20",
     icon: <Radiation className="w-6 h-6" />,
-    headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
-    desc: "28 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
+    headline: "RWP · ALARA Budget · NDA · Contamination Map · DCGL · MARSSIM · NuDat Live",
+    desc: "34 free tools covering the full nuclear decommissioning lifecycle. NEW: RWP Builder (10 CFR 835.501), ALARA Dose Budget with AL-1/AL-2 triggers, Contamination Area Mapper, Smear/Swipe Rollup, NDA Report Builder with AI isotope ID, and Lead-on-Pipe Shielding. Plus the full standing library — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
   },
   {
@@ -729,6 +729,24 @@ export default function Home() {
                     ))}
                   </ToolRail>
                 </div>
+
+                {/* Nuclear → Guardian QS bridge crosslink */}
+                {cat.key === "nuclear" && (
+                  <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-primary/25 bg-primary/5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest">RWP · ALARA BUDGET · DOSE LEDGER · NDA · CMII VAULT → Guardian QS</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        These nuclear tools bridge straight into Guardian QS — RWPs, ALARA dose budgets, smear rollups, and NDA reports flow into the project's CMII Vault as hash-chained Configuration Items, with full sha256 audit trail and quarterly status accounting per CMII Principle 7.
+                      </p>
+                    </div>
+                    <a
+                      href="/guardian-qs/"
+                      className="shrink-0 px-4 py-2 rounded-xl border border-primary/30 text-primary text-xs font-mono font-bold hover:bg-primary/10 transition-colors whitespace-nowrap self-start sm:self-center"
+                    >
+                      Open Guardian QS ↗
+                    </a>
+                  </div>
+                )}
 
                 {/* Automation → AutoSpec crosslink */}
                 {cat.key === "mechanical" && (
