@@ -1,0 +1,133 @@
+/**
+ * Unified AI client with provider switching.
+ *
+ * Routes can call `chatJson()` or `chatText()` and pick a provider per call:
+ *   "openai"     → GPT-4o via Replit AI Integrations (default)
+ *   "grok"       → x-ai/grok-4 via OpenRouter (reasoning, long context)
+ *   "grok-fast"  → x-ai/grok-4-fast via OpenRouter (cheaper, faster)
+ *
+ * Per-route default can be overridden globally with env AI_PROVIDER_DEFAULT
+ * (useful for "try Grok everywhere" experiments without code changes).
+ *
+ * Both backends are OpenAI-compatible chat-completions APIs, so the request
+ * shape is identical — only base URL, key, and model name change.
+ */
+import { fetchWithTimeout } from "./aiUtils.js";
+
+export type AiProvider = "openai" | "grok" | "grok-fast";
+
+interface ProviderConfig {
+  baseUrl: string;
+  apiKey: string;
+  model:   string;
+  label:   string;
+}
+
+function cfg(provider: AiProvider): ProviderConfig {
+  switch (provider) {
+    case "grok":
+      return {
+        baseUrl: process.env.AI_INTEGRATIONS_OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1",
+        apiKey:  process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY  ?? process.env.OPENROUTER_API_KEY ?? "",
+        model:   process.env.GROK_MODEL ?? "x-ai/grok-4",
+        label:   "grok-4",
+      };
+    case "grok-fast":
+      return {
+        baseUrl: process.env.AI_INTEGRATIONS_OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1",
+        apiKey:  process.env.AI_INTEGRATIONS_OPENROUTER_API_KEY  ?? process.env.OPENROUTER_API_KEY ?? "",
+        model:   process.env.GROK_FAST_MODEL ?? "x-ai/grok-4-fast",
+        label:   "grok-4-fast",
+      };
+    case "openai":
+    default:
+      return {
+        baseUrl: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1",
+        apiKey:  process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "",
+        model:   process.env.OPENAI_MODEL ?? "gpt-4o",
+        label:   "gpt-4o",
+      };
+  }
+}
+
+function resolveProvider(requested: AiProvider): AiProvider {
+  const override = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() as AiProvider;
+  if (override === "openai" || override === "grok" || override === "grok-fast") return override;
+  return requested;
+}
+
+export interface ChatMessage { role: "system" | "user" | "assistant"; content: string; }
+export interface ChatOptions {
+  provider?:    AiProvider;     // default "openai"
+  model?:       string;         // override the model for this call
+  temperature?: number;         // default 0.1
+  maxTokens?:   number;         // default 900
+  jsonMode?:    boolean;        // default false (true → response_format json_object)
+  timeoutMs?:   number;         // default 30000
+  /** When true, ignore AI_PROVIDER_DEFAULT and use exactly the provider passed.
+   *  chatWithFallback() sets this internally so primary/secondary stay distinct. */
+  pinProvider?: boolean;
+}
+
+export interface ChatResult<T = unknown> {
+  content:  string;
+  json:     T | null;       // populated only when jsonMode=true and parse succeeds
+  provider: AiProvider;
+  model:    string;
+}
+
+/**
+ * Plain chat-completions call. Returns the assistant string + parsed JSON if requested.
+ * Throws on transport/HTTP errors. Caller is responsible for retry/fallback policy.
+ */
+export async function chat<T = unknown>(messages: ChatMessage[], opts: ChatOptions = {}): Promise<ChatResult<T>> {
+  const requested = opts.provider ?? "openai";
+  const provider = opts.pinProvider ? requested : resolveProvider(requested);
+  const c = cfg(provider);
+  if (!c.apiKey) throw new Error(`AI provider "${provider}" has no API key configured`);
+
+  const body: Record<string, unknown> = {
+    model:       opts.model ?? c.model,
+    temperature: opts.temperature ?? 0.1,
+    max_tokens:  opts.maxTokens ?? 900,
+    messages,
+  };
+  if (opts.jsonMode) body.response_format = { type: "json_object" };
+
+  const res = await fetchWithTimeout(`${c.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${c.apiKey}` },
+    body: JSON.stringify(body),
+  }, opts.timeoutMs ?? 30_000);
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`AI provider ${provider} (${c.label}) HTTP ${res.status}: ${text.slice(0, 240)}`);
+  }
+  const data = await res.json() as { choices?: Array<{ message: { content: string } }> };
+  const content = data.choices?.[0]?.message?.content ?? "";
+  let json: T | null = null;
+  if (opts.jsonMode && content) {
+    try { json = JSON.parse(content) as T; } catch { json = null; }
+  }
+  return { content, json, provider, model: body.model as string };
+}
+
+/**
+ * Chat with automatic fallback: try `primary`, on error fall back to `secondary`.
+ * Useful for "try Grok, fall back to OpenAI if it errors or is rate-limited".
+ */
+export async function chatWithFallback<T = unknown>(
+  messages: ChatMessage[],
+  primary:   AiProvider,
+  secondary: AiProvider,
+  opts: ChatOptions = {},
+): Promise<ChatResult<T>> {
+  try {
+    return await chat<T>(messages, { ...opts, provider: primary, pinProvider: true });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[aiClient] primary=${primary} failed (${msg.slice(0, 120)}) — falling back to ${secondary}`);
+    return await chat<T>(messages, { ...opts, provider: secondary, pinProvider: true });
+  }
+}

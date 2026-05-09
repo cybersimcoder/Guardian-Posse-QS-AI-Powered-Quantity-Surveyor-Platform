@@ -32,6 +32,7 @@ import { useState, useMemo } from "react";
 import { Beaker, Download, Plus, Trash2, AlertTriangle, CheckCircle2, FileText, Info, Zap } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
+import IsotopeIdAssist from "@/components/IsotopeIdAssist";
 
 // ── Aesthetic tokens ─────────────────────────────────────────────────────────
 const bg = "#080b0d";
@@ -461,6 +462,12 @@ export default function NondestructiveAssayReport() {
             <span style={{ color: gold }}>σ_rel = </span>√(N + 2B) / N
           </div>
         </div>
+
+        {/* AI Isotope-ID Assist (Grok-Heavy reasoning) */}
+        <IsotopeIdAssist
+          peaks={peaks.map(p => ({ energyKev: p.energyKev, netCounts: p.netCounts }))}
+          sampleContext={`Container: ${containerId || "—"} · Detector: ${detector} (${detectorEffPct}% rel eff) · Geometry: ${geometry} · Live time: ${liveTime}s`}
+        />
 
         {/* Isotope rollup */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22 }}>
