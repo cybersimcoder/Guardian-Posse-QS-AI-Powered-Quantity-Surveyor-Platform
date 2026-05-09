@@ -15,6 +15,7 @@ export const CATEGORIES = [
       { label: "★ Hot Cell Decommissioning", path: "/hot-cell-decommissioning",       desc: "SERVICE LINE — pure-beta C-14/H-3, Class 1 FSS, activation in shielding, PSDAR — math-receipted" },
       { label: "★ Lead-on-Pipe / Pump Load",  path: "/lead-on-pipe-calculator",       desc: "RadCon ↔ Engineering bridge — hanger spacing, rod size, pump nozzle check · ASME B31.1 · MSS SP-58 · API 610" },
       { label: "★ NDA Report Builder",         path: "/nda-report",                    desc: "Gamma-spec → isotope ID → activity → MDA → 10 CFR 61.55 class → A1/A2 transport · sha256 .md report" },
+      { label: "★ Smear / Swipe Rollup",       path: "/smear-rollup",                  desc: "Survey-unit rollup · 30+ smears · 10 CFR 835 App D · MARSSIM coverage · sha256 .md report" },
       { label: "DCGL Calculator",          path: "/dcgl-calculator",               desc: "Pass/fail vs DCGL_W · 10 CFR 20.1402" },
       { label: "WRS / Sign Test",           path: "/wrs-calculator",                desc: "MARSSIM Wilcoxon Rank Sum clearance" },
       { label: "Sample Size Calc",          path: "/sample-size-calculator",        desc: "N_min from survey unit area + DCGL" },

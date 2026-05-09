@@ -9545,4 +9545,58 @@ Configuration Audits — Functional Configuration Audit (FCA): verifies that the
 <p>Multiple subcritical units placed near each other can collectively achieve criticality through neutron interaction — neutrons leaking from one subcritical unit can increase fission rate in adjacent units. §4.3 provides guidance on safe spacing for storage arrays of fissile material. For D&D waste containers with low fissile content (below single-unit limits), array spacing requirements from ANS-8.7 (nuclear criticality safety in the storage of fissile materials) govern waste staging area design. Segregation and spacing of fissile waste is a required element of D&D criticality safety program documentation.
     `.trim(),
   },
+  {
+    slug: "smear-swipe-survey-rollup-10-cfr-835-marssim",
+    title: "From One Smear to a Survey Unit: How to Roll Up a Removable-Contamination Survey Per 10 CFR 835 App D and MARSSIM",
+    category: "Technical Guide",
+    readTime: "11 min read",
+    excerpt: "Single-smear math is straightforward. The actual deliverable is a survey-unit rollup — 30+ swipes, statistics, MDC compliance, MARSSIM scan-coverage flag, and a release verdict the regulator can audit. Here is exactly what each number means and why the rollup is what gets the room released — not the individual smear.",
+    tags: ["10 CFR 835 Appendix D", "MARSSIM", "NUREG-1507", "NUREG-1575", "Removable Contamination", "Smear Survey", "Surface Contamination", "DOE-STD-1098", "Reg Guide 1.86", "Survey Unit"],
+    image: "/kojie-tools/blog-smear-survey.jpg",
+    imageAlt: "Health physics technician collecting smear samples on a grid pattern in a hot cell during decommissioning",
+    toolCta: { label: "Roll up your survey unit:", text: "Open Smear / Swipe Rollup →", path: "/smear-rollup" },
+    content: `
+<h2>Why Single-Smear Math Is Not the Deliverable</h2>
+<p>A single smear gives a single number — removable activity in dpm per 100 cm² at one point on a surface. Useful, but not what the regulator releases a survey unit on. What gets a hot cell, a glovebox floor, or a decommissioned reactor cell signed off is the <em>survey-unit rollup</em>: thirty or more swipes collected on a grid, the population statistics across all of them, a comparison against the right release limit from 10 CFR 835 Appendix D or NRC Reg Guide 1.86, and a MARSSIM coverage check that says the scan was sufficient for the survey class.</p>
+<p>This is the gap between counting one swipe and writing a defensible Final Status Survey deliverable. The arithmetic on each smear is identical to what is already at /smear-analysis-calculator. The rollup is the engineering judgment layered on top — and that is what auditors look at first.</p>
+
+<h2>The Per-Smear Calculation, Briefly</h2>
+<p>Each smear in the rollup runs through the same Currie-statistics chain. Net count rate is gross minus background. Activity in dpm comes from net cpm divided by counter total efficiency (ε_total). Removable surface concentration in dpm per 100 cm² is activity divided by smear pickup efficiency (ε_removable, typically 0.10 for dry swabs on hard surfaces per ANSI N13.12 §6.3.2) and area-normalized to 100 cm². The minimum detectable concentration uses the standard Currie expression L_d = 4.65 √B + 3, scaled the same way.</p>
+<p>Three numbers fall out per smear: removable dpm/100 cm², MDC, and a pass/fail flag against the removable column of 10 CFR 835 App D for the applicable nuclide group. That is fine for one smear. The rollup is what makes it a survey.</p>
+
+<h2>Choosing the Right Limit Row</h2>
+<p>10 CFR 835 Appendix D gives four nuclide-group rows. The wrong choice invalidates the whole release.</p>
+<ul>
+<li><strong>Row 1 (TRU / Ra-223–228 / Ac-227 / Pa-231):</strong> 10 dpm/100 cm² removable, 20 dpm/100 cm² total. The most restrictive — if you have any plutonium, americium, or curium activity above background, this is the limit. Cs-137 and Co-60 are <em>not</em> in this row.</li>
+<li><strong>Row 2 (Sr-90 / I-125 / I-129 / Tc-99 / Th-230 / Th-natural):</strong> 40 dpm/100 cm² removable, 300 dpm/100 cm² total. Moderate-hazard β/γ. Sr-90 is the usual culprit at decommissioned research reactors.</li>
+<li><strong>Row 3 (U-natural / U-234 / U-235 / U-238 / Th-232):</strong> 200 dpm/100 cm² removable, 1000 dpm/100 cm² total. Naturally occurring. The looser limit reflects the long half-lives and natural background presence.</li>
+<li><strong>Row 4 (all other β/γ — Cs-137, Co-60, Eu-152, etc.):</strong> 1000 dpm/100 cm² removable, 5000 dpm/100 cm² total. Most decommissioning work lives here.</li>
+</ul>
+<p>NRC Reg Guide 1.86, written in 1974 but still cited in many license-termination plans, mirrors row 4 numerically (5000 total, 1000 removable). NUREG-1757 brings it forward with the dose-based 25 mrem/yr criterion at 10 CFR 20.1402, but the smear-survey arithmetic is unchanged.</p>
+<p>For a mixed-isotope inventory, the rollup applies the most restrictive row that any present nuclide falls into. If your characterization shows Cs-137 plus a small Sr-90 component, row 2 governs — even though row 4 limits Cs-137. This is not a sum-of-fractions exercise (that is for direct dose-based DCGL); for surface contamination you pick the binding row.</p>
+
+<h2>Population Statistics — What the Regulator Wants to See</h2>
+<p>The rollup tool reports five numbers across all smears in the survey unit:</p>
+<ul>
+<li><strong>N (sample count):</strong> the population size of the survey. MARSSIM Sign-test guidance for α = β = 0.05 lands around 27 smears for Class 1, 15 for Class 2, and 6 for Class 3 — these are floors, not ceilings. A Class 1 survey with 12 smears is statistically thin and gets called out.</li>
+<li><strong>Mean removable:</strong> the population average in dpm/100 cm². If the mean is well below the removable limit, the survey is in good shape.</li>
+<li><strong>σ (one-sigma standard deviation):</strong> indicates spread. A small σ with a moderate mean says contamination is uniform; a large σ says you have hot spots that the mean alone hides.</li>
+<li><strong>Max:</strong> the worst single point. If max exceeds the removable limit and mean does not, you do not have a survey unit pass — you have one location to re-decon and re-smear.</li>
+<li><strong>Number above MDC:</strong> how many smears actually detected activity rather than counting noise. A survey where 28 of 30 smears are below MDC is essentially a clean room; a survey where every smear is well above MDC says contamination is widespread and the rollup mean is the operative number.</li>
+</ul>
+<p>The rollup tool also computes the count of exceedances — smears above the removable limit. One exceedance is one corrective action. Multiple exceedances in different grid cells indicate the survey unit boundary may be drawn wrong; the contaminated portion should be carved out as its own Class 1 sub-unit.</p>
+
+<h2>MARSSIM Scan Coverage — The Class Drives Everything</h2>
+<p>NUREG-1575 (MARSSIM) §5.5.3 sets scan-coverage requirements by survey-unit class. Class 1 areas — surfaces with a real potential to exceed the DCGL — require 100% scan coverage with a portable instrument. The smear survey is supplemental; it characterizes removable contamination but does not substitute for the scan. Class 2 areas — unlikely but not impossible to exceed DCGL — require 10–100% scan coverage at the surveyor's judgment based on history and physical configuration. Class 3 areas — never expected to contain residual radioactivity — get judgmental scans focused on accessible joints, drains, and known potential leak paths.</p>
+<p>The rollup tool does not do the scan itself; it flags whether the smear-survey N is consistent with the class. A Class 1 area with 12 smears is statistically inadequate even if every one passes — you have not sampled enough of the surface to meet the Sign-test power requirement. The flag exists so this gets caught at the desk before it gets caught in audit.</p>
+
+<h2>The Removable / Total / Fixed Distinction</h2>
+<p>The rollup explicitly covers only the removable column of 10 CFR 835 App D. Total + fixed contamination — the column that allows up to 5000 dpm/100 cm² for general β/γ — requires a direct frisk of the surface with a gas-flow proportional counter, alpha scintillator, or pancake GM, averaged over no more than 1 m². You cannot derive total activity from a swipe alone. A surface that smears clean (below removable limit) but reads high on direct frisk is still failed for total + fixed; release requires both columns to pass.</p>
+<p>The pairing in practice: smear survey to characterize what comes off the surface and could cross-contaminate workers or PPE, plus direct survey to characterize what stays on the surface and contributes to dose for anyone occupying the space. The 10 CFR 835 App D limits encode a 10:1 to 50:1 ratio between total and removable across the four rows — reflecting that loose contamination is the higher exposure pathway through inhalation and ingestion.</p>
+
+<h2>What the Markdown Report Covers</h2>
+<p>Every Smear/Swipe Rollup run produces a downloadable Markdown report with seven sections: survey unit identification (ID, description, area, MARSSIM class), the release limits applied with the Appendix D row cited, every smear row with all input parameters and computed dpm/100 cm² and MDC values, the population statistics (N, mean, σ, max, min, count above MDC, count exceedances), the MARSSIM coverage check against the class-appropriate sample size guidance, the code basis with all references, and a sha256 fingerprint of the inputs. Drop it into the project's CMII Vault as a Configuration Item revision and the survey is part of the immutable record — every input that produced the verdict is captured, hash-chained, and re-runnable.</p>
+<p>That is what makes it a defensible deliverable rather than a spreadsheet. The math is the math; the receipts are what survive audit.</p>
+    `.trim(),
+  },
 ];
