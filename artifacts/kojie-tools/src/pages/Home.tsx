@@ -14,6 +14,7 @@ import {
   Camera, MessageSquare, Truck,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import ToolRail from "@/components/ToolRail";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import { BLOG_POSTS } from "@/data/blogPosts";
@@ -675,40 +676,52 @@ export default function Home() {
           <div className="space-y-6">
             {CATEGORY_META.map(cat => (
               <div id={cat.key} key={cat.key} className={`rounded-2xl border bg-card bg-gradient-to-br ${cat.glow} ${cat.border} overflow-hidden transition-all duration-300`}>
-                {/* Category header */}
+                {/* Category header — compact, no overwhelming wall of text */}
                 <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className={`p-2.5 rounded-xl ${cat.bg} ${cat.color} w-fit`}>{cat.icon}</div>
-                  <div className="flex-1">
-                    <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
-                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{cat.headline}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
+                      <span className="text-[10px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{cat.tools.length} tools</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{cat.headline}</p>
                   </div>
-                  <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">{cat.desc}</p>
                 </div>
-                <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 sm:hidden leading-relaxed">{cat.desc}</p>
 
-                {/* Tool tiles */}
-                <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {cat.tools.map(tool => (
-                    <button
-                      key={tool.slug}
-                      onClick={() => nav(tool.slug)}
-                      className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group"
-                    >
-                      <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
-                          {tool.hot && (
-                            <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
-                          )}
-                          {tool.onlyFree && (
-                            <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
-                          )}
+                {/* Long description — collapsed by default; native <details> = accessible + zero JS */}
+                <details className="group/desc px-5 sm:px-7 py-2 border-b border-border/40">
+                  <summary className={`text-xs font-mono cursor-pointer ${cat.color} hover:underline list-none flex items-center gap-1.5 select-none`}>
+                    <span className="inline-block transition-transform group-open/desc:rotate-90">▸</span>
+                    <span>What's in here?</span>
+                  </summary>
+                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{cat.desc}</p>
+                </details>
+
+                {/* Tool tiles — horizontal scroll-snap rail (Netflix-style) */}
+                <div className="px-4 sm:px-6 py-4">
+                  <ToolRail ariaLabel={`${cat.label} tools`}>
+                    {cat.tools.map(tool => (
+                      <button
+                        key={tool.slug}
+                        onClick={() => nav(tool.slug)}
+                        className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group"
+                      >
+                        <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
+                            {tool.hot && (
+                              <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
+                            )}
+                            {tool.onlyFree && (
+                              <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-3">{tool.desc}</p>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    ))}
+                  </ToolRail>
                 </div>
 
                 {/* Automation → AutoSpec crosslink */}
@@ -796,7 +809,7 @@ export default function Home() {
               {/* Motion & Drives */}
               <div className="px-4 sm:px-6 pt-4 pb-1">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Motion & Drives</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <ToolRail ariaLabel="AutoSpec Motion & Drives tools">
                   {[
                     { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
                     { href: "/autospec/starter-selector",  label: "Soft-Starter vs VFD Selector",   desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
@@ -808,42 +821,42 @@ export default function Home() {
                     { href: "/autospec/power-factor",      label: "Power Factor Correction",         desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
                     { href: "/autospec/panel-heat",        label: "Panel / Enclosure Heat",          desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",    icon: <Thermometer className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </div>
+                </ToolRail>
               </div>
 
               {/* Robotics & Motion */}
               <div className="px-4 sm:px-6 pt-3 pb-1">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Robotics & Motion</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <ToolRail ariaLabel="AutoSpec Robotics & Motion tools">
                   {[
                     { href: "/autospec/robot-joint",          label: "Robot Joint Torque",              desc: "Gravity + inertial torque demand per axis — ISO 9283 method",                                                    icon: <Cpu className="w-4 h-4" /> },
                     { href: "/autospec/motion-profile",        label: "Trapezoidal Motion Profile",      desc: "Move time, peak velocity, acceleration distance, torque RMS",                                                     icon: <TrendingUp className="w-4 h-4" /> },
                     { href: "/autospec/robot-safety-distance", label: "ISO 13855 Safety Distance",       desc: "Min safety device placement for light curtains, scanners, and mats — ISO 13855:2010",                             icon: <ShieldCheck className="w-4 h-4" /> },
                     { href: "/autospec/cobot-pfl",             label: "Cobot PFL Checker",               desc: "ISO/TS 15066 power & force limiting — transient and quasi-static contact force vs. biomechanical limits by body region", icon: <Shield className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </div>
+                </ToolRail>
               </div>
 
               {/* Process Control & Safety */}
               <div className="px-4 sm:px-6 pt-3 pb-4">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Process Control & Functional Safety</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <ToolRail ariaLabel="AutoSpec Process Control & Functional Safety tools">
                   {[
                     { href: "/autospec/pid-tuning",          label: "PID Loop Tuning",                     desc: "FOPDT step-test → Z-N, Cohen-Coon, IMC, SIMC — DCS/PLC parameter translation",                                   icon: <Settings className="w-4 h-4" /> },
                     { href: "/autospec/control-valve-cv",    label: "Control Valve Cv Sizing",             desc: "ANSI/ISA 75.01 liquid, gas & steam sizing · choked flow detection · standard Cv selection",                       icon: <Gauge className="w-4 h-4" /> },
@@ -859,15 +872,15 @@ export default function Home() {
                     { href: "/autospec/iec60079-14-install", label: "IEC 60079-14 Ex Installation",        desc: "IEC 60079-14 Ed. 5 · Ex marking EPL/zone/T-class/gas group · cable gland selection · 55-item inspection checklist",icon: <ShieldCheck className="w-4 h-4" /> },
                     { href: "/autospec/epa-rmp-screening",   label: "EPA RMP / 40 CFR Part 68 Screening",  desc: "40 CFR §68.130 TQ screening · Program 1/2/3 classification · worst-case release qty · ERPG-2 toxic endpoints",      icon: <ShieldAlert className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
+                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </div>
+                </ToolRail>
               </div>
             </div>
 
