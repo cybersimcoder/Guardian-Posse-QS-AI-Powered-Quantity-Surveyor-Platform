@@ -284,6 +284,9 @@ importers:
 
   artifacts/autospec:
     dependencies:
+      '@workspace/brand-tokens':
+        specifier: workspace:*
+        version: link:../../lib/brand-tokens
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
@@ -594,6 +597,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/brand-tokens':
+        specifier: workspace:*
+        version: link:../../lib/brand-tokens
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
@@ -724,6 +730,9 @@ importers:
 
   artifacts/kojie-tools:
     dependencies:
+      '@workspace/brand-tokens':
+        specifier: workspace:*
+        version: link:../../lib/brand-tokens
       '@workspace/i18n':
         specifier: workspace:*
         version: link:../../lib/i18n
@@ -1134,6 +1143,15 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 3.25.76
+
+  lib/brand-tokens:
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.14
+      react:
+        specifier: 'catalog:'
+        version: 19.1.0
 
   lib/db:
     dependencies:

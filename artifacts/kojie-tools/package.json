@@ -75,6 +75,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@workspace/brand-tokens": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "html-to-image": "^1.11.13",
     "i18next": "^26.0.8",

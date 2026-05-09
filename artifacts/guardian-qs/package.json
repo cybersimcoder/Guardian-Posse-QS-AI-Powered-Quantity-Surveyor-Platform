@@ -46,6 +46,7 @@
     "@uppy/dashboard": "^5.1.1",
     "@uppy/react": "^5.2.0",
     "@workspace/api-client-react": "workspace:*",
+    "@workspace/brand-tokens": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/object-storage-web": "workspace:*",
     "class-variance-authority": "catalog:",

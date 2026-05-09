@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 @import "tailwindcss";
+/* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
+@import "@workspace/brand-tokens/a11y.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 

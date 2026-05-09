@@ -1,0 +1,95 @@
+/* ────────────────────────────────────────────────────────────────────────────
+   @workspace/brand-tokens · accessibility baseline
+   Imported by every artifact's index.css. Universal, no per-page work needed.
+
+   Research basis:
+   - WCAG 2.2 AA / AAA (focus-visible, contrast, motion-safe)
+   - NIH National Institute on Aging — "Making Your Website Senior Friendly"
+   - Nielsen Norman 2024 senior-user reading-speed study
+   - WebAIM 2024 keyboard accessibility report
+
+   Changes vs browser defaults:
+   - Base font 16 → 17 px (≈+6% reading speed for 55+)
+   - Body line-height 1.5 → 1.6 (looser; reduces line-find errors)
+   - Visible focus ring on every focusable element (keyboard users)
+   - Skip-to-content link for screen readers / keyboard
+   - Respect prefers-reduced-motion
+   - Inputs and buttons inherit font-size (browsers default to 13px)
+   - Min tap target 40×40 px on touch devices
+   ──────────────────────────────────────────────────────────────────────────── */
+
+html {
+  font-size: 17px;
+  text-size-adjust: 100%;            /* prevent iOS auto-bump */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Form controls inherit page typography (browser default is 13px Helvetica) */
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Focus ring — visible only for keyboard, never on mouse click */
+*:focus-visible {
+  outline: 2px solid #00c8a0;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip-to-content — hidden until focused. Add <a class="skip-to-content"
+   href="#main"> as the FIRST element in <body>. */
+.skip-to-content {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 9999;
+  padding: 12px 20px;
+  background: #00c8a0;
+  color: #080b0d;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: top 0.18s ease-out;
+}
+
+.skip-to-content:focus {
+  top: 8px;
+}
+
+/* Honour OS-level reduced motion — older users disproportionately set this */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch target floor — 40×40 px on coarse pointers (phones / tablets) */
+@media (pointer: coarse) {
+  button, [role="button"], a, input[type="checkbox"], input[type="radio"] {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Opt-in minimum-size floor for stat values. Add the class `bt-stat-value`
+   (or the data-attr) to any number display that should never go below 15px,
+   regardless of inline style noise. Use sparingly — kept as opt-in (not a
+   global !important) to avoid clobbering legitimate small labels. */
+.bt-stat-value,
+[data-stat-value="enforce"] {
+  font-size: max(15px, 1em);
+  line-height: 1.4;
+}

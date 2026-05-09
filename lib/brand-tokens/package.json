@@ -1,0 +1,21 @@
+{
+  "name": "@workspace/brand-tokens",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./a11y.css": "./src/a11y.css",
+    "./Explainer": "./src/Explainer.tsx",
+    "./JargonTip": "./src/JargonTip.tsx",
+    "./format": "./src/format.ts",
+    "./tokens": "./src/tokens.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:"
+  }
+}

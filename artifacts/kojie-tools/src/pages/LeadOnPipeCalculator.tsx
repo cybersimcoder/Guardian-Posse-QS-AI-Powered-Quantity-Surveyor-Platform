@@ -30,6 +30,7 @@ import { Wrench, AlertTriangle, CheckCircle2, Info, Anchor, Cog, Download, Activ
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import LeadOnPipeAIPanel from "@/components/LeadOnPipeAIPanel";
+import { Explainer, JargonTip, fmt } from "@workspace/brand-tokens";
 
 // ── Aesthetic tokens (locked) ────────────────────────────────────────────────
 const bg = "#080b0d";
@@ -478,12 +479,24 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             Lead Shielding Load Calculator
           </h1>
-          <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: 0, maxWidth: 880 }}>
+          <p style={{ fontSize: 16, color: mutedHi, lineHeight: 1.65, margin: 0, maxWidth: 880 }}>
             The lead has to hang from <em style={{ color: gold }}>something</em>. This tool tells you what that something can carry —
-            pipe runs by ASME B31.1 §104.8.1 + Table 121.5, pump nozzles by API 610 Table 5.
-            Hanger count and rod size from MSS SP-58. Every assumption stamped, every formula visible.
+            pipe runs by <JargonTip term="ASME B31.1" plain="The American Society of Mechanical Engineers code for power piping. §104.8.1 sets the rules for sustained loads (the dead weight a pipe must carry over time, like the lead you just hung on it)." source="ASME B31.1-2022 §104.8.1" /> + <JargonTip term="Table 121.5" plain="The same code's table that gives you a known-safe maximum distance between pipe supports for water-filled or gas-filled steel pipe — a field-tested rule of thumb older than most of us." source="ASME B31.1 Table 121.5" />, pump nozzles by <JargonTip term="API 610 Table 5" plain="The American Petroleum Institute's standard for centrifugal pumps. Table 5 gives the maximum sideways force and twisting moment a pump nozzle can take without leaking or shifting alignment." source="API 610 11th ed. Table 5" />.
+            Hanger count and rod size from <JargonTip term="MSS SP-58" plain="The Manufacturers Standardization Society's standard for pipe hangers and supports — tells you the working load a 3/8-inch threaded rod can safely carry, etc." source="MSS SP-58-2018 Table 3" />. Every assumption stamped, every formula visible.
           </p>
         </div>
+
+        <Explainer
+          summary="Calculates whether a pipe run or pump nozzle can safely carry the weight of lead shielding before it goes up. Stops a 700-pound lead blanket from quietly overloading a 3-inch service-water line."
+          audience="Pipefitters, mechanical engineers, RP/HP techs, outage planners, and ALARA reviewers — anyone signing off on temporary or permanent lead shielding installations."
+          howToRead={[
+            { label: "Stress utilisation",   meaning: "How much of the pipe's allowable stress your lead is using. Stay under 70 %; over 100 % means the pipe is overloaded — add hangers or shorten the run." },
+            { label: "Per-hanger load",      meaning: "The pounds each hanger rod must carry. Compare it to the rod-capacity number — the rod must be the larger of the two." },
+            { label: "Deflection",           meaning: "How much the pipe sags. The L/240 limit is the industrial baseline; instrumentation lines should use L/360." },
+            { label: "Anchor interaction",   meaning: "When seismic shear and lead tension both pull on a concrete anchor, they combine. Must stay at or below 1.0 per ACI 318-19." },
+          ]}
+          codeBasis="ASME B31.1 §104.8.1 · MSS SP-58 / SP-69 / SP-89 · API 610 11th ed Table 5 · ASCE 7-22 §13.3.1 · ACI 318-19 §17.8.3 · ICC-ES ESR-1917"
+        />
 
         {/* Mode selector */}
         <div style={{ display: "flex", gap: 8, marginBottom: 28, padding: 6, background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, width: "fit-content" }}>
