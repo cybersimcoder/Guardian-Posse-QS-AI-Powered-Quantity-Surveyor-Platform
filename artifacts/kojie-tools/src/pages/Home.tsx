@@ -31,6 +31,12 @@ type ToolDef = {
 };
 
 const NUCLEAR_TOOLS: ToolDef[] = [
+  { slug: "rwp-builder",                   label: "RWP Builder",                  desc: "NEW · Radiation Work Permit generator: dose budget, PPE selection, ALARA briefing, signature chain — 10 CFR 835.501", icon: <FileText className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "alara-dose-budget",             label: "ALARA Dose Budget",            desc: "NEW · Per-task collective dose budgeting: estimate vs. actual, trend tracking, AL-1/AL-2 trigger alerts — NRC RG 8.29 / 10 CFR 20.1101(b)", icon: <Activity className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "contamination-mapper",          label: "Contamination Area Mapper",    desc: "NEW · Grid-based survey contamination mapping: hot-spot detection, fixed/removable isopleth, exportable CSM overlay — 10 CFR 835.603 posting", icon: <Grid3x3 className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "smear-rollup",                  label: "Smear/Swipe Rollup",           desc: "NEW · Batch HP smear analysis: gross CPM → net dpm/100cm², removable fraction, location rollup — 10 CFR 835 / NRC RP Handbook pass/fail", icon: <FlaskConical className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "nda-report",                    label: "NDA Report Builder",           desc: "NEW · Non-Destructive Assay report: AI-assisted isotope ID from gamma spectra, container categorization, waste profile — DOE/RW-0006 compliant", icon: <ScanLine className="w-5 h-5" />, hot: true, onlyFree: true },
+  { slug: "lead-on-pipe-calculator",       label: "Lead-on-Pipe Shielding",       desc: "NEW · Lead shielding for piping/pumps: AI-reviewed thickness for Co-60, Cs-137, Ir-192, Ra-226 — buildup factors, weight, surface dose rate", icon: <ShieldCheck className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "dcgl-calculator",               label: "DCGL Calculator",              desc: "C-14, H-3, Tc-99 residual activity clearance per 10 CFR 20.1402", icon: <Radiation className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "wrs-calculator",                label: "WRS / Sign Test",              desc: "MARSSIM Wilcoxon Rank Sum & Sign Test — pass/fail for FSS", icon: <BarChart2 className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "sample-size-calculator",        label: "Sample Size Calculator",       desc: "MARSSIM-compliant minimum sample count from survey unit area and DCGL", icon: <Hash className="w-5 h-5" />, onlyFree: true },
