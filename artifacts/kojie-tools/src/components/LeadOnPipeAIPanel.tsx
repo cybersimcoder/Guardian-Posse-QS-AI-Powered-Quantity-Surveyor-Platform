@@ -1,0 +1,196 @@
+/**
+ * Lead-on-Pipe AI Engineering Reviewer Panel
+ *
+ * Drop-in for the Lead-on-Pipe calculator. Sends the active inputs +
+ * deterministic results to /api/lead-on-pipe-ai (Grok-4 → OpenAI fallback)
+ * and returns an engineering-review narrative with severity-tagged findings
+ * and concrete next steps. Math is unchanged; this is a second opinion.
+ */
+import { useState } from "react";
+import { Sparkles, ChevronUp, ChevronDown, Wrench, AlertTriangle, XCircle, CheckCircle2, ArrowRight } from "lucide-react";
+
+const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
+const API_BASE = BASE.replace("/kojie-tools", "/api-server");
+
+interface Finding { severity: "info" | "warning" | "critical"; title: string; body: string; }
+interface ReviewResult {
+  summary:   string;
+  findings:  Finding[];
+  nextSteps: string[];
+  provider:  string;
+  model:     string;
+}
+
+interface Props {
+  mode:     "pipe" | "pump";
+  inputs:   Record<string, unknown>;
+  results:  Record<string, unknown>;
+  context?: string;
+}
+
+const card     = "#0f1316";
+const cardDeep = "#0a0d10";
+const muted    = "rgba(255,255,255,0.55)";
+const mutedHi  = "rgba(255,255,255,0.78)";
+const border   = "rgba(255,255,255,0.08)";
+const violet   = "#a78bfa";
+
+const SEV: Record<Finding["severity"], { fg: string; bg: string; bd: string; label: string; Icon: typeof AlertTriangle }> = {
+  info:     { fg: "#a78bfa", bg: "rgba(167,139,250,0.07)", bd: "rgba(167,139,250,0.30)", label: "NOTE",     Icon: CheckCircle2  },
+  warning:  { fg: "#d4a843", bg: "rgba(212,168,67,0.08)",  bd: "rgba(212,168,67,0.35)",  label: "WARNING",  Icon: AlertTriangle },
+  critical: { fg: "#ef6b6b", bg: "rgba(239,107,107,0.08)", bd: "rgba(239,107,107,0.35)", label: "CRITICAL", Icon: XCircle       },
+};
+
+export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Props) {
+  const [result,  setResult]  = useState<ReviewResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error,   setError]   = useState<string | null>(null);
+  const [open,    setOpen]    = useState(true);
+
+  async function run() {
+    setLoading(true); setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/lead-on-pipe-ai`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, inputs, results, context }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
+      // Defensive: validate response shape before rendering — server
+      // normalizes, but a CDN/proxy or future schema drift could ship junk.
+      if (!data || typeof data !== "object") throw new Error("AI response was not an object");
+      const safe: ReviewResult = {
+        summary: typeof data.summary === "string" ? data.summary : "AI did not return a summary.",
+        findings: Array.isArray(data.findings)
+          ? data.findings
+              .filter((f: unknown): f is Finding => !!f && typeof f === "object")
+              .map((f: Finding) => ({
+                severity: f.severity === "critical" || f.severity === "warning" ? f.severity : "info",
+                title:    typeof f.title === "string" ? f.title : "Note",
+                body:     typeof f.body  === "string" ? f.body  : "",
+              }))
+          : [],
+        nextSteps: Array.isArray(data.nextSteps)
+          ? data.nextSteps.filter((s: unknown): s is string => typeof s === "string")
+          : [],
+        provider: typeof data.provider === "string" ? data.provider : "unknown",
+        model:    typeof data.model    === "string" ? data.model    : "unknown",
+      };
+      setResult(safe);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI review failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const counts = result ? result.findings.reduce((acc, f) => { acc[f.severity]++; return acc; }, { info: 0, warning: 0, critical: 0 } as Record<Finding["severity"], number>) : null;
+  const headerColor = counts?.critical ? "#ef6b6b" : counts?.warning ? "#d4a843" : violet;
+
+  return (
+    <div style={{ background: card, border: `1px solid ${violet}33`, borderRadius: 14, marginTop: 16, overflow: "hidden" }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 22px", background: "transparent", border: "none", color: "white", cursor: "pointer" }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <Sparkles style={{ width: 18, height: 18, color: headerColor }} />
+          <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Engineering Reviewer</span>
+          <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
+            GROK-4 · OPENAI FALLBACK
+          </span>
+          {counts && (
+            <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
+              · {counts.critical ? `${counts.critical} crit · ` : ""}{counts.warning ? `${counts.warning} warn · ` : ""}{counts.info} note{counts.info === 1 ? "" : "s"}
+            </span>
+          )}
+        </div>
+        {open ? <ChevronUp style={{ width: 16, height: 16, color: muted }} /> : <ChevronDown style={{ width: 16, height: 16, color: muted }} />}
+      </button>
+
+      {open && (
+        <div style={{ padding: "0 22px 22px" }}>
+          {!result && !loading && (
+            <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+              <p style={{ flex: 1, minWidth: 220, margin: 0, fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>
+                Send the {mode === "pump" ? "API 610 nozzle" : "B31.1 / MSS SP-58 / ASCE 7"} load case to a senior piping &amp; structural engineer (Grok-4) for narrative review — margin analysis, missing-check call-outs, and next-action recommendations. The deterministic numbers above are unchanged.
+              </p>
+              <button
+                onClick={run}
+                style={{ padding: "10px 18px", background: violet, color: "#0a0d10", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 12.5, letterSpacing: "0.04em", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+                data-testid="run-lop-ai-review"
+              >
+                <Wrench style={{ width: 14, height: 14 }} /> Run Review →
+              </button>
+            </div>
+          )}
+
+          {loading && (
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0" }}>
+              <div style={{ width: 14, height: 14, border: `2px solid ${violet}`, borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+              <span style={{ fontSize: 13, color: mutedHi }}>Reviewing against ASME B31.1, MSS SP-58, ASCE 7-22, ICC-ES anchor data…</span>
+              <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            </div>
+          )}
+
+          {error && (
+            <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#ef6b6b", fontSize: 13 }}>
+              <XCircle style={{ width: 16, height: 16, flexShrink: 0 }} />
+              <span style={{ flex: 1 }}>{error}</span>
+              <button onClick={run} style={{ background: "transparent", border: `1px solid #ef6b6b55`, color: "#ef6b6b", padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Retry</button>
+            </div>
+          )}
+
+          {result && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <p style={{ margin: 0, fontSize: 13.5, color: mutedHi, lineHeight: 1.65, borderLeft: `2px solid ${headerColor}55`, paddingLeft: 12, fontStyle: "italic" }}>
+                {result.summary}
+              </p>
+
+              {result.findings.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {result.findings.map((f, i) => {
+                    const cfg = SEV[f.severity];
+                    const Icon = cfg.Icon;
+                    return (
+                      <div key={i} style={{ background: cfg.bg, border: `1px solid ${cfg.bd}`, borderRadius: 8, padding: "12px 14px", display: "flex", gap: 10 }}>
+                        <Icon style={{ width: 16, height: 16, color: cfg.fg, flexShrink: 0, marginTop: 2 }} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                            <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", color: cfg.fg, border: `1px solid ${cfg.bd}`, padding: "2px 7px", borderRadius: 4, fontWeight: 700 }}>{cfg.label}</span>
+                            <span style={{ fontSize: 13.5, fontWeight: 600, color: "white" }}>{f.title}</span>
+                          </div>
+                          <p style={{ margin: 0, fontSize: 12.5, color: mutedHi, lineHeight: 1.6 }}>{f.body}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {result.nextSteps.length > 0 && (
+                <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, padding: "12px 14px" }}>
+                  <div style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>NEXT STEPS</div>
+                  <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
+                    {result.nextSteps.map((s, i) => (
+                      <li key={i} style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, display: "flex", gap: 8 }}>
+                        <ArrowRight style={{ width: 13, height: 13, color: violet, flexShrink: 0, marginTop: 3 }} />
+                        <span>{s}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
+                <span>provider · {result.provider} · {result.model}</span>
+                <button onClick={run} style={{ background: "transparent", border: "none", color: violet, cursor: "pointer", fontSize: 11 }}>↺ Re-review</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

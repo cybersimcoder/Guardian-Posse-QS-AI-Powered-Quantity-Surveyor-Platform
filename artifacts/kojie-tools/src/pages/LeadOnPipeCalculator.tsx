@@ -26,9 +26,10 @@
  *   ASME B&PV II-D Table 1A — Allowable stresses (A106 Gr B = 17,500 psi @ ≤400°F)
  */
 import { useState, useMemo } from "react";
-import { Wrench, AlertTriangle, CheckCircle2, Info, Anchor, Cog } from "lucide-react";
+import { Wrench, AlertTriangle, CheckCircle2, Info, Anchor, Cog, Download, Activity, Shield } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
+import LeadOnPipeAIPanel from "@/components/LeadOnPipeAIPanel";
 
 // ── Aesthetic tokens (locked) ────────────────────────────────────────────────
 const bg = "#080b0d";
@@ -70,6 +71,11 @@ const PIPES: PipeProps[] = [
   { nps: 8,    od: 8.625,  wall40: 0.322, wt40: 28.55, z40: 16.81, i40: 72.49,  wall80: 0.500, wt80: 43.39, z80: 24.51, i80: 105.7, span_water: 19, span_vapor: 24 },
   { nps: 10,   od: 10.75,  wall40: 0.365, wt40: 40.48, z40: 29.90, i40: 160.7,  wall80: 0.594, wt80: 64.43, z80: 46.42, i80: 244.8, span_water: 22, span_vapor: 28 },
   { nps: 12,   od: 12.75,  wall40: 0.406, wt40: 53.52, z40: 43.77, i40: 279.3,  wall80: 0.688, wt80: 88.63, z80: 71.07, i80: 453.3, span_water: 23, span_vapor: 30 },
+  { nps: 14,   od: 14.00,  wall40: 0.438, wt40: 63.44, z40: 55.32, i40: 372.8,  wall80: 0.750, wt80: 106.13,z80: 90.74, i80: 652.0, span_water: 25, span_vapor: 32 },
+  { nps: 16,   od: 16.00,  wall40: 0.500, wt40: 82.77, z40: 80.66, i40: 624.4,  wall80: 0.844, wt80: 136.61,z80: 130.85,i80: 1156,  span_water: 27, span_vapor: 34 },
+  { nps: 18,   od: 18.00,  wall40: 0.562, wt40: 104.67,z40: 110.7, i40: 1053,   wall80: 0.938, wt80: 170.92,z80: 178.1, i80: 1893,  span_water: 28, span_vapor: 36 },
+  { nps: 20,   od: 20.00,  wall40: 0.594, wt40: 123.11,z40: 144.5, i40: 1457,   wall80: 1.031, wt80: 208.87,z80: 235.3, i80: 2772,  span_water: 30, span_vapor: 38 },
+  { nps: 24,   od: 24.00,  wall40: 0.688, wt40: 171.29,z40: 250.7, i40: 3422,   wall80: 1.219, wt80: 296.36,z80: 410.7, i80: 6770,  span_water: 32, span_vapor: 40 },
 ];
 
 // ── MSS SP-58 Type 1 carbon steel hanger rod allowable loads ─────────────────
@@ -82,6 +88,28 @@ const RODS = [
   { dia: '7/8"',   maxLoad: 3770 },
   { dia: '1"',     maxLoad: 4960 },
   { dia: '1-1/4"', maxLoad: 8000 },
+];
+
+// ── Hilti Kwik Bolt TZ — concrete-anchor tension allowables (simplified) ─────
+// Source: ICC-ES ESR-1917 (Kwik Bolt TZ in cracked normal-weight concrete)
+// Values are tension allowable T_allow (lb) at nominal embedment, f'c=4000 psi,
+// edge distance ≥ critical edge distance, no group reduction. Engineer must
+// verify embedment, edge distance, group, seismic factor (often 0.75×) per the
+// active ESR. These are baseline values for a single anchor at its lower-bound
+// allowable — conservative for a screening check, NOT a final design value.
+interface AnchorAllow {
+  size: string;     // anchor diameter
+  embed: number;    // standard embedment (in)
+  T_allow: number;  // tension allowable (lb) — cracked concrete, f'c 4000 psi
+  V_allow: number;  // shear allowable (lb) — cracked concrete, f'c 4000 psi
+}
+const ANCHORS: AnchorAllow[] = [
+  { size: '3/8"',  embed: 2.50, T_allow: 720,  V_allow: 1450 },
+  { size: '1/2"',  embed: 3.25, T_allow: 1310, V_allow: 2480 },
+  { size: '5/8"',  embed: 4.00, T_allow: 2030, V_allow: 3680 },
+  { size: '3/4"',  embed: 4.75, T_allow: 2950, V_allow: 5290 },
+  { size: '7/8"',  embed: 5.50, T_allow: 3920, V_allow: 6940 },
+  { size: '1"',    embed: 6.25, T_allow: 5180, V_allow: 8830 },
 ];
 
 // ── API 610 11th ed Table 5 — Allowable nozzle forces & moments ──────────────
@@ -130,6 +158,26 @@ export default function LeadOnPipeCalculator() {
   const [runLength, setRunLength] = useState(40);       // ft
   const [allowableStress, setAllowableStress] = useState(17500); // psi
 
+  // ── Beam / serviceability options ─────────────────────────────────────────
+  const [continuousBeam, setContinuousBeam] = useState(false); // false = simply supported (M=wL²/8); true = continuous (M=wL²/10)
+  const [deflLimitDenom, setDeflLimitDenom] = useState(240);   // L/240 industrial baseline; 360 for instrument piping
+
+  // ── Seismic (ASCE 7-22 §13.3.1) — Fp on each hanger ───────────────────────
+  const [includeSeismic, setIncludeSeismic] = useState(false);
+  const [sds, setSds] = useState(0.50);    // Design spectral acceleration
+  const [ip,  setIp ] = useState(1.50);    // Importance factor (1.5 nuclear)
+  const [rp,  setRp ] = useState(4.5);     // Component response factor (piping support)
+  const [ap,  setAp ] = useState(1.0);     // Component amplification (rigid)
+  const [zh,  setZh ] = useState(0.5);     // z/h ratio (height in structure)
+
+  // ── Concrete anchor check ─────────────────────────────────────────────────
+  const [includeAnchor, setIncludeAnchor] = useState(false);
+  const [anchorIdx, setAnchorIdx] = useState(2);  // 5/8" KBTZ default
+  const [seismicAnchorReduction, setSeismicAnchorReduction] = useState(true); // ESR 0.75× factor in SDC C+
+
+  // ── Free-text field notes for AI reviewer (sanitized server-side) ─────────
+  const [fieldNotes, setFieldNotes] = useState("");
+
   // ── Pump Nozzle inputs ────────────────────────────────────────────────────
   const [pumpNpsIdx, setPumpNpsIdx] = useState(3);     // default 6"
   const [pumpLeadWeight, setPumpLeadWeight] = useState(50); // lb
@@ -164,10 +212,12 @@ export default function LeadOnPipeCalculator() {
 
     const wTotal = wtPipe + wtMedia + insulation + wtLead; // lb/ft
 
-    // ASME B31.1 §104.8.1 sustained stress — simply supported beam
-    // M_max = w·L²/8  →  σ = M/Z  →  L_stress = √(8·σ_allow·Z / (12·w))
-    // (factor 12 converts lb·ft to lb·in)
-    const L_stress = wTotal > 0 ? Math.sqrt((8 * allowableStress * Z) / (12 * wTotal)) : 0;
+    // ASME B31.1 §104.8.1 sustained stress — beam moment factor
+    //   simply supported : M_max = w·L²/8   (conservative single span)
+    //   continuous (≥3sp): M_max = w·L²/10  (per AISC continuous beam)
+    // L_stress = √(M_factor·σ_allow·Z / (12·w))   factor 12 → lb·ft → lb·in
+    const M_factor = continuousBeam ? 10 : 8;
+    const L_stress = wTotal > 0 ? Math.sqrt((M_factor * allowableStress * Z) / (12 * wTotal)) : 0;
 
     // ASME B31.1 Table 121.5 suggested max span (governs when stress allows more)
     const L_table = service === "vapor" ? pipe.span_vapor : pipe.span_water;
@@ -180,34 +230,79 @@ export default function LeadOnPipeCalculator() {
     const numHangers = numSpans + 1;
     const actualSpacing = runLength / numSpans;
 
-    // Per-hanger load
+    // Per-hanger load (vertical static)
     const perHangerLoad = wTotal * actualSpacing;
 
     // Pick MSS SP-58 rod size
     const rod = RODS.find(r => r.maxLoad >= perHangerLoad) ?? RODS[RODS.length - 1];
     const rodOK = rod.maxLoad >= perHangerLoad;
+    const rodUtil = perHangerLoad / rod.maxLoad;
 
-    // Deflection at midspan (simply supported, uniform load)
-    // δ = 5·w·L⁴ / (384·E·I); E = 29×10⁶ psi for carbon steel; convert L ft→in, w lb/ft→lb/in
+    // Deflection at midspan
+    //   simply supported : δ = 5·w·L⁴ / (384·E·I)
+    //   continuous       : δ = 1·w·L⁴ / (185·E·I)  (interior span, AISC)
     const E = 29e6;
     const wIn = wTotal / 12;
     const Lin = actualSpacing * 12;
-    const deflection = (5 * wIn * Math.pow(Lin, 4)) / (384 * E * I); // in
+    const deflection = continuousBeam
+      ? (wIn * Math.pow(Lin, 4)) / (185 * E * I)
+      : (5 * wIn * Math.pow(Lin, 4)) / (384 * E * I);
+    const deflectionAllow = Lin / deflLimitDenom;          // L/n
+    const deflectionUtil  = deflectionAllow > 0 ? deflection / deflectionAllow : 0;
+    const deflectionOK    = deflectionUtil <= 1.0;
 
-    // Stress utilization at governing span
-    const M_actual = wTotal * Math.pow(actualSpacing, 2) / 8 * 12; // lb·in
+    // Stress utilization at governing span (uses same M_factor)
+    const M_actual = wTotal * Math.pow(actualSpacing, 2) / M_factor * 12; // lb·in
     const sigma_actual = M_actual / Z;
     const stressUtil = sigma_actual / allowableStress;
+
+    // Seismic Fp per ASCE 7-22 §13.3.1 (component force)
+    //   Fp = 0.4·a_p·S_DS·W_p·(1 + 2·z/h) / (R_p / I_p)
+    //   bounded:  0.3·S_DS·I_p·W_p ≤ Fp ≤ 1.6·S_DS·I_p·W_p
+    let Fp = 0;
+    let FpHorizUtil = 0; // ratio against rod tension (vector combo simplified to vertical Wp·sqrt(1+f²))
+    if (includeSeismic && rp > 0) {
+      const FpRaw  = 0.4 * ap * sds * perHangerLoad * (1 + 2 * zh) / (rp / ip);
+      const FpMin  = 0.3 * sds * ip * perHangerLoad;
+      const FpMax  = 1.6 * sds * ip * perHangerLoad;
+      Fp = Math.min(Math.max(FpRaw, FpMin), FpMax);
+      // Combined demand (treat Fp as transverse): T_demand = Wp·√(1 + (Fp/Wp)²)
+      const combined = perHangerLoad * Math.sqrt(1 + Math.pow(Fp / perHangerLoad, 2));
+      FpHorizUtil = combined / rod.maxLoad;
+    }
+
+    // Concrete anchor capacity (Hilti KBTZ baseline)
+    const anchor = ANCHORS[anchorIdx];
+    const anchorSeismicFactor = (includeSeismic && seismicAnchorReduction) ? 0.75 : 1.0;
+    const anchor_T_allow = anchor.T_allow * anchorSeismicFactor;
+    const anchor_V_allow = anchor.V_allow * anchorSeismicFactor;
+    const anchorTRatio = perHangerLoad / anchor_T_allow;
+    const anchorVRatio = includeSeismic ? Fp / anchor_V_allow : 0;
+    // Combined T+V interaction per ESR-1917 §4.1.4 (5/3 power form)
+    // Interaction per ACI 318-19 §17.8.3 / ESR-1917: (T/Ta)^(5/3) + (V/Va)^(5/3) ≤ 1.0
+    // (The linear alternative (T/Ta + V/Va) ≤ 1.2 is permitted only when each
+    // component ratio ≤ 0.2 — narrow case, not used here. We take the 5/3 form,
+    // which is the broader-applicability conservative check.)
+    const anchorInteraction = Math.pow(anchorTRatio, 5/3) + Math.pow(anchorVRatio, 5/3);
+    const anchorOK = includeAnchor ? (anchorTRatio <= 1.0 && anchorVRatio <= 1.0 && anchorInteraction <= 1.0) : true;
 
     return {
       wtPipe, wtMedia, wtLead, wTotal,
       L_stress, L_table, L_governing,
       numSpans, numHangers, actualSpacing,
-      perHangerLoad, rod, rodOK,
-      deflection, sigma_actual, stressUtil,
+      perHangerLoad, rod, rodOK, rodUtil,
+      deflection, deflectionAllow, deflectionUtil, deflectionOK,
+      sigma_actual, stressUtil,
+      M_factor,
+      Fp, FpHorizUtil,
+      anchor, anchor_T_allow, anchor_V_allow,
+      anchorTRatio, anchorVRatio, anchorInteraction, anchorOK, anchorSeismicFactor,
     };
   }, [pipe, wall, wtPipe, Z, I, service, insulation, leadMode, leadThickness, leadLbFt,
-      pointWeight, pointSpacing, runLength, allowableStress]);
+      pointWeight, pointSpacing, runLength, allowableStress,
+      continuousBeam, deflLimitDenom,
+      includeSeismic, sds, ip, rp, ap, zh,
+      includeAnchor, anchorIdx, seismicAnchorReduction]);
 
   // ── Pump nozzle calculation ───────────────────────────────────────────────
   const nozzle = NOZZLES[pumpNpsIdx];
@@ -221,6 +316,149 @@ export default function LeadOnPipeCalculator() {
     const passes = Fy_ratio <= 1.0 && M_ratio <= 1.0 && sumRatios <= 2.0;
     return { Fy, M, Fy_ratio, M_ratio, sumRatios, passes };
   }, [pumpLeadWeight, pumpMomentArm, nozzle]);
+
+  // ── Markdown export with sha256 receipt ────────────────────────────────────
+  async function sha256Hex(input: string): Promise<string> {
+    const buf = new TextEncoder().encode(input);
+    const hash = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  function downloadFile(name: string, body: string) {
+    const blob = new Blob([body], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+  async function downloadPipeReport() {
+    const ts = new Date().toISOString();
+    const leadDesc = leadMode === "thickness" ? `${leadThickness}" sheet wrap`
+                   : leadMode === "lbft"      ? `${leadLbFt} lb/ft distributed`
+                                              : `${pointWeight} lb @ ${pointSpacing} ft spacing`;
+    const body =
+`# Lead-on-Pipe Shielding Load Report
+**Generated:** ${ts}
+**Tool:** kojie.works · /lead-on-pipe-calculator
+**Mode:** Pipe Span (ASME B31.1)
+
+## Inputs
+| Parameter | Value |
+|---|---|
+| Pipe | NPS ${pipe.nps}" Sch ${schedule} (OD ${pipe.od}", wall ${wall}") |
+| Service | ${service.toUpperCase()} |
+| Insulation | ${insulation} lb/ft |
+| Lead | ${leadDesc} |
+| Run length | ${runLength} ft |
+| Allowable stress S_h | ${allowableStress} psi |
+| Beam model | ${continuousBeam ? "Continuous (M = wL²/10)" : "Simply-supported (M = wL²/8)"} |
+| Deflection limit | L/${deflLimitDenom} |
+| Seismic | ${includeSeismic ? `ON · S_DS=${sds} · I_p=${ip} · R_p=${rp} · a_p=${ap} · z/h=${zh}` : "OFF"} |
+| Anchor check | ${includeAnchor ? `ON · ${calc.anchor.size} KBTZ embed ${calc.anchor.embed}"${calc.anchorSeismicFactor < 1 ? " · 0.75× seismic" : ""}` : "OFF"} |
+
+## Loads (lb/ft)
+| Component | Weight |
+|---|---|
+| Pipe (Sch ${schedule}) | ${calc.wtPipe.toFixed(2)} |
+| Media (water in pipe) | ${calc.wtMedia.toFixed(2)} |
+| Insulation | ${insulation.toFixed(2)} |
+| Lead | ${calc.wtLead.toFixed(2)} |
+| **TOTAL** | **${calc.wTotal.toFixed(2)}** |
+
+## Span Analysis
+| Source | Span (ft) |
+|---|---|
+| Stress (B31.1 §104.8.1, M = wL²/${calc.M_factor}) | ${calc.L_stress.toFixed(2)} |
+| Table (B31.1 Table 121.5) | ${calc.L_table.toFixed(2)} |
+| **GOVERNING (lesser)** | **${calc.L_governing.toFixed(2)}** |
+
+## Hanger Plan — ${runLength} ft of run
+- **Spans:** ${calc.numSpans}
+- **Hangers:** ${calc.numHangers}
+- **Actual spacing:** ${calc.actualSpacing.toFixed(2)} ft
+- **Per-hanger load:** ${calc.perHangerLoad.toFixed(0)} lb
+- **MSS SP-58 rod:** ⌀ ${calc.rod.dia} (cap ${calc.rod.maxLoad} lb · util ${(calc.rodUtil * 100).toFixed(1)}%)
+- **Stress utilization:** ${(calc.stressUtil * 100).toFixed(1)}% of S_h${calc.stressUtil <= 1 ? " ✓" : " ✗ OVERSTRESSED"}
+
+## Deflection Check (L/${deflLimitDenom})
+- δ_actual: ${calc.deflection.toFixed(3)} in
+- δ_allow:  ${calc.deflectionAllow.toFixed(3)} in
+- δ / δ_a:  ${(calc.deflectionUtil * 100).toFixed(1)}%${calc.deflectionOK ? " ✓" : " ✗ EXCEEDS LIMIT"}
+- Formula: ${continuousBeam ? "δ = wL⁴ / (185·E·I) — continuous interior span" : "δ = 5·w·L⁴ / (384·E·I) — simply supported"}, E = 29×10⁶ psi
+${includeSeismic ? `
+## Seismic — ASCE 7-22 §13.3.1 (per hanger)
+- F_p (lateral): ${calc.Fp.toFixed(0)} lb
+- W_p (vertical): ${calc.perHangerLoad.toFixed(0)} lb
+- F_p / W_p ratio: ${(calc.Fp / Math.max(calc.perHangerLoad, 1)).toFixed(2)} — bracing per MSS SP-127 if > 0.10
+- Combined demand vs rod cap: ${(calc.FpHorizUtil * 100).toFixed(1)}%${calc.FpHorizUtil <= 1 ? " ✓" : " ✗"}
+- Formula: F_p = 0.4·a_p·S_DS·W_p·(1+2z/h)/(R_p/I_p), bounded [0.3, 1.6]·S_DS·I_p·W_p
+` : ""}${includeAnchor ? `
+## Concrete Anchor (Hilti KBTZ, ICC-ES ESR-1917 baseline)
+- Anchor: ${calc.anchor.size} · embed ${calc.anchor.embed}"
+- T_allow: ${calc.anchor_T_allow.toFixed(0)} lb · V_allow: ${calc.anchor_V_allow.toFixed(0)} lb${calc.anchorSeismicFactor < 1 ? " (0.75× seismic applied)" : ""}
+- Tension util: ${(calc.anchorTRatio * 100).toFixed(1)}%${calc.anchorTRatio <= 1 ? " ✓" : " ✗"}
+- Shear util: ${(calc.anchorVRatio * 100).toFixed(1)}%${calc.anchorVRatio <= 1 ? " ✓" : " ✗"}
+- (T/T_a)^(5/3) + (V/V_a)^(5/3) interaction: ${calc.anchorInteraction.toFixed(2)}${calc.anchorInteraction <= 1.0 ? " ✓ (≤1.0)" : " ✗ (>1.0)"}
+- Conservative — assumes cracked concrete f'c=4000 psi, edge dist ≥ critical, no group reduction. Verify against active ESR for final design.
+` : ""}${fieldNotes ? `
+## Field Notes
+${fieldNotes}
+` : ""}
+## Code Basis
+- ASME B31.1 §104.8.1 — Sustained-load stress (σ ≤ S_h)
+- ASME B31.1 Table 121.5 — Suggested max pipe support spacing
+- ASME B36.10M — Welded & seamless wrought steel pipe dimensions
+- ASME B&PV II-D Table 1A — Allowable stresses
+- MSS SP-58 Table 3 — Hanger rod allowable loads
+- MSS SP-69 / SP-89 / SP-127 — Hanger selection / installation / seismic bracing
+- ASCE 7-22 Ch. 13 — Seismic design of nonstructural components
+- ICC-ES ESR-1917 — Hilti Kwik Bolt TZ in concrete
+
+---
+*Verified by Kojie AI · Powered by Guardian Posse · Russellville, AR 72802*
+`;
+    const hash = await sha256Hex(body);
+    const final = body + `\n**SHA-256:** \`${hash}\`\n`;
+    downloadFile(`lead-on-pipe-${pipe.nps}in-Sch${schedule}-${ts.slice(0, 10)}.md`, final);
+  }
+
+  async function downloadPumpReport() {
+    const ts = new Date().toISOString();
+    const body =
+`# Lead-on-Pump-Nozzle Load Report
+**Generated:** ${ts}
+**Tool:** kojie.works · /lead-on-pipe-calculator
+**Mode:** Pump Nozzle (API 610 11th ed Table 5)
+
+## Inputs
+| Parameter | Value |
+|---|---|
+| Nozzle | NPS ${nozzle.nps}" |
+| Lead weight on nozzle | ${pumpLeadWeight} lb |
+| Moment arm | ${pumpMomentArm} in from flange face |
+
+## API 610 §5.6.1 Sum-of-Ratios
+| Component | Actual | Allowable | Ratio |
+|---|---|---|---|
+| Vertical force F_y | ${pumpCalc.Fy.toFixed(0)} lb | ${nozzle.Fy} lb | ${(pumpCalc.Fy_ratio * 100).toFixed(1)}% |
+| Bending moment M | ${pumpCalc.M.toFixed(1)} ft·lb | ${nozzle.M_total} ft·lb | ${(pumpCalc.M_ratio * 100).toFixed(1)}% |
+| **Σ ratios** | | | **${pumpCalc.sumRatios.toFixed(3)}** (must be ≤ 2.0) |
+
+**Verdict:** ${pumpCalc.passes ? "✓ Within API 610 Table 5 baseline allowable" : "✗ Exceeds API 610 baseline — DO NOT HANG"}
+
+## Formulas
+- F_y = W_lead = ${pumpLeadWeight} lb
+- M = W_lead · d = ${pumpLeadWeight} × ${pumpMomentArm}/12 = ${pumpCalc.M.toFixed(1)} ft·lb
+${fieldNotes ? `\n## Field Notes\n${fieldNotes}\n` : ""}
+## Caveats
+Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified data sheet may permit 1.0×, 1.7×, or 2.0× depending on pump category. Verify against pump nameplate before permanent install.
+
+---
+*Verified by Kojie AI · Powered by Guardian Posse · Russellville, AR 72802*
+`;
+    const hash = await sha256Hex(body);
+    const final = body + `\n**SHA-256:** \`${hash}\`\n`;
+    downloadFile(`lead-on-pump-${nozzle.nps}in-${ts.slice(0, 10)}.md`, final);
+  }
 
   return (
     <div style={{ background: bg, color: fg, minHeight: "100vh", fontFamily: "'Raleway', sans-serif" }}>
@@ -370,6 +608,83 @@ export default function LeadOnPipeCalculator() {
                 <input type="number" step="100" value={allowableStress} onChange={e => setAllowableStress(+e.target.value || 17500)} style={inputStyle} data-testid="input-stress" />
                 <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>A106 Gr B @ ≤400°F = 17,500 psi · @ 600°F = 17,400 psi</p>
               </Field>
+
+              <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
+
+              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 12px", color: fg }}>Beam &amp; serviceability</h3>
+
+              <Field label="Beam model">
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button onClick={() => setContinuousBeam(false)} style={pillStyle(!continuousBeam)} data-testid="beam-simply">SIMPLY-SUPP · M=wL²/8</button>
+                  <button onClick={() => setContinuousBeam(true)}  style={pillStyle( continuousBeam)} data-testid="beam-cont">CONTINUOUS ≥3SP · M=wL²/10</button>
+                </div>
+              </Field>
+
+              <Field label="Deflection limit (L / n)">
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {[180, 240, 360].map(d => (
+                    <button key={d} onClick={() => setDeflLimitDenom(d)} style={pillStyle(deflLimitDenom === d)} data-testid={`defl-${d}`}>L/{d}</button>
+                  ))}
+                  <input type="number" step="10" min="60" value={deflLimitDenom} onChange={e => setDeflLimitDenom(Math.max(60, +e.target.value || 240))} style={{ ...inputStyle, width: 100 }} data-testid="input-defl" />
+                </div>
+                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>L/240 industrial baseline · L/360 instrument piping</p>
+              </Field>
+
+              <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
+
+              <Field label="Seismic — ASCE 7-22 §13.3">
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setIncludeSeismic(false)} style={pillStyle(!includeSeismic)} data-testid="seis-off">OFF</button>
+                  <button onClick={() => setIncludeSeismic(true)}  style={pillStyle( includeSeismic)} data-testid="seis-on">ON</button>
+                </div>
+              </Field>
+
+              {includeSeismic && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                  <Field label="S_DS (g)">
+                    <input type="number" step="0.05" value={sds} onChange={e => setSds(+e.target.value || 0)} style={inputStyle} data-testid="input-sds" />
+                  </Field>
+                  <Field label="I_p — importance">
+                    <input type="number" step="0.5" value={ip} onChange={e => setIp(+e.target.value || 1)} style={inputStyle} data-testid="input-ip" />
+                  </Field>
+                  <Field label="R_p — response">
+                    <input type="number" step="0.5" value={rp} onChange={e => setRp(+e.target.value || 1)} style={inputStyle} data-testid="input-rp" />
+                  </Field>
+                  <Field label="a_p — amplif.">
+                    <input type="number" step="0.5" value={ap} onChange={e => setAp(+e.target.value || 1)} style={inputStyle} data-testid="input-ap" />
+                  </Field>
+                  <Field label="z/h height ratio">
+                    <input type="number" step="0.1" min="0" max="1" value={zh} onChange={e => setZh(Math.max(0, Math.min(1, +e.target.value || 0)))} style={inputStyle} data-testid="input-zh" />
+                  </Field>
+                  <Field label="Anchor seismic 0.75×">
+                    <button onClick={() => setSeismicAnchorReduction(s => !s)} style={pillStyle(seismicAnchorReduction)} data-testid="seis-anchor-red">{seismicAnchorReduction ? "APPLIED" : "OFF"}</button>
+                  </Field>
+                </div>
+              )}
+
+              <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
+
+              <Field label="Concrete anchor (ICC-ES ESR-1917 baseline)">
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setIncludeAnchor(false)} style={pillStyle(!includeAnchor)} data-testid="anchor-off">OFF</button>
+                  <button onClick={() => setIncludeAnchor(true)}  style={pillStyle( includeAnchor)} data-testid="anchor-on">ON</button>
+                </div>
+              </Field>
+
+              {includeAnchor && (
+                <Field label="Anchor — Hilti KBTZ in 4000 psi cracked concrete">
+                  <select value={anchorIdx} onChange={e => setAnchorIdx(+e.target.value)} style={selectStyle} data-testid="input-anchor">
+                    {ANCHORS.map((a, i) => <option key={a.size} value={i}>{a.size} — embed {a.embed}" · T_allow {a.T_allow} lb · V_allow {a.V_allow} lb</option>)}
+                  </select>
+                </Field>
+              )}
+
+              <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
+
+              <Field label="Field notes (optional — sent to AI reviewer)">
+                <textarea value={fieldNotes} onChange={e => setFieldNotes(e.target.value.slice(0, 600))} maxLength={600} placeholder="e.g., outage shielding for SG manway access; pipe is 25-yr-old A106 with FAC inspections current; concrete is 1970s-era." style={{ ...inputStyle, minHeight: 70, resize: "vertical", fontFamily: "'Raleway', sans-serif" }} data-testid="input-fieldnotes" />
+                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>{fieldNotes.length} / 600 · sanitized server-side</p>
+              </Field>
             </div>
 
             {/* Results */}
@@ -449,18 +764,111 @@ export default function LeadOnPipeCalculator() {
                 )}
               </div>
 
-              {/* Deflection / methodology */}
+              {/* Deflection check */}
+              <div style={{ background: cardDeep, border: `1px solid ${calc.deflectionOK ? border : danger}`, borderRadius: 12, padding: "18px 22px" }}>
+                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>DEFLECTION CHECK — L/{deflLimitDenom}</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                  <Stat label="δ_actual"  value={`${calc.deflection.toFixed(3)} in`}      tone={calc.deflectionOK ? mutedHi : danger} testid="defl-actual" />
+                  <Stat label="δ_allow"   value={`${calc.deflectionAllow.toFixed(3)} in`} tone={mutedHi} />
+                  <Stat label="δ / δ_a"   value={`${(calc.deflectionUtil * 100).toFixed(1)} %`} tone={calc.deflectionOK ? primary : danger} testid="defl-util" />
+                </div>
+                <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                  {continuousBeam ? "δ = wL⁴ / (185·E·I) — continuous interior span" : "δ = 5·w·L⁴ / (384·E·I) — simply supported"}, E = 29×10⁶ psi.
+                </p>
+              </div>
+
+              {/* Seismic Fp — only if enabled */}
+              {includeSeismic && (
+                <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                    <Activity style={{ width: 13, height: 13, color: violet }} />
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>SEISMIC F_p — ASCE 7-22 §13.3.1 (per hanger)</div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                    <Stat label="F_p (lateral)"     value={`${calc.Fp.toFixed(0)} lb`} tone={gold} testid="fp-lateral" />
+                    <Stat label="W_p (vertical)"    value={`${calc.perHangerLoad.toFixed(0)} lb`} tone={mutedHi} />
+                    <Stat label="Combined / rod"    value={`${(calc.FpHorizUtil * 100).toFixed(1)} %`} tone={calc.FpHorizUtil <= 1.0 ? primary : danger} testid="fp-rodutil" />
+                  </div>
+                  <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                    F_p = 0.4·a_p·S_DS·W_p·(1+2z/h)/(R_p/I_p), bounded [0.3·S_DS·I_p·W_p, 1.6·S_DS·I_p·W_p]. F_p / W_p = {(calc.Fp / Math.max(calc.perHangerLoad, 1)).toFixed(2)} — provide transverse bracing per MSS SP-127 if &gt; 0.10.
+                  </p>
+                </div>
+              )}
+
+              {/* Concrete anchor — only if enabled */}
+              {includeAnchor && (
+                <div style={{ background: cardDeep, border: `1px solid ${calc.anchorOK ? border : danger}`, borderRadius: 12, padding: "18px 22px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                    <Shield style={{ width: 13, height: 13, color: gold }} />
+                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>CONCRETE ANCHOR — {calc.anchor.size} KBTZ · embed {calc.anchor.embed}"{calc.anchorSeismicFactor < 1 ? ` · seismic 0.75×` : ""}</div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                    <Stat label="Tension T/T_a"   value={`${(calc.anchorTRatio * 100).toFixed(1)} %`} tone={calc.anchorTRatio <= 1.0 ? primary : danger} testid="anchor-t" />
+                    <Stat label="Shear V/V_a"     value={`${(calc.anchorVRatio * 100).toFixed(1)} %`} tone={calc.anchorVRatio <= 1.0 ? primary : danger} testid="anchor-v" />
+                    <Stat label="Interaction"     value={`${calc.anchorInteraction.toFixed(2)}`} tone={calc.anchorInteraction <= 1.0 ? primary : danger} testid="anchor-int" />
+                  </div>
+                  <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                    T_allow {calc.anchor_T_allow.toFixed(0)} lb · V_allow {calc.anchor_V_allow.toFixed(0)} lb · interaction (T/T_a)^(5/3) + (V/V_a)^(5/3) ≤ 1.0 per ACI 318-19 §17.8.3 / ESR-1917.
+                    Verify edge distance ≥ critical, embedment matches drilled depth, and concrete is in fact f'c ≥ 4000 psi (uncracked = 1.4× boost; cracked is the conservative default here).
+                  </p>
+                  {!calc.anchorOK && (
+                    <div style={{ marginTop: 10, padding: "10px 12px", background: "rgba(239,107,107,0.1)", border: `1px solid ${danger}`, borderRadius: 8, fontSize: 11.5, color: danger }}>
+                      Anchor capacity exceeded. Step up size, increase embedment, or use multiple anchors per support and re-check group reduction per ACI 318 Ch. 17.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Methodology */}
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "16px 20px" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
                   <div style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.6 }}>
                     <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>METHODOLOGY · </span>
-                    Simply-supported beam with uniform load. M_max = w·L²/8; σ = M/Z (B31.1 §104.8.1 sustained).
-                    Mid-span deflection at governing span = <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace" }}>{calc.deflection.toFixed(3)} in</span> (5wL⁴/384EI · E = 29×10⁶ psi).
-                    Continuous beam (multi-span ≥ 3) gives M_max = w·L²/10 — the conservatism is intentional. Verify hanger location against pipe stress isometric and seismic restraint plan per MSS SP-127 / ASCE 7.
+                    {continuousBeam
+                      ? "Continuous beam (≥3 spans) with uniform load. M_max = w·L²/10; σ = M/Z (B31.1 §104.8.1 sustained). Use only when the run actually continues across ≥ 3 supports — end spans still see M ≈ wL²/8."
+                      : "Simply-supported beam with uniform load (conservative single-span). M_max = w·L²/8; σ = M/Z (B31.1 §104.8.1 sustained). Switch to continuous if the run crosses ≥ 3 supports — recovers ~20% margin."}
+                    {" "}Hanger location and lateral restraint must be coordinated with the pipe-stress isometric and the seismic restraint plan per MSS SP-127 / ASCE 7-22 Ch. 13.
                   </div>
                 </div>
               </div>
+
+              {/* Export + AI reviewer */}
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button onClick={() => downloadPipeReport()} style={exportBtnStyle} data-testid="download-pipe-md">
+                  <Download style={{ width: 14, height: 14 }} /> EXPORT .MD · SHA256 RECEIPT
+                </button>
+              </div>
+
+              <LeadOnPipeAIPanel
+                mode="pipe"
+                inputs={{
+                  pipe: `NPS ${pipe.nps}" Sch ${schedule}`, OD: pipe.od, wall, service, insulation_lbft: insulation,
+                  lead_mode: leadMode,
+                  lead_thickness_in: leadMode === "thickness" ? leadThickness : null,
+                  lead_lbft: leadMode === "lbft" ? leadLbFt : null,
+                  point_weight_lb: leadMode === "point" ? pointWeight : null,
+                  point_spacing_ft: leadMode === "point" ? pointSpacing : null,
+                  run_length_ft: runLength, allowable_stress_psi: allowableStress,
+                  beam_model: continuousBeam ? "continuous (M=wL²/10)" : "simply-supported (M=wL²/8)",
+                  deflection_limit: `L/${deflLimitDenom}`,
+                  seismic: includeSeismic ? { sds, ip, rp, ap, zh } : "off",
+                  anchor: includeAnchor ? { size: calc.anchor.size, embed_in: calc.anchor.embed, seismic_factor: calc.anchorSeismicFactor } : "off",
+                }}
+                results={{
+                  total_load_lbft: +calc.wTotal.toFixed(2),
+                  governing_span_ft: +calc.L_governing.toFixed(2),
+                  num_hangers: calc.numHangers,
+                  per_hanger_load_lb: +calc.perHangerLoad.toFixed(0),
+                  rod_size: calc.rod.dia, rod_capacity_lb: calc.rod.maxLoad, rod_util_pct: +(calc.rodUtil * 100).toFixed(1),
+                  stress_util_pct: +(calc.stressUtil * 100).toFixed(1),
+                  deflection_in: +calc.deflection.toFixed(4),
+                  deflection_util_pct: +(calc.deflectionUtil * 100).toFixed(1),
+                  ...(includeSeismic ? { seismic_Fp_lb: +calc.Fp.toFixed(0), combined_rod_util_pct: +(calc.FpHorizUtil * 100).toFixed(1) } : {}),
+                  ...(includeAnchor ? { anchor_T_util_pct: +(calc.anchorTRatio * 100).toFixed(1), anchor_V_util_pct: +(calc.anchorVRatio * 100).toFixed(1), anchor_interaction: +calc.anchorInteraction.toFixed(2) } : {}),
+                }}
+                context={fieldNotes}
+              />
             </div>
           </div>
         )}
@@ -547,6 +955,32 @@ export default function LeadOnPipeCalculator() {
                   </div>
                 </div>
               </div>
+
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button onClick={() => downloadPumpReport()} style={exportBtnStyle} data-testid="download-pump-md">
+                  <Download style={{ width: 14, height: 14 }} /> EXPORT .MD · SHA256 RECEIPT
+                </button>
+              </div>
+
+              <LeadOnPipeAIPanel
+                mode="pump"
+                inputs={{
+                  nozzle_size: `NPS ${nozzle.nps}"`,
+                  lead_weight_lb: pumpLeadWeight,
+                  moment_arm_in: pumpMomentArm,
+                }}
+                results={{
+                  Fy_lb: +pumpCalc.Fy.toFixed(0),
+                  Fy_allow_lb: nozzle.Fy,
+                  Fy_ratio_pct: +(pumpCalc.Fy_ratio * 100).toFixed(1),
+                  M_ftlb: +pumpCalc.M.toFixed(1),
+                  M_allow_ftlb: nozzle.M_total,
+                  M_ratio_pct: +(pumpCalc.M_ratio * 100).toFixed(1),
+                  sum_of_ratios: +pumpCalc.sumRatios.toFixed(3),
+                  passes_baseline: pumpCalc.passes,
+                }}
+                context={fieldNotes}
+              />
             </div>
           </div>
         )}
@@ -649,6 +1083,22 @@ const selectStyle: React.CSSProperties = {
   ...inputStyle,
   appearance: "none",
   cursor: "pointer",
+};
+
+const exportBtnStyle: React.CSSProperties = {
+  padding: "10px 16px",
+  background: cardDeep,
+  border: `1px solid ${gold}55`,
+  borderRadius: 8,
+  color: gold,
+  fontSize: 11,
+  fontFamily: "'JetBrains Mono', monospace",
+  fontWeight: 700,
+  letterSpacing: "0.08em",
+  cursor: "pointer",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
 };
 
 function pillStyle(active: boolean): React.CSSProperties {
