@@ -14,7 +14,6 @@ import {
   Camera, MessageSquare, Truck,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
-import ToolRail from "@/components/ToolRail";
 import { PLATFORM_URL } from "@/lib/platform";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import { BLOG_POSTS } from "@/data/blogPosts";
@@ -31,12 +30,6 @@ type ToolDef = {
 };
 
 const NUCLEAR_TOOLS: ToolDef[] = [
-  { slug: "rwp-builder",                   label: "RWP Builder",                  desc: "NEW · Radiation Work Permit generator: dose budget, PPE selection, ALARA briefing, signature chain — 10 CFR 835.501", icon: <FileText className="w-5 h-5" />, hot: true, onlyFree: true },
-  { slug: "alara-dose-budget",             label: "ALARA Dose Budget",            desc: "NEW · Per-task collective dose budgeting: estimate vs. actual, trend tracking, AL-1/AL-2 trigger alerts — NRC RG 8.29 / 10 CFR 20.1101(b)", icon: <Activity className="w-5 h-5" />, hot: true, onlyFree: true },
-  { slug: "contamination-mapper",          label: "Contamination Area Mapper",    desc: "NEW · Grid-based survey contamination mapping: hot-spot detection, fixed/removable isopleth, exportable CSM overlay — 10 CFR 835.603 posting", icon: <Grid3x3 className="w-5 h-5" />, hot: true, onlyFree: true },
-  { slug: "smear-rollup",                  label: "Smear/Swipe Rollup",           desc: "NEW · Batch HP smear analysis: gross CPM → net dpm/100cm², removable fraction, location rollup — 10 CFR 835 / NRC RP Handbook pass/fail", icon: <FlaskConical className="w-5 h-5" />, hot: true, onlyFree: true },
-  { slug: "nda-report",                    label: "NDA Report Builder",           desc: "NEW · Non-Destructive Assay report: AI-assisted isotope ID from gamma spectra, container categorization, waste profile — DOE/RW-0006 compliant", icon: <ScanLine className="w-5 h-5" />, hot: true, onlyFree: true },
-  { slug: "lead-on-pipe-calculator",       label: "Lead-on-Pipe Shielding",       desc: "NEW · Lead shielding for piping/pumps: AI-reviewed thickness for Co-60, Cs-137, Ir-192, Ra-226 — buildup factors, weight, surface dose rate", icon: <ShieldCheck className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "dcgl-calculator",               label: "DCGL Calculator",              desc: "C-14, H-3, Tc-99 residual activity clearance per 10 CFR 20.1402", icon: <Radiation className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "wrs-calculator",                label: "WRS / Sign Test",              desc: "MARSSIM Wilcoxon Rank Sum & Sign Test — pass/fail for FSS", icon: <BarChart2 className="w-5 h-5" />, hot: true, onlyFree: true },
   { slug: "sample-size-calculator",        label: "Sample Size Calculator",       desc: "MARSSIM-compliant minimum sample count from survey unit area and DCGL", icon: <Hash className="w-5 h-5" />, onlyFree: true },
@@ -326,7 +319,7 @@ const INNOVATION_FORGE_TOOLS: ToolDef[] = [
   { slug: "tech-stack-advisor",  label: "Tech Stack Advisor",    desc: "8 questions → ranked stack recommendation with trade-off analysis — Next.js, FastAPI, Go, Flutter, React Native, Django — deploy targets and reasoning included", icon: <Code2 className="w-5 h-5" />, hot: true },
 ];
 
-export const CATEGORY_META = [
+const CATEGORY_META = [
   {
     key: "nuclear",
     label: "Nuclear Decommissioning",
@@ -336,8 +329,8 @@ export const CATEGORY_META = [
     glow: "from-primary/10 to-transparent",
     badge: "bg-primary/10 text-primary border-primary/20",
     icon: <Radiation className="w-6 h-6" />,
-    headline: "RWP · ALARA Budget · NDA · Contamination Map · DCGL · MARSSIM · NuDat Live",
-    desc: "34 free tools covering the full nuclear decommissioning lifecycle. NEW: RWP Builder (10 CFR 835.501), ALARA Dose Budget with AL-1/AL-2 triggers, Contamination Area Mapper, Smear/Swipe Rollup, NDA Report Builder with AI isotope ID, and Lead-on-Pipe Shielding. Plus the full standing library — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
+    headline: "DCGL · MARSSIM · ALARA · FSS · Air Sampling · NuDat Live",
+    desc: "28 free tools covering the full nuclear decommissioning lifecycle — DCGL clearance, WRS/Sign Test, ALARA dose, MDA/MDC, DAC/DAC-Hours, Sum of Fractions, waste classification, shielding, smear analysis, scan planning, dose rate & stay time, point & line source geometry, groundwater dose modeling, decay storage, decom cost estimate (with Guardian QS bridge), 50.59 screener, NFPA 72 detector spacing, confined space classification, live NuDat nuclide data, and HP air sample reporting.",
     tools: NUCLEAR_TOOLS,
   },
   {
@@ -682,71 +675,41 @@ export default function Home() {
           <div className="space-y-6">
             {CATEGORY_META.map(cat => (
               <div id={cat.key} key={cat.key} className={`rounded-2xl border bg-card bg-gradient-to-br ${cat.glow} ${cat.border} overflow-hidden transition-all duration-300`}>
-                {/* Category header — compact, no overwhelming wall of text */}
+                {/* Category header */}
                 <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className={`p-2.5 rounded-xl ${cat.bg} ${cat.color} w-fit`}>{cat.icon}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
-                      <span className="text-[10px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{cat.tools.length} tools</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{cat.headline}</p>
+                  <div className="flex-1">
+                    <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{cat.headline}</p>
                   </div>
+                  <p className="text-sm text-muted-foreground max-w-sm sm:text-right hidden sm:block">{cat.desc}</p>
                 </div>
+                <p className="text-sm text-muted-foreground px-5 pt-4 pb-1 sm:hidden leading-relaxed">{cat.desc}</p>
 
-                {/* Long description — collapsed by default; native <details> = accessible + zero JS */}
-                <details className="group/desc px-5 sm:px-7 py-2 border-b border-border/40">
-                  <summary className={`text-xs font-mono cursor-pointer ${cat.color} hover:underline list-none flex items-center gap-1.5 select-none`}>
-                    <span className="inline-block transition-transform group-open/desc:rotate-90">▸</span>
-                    <span>What's in here?</span>
-                  </summary>
-                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{cat.desc}</p>
-                </details>
-
-                {/* Tool tiles — horizontal scroll-snap rail (Netflix-style) */}
-                <div className="px-4 sm:px-6 py-4">
-                  <ToolRail ariaLabel={`${cat.label} tools`}>
-                    {cat.tools.map(tool => (
-                      <button
-                        key={tool.slug}
-                        onClick={() => nav(tool.slug)}
-                        className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group"
-                      >
-                        <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
-                            {tool.hot && (
-                              <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
-                            )}
-                            {tool.onlyFree && (
-                              <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-3">{tool.desc}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </ToolRail>
-                </div>
-
-                {/* Nuclear → Guardian QS bridge crosslink */}
-                {cat.key === "nuclear" && (
-                  <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-primary/25 bg-primary/5 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest">RWP · ALARA BUDGET · DOSE LEDGER · NDA · CMII VAULT → Guardian QS</p>
-                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                        These nuclear tools bridge straight into Guardian QS — RWPs, ALARA dose budgets, smear rollups, and NDA reports flow into the project's CMII Vault as hash-chained Configuration Items, with full sha256 audit trail and quarterly status accounting per CMII Principle 7.
-                      </p>
-                    </div>
-                    <a
-                      href="/guardian-qs/"
-                      className="shrink-0 px-4 py-2 rounded-xl border border-primary/30 text-primary text-xs font-mono font-bold hover:bg-primary/10 transition-colors whitespace-nowrap self-start sm:self-center"
+                {/* Tool tiles */}
+                <div className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {cat.tools.map(tool => (
+                    <button
+                      key={tool.slug}
+                      onClick={() => nav(tool.slug)}
+                      className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group"
                     >
-                      Open Guardian QS ↗
-                    </a>
-                  </div>
-                )}
+                      <div className={`p-1.5 rounded-lg ${cat.bg} ${cat.color} shrink-0 mt-0.5`}>{tool.icon}</div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
+                          {tool.hot && (
+                            <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
+                          )}
+                          {tool.onlyFree && (
+                            <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
 
                 {/* Automation → AutoSpec crosslink */}
                 {cat.key === "mechanical" && (
@@ -833,7 +796,7 @@ export default function Home() {
               {/* Motion & Drives */}
               <div className="px-4 sm:px-6 pt-4 pb-1">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Motion & Drives</p>
-                <ToolRail ariaLabel="AutoSpec Motion & Drives tools">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
                     { href: "/autospec/starter-selector",  label: "Soft-Starter vs VFD Selector",   desc: "Application-based recommendation with cost–benefit scoring",       icon: <Layers className="w-4 h-4" /> },
@@ -845,42 +808,42 @@ export default function Home() {
                     { href: "/autospec/power-factor",      label: "Power Factor Correction",         desc: "Capacitor bank sizing for target PF — IEEE 1459 reactive kVAR",    icon: <TrendingUp className="w-4 h-4" /> },
                     { href: "/autospec/panel-heat",        label: "Panel / Enclosure Heat",          desc: "NEMA 12/4X passive sizing, AC unit BTU/hr — IEC 60890 method",    icon: <Thermometer className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </ToolRail>
+                </div>
               </div>
 
               {/* Robotics & Motion */}
               <div className="px-4 sm:px-6 pt-3 pb-1">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Robotics & Motion</p>
-                <ToolRail ariaLabel="AutoSpec Robotics & Motion tools">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { href: "/autospec/robot-joint",          label: "Robot Joint Torque",              desc: "Gravity + inertial torque demand per axis — ISO 9283 method",                                                    icon: <Cpu className="w-4 h-4" /> },
                     { href: "/autospec/motion-profile",        label: "Trapezoidal Motion Profile",      desc: "Move time, peak velocity, acceleration distance, torque RMS",                                                     icon: <TrendingUp className="w-4 h-4" /> },
                     { href: "/autospec/robot-safety-distance", label: "ISO 13855 Safety Distance",       desc: "Min safety device placement for light curtains, scanners, and mats — ISO 13855:2010",                             icon: <ShieldCheck className="w-4 h-4" /> },
                     { href: "/autospec/cobot-pfl",             label: "Cobot PFL Checker",               desc: "ISO/TS 15066 power & force limiting — transient and quasi-static contact force vs. biomechanical limits by body region", icon: <Shield className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </ToolRail>
+                </div>
               </div>
 
               {/* Process Control & Safety */}
               <div className="px-4 sm:px-6 pt-3 pb-4">
                 <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Process Control & Functional Safety</p>
-                <ToolRail ariaLabel="AutoSpec Process Control & Functional Safety tools">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { href: "/autospec/pid-tuning",          label: "PID Loop Tuning",                     desc: "FOPDT step-test → Z-N, Cohen-Coon, IMC, SIMC — DCS/PLC parameter translation",                                   icon: <Settings className="w-4 h-4" /> },
                     { href: "/autospec/control-valve-cv",    label: "Control Valve Cv Sizing",             desc: "ANSI/ISA 75.01 liquid, gas & steam sizing · choked flow detection · standard Cv selection",                       icon: <Gauge className="w-4 h-4" /> },
@@ -896,15 +859,15 @@ export default function Home() {
                     { href: "/autospec/iec60079-14-install", label: "IEC 60079-14 Ex Installation",        desc: "IEC 60079-14 Ed. 5 · Ex marking EPL/zone/T-class/gas group · cable gland selection · 55-item inspection checklist",icon: <ShieldCheck className="w-4 h-4" /> },
                     { href: "/autospec/epa-rmp-screening",   label: "EPA RMP / 40 CFR Part 68 Screening",  desc: "40 CFR §68.130 TQ screening · Program 1/2/3 classification · worst-case release qty · ERPG-2 toxic endpoints",      icon: <ShieldAlert className="w-4 h-4" /> },
                   ].map(tool => (
-                    <a key={tool.href} href={tool.href} className="w-full h-full flex items-start gap-3 p-3 rounded-xl text-left bg-background/40 hover:bg-foreground/5 border border-border/40 hover:border-border transition-colors group">
+                    <a key={tool.href} href={tool.href} className="flex items-start gap-3 p-3 rounded-xl text-left hover:bg-foreground/5 transition-colors group">
                       <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0 mt-0.5">{tool.icon}</div>
                       <div className="min-w-0">
                         <span className="text-sm font-semibold text-foreground group-hover:text-blue-400 transition-colors leading-tight block">{tool.label}</span>
-                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-3">{tool.desc}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tool.desc}</p>
                       </div>
                     </a>
                   ))}
-                </ToolRail>
+                </div>
               </div>
             </div>
 
