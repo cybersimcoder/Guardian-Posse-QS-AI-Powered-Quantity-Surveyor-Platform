@@ -409,9 +409,9 @@ export default function Nav() {
             </div>
           </button>
 
-          {/* Center nav — scrollable categories, fills middle */}
-          <div className="hidden lg:flex flex-1 min-w-0 overflow-hidden items-center">
-            <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
+          {/* Center nav — scrollable categories, fills middle. Right-edge fade hints at hidden tabs. */}
+          <div className="hidden lg:flex flex-1 min-w-0 items-center relative">
+            <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide w-full pr-6">
             {CATEGORIES.map(cat => {
               const isOpen = activeCategory === cat.key;
               const isCatActive = activeCategoryKey === cat.key;
@@ -419,14 +419,14 @@ export default function Nav() {
                 <div key={cat.key} className="relative">
                   <button
                     onClick={(e) => toggleCategory(cat.key, e)}
-                    className={`flex items-center gap-1 px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 ${
+                    className={`flex items-center gap-1 px-2.5 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-150 whitespace-nowrap ${
                       isOpen || isCatActive
                         ? "text-primary bg-primary/10"
                         : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                     }`}
                   >
                     {cat.label}
-                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   {isOpen && (
@@ -504,6 +504,8 @@ export default function Nav() {
               );
             })}
             </div>
+            {/* fade-edge to indicate horizontal scroll for additional tabs */}
+            <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent" />
           </div>
 
           {/* Pro Tools dropdown — pinned, always visible */}
@@ -544,58 +546,60 @@ export default function Nav() {
               )}
             </div>
 
-          {/* Right side — shrink-0 so it never yields to center overflow */}
+          {/* Right side — TOP_LINKS gated to xl+ so category tabs have room at lg/1280px */}
           <div className="hidden lg:flex items-center gap-1 shrink-0">
-            {TOP_LINKS.map(l => (
-              <button
-                key={l.path}
-                onClick={() => navigate(l.path)}
-                className={`px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-200 ${
-                  isTopActive(l.path)
-                    ? "text-primary bg-primary/10"
-                    : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
+            <div className="hidden 2xl:flex items-center gap-1">
+              {TOP_LINKS.map(l => (
+                <button
+                  key={l.path}
+                  onClick={() => navigate(l.path)}
+                  className={`px-3 py-2 text-xs font-mono font-bold rounded-lg transition-all duration-200 whitespace-nowrap ${
+                    isTopActive(l.path)
+                      ? "text-primary bg-primary/10"
+                      : "text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
             <a
               href="/autospec/"
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-emerald-400/30 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 hover:border-emerald-400/60 transition-all"
+              className="hidden xl:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-emerald-400/30 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 hover:border-emerald-400/60 transition-all whitespace-nowrap"
               title="AutoSpec — Automation Engineering Calculators"
             >
               AUTOSPEC ↗
             </a>
             <a
               href={PLATFORM_URL}
-              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
+              className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               Try Kojie →
             </a>
           </div>
 
-          {/* Search trigger — desktop */}
+          {/* Search trigger — xl+ only so categories have room at lg/1280px */}
           <button
             onClick={() => document.dispatchEvent(new CustomEvent("open-global-search"))}
             title="Search calculators (⌘K)"
-            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 text-muted-foreground hover:text-foreground hover:border-border hover:bg-white/5 transition-colors ml-1 text-[11px] font-mono"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 text-muted-foreground hover:text-foreground hover:border-border hover:bg-white/5 transition-colors ml-1 text-[11px] font-mono"
           >
             <Search className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Search</span>
-            <kbd className="hidden xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[9px]">⌘K</kbd>
+            <span className="hidden 2xl:inline">Search</span>
+            <kbd className="hidden 2xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[9px]">⌘K</kbd>
           </button>
 
-          {/* Theme toggle — desktop */}
+          {/* Theme toggle — xl+ */}
           <button
             onClick={toggleTheme}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors ml-1"
+            className="hidden xl:flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/8 transition-colors ml-1"
           >
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* Language switcher — desktop */}
-          <LanguageSwitcher className="hidden lg:inline-flex ml-1" />
+          {/* Language switcher — xl+ */}
+          <LanguageSwitcher className="hidden xl:inline-flex ml-1" />
 
           {/* Mobile search icon */}
           <button
