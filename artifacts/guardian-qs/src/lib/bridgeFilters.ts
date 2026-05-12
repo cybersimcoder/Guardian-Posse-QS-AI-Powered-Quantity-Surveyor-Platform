@@ -19,6 +19,7 @@
 import type {
   ArcFlashBridge, MtbfBridge, ComplianceBridge,
   HotspotBridge, DoseRateBridge, AirSampleBridge,
+  Iso14971Bridge, CfrPart11Bridge,
 } from "./bridgeReaders";
 
 /**
@@ -79,4 +80,24 @@ export function isActionableDoseRate(d: DoseRateBridge): boolean {
  */
 export function hasRealCedeAirSample(d: AirSampleBridge): boolean {
   return d.totalDacHrs > 0 || d.cedeEstimate_mrem > 0;
+}
+
+/**
+ * Risk Register surfaces an ISO 14971 bridge only when the calculated risk
+ * region is *not* broadly acceptable. ALARP and intolerable are both
+ * Risk-Register-worthy per ISO 14971 §7 — ALARP requires documented
+ * cost/benefit justification, intolerable forbids release entirely.
+ */
+export function isElevatedIso14971Risk(d: Iso14971Bridge): boolean {
+  return d.region !== "acceptable";
+}
+
+/**
+ * Compliance Dashboard surfaces a Part 11 bridge only when the assessor
+ * concludes the system is *not* Inspection-Ready. A clean run (verdict =
+ * "Inspection-Ready", inspectionReady = true) is informational only and
+ * does not need to nag the dashboard reviewer.
+ */
+export function isPart11NotInspectionReady(d: CfrPart11Bridge): boolean {
+  return !d.inspectionReady;
 }

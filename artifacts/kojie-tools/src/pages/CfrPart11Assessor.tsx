@@ -1,6 +1,14 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
-import { ClipboardCheck, Info, CheckCircle2, XCircle, Circle } from "lucide-react";
+import { ClipboardCheck, Info, CheckCircle2, XCircle, Circle, Sparkles } from "lucide-react";
+import {
+  bridgeCfrPart11,
+  bridgeFdaPathway,
+  bridgeIso14971,
+  type FdaPathwayBridgeData,
+  type Iso14971BridgeData,
+  type Part11Verdict,
+} from "@/lib/calcDataBridge";
 
 type Status = "met" | "partial" | "not-met" | "na";
 
@@ -43,29 +51,108 @@ const STATUS_META: Record<Status, { label: string; color: string; bg: string; ic
   na:        { label: "N/A",         color: "text-muted-foreground", bg: "bg-background border-border",       icon: Circle,        weight: 0.0 },
 };
 
+// Default Part 11 inspection threshold (FDA Guidance 2003 — predicate-rule
+// based scoping). Context bridges below can raise it for higher-risk routes.
+const DEFAULT_PASS_THRESHOLD = 90;
+
+// Context-aware threshold: PMA software ships into life-critical use, so the
+// bar is 95 %; Class I Exempt drops to 80 %; an open ISO 14971 intolerable
+// risk adds +5 pt regardless of pathway. Capped at 99 % (perfect score is
+// not realistic for live systems and would dead-letter the verdict).
+function recommendedThreshold(
+  fda: FdaPathwayBridgeData | null,
+  iso: Iso14971BridgeData | null,
+): { threshold: number; reasons: string[] } {
+  let t = DEFAULT_PASS_THRESHOLD;
+  const reasons: string[] = [];
+  if (fda?.pathway === "PMA") { t = 95; reasons.push("PMA pathway → 95 % bar (Class III, life-critical)"); }
+  else if (fda?.pathway === "Class I Exempt") { t = 80; reasons.push("Class I Exempt → 80 % bar (general controls only)"); }
+  else if (fda?.pathway === "510(k)" || fda?.pathway === "De Novo") { reasons.push(`${fda.pathway} pathway → 90 % bar (default)`); }
+  else if (fda?.pathway === "Pre-Submission Recommended") { reasons.push("Pre-Submission pending → 90 % bar (provisional)"); }
+  if (iso?.region === "intolerable") { t = Math.min(99, t + 5); reasons.push("ISO 14971 intolerable risk open → +5 pt"); }
+  return { threshold: t, reasons };
+}
+
+function pickVerdict(pct: number, threshold: number) {
+  // Material-Gaps band is always 20 pt below the inspection threshold so the
+  // three-band shape is preserved as the threshold slides (90/70 → 95/75 → 80/60).
+  const materialBar = Math.max(0, threshold - 20);
+  if (pct >= threshold)   return { label: "Inspection-Ready" as Part11Verdict, color: "text-emerald-300", bg: "bg-emerald-500/15 border-emerald-500/40" };
+  if (pct >= materialBar) return { label: "Material Gaps"    as Part11Verdict, color: "text-amber-300",   bg: "bg-amber-500/15 border-amber-500/40" };
+  return                          { label: "Significant Risk" as Part11Verdict, color: "text-rose-300",    bg: "bg-rose-500/15 border-rose-500/40" };
+}
+
 export default function CfrPart11Assessor() {
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
 
   const setStatus = (id: string, s: Status) => setStatuses(prev => ({ ...prev, [id]: s }));
 
+  // ── Read upstream Kojie bridges (intra-Kojie context) ─────────────────────
+  // Re-read on every render is fine: bridge.load() is a memoised localStorage
+  // hit. We store in state so an unrelated localStorage write (e.g. another
+  // tab) doesn't drift the UI mid-session — but we refresh on focus.
+  const [fda, setFda] = useState<FdaPathwayBridgeData | null>(() => bridgeFdaPathway.load());
+  const [iso, setIso] = useState<Iso14971BridgeData | null>(() => bridgeIso14971.load());
+  useEffect(() => {
+    const refresh = () => { setFda(bridgeFdaPathway.load()); setIso(bridgeIso14971.load()); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
+
+  const ctx = useMemo(() => recommendedThreshold(fda, iso), [fda, iso]);
+
+  // Treat an unanswered control identically to "not-met" everywhere — score,
+  // counts, and failedControls all use the same `effective(c)` mapping so the
+  // bridge payload is internally consistent (verdict severity is always
+  // accompanied by matching failed-control detail). Conservative-by-default:
+  // an inspector arriving at a half-filled assessment should see the gaps.
+  const effective = (id: string): Status => (statuses[id] ?? "not-met");
+
   const score = useMemo(() => {
-    const applicable = CONTROLS.filter(c => statuses[c.id] !== "na");
-    const earned = applicable.reduce((sum, c) => sum + STATUS_META[statuses[c.id] ?? "not-met"].weight, 0);
+    const applicable = CONTROLS.filter(c => effective(c.id) !== "na");
+    const earned = applicable.reduce((sum, c) => sum + STATUS_META[effective(c.id)].weight, 0);
     const total = applicable.length;
     const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
     const counts = {
-      met:       CONTROLS.filter(c => statuses[c.id] === "met").length,
-      partial:   CONTROLS.filter(c => statuses[c.id] === "partial").length,
-      "not-met": CONTROLS.filter(c => statuses[c.id] === "not-met").length,
-      na:        CONTROLS.filter(c => statuses[c.id] === "na").length,
+      met:       CONTROLS.filter(c => effective(c.id) === "met").length,
+      partial:   CONTROLS.filter(c => effective(c.id) === "partial").length,
+      "not-met": CONTROLS.filter(c => effective(c.id) === "not-met").length,
+      na:        CONTROLS.filter(c => effective(c.id) === "na").length,
       unanswered:CONTROLS.filter(c => !statuses[c.id]).length,
     };
     return { earned, total, pct, counts };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statuses]);
 
-  const verdict = score.pct >= 90 ? { label: "Inspection-Ready", color: "text-emerald-300", bg: "bg-emerald-500/15 border-emerald-500/40" }
-                : score.pct >= 70 ? { label: "Material Gaps",    color: "text-amber-300",   bg: "bg-amber-500/15 border-amber-500/40" }
-                :                    { label: "Significant Risk",color: "text-rose-300",    bg: "bg-rose-500/15 border-rose-500/40" };
+  const verdict = pickVerdict(score.pct, ctx.threshold);
+
+  // ── Bridge → Guardian Compliance Dashboard ────────────────────────────────
+  // Verdict is derived from the *context-aware* threshold so the Guardian
+  // banner inherits the same severity Kojie surfaces. failedControls feeds
+  // the "outstanding remediation" section of the dashboard panel — and is
+  // built from the same `effective()` mapping as the bucket counts so the
+  // reader invariant `failedControls.length === partialCount + notMetCount`
+  // always holds (no severe-verdict-with-empty-controls drift).
+  useEffect(() => {
+    const applicableCount = CONTROLS.length - score.counts.na;
+    if (applicableCount === 0) return;  // nothing to assert yet — skip save
+    const failedControls = CONTROLS
+      .filter(c => effective(c.id) === "partial" || effective(c.id) === "not-met")
+      .map(c => ({ id: c.id, cfr: c.cfr, category: c.category, status: effective(c.id) as "partial" | "not-met" }));
+    bridgeCfrPart11.save({
+      totalControls:    CONTROLS.length,
+      applicableCount,
+      metCount:         score.counts.met,
+      partialCount:     score.counts.partial,
+      notMetCount:      score.counts["not-met"],
+      naCount:          score.counts.na,
+      weightedScorePct: score.pct,
+      verdict:          verdict.label,
+      inspectionReady:  verdict.label === "Inspection-Ready",
+      failedControls,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statuses, score, verdict.label]);
 
   const grouped = useMemo(() => {
     const g: Record<Control["category"], Control[]> = {
@@ -116,7 +203,54 @@ export default function CfrPart11Assessor() {
             <Tag k="na"       n={score.counts.na}      />
             <span className="opacity-60">· {score.counts.unanswered} unanswered</span>
           </div>
+          <div className="mt-3 pt-3 border-t border-white/10 text-[11px] font-mono opacity-80">
+            Inspection-Ready threshold: <span className="text-foreground font-bold">{ctx.threshold} %</span>
+            <span className="opacity-60"> · Material-Gaps band: ≥ {Math.max(0, ctx.threshold - 20)} %</span>
+          </div>
         </div>
+
+        {/* CONTEXT-AWARE THRESHOLD — driven by FDA Pathway + ISO 14971 bridges */}
+        {(fda || iso) && (
+          <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4">
+            <div className="flex items-start gap-2">
+              <Sparkles className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="text-xs font-mono uppercase tracking-wider text-cyan-300">
+                  Context-Aware Threshold ({ctx.threshold} %)
+                </div>
+                <div className="text-xs text-cyan-100/90">
+                  The pass bar above is auto-tuned from your latest decisions in the FDA Pathway Selector
+                  and the ISO 14971 Risk Matrix. Re-run either tool to update.
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2 text-[11px] font-mono">
+                  {fda && (
+                    <div className="bg-background/40 rounded px-2 py-1.5 border border-white/5">
+                      <div className="opacity-60">FDA Pathway</div>
+                      <div className="text-cyan-200">{fda.pathway} · Class {fda.deviceClass}</div>
+                    </div>
+                  )}
+                  {iso && (
+                    <div className="bg-background/40 rounded px-2 py-1.5 border border-white/5">
+                      <div className="opacity-60">ISO 14971</div>
+                      <div className={iso.region === "intolerable" ? "text-rose-300" : iso.region === "alarp" ? "text-amber-300" : "text-emerald-300"}>
+                        {iso.region.toUpperCase()} · S{iso.severity} × P{iso.probability} = {iso.score}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {ctx.reasons.length > 0 && (
+                  <ul className="space-y-1 text-[11px] text-cyan-100/80">
+                    {ctx.reasons.map((r, i) => (
+                      <li key={i} className="flex items-start gap-1.5">
+                        <span className="opacity-60 font-mono">·</span><span>{r}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* CONTROLS */}
         {(Object.keys(grouped) as Control["category"][]).map(cat => (

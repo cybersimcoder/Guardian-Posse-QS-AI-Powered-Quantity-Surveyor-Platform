@@ -718,3 +718,132 @@ export const bridgeWasteManifest = makeBridge<WasteManifestBridgeData>(K_WASTE_M
   && d.isotopes.every(i =>
     i && typeof i === "object"
     && v.nonEmptyStr(i.symbol) && v.nonNegNum(i.conc_Ci_m3) && v.str(i.material)));
+
+// ─── Biomedical Engineering Bridges ─────────────────────────────────────────
+// Three writer-side bridges that link the biomed quartet of calculators
+// (FDA Pathway, ISO 14971 Risk Matrix, 21 CFR Part 11 Assessor) to each
+// other inside Kojie *and* across to Guardian QS (Risk Register +
+// Compliance Dashboard). Same makeBridge factory + 24 h TTL + writer-side
+// dev assertion as every other bridge in this module.
+
+// ── FDA Pathway Selector → 21 CFR Part 11 Assessor (intra-Kojie) ────────────
+// Pathway controls how strictly the Part 11 assessor scores: PMA software
+// is held to a higher inspection-readiness bar than 510(k); Class I Exempt
+// devices typically don't need the full Part 11 stack. The bridge carries
+// the four user inputs the pathway decision tree depends on so the
+// downstream consumer can recompute the recommended threshold.
+export type FdaPathwayLabel =
+  | "Class I Exempt" | "510(k)" | "De Novo" | "PMA" | "Pre-Submission Recommended";
+
+export interface FdaPathwayBridgeData {
+  pathway:     FdaPathwayLabel;
+  deviceClass: "I" | "II" | "III";
+  predicate:   "yes" | "no" | "unsure";
+  novel:       boolean;
+  lifeSupport: boolean;
+  exempt:      boolean;
+}
+
+const K_FDA_PATHWAY = "kojie_bridge_fda_pathway";
+
+const FDA_PATHWAY_VALUES: readonly FdaPathwayLabel[] = [
+  "Class I Exempt", "510(k)", "De Novo", "PMA", "Pre-Submission Recommended",
+];
+
+export const bridgeFdaPathway = makeBridge<FdaPathwayBridgeData>(K_FDA_PATHWAY, "bridgeFdaPathway", (d) =>
+  FDA_PATHWAY_VALUES.includes(d.pathway as FdaPathwayLabel)
+  && (d.deviceClass === "I" || d.deviceClass === "II" || d.deviceClass === "III")
+  && (d.predicate === "yes" || d.predicate === "no" || d.predicate === "unsure")
+  && v.bool(d.novel) && v.bool(d.lifeSupport) && v.bool(d.exempt)
+  // Coherence: Class I Exempt pathway requires Class I + exempt flag set
+  // (FdaPathwaySelector only emits this label when both are true).
+  && (d.pathway !== "Class I Exempt" || (d.deviceClass === "I" && d.exempt))
+  // PMA pathway requires Class III (non-Class-III PMA is impossible per
+  // the writer's decide() — life-support alone does not auto-route to PMA).
+  && (d.pathway !== "PMA" || d.deviceClass === "III"));
+
+// ── ISO 14971 Risk Matrix → Guardian Risk Register + Part 11 Assessor ───────
+// Severity and probability are 1–5 ordinals (S1..S5, P1..P5). Region is the
+// three-band ISO 14971 Annex C acceptability classification computed from
+// (severity, probability) via a fixed lookup. score === severity*probability.
+export type Iso14971Region = "acceptable" | "alarp" | "intolerable";
+
+export interface Iso14971BridgeData {
+  severity:    number;       // 1..5
+  probability: number;       // 1..5
+  region:      Iso14971Region;
+  score:       number;       // severity * probability
+}
+
+const K_ISO_14971 = "kojie_bridge_iso14971";
+
+export const bridgeIso14971 = makeBridge<Iso14971BridgeData>(K_ISO_14971, "bridgeIso14971", (d) =>
+  v.posInt(d.severity) && d.severity >= 1 && d.severity <= 5
+  && v.posInt(d.probability) && d.probability >= 1 && d.probability <= 5
+  && (d.region === "acceptable" || d.region === "alarp" || d.region === "intolerable")
+  && v.posInt(d.score)
+  && d.score === d.severity * d.probability
+  // Region must agree with the writer's classify() invariants:
+  //   intolerable when (S=5,P≥3) OR (S=4,P≥4) OR score≥15
+  //   alarp       when score in [6,14] and not intolerable
+  //   acceptable  otherwise
+  && (() => {
+    const intolerable = (d.severity === 5 && d.probability >= 3)
+                     || (d.severity === 4 && d.probability >= 4)
+                     || d.score >= 15;
+    const alarp       = !intolerable && d.score >= 6;
+    return d.region === (intolerable ? "intolerable" : alarp ? "alarp" : "acceptable");
+  })());
+
+// ── 21 CFR Part 11 Assessor → Guardian Compliance Dashboard ─────────────────
+// Weighted score = (met + 0.5*partial) / applicable, where
+// applicable = met + partial + notMet (N/A excluded from denominator).
+// inspectionReady ⇔ verdict === "Inspection-Ready" (writer maps score ≥ 90 →
+// Inspection-Ready, ≥ 70 → Material Gaps, else Significant Risk; the bridge
+// only enforces the verdict ⇔ inspectionReady identity, not the numeric
+// thresholds, so the consumer can recompute against context-aware bars).
+export type Part11Verdict = "Inspection-Ready" | "Material Gaps" | "Significant Risk";
+
+export interface Part11FailedControl {
+  id:       string;        // e.g. "11.10e"
+  cfr:      string;        // e.g. "§11.10(e)"
+  category: string;        // "Audit Trail" / "E-Signature" / etc.
+  status:   "partial" | "not-met";
+}
+
+export interface CfrPart11BridgeData {
+  totalControls:     number;     // length of the assessor's control list (16)
+  applicableCount:   number;     // met + partial + notMet
+  metCount:          number;
+  partialCount:      number;
+  notMetCount:       number;
+  naCount:           number;
+  weightedScorePct:  number;     // 0..100, integer
+  verdict:           Part11Verdict;
+  inspectionReady:   boolean;
+  failedControls:    Part11FailedControl[];   // partial + notMet, in display order
+}
+
+const K_CFR_PART_11 = "kojie_bridge_cfr_part11";
+
+const PART11_VERDICTS: readonly Part11Verdict[] = ["Inspection-Ready", "Material Gaps", "Significant Risk"];
+
+export const bridgeCfrPart11 = makeBridge<CfrPart11BridgeData>(K_CFR_PART_11, "bridgeCfrPart11", (d) =>
+  v.nonNegInt(d.totalControls) && d.totalControls > 0
+  && v.nonNegInt(d.applicableCount) && v.nonNegInt(d.metCount)
+  && v.nonNegInt(d.partialCount) && v.nonNegInt(d.notMetCount) && v.nonNegInt(d.naCount)
+  && v.nonNegInt(d.weightedScorePct) && d.weightedScorePct <= 100
+  && PART11_VERDICTS.includes(d.verdict as Part11Verdict)
+  && v.bool(d.inspectionReady)
+  && Array.isArray(d.failedControls)
+  // Bucket arithmetic: applicable = met + partial + notMet; total = applicable + na
+  && d.applicableCount === d.metCount + d.partialCount + d.notMetCount
+  && d.totalControls   === d.applicableCount + d.naCount
+  // Verdict ⇔ inspectionReady identity (single source of truth)
+  && d.inspectionReady === (d.verdict === "Inspection-Ready")
+  // failedControls must equal partial + notMet count
+  && d.failedControls.length === d.partialCount + d.notMetCount
+  && d.failedControls.every(c =>
+    c && typeof c === "object"
+    && v.nonEmptyStr(c.id) && v.nonEmptyStr(c.cfr) && v.nonEmptyStr(c.category)
+    && (c.status === "partial" || c.status === "not-met")));

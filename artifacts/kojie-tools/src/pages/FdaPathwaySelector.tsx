@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import { FileSearch, Info, ArrowRight } from "lucide-react";
+import { bridgeFdaPathway } from "@/lib/calcDataBridge";
 
 type DeviceClass = "I" | "II" | "III";
 type Predicate = "yes" | "no" | "unsure";
@@ -158,6 +159,22 @@ export default function FdaPathwaySelector() {
     [cls, predicate, novel, lifeSupport, exempt],
   );
   const style = COLOR_STYLES[result.color];
+
+  // ── Bridge → 21 CFR Part 11 Assessor (intra-Kojie) and Guardian QS ────────
+  // The pathway choice gates how strict the Part 11 inspection threshold
+  // should be (PMA → 95 %, 510(k)/De Novo → 90 %, Class I Exempt → 80 %).
+  // Save the four user inputs that drive decide() so the consumer can
+  // recompute the recommendation if its threshold logic ever changes.
+  useEffect(() => {
+    bridgeFdaPathway.save({
+      pathway:     result.pathway,
+      deviceClass: cls,
+      predicate,
+      novel:       novel === "yes",
+      lifeSupport: lifeSupport === "yes",
+      exempt,
+    });
+  }, [result.pathway, cls, predicate, novel, lifeSupport, exempt]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">

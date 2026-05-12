@@ -10,7 +10,7 @@ import {
   BarChart3, Edit2, Trash2, Filter, ArrowUpDown, Loader2,
   Download, BookOpen, DollarSign, Calendar, ChevronRight,
   CheckSquare, Square, Info, ArrowRight, FileWarning, GitBranch, ExternalLink,
-  ShieldX, Zap, Server,
+  ShieldX, Zap, Server, HeartPulse,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,10 +24,10 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 // Cross-app bridge readers (kojie_bridge_*) — schema + physical/regulatory
 // invariant validation centralized in src/lib/bridgeReaders.ts.
 import {
-  readComplianceBridge, readArcFlashBridge, readMtbfBridge,
-  type ComplianceBridge, type ArcFlashBridge, type MtbfBridge,
+  readComplianceBridge, readArcFlashBridge, readMtbfBridge, readIso14971Bridge,
+  type ComplianceBridge, type ArcFlashBridge, type MtbfBridge, type Iso14971Bridge,
 } from "@/lib/bridgeReaders";
-import { isHighCatArcFlash, isCriticalMtbf } from "@/lib/bridgeFilters";
+import { isHighCatArcFlash, isCriticalMtbf, isElevatedIso14971Risk } from "@/lib/bridgeFilters";
 
 type ProbabilityLevel = 1 | 2 | 3 | 4 | 5;
 type ImpactLevel = 1 | 2 | 3 | 4 | 5;
@@ -482,6 +482,73 @@ export default function RiskRegister() {
     try { localStorage.removeItem("kojie_bridge_mtbf"); } catch {}
     setMtbfBridge(null);
   };
+
+  // ── ISO 14971 medical-device risk bridge from Kojie (cross-app) ───────────
+  // Schema/invariant validation in src/lib/bridgeReaders.ts. Local filter:
+  // surface only when region != "acceptable" — both ALARP (cost/benefit
+  // justification required per §7.4) and intolerable (release forbidden) are
+  // Risk-Register-worthy. Predicate centralised in lib/bridgeFilters.ts.
+  const readIso14971ForRisk = (): Iso14971Bridge | null => {
+    const d = readIso14971Bridge();
+    if (!d) return null;
+    if (!isElevatedIso14971Risk(d)) return null;
+    return d;
+  };
+  const [iso14971Bridge, setIso14971Bridge] = useState<Iso14971Bridge | null>(() => readIso14971ForRisk());
+  const importIso14971Risk = () => {
+    if (!iso14971Bridge) return;
+    const intolerable = iso14971Bridge.region === "intolerable";
+    // Map ISO 14971 5×5 → Guardian's 5×5 register directly (same scale).
+    setForm({
+      ...EMPTY_FORM,
+      title: `Medical-device risk — ${intolerable ? "INTOLERABLE" : "ALARP"} (S${iso14971Bridge.severity}×P${iso14971Bridge.probability} = ${iso14971Bridge.score})`,
+      category: "safety",
+      probability: iso14971Bridge.probability as ProbabilityLevel,
+      impact: iso14971Bridge.severity as ImpactLevel,
+      description:
+        `Medical-device risk bridged from Kojie ISO 14971 Risk Matrix.\n\n` +
+        `Risk region: ${intolerable ? "Intolerable" : "ALARP (As Low As Reasonably Practicable)"}.\n` +
+        `Severity (S): ${iso14971Bridge.severity} / 5  ·  Probability (P): ${iso14971Bridge.probability} / 5  ·  Score: ${iso14971Bridge.score}.\n\n` +
+        (intolerable
+          ? `ISO 14971 §7 prohibits release while an intolerable risk is open. Risk-control measures are REQUIRED before market clearance; re-evaluate region after mitigation.`
+          : `ISO 14971 §7.4 requires reducing risk to As Low As Reasonably Practicable, with documented cost/benefit justification for each residual risk.`),
+      mitigation: intolerable
+        ? `1) Halt release/deployment until risk is reduced. 2) Apply risk-control hierarchy per §7.1: inherent safety by design > protective measures > information for safety. 3) Re-run ISO 14971 matrix after mitigation; document residual risk and benefit/risk analysis.`
+        : `1) Apply risk-control measures and re-evaluate against the ISO 14971 matrix. 2) Document cost/benefit justification per §7.4 if residual risk remains in ALARP. 3) Capture in the Risk Management File (RMF) for technical-file inclusion.`,
+      owner: "Risk Management Lead",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissIso14971Bridge = () => {
+    try { localStorage.removeItem("kojie_bridge_iso14971"); } catch {}
+    setIso14971Bridge(null);
+  };
+
+  // ── Cross-app bridge refresh hygiene ──────────────────────────────────────
+  // All four kojie_bridge_* readers above are seeded once via useState's
+  // initialiser, which means a write from another tab (Kojie open in tab B)
+  // would not surface here until a hard reload. Re-read on `focus` (user
+  // returns to this tab) and on `storage` (cross-tab write — the tab that
+  // *fires* a storage event is itself the active one, but the listener
+  // catches updates *received* in inactive tabs that the user later focuses).
+  // Dismissing a bridge clears its localStorage key, so the read returns null
+  // and the banner stays hidden until the source recomputes.
+  useEffect(() => {
+    const refresh = () => {
+      setComplianceBridge(readComplianceForRisk());
+      setArcFlashBridge(readArcFlashForRisk());
+      setMtbfBridge(readMtbfForRisk());
+      setIso14971Bridge(readIso14971ForRisk());
+    };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [newAction, setNewAction] = useState("");
   const [heatFilter, setHeatFilter] = useState<{ p: number; i: number } | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -842,6 +909,47 @@ export default function RiskRegister() {
               </a>
               <span className="text-[10px] font-mono text-muted-foreground">
                 {t("bridges.mtbf.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - mtbfBridge._ts) / 60000)) })}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── ISO 14971 medical-device risk bridge banner (cross-app) ─── */}
+      {iso14971Bridge && (
+        <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <HeartPulse className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">
+                ISO 14971 medical-device risk — {iso14971Bridge.region === "intolerable" ? "INTOLERABLE" : "ALARP"}
+              </h3>
+              <button onClick={dismissIso14971Bridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              {iso14971Bridge.region === "intolerable"
+                ? `An intolerable medical-device risk is open in the Kojie ISO 14971 Risk Matrix. Per ISO 14971 §7, release is prohibited until risk-control measures reduce the region.`
+                : `An ALARP medical-device risk is open in the Kojie ISO 14971 Risk Matrix. Documented cost/benefit justification is required per ISO 14971 §7.4 before residual risk is accepted.`}
+            </p>
+            <p className="text-[11px] text-muted-foreground/80 mb-2">
+              <span className="font-mono uppercase">Severity × Probability:</span>{" "}
+              <span className="font-mono text-cyan-300">S{iso14971Bridge.severity} × P{iso14971Bridge.probability} = {iso14971Bridge.score}</span>
+              {" · "}
+              <span className="font-mono">Region: {iso14971Bridge.region}</span>
+            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" onClick={importIso14971Risk}
+                      className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> Add as Risk
+              </Button>
+              <a href={`${window.location.origin}/kojie-tools/iso-14971-risk-matrix`} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-300 hover:underline">
+                Open ISO 14971 Matrix <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                bridged {Math.max(0, Math.round((Date.now() - iso14971Bridge._ts) / 60000))} min ago
               </span>
             </div>
           </div>

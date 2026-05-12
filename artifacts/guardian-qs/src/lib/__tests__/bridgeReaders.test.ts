@@ -320,10 +320,11 @@ describe("structural failures — JSON, TTL, _ts shape", () => {
 
 describe("introspectBridges()", () => {
   it("registry covers exactly the expected number of bridges", () => {
-    // 23 kojie writers + 2 autospec = 25 forward bridges. This count is a
-    // canary: a new bridge MUST register here before it ships, so the
-    // Active Bridges card on Program Dashboard surfaces it automatically.
-    expect(BRIDGE_REGISTRY_COUNT).toBe(25);
+    // 23 kojie writers + 2 autospec + 3 biomed (ISO 14971, FDA Pathway,
+    // 21 CFR Part 11) = 28 forward bridges. This count is a canary: a new
+    // bridge MUST register here before it ships, so the Active Bridges card
+    // on Program Dashboard surfaces it automatically.
+    expect(BRIDGE_REGISTRY_COUNT).toBe(28);
   });
 
   it("reports `empty` for bridges that have never been written", () => {
@@ -476,5 +477,138 @@ describe("AutoSpec bridges (R12 invariants)", () => {
     });
     const row = introspectBridges().find(r => r.key === "autospec_bridge_psm_applicability");
     expect(row?.status).toBe("valid");
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5) Biomed quartet — ISO 14971, FDA Pathway, 21 CFR Part 11.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { readIso14971Bridge, readCfrPart11Bridge } from "../bridgeReaders";
+import { isElevatedIso14971Risk, isPart11NotInspectionReady } from "../bridgeFilters";
+
+describe("readIso14971Bridge() — region invariants", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("accepts a valid acceptable region payload", () => {
+    localStorage.setItem("kojie_bridge_iso14971", JSON.stringify({
+      severity: 2, probability: 2, region: "acceptable", score: 4, _ts: Date.now(),
+    }));
+    const d = readIso14971Bridge();
+    expect(d).not.toBeNull();
+    expect(d!.region).toBe("acceptable");
+  });
+
+  it("rejects payloads where region disagrees with score (writer/reader drift)", () => {
+    // S=5,P=3 → score=15 → must be 'intolerable', not 'alarp'
+    localStorage.setItem("kojie_bridge_iso14971", JSON.stringify({
+      severity: 5, probability: 3, region: "alarp", score: 15, _ts: Date.now(),
+    }));
+    expect(readIso14971Bridge()).toBeNull();
+  });
+
+  it("rejects payloads where score != severity * probability", () => {
+    localStorage.setItem("kojie_bridge_iso14971", JSON.stringify({
+      severity: 3, probability: 3, region: "alarp", score: 12, _ts: Date.now(),
+    }));
+    expect(readIso14971Bridge()).toBeNull();
+  });
+
+  it("rejects out-of-range severity/probability", () => {
+    localStorage.setItem("kojie_bridge_iso14971", JSON.stringify({
+      severity: 6, probability: 3, region: "intolerable", score: 18, _ts: Date.now(),
+    }));
+    expect(readIso14971Bridge()).toBeNull();
+  });
+});
+
+describe("isElevatedIso14971Risk() — Risk Register filter", () => {
+  it("suppresses acceptable region (no Risk Register banner)", () => {
+    expect(isElevatedIso14971Risk({
+      severity: 2, probability: 2, region: "acceptable", score: 4, _ts: 0,
+    })).toBe(false);
+  });
+  it("surfaces ALARP and intolerable", () => {
+    expect(isElevatedIso14971Risk({
+      severity: 3, probability: 3, region: "alarp", score: 9, _ts: 0,
+    })).toBe(true);
+    expect(isElevatedIso14971Risk({
+      severity: 5, probability: 4, region: "intolerable", score: 20, _ts: 0,
+    })).toBe(true);
+  });
+});
+
+describe("readCfrPart11Bridge() — verdict & arithmetic invariants", () => {
+  beforeEach(() => localStorage.clear());
+
+  const okPayload = {
+    totalControls: 16, applicableCount: 15, metCount: 14, partialCount: 1,
+    notMetCount: 0, naCount: 1, weightedScorePct: 96,
+    verdict: "Inspection-Ready", inspectionReady: true,
+    failedControls: [{ id: "11.10a", cfr: "§11.10(a)", category: "Validation", status: "partial" }],
+    _ts: Date.now(),
+  };
+
+  it("accepts a well-formed Inspection-Ready payload", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify(okPayload));
+    const d = readCfrPart11Bridge();
+    expect(d).not.toBeNull();
+    expect(d!.verdict).toBe("Inspection-Ready");
+  });
+
+  it("rejects when applicable != met + partial + notMet (bucket arithmetic)", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify({
+      ...okPayload, applicableCount: 16,  // off-by-one
+    }));
+    expect(readCfrPart11Bridge()).toBeNull();
+  });
+
+  it("rejects when total != applicable + na", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify({
+      ...okPayload, totalControls: 17,  // doesn't match 15+1
+    }));
+    expect(readCfrPart11Bridge()).toBeNull();
+  });
+
+  it("rejects when verdict and inspectionReady disagree (identity invariant)", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify({
+      ...okPayload, verdict: "Material Gaps", inspectionReady: true,
+    }));
+    expect(readCfrPart11Bridge()).toBeNull();
+  });
+
+  it("rejects when failedControls.length != partial + notMet (writer drift guard)", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify({
+      ...okPayload, failedControls: [],  // says 1 partial but 0 entries
+    }));
+    expect(readCfrPart11Bridge()).toBeNull();
+  });
+
+  it("rejects an unknown verdict string", () => {
+    localStorage.setItem("kojie_bridge_cfr_part11", JSON.stringify({
+      ...okPayload, verdict: "Mostly Ready", inspectionReady: false,
+    }));
+    expect(readCfrPart11Bridge()).toBeNull();
+  });
+});
+
+describe("isPart11NotInspectionReady() — Compliance Dashboard filter", () => {
+  const base = {
+    totalControls: 16, applicableCount: 16, metCount: 16, partialCount: 0,
+    notMetCount: 0, naCount: 0, weightedScorePct: 100,
+    failedControls: [], _ts: 0,
+  };
+  it("suppresses Inspection-Ready (clean run is informational only)", () => {
+    expect(isPart11NotInspectionReady({
+      ...base, verdict: "Inspection-Ready", inspectionReady: true,
+    })).toBe(false);
+  });
+  it("surfaces Material Gaps and Significant Risk", () => {
+    expect(isPart11NotInspectionReady({
+      ...base, verdict: "Material Gaps", inspectionReady: false,
+    })).toBe(true);
+    expect(isPart11NotInspectionReady({
+      ...base, verdict: "Significant Risk", inspectionReady: false,
+    })).toBe(true);
   });
 });

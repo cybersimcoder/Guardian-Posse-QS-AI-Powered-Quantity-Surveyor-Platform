@@ -305,6 +305,7 @@ import {
   type MtbfBridge, type SlaBridge, type MotorBridge, type ComplianceBridge,
 } from "@/lib/bridgeReaders";
 import ActiveBridgesCard from "@/components/ActiveBridgesCard";
+import Cfr11BridgePanel from "@/components/Cfr11BridgePanel";
 
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
@@ -1232,6 +1233,10 @@ export default function ProgramDashboard() {
           </div>
         )}
       </div>
+
+      {/* 21 CFR Part 11 inspection-readiness bridge — surfaces here when the
+          Kojie Part 11 assessor verdict is anything other than Inspection-Ready. */}
+      <Cfr11BridgePanel />
 
       {/* Active Bridges rollup — every cross-app calculator handoff at a glance */}
       <ActiveBridgesCard />

@@ -65,6 +65,77 @@ function loadValidated<T>(
   } catch { clear(); return null; }
 }
 
+// ─── ISO 14971 Risk Matrix (kojie_bridge_iso14971) ───────────────────────────
+// Mirror of the writer-side bridgeIso14971 in calcDataBridge.ts. Region must
+// agree with the writer's classify() invariants — see the writer for the
+// full lookup. score === severity * probability is enforced.
+export type Iso14971Region = "acceptable" | "alarp" | "intolerable";
+export interface Iso14971Bridge {
+  severity:    number;
+  probability: number;
+  region:      Iso14971Region;
+  score:       number;
+  _ts: number;
+}
+export function readIso14971Bridge(): Iso14971Bridge | null {
+  return loadValidated<Iso14971Bridge>("kojie_bridge_iso14971", (d) =>
+    v.posInt(d.severity) && d.severity >= 1 && d.severity <= 5
+    && v.posInt(d.probability) && d.probability >= 1 && d.probability <= 5
+    && (d.region === "acceptable" || d.region === "alarp" || d.region === "intolerable")
+    && v.posInt(d.score) && d.score === d.severity * d.probability
+    && (() => {
+      const intolerable = (d.severity === 5 && d.probability >= 3)
+                       || (d.severity === 4 && d.probability >= 4)
+                       || d.score >= 15;
+      const alarp       = !intolerable && d.score >= 6;
+      return d.region === (intolerable ? "intolerable" : alarp ? "alarp" : "acceptable");
+    })());
+}
+
+// ─── 21 CFR Part 11 Assessor (kojie_bridge_cfr_part11) ───────────────────────
+// Mirror of writer-side bridgeCfrPart11. Verdict ⇔ inspectionReady identity
+// and bucket arithmetic (applicable = met+partial+notMet, total = applicable+na)
+// are enforced — corrupt arithmetic cannot leak into the compliance dashboard.
+export type Part11Verdict = "Inspection-Ready" | "Material Gaps" | "Significant Risk";
+export interface Part11FailedControl {
+  id:       string;
+  cfr:      string;
+  category: string;
+  status:   "partial" | "not-met";
+}
+export interface CfrPart11Bridge {
+  totalControls:    number;
+  applicableCount:  number;
+  metCount:         number;
+  partialCount:     number;
+  notMetCount:      number;
+  naCount:          number;
+  weightedScorePct: number;
+  verdict:          Part11Verdict;
+  inspectionReady:  boolean;
+  failedControls:   Part11FailedControl[];
+  _ts: number;
+}
+const PART11_VERDICTS_R: readonly Part11Verdict[] = ["Inspection-Ready", "Material Gaps", "Significant Risk"];
+export function readCfrPart11Bridge(): CfrPart11Bridge | null {
+  return loadValidated<CfrPart11Bridge>("kojie_bridge_cfr_part11", (d) =>
+    v.nonNegInt(d.totalControls) && d.totalControls > 0
+    && v.nonNegInt(d.applicableCount) && v.nonNegInt(d.metCount)
+    && v.nonNegInt(d.partialCount) && v.nonNegInt(d.notMetCount) && v.nonNegInt(d.naCount)
+    && v.nonNegInt(d.weightedScorePct) && d.weightedScorePct <= 100
+    && PART11_VERDICTS_R.includes(d.verdict)
+    && v.bool(d.inspectionReady)
+    && Array.isArray(d.failedControls)
+    && d.applicableCount === d.metCount + d.partialCount + d.notMetCount
+    && d.totalControls   === d.applicableCount + d.naCount
+    && d.inspectionReady === (d.verdict === "Inspection-Ready")
+    && d.failedControls.length === d.partialCount + d.notMetCount
+    && d.failedControls.every((c) =>
+      c && typeof c === "object"
+      && v.nonEmptyStr(c.id) && v.nonEmptyStr(c.cfr) && v.nonEmptyStr(c.category)
+      && (c.status === "partial" || c.status === "not-met")));
+}
+
 // ─── EVM (kojie_bridge_evm) ──────────────────────────────────────────────────
 export interface EvmBridge {
   bac: number; pv: number; ev: number; ac: number;
@@ -527,6 +598,53 @@ const BRIDGE_REGISTRY: BridgeRegistryEntry[] = [
       && v.posNum(d.mttfD_yr) && v.str(d.arch)
       && v.nonNegNum(d.dc_pct) && d.dc_pct <= 99
       && v.nonNegInt(d.componentCount) && d.componentCount > 0 },
+  // ── Kojie · ISO 14971 Risk Matrix → Guardian Risk Register ────────────────
+  { key: "kojie_bridge_iso14971", label: "ISO 14971 Risk Matrix",
+    source: "Kojie · ISO 14971 Risk Matrix", target: "Guardian · Risk Register",
+    validator: (d) =>
+      v.posInt(d.severity) && d.severity >= 1 && d.severity <= 5
+      && v.posInt(d.probability) && d.probability >= 1 && d.probability <= 5
+      && (d.region === "acceptable" || d.region === "alarp" || d.region === "intolerable")
+      && v.posInt(d.score) && d.score === d.severity * d.probability
+      && (() => {
+        const intolerable = (d.severity === 5 && d.probability >= 3)
+                         || (d.severity === 4 && d.probability >= 4)
+                         || d.score >= 15;
+        const alarp       = !intolerable && d.score >= 6;
+        return d.region === (intolerable ? "intolerable" : alarp ? "alarp" : "acceptable");
+      })() },
+  // ── Kojie · FDA Pathway Selector → Kojie · Part 11 Assessor (intra-Kojie) ─
+  // Surfaced in the rollup so users see all biomed bridges at a glance, even
+  // though the consumer is currently another Kojie page (mirrors how the
+  // DCGL/Smear/Sample-Size intra-Kojie bridges appear in the same registry).
+  { key: "kojie_bridge_fda_pathway", label: "FDA Submission Pathway",
+    source: "Kojie · FDA Pathway Selector", target: "Kojie · 21 CFR Part 11 Assessor",
+    validator: (d) =>
+      ["Class I Exempt", "510(k)", "De Novo", "PMA", "Pre-Submission Recommended"].includes(d.pathway)
+      && (d.deviceClass === "I" || d.deviceClass === "II" || d.deviceClass === "III")
+      && (d.predicate === "yes" || d.predicate === "no" || d.predicate === "unsure")
+      && v.bool(d.novel) && v.bool(d.lifeSupport) && v.bool(d.exempt)
+      && (d.pathway !== "Class I Exempt" || (d.deviceClass === "I" && d.exempt))
+      && (d.pathway !== "PMA" || d.deviceClass === "III") },
+  // ── Kojie · 21 CFR Part 11 Assessor → Guardian Compliance Dashboard ───────
+  { key: "kojie_bridge_cfr_part11", label: "21 CFR Part 11 Inspection Readiness",
+    source: "Kojie · 21 CFR Part 11 Assessor", target: "Guardian · Compliance Dashboard",
+    validator: (d) =>
+      v.nonNegInt(d.totalControls) && d.totalControls > 0
+      && v.nonNegInt(d.applicableCount) && v.nonNegInt(d.metCount)
+      && v.nonNegInt(d.partialCount) && v.nonNegInt(d.notMetCount) && v.nonNegInt(d.naCount)
+      && v.nonNegInt(d.weightedScorePct) && d.weightedScorePct <= 100
+      && ["Inspection-Ready", "Material Gaps", "Significant Risk"].includes(d.verdict)
+      && v.bool(d.inspectionReady)
+      && Array.isArray(d.failedControls)
+      && d.applicableCount === d.metCount + d.partialCount + d.notMetCount
+      && d.totalControls   === d.applicableCount + d.naCount
+      && d.inspectionReady === (d.verdict === "Inspection-Ready")
+      && d.failedControls.length === d.partialCount + d.notMetCount
+      && d.failedControls.every((c: any) =>
+        c && typeof c === "object"
+        && v.nonEmptyStr(c.id) && v.nonEmptyStr(c.cfr) && v.nonEmptyStr(c.category)
+        && (c.status === "partial" || c.status === "not-met")) },
   // ── AutoSpec → Guardian: PSM Applicability (29 CFR 1910.119 / 40 CFR 68) ──
   // psmTriggered ⇔ triggeredChems.length > 0; rmpTriggered ⇒ psmTriggered.
   { key: "autospec_bridge_psm_applicability", label: "PSM / RMP Applicability",

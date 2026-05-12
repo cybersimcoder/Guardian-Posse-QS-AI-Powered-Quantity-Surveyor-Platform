@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import { ShieldAlert, Info } from "lucide-react";
+import { bridgeIso14971 } from "@/lib/calcDataBridge";
 
 type Sev = 1 | 2 | 3 | 4 | 5;
 type Prob = 1 | 2 | 3 | 4 | 5;
@@ -45,6 +46,16 @@ export default function Iso14971RiskMatrix() {
   const region  = classify(sev, prob);
   const style   = REGION_STYLE[region];
   const score   = sev * prob;
+
+  // ── Bridge → Guardian Risk Register + Part 11 Assessor ──────────────────
+  // Region drives two downstream consumers:
+  //   • Guardian QS Risk Register filters intolerable findings into the
+  //     program-level register (operational interest = region !== acceptable).
+  //   • Part 11 Assessor adds a +5 pt threshold penalty when an intolerable
+  //     biomed risk is open (high-risk software cannot ship with material gaps).
+  useEffect(() => {
+    bridgeIso14971.save({ severity: sev, probability: prob, region, score });
+  }, [sev, prob, region, score]);
 
   const grid = useMemo(() => {
     const rows: { s: Sev; cells: { p: Prob; r: ReturnType<typeof classify> }[] }[] = [];
