@@ -152,12 +152,14 @@ export default function WrsCalculator() {
   ) : undefined;
 
   useEffect(() => {
-    if (wrsResult) trackCalcUse("wrs", { pass: wrsResult.pass });
-  }, [!!wrsResult]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!wrsResult) return;
+    trackCalcUse("wrs", { pass: wrsResult.pass });
+  }, [wrsResult]);
 
   useEffect(() => {
-    if (signResult) trackCalcUse("sign-test-wrs-page", { pass: signResult.pass });
-  }, [!!signResult]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!signResult) return;
+    trackCalcUse("sign-test-wrs-page", { pass: signResult.pass });
+  }, [signResult]);
   const signStats  = stats(signMeas);
   const signDcglEmc = signDcglW * 3;
   const emcViolations = signMeas.filter(m => m > signDcglEmc);

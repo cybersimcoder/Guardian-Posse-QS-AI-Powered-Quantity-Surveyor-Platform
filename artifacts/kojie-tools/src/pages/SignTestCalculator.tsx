@@ -89,8 +89,9 @@ export default function SignTestCalculator() {
   const [dcglBridge, setDcglBridge] = useState(() => bridgeDcgl.load());
 
   useEffect(() => {
-    if (result) trackCalcUse("sign-test", { pass: result.pass });
-  }, [!!result]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!result) return;
+    trackCalcUse("sign-test", { pass: result.pass });
+  }, [result]);
 
   function calculate() {
     setError("");

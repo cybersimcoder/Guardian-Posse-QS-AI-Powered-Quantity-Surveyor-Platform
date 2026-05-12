@@ -99,11 +99,10 @@ export default function SampleSizeCalculator() {
   const [scanMdcBridge] = useState(() => bridgeScanMdc.load());
 
   useEffect(() => {
-    if (result) {
-      trackCalcUse("sample-size", { result: `nmin=${result.nmin}` });
-      bridgeSampleSize.save({ nmin: result.nmin, isotope: "measured", dcglW: parseFloat(dcglW) || 5000 });
-    }
-  }, [!!result]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!result) return;
+    trackCalcUse("sample-size", { result: `nmin=${result.nmin}` });
+    bridgeSampleSize.save({ nmin: result.nmin, isotope: "measured", dcglW: parseFloat(dcglW) || 5000 });
+  }, [result, dcglW]);
 
   function calculate() {
     setError("");

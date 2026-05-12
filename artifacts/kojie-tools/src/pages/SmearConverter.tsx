@@ -95,8 +95,9 @@ export default function SmearConverter() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (rawInput) trackCalcUse("smear-converter");
-  }, [!!rawInput]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!rawInput) return;
+    trackCalcUse("smear-converter");
+  }, [rawInput]);
 
   const density = MATERIAL_DENSITY[material] ?? 1.0;
   const detEffN  = Math.max(0.001, Math.min(1, parseFloat(detEff)  || 0.25));
