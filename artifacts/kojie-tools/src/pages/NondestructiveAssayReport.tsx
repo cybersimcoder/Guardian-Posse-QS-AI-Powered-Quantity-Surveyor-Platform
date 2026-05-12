@@ -28,7 +28,8 @@
  *   10 CFR 61.55   Waste classification
  *   49 CFR 173.435 A1 / A2 transport activity tables
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { bridgeNdaIsotopes } from "@/lib/calcDataBridge";
 import { Beaker, Download, Plus, Trash2, AlertTriangle, CheckCircle2, FileText, Info, Zap } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
@@ -247,6 +248,29 @@ export default function NondestructiveAssayReport() {
     const transportType = sumA2 <= 1.0 ? "Type A" : "Type B";
     return { totalBq, totalCi, sumA, sumC, sumA2, wasteClass, transportType };
   }, [rollup]);
+
+  // ── Push isotope rollup to the Waste Class calculator (P1 bridge) ──────────
+  useEffect(() => {
+    const isotopes = rollup
+      .filter(r => r.concCiM3 > 0)
+      .map(r => ({
+        symbol: r.symbol,
+        concCiM3: +r.concCiM3.toExponential(6),
+        activityCi: +r.activityCi.toExponential(6),
+      }));
+    if (isotopes.length === 0) {
+      bridgeNdaIsotopes.clear();
+      return;
+    }
+    bridgeNdaIsotopes.save({
+      containerId,
+      containerVolM3,
+      isotopes,
+      wasteClass: totals.wasteClass,
+      sumFracA: +totals.sumA.toFixed(4),
+      sumFracC: +totals.sumC.toFixed(4),
+    });
+  }, [rollup, containerId, containerVolM3, totals.wasteClass, totals.sumA, totals.sumC]);
 
   // ── Markdown report export ────────────────────────────────────────────────
   const buildReport = async (): Promise<string> => {

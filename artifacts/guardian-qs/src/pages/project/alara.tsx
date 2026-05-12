@@ -6,13 +6,13 @@
  * Internal warning threshold: 500 mrem cumulative (triggers ALARA review)
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRoute } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Shield, UserCheck, Activity, AlertTriangle, CheckCircle2,
   Plus, Trash2, ChevronDown, ChevronUp, Clock, Zap, Info, Loader2,
-  BarChart2, Users, ArrowRight, TrendingUp,
+  BarChart2, Users, ArrowRight, TrendingUp, Link2, X,
 } from "lucide-react";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -236,6 +236,156 @@ function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onCl
   );
 }
 
+// ─── Kojie ALARA Calculator bridge (P2 cross-app data flow) ──────────────────
+// Reads kojie_bridge_alara from shared origin localStorage. Same Replit dev
+// domain → localStorage is shared between kojie-tools and guardian-qs paths.
+
+interface KojieAlaraBridge {
+  totalMremYr: number;
+  personType: string;
+  pctOfLimit: number;
+  locationCount: number;
+  topLocationName: string;
+  topLocationMremYr: number;
+  _ts: number;
+}
+
+const KOJIE_ALARA_KEY = "kojie_bridge_alara";
+const KOJIE_ALARA_DISMISS_KEY = "guardian_dismiss_kojie_alara_bridge";
+
+function loadKojieAlaraBridge(): KojieAlaraBridge | null {
+  try {
+    const raw = localStorage.getItem(KOJIE_ALARA_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<KojieAlaraBridge> & Record<string, unknown>;
+    // Strict shape validation — malformed/legacy payloads must not crash the
+    // ALARA dashboard. Require all numeric fields to be finite and strings present.
+    if (!d || typeof d !== "object"
+        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+        || typeof d.totalMremYr !== "number" || !Number.isFinite(d.totalMremYr)
+        || typeof d.pctOfLimit !== "number" || !Number.isFinite(d.pctOfLimit)
+        || typeof d.locationCount !== "number" || !Number.isFinite(d.locationCount)
+        || typeof d.topLocationMremYr !== "number" || !Number.isFinite(d.topLocationMremYr)
+        || typeof d.personType !== "string"
+        || typeof d.topLocationName !== "string") {
+      try { localStorage.removeItem(KOJIE_ALARA_KEY); } catch {}
+      return null;
+    }
+    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) return null;
+    return d as KojieAlaraBridge;
+  } catch {
+    try { localStorage.removeItem(KOJIE_ALARA_KEY); } catch {}
+    return null;
+  }
+}
+
+// Annual TEDE limit per personType (mrem/yr) — must mirror Kojie ALARA Calc LIMITS.
+// 10 CFR 20.1201 (worker), 10 CFR 20.1301 (public), 10 CFR 20.1208 (embryo/fetus
+// gestation limit). Unknown personType falls back to worker for safe display.
+const ANNUAL_LIMIT_MREM: Record<string, number> = {
+  worker: 5000,
+  public: 100,
+  embryo: 500,
+};
+function annualLimitFor(personType: string): number {
+  return ANNUAL_LIMIT_MREM[personType] ?? 5000;
+}
+
+function KojieAlaraBridgeCard({
+  collectiveDoseMrem,
+  workerCount,
+}: { collectiveDoseMrem: number; workerCount: number }) {
+  const [bridge, setBridge] = useState<KojieAlaraBridge | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(KOJIE_ALARA_DISMISS_KEY)) { setDismissed(true); return; }
+    } catch {}
+    setBridge(loadKojieAlaraBridge());
+  }, []);
+
+  if (!bridge || dismissed) return null;
+
+  const projectedYr = bridge.totalMremYr;
+  // Per-worker average so we compare apples-to-apples with the calculator's
+  // per-person projection. (Calculator projects 1 worker; live tracker logs many.)
+  const liveAvgPerWorker = workerCount > 0 ? collectiveDoseMrem / workerCount : 0;
+  const delta = liveAvgPerWorker - projectedYr;
+  const onTrack = workerCount === 0 ? null : Math.abs(delta) <= projectedYr * 0.20;
+
+  function dismiss() {
+    try { sessionStorage.setItem(KOJIE_ALARA_DISMISS_KEY, "1"); } catch {}
+    setDismissed(true);
+  }
+
+  return (
+    <div className="rounded-2xl border bg-card p-5"
+      style={{ borderColor: "rgba(212, 168, 67, 0.30)", background: "linear-gradient(135deg, rgba(212,168,67,0.05), rgba(167,139,250,0.05))" }}>
+      <div className="flex items-start gap-3">
+        <div className="p-2 rounded-xl" style={{ background: "rgba(212,168,67,0.12)" }}>
+          <Link2 className="w-4 h-4" style={{ color: "#d4a843" }} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider" style={{ color: "#d4a843" }}>
+                Cross-tool data — Kojie ALARA Calculator
+              </p>
+              <p className="text-sm font-bold text-foreground mt-0.5">
+                Annual dose projection available for comparison
+              </p>
+            </div>
+            <button onClick={dismiss} className="text-muted-foreground hover:text-foreground transition-colors shrink-0" aria-label="Dismiss">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+            <div className="rounded-lg border border-border bg-background/40 p-3">
+              <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Projected (calc)</p>
+              <p className="text-xl font-mono font-bold text-foreground">{projectedYr.toFixed(0)}</p>
+              <p className="text-[10px] text-muted-foreground">mrem/yr · {bridge.personType}</p>
+            </div>
+            <div className="rounded-lg border border-border bg-background/40 p-3">
+              <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">% of annual limit</p>
+              <p className="text-xl font-mono font-bold" style={{ color: bridge.pctOfLimit > 50 ? "#ef6b6b" : bridge.pctOfLimit > 10 ? "#d4a843" : "#00c8a0" }}>
+                {bridge.pctOfLimit.toFixed(1)}%
+              </p>
+              <p className="text-[10px] text-muted-foreground">of {annualLimitFor(bridge.personType).toLocaleString()} mrem</p>
+            </div>
+            <div className="rounded-lg border border-border bg-background/40 p-3">
+              <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Live avg / worker</p>
+              <p className="text-xl font-mono font-bold text-foreground">{liveAvgPerWorker.toFixed(1)}</p>
+              <p className="text-[10px] text-muted-foreground">{workerCount} worker{workerCount === 1 ? "" : "s"} tracked</p>
+            </div>
+            <div className="rounded-lg border border-border bg-background/40 p-3">
+              <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">Variance vs calc</p>
+              <p className="text-xl font-mono font-bold" style={{ color: onTrack === null ? "#9ca3af" : onTrack ? "#00c8a0" : "#d4a843" }}>
+                {workerCount === 0 ? "—" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}`}
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                {onTrack === null ? "no live data yet" : onTrack ? "within ±20% — ALARA on-track" : "review work plan"}
+              </p>
+            </div>
+          </div>
+
+          {bridge.topLocationName && (
+            <p className="text-xs text-muted-foreground mt-3">
+              <strong className="text-foreground/80">Top exposure location (from calc):</strong>{" "}
+              <span className="font-mono">{bridge.topLocationName}</span> — {bridge.topLocationMremYr.toFixed(1)} mrem/yr ·{" "}
+              {bridge.locationCount} location{bridge.locationCount === 1 ? "" : "s"} modeled.
+            </p>
+          )}
+          <p className="text-[10px] text-muted-foreground/70 mt-2 font-mono">
+            Last updated {new Date(bridge._ts).toLocaleString()} · Source: kojie.works /alara-calculator
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function ALARADashboard() {
@@ -330,6 +480,12 @@ export default function ALARADashboard() {
 
       {!isLoading && summary && (
         <>
+          {/* Cross-tool data — Kojie ALARA Calculator (P2 bridge) */}
+          <KojieAlaraBridgeCard
+            collectiveDoseMrem={summary.collectiveDoseMrem}
+            workerCount={summary.workerCount}
+          />
+
           {/* Summary Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[

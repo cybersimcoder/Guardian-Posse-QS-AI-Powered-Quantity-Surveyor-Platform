@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect } from "react";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeSmear } from "@/lib/calcDataBridge";
+import { bridgeSmear, bridgeNdaIsotopes } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -169,6 +169,7 @@ export default function WasteClassCalculator() {
   const [addSymbol, setAddSymbol] = useState("H-3");
   const [volume, setVolume] = useState("");
   const [smearBridge, setSmearBridge] = useState(() => bridgeSmear.load());
+  const [ndaBridge, setNdaBridge] = useState(() => bridgeNdaIsotopes.load());
 
   useEffect(() => {
     if (entries.length > 0) trackCalcUse("waste-class");
@@ -350,6 +351,36 @@ export default function WasteClassCalculator() {
               }}
             />
           )}
+
+          {/* Cross-calc banner — bulk-load isotope inventory from NDA Report (P1) */}
+          {ndaBridge && Array.isArray(ndaBridge.isotopes) && ndaBridge.isotopes.length > 0 && (() => {
+            const known = ndaBridge.isotopes.filter(i =>
+              i && typeof i.symbol === "string"
+              && typeof i.concCiM3 === "number" && Number.isFinite(i.concCiM3)
+              && NUCLIDE_DB.some(n => n.symbol === i.symbol)
+            );
+            if (known.length === 0) return null;
+            return (
+              <CrossCalcBanner
+                tool="NDA Report Builder"
+                detail={`${ndaBridge.containerId} · ${known.length} isotope${known.length === 1 ? "" : "s"} · ${ndaBridge.containerVolM3} m³ · NDA → Class ${ndaBridge.wasteClass}`}
+                storageKey={`kojie_xc_waste_nda_${ndaBridge._ts}`}
+                onLoad={() => {
+                  let id = nextId;
+                  const newRows = known.map(i => ({
+                    id: id++,
+                    symbol: i.symbol,
+                    conc: i.concCiM3.toExponential(6),
+                    unit: "ci_m3" as const,
+                    material: "Mixed solid waste",
+                  }));
+                  setEntries(prev => [...prev, ...newRows]);
+                  setNextId(id);
+                  setNdaBridge(null);
+                }}
+              />
+            );
+          })()}
 
           {/* Add row */}
           <div className="flex gap-2 mb-4">

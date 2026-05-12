@@ -45,8 +45,11 @@ const gold = "#d4a843";
 const violet = "#a78bfa";
 const danger = "#ef6b6b";
 
+import { bridgeHangerSchedule } from "@/lib/calcDataBridge";
+
 // ── ASME B36.10M pipe dimensions + section properties ────────────────────────
 // Source: ASME B36.10M-2018 Welded and Seamless Wrought Steel Pipe
+
 interface PipeProps {
   nps: number;       // nominal pipe size (in)
   od: number;        // outside diameter (in)
@@ -331,6 +334,63 @@ export default function LeadOnPipeCalculator() {
     a.href = url; a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 500);
   }
+  // ── Hanger Schedule CSV export (MSS SP-69 field deliverable, P3) ──────────
+  function downloadHangerScheduleCsv() {
+    const ts = new Date().toISOString();
+    const fpRatio = calc.Fp / Math.max(calc.perHangerLoad, 1);
+    const seismicBracing = includeSeismic && fpRatio > 0.10;
+    const anchorTxt = includeAnchor ? `${calc.anchor.size} KBTZ embed ${calc.anchor.embed}"` : "Per design";
+
+    const header = [
+      "hanger_id", "station_ft", "rod_size_in", "rod_cap_lb",
+      "per_hanger_load_lb", "rod_util_pct", "anchor", "mss_reference", "seismic_brace_required",
+    ];
+    const rows: string[][] = [header];
+    for (let i = 0; i < calc.numHangers; i++) {
+      const station = +(i * calc.actualSpacing).toFixed(2);
+      rows.push([
+        `HGR-${String(i + 1).padStart(3, "0")}`,
+        station.toString(),
+        calc.rod.dia,
+        calc.rod.maxLoad.toString(),
+        calc.perHangerLoad.toFixed(0),
+        (calc.rodUtil * 100).toFixed(1),
+        anchorTxt,
+        "MSS SP-58 Tbl 3 / SP-69",
+        seismicBracing ? "YES (MSS SP-127)" : "NO",
+      ]);
+    }
+    const csv = [
+      `# Lead-on-Pipe Hanger Schedule — generated ${ts}`,
+      `# Pipe: NPS ${pipe.nps}" Sch ${schedule} · Run: ${runLength} ft · Service: ${service}`,
+      `# Code basis: ASME B31.1 §104.8.1 · MSS SP-58 Tbl 3 · MSS SP-69 / SP-89 / SP-127 · ASCE 7-22 §13.3.1`,
+      `# Tool: kojie.works · Lead-on-Pipe Calculator`,
+      ...rows.map(r => r.map(v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hanger-schedule-${pipe.nps}in-Sch${schedule}-${ts.slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+
+    bridgeHangerSchedule.save({
+      pipeNps: pipe.nps,
+      schedule,
+      runLengthFt: runLength,
+      numHangers: calc.numHangers,
+      actualSpacingFt: +calc.actualSpacing.toFixed(2),
+      perHangerLoadLb: +calc.perHangerLoad.toFixed(0),
+      rodSize: calc.rod.dia,
+      rodCapLb: calc.rod.maxLoad,
+      rodUtilPct: +(calc.rodUtil * 100).toFixed(1),
+      anchorSize: includeAnchor ? calc.anchor.size : null,
+      seismicBracingRequired: seismicBracing,
+    });
+  }
+
   async function downloadPipeReport() {
     const ts = new Date().toISOString();
     const leadDesc = leadMode === "thickness" ? `${leadThickness}" sheet wrap`
@@ -848,6 +908,14 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               {/* Export + AI reviewer */}
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button
+                  onClick={() => downloadHangerScheduleCsv()}
+                  style={{ ...exportBtnStyle, background: `${gold}10`, borderColor: `${gold}40`, color: gold, marginRight: 8 }}
+                  data-testid="download-hanger-csv"
+                  title="MSS SP-69 hanger schedule — field deliverable (HGR-001 … per-station rod size, load, anchor, bracing)"
+                >
+                  ⛓ Hanger Schedule (CSV) — {calc.numHangers} hangers
+                </button>
                 <button onClick={() => downloadPipeReport()} style={exportBtnStyle} data-testid="download-pipe-md">
                   <Download style={{ width: 14, height: 14 }} /> EXPORT .MD · SHA256 RECEIPT
                 </button>

@@ -14,10 +14,20 @@ function load<T>(key: string): (T & { _ts: number }) | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
-    const data = JSON.parse(raw) as T & { _ts: number };
+    const data = JSON.parse(raw) as T & { _ts?: unknown };
+    // Reject malformed payloads — missing/non-finite _ts indicates corrupt or
+    // legacy data. Clear and return null so consumers re-prompt cleanly.
+    if (typeof data !== "object" || data === null
+        || typeof data._ts !== "number" || !Number.isFinite(data._ts)) {
+      localStorage.removeItem(key);
+      return null;
+    }
     if (isExpired(data._ts)) { localStorage.removeItem(key); return null; }
-    return data;
-  } catch { return null; }
+    return data as T & { _ts: number };
+  } catch {
+    try { localStorage.removeItem(key); } catch {}
+    return null;
+  }
 }
 
 export interface DcglBridgeData {
@@ -307,4 +317,56 @@ export const bridgeCompliance = {
   save: (data: ComplianceBridgeData) => save(K_COMPLIANCE, data),
   load: () => load<ComplianceBridgeData>(K_COMPLIANCE),
   clear: () => { try { localStorage.removeItem(K_COMPLIANCE); } catch {} },
+};
+
+// ── NDA Report → Waste Class auto-prefill (P1) ───────────────────────────────
+// Written by: NondestructiveAssayReport.tsx after isotope rollup computes
+// Read by:    WasteClassCalculator.tsx — bulk-loads ALL isotopes at once
+export interface NdaIsotopeEntry {
+  symbol: string;
+  concCiM3: number;
+  activityCi: number;
+}
+
+export interface NdaIsotopesBridgeData {
+  containerId: string;
+  containerVolM3: number;
+  isotopes: NdaIsotopeEntry[];
+  wasteClass: string;       // "A" | "B" | "C" | ">C"
+  sumFracA: number;
+  sumFracC: number;
+  sha?: string;             // input fingerprint linking to NDA Markdown report
+}
+
+const K_NDA_ISOTOPES = "kojie_bridge_nda_isotopes";
+
+export const bridgeNdaIsotopes = {
+  save: (data: NdaIsotopesBridgeData) => save(K_NDA_ISOTOPES, data),
+  load: () => load<NdaIsotopesBridgeData>(K_NDA_ISOTOPES),
+  clear: () => { try { localStorage.removeItem(K_NDA_ISOTOPES); } catch {} },
+};
+
+// ── Lead-on-Pipe Hanger Schedule (P3) ─────────────────────────────────────────
+// Written by: LeadOnPipeCalculator.tsx alongside Hanger Schedule CSV export
+// Read by:    Future Guardian QS field-ops dashboards
+export interface HangerScheduleBridgeData {
+  pipeNps: number;
+  schedule: string;
+  runLengthFt: number;
+  numHangers: number;
+  actualSpacingFt: number;
+  perHangerLoadLb: number;
+  rodSize: string;
+  rodCapLb: number;
+  rodUtilPct: number;
+  anchorSize?: string | null;
+  seismicBracingRequired: boolean;  // F_p / W_p > 0.10 per MSS SP-127
+}
+
+const K_HANGER_SCHEDULE = "kojie_bridge_hanger_schedule";
+
+export const bridgeHangerSchedule = {
+  save: (data: HangerScheduleBridgeData) => save(K_HANGER_SCHEDULE, data),
+  load: () => load<HangerScheduleBridgeData>(K_HANGER_SCHEDULE),
+  clear: () => { try { localStorage.removeItem(K_HANGER_SCHEDULE); } catch {} },
 };
