@@ -3,48 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Wrench, ExternalLink, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { readHangerScheduleBridge, type HangerScheduleBridge as HangerData } from "@/lib/bridgeReaders";
+
 const BASE_URL    = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const KOJIE_BASE  = "/kojie-tools";
-const BRIDGE_KEY  = "kojie_bridge_hanger_schedule";
 const STALE_MS    = 4 * 60 * 60 * 1000;
-const TTL_MS      = 24 * 60 * 60 * 1000;
 
-interface HangerData {
-  pipeNps: number;
-  schedule: string;
-  runLengthFt: number;
-  numHangers: number;
-  actualSpacingFt: number;
-  perHangerLoadLb: number;
-  rodSize: string;
-  rodCapLb: number;
-  rodUtilPct: number;
-  anchorSize?: string | null;
-  seismicBracingRequired: boolean;
-  _ts: number;
-}
-
-function readHanger(): HangerData | null {
-  try {
-    const raw = localStorage.getItem(BRIDGE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as HangerData;
-    if (!d._ts || Date.now() - d._ts > TTL_MS) {
-      localStorage.removeItem(BRIDGE_KEY);
-      return null;
-    }
-    const numericFields: (keyof HangerData)[] = [
-      "pipeNps", "runLengthFt", "numHangers", "actualSpacingFt",
-      "perHangerLoadLb", "rodCapLb", "rodUtilPct",
-    ];
-    for (const f of numericFields) {
-      if (typeof d[f] !== "number" || !Number.isFinite(d[f] as number)) return null;
-    }
-    if (typeof d.schedule !== "string" || typeof d.rodSize !== "string") return null;
-    if (d.numHangers < 1 || d.actualSpacingFt <= 0) return null;
-    return d;
-  } catch { return null; }
-}
+// Schema + positivity validation (pipeNps > 0, runLength > 0, numHangers ≥ 1,
+// seismicBracingRequired strictly boolean) in src/lib/bridgeReaders.ts.
+const readHanger = readHangerScheduleBridge;
 
 export default function HangerScheduleBridgePanel() {
   const { t } = useTranslation();

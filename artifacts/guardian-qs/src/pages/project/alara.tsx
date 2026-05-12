@@ -247,185 +247,54 @@ function AddDoseModal({ projectId, onClose, onSaved, prefill }: { projectId: num
   );
 }
 
-// ─── Kojie Dose Rate / Stay Time bridge (B6 cross-app) ───────────────────────
-// Reads kojie_bridge_dose_rate written by Kojie's Dose Rate / Stay Time tool.
-// Surfaces the latest survey reading so the planner can log it as a dose event
-// without re-typing dose rate / stay time values.
+// ─── Kojie cross-app bridges (B6 dose-rate, B11 hotspot, B12 air-sample, P2 ALARA) ─
+// Schema + physical/regulatory invariant validation lives in
+// src/lib/bridgeReaders.ts (DCGL_EMC ≥ DCGL_W, PF ≥ 1, top ≤ total dose…).
+// App-side filters below decide which validated payloads are *interesting*
+// enough to surface in the ALARA work-control context.
+import {
+  readDoseRateBridge, readHotspotBridge, readAirSampleBridge, readAlaraBridge,
+  type DoseRateBridge as KojieDoseRateBridge,
+  type HotspotBridge as KojieHotspotBridge,
+  type AirSampleBridge as KojieAirSampleBridge,
+  type AlaraBridge as KojieAlaraBridge,
+} from "@/lib/bridgeReaders";
 
-interface KojieDoseRateBridge {
-  locationName: string;
-  doseRateMremHr: number;
-  stayTimeMin: number;
-  doseMrem: number;
-  _ts: number;
-}
-
-const KOJIE_DOSE_RATE_KEY = "kojie_bridge_dose_rate";
-
-function loadKojieDoseRateBridge(): KojieDoseRateBridge | null {
-  try {
-    const raw = localStorage.getItem(KOJIE_DOSE_RATE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<KojieDoseRateBridge> & Record<string, unknown>;
-    if (!d || typeof d !== "object"
-        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-        || typeof d.doseRateMremHr !== "number" || !Number.isFinite(d.doseRateMremHr)
-        || typeof d.stayTimeMin !== "number" || !Number.isFinite(d.stayTimeMin)
-        || typeof d.doseMrem !== "number" || !Number.isFinite(d.doseMrem)
-        || typeof d.locationName !== "string") {
-      try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
-      return null;
-    }
-    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) {
-      try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
-      return null;
-    }
-    // Only show if the calc produced an actionable, finite, positive reading.
-    if (d.doseRateMremHr <= 0 || !Number.isFinite(d.stayTimeMin) || d.stayTimeMin <= 0) return null;
-    return d as KojieDoseRateBridge;
-  } catch {
-    try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
-    return null;
-  }
-}
-
-// ─── Kojie Hotspot Evaluator bridge (B11 cross-app, work-control context) ────
-interface KojieHotspotBridge {
-  surveyUnitName: string;
-  status: string;
-  dcglW: number;
-  dcglEmc: number;
-  unitLabel: string;
-  surveyUnitArea_ft2: number;
-  totalMeasurements: number;
-  hotspotMeasurements: number;
-  emcExceedances: number;
-  weightedAvg: number;
-  fracOfDcglW: number;
-  _ts: number;
-}
-const KOJIE_HOTSPOT_KEY = "kojie_bridge_hotspot";
-function loadKojieHotspotBridge(): KojieHotspotBridge | null {
-  const clear = () => { try { localStorage.removeItem(KOJIE_HOTSPOT_KEY); } catch {} };
-  try {
-    const raw = localStorage.getItem(KOJIE_HOTSPOT_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<KojieHotspotBridge> & Record<string, unknown>;
-    if (!d || typeof d !== "object"
-        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-        || typeof d.dcglW !== "number" || !Number.isFinite(d.dcglW)
-        || typeof d.dcglEmc !== "number" || !Number.isFinite(d.dcglEmc)
-        || typeof d.surveyUnitArea_ft2 !== "number" || !Number.isFinite(d.surveyUnitArea_ft2)
-        || typeof d.totalMeasurements !== "number" || !Number.isFinite(d.totalMeasurements)
-        || typeof d.hotspotMeasurements !== "number" || !Number.isFinite(d.hotspotMeasurements)
-        || typeof d.emcExceedances !== "number" || !Number.isFinite(d.emcExceedances)
-        || typeof d.weightedAvg !== "number" || !Number.isFinite(d.weightedAvg)
-        || typeof d.fracOfDcglW !== "number" || !Number.isFinite(d.fracOfDcglW)
-        || typeof d.surveyUnitName !== "string"
-        || typeof d.status !== "string"
-        || typeof d.unitLabel !== "string") {
-      clear(); return null;
-    }
-    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
-    // Only surface in ALARA when there is a true exceedance the planner must
-    // act on: EMC (Elevated Measurement Comparison) failures, a FAIL status
-    // from the evaluator, or weighted average ≥ DCGL_W. Raw "hotspot rows"
-    // alone are not enough — a unit can have flagged hotspots that still pass
-    // both DCGL_W and EMC tests, so they don't warrant a work-control banner.
-    const trueExceedance =
-      d.emcExceedances > 0
-      || d.status.startsWith("FAIL")
-      || d.fracOfDcglW >= 1;
-    if (!trueExceedance) return null;
-    return d as KojieHotspotBridge;
-  } catch { clear(); return null; }
-}
-
-// ─── Kojie Air Sample bridge (B12 cross-app, internal CEDE context) ──────────
-interface KojieAirSampleBridge {
-  sampleId: string;
-  building: string;
-  location: string;
-  workActivity: string;
-  totalDacHrs: number;
-  dacHrsWithPF: number;
-  sampleHours: number;
-  cedeEstimate_mrem: number;
-  alphaAirConc_uCi_mL: number;
-  betaAirConc_uCi_mL: number;
-  pf: number;
-  _ts: number;
-}
-const KOJIE_AIR_SAMPLE_KEY = "kojie_bridge_air_sample";
-function loadKojieAirSampleBridge(): KojieAirSampleBridge | null {
-  const clear = () => { try { localStorage.removeItem(KOJIE_AIR_SAMPLE_KEY); } catch {} };
-  try {
-    const raw = localStorage.getItem(KOJIE_AIR_SAMPLE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<KojieAirSampleBridge> & Record<string, unknown>;
-    if (!d || typeof d !== "object"
-        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-        || typeof d.totalDacHrs !== "number" || !Number.isFinite(d.totalDacHrs)
-        || typeof d.dacHrsWithPF !== "number" || !Number.isFinite(d.dacHrsWithPF)
-        || typeof d.sampleHours !== "number" || !Number.isFinite(d.sampleHours)
-        || typeof d.cedeEstimate_mrem !== "number" || !Number.isFinite(d.cedeEstimate_mrem)
-        || typeof d.alphaAirConc_uCi_mL !== "number" || !Number.isFinite(d.alphaAirConc_uCi_mL)
-        || typeof d.betaAirConc_uCi_mL !== "number" || !Number.isFinite(d.betaAirConc_uCi_mL)
-        || typeof d.pf !== "number" || !Number.isFinite(d.pf)
-        || typeof d.sampleId !== "string"
-        || typeof d.building !== "string"
-        || typeof d.location !== "string"
-        || typeof d.workActivity !== "string") {
-      clear(); return null;
-    }
-    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
-    // Only surface when there is a real CEDE or DAC-hr result to report.
-    if (d.totalDacHrs <= 0 && d.cedeEstimate_mrem <= 0) return null;
-    return d as KojieAirSampleBridge;
-  } catch { clear(); return null; }
-}
-
-// ─── Kojie ALARA Calculator bridge (P2 cross-app data flow) ──────────────────
-// Reads kojie_bridge_alara from shared origin localStorage. Same Replit dev
-// domain → localStorage is shared between kojie-tools and guardian-qs paths.
-
-interface KojieAlaraBridge {
-  totalMremYr: number;
-  personType: string;
-  pctOfLimit: number;
-  locationCount: number;
-  topLocationName: string;
-  topLocationMremYr: number;
-  _ts: number;
-}
-
-const KOJIE_ALARA_KEY = "kojie_bridge_alara";
 const KOJIE_ALARA_DISMISS_KEY = "guardian_dismiss_kojie_alara_bridge";
 
+function loadKojieDoseRateBridge(): KojieDoseRateBridge | null {
+  const d = readDoseRateBridge();
+  if (!d) return null;
+  // Only show actionable readings: positive dose rate AND positive stay time.
+  if (d.doseRateMremHr <= 0 || d.stayTimeMin <= 0) return null;
+  return d;
+}
+
+function loadKojieHotspotBridge(): KojieHotspotBridge | null {
+  const d = readHotspotBridge();
+  if (!d) return null;
+  // Only surface a true exceedance the planner must act on: EMC failure,
+  // FAIL status from the evaluator, or weighted-average ≥ DCGL_W. Flagged
+  // "hotspot rows" alone are not enough — a unit can have flagged spots
+  // that still pass both DCGL_W and EMC tests.
+  const trueExceedance =
+    d.emcExceedances > 0
+    || d.status.startsWith("FAIL")
+    || d.fracOfDcglW >= 1;
+  if (!trueExceedance) return null;
+  return d;
+}
+
+function loadKojieAirSampleBridge(): KojieAirSampleBridge | null {
+  const d = readAirSampleBridge();
+  if (!d) return null;
+  // Only surface when there is a real CEDE or DAC-hr result to report.
+  if (d.totalDacHrs <= 0 && d.cedeEstimate_mrem <= 0) return null;
+  return d;
+}
+
 function loadKojieAlaraBridge(): KojieAlaraBridge | null {
-  try {
-    const raw = localStorage.getItem(KOJIE_ALARA_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as Partial<KojieAlaraBridge> & Record<string, unknown>;
-    // Strict shape validation — malformed/legacy payloads must not crash the
-    // ALARA dashboard. Require all numeric fields to be finite and strings present.
-    if (!d || typeof d !== "object"
-        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-        || typeof d.totalMremYr !== "number" || !Number.isFinite(d.totalMremYr)
-        || typeof d.pctOfLimit !== "number" || !Number.isFinite(d.pctOfLimit)
-        || typeof d.locationCount !== "number" || !Number.isFinite(d.locationCount)
-        || typeof d.topLocationMremYr !== "number" || !Number.isFinite(d.topLocationMremYr)
-        || typeof d.personType !== "string"
-        || typeof d.topLocationName !== "string") {
-      try { localStorage.removeItem(KOJIE_ALARA_KEY); } catch {}
-      return null;
-    }
-    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) return null;
-    return d as KojieAlaraBridge;
-  } catch {
-    try { localStorage.removeItem(KOJIE_ALARA_KEY); } catch {}
-    return null;
-  }
+  return readAlaraBridge();
 }
 
 // Annual TEDE limit per personType (mrem/yr) — must mirror Kojie ALARA Calc LIMITS.
@@ -562,15 +431,15 @@ export default function ALARADashboard() {
     setShowAddModal(true);
   };
   const dismissDoseRateBridge = () => {
-    try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
+    try { localStorage.removeItem("kojie_bridge_dose_rate"); } catch {}
     setDoseRateBridge(null);
   };
   const dismissHotspotBridge = () => {
-    try { localStorage.removeItem(KOJIE_HOTSPOT_KEY); } catch {}
+    try { localStorage.removeItem("kojie_bridge_hotspot"); } catch {}
     setHotspotBridge(null);
   };
   const dismissAirSampleBridge = () => {
-    try { localStorage.removeItem(KOJIE_AIR_SAMPLE_KEY); } catch {}
+    try { localStorage.removeItem("kojie_bridge_air_sample"); } catch {}
     setAirSampleBridge(null);
   };
 

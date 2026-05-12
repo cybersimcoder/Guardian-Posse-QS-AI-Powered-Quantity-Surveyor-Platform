@@ -81,23 +81,13 @@ interface Summary {
 type Tab = "overview" | "vendors" | "todos" | "gaps" | "impact";
 
 // ── Arc Flash localStorage bridge (written by Kojie Tools Arc Flash Calculator) ─
-interface ArcFlashBridgeData {
-  incidentEnergy_cal: number;
-  ppeCat: string;
-  ppeLabel: string;
-  afbM: number;
-  voltage_kV: number;
-  cfgKey: string;
-  _ts: number;
-}
+// Schema + invariant validation (voltage > 0, energy ≥ 0, etc.) lives in
+// src/lib/bridgeReaders.ts. Supply-chain consumes ALL valid Cat tiers (0+)
+// for PPE procurement — no app-side filter needed. Type imported (rather
+// than duplicated) so writer-side schema changes propagate at compile time.
+import { readArcFlashBridge, type ArcFlashBridge as ArcFlashBridgeData } from "@/lib/bridgeReaders";
 function loadArcFlashBridge(): ArcFlashBridgeData | null {
-  try {
-    const raw = localStorage.getItem("kojie_bridge_arc_flash");
-    if (!raw) return null;
-    const d = JSON.parse(raw) as ArcFlashBridgeData;
-    if (Date.now() - d._ts > 86400000) { localStorage.removeItem("kojie_bridge_arc_flash"); return null; }
-    return d;
-  } catch { return null; }
+  return readArcFlashBridge();
 }
 
 const tooltipStyle = { background: "#0f172a", border: "1px solid #334155", borderRadius: 8, fontSize: 11 };

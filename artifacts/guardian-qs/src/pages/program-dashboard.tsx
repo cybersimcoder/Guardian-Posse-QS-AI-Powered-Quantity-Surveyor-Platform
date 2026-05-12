@@ -297,28 +297,13 @@ function readScPortfolio(): ScPortfolio | null {
   } catch { return null; }
 }
 
-const BRIDGE_TTL_MS = 24 * 60 * 60 * 1000;
-function loadBridgeItem<T extends object>(key: string): T | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const data = JSON.parse(raw) as T & { _ts?: number };
-    if (data._ts && Date.now() - data._ts > BRIDGE_TTL_MS) { localStorage.removeItem(key); return null; }
-    return data;
-  } catch { return null; }
-}
-
-interface MtbfBridge { availability_pct: number; mtbf_hr: number; mttr_hr: number; failureRate: number; }
-interface SlaBridge  { slaPercent: number; downtimeYearMin: number; downtimeMonthMin: number; }
-
-function readMtbfBridge(): MtbfBridge | null { return loadBridgeItem<MtbfBridge>("kojie_bridge_mtbf"); }
-function readSlaBridge(): SlaBridge | null    { return loadBridgeItem<SlaBridge>("kojie_bridge_sla"); }
-
-interface MotorBridge { totalMotors: number; running: number; down: number; standby: number; vfdCount: number; pmDueSoon: number; pmOverdue: number; }
-interface ComplianceBridge { totalChecks: number; passCount: number; failCount: number; failedChecks: { checkId: string; label: string; standard: string; citation: string }[]; }
-
-function readMotorBridge(): MotorBridge | null       { return loadBridgeItem<MotorBridge>("kojie_bridge_motors"); }
-function readComplianceBridge(): ComplianceBridge | null { return loadBridgeItem<ComplianceBridge>("kojie_bridge_compliance"); }
+// Bridge readers centralized in src/lib/bridgeReaders.ts — each one enforces
+// physical/regulatory invariants (e.g., availability ∈ [0,100], compliance
+// pass+fail = total) and self-heals corrupt payloads on read.
+import {
+  readMtbfBridge, readSlaBridge, readMotorBridge, readComplianceBridge,
+  type MtbfBridge, type SlaBridge, type MotorBridge, type ComplianceBridge,
+} from "@/lib/bridgeReaders";
 
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);

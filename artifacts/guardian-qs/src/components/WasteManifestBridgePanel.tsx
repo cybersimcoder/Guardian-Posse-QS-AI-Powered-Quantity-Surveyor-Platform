@@ -3,46 +3,16 @@ import { useTranslation } from "react-i18next";
 import { Trash2, ExternalLink, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { readWasteManifestBridge, type WasteManifestBridge as ManifestData } from "@/lib/bridgeReaders";
+
 const BASE_URL    = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const KOJIE_BASE  = "/kojie-tools";
-const BRIDGE_KEY  = "kojie_bridge_waste_manifest";
 const STALE_MS    = 4 * 60 * 60 * 1000;
-const TTL_MS      = 24 * 60 * 60 * 1000;
 
-interface IsotopeEntry { symbol: string; conc_Ci_m3: number; material: string }
-interface ManifestData {
-  containerId: string;
-  classification: string;
-  sumFracA: number;
-  sumFracC: number;
-  isotopes: IsotopeEntry[];
-  totalIsotopes: number;
-  _ts: number;
-}
-
-function readManifest(): ManifestData | null {
-  try {
-    const raw = localStorage.getItem(BRIDGE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as ManifestData;
-    if (!d._ts || Date.now() - d._ts > TTL_MS) {
-      localStorage.removeItem(BRIDGE_KEY);
-      return null;
-    }
-    if (typeof d.classification !== "string" || typeof d.containerId !== "string") return null;
-    if (typeof d.sumFracA !== "number" || !Number.isFinite(d.sumFracA)) return null;
-    if (typeof d.sumFracC !== "number" || !Number.isFinite(d.sumFracC)) return null;
-    if (!Array.isArray(d.isotopes)) return null;
-    // Per-isotope schema validation — corrupt entries must not crash render or CSV export
-    for (const iso of d.isotopes) {
-      if (!iso || typeof iso.symbol !== "string") return null;
-      if (typeof iso.conc_Ci_m3 !== "number" || !Number.isFinite(iso.conc_Ci_m3)) return null;
-      if (typeof iso.material !== "string") return null;
-    }
-    if (typeof d.totalIsotopes !== "number" || !Number.isFinite(d.totalIsotopes)) return null;
-    return d;
-  } catch { return null; }
-}
+// Schema + 10 CFR 61.55 manifest-integrity validation (totalIsotopes ===
+// isotopes.length, sumFrac ≥ 0, every isotope deeply valid) in
+// src/lib/bridgeReaders.ts.
+const readManifest = readWasteManifestBridge;
 
 const CLASS_PALETTE: Record<string, string> = {
   "Class A":  "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",

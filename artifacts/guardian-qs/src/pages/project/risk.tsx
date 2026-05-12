@@ -21,6 +21,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
+// Cross-app bridge readers (kojie_bridge_*) — schema + physical/regulatory
+// invariant validation centralized in src/lib/bridgeReaders.ts.
+import {
+  readComplianceBridge, readArcFlashBridge, readMtbfBridge,
+  type ComplianceBridge, type ArcFlashBridge, type MtbfBridge,
+} from "@/lib/bridgeReaders";
 
 type ProbabilityLevel = 1 | 2 | 3 | 4 | 5;
 type ImpactLevel = 1 | 2 | 3 | 4 | 5;
@@ -356,44 +362,15 @@ export default function RiskRegister() {
   };
 
   // ── B8 compliance-failures bridge from Kojie ComplianceChecker (cross-app) ──
-  interface FailedCheck { checkId: string; label: string; standard: string; citation: string; }
-  interface ComplianceBridge {
-    totalChecks: number; passCount: number; failCount: number;
-    failedChecks: FailedCheck[]; _ts: number;
-  }
-  const readComplianceBridge = (): ComplianceBridge | null => {
-    const KEY = "kojie_bridge_compliance";
-    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw) as Partial<ComplianceBridge> & Record<string, unknown>;
-      // Strict shape validation — every numeric field must be finite, every
-      // failedChecks item must have all string fields, otherwise clear the
-      // payload so corrupt/legacy data self-heals instead of persisting.
-      if (!d || typeof d !== "object"
-          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-          || typeof d.totalChecks !== "number" || !Number.isFinite(d.totalChecks)
-          || typeof d.passCount !== "number" || !Number.isFinite(d.passCount)
-          || typeof d.failCount !== "number" || !Number.isFinite(d.failCount)
-          || !Array.isArray(d.failedChecks)) {
-        clear(); return null;
-      }
-      for (const f of d.failedChecks) {
-        if (!f || typeof f !== "object"
-            || typeof (f as FailedCheck).checkId !== "string"
-            || typeof (f as FailedCheck).label !== "string"
-            || typeof (f as FailedCheck).standard !== "string"
-            || typeof (f as FailedCheck).citation !== "string") {
-          clear(); return null;
-        }
-      }
-      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
-      if (d.failCount === 0 || d.failedChecks.length === 0) return null;
-      return d as ComplianceBridge;
-    } catch { clear(); return null; }
+  // Schema/invariant validation in src/lib/bridgeReaders.ts. Local filter:
+  // suppress when there are no failed checks (no risk to register).
+  const readComplianceForRisk = (): ComplianceBridge | null => {
+    const d = readComplianceBridge();
+    if (!d) return null;
+    if (d.failCount === 0 || d.failedChecks.length === 0) return null;
+    return d;
   };
-  const [complianceBridge, setComplianceBridge] = useState<ComplianceBridge | null>(() => readComplianceBridge());
+  const [complianceBridge, setComplianceBridge] = useState<ComplianceBridge | null>(() => readComplianceForRisk());
 
   const importComplianceFailure = () => {
     if (!complianceBridge?.failedChecks?.[0]) return;
@@ -421,45 +398,18 @@ export default function RiskRegister() {
   };
 
   // ── B13 Arc Flash bridge from Kojie ArcFlashCalculator (cross-app, Cat 3+) ──
-  // Supply-chain consumes Cat ≥ 2 for PPE procurement. Risk register only
-  // fires at Cat ≥ 3 (≥ 8 cal/cm², 2nd-degree burn risk per IEEE 1584-2018).
-  // This avoids double-banner noise with the existing supply-chain workflow
-  // while ensuring genuinely fatal-energy exposures get a tracked risk owner.
-  interface ArcFlashBridge {
-    incidentEnergy_cal: number;
-    ppeCat: string;
-    ppeLabel: string;
-    afbM: number;
-    voltage_kV: number;
-    cfgKey: string;
-    _ts: number;
-  }
-  const readArcFlashBridge = (): ArcFlashBridge | null => {
-    const KEY = "kojie_bridge_arc_flash";
-    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw) as Partial<ArcFlashBridge> & Record<string, unknown>;
-      if (!d || typeof d !== "object"
-          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-          || typeof d.incidentEnergy_cal !== "number" || !Number.isFinite(d.incidentEnergy_cal)
-          || typeof d.afbM !== "number" || !Number.isFinite(d.afbM)
-          || typeof d.voltage_kV !== "number" || !Number.isFinite(d.voltage_kV)
-          || typeof d.ppeCat !== "string"
-          || typeof d.ppeLabel !== "string"
-          || typeof d.cfgKey !== "string") {
-        clear(); return null;
-      }
-      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
-      // Only fire at Cat 3+ ("3", "4", "DNG"/"Dangerous") OR ≥ 8 cal/cm².
-      // Cat 0/1/2 stays in supply-chain procurement only.
-      const highCat = ["3", "4", "DNG", "Dangerous"].includes(d.ppeCat);
-      if (!highCat && d.incidentEnergy_cal < 8) return null;
-      return d as ArcFlashBridge;
-    } catch { clear(); return null; }
+  // Schema/invariant validation in src/lib/bridgeReaders.ts. Risk register
+  // only fires at Cat 3+ ("3", "4", "DNG"/"Dangerous") OR ≥ 8 cal/cm² —
+  // 2nd-degree burn risk per IEEE 1584-2018. Cat 0/1/2 stays in supply-chain
+  // procurement only, avoiding double-banner noise.
+  const readArcFlashForRisk = (): ArcFlashBridge | null => {
+    const d = readArcFlashBridge();
+    if (!d) return null;
+    const highCat = ["3", "4", "DNG", "Dangerous"].includes(d.ppeCat);
+    if (!highCat && d.incidentEnergy_cal < 8) return null;
+    return d;
   };
-  const [arcFlashBridge, setArcFlashBridge] = useState<ArcFlashBridge | null>(() => readArcFlashBridge());
+  const [arcFlashBridge, setArcFlashBridge] = useState<ArcFlashBridge | null>(() => readArcFlashForRisk());
   const importArcFlashRisk = () => {
     if (!arcFlashBridge) return;
     const isFatal = ["4", "DNG", "Dangerous"].includes(arcFlashBridge.ppeCat) || arcFlashBridge.incidentEnergy_cal >= 40;
@@ -491,38 +441,16 @@ export default function RiskRegister() {
   };
 
   // ── B14 MTBF availability bridge from Kojie MTBFCalculator (cross-app) ─────
-  // Surfaces only when availability < 99% (D&D-supporting infrastructure
+  // Schema/invariant validation in src/lib/bridgeReaders.ts. Local filter:
+  // surfaces only when availability < 99% (D&D-supporting infrastructure
   // benchmark — two-nines is the floor for systems on the critical path).
-  interface MtbfBridge {
-    availability_pct: number;
-    mtbf_hr: number;
-    mttr_hr: number;
-    failureRate: number;
-    _ts: number;
-  }
-  const readMtbfBridge = (): MtbfBridge | null => {
-    const KEY = "kojie_bridge_mtbf";
-    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw) as Partial<MtbfBridge> & Record<string, unknown>;
-      if (!d || typeof d !== "object"
-          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
-          || typeof d.availability_pct !== "number" || !Number.isFinite(d.availability_pct)
-          || typeof d.mtbf_hr !== "number" || !Number.isFinite(d.mtbf_hr)
-          || typeof d.mttr_hr !== "number" || !Number.isFinite(d.mttr_hr)
-          || typeof d.failureRate !== "number" || !Number.isFinite(d.failureRate)) {
-        clear(); return null;
-      }
-      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
-      // Only fire below 99% (two-nines) — anything ≥ 99% is acceptable for
-      // D&D infrastructure and should not clutter the risk register.
-      if (d.availability_pct >= 99) return null;
-      return d as MtbfBridge;
-    } catch { clear(); return null; }
+  const readMtbfForRisk = (): MtbfBridge | null => {
+    const d = readMtbfBridge();
+    if (!d) return null;
+    if (d.availability_pct >= 99) return null;
+    return d;
   };
-  const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(() => readMtbfBridge());
+  const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(() => readMtbfForRisk());
   const importMtbfRisk = () => {
     if (!mtbfBridge) return;
     const isCritical = mtbfBridge.availability_pct < 95;

@@ -5,37 +5,15 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { readEvmBridge, type EvmBridge as EvmData } from "@/lib/bridgeReaders";
+
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 const KOJIE_BASE = "/kojie-tools";
-const BRIDGE_KEY = "kojie_bridge_evm";
 const STALE_MS   = 4 * 60 * 60 * 1000; // 4 hours
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface EvmData {
-  bac: number; pv: number; ev: number; ac: number;
-  spi: number; cpi: number;
-  eac: number; etc: number; vac: number; tcpi: number;
-  sv:  number; cv:  number; pctComplete: number;
-  _ts: number;
-}
-
-// ── Bridge reader (mirrors loadBridgeItem in program-dashboard) ───────────────
-
-function readEvm(): EvmData | null {
-  try {
-    const raw = localStorage.getItem(BRIDGE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as EvmData;
-    if (!d._ts || Date.now() - d._ts > 24 * 60 * 60 * 1000) {
-      localStorage.removeItem(BRIDGE_KEY);
-      return null;
-    }
-    // Validate we have the full metric set (not legacy bac-only format)
-    if (typeof d.cpi !== "number" || typeof d.spi !== "number") return null;
-    return d;
-  } catch { return null; }
-}
+// Schema + cost-field positivity validation (BAC/PV/EV/AC ≥ 0) in
+// src/lib/bridgeReaders.ts. No app-side filter — any valid EVM run is shown.
+const readEvm = readEvmBridge;
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
