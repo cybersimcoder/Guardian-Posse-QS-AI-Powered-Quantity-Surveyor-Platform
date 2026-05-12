@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeSilPfd } from "@/lib/calcDataBridge";
 import { CitationExport } from "@/components/citation-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -114,6 +115,26 @@ export default function SilPfd() {
 
   const achieved = result?.sil ?? "—";
   const color     = silColor(achieved);
+
+  // ── Guardian Risk bridge ──────────────────────────────────────────────────
+  // Surface the SIF result so Guardian QS Risk Register can quantify
+  // functional-safety failure probability for the relevant tag.
+  // Only writes when the result is well-defined (pfdTotal > 0). Infinity RRF
+  // is normalised to `null` for stable JSON round-tripping (see bridge spec).
+  useEffect(() => {
+    if (!result) return;
+    if (!Number.isFinite(result.pfdTotal) || result.pfdTotal <= 0) return;
+    if (!Number.isFinite(result.mttfD) || result.mttfD <= 0) return;
+    bridgeSilPfd.save({
+      pfdTotal:       result.pfdTotal,
+      silAchieved:    String(result.sil),
+      rrf:            Number.isFinite(result.rrf) ? result.rrf : null,
+      mttfD_yr:       result.mttfD,
+      arch:           arch,
+      dc_pct:         dc,
+      componentCount: components.length,
+    });
+  }, [result, arch, dc, components.length]);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">

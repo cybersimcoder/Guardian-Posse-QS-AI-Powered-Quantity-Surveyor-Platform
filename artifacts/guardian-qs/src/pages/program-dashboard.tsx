@@ -304,6 +304,7 @@ import {
   readMtbfBridge, readSlaBridge, readMotorBridge, readComplianceBridge,
   type MtbfBridge, type SlaBridge, type MotorBridge, type ComplianceBridge,
 } from "@/lib/bridgeReaders";
+import ActiveBridgesCard from "@/components/ActiveBridgesCard";
 
 export default function ProgramDashboard() {
   const [dfpCoverage, setDfpCoverage] = useState<DfpCoverage | null>(readDfpCoverage);
@@ -1231,6 +1232,9 @@ export default function ProgramDashboard() {
           </div>
         )}
       </div>
+
+      {/* Active Bridges rollup — every cross-app calculator handoff at a glance */}
+      <ActiveBridgesCard />
 
       {/* Legend */}
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">

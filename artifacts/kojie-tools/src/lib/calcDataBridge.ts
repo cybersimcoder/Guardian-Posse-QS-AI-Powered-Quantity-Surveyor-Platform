@@ -23,10 +23,48 @@ function isExpired(ts: number): boolean {
   return Date.now() - ts > TTL_MS;
 }
 
-function save<T extends object>(key: string, data: T): void {
+function save<T extends object>(
+  key: string,
+  data: T,
+  validator?: (d: T & { _ts: number }) => boolean,
+  bridgeName?: string,
+): void {
   try {
-    localStorage.setItem(key, JSON.stringify({ ...data, _ts: Date.now() }));
+    const payload = { ...data, _ts: Date.now() } as T & { _ts: number };
+    // Dev-mode writer-side assertion. The reader-side validator is the
+    // ultimate source of truth — but failing only at read time means a
+    // buggy writer can ship payloads that get silently cleared on every
+    // consumer page load, with no signal back to the writing developer.
+    // Asserting at save time fails fast in development. Production
+    // behaviour is unchanged: write proceeds, reader catches and clears.
+    if (import.meta.env.DEV && validator && !validator(payload)) {
+      // eslint-disable-next-line no-console
+      console.error(
+        `[calcDataBridge] writer-side validator FAILED for ${bridgeName ?? key}. ` +
+        `Payload would be cleared on next read. Fix the writer.`,
+        { key, payload },
+      );
+      return; // Abort save in dev so devs notice immediately.
+    }
+    localStorage.setItem(key, JSON.stringify(payload));
   } catch {}
+}
+
+/**
+ * Bridge factory — single source of truth for the {key, validator} pair.
+ * Eliminates the long-running risk that a writer-side check could drift
+ * from its reader-side counterpart (the entire premise of R8 + R9 + R10).
+ */
+function makeBridge<T extends object>(
+  key: string,
+  bridgeName: string,
+  validator: (d: T & { _ts: number }) => boolean,
+) {
+  return {
+    save:  (data: T) => save<T>(key, data, validator, bridgeName),
+    load:  () => load<T>(key, validator),
+    clear: () => { try { localStorage.removeItem(key); } catch {} },
+  };
 }
 
 function load<T>(
@@ -182,12 +220,8 @@ export interface DcglBridgeData {
   unit: string;
 }
 
-export const bridgeDcgl = {
-  save: (data: DcglBridgeData) => save(K.dcgl, data),
-  load: () => load<DcglBridgeData>(K.dcgl, (d) =>
-    v.nonEmptyStr(d.isotope) && v.posNum(d.dcglW) && v.str(d.unit)),
-  clear: () => { try { localStorage.removeItem(K.dcgl); } catch {} },
-};
+export const bridgeDcgl = makeBridge<DcglBridgeData>(K.dcgl, "bridgeDcgl", (d) =>
+  v.nonEmptyStr(d.isotope) && v.posNum(d.dcglW) && v.str(d.unit));
 
 // ── Smear Analysis → Smear Converter (results card) ──────────────────────────
 export interface SmearBridgeData {
@@ -197,12 +231,8 @@ export interface SmearBridgeData {
   material: string;
 }
 
-export const bridgeSmear = {
-  save: (data: SmearBridgeData) => save(K.smear, data),
-  load: () => load<SmearBridgeData>(K.smear, (d) =>
-    v.nonEmptyStr(d.nuclide) && v.nonNegNum(d.ciM3) && v.nonNegNum(d.uciG) && v.str(d.material)),
-  clear: () => { try { localStorage.removeItem(K.smear); } catch {} },
-};
+export const bridgeSmear = makeBridge<SmearBridgeData>(K.smear, "bridgeSmear", (d) =>
+  v.nonEmptyStr(d.nuclide) && v.nonNegNum(d.ciM3) && v.nonNegNum(d.uciG) && v.str(d.material));
 
 // ── Smear Analysis → Smear Converter (input pre-fill) ────────────────────────
 export interface SmearInputBridgeData {
@@ -211,12 +241,8 @@ export interface SmearInputBridgeData {
   groupLabel: string;
 }
 
-export const bridgeSmearInput = {
-  save: (data: SmearInputBridgeData) => save(K.smearInput, data),
-  load: () => load<SmearInputBridgeData>(K.smearInput, (d) =>
-    v.nonNegNum(d.dpmPer100) && v.str(d.groupId) && v.str(d.groupLabel)),
-  clear: () => { try { localStorage.removeItem(K.smearInput); } catch {} },
-};
+export const bridgeSmearInput = makeBridge<SmearInputBridgeData>(K.smearInput, "bridgeSmearInput", (d) =>
+  v.nonNegNum(d.dpmPer100) && v.str(d.groupId) && v.str(d.groupLabel));
 
 // ── Sample Size Calculator → consumers ───────────────────────────────────────
 // nmin must be a positive integer count of measurements (MARSSIM §5.5.2.5).
@@ -226,12 +252,8 @@ export interface SampleSizeBridgeData {
   dcglW: number;
 }
 
-export const bridgeSampleSize = {
-  save: (data: SampleSizeBridgeData) => save(K.sampleSize, data),
-  load: () => load<SampleSizeBridgeData>(K.sampleSize, (d) =>
-    v.posInt(d.nmin) && v.str(d.isotope) && v.posNum(d.dcglW)),
-  clear: () => { try { localStorage.removeItem(K.sampleSize); } catch {} },
-};
+export const bridgeSampleSize = makeBridge<SampleSizeBridgeData>(K.sampleSize, "bridgeSampleSize", (d) =>
+  v.posInt(d.nmin) && v.str(d.isotope) && v.posNum(d.dcglW));
 
 // ── EVM bridge ───────────────────────────────────────────────────────────────
 // BAC/PV/EV/AC are USD costs (≥ 0). SPI/CPI are ratios > 0 in any healthy
@@ -258,16 +280,12 @@ export interface EvmBridgeData {
 
 const K_EVM = "kojie_bridge_evm";
 
-export const bridgeEvm = {
-  save: (data: EvmBridgeData) => save(K_EVM, data),
-  load: () => load<EvmBridgeData>(K_EVM, (d) =>
-    v.nonNegNum(d.bac) && v.nonNegNum(d.pv) && v.nonNegNum(d.ev) && v.nonNegNum(d.ac)
-    && v.nonNegNum(d.spi) && v.nonNegNum(d.cpi)
-    && v.finiteNum(d.eac) && v.finiteNum(d.etc) && v.finiteNum(d.vac) && v.finiteNum(d.tcpi)
-    && v.finiteNum(d.sv) && v.finiteNum(d.cv) && v.nonNegNum(d.pctComplete)
-    && (d.periods === undefined || v.nonNegInt(d.periods))),
-  clear: () => { try { localStorage.removeItem(K_EVM); } catch {} },
-};
+export const bridgeEvm = makeBridge<EvmBridgeData>(K_EVM, "bridgeEvm", (d) =>
+  v.nonNegNum(d.bac) && v.nonNegNum(d.pv) && v.nonNegNum(d.ev) && v.nonNegNum(d.ac)
+  && v.nonNegNum(d.spi) && v.nonNegNum(d.cpi)
+  && v.finiteNum(d.eac) && v.finiteNum(d.etc) && v.finiteNum(d.vac) && v.finiteNum(d.tcpi)
+  && v.finiteNum(d.sv) && v.finiteNum(d.cv) && v.nonNegNum(d.pctComplete)
+  && (d.periods === undefined || v.nonNegInt(d.periods)));
 
 // ── Fault Current bridge ─────────────────────────────────────────────────────
 // Isc must be > 0 kA (a zero short-circuit current is a degenerate input).
@@ -281,14 +299,10 @@ export interface FaultCurrentBridgeData {
 
 const K_FAULT = "kojie_bridge_fault_current";
 
-export const bridgeFaultCurrent = {
-  save: (data: FaultCurrentBridgeData) => save(K_FAULT, data),
-  load: () => load<FaultCurrentBridgeData>(K_FAULT, (d) =>
-    v.posNum(d.Isc_kA) && v.posNum(d.voltage_V)
-    && (d.phase === "3ph" || d.phase === "1ph")
-    && v.optPosNum(d.Isc_panel_kA)),
-  clear: () => { try { localStorage.removeItem(K_FAULT); } catch {} },
-};
+export const bridgeFaultCurrent = makeBridge<FaultCurrentBridgeData>(K_FAULT, "bridgeFaultCurrent", (d) =>
+  v.posNum(d.Isc_kA) && v.posNum(d.voltage_V)
+  && (d.phase === "3ph" || d.phase === "1ph")
+  && v.optPosNum(d.Isc_panel_kA));
 
 // ── Dose Rate / Stay Time → ALARA ────────────────────────────────────────────
 // All physical quantities must be ≥ 0. doseMrem should equal
@@ -303,13 +317,9 @@ export interface DoseRateBridgeData {
 
 const K_DOSE_RATE = "kojie_bridge_dose_rate";
 
-export const bridgeDoseRate = {
-  save: (data: DoseRateBridgeData) => save(K_DOSE_RATE, data),
-  load: () => load<DoseRateBridgeData>(K_DOSE_RATE, (d) =>
-    v.str(d.locationName) && v.nonNegNum(d.doseRateMremHr)
-    && v.nonNegNum(d.stayTimeMin) && v.nonNegNum(d.doseMrem)),
-  clear: () => { try { localStorage.removeItem(K_DOSE_RATE); } catch {} },
-};
+export const bridgeDoseRate = makeBridge<DoseRateBridgeData>(K_DOSE_RATE, "bridgeDoseRate", (d) =>
+  v.str(d.locationName) && v.nonNegNum(d.doseRateMremHr)
+  && v.nonNegNum(d.stayTimeMin) && v.nonNegNum(d.doseMrem));
 
 // ── MDA / Lc bridge ──────────────────────────────────────────────────────────
 // MDA and Lc must be > 0 dpm (Currie 1968: zero MDA is unphysical).
@@ -324,13 +334,9 @@ export interface MdaBridgeData {
 
 const K_MDA = "kojie_bridge_mda";
 
-export const bridgeMda = {
-  save: (data: MdaBridgeData) => save(K_MDA, data),
-  load: () => load<MdaBridgeData>(K_MDA, (d) =>
-    v.posNum(d.mdaDpm) && v.posNum(d.lcDpm)
-    && v.effFraction(d.efficiency) && v.effFraction(d.yieldFraction)),
-  clear: () => { try { localStorage.removeItem(K_MDA); } catch {} },
-};
+export const bridgeMda = makeBridge<MdaBridgeData>(K_MDA, "bridgeMda", (d) =>
+  v.posNum(d.mdaDpm) && v.posNum(d.lcDpm)
+  && v.effFraction(d.efficiency) && v.effFraction(d.yieldFraction));
 
 // ── Scan MDC (MARSSIM NUREG-1575 §6.6 / NUREG-1507 field survey adequacy) ────
 // Writer uses the "scan MDC ≤ DCGL_W / 2" rule of thumb (MARSSIM §6.7.2 /
@@ -352,17 +358,13 @@ export interface ScanMdcBridgeData {
 
 const K_SCAN_MDC = "kojie_bridge_scan_mdc";
 
-export const bridgeScanMdc = {
-  save: (data: ScanMdcBridgeData) => save(K_SCAN_MDC, data),
-  load: () => load<ScanMdcBridgeData>(K_SCAN_MDC, (d) =>
-    v.posNum(d.mdc_dpm100) && v.posNum(d.lc_dpm100) && v.posNum(d.dcglW)
-    && v.bool(d.surveyAdequate) && v.str(d.probeLabel) && v.posNum(d.ratio)
-    // surveyAdequate ⇔ ratio ≤ 1 (writer uses ≤, not <)
-    && (d.surveyAdequate === (d.ratio <= 1))
-    // ratio identity: ratio = 2 · MDC / DCGL_W (mixed tolerance for floats)
-    && approxEq(d.ratio, (2 * d.mdc_dpm100) / d.dcglW, 1e-6, 1e-6)),
-  clear: () => { try { localStorage.removeItem(K_SCAN_MDC); } catch {} },
-};
+export const bridgeScanMdc = makeBridge<ScanMdcBridgeData>(K_SCAN_MDC, "bridgeScanMdc", (d) =>
+  v.posNum(d.mdc_dpm100) && v.posNum(d.lc_dpm100) && v.posNum(d.dcglW)
+  && v.bool(d.surveyAdequate) && v.str(d.probeLabel) && v.posNum(d.ratio)
+  // surveyAdequate ⇔ ratio ≤ 1 (writer uses ≤, not <)
+  && (d.surveyAdequate === (d.ratio <= 1))
+  // ratio identity: ratio = 2 · MDC / DCGL_W (mixed tolerance for floats)
+  && approxEq(d.ratio, (2 * d.mdc_dpm100) / d.dcglW, 1e-6, 1e-6));
 
 // ── Active Nuclide context ───────────────────────────────────────────────────
 export interface NuclideBridgeData {
@@ -374,14 +376,10 @@ export interface NuclideBridgeData {
 
 const K_NUCLIDE = "kojie_bridge_nuclide";
 
-export const bridgeNuclide = {
-  save: (data: NuclideBridgeData) => save(K_NUCLIDE, data),
-  load: () => load<NuclideBridgeData>(K_NUCLIDE, (d) =>
-    v.nonEmptyStr(d.isotope) && v.nonEmptyStr(d.source)
-    && v.optPosNum(d.dcglW)
-    && (d.dcglUnit === undefined || v.str(d.dcglUnit))),
-  clear: () => { try { localStorage.removeItem(K_NUCLIDE); } catch {} },
-};
+export const bridgeNuclide = makeBridge<NuclideBridgeData>(K_NUCLIDE, "bridgeNuclide", (d) =>
+  v.nonEmptyStr(d.isotope) && v.nonEmptyStr(d.source)
+  && v.optPosNum(d.dcglW)
+  && (d.dcglUnit === undefined || v.str(d.dcglUnit)));
 
 // ── Arc Flash result → Guardian QS Supply Chain ──────────────────────────────
 // IEEE 1584 invariants: incident energy ≥ 0 cal/cm², arc-flash boundary ≥ 0 m,
@@ -397,13 +395,9 @@ export interface ArcFlashBridgeData {
 
 const K_ARC_FLASH = "kojie_bridge_arc_flash";
 
-export const bridgeArcFlash = {
-  save: (data: ArcFlashBridgeData) => save(K_ARC_FLASH, data),
-  load: () => load<ArcFlashBridgeData>(K_ARC_FLASH, (d) =>
-    v.nonNegNum(d.incidentEnergy_cal) && v.str(d.ppeCat) && v.str(d.ppeLabel)
-    && v.nonNegNum(d.afbM) && v.posNum(d.voltage_kV) && v.str(d.cfgKey)),
-  clear: () => { try { localStorage.removeItem(K_ARC_FLASH); } catch {} },
-};
+export const bridgeArcFlash = makeBridge<ArcFlashBridgeData>(K_ARC_FLASH, "bridgeArcFlash", (d) =>
+  v.nonNegNum(d.incidentEnergy_cal) && v.str(d.ppeCat) && v.str(d.ppeLabel)
+  && v.nonNegNum(d.afbM) && v.posNum(d.voltage_kV) && v.str(d.cfgKey));
 
 // ── ALARA / Annual Dose result ───────────────────────────────────────────────
 export interface AlaraBridgeData {
@@ -417,16 +411,12 @@ export interface AlaraBridgeData {
 
 const K_ALARA = "kojie_bridge_alara";
 
-export const bridgeAlara = {
-  save: (data: AlaraBridgeData) => save(K_ALARA, data),
-  load: () => load<AlaraBridgeData>(K_ALARA, (d) =>
-    v.nonNegNum(d.totalMremYr) && v.str(d.personType)
-    && v.nonNegNum(d.pctOfLimit) && v.nonNegInt(d.locationCount)
-    && v.str(d.topLocationName) && v.nonNegNum(d.topLocationMremYr)
-    // Top-location dose can never exceed the annual total
-    && d.topLocationMremYr <= d.totalMremYr + 1e-6),
-  clear: () => { try { localStorage.removeItem(K_ALARA); } catch {} },
-};
+export const bridgeAlara = makeBridge<AlaraBridgeData>(K_ALARA, "bridgeAlara", (d) =>
+  v.nonNegNum(d.totalMremYr) && v.str(d.personType)
+  && v.nonNegNum(d.pctOfLimit) && v.nonNegInt(d.locationCount)
+  && v.str(d.topLocationName) && v.nonNegNum(d.topLocationMremYr)
+  // Top-location dose can never exceed the annual total
+  && d.topLocationMremYr <= d.totalMremYr + 1e-6);
 
 // ── MTBF / System Reliability ────────────────────────────────────────────────
 // Availability is a percentage [0,100]. MTBF must be > 0 hr. MTTR may be 0
@@ -440,13 +430,9 @@ export interface MtbfBridgeData {
 
 const K_MTBF = "kojie_bridge_mtbf";
 
-export const bridgeMtbf = {
-  save: (data: MtbfBridgeData) => save(K_MTBF, data),
-  load: () => load<MtbfBridgeData>(K_MTBF, (d) =>
-    v.percent(d.availability_pct) && v.posNum(d.mtbf_hr)
-    && v.nonNegNum(d.mttr_hr) && v.nonNegNum(d.failureRate)),
-  clear: () => { try { localStorage.removeItem(K_MTBF); } catch {} },
-};
+export const bridgeMtbf = makeBridge<MtbfBridgeData>(K_MTBF, "bridgeMtbf", (d) =>
+  v.percent(d.availability_pct) && v.posNum(d.mtbf_hr)
+  && v.nonNegNum(d.mttr_hr) && v.nonNegNum(d.failureRate));
 
 // ── SLA Uptime benchmark ─────────────────────────────────────────────────────
 export interface SlaBridgeData {
@@ -457,14 +443,10 @@ export interface SlaBridgeData {
 
 const K_SLA = "kojie_bridge_sla";
 
-export const bridgeSla = {
-  save: (data: SlaBridgeData) => save(K_SLA, data),
-  load: () => load<SlaBridgeData>(K_SLA, (d) =>
-    v.percent(d.slaPercent) && v.nonNegNum(d.downtimeYearMin) && v.nonNegNum(d.downtimeMonthMin)
-    // Annual downtime can never be less than monthly downtime for the same SLA
-    && d.downtimeYearMin + 1e-6 >= d.downtimeMonthMin),
-  clear: () => { try { localStorage.removeItem(K_SLA); } catch {} },
-};
+export const bridgeSla = makeBridge<SlaBridgeData>(K_SLA, "bridgeSla", (d) =>
+  v.percent(d.slaPercent) && v.nonNegNum(d.downtimeYearMin) && v.nonNegNum(d.downtimeMonthMin)
+  // Annual downtime can never be less than monthly downtime for the same SLA
+  && d.downtimeYearMin + 1e-6 >= d.downtimeMonthMin);
 
 // ── Motor & Drive Asset Fleet ────────────────────────────────────────────────
 // Each status bucket count must be ≤ totalMotors. Motors may also be in
@@ -482,24 +464,20 @@ export interface MotorBridgeData {
 
 const K_MOTORS = "kojie_bridge_motors";
 
-export const bridgeMotors = {
-  save: (data: MotorBridgeData) => save(K_MOTORS, data),
-  load: () => load<MotorBridgeData>(K_MOTORS, (d) =>
-    v.nonNegInt(d.totalMotors) && v.nonNegInt(d.running) && v.nonNegInt(d.down)
-    && v.nonNegInt(d.standby) && v.nonNegInt(d.vfdCount)
-    && v.nonNegInt(d.pmDueSoon) && v.nonNegInt(d.pmOverdue)
-    && d.running   <= d.totalMotors
-    && d.down      <= d.totalMotors
-    && d.standby   <= d.totalMotors
-    && d.vfdCount  <= d.totalMotors
-    && d.pmDueSoon <= d.totalMotors
-    && d.pmOverdue <= d.totalMotors
-    // Status buckets are mutually exclusive — sum of (running, down, standby)
-    // cannot exceed total motors. Other statuses (Maintenance, Spare) can
-    // account for the remainder, so the check is a ceiling not equality.
-    && d.running + d.down + d.standby <= d.totalMotors),
-  clear: () => { try { localStorage.removeItem(K_MOTORS); } catch {} },
-};
+export const bridgeMotors = makeBridge<MotorBridgeData>(K_MOTORS, "bridgeMotors", (d) =>
+  v.nonNegInt(d.totalMotors) && v.nonNegInt(d.running) && v.nonNegInt(d.down)
+  && v.nonNegInt(d.standby) && v.nonNegInt(d.vfdCount)
+  && v.nonNegInt(d.pmDueSoon) && v.nonNegInt(d.pmOverdue)
+  && d.running   <= d.totalMotors
+  && d.down      <= d.totalMotors
+  && d.standby   <= d.totalMotors
+  && d.vfdCount  <= d.totalMotors
+  && d.pmDueSoon <= d.totalMotors
+  && d.pmOverdue <= d.totalMotors
+  // Status buckets are mutually exclusive — sum of (running, down, standby)
+  // cannot exceed total motors. Other statuses (Maintenance, Spare) can
+  // account for the remainder, so the check is a ceiling not equality.
+  && d.running + d.down + d.standby <= d.totalMotors);
 
 // ── Compliance Checker results ───────────────────────────────────────────────
 // passCount + failCount must equal totalChecks; failedChecks length must
@@ -520,18 +498,14 @@ export interface ComplianceBridgeData {
 
 const K_COMPLIANCE = "kojie_bridge_compliance";
 
-export const bridgeCompliance = {
-  save: (data: ComplianceBridgeData) => save(K_COMPLIANCE, data),
-  load: () => load<ComplianceBridgeData>(K_COMPLIANCE, (d) =>
-    v.nonNegInt(d.totalChecks) && v.nonNegInt(d.passCount) && v.nonNegInt(d.failCount)
-    && Array.isArray(d.failedChecks)
-    && d.passCount + d.failCount === d.totalChecks
-    && d.failedChecks.length === d.failCount
-    && d.failedChecks.every(c =>
-      c && typeof c === "object"
-      && v.str(c.checkId) && v.str(c.label) && v.str(c.standard) && v.str(c.citation))),
-  clear: () => { try { localStorage.removeItem(K_COMPLIANCE); } catch {} },
-};
+export const bridgeCompliance = makeBridge<ComplianceBridgeData>(K_COMPLIANCE, "bridgeCompliance", (d) =>
+  v.nonNegInt(d.totalChecks) && v.nonNegInt(d.passCount) && v.nonNegInt(d.failCount)
+  && Array.isArray(d.failedChecks)
+  && d.passCount + d.failCount === d.totalChecks
+  && d.failedChecks.length === d.failCount
+  && d.failedChecks.every(c =>
+    c && typeof c === "object"
+    && v.str(c.checkId) && v.str(c.label) && v.str(c.standard) && v.str(c.citation)));
 
 // ── NDA Report → Waste Class auto-prefill ────────────────────────────────────
 // Container volume must be > 0 m³. Each isotope must have non-empty symbol
@@ -554,19 +528,15 @@ export interface NdaIsotopesBridgeData {
 
 const K_NDA_ISOTOPES = "kojie_bridge_nda_isotopes";
 
-export const bridgeNdaIsotopes = {
-  save: (data: NdaIsotopesBridgeData) => save(K_NDA_ISOTOPES, data),
-  load: () => load<NdaIsotopesBridgeData>(K_NDA_ISOTOPES, (d) =>
-    v.str(d.containerId) && v.posNum(d.containerVolM3)
-    && Array.isArray(d.isotopes)
-    && v.nonEmptyStr(d.wasteClass)
-    && v.nonNegNum(d.sumFracA) && v.nonNegNum(d.sumFracC)
-    && (d.sha === undefined || v.str(d.sha))
-    && d.isotopes.every(i =>
-      i && typeof i === "object"
-      && v.nonEmptyStr(i.symbol) && v.nonNegNum(i.concCiM3) && v.nonNegNum(i.activityCi))),
-  clear: () => { try { localStorage.removeItem(K_NDA_ISOTOPES); } catch {} },
-};
+export const bridgeNdaIsotopes = makeBridge<NdaIsotopesBridgeData>(K_NDA_ISOTOPES, "bridgeNdaIsotopes", (d) =>
+  v.str(d.containerId) && v.posNum(d.containerVolM3)
+  && Array.isArray(d.isotopes)
+  && v.nonEmptyStr(d.wasteClass)
+  && v.nonNegNum(d.sumFracA) && v.nonNegNum(d.sumFracC)
+  && (d.sha === undefined || v.str(d.sha))
+  && d.isotopes.every(i =>
+    i && typeof i === "object"
+    && v.nonEmptyStr(i.symbol) && v.nonNegNum(i.concCiM3) && v.nonNegNum(i.activityCi)));
 
 // ── DAC Calculator → Air Sample Calculator ───────────────────────────────────
 // DAC values are nullable (only one of α / βγ may be present). When present
@@ -588,18 +558,14 @@ const K_DAC = "kojie_bridge_dac";
 
 const isStrOrNull = (x: unknown) => x === null || typeof x === "string";
 
-export const bridgeDac = {
-  save: (data: DacBridgeData) => save(K_DAC, data),
-  load: () => load<DacBridgeData>(K_DAC, (d) =>
-    v.optPosNum(d.alphaDac_uCi_mL) && v.optPosNum(d.betaDac_uCi_mL)
-    && isStrOrNull(d.alphaIsotope) && isStrOrNull(d.alphaIsotopeName)
-    && isStrOrNull(d.betaIsotope)  && isStrOrNull(d.betaIsotopeName)
-    && v.str(d.facility) && v.str(d.location)
-    && (d.inputMode === "field" || d.inputMode === "analytical")
-    // At least one DAC must be present — an empty DAC payload is meaningless.
-    && (d.alphaDac_uCi_mL !== null || d.betaDac_uCi_mL !== null)),
-  clear: () => { try { localStorage.removeItem(K_DAC); } catch {} },
-};
+export const bridgeDac = makeBridge<DacBridgeData>(K_DAC, "bridgeDac", (d) =>
+  v.optPosNum(d.alphaDac_uCi_mL) && v.optPosNum(d.betaDac_uCi_mL)
+  && isStrOrNull(d.alphaIsotope) && isStrOrNull(d.alphaIsotopeName)
+  && isStrOrNull(d.betaIsotope)  && isStrOrNull(d.betaIsotopeName)
+  && v.str(d.facility) && v.str(d.location)
+  && (d.inputMode === "field" || d.inputMode === "analytical")
+  // At least one DAC must be present — an empty DAC payload is meaningless.
+  && (d.alphaDac_uCi_mL !== null || d.betaDac_uCi_mL !== null));
 
 // ── Air Sample Calculator → ALARA ────────────────────────────────────────────
 // PF (respirator protection factor) must be ≥ 1 per 10 CFR 20.1703 — a PF of
@@ -622,23 +588,19 @@ export interface AirSampleBridgeData {
 
 const K_AIR_SAMPLE = "kojie_bridge_air_sample";
 
-export const bridgeAirSample = {
-  save: (data: AirSampleBridgeData) => save(K_AIR_SAMPLE, data),
-  load: () => load<AirSampleBridgeData>(K_AIR_SAMPLE, (d) =>
-    v.str(d.sampleId) && v.str(d.building) && v.str(d.location) && v.str(d.workActivity)
-    && v.nonNegNum(d.totalDacHrs) && v.nonNegNum(d.dacHrsWithPF) && v.posNum(d.sampleHours)
-    && v.nonNegNum(d.cedeEstimate_mrem)
-    && v.nonNegNum(d.alphaAirConc_uCi_mL) && v.nonNegNum(d.betaAirConc_uCi_mL)
-    && v.finiteNum(d.pf) && d.pf >= 1
-    // PF reduces exposure: dacHrsWithPF = totalDacHrs / PF (writer
-    // identity). Mixed-tolerance equality catches both gross corruption
-    // and the directional inequality (PF ≥ 1 ⇒ dacHrsWithPF ≤ totalDacHrs).
-    // Tolerance widened to 1e-3 because the writer rounds to .toFixed(4)
-    // before saving, so pure-identity equality would falsely reject some
-    // legitimate payloads (e.g. totalDacHrs / PF having more sig figs).
-    && approxEq(d.dacHrsWithPF, d.totalDacHrs / d.pf, 1e-3, 1e-3)),
-  clear: () => { try { localStorage.removeItem(K_AIR_SAMPLE); } catch {} },
-};
+export const bridgeAirSample = makeBridge<AirSampleBridgeData>(K_AIR_SAMPLE, "bridgeAirSample", (d) =>
+  v.str(d.sampleId) && v.str(d.building) && v.str(d.location) && v.str(d.workActivity)
+  && v.nonNegNum(d.totalDacHrs) && v.nonNegNum(d.dacHrsWithPF) && v.posNum(d.sampleHours)
+  && v.nonNegNum(d.cedeEstimate_mrem)
+  && v.nonNegNum(d.alphaAirConc_uCi_mL) && v.nonNegNum(d.betaAirConc_uCi_mL)
+  && v.finiteNum(d.pf) && d.pf >= 1
+  // PF reduces exposure: dacHrsWithPF = totalDacHrs / PF (writer
+  // identity). Mixed-tolerance equality catches both gross corruption
+  // and the directional inequality (PF ≥ 1 ⇒ dacHrsWithPF ≤ totalDacHrs).
+  // Tolerance widened to 1e-3 because the writer rounds to .toFixed(4)
+  // before saving, so pure-identity equality would falsely reject some
+  // legitimate payloads (e.g. totalDacHrs / PF having more sig figs).
+  && approxEq(d.dacHrsWithPF, d.totalDacHrs / d.pf, 1e-3, 1e-3));
 
 // ── Decay Storage → Waste Class ──────────────────────────────────────────────
 // Half-life must be > 0. Decayed concentration cannot exceed the initial
@@ -658,20 +620,16 @@ export interface DecayStorageBridgeData {
 
 const K_DECAY = "kojie_bridge_decay_storage";
 
-export const bridgeDecayStorage = {
-  save: (data: DecayStorageBridgeData) => save(K_DECAY, data),
-  load: () => load<DecayStorageBridgeData>(K_DECAY, (d) =>
-    v.nonEmptyStr(d.nuclide) && v.posNum(d.initialConc_Ci_m3)
-    && v.nonEmptyStr(d.currentClass) && v.posNum(d.halfLifeYr)
-    && v.posNum(d.classA_limit_Ci_m3) && v.nonNegNum(d.decayConc_Ci_m3)
-    && (d.timeToClassA_yr === null || v.nonNegNum(d.timeToClassA_yr))
-    && v.optPosNum(d.volume_ft3)
-    && d.source === "decay-storage"
-    // Radioactive decay is monotonic — final concentration cannot exceed
-    // initial (small tolerance for round-trip floating point).
-    && d.decayConc_Ci_m3 <= d.initialConc_Ci_m3 * (1 + 1e-9)),
-  clear: () => { try { localStorage.removeItem(K_DECAY); } catch {} },
-};
+export const bridgeDecayStorage = makeBridge<DecayStorageBridgeData>(K_DECAY, "bridgeDecayStorage", (d) =>
+  v.nonEmptyStr(d.nuclide) && v.posNum(d.initialConc_Ci_m3)
+  && v.nonEmptyStr(d.currentClass) && v.posNum(d.halfLifeYr)
+  && v.posNum(d.classA_limit_Ci_m3) && v.nonNegNum(d.decayConc_Ci_m3)
+  && (d.timeToClassA_yr === null || v.nonNegNum(d.timeToClassA_yr))
+  && v.optPosNum(d.volume_ft3)
+  && d.source === "decay-storage"
+  // Radioactive decay is monotonic — final concentration cannot exceed
+  // initial (small tolerance for round-trip floating point).
+  && d.decayConc_Ci_m3 <= d.initialConc_Ci_m3 * (1 + 1e-9));
 
 // ── Hotspot Evaluator → ALARA ────────────────────────────────────────────────
 // MARSSIM §8.5 invariant: DCGL_EMC ≥ DCGL_W (Area Factor ≥ 1). Hotspot &
@@ -692,22 +650,18 @@ export interface HotspotBridgeData {
 
 const K_HOTSPOT = "kojie_bridge_hotspot";
 
-export const bridgeHotspot = {
-  save: (data: HotspotBridgeData) => save(K_HOTSPOT, data),
-  load: () => load<HotspotBridgeData>(K_HOTSPOT, (d) =>
-    v.str(d.surveyUnitName) && v.nonEmptyStr(d.status)
-    && v.posNum(d.dcglW) && v.posNum(d.dcglEmc) && v.str(d.unitLabel)
-    && v.nonNegNum(d.surveyUnitArea_ft2)
-    && v.nonNegInt(d.totalMeasurements) && v.nonNegInt(d.hotspotMeasurements)
-    && v.nonNegInt(d.emcExceedances)
-    && v.nonNegNum(d.weightedAvg) && v.nonNegNum(d.fracOfDcglW)
-    // MARSSIM §8.5: Area Factor ≥ 1 ⇒ DCGL_EMC ≥ DCGL_W
-    && d.dcglEmc + 1e-9 >= d.dcglW
-    // Subset counts cannot exceed total measurements
-    && d.hotspotMeasurements <= d.totalMeasurements
-    && d.emcExceedances     <= d.totalMeasurements),
-  clear: () => { try { localStorage.removeItem(K_HOTSPOT); } catch {} },
-};
+export const bridgeHotspot = makeBridge<HotspotBridgeData>(K_HOTSPOT, "bridgeHotspot", (d) =>
+  v.str(d.surveyUnitName) && v.nonEmptyStr(d.status)
+  && v.posNum(d.dcglW) && v.posNum(d.dcglEmc) && v.str(d.unitLabel)
+  && v.nonNegNum(d.surveyUnitArea_ft2)
+  && v.nonNegInt(d.totalMeasurements) && v.nonNegInt(d.hotspotMeasurements)
+  && v.nonNegInt(d.emcExceedances)
+  && v.nonNegNum(d.weightedAvg) && v.nonNegNum(d.fracOfDcglW)
+  // MARSSIM §8.5: Area Factor ≥ 1 ⇒ DCGL_EMC ≥ DCGL_W
+  && d.dcglEmc + 1e-9 >= d.dcglW
+  // Subset counts cannot exceed total measurements
+  && d.hotspotMeasurements <= d.totalMeasurements
+  && d.emcExceedances     <= d.totalMeasurements);
 
 // ── Lead-on-Pipe Hanger Schedule ─────────────────────────────────────────────
 // pipeNps > 0, runLength > 0, numHangers ≥ 1 (need at least one hanger).
@@ -729,17 +683,13 @@ export interface HangerScheduleBridgeData {
 
 const K_HANGER_SCHEDULE = "kojie_bridge_hanger_schedule";
 
-export const bridgeHangerSchedule = {
-  save: (data: HangerScheduleBridgeData) => save(K_HANGER_SCHEDULE, data),
-  load: () => load<HangerScheduleBridgeData>(K_HANGER_SCHEDULE, (d) =>
-    v.posNum(d.pipeNps) && v.nonEmptyStr(d.schedule)
-    && v.posNum(d.runLengthFt) && v.posInt(d.numHangers)
-    && v.posNum(d.actualSpacingFt) && v.nonNegNum(d.perHangerLoadLb)
-    && v.nonEmptyStr(d.rodSize) && v.posNum(d.rodCapLb) && v.nonNegNum(d.rodUtilPct)
-    && (d.anchorSize === undefined || d.anchorSize === null || typeof d.anchorSize === "string")
-    && v.bool(d.seismicBracingRequired)),
-  clear: () => { try { localStorage.removeItem(K_HANGER_SCHEDULE); } catch {} },
-};
+export const bridgeHangerSchedule = makeBridge<HangerScheduleBridgeData>(K_HANGER_SCHEDULE, "bridgeHangerSchedule", (d) =>
+  v.posNum(d.pipeNps) && v.nonEmptyStr(d.schedule)
+  && v.posNum(d.runLengthFt) && v.posInt(d.numHangers)
+  && v.posNum(d.actualSpacingFt) && v.nonNegNum(d.perHangerLoadLb)
+  && v.nonEmptyStr(d.rodSize) && v.posNum(d.rodCapLb) && v.nonNegNum(d.rodUtilPct)
+  && (d.anchorSize === undefined || d.anchorSize === null || typeof d.anchorSize === "string")
+  && v.bool(d.seismicBracingRequired));
 
 // ── Waste Class → LLRW Manifest ──────────────────────────────────────────────
 // 10 CFR 61.55: sumFrac values ≥ 0, totalIsotopes matches array length,
@@ -760,15 +710,11 @@ export interface WasteManifestBridgeData {
 
 const K_WASTE_MANIFEST = "kojie_bridge_waste_manifest";
 
-export const bridgeWasteManifest = {
-  save: (data: WasteManifestBridgeData) => save(K_WASTE_MANIFEST, data),
-  load: () => load<WasteManifestBridgeData>(K_WASTE_MANIFEST, (d) =>
-    v.str(d.containerId) && v.nonEmptyStr(d.classification)
-    && v.nonNegNum(d.sumFracA) && v.nonNegNum(d.sumFracC)
-    && Array.isArray(d.isotopes) && v.nonNegInt(d.totalIsotopes)
-    && d.totalIsotopes === d.isotopes.length
-    && d.isotopes.every(i =>
-      i && typeof i === "object"
-      && v.nonEmptyStr(i.symbol) && v.nonNegNum(i.conc_Ci_m3) && v.str(i.material))),
-  clear: () => { try { localStorage.removeItem(K_WASTE_MANIFEST); } catch {} },
-};
+export const bridgeWasteManifest = makeBridge<WasteManifestBridgeData>(K_WASTE_MANIFEST, "bridgeWasteManifest", (d) =>
+  v.str(d.containerId) && v.nonEmptyStr(d.classification)
+  && v.nonNegNum(d.sumFracA) && v.nonNegNum(d.sumFracC)
+  && Array.isArray(d.isotopes) && v.nonNegInt(d.totalIsotopes)
+  && d.totalIsotopes === d.isotopes.length
+  && d.isotopes.every(i =>
+    i && typeof i === "object"
+    && v.nonEmptyStr(i.symbol) && v.nonNegNum(i.conc_Ci_m3) && v.str(i.material)));

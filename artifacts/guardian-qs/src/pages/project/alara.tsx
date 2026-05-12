@@ -259,37 +259,36 @@ import {
   type AirSampleBridge as KojieAirSampleBridge,
   type AlaraBridge as KojieAlaraBridge,
 } from "@/lib/bridgeReaders";
+import {
+  isActionableDoseRate, isTrueExceedanceHotspot, hasRealCedeAirSample,
+} from "@/lib/bridgeFilters";
 
 const KOJIE_ALARA_DISMISS_KEY = "guardian_dismiss_kojie_alara_bridge";
 
 function loadKojieDoseRateBridge(): KojieDoseRateBridge | null {
   const d = readDoseRateBridge();
   if (!d) return null;
-  // Only show actionable readings: positive dose rate AND positive stay time.
-  if (d.doseRateMremHr <= 0 || d.stayTimeMin <= 0) return null;
+  // Filter predicate is owned by `lib/bridgeFilters.ts` (unit-tested there).
+  if (!isActionableDoseRate(d)) return null;
   return d;
 }
 
 function loadKojieHotspotBridge(): KojieHotspotBridge | null {
   const d = readHotspotBridge();
   if (!d) return null;
-  // Only surface a true exceedance the planner must act on: EMC failure,
-  // FAIL status from the evaluator, or weighted-average ≥ DCGL_W. Flagged
-  // "hotspot rows" alone are not enough — a unit can have flagged spots
-  // that still pass both DCGL_W and EMC tests.
-  const trueExceedance =
-    d.emcExceedances > 0
-    || d.status.startsWith("FAIL")
-    || d.fracOfDcglW >= 1;
-  if (!trueExceedance) return null;
+  // True exceedance per MARSSIM §8.5 — predicate centralised in
+  // `lib/bridgeFilters.ts` so flagged-spot vs. real-exceedance semantics
+  // can never silently drift between this page and the regression suite.
+  if (!isTrueExceedanceHotspot(d)) return null;
   return d;
 }
 
 function loadKojieAirSampleBridge(): KojieAirSampleBridge | null {
   const d = readAirSampleBridge();
   if (!d) return null;
-  // Only surface when there is a real CEDE or DAC-hr result to report.
-  if (d.totalDacHrs <= 0 && d.cedeEstimate_mrem <= 0) return null;
+  // Empty calculator save (all zeros) is suppressed by the centralised
+  // predicate in `lib/bridgeFilters.ts`.
+  if (!hasRealCedeAirSample(d)) return null;
   return d;
 }
 

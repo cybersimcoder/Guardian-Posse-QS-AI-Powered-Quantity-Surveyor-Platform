@@ -27,6 +27,7 @@ import {
   readComplianceBridge, readArcFlashBridge, readMtbfBridge,
   type ComplianceBridge, type ArcFlashBridge, type MtbfBridge,
 } from "@/lib/bridgeReaders";
+import { isHighCatArcFlash, isCriticalMtbf } from "@/lib/bridgeFilters";
 
 type ProbabilityLevel = 1 | 2 | 3 | 4 | 5;
 type ImpactLevel = 1 | 2 | 3 | 4 | 5;
@@ -405,8 +406,9 @@ export default function RiskRegister() {
   const readArcFlashForRisk = (): ArcFlashBridge | null => {
     const d = readArcFlashBridge();
     if (!d) return null;
-    const highCat = ["3", "4", "DNG", "Dangerous"].includes(d.ppeCat);
-    if (!highCat && d.incidentEnergy_cal < 8) return null;
+    // Filter predicate is owned by `lib/bridgeFilters.ts` and unit-tested
+    // there — keeps the boundary (Cat 3+ OR ≥ 8 cal/cm²) in one place.
+    if (!isHighCatArcFlash(d)) return null;
     return d;
   };
   const [arcFlashBridge, setArcFlashBridge] = useState<ArcFlashBridge | null>(() => readArcFlashForRisk());
@@ -447,7 +449,9 @@ export default function RiskRegister() {
   const readMtbfForRisk = (): MtbfBridge | null => {
     const d = readMtbfBridge();
     if (!d) return null;
-    if (d.availability_pct >= 99) return null;
+    // "Two-nines" floor for D&D-supporting infrastructure on the critical
+    // path (predicate centralised in `lib/bridgeFilters.ts`).
+    if (!isCriticalMtbf(d)) return null;
     return d;
   };
   const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(() => readMtbfForRisk());

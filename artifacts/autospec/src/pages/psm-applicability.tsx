@@ -15,8 +15,9 @@
  * (p) Trade Secrets.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgePsm } from "@/lib/calcDataBridge";
 import { CitationExport } from "@/components/citation-export";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -155,6 +156,20 @@ export default function PsmApplicability() {
   useMemo(() => {
     if (psmTriggered) trackCalcUse("psm-applicability");
   }, [psmTriggered]);
+
+  // ── Guardian Compliance bridge ────────────────────────────────────────────
+  // Push PSM/RMP applicability state into Guardian QS so the Compliance
+  // dashboard reflects whether the facility is covered under 29 CFR 1910.119
+  // (and the parallel EPA 40 CFR Part 68 RMP rule).
+  useEffect(() => {
+    bridgePsm.save({
+      facilityName:   facilityName,
+      psmTriggered:   psmTriggered,
+      rmpTriggered:   rmpTriggered,
+      triggeredChems: triggeredChems,
+      totalChemicals: chemicals.length,
+    });
+  }, [facilityName, psmTriggered, rmpTriggered, triggeredChems, chemicals.length]);
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
