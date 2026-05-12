@@ -69,86 +69,177 @@ const SAMPLE_REPORTS = [
 ];
 
 // ── Circular Flow SVG component ─────────────────────────────────────────────
+// data artifacts that flow between adjacent stations (clockwise)
+const FLOW_LABELS = ["pano.json", "consensus.csv", "calc.out", "report.pdf", "sha256.chain", "reg.diff"];
+
 function CircularFlow() {
-  const size = 560;
+  const size = 680;
   const cx = size / 2;
   const cy = size / 2;
-  const r  = 200;
+  const r  = 200;          // node ring
+  const nodeR = 42;
+  const compassR = 290;    // outer instrument ring
+  const arcLabelR = r + 30;
+  const nodeLabelR = r + 70;
 
   // place 6 nodes evenly, starting at top
   const positions = NODES.map((n, i) => {
     const angle = (-90 + i * 60) * (Math.PI / 180);
-    return { ...n, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), angle };
+    return {
+      ...n,
+      x: cx + r * Math.cos(angle),
+      y: cy + r * Math.sin(angle),
+      angle,
+      num: String(i + 1).padStart(2, "0"),
+    };
   });
 
   return (
     <div style={{ display: "flex", justifyContent: "center", padding: "16px 0" }}>
-      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: "100%", maxWidth: 560, height: "auto" }}>
+      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: "100%", maxWidth: 600, height: "auto" }}>
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%"  stopColor={teal} stopOpacity="0.55" />
-            <stop offset="100%" stopColor={gold} stopOpacity="0.55" />
+            <stop offset="0%"  stopColor={teal} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={gold} stopOpacity="0.45" />
           </linearGradient>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
-                  markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill={gold} opacity="0.9" />
+          <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stopColor={teal} stopOpacity="0.16" />
+            <stop offset="55%" stopColor={teal} stopOpacity="0.04" />
+            <stop offset="100%" stopColor={teal} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="nodeFill" cx="50%" cy="40%" r="60%">
+            <stop offset="0%"  stopColor="#171c20" />
+            <stop offset="100%" stopColor={card} />
+          </radialGradient>
+          <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill={gold} />
           </marker>
         </defs>
 
-        {/* Outer ring */}
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" strokeDasharray="3 6" />
+        {/* outer compass ring + tick marks */}
+        <circle cx={cx} cy={cy} r={compassR} fill="none" stroke={`${gold}26`} strokeWidth="0.75" />
+        {Array.from({ length: 60 }).map((_, i) => {
+          // align majors with stations: stations at i*10 (i.e. every 60°), starting at top
+          const a = (-90 + i * 6) * (Math.PI / 180);
+          const isMajor = i % 10 === 0;
+          const len = isMajor ? 10 : 4;
+          const x1 = cx + compassR * Math.cos(a);
+          const y1 = cy + compassR * Math.sin(a);
+          const x2 = cx + (compassR - len) * Math.cos(a);
+          const y2 = cy + (compassR - len) * Math.sin(a);
+          return (
+            <line key={`t-${i}`} x1={x1} y1={y1} x2={x2} y2={y2}
+                  stroke={isMajor ? `${gold}aa` : `${gold}33`}
+                  strokeWidth={isMajor ? 1 : 0.5} />
+          );
+        })}
 
-        {/* Center hub */}
-        <circle cx={cx} cy={cy} r="58" fill={card} stroke={teal} strokeWidth="1" opacity="0.9" />
-        <text x={cx} y={cy - 6}  textAnchor="middle" fill={gold} fontSize="13" fontFamily="serif" fontStyle="italic">verify,</text>
-        <text x={cx} y={cy + 12} textAnchor="middle" fill={text} fontSize="12" letterSpacing="2">NOT TRUST</text>
-        <text x={cx} y={cy + 30} textAnchor="middle" fill={muted} fontSize="9"  letterSpacing="1.5">CONSENSUS · κ ≥ 0.75</text>
+        {/* INTELLIGENCE / VERIFIABLE PROOF labels (top + bottom of compass) */}
+        <text x={cx} y={cy - compassR - 14} textAnchor="middle"
+              fill={`${teal}cc`} fontSize="11" letterSpacing="6" fontFamily="ui-monospace, monospace">
+          ◆ INTELLIGENCE ◆
+        </text>
+        <text x={cx} y={cy + compassR + 24} textAnchor="middle"
+              fill={`${gold}cc`} fontSize="11" letterSpacing="6" fontFamily="ui-monospace, monospace">
+          ◆ VERIFIABLE PROOF ◆
+        </text>
 
-        {/* Arrows between nodes (clockwise) */}
+        {/* inner ring (where nodes sit) */}
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="url(#ringGrad)" strokeWidth="1" strokeDasharray="2 8" />
+
+        {/* center hub glow + concentric rings */}
+        <circle cx={cx} cy={cy} r="130" fill="url(#hubGlow)" />
+        <circle cx={cx} cy={cy} r="92" fill="none" stroke={`${teal}1f`} strokeWidth="0.75" />
+        <circle cx={cx} cy={cy} r="78" fill={card} stroke={`${teal}66`} strokeWidth="1.25" />
+        <text x={cx} y={cy - 22} textAnchor="middle" fill={gold}
+              fontSize="22" fontFamily="'Cormorant Garamond', serif" fontStyle="italic">verify,</text>
+        <text x={cx} y={cy + 4} textAnchor="middle" fill={text}
+              fontSize="14" letterSpacing="3.5" fontWeight={700}>ZERO TRUST</text>
+        <line x1={cx - 32} y1={cy + 14} x2={cx + 32} y2={cy + 14} stroke={`${teal}55`} strokeWidth="0.75" />
+        <text x={cx} y={cy + 29} textAnchor="middle" fill={teal}
+              fontSize="10.5" letterSpacing="1.5" fontFamily="ui-monospace, monospace">4× CONSENSUS</text>
+        <text x={cx} y={cy + 44} textAnchor="middle" fill={muted}
+              fontSize="10" letterSpacing="1.2" fontFamily="ui-monospace, monospace">κ ≥ 0.75 · CV ≤ 1.0%</text>
+
+        {/* Arcs between nodes (clockwise) with data-artifact labels */}
         {positions.map((p, i) => {
           const next = positions[(i + 1) % positions.length];
           const a1 = Math.atan2(p.y - cy, p.x - cx);
-          const a2 = Math.atan2(next.y - cy, next.x - cx);
-          // pull arrow start/end inward by 44px (node radius) along the ring tangent
-          const inset = 0.21; // radians, ~12°
-          const sx = cx + (r) * Math.cos(a1 + inset);
-          const sy = cy + (r) * Math.sin(a1 + inset);
-          const ex = cx + (r) * Math.cos(a2 - inset);
-          const ey = cy + (r) * Math.sin(a2 - inset);
-          // bezier control point pushed slightly outward.
-          // Unwrap a2 around a1 so the midpoint stays on the *short* arc;
-          // without this, the 150°→-150° segment (node 5→6) computes a
-          // midpoint on the wrong side of the circle and the arc collapses inward.
-          let a2u = a2;
-          if (a2u - a1 >  Math.PI) a2u -= 2 * Math.PI;
-          if (a2u - a1 < -Math.PI) a2u += 2 * Math.PI;
-          const mid = (a1 + a2u) / 2;
-          const bulge = r + 18;
+          let a2 = Math.atan2(next.y - cy, next.x - cx);
+          // unwrap to keep the short arc (fixes the 150° → -150° wrap)
+          if (a2 - a1 >  Math.PI) a2 -= 2 * Math.PI;
+          if (a2 - a1 < -Math.PI) a2 += 2 * Math.PI;
+          // shrink arc start/end so it doesn't enter the node body
+          const inset = (nodeR + 8) / r;
+          const sa = a1 + inset;
+          const ea = a2 - inset;
+          const sx = cx + r * Math.cos(sa);
+          const sy = cy + r * Math.sin(sa);
+          const ex = cx + r * Math.cos(ea);
+          const ey = cy + r * Math.sin(ea);
+          // bulge bezier control point outward, label sits a bit further out
+          const mid = (sa + ea) / 2;
+          const bulge = r + 22;
           const bx = cx + bulge * Math.cos(mid);
           const by = cy + bulge * Math.sin(mid);
+          const lx = cx + arcLabelR * Math.cos(mid);
+          const ly = cy + arcLabelR * Math.sin(mid);
+          const gradId = `arcGrad-${i}`;
           return (
-            <path key={`arc-${i}`} d={`M ${sx} ${sy} Q ${bx} ${by} ${ex} ${ey}`}
-                  fill="none" stroke={gold} strokeOpacity="0.45" strokeWidth="1.25"
-                  markerEnd="url(#arrow)" />
+            <g key={`arc-${i}`}>
+              <defs>
+                <linearGradient id={gradId} x1={sx} y1={sy} x2={ex} y2={ey}
+                                gradientUnits="userSpaceOnUse">
+                  <stop offset="0%"   stopColor={teal} stopOpacity="0.85" />
+                  <stop offset="100%" stopColor={gold} stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path d={`M ${sx} ${sy} Q ${bx} ${by} ${ex} ${ey}`}
+                    fill="none" stroke={`url(#${gradId})`} strokeWidth="1.75"
+                    markerEnd="url(#arrowGold)" />
+              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
+                    fill={`${gold}d9`} fontSize="11.5" fontFamily="ui-monospace, monospace"
+                    letterSpacing="0.5">
+                {FLOW_LABELS[i]}
+              </text>
+            </g>
           );
         })}
 
         {/* Nodes */}
         {positions.map((p) => {
           const Ico = p.icon;
-          // label position pushed outward of the node
-          const lx = cx + (r + 70) * Math.cos(p.angle);
-          const ly = cy + (r + 70) * Math.sin(p.angle);
+          const lx = cx + nodeLabelR * Math.cos(p.angle);
+          const ly = cy + nodeLabelR * Math.sin(p.angle);
           return (
             <g key={p.id}>
-              <circle cx={p.x} cy={p.y} r="42" fill={card} stroke={p.color} strokeWidth="1.5" />
-              <foreignObject x={p.x - 14} y={p.y - 14} width="28" height="28">
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 28, height: 28, color: p.color }}>
-                  <Ico size={22} />
+              {/* outer halo */}
+              <circle cx={p.x} cy={p.y} r={nodeR + 7} fill="none"
+                      stroke={p.color} strokeOpacity="0.16" strokeWidth="1" />
+              {/* node body */}
+              <circle cx={p.x} cy={p.y} r={nodeR} fill="url(#nodeFill)"
+                      stroke={p.color} strokeWidth="1.75" />
+              {/* icon */}
+              <foreignObject x={p.x - 16} y={p.y - 18} width="32" height="32">
+                <div style={{
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  width: 32, height: 32, color: p.color,
+                }}>
+                  <Ico size={26} />
                 </div>
               </foreignObject>
-              <text x={lx} y={ly} textAnchor="middle" fill={text} fontSize="14"
-                    fontFamily="serif" fontWeight={600}>{p.label}</text>
+              {/* station number badge inside node */}
+              <text x={p.x} y={p.y + 30} textAnchor="middle"
+                    fill={`${p.color}cc`} fontSize="10"
+                    fontFamily="ui-monospace, monospace" letterSpacing="2">
+                {p.num}
+              </text>
+              {/* label outside */}
+              <text x={lx} y={ly} textAnchor="middle" fill={text} fontSize="17"
+                    fontFamily="'Cormorant Garamond', serif" fontWeight={600}>
+                {p.label}
+              </text>
             </g>
           );
         })}
