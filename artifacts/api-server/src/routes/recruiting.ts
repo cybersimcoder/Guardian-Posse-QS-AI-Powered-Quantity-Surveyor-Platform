@@ -13,7 +13,7 @@ import {
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and } from "drizzle-orm";
+import { desc, eq, and, notInArray } from "drizzle-orm";
 
 const router = Router();
 
@@ -219,8 +219,42 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
         raw: it,
         postedAt: it.published ? new Date(it.published) : null,
       }));
+    } else if (source === "smartrecruiters") {
+      const url = `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(boardToken)}/postings?limit=100`;
+      const r = await fetchWithRetry(url, {}, "smartrecruiters");
+      if (!r.ok) return res.status(502).json({ error: `smartrecruiters_error_${r.status}` });
+      const j: any = await r.json();
+      normalized = (j.content || []).map((it: any): NormalizedJob => ({
+        externalId: String(it.id),
+        title: it.name,
+        department: it.department?.label || null,
+        location: [it.location?.city, it.location?.region, it.location?.country].filter(Boolean).join(", ") || null,
+        workType: it.typeOfEmployment?.label || null,
+        applyUrl: it.ref || `https://jobs.smartrecruiters.com/${boardToken}/${it.id}`,
+        description: null,
+        companyName: boardToken,
+        raw: it,
+        postedAt: it.releasedDate ? new Date(it.releasedDate) : (it.createdOn ? new Date(it.createdOn) : null),
+      }));
+    } else if (source === "ashby") {
+      const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(boardToken)}?includeCompensation=true`;
+      const r = await fetchWithRetry(url, {}, "ashby");
+      if (!r.ok) return res.status(502).json({ error: `ashby_error_${r.status}` });
+      const j: any = await r.json();
+      normalized = (j.jobs || []).map((it: any): NormalizedJob => ({
+        externalId: String(it.id),
+        title: it.title,
+        department: it.department || it.team || null,
+        location: it.location || it.locationName || null,
+        workType: it.employmentType || null,
+        applyUrl: it.applyUrl || it.jobUrl,
+        description: typeof it.descriptionPlain === "string" ? it.descriptionPlain.slice(0, 5000) : null,
+        companyName: boardToken,
+        raw: it,
+        postedAt: it.publishedAt ? new Date(it.publishedAt) : (it.updatedAt ? new Date(it.updatedAt) : null),
+      }));
     } else {
-      return res.status(400).json({ error: "unsupported_source", supported: ["greenhouse", "lever", "workable"] });
+      return res.status(400).json({ error: "unsupported_source", supported: ["greenhouse", "lever", "workable", "smartrecruiters", "ashby"] });
     }
 
     let upserted = 0;
@@ -256,7 +290,26 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
       }
     }
 
-    return res.json({ source, boardToken, fetched: normalized.length, upserted });
+    // Reconcile the cache: delete any rows for this (source, boardToken) whose
+    // externalId is no longer present on the source board. Without this the
+    // public /careers page would surface jobs that have been closed/removed
+    // upstream, violating the honesty rule. Skip when the fetch returned
+    // nothing — that's likely a transient upstream failure, not a wipe.
+    let removed = 0;
+    if (normalized.length > 0) {
+      const liveIds = normalized.map((j) => j.externalId);
+      const del = await db
+        .delete(recruitingAggregatedJobsTable)
+        .where(and(
+          eq(recruitingAggregatedJobsTable.source, source),
+          eq(recruitingAggregatedJobsTable.boardToken, boardToken),
+          notInArray(recruitingAggregatedJobsTable.externalId, liveIds),
+        ))
+        .returning({ id: recruitingAggregatedJobsTable.id });
+      removed = del.length;
+    }
+
+    return res.json({ source, boardToken, fetched: normalized.length, upserted, removed });
   } catch (err: any) {
     console.error("[recruiting] aggregate failed:", err);
     return res.status(500).json({ error: safeErrorMessage(err, "aggregate_failed") });

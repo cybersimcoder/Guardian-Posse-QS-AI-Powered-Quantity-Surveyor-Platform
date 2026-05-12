@@ -3,6 +3,7 @@ import { getStripeSync } from './stripeClient';
 import app from "./app";
 import { startRelay } from "./lib/guardianPosseRelay.js";
 import { createIndexes } from "./lib/createIndexes.js";
+import { startRecruitingScheduler } from "./lib/recruitingScheduler.js";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -43,6 +44,7 @@ async function main() {
     console.log(`Server listening on port ${port}`);
     // Start the Guardian Posse relay after server is up
     startRelay().catch(err => console.error("[Relay] Start failed (non-fatal):", err));
+    startRecruitingScheduler();
   });
 }
 

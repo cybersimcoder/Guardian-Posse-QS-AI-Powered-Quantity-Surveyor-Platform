@@ -1014,8 +1014,11 @@ export function installDemoFetchInterceptor(): void {
     // module + public careers page query the live api-server (Apollo / Hunter
     // integration status, aggregated job board listings, etc.) — stubbing them
     // would silently break the page for users whose session was demo-flagged.
-    const ALWAYS_LIVE = ["/api/recruiting/", "/api/leads/"];
-    if (ALWAYS_LIVE.some((p) => pathname.startsWith(p))) {
+    // Match exact root (e.g. "/api/recruiting") AND any sub-path
+    // (e.g. "/api/recruiting/jobs"). startsWith("/api/recruiting/") would
+    // miss the bare root, so we check both forms explicitly.
+    const ALWAYS_LIVE_ROOTS = ["/api/recruiting", "/api/leads"];
+    if (ALWAYS_LIVE_ROOTS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
       return originalFetch(input, init);
     }
 

@@ -113,15 +113,18 @@ function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?
 function JobBoardTab() {
   const [aggJobs, setAggJobs] = useState<any[]>([]);
   const [ownJobs, setOwnJobs] = useState<any[]>([]);
-  const [source, setSource] = useState<"greenhouse" | "lever" | "workable">("greenhouse");
+  const [source, setSource] = useState<"greenhouse" | "lever" | "workable" | "smartrecruiters" | "ashby">("greenhouse");
   const [boardToken, setBoardToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
+  // Defensive: backend returns 401 JSON { error } when not authenticated, which
+  // would crash .map() callers. Normalize anything non-array to [].
+  const asArray = (x: unknown) => (Array.isArray(x) ? x : []);
   const reload = () => {
-    fetch(`${API_BASE}/recruiting/jobs/aggregated`).then((r) => r.json()).then(setAggJobs).catch(() => {});
-    fetch(`${API_BASE}/recruiting/jobs?status=open`).then((r) => r.json()).then(setOwnJobs).catch(() => {});
+    fetch(`${API_BASE}/recruiting/jobs/aggregated`).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
+    fetch(`${API_BASE}/recruiting/jobs?status=open`).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
   };
   useEffect(reload, []);
 
@@ -161,6 +164,8 @@ function JobBoardTab() {
             <option value="greenhouse">Greenhouse</option>
             <option value="lever">Lever</option>
             <option value="workable">Workable</option>
+            <option value="smartrecruiters">SmartRecruiters</option>
+            <option value="ashby">Ashby</option>
           </select>
           <input
             placeholder="Board token (e.g. 'anthropic', 'openai', 'stripe')"
@@ -236,7 +241,7 @@ function MyPostingsTab() {
   };
   const [form, setForm] = useState(initForm);
 
-  const reload = () => fetch(`${API_BASE}/recruiting/jobs`).then((r) => r.json()).then(setJobs).catch(() => {});
+  const reload = () => fetch(`${API_BASE}/recruiting/jobs`).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
   useEffect(reload, []);
 
   const submit = async () => {
@@ -478,8 +483,8 @@ function PipelineTab() {
   const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
 
   const reload = () => {
-    fetch(`${API_BASE}/recruiting/pipeline`).then((r) => r.json()).then(setRows).catch(() => {});
-    fetch(`${API_BASE}/recruiting/contacts`).then((r) => r.json()).then(setContacts).catch(() => {});
+    fetch(`${API_BASE}/recruiting/pipeline`).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
+    fetch(`${API_BASE}/recruiting/contacts`).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
   };
   useEffect(reload, []);
 

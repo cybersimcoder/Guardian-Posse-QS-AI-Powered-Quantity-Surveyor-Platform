@@ -414,6 +414,18 @@ function LocationCard({ loc, openCount, onView }: { loc: Location; openCount: nu
   );
 }
 
+function formatPostedAgo(iso: string): string {
+  const then = new Date(iso).getTime();
+  if (!Number.isFinite(then)) return "";
+  const days = Math.floor((Date.now() - then) / (1000 * 60 * 60 * 24));
+  if (days <= 0) return "Posted today";
+  if (days === 1) return "Posted yesterday";
+  if (days < 7) return `Posted ${days}d ago`;
+  if (days < 30) return `Posted ${Math.floor(days / 7)}w ago`;
+  if (days < 365) return `Posted ${Math.floor(days / 30)}mo ago`;
+  return `Posted ${Math.floor(days / 365)}y ago`;
+}
+
 function JobRow({ job, locations }: { job: CareerJob; locations: Location[] }) {
   const loc = locations.find((l) => l.id === job.locationId);
   return (
@@ -446,6 +458,7 @@ function JobRow({ job, locations }: { job: CareerJob; locations: Location[] }) {
           {job.department && <span>· {job.department}</span>}
           {job.workType && <span>· {job.workType}</span>}
           {loc && <span style={{ color: PALETTE.teal }}>· {loc.city}, {loc.state} region</span>}
+          {job.postedAt && <span style={{ color: PALETTE.textMuted, opacity: 0.7 }}>· {formatPostedAgo(job.postedAt)}</span>}
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, color: PALETTE.teal, fontSize: 13, fontWeight: 600 }}>
