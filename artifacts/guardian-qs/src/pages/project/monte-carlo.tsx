@@ -187,7 +187,7 @@ export default function MonteCarloAnalysis() {
   const dq = result?.dataQuality;
 
   // ── Tornado normalisation — scale cost std to 0-100 ───────────────────────
-  const tornadoMax = result ? Math.max(...result.tornado.map(t => t.costStd + t.schedStd), 1) : 1;
+  const tornadoMax = result?.tornado?.length ? Math.max(...result.tornado.map(t => t.costStd + t.schedStd), 1) : 1;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 pb-20">

@@ -512,6 +512,74 @@ add("POST",   /^\/api\/demo\/seed\/?$/,                 () => ({ projectId: 1, e
 // ── Audit / no-op endpoints (silently succeed) ──────────────────────────────
 add("POST",   /^\/api\/audit\/.*$/,                     () => ({ ok: true }));
 
+// ── Monte Carlo simulation ──────────────────────────────────────────────────
+// Returns a full MonteCarloResult shape — cost + schedule percentiles, S-curves,
+// tornado chart, data-quality scorecard. Numbers tuned to Elk Creek: BAC $570M,
+// 38% earned, slipping (CPI 0.93, SPI 0.89), $13.5M risk exposure.
+add("POST", /^\/api\/projects\/(\d+)\/monte-carlo\/?$/, ({ params, body }) => {
+  const iters = Number(body?.iterations ?? 10_000);
+  const BAC = 570_000_000;
+  const earned = 0.38;
+  const EV = BAC * earned;
+  const PV = BAC * 0.41;
+  const AC = EV / 0.934;
+  const detEAC = AC + (BAC - EV) / 0.934;
+  // Cost percentiles (lognormal-ish around det EAC, skew right)
+  const cost = (p: number) => Math.round(detEAC * (0.93 + p * 0.22));
+  const sched = (p: number) => Math.round(540 * (0.92 + p * 0.28));
+  const costPercentiles  = { p10: cost(0.10), p25: cost(0.25), p50: cost(0.50), p75: cost(0.75), p80: cost(0.80), p85: cost(0.85), p90: cost(0.90), p95: cost(0.95) };
+  const schedPercentiles = { p10: sched(0.10), p25: sched(0.25), p50: sched(0.50), p75: sched(0.75), p80: sched(0.80), p85: sched(0.85), p90: sched(0.90), p95: sched(0.95) };
+  // S-curves — 40 points each, monotonic CDF
+  const costSCurve  = Array.from({ length: 40 }, (_, i) => ({ cost: Math.round(detEAC * (0.88 + (i / 39) * 0.32)), prob: Math.round((i / 39) * 1000) / 10 }));
+  const schedSCurve = Array.from({ length: 40 }, (_, i) => ({ days: Math.round(540 * (0.86 + (i / 39) * 0.36)), prob: Math.round((i / 39) * 1000) / 10 }));
+  return {
+    projectId:   Number(params[0]),
+    projectName: "Elk Creek D&D Phase 2",
+    runAt:       new Date().toISOString(),
+    iterations:  iters,
+    inputs: {
+      BAC, AC: Math.round(AC), EV: Math.round(EV), PV: Math.round(PV),
+      earnedPct:        38.0,
+      remainingWork:    BAC - EV,
+      remainingDays:    420,
+      currentCPI:       0.934,
+      detEAC:           Math.round(detEAC),
+      cpiDist:          { min: 0.82, mode: 0.93, max: 1.04, source: "12-period EVM history", n: 12 },
+      spiDist:          { min: 0.78, mode: 0.89, max: 1.02, source: "12-period EVM history", n: 12 },
+      openRiskCount:    8,
+      pendingChangeCount: 4,
+      boqItemCount:     412,
+      evmPeriodCount:   12,
+      boqVariancePct:   6.4,
+    },
+    costPercentiles, schedPercentiles,
+    costMean:  cost(0.50), costStd:  Math.round(detEAC * 0.06),
+    schedMean: sched(0.50), schedStd: 28,
+    costSCurve, schedSCurve,
+    tornado: [
+      { label: "RVI segmentation float = 0",       type: "risk",   costStd: 4_200_000, schedStd: 22, firedRate: 0.41 },
+      { label: "C-14 hot zone re-survey (NCR-014)", type: "risk",   costStd: 1_850_000, schedStd: 14, firedRate: 0.62 },
+      { label: "CPI distribution (12-period)",     type: "cpi",    costStd: 6_400_000, schedStd: 9 },
+      { label: "SPI distribution (12-period)",     type: "spi",    costStd: 1_100_000, schedStd: 31 },
+      { label: "Cask shielding fab. delay",        type: "risk",   costStd: 980_000,   schedStd: 18, firedRate: 0.28 },
+      { label: "Pending change orders (4 open)",   type: "change", costStd: 2_300_000, schedStd: 8 },
+      { label: "BOQ unit-rate variance (±6.4%)",   type: "boq",    costStd: 3_100_000, schedStd: 4 },
+      { label: "ALARA dose budget overrun",        type: "risk",   costStd: 540_000,   schedStd: 6,  firedRate: 0.18 },
+    ],
+    dataQuality: {
+      score:         92,
+      hasEVM:        true,
+      hasRisks:      true,
+      hasBOQ:        true,
+      hasBACValue:   true,
+      hasTargetDate: true,
+      missingData: [
+        { field: "subcontractor_curves", question: "Upload sub-tier S-curves to refine SPI distribution.", impact: "low" },
+      ],
+    },
+  };
+});
+
 // ── Photo upload (3-step) ───────────────────────────────────────────────────
 // Step 1: hand back a fake uploadURL pointing back at our own origin so the
 // browser's PUT lands on us, plus the objectPath the metadata POST will use.
