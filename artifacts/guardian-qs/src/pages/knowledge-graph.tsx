@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { Link } from "wouter";
 import * as d3 from "d3";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -1278,9 +1279,11 @@ export default function KnowledgeGraph() {
             <Network className="w-4 h-4 text-[#d4a843]" />
           </div>
           <div>
-            <p className="font-display font-bold text-foreground text-sm leading-none">Knowledge Graph</p>
+            <p className="font-display font-bold text-foreground text-sm leading-none">
+              Domain Ontology <span className="text-muted-foreground font-normal">· Knowledge Graph</span>
+            </p>
             <p className="text-[10px] text-muted-foreground font-mono mt-0.5 leading-none">
-              {isUniverse ? "D&D Pipeline Universe · 19 nodes · 56 connections" : levelInfo?.title ?? ""}
+              {isUniverse ? "19 typed concepts · 56 typed relations · drillable to live measurements" : levelInfo?.title ?? ""}
             </p>
           </div>
         </div>
@@ -1299,6 +1302,15 @@ export default function KnowledgeGraph() {
               <ArrowLeft className="w-3.5 h-3.5" /> Back
             </button>
           )}
+          <Link
+            href="/intelligence"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono bg-gold/8 border border-gold/30 text-gold hover:bg-gold/15 transition-all"
+            style={{ color: "#d4a843", borderColor: "#d4a84355", background: "#d4a8430f" }}
+          >
+            <Network className="w-3.5 h-3.5" />
+            <span>SHACL · PROV-O · Merkle layer</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
             <Layers className="w-3.5 h-3.5 text-muted-foreground" />
             <span className="text-[11px] font-mono text-muted-foreground">
@@ -1351,11 +1363,25 @@ export default function KnowledgeGraph() {
 
         {/* Universe quick-start tip */}
         {isUniverse && ready && !selectedNode && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+            <div className="px-4 py-2 rounded-xl border backdrop-blur-md max-w-[640px] text-center"
+                 style={{ borderColor: "#ffffff14", background: "#07111fcc" }}>
+              <p className="text-[10px] font-mono uppercase tracking-[0.18em] mb-1" style={{ color: C.teal }}>
+                What you're looking at
+              </p>
+              <p className="text-[12px] leading-snug" style={{ color: "#cfd6e0" }}>
+                The typed nuclear D&amp;D model the platform reasons over — concepts, relations, and the
+                paths each measurement walks before it can be cited. Every constraint shape on{" "}
+                <Link href="/intelligence" style={{ color: C.gold, textDecoration: "underline", textDecorationStyle: "dotted" }}>
+                  /intelligence
+                </Link>{" "}
+                is grounded in this typed ontology.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
               <ZoomIn className="w-3.5 h-3.5 text-muted-foreground" />
               <p className="text-[11px] text-muted-foreground font-mono">
-                Click <span style={{ color: C.lblue }}>Site Map</span> or <span style={{ color: C.yellow }}>Documents</span> to enter their sub-universe
+                Click <span style={{ color: C.lblue }}>Site Map</span> or <span style={{ color: C.yellow }}>Documents</span> to drill into a sub-graph
               </p>
             </div>
           </div>
