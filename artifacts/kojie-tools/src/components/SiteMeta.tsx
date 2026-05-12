@@ -55,6 +55,11 @@ export default function SiteMeta({
     setMeta("description", description);
     if (keywords) setMeta("keywords", keywords);
 
+    // Robots — always reassert indexable on every real page, so a prior 404
+    // visit (or any other route that set noindex) cannot leak across SPA
+    // navigations and trip Lighthouse "Page is blocked from indexing".
+    setMeta("robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+
     // Open Graph
     setMeta("og:title", title, true);
     setMeta("og:description", description, true);

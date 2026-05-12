@@ -4,14 +4,29 @@ import { AlertCircle } from "lucide-react";
 
 export default function NotFound() {
   useEffect(() => {
+    // Snapshot the existing robots directive so we can restore it on unmount.
+    // Mutating-then-removing the shared meta tag (the previous behavior) deleted
+    // the index.html "index, follow" directive entirely, leaving the SPA with
+    // no robots tag after navigating away from a 404 — Lighthouse would then
+    // flag the next page as "blocked from indexing".
+    const INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
     let el = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const created = !el;
+    const previous = el?.content ?? INDEX_DIRECTIVE;
     if (!el) {
       el = document.createElement("meta");
       el.name = "robots";
       document.head.appendChild(el);
     }
     el.content = "noindex, nofollow";
-    return () => { el?.remove(); };
+    return () => {
+      if (!el) return;
+      if (created) {
+        el.remove();
+      } else {
+        el.content = previous;
+      }
+    };
   }, []);
 
   return (
