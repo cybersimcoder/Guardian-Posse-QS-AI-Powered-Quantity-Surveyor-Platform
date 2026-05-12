@@ -210,6 +210,80 @@ export default function RiskRegister() {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Risk, "id" | "createdAt" | "updatedAt">>(EMPTY_FORM);
+
+  // ── LOPA bridge from AutoSpec (B10) ─────────────────────────────────────
+  interface LopaBridge {
+    scenarioName: string; severityKey: string; severityLabel: string;
+    ieFreq: number; tmef: number; intermedFreq: number;
+    requiredSifPfd: number; rrfRequired: number; sil: string;
+    feasible: boolean; alreadyMet: boolean;
+    iplCount: number; ipls: { name: string; pfd: number; validated: boolean }[];
+    unvalidatedIPLs: number; _ts: number;
+  }
+  const readLopaBridge = (): LopaBridge | null => {
+    try {
+      const raw = localStorage.getItem("autospec_bridge_lopa");
+      if (!raw) return null;
+      const d = JSON.parse(raw) as LopaBridge;
+      if (!d._ts || Date.now() - d._ts > 24 * 60 * 60 * 1000) {
+        localStorage.removeItem("autospec_bridge_lopa");
+        return null;
+      }
+      // Schema guard — corrupt/legacy payloads must not crash render
+      const nums: (keyof LopaBridge)[] = ["ieFreq", "tmef", "intermedFreq", "requiredSifPfd", "rrfRequired", "iplCount", "unvalidatedIPLs"];
+      for (const k of nums) {
+        if (typeof d[k] !== "number" || !Number.isFinite(d[k] as number)) return null;
+      }
+      if (typeof d.scenarioName !== "string" || typeof d.severityKey !== "string" || typeof d.sil !== "string") return null;
+      if (!Array.isArray(d.ipls)) return null;
+      return d;
+    } catch { return null; }
+  };
+  const [lopaBridge, setLopaBridge] = useState<LopaBridge | null>(() => readLopaBridge());
+
+  // Map LOPA severity → P×I (impact) and SIL → probability proxy
+  const importLopaScenario = () => {
+    if (!lopaBridge) return;
+    const impactMap: Record<string, ImpactLevel> = {
+      catastrophic: 5, serious: 4, moderate: 3, minor: 2, negligible: 1,
+    };
+    // Higher SIL requirement = higher residual probability if SIF not yet built
+    const probMap: Record<string, ProbabilityLevel> = {
+      "≥ SIL 4": 5, "SIL 4": 5, "SIL 3": 4, "SIL 2": 3, "SIL 1": 2, "< SIL 1": 1,
+    };
+    const impact = impactMap[lopaBridge.severityKey] ?? 3;
+    const probability = probMap[lopaBridge.sil] ?? 3;
+    const iplList = lopaBridge.ipls.map(i =>
+      `${i.validated ? "✓" : "○"} ${i.name} (PFD ${i.pfd.toExponential(1)})`
+    ).join("\n  • ");
+    setForm({
+      ...EMPTY_FORM,
+      title: `LOPA — ${lopaBridge.scenarioName}`,
+      category: "safety",
+      probability,
+      impact,
+      description:
+        `LOPA scenario imported from AutoSpec.\n\n` +
+        `Consequence: ${lopaBridge.severityLabel}\n` +
+        `Initiating event freq: ${lopaBridge.ieFreq.toExponential(2)} /yr\n` +
+        `Mitigated freq (current IPLs): ${lopaBridge.intermedFreq.toExponential(2)} /yr\n` +
+        `Tolerable freq (TMEF): ${lopaBridge.tmef.toExponential(2)} /yr\n\n` +
+        `Required SIF integrity: ${lopaBridge.sil} (PFD ≤ ${lopaBridge.requiredSifPfd.toExponential(2)}, RRF ${lopaBridge.rrfRequired.toFixed(0)})\n\n` +
+        `Independent Protection Layers (${lopaBridge.iplCount}):\n  • ${iplList}` +
+        (lopaBridge.unvalidatedIPLs > 0 ? `\n\n⚠ ${lopaBridge.unvalidatedIPLs} IPL(s) not yet validated.` : ""),
+      mitigation: lopaBridge.alreadyMet
+        ? `Existing IPLs already meet TMEF — verify validation evidence and document SIF as not required.`
+        : `Design / procure SIF to ${lopaBridge.sil} (PFD ≤ ${lopaBridge.requiredSifPfd.toExponential(2)}). ISA-61511 §11 SRS required. ` +
+          (lopaBridge.unvalidatedIPLs > 0 ? `Validate ${lopaBridge.unvalidatedIPLs} unverified IPL(s) before SIL claim.` : ""),
+      owner: "Process Safety Lead",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissLopaBridge = () => {
+    try { localStorage.removeItem("autospec_bridge_lopa"); } catch {}
+    setLopaBridge(null);
+  };
   const [newAction, setNewAction] = useState("");
   const [heatFilter, setHeatFilter] = useState<{ p: number; i: number } | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -371,6 +445,51 @@ export default function RiskRegister() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
+
+      {/* ── AutoSpec LOPA bridge banner (B10) ───────────────────────── */}
+      {lopaBridge && (
+        <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <GitBranch className="w-5 h-5 text-violet-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">
+                AutoSpec LOPA scenario available — <span className="text-violet-400">{lopaBridge.scenarioName}</span>
+              </h3>
+              <button onClick={dismissLopaBridge} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              Consequence <span className="font-mono">{lopaBridge.severityKey}</span> ·{" "}
+              required SIF integrity{" "}
+              <span className={`font-mono font-bold ${
+                lopaBridge.sil.includes("4") ? "text-purple-400"
+                : lopaBridge.sil === "SIL 3" ? "text-primary"
+                : lopaBridge.sil === "SIL 2" ? "text-blue-400"
+                : lopaBridge.sil === "SIL 1" ? "text-yellow-400"
+                : "text-red-400"
+              }`}>{lopaBridge.sil}</span>{" "}
+              (PFD ≤ <span className="font-mono">{lopaBridge.requiredSifPfd.toExponential(2)}</span>, RRF{" "}
+              <span className="font-mono">{lopaBridge.rrfRequired.toFixed(0)}</span>) ·{" "}
+              <span className="font-mono">{lopaBridge.iplCount}</span> IPL{lopaBridge.iplCount === 1 ? "" : "s"} credited
+              {lopaBridge.unvalidatedIPLs > 0 ? (
+                <> · <span className="text-yellow-400 font-bold">{lopaBridge.unvalidatedIPLs} unvalidated</span></>
+              ) : null}
+              {lopaBridge.alreadyMet ? (
+                <> · <span className="text-emerald-400 font-bold">existing IPLs meet TMEF</span></>
+              ) : null}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button size="sm" onClick={importLopaScenario} className="bg-violet-500/20 text-violet-300 border border-violet-500/30 hover:bg-violet-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> Add as Risk
+              </Button>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                Bridged from AutoSpec · {Math.round((Date.now() - lopaBridge._ts) / 60000)}min ago
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div className="glass-panel p-6 rounded-2xl border border-border relative overflow-hidden">

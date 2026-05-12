@@ -21,6 +21,7 @@ import { useState, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDac } from "@/lib/calcDataBridge";
 import {
   Wind, Plus, Trash2, AlertTriangle, CheckCircle2,
   ChevronDown, FileText, Printer, Info, ShieldCheck,
@@ -263,6 +264,42 @@ export default function DacCalculator() {
   const collectiveDachAdj = workerResults.reduce((s, w) => s + w.dachAdj, 0);
   const maxDach           = Math.max(...workerResults.map(w => w.dach), 0);
   const maxDachAdj        = Math.max(...workerResults.map(w => w.dachAdj), 0);
+
+  // ── Bridge: publish limiting nuclide DAC values to Air Sample Calculator (B1)
+  useEffect(() => {
+    if (totalFraction <= 0) return;
+    if (inputMode === "field") {
+      const aLim = alphaCalc.limitingNuclide;
+      const bLim = bgCalc.limitingNuclide;
+      if (!aLim && !bLim) return;
+      bridgeDac.save({
+        alphaDac_uCi_mL:  aLim ? aLim.dac : null,
+        alphaIsotope:     aLim ? aLim.symbol : null,
+        alphaIsotopeName: aLim ? aLim.name : null,
+        betaDac_uCi_mL:   bLim ? bLim.dac : null,
+        betaIsotope:      bLim ? bLim.symbol : null,
+        betaIsotopeName:  bLim ? bLim.name : null,
+        facility, location, inputMode,
+      });
+    } else {
+      // Analytical: pick most-restrictive (lowest DAC) per type from selected rows
+      const present = analyticalRows.filter(r => r.fraction > 0);
+      const alphas = present.filter(r => r.nuclide.type === "alpha");
+      const betas  = present.filter(r => r.nuclide.type !== "alpha");
+      const aLim = alphas.length ? alphas.reduce((a, b) => a.nuclide.dac < b.nuclide.dac ? a : b) : null;
+      const bLim = betas.length  ? betas.reduce((a, b) => a.nuclide.dac < b.nuclide.dac ? a : b)  : null;
+      if (!aLim && !bLim) return;
+      bridgeDac.save({
+        alphaDac_uCi_mL:  aLim ? aLim.nuclide.dac : null,
+        alphaIsotope:     aLim ? aLim.nuclide.symbol : null,
+        alphaIsotopeName: aLim ? aLim.nuclide.name : null,
+        betaDac_uCi_mL:   bLim ? bLim.nuclide.dac : null,
+        betaIsotope:      bLim ? bLim.nuclide.symbol : null,
+        betaIsotopeName:  bLim ? bLim.nuclide.name : null,
+        facility, location, inputMode,
+      });
+    }
+  }, [totalFraction, inputMode, alphaCalc.limitingNuclide, bgCalc.limitingNuclide, analyticalRows, facility, location]);
 
   const isARA      = totalFraction >= ARA_DAC;
   const isWeekly   = workerResults.some(w => w.dach >= ARA_DACH);

@@ -9,6 +9,7 @@ import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDecayStorage } from "@/lib/calcDataBridge";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ReferenceLine, ResponsiveContainer, Legend,
@@ -160,6 +161,27 @@ export default function DecayStorageCalculator() {
     : null;
 
   const needsDIS = currentClass !== "Exempt" && currentClass !== "Class A";
+
+  // ── Bridge: publish post-decay snapshot to Waste Class Calculator (B3) ────
+  useEffect(() => {
+    if (c0 <= 0) return;
+    // After timeToA years the concentration equals classA limit (or below).
+    // Useful for WasteClass: model the *post-decay* class without re-typing.
+    const decayConc = needsDIS && timeToA != null
+      ? nuclide.classA               // exactly at Class A threshold
+      : c0;                          // already eligible — keep as-is
+    bridgeDecayStorage.save({
+      nuclide: nuclide.symbol,
+      initialConc_Ci_m3: c0,
+      currentClass,
+      halfLifeYr: nuclide.halfLifeYr,
+      classA_limit_Ci_m3: nuclide.classA,
+      timeToClassA_yr: timeToA,
+      decayConc_Ci_m3: +decayConc.toPrecision(6),
+      volume_ft3: vol > 0 ? vol : null,
+      source: "decay-storage",
+    });
+  }, [c0, nuclide, currentClass, timeToA, needsDIS, vol]);
 
   return (
     <>

@@ -10,6 +10,7 @@ import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { AlertTriangle, CheckCircle2, XCircle, Target, Flame } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeHotspot } from "@/lib/calcDataBridge";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
   ResponsiveContainer, Cell,
@@ -132,6 +133,26 @@ export default function HotspotEvaluator() {
 
   const statusCfg = STATUS_CONFIG[status];
   const StatusIcon = statusCfg.icon;
+
+  // ── Bridge: publish hotspot context to ALARA Calculator (B4 producer) ─────
+  // Surface activity (dpm/100cm²) is *not* directly convertible to mrem/hr,
+  // so ALARA receives this as an informational banner, not a dose-rate entry.
+  useEffect(() => {
+    if (validMeas.length === 0 || DCGL_W <= 0) return;
+    bridgeHotspot.save({
+      surveyUnitName: KUMC_PRESETS[presetIdx].label,
+      status,
+      dcglW: DCGL_W,
+      dcglEmc: DCGL_EMC,
+      unitLabel,
+      surveyUnitArea_ft2: SU_AREA,
+      totalMeasurements: validMeas.length,
+      hotspotMeasurements: hotspotMeas.length,
+      emcExceedances: emcExceedances.length,
+      weightedAvg: +weightedAvg.toFixed(2),
+      fracOfDcglW: +(weightedAvg / DCGL_W).toFixed(3),
+    });
+  }, [validMeas.length, status, DCGL_W, DCGL_EMC, unitLabel, SU_AREA, hotspotMeas.length, emcExceedances.length, weightedAvg, presetIdx]);
 
   // Chart data
   const chartData = validMeas.map(r => ({

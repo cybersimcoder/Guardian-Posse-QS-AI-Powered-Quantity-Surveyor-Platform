@@ -4,6 +4,7 @@ import AIInsightPanel from "@/components/AIInsightPanel";
 import { RegContextPanel } from "@/components/RegContextPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Cog, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Info, Activity, BarChart2 } from "lucide-react";
+import HangerScheduleBridgePanel from "@/components/HangerScheduleBridgePanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -128,6 +129,9 @@ export default function AssetRegister() {
           </div>
         </div>
       </div>
+
+      {/* Hanger Schedule bridge from Lead-on-Pipe (B7) */}
+      <HangerScheduleBridgePanel />
 
       {/* Summary KPIs */}
       {assets.length > 0 && (

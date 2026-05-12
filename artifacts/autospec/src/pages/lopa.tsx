@@ -113,6 +113,31 @@ export default function Lopa() {
 
   const alreadyMet = result && result.intermedFreq <= tmef;
 
+  // ── Bridge: publish LOPA scenario to Guardian QS Risk Register (B10) ──────
+  // Cross-app localStorage (same origin). Read by guardian-qs/risk.tsx.
+  useEffect(() => {
+    if (!result || !scenarioName.trim()) return;
+    try {
+      localStorage.setItem("autospec_bridge_lopa", JSON.stringify({
+        scenarioName,
+        severityKey: severity,
+        severityLabel: consequence.label,
+        ieFreq: result.ief,
+        tmef,
+        intermedFreq: result.intermedFreq,
+        requiredSifPfd: result.requiredSifPfd,
+        rrfRequired: result.rrfRequired,
+        sil: result.sil,
+        feasible: result.feasible,
+        alreadyMet: !!alreadyMet,
+        iplCount: ipls.length,
+        ipls: ipls.map(i => ({ name: i.name, pfd: i.pfd, validated: i.validated })),
+        unvalidatedIPLs: result.unvalidatedIPLs,
+        _ts: Date.now(),
+      }));
+    } catch {}
+  }, [result, scenarioName, severity, consequence.label, tmef, alreadyMet, ipls]);
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
       <div className="mb-6">

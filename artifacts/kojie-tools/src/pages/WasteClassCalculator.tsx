@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect } from "react";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeSmear, bridgeNdaIsotopes } from "@/lib/calcDataBridge";
+import { bridgeSmear, bridgeNdaIsotopes, bridgeDecayStorage } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -170,6 +170,7 @@ export default function WasteClassCalculator() {
   const [volume, setVolume] = useState("");
   const [smearBridge, setSmearBridge] = useState(() => bridgeSmear.load());
   const [ndaBridge, setNdaBridge] = useState(() => bridgeNdaIsotopes.load());
+  const [decayBridge, setDecayBridge] = useState(() => bridgeDecayStorage.load());
 
   useEffect(() => {
     if (entries.length > 0) trackCalcUse("waste-class");
@@ -381,6 +382,27 @@ export default function WasteClassCalculator() {
               />
             );
           })()}
+
+          {/* Cross-calc banner — load post-decay concentration from Decay Storage (B3) */}
+          {decayBridge && decayBridge.decayConc_Ci_m3 > 0 && NUCLIDE_DB.some(n => n.symbol === decayBridge.nuclide) && (
+            <CrossCalcBanner
+              tool="Decay-in-Storage"
+              detail={`${decayBridge.nuclide} · ${decayBridge.decayConc_Ci_m3.toExponential(3)} Ci/m³ ${
+                decayBridge.timeToClassA_yr != null && decayBridge.timeToClassA_yr > 0
+                  ? `(after ${decayBridge.timeToClassA_yr.toFixed(1)} yr storage → Class A)`
+                  : `(${decayBridge.currentClass} — no decay needed)`
+              }`}
+              storageKey="kojie_xc_waste_decay"
+              onLoad={() => {
+                setEntries(prev => [
+                  ...prev,
+                  { id: nextId, symbol: decayBridge.nuclide, conc: decayBridge.decayConc_Ci_m3.toExponential(6), unit: "ci_m3", material: "Decay-in-storage waste" },
+                ]);
+                setNextId(n => n + 1);
+                setDecayBridge(null);
+              }}
+            />
+          )}
 
           {/* Add row */}
           <div className="flex gap-2 mb-4">

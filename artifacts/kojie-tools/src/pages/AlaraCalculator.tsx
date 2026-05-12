@@ -10,7 +10,8 @@ import { Plus, Trash2, AlertTriangle, CheckCircle2, Activity, DollarSign, Radiat
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeDoseRate, bridgeAlara } from "@/lib/calcDataBridge";
+import { bridgeDoseRate, bridgeAlara, bridgeAirSample, bridgeHotspot } from "@/lib/calcDataBridge";
+import { Wind, Flame, X as XIcon } from "lucide-react";
 import { useCalcParams } from "@/lib/useCalcParams";
 import SaveToProject from "@/components/SaveToProject";
 import {
@@ -119,6 +120,8 @@ export default function AlaraCalculator() {
     params.person && params.person in LIMITS ? (params.person as PersonType) : "worker"
   );
   const [doseRateBridge] = useState(() => bridgeDoseRate.load());
+  const [airBridge,     setAirBridge]     = useState(() => bridgeAirSample.load());
+  const [hotspotBridge, setHotspotBridge] = useState(() => bridgeHotspot.load());
   const [entries, setEntries] = useState<DoseEntry[]>(() => {
     const dr = bridgeDoseRate.load();
     if (dr) {
@@ -380,6 +383,64 @@ export default function AlaraCalculator() {
             ))}
           </div>
         </div>
+
+        {/* Cross-calc info banner — Air Sample Calculator (B2) ──────────────── */}
+        {airBridge && airBridge.cedeEstimate_mrem > 0 && (
+          <div className="rounded-2xl border border-secondary/30 bg-secondary/5 p-5 flex items-start gap-3">
+            <Wind className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h3 className="font-bold text-sm text-foreground">Airborne CEDE contribution from Air Sample</h3>
+                <button onClick={() => { bridgeAirSample.clear(); setAirBridge(null); }}
+                        className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+                  <XIcon className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+                Internal-dose estimate from your most recent air sample —{" "}
+                <span className="font-mono text-secondary font-bold">{airBridge.cedeEstimate_mrem.toFixed(1)} mrem CEDE</span>{" "}
+                from <span className="font-mono">{airBridge.totalDacHrs.toFixed(2)} DAC-hrs</span> ({airBridge.sampleHours.toFixed(1)} hr sample, PF {airBridge.pf}).
+                {airBridge.location ? <> Location: <span className="font-mono">{airBridge.location}</span>.</> : null}
+              </p>
+              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+                External dose totals below do <strong>not</strong> include this internal contribution. TEDE = external + CEDE.
+                Conversion: 2,000 DAC-hrs ≈ 5,000 mrem CEDE per 10 CFR 835 App A.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Cross-calc info banner — Hot Spot Evaluator (B4) ─────────────────── */}
+        {hotspotBridge && hotspotBridge.totalMeasurements > 0 && (
+          <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-5 flex items-start gap-3">
+            <Flame className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h3 className="font-bold text-sm text-foreground">Hot Spot Evaluator context — {hotspotBridge.surveyUnitName}</h3>
+                <button onClick={() => { bridgeHotspot.clear(); setHotspotBridge(null); }}
+                        className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+                  <XIcon className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+                Status:{" "}
+                <span className={`font-mono font-bold ${
+                  hotspotBridge.status.startsWith("FAIL") ? "text-red-400"
+                  : hotspotBridge.status === "REMEDIATE_HOTSPOT" ? "text-orange-400"
+                  : hotspotBridge.status === "HOTSPOT_OK" ? "text-yellow-400"
+                  : "text-emerald-400"
+                }`}>{hotspotBridge.status}</span>{" · "}
+                <span className="font-mono">{hotspotBridge.hotspotMeasurements}/{hotspotBridge.totalMeasurements}</span> hot spots
+                · weighted avg <span className="font-mono">{hotspotBridge.weightedAvg.toLocaleString()}</span> {hotspotBridge.unitLabel} ({(hotspotBridge.fracOfDcglW * 100).toFixed(1)}% of DCGL_W)
+                {hotspotBridge.emcExceedances > 0 ? <> · <span className="text-red-400 font-bold">{hotspotBridge.emcExceedances} EMC exceedance{hotspotBridge.emcExceedances === 1 ? "" : "s"}</span></> : null}
+              </p>
+              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+                Surface activity (dpm/100cm²) is not directly convertible to dose rate without an isotope-specific factor —
+                use this context to adjust work-control duration or stay-time for entries below.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Exposure entries */}
         <div className="rounded-2xl border border-border bg-card p-6">

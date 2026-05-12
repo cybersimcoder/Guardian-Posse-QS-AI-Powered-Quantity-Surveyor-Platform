@@ -18,17 +18,18 @@
  *
  * Refs: 10 CFR 835.209(c); DOE-STD-1098-2008; NRC RP Handbook
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { DownloadGate } from "@/components/DownloadGate";
+import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { bridgeDac, bridgeAirSample } from "@/lib/calcDataBridge";
 import {
   FlaskConical, Wind, Printer, CheckCircle2, AlertTriangle,
   Info, ChevronDown, Plus, Trash2, Activity, RefreshCw,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
-import { useEffect } from "react";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -147,6 +148,9 @@ export default function AirSampleCalculator() {
 
   useEffect(() => { trackCalcUse("air-sample-calculator"); }, []);
 
+  // ── Bridge: load DAC values from DAC Calculator (B1 consumer) ──────────────
+  const [dacBridge, setDacBridge] = useState(() => bridgeDac.load());
+
   // ─ Sample header ─
   const [sampleId,      setSampleId]      = useState("");
   const [site,          setSite]          = useState("");
@@ -258,6 +262,22 @@ export default function AirSampleCalculator() {
 
   const hasResult    = aCalc.activity_dpm > 0 || bCalc.activity_dpm > 0;
   const aboveReportable = totalDacHrs > 0.1;
+
+  // ── Bridge: publish CEDE estimate to ALARA Calculator (B2 producer) ───────
+  // 2,000 DAC-hrs = 1 ALI ≈ 5,000 mrem CEDE per 10 CFR 835 App A
+  useEffect(() => {
+    if (totalDacHrs <= 0) return;
+    bridgeAirSample.save({
+      sampleId, building, location, workActivity,
+      totalDacHrs:    +totalDacHrs.toFixed(4),
+      dacHrsWithPF:   +dacHrsWPF.toFixed(4),
+      sampleHours:    +sampleHours.toFixed(2),
+      cedeEstimate_mrem: +(totalDacHrs * 2.5).toFixed(2),
+      alphaAirConc_uCi_mL: alphaAirConc,
+      betaAirConc_uCi_mL:  betaAirConc,
+      pf: PF,
+    });
+  }, [totalDacHrs, dacHrsWPF, sampleHours, sampleId, building, location, workActivity, alphaAirConc, betaAirConc, PF]);
 
   // ── Field helpers ─────────────────────────────────────────────────────────
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
@@ -485,6 +505,27 @@ export default function AirSampleCalculator() {
                 placeholder="e.g. 3e-8 for Tc-99" className={fieldCls} />
             </div>
           </div>
+
+          {/* Cross-calc banner — load DAC values from DAC Calculator (B1) */}
+          {dacBridge && (dacBridge.alphaDac_uCi_mL || dacBridge.betaDac_uCi_mL) && (
+            <div className="mt-3">
+              <CrossCalcBanner
+                tool="DAC Calculator"
+                detail={[
+                  dacBridge.alphaIsotope ? `α: ${dacBridge.alphaIsotope} (${dacBridge.alphaDac_uCi_mL?.toExponential(2)} μCi/mL)` : null,
+                  dacBridge.betaIsotope  ? `β/γ: ${dacBridge.betaIsotope} (${dacBridge.betaDac_uCi_mL?.toExponential(2)} μCi/mL)` : null,
+                ].filter(Boolean).join(" · ")}
+                storageKey="kojie_xc_air_dac"
+                onLoad={() => {
+                  if (dacBridge.alphaDac_uCi_mL) setAlphaDacInput(dacBridge.alphaDac_uCi_mL.toExponential(3));
+                  if (dacBridge.betaDac_uCi_mL)  setBetaDacInput(dacBridge.betaDac_uCi_mL.toExponential(3));
+                  if (dacBridge.facility) setBuilding(b => b || dacBridge.facility);
+                  if (dacBridge.location) setLocation(l => l || dacBridge.location);
+                  setDacBridge(null);
+                }}
+              />
+            </div>
+          )}
         </div>
 
         {/* ── ISSUANCE TABLE ───────────────────────────────────────────────── */}

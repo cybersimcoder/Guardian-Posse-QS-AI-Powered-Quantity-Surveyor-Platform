@@ -346,6 +346,112 @@ export const bridgeNdaIsotopes = {
   clear: () => { try { localStorage.removeItem(K_NDA_ISOTOPES); } catch {} },
 };
 
+// ── DAC Calculator → Air Sample Calculator (B1) ──────────────────────────────
+// Written by: DacCalculator.tsx whenever a limiting α and/or β-γ nuclide is
+//              selected (field mode) so Air Sample Calc can prefill DAC inputs.
+// Read by:    AirSampleCalculator.tsx — populates alphaDacInput / betaDacInput
+//              and shows source attribution.
+export interface DacBridgeData {
+  alphaDac_uCi_mL: number | null;
+  alphaIsotope: string | null;
+  alphaIsotopeName: string | null;
+  betaDac_uCi_mL: number | null;
+  betaIsotope: string | null;
+  betaIsotopeName: string | null;
+  facility: string;
+  location: string;
+  inputMode: "field" | "analytical";
+}
+
+const K_DAC = "kojie_bridge_dac";
+
+export const bridgeDac = {
+  save: (data: DacBridgeData) => save(K_DAC, data),
+  load: () => load<DacBridgeData>(K_DAC),
+  clear: () => { try { localStorage.removeItem(K_DAC); } catch {} },
+};
+
+// ── Air Sample Calculator → ALARA (B2) ───────────────────────────────────────
+// Written by: AirSampleCalculator.tsx whenever totalDacHrs > 0 (a real result).
+// Read by:    AlaraCalculator.tsx — displays an "Airborne CEDE contribution"
+//              card so the user can reconcile internal vs external dose.
+//
+// Conversion: 2,000 DAC-hrs = 1 ALI ≈ 5,000 mrem CEDE per 10 CFR 835 Appendix A
+//             ⇒ CEDE_mrem ≈ totalDacHrs * (5000/2000) = totalDacHrs * 2.5
+export interface AirSampleBridgeData {
+  sampleId: string;
+  building: string;
+  location: string;
+  workActivity: string;
+  totalDacHrs: number;
+  dacHrsWithPF: number;
+  sampleHours: number;
+  cedeEstimate_mrem: number;
+  alphaAirConc_uCi_mL: number;
+  betaAirConc_uCi_mL: number;
+  pf: number;
+}
+
+const K_AIR_SAMPLE = "kojie_bridge_air_sample";
+
+export const bridgeAirSample = {
+  save: (data: AirSampleBridgeData) => save(K_AIR_SAMPLE, data),
+  load: () => load<AirSampleBridgeData>(K_AIR_SAMPLE),
+  clear: () => { try { localStorage.removeItem(K_AIR_SAMPLE); } catch {} },
+};
+
+// ── Decay Storage → Waste Class (B3) ─────────────────────────────────────────
+// Written by: DecayStorageCalculator.tsx when c0 > 0 (any meaningful entry).
+// Read by:    WasteClassCalculator.tsx — adds a nuclide entry pre-loaded with
+//              the **post-decay** concentration at user's chosen storage time
+//              so reduced disposal cost can be modelled directly.
+export interface DecayStorageBridgeData {
+  nuclide: string;        // e.g. "H-3"
+  initialConc_Ci_m3: number;
+  currentClass: string;   // before decay
+  halfLifeYr: number;
+  classA_limit_Ci_m3: number;
+  timeToClassA_yr: number | null;     // null = already Class A or no path
+  decayConc_Ci_m3: number;            // = initial if no decay required
+  volume_ft3: number | null;          // optional
+  source: "decay-storage";
+}
+
+const K_DECAY = "kojie_bridge_decay_storage";
+
+export const bridgeDecayStorage = {
+  save: (data: DecayStorageBridgeData) => save(K_DECAY, data),
+  load: () => load<DecayStorageBridgeData>(K_DECAY),
+  clear: () => { try { localStorage.removeItem(K_DECAY); } catch {} },
+};
+
+// ── Hotspot Evaluator → ALARA (B4, informational) ────────────────────────────
+// Hotspot operates in dpm/100cm² (surface activity) — not directly convertible
+// to mrem/hr without an isotope-specific dose-conversion factor. Rather than
+// fake a dose rate, we surface flagged-remediation context to ALARA so the
+// planner can adjust work controls before entering the survey unit.
+export interface HotspotBridgeData {
+  surveyUnitName: string;
+  status: string;                // "CLEAR" | "HOTSPOT_OK" | ... | "FAIL_EMC"
+  dcglW: number;
+  dcglEmc: number;
+  unitLabel: string;             // "dpm/100cm²"
+  surveyUnitArea_ft2: number;
+  totalMeasurements: number;
+  hotspotMeasurements: number;
+  emcExceedances: number;
+  weightedAvg: number;
+  fracOfDcglW: number;
+}
+
+const K_HOTSPOT = "kojie_bridge_hotspot";
+
+export const bridgeHotspot = {
+  save: (data: HotspotBridgeData) => save(K_HOTSPOT, data),
+  load: () => load<HotspotBridgeData>(K_HOTSPOT),
+  clear: () => { try { localStorage.removeItem(K_HOTSPOT); } catch {} },
+};
+
 // ── Lead-on-Pipe Hanger Schedule (P3) ─────────────────────────────────────────
 // Written by: LeadOnPipeCalculator.tsx alongside Hanger Schedule CSV export
 // Read by:    Future Guardian QS field-ops dashboards
