@@ -3,7 +3,7 @@ import {
   Briefcase, Search, GitBranch, RefreshCw, Plus, ExternalLink,
   Mail, AlertCircle,
 } from "lucide-react";
-import { getApiBase } from "../../lib/api";
+import { getApiBase, apiHeaders } from "../../lib/api";
 
 const teal = "#00c8a0";
 const gold = "#d4a843";
@@ -124,8 +124,8 @@ function JobBoardTab() {
   // would crash .map() callers. Normalize anything non-array to [].
   const asArray = (x: unknown) => (Array.isArray(x) ? x : []);
   const reload = () => {
-    fetch(`${API_BASE}/api/recruiting/jobs/aggregated`).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
-    fetch(`${API_BASE}/api/recruiting/jobs?status=open`).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/jobs/aggregated`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/jobs?status=open`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
   };
   useEffect(() => { reload(); }, []);
 
@@ -135,12 +135,16 @@ function JobBoardTab() {
     try {
       const r = await fetch(`${API_BASE}/api/recruiting/jobs/aggregate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({ source, boardToken: boardToken.trim() }),
       });
-      const j = await r.json();
-      if (!r.ok) setMsg(`Error: ${j.error || "fetch failed"}`);
-      else { setMsg(`Pulled ${j.fetched} jobs · ${j.upserted} saved`); reload(); }
+      const j = await r.json().catch(() => ({} as any));
+      if (!r.ok) setMsg(`Error: ${j.error || j.message || `HTTP ${r.status}`}`);
+      else {
+        const removedSuffix = j.removed ? ` · ${j.removed} stale removed` : "";
+        setMsg(`Pulled ${j.fetched} jobs · ${j.upserted} saved${removedSuffix}`);
+        reload();
+      }
     } catch (e: any) { setMsg(`Error: ${e.message}`); }
     finally { setLoading(false); }
   };
@@ -179,7 +183,7 @@ function JobBoardTab() {
           </button>
         </div>
         <div style={{ fontSize: 11, color: muted, marginTop: 8, lineHeight: 1.5 }}>
-          Greenhouse → slug from <code>boards.greenhouse.io/&lt;slug&gt;</code> · Lever → <code>jobs.lever.co/&lt;slug&gt;</code> · Workable → <code>apply.workable.com/&lt;slug&gt;</code>.
+          Greenhouse → <code>boards.greenhouse.io/&lt;slug&gt;</code> · Lever → <code>jobs.lever.co/&lt;slug&gt;</code> · Workable → <code>apply.workable.com/&lt;slug&gt;</code> · SmartRecruiters → company name (e.g. <code>BWXTechnologies</code>) · Ashby → company slug (e.g. <code>radiant</code>).
         </div>
         {msg && <div style={{ marginTop: 10, fontSize: 12, color: msg.startsWith("Error") ? "#fca5a5" : teal }}>{msg}</div>}
       </div>
@@ -242,7 +246,7 @@ function MyPostingsTab() {
   };
   const [form, setForm] = useState(initForm);
 
-  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs`).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
+  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
   useEffect(() => { reload(); }, []);
 
   const submit = async () => {
@@ -255,12 +259,12 @@ function MyPostingsTab() {
     Object.keys(payload).forEach((k) => { if (payload[k] === "") delete payload[k]; });
 
     const r = await fetch(`${API_BASE}/api/recruiting/jobs`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: apiHeaders(),
       body: JSON.stringify(payload),
     });
     if (!r.ok) {
-      const j = await r.json();
-      return alert(`Error: ${j.error || "create failed"}`);
+      const j = await r.json().catch(() => ({} as any));
+      return alert(`Error: ${j.error || j.message || `HTTP ${r.status}`}`);
     }
     setShowForm(false); setForm(initForm); reload();
   };
@@ -361,7 +365,7 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
       if (mode === "hunter-find")    { url = `${API_BASE}/api/recruiting/contacts/find-email`;    body = { domain, firstName, lastName }; }
       if (mode === "hunter-domain")  { url = `${API_BASE}/api/recruiting/contacts/domain-search`; body = { domain, limit: 20 }; }
 
-      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const r = await fetch(url, { method: "POST", headers: apiHeaders(), body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) setError(j.message || j.error || `HTTP ${r.status}`);
       else {
@@ -385,7 +389,7 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
       enrichmentRaw: p,
     };
     Object.keys(payload).forEach((k) => { if (payload[k] === undefined) delete payload[k]; });
-    const r = await fetch(`${API_BASE}/api/recruiting/contacts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const r = await fetch(`${API_BASE}/api/recruiting/contacts`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(payload) });
     if (r.ok) alert("Saved to contacts");
     else { const j = await r.json(); alert(`Save failed: ${j.error}`); }
   };
@@ -484,8 +488,8 @@ function PipelineTab() {
   const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
 
   const reload = () => {
-    fetch(`${API_BASE}/api/recruiting/pipeline`).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
-    fetch(`${API_BASE}/api/recruiting/contacts`).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/contacts`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
   };
   useEffect(() => { reload(); }, []);
 
@@ -495,7 +499,7 @@ function PipelineTab() {
   const submit = async () => {
     if (!form.contactId) return;
     const r = await fetch(`${API_BASE}/api/recruiting/pipeline`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: apiHeaders(),
       body: JSON.stringify({
         contactId: Number(form.contactId), stage: form.stage,
         ownerEmail: form.ownerEmail || undefined,
@@ -507,7 +511,7 @@ function PipelineTab() {
 
   const setStage = async (id: number, stage: string) => {
     const r = await fetch(`${API_BASE}/api/recruiting/pipeline/${id}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
+      method: "PATCH", headers: apiHeaders(),
       body: JSON.stringify({ stage }),
     });
     if (r.ok) reload();
