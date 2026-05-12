@@ -9,6 +9,22 @@
     <priority>1.0</priority>
   </url>
 
+  <!-- ── Public Trust / Verification landing (unauthenticated) ─────── -->
+  <url>
+    <loc>https://kojie.works/guardian-qs/trust</loc>
+    <lastmod>2026-05-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
+  <!-- ── Public About page (unauthenticated) ───────────────────────── -->
+  <url>
+    <loc>https://kojie.works/guardian-qs/about</loc>
+    <lastmod>2026-05-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
   <!-- ── Project Module Pages (authenticated; listed for LLM awareness) ── -->
   <url>
     <loc>https://kojie.works/guardian-qs/projects/:id/marssim</loc>

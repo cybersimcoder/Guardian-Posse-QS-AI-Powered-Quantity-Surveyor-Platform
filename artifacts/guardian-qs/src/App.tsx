@@ -32,6 +32,7 @@ import Documents from "@/pages/documents";
 import Settings from "@/pages/settings";
 import Legal from "@/pages/legal";
 import About from "@/pages/about";
+import Trust from "@/pages/trust";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -191,6 +192,9 @@ function PublicOrGated() {
   const normalized = location.replace(/\/+$/, "") || "/";
   if (normalized === "/about") {
     return <About />;
+  }
+  if (normalized === "/trust") {
+    return <Trust />;
   }
   return (
     <PaywallGate>

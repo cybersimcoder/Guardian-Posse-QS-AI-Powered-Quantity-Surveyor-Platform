@@ -478,6 +478,80 @@ export default function IntelligenceShowcase() {
         </div>
       </section>
 
+      {/* ── What "4× consensus" actually means (calibration) ─────────── */}
+      <section style={{ padding: "8px 32px 32px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{
+          background: card, border: `1px solid ${border}`, borderRadius: 18,
+          padding: "32px 32px 28px",
+        }}>
+          <div style={{ marginBottom: 22, textAlign: "center" }}>
+            <div style={{ fontSize: 11, letterSpacing: "0.2em", color: gold, marginBottom: 10 }}>
+              WHAT "4× CONSENSUS" ACTUALLY MEANS
+            </div>
+            <h3 style={{
+              fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 500,
+              margin: "0 0 8px", lineHeight: 1.2,
+            }}>
+              Three mechanisms working together — <em style={{ color: gold }}>not LLMs nodding at each other.</em>
+            </h3>
+            <p style={{ color: muted, maxWidth: 680, margin: "0 auto", fontSize: 13.5, lineHeight: 1.55 }}>
+              Auditors and partner due-diligence teams reasonably ask <em>which kind</em> of "verification" we
+              mean. Here is the honest answer, line by line.
+            </p>
+          </div>
+
+          <div style={{ display: "grid", gap: 10, maxWidth: 880, margin: "0 auto" }}>
+            {[
+              {
+                ok: false, color: "#ef4444",
+                label: "Agents reviewing each other's answers",
+                body: "We do not count this as verification on its own. It comes free with any LLM tool and tells you nothing the model didn't already believe.",
+              },
+              {
+                ok: true, color: teal,
+                label: "Closed-form formulas coded directly from the cited NUREG / MARSSIM clause",
+                body: "Each regulated calculation (WRS, Sign Test, DCGL_W, EMC, MDA) is implemented from the source standard and unit-tested against the worked examples in the standard itself. The math is deterministic; what we add is making the inputs and the clause-fit verifiable.",
+              },
+              {
+                ok: true, color: teal,
+                label: "Shape-validated inputs and outputs against the cited 10 CFR / NUREG / MARSSIM clause",
+                body: "Each value is checked for required units, range, method and clause-fit before it can be cited downstream. Failures are surfaced and never reach the receipt that seals the report.",
+              },
+            ].map((row) => (
+              <div key={row.label} style={{
+                display: "flex", gap: 14, alignItems: "flex-start",
+                padding: "14px 18px", borderRadius: 12,
+                background: bg, border: `1px solid ${border}`,
+              }}>
+                <div style={{
+                  flex: "0 0 auto", marginTop: 2,
+                  width: 28, height: 28, borderRadius: 8,
+                  background: `${row.color}12`, border: `1px solid ${row.color}55`,
+                  display: "flex", alignItems: "center", justifyContent: "center", color: row.color,
+                }}>
+                  {row.ok ? <CheckCircle2 size={15} /> : <span style={{ fontSize: 16, lineHeight: 1, fontWeight: 700 }}>✕</span>}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ color: text, fontSize: 14, fontWeight: 600, marginBottom: 3 }}>{row.label}</div>
+                  <div style={{ color: muted, fontSize: 12.5, lineHeight: 1.55 }}>{row.body}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{
+            marginTop: 18, padding: "12px 16px", borderRadius: 10,
+            background: `${gold}08`, border: `1px solid ${gold}26`,
+            maxWidth: 880, marginLeft: "auto", marginRight: "auto",
+            fontSize: 12.5, color: muted, lineHeight: 1.55, textAlign: "center",
+          }}>
+            The four-LLM agent layer rides on top of all three — used to cross-check inputs and interpret
+            free-text fields (operator notes, ADAMS narrative). It is <strong style={{ color: text }}>never</strong> the
+            generator of a regulated number.
+          </div>
+        </div>
+      </section>
+
       {/* ── Integrity at every layer (Wire / Compute / Records) ─────── */}
       <section style={{ padding: "32px 32px 56px", maxWidth: 1180, margin: "0 auto" }}>
         <div style={{
