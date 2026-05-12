@@ -384,6 +384,19 @@ export function PaywallGate({ children }: PaywallGateProps) {
       setReturnTo(returnToParam);
     }
 
+    // ── DEMO BYPASS ─────────────────────────────────────────────────────────
+    // Temporary top-level access for live product demos. Activate by visiting
+    // any Guardian QS URL with ?demo=1. Persists for the session via
+    // sessionStorage so SPA navigation keeps working without re-adding the param.
+    // Remove this block when the demo period is over.
+    const demoParam = params.get("demo");
+    const demoActive = demoParam === "1" || sessionStorage.getItem("gqs_demo_mode") === "1";
+    if (demoActive) {
+      sessionStorage.setItem("gqs_demo_mode", "1");
+      grantAccess("demo@guardian-qs.local", "demo-bypass-token");
+      return;
+    }
+
     if (checkoutStatus === "success" && emailParam) {
       window.history.replaceState({}, "", window.location.pathname);
       checkExistingAccess(emailParam);
