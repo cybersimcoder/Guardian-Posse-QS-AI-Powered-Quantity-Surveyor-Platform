@@ -1009,6 +1009,16 @@ export function installDemoFetchInterceptor(): void {
     const pathname = url.pathname.replace(/^\/api-server/, "").replace(/^\/+/, "/");
     if (!pathname.startsWith("/api/")) return originalFetch(input, init);
 
+    // Always-live paths: these features have a real backend and must NEVER be
+    // stubbed, even when sessionStorage.gqs_demo_mode is set. The recruiting
+    // module + public careers page query the live api-server (Apollo / Hunter
+    // integration status, aggregated job board listings, etc.) — stubbing them
+    // would silently break the page for users whose session was demo-flagged.
+    const ALWAYS_LIVE = ["/api/recruiting/", "/api/leads/"];
+    if (ALWAYS_LIVE.some((p) => pathname.startsWith(p))) {
+      return originalFetch(input, init);
+    }
+
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
     const match = findRoute(method, pathname);
     if (!match) {
