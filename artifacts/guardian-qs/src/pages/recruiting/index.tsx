@@ -3,6 +3,7 @@ import {
   Briefcase, Search, GitBranch, RefreshCw, Plus, ExternalLink,
   Mail, AlertCircle,
 } from "lucide-react";
+import { getApiBase } from "../../lib/api";
 
 const teal = "#00c8a0";
 const gold = "#d4a843";
@@ -12,7 +13,7 @@ const border = "rgba(255,255,255,0.08)";
 const muted = "rgba(255,255,255,0.55)";
 const text = "rgba(255,255,255,0.92)";
 
-const API_BASE = "/api-server/api";
+const API_BASE = getApiBase();
 
 type Tab = "board" | "postings" | "finder" | "pipeline";
 
@@ -24,7 +25,7 @@ export default function Recruiting() {
   }>({});
 
   useEffect(() => {
-    fetch(`${API_BASE}/recruiting/integrations/status`)
+    fetch(`${API_BASE}/api/recruiting/integrations/status`)
       .then((r) => r.json())
       .then(setStatus)
       .catch(() => {});
@@ -123,8 +124,8 @@ function JobBoardTab() {
   // would crash .map() callers. Normalize anything non-array to [].
   const asArray = (x: unknown) => (Array.isArray(x) ? x : []);
   const reload = () => {
-    fetch(`${API_BASE}/recruiting/jobs/aggregated`).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
-    fetch(`${API_BASE}/recruiting/jobs?status=open`).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/jobs/aggregated`).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/jobs?status=open`).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
   };
   useEffect(() => { reload(); }, []);
 
@@ -132,7 +133,7 @@ function JobBoardTab() {
     if (!boardToken.trim()) return;
     setLoading(true); setMsg(null);
     try {
-      const r = await fetch(`${API_BASE}/recruiting/jobs/aggregate`, {
+      const r = await fetch(`${API_BASE}/api/recruiting/jobs/aggregate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source, boardToken: boardToken.trim() }),
@@ -241,7 +242,7 @@ function MyPostingsTab() {
   };
   const [form, setForm] = useState(initForm);
 
-  const reload = () => fetch(`${API_BASE}/recruiting/jobs`).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
+  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs`).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
   useEffect(() => { reload(); }, []);
 
   const submit = async () => {
@@ -253,7 +254,7 @@ function MyPostingsTab() {
     else delete payload.compensationMax;
     Object.keys(payload).forEach((k) => { if (payload[k] === "") delete payload[k]; });
 
-    const r = await fetch(`${API_BASE}/recruiting/jobs`, {
+    const r = await fetch(`${API_BASE}/api/recruiting/jobs`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -355,10 +356,10 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
     setError(null); setResults([]); setLoading(true);
     try {
       let url = "", body: any = {};
-      if (mode === "apollo-search")  { url = `${API_BASE}/recruiting/contacts/search`;        body = { domain, titles: titles.split(",").map((s) => s.trim()).filter(Boolean) }; }
-      if (mode === "apollo-match")   { url = `${API_BASE}/recruiting/contacts/enrich`;        body = { firstName, lastName, organizationDomain: domain }; }
-      if (mode === "hunter-find")    { url = `${API_BASE}/recruiting/contacts/find-email`;    body = { domain, firstName, lastName }; }
-      if (mode === "hunter-domain")  { url = `${API_BASE}/recruiting/contacts/domain-search`; body = { domain, limit: 20 }; }
+      if (mode === "apollo-search")  { url = `${API_BASE}/api/recruiting/contacts/search`;        body = { domain, titles: titles.split(",").map((s) => s.trim()).filter(Boolean) }; }
+      if (mode === "apollo-match")   { url = `${API_BASE}/api/recruiting/contacts/enrich`;        body = { firstName, lastName, organizationDomain: domain }; }
+      if (mode === "hunter-find")    { url = `${API_BASE}/api/recruiting/contacts/find-email`;    body = { domain, firstName, lastName }; }
+      if (mode === "hunter-domain")  { url = `${API_BASE}/api/recruiting/contacts/domain-search`; body = { domain, limit: 20 }; }
 
       const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
@@ -384,7 +385,7 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
       enrichmentRaw: p,
     };
     Object.keys(payload).forEach((k) => { if (payload[k] === undefined) delete payload[k]; });
-    const r = await fetch(`${API_BASE}/recruiting/contacts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const r = await fetch(`${API_BASE}/api/recruiting/contacts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (r.ok) alert("Saved to contacts");
     else { const j = await r.json(); alert(`Save failed: ${j.error}`); }
   };
@@ -483,8 +484,8 @@ function PipelineTab() {
   const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
 
   const reload = () => {
-    fetch(`${API_BASE}/recruiting/pipeline`).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
-    fetch(`${API_BASE}/recruiting/contacts`).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/pipeline`).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/contacts`).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
   };
   useEffect(() => { reload(); }, []);
 
@@ -493,7 +494,7 @@ function PipelineTab() {
 
   const submit = async () => {
     if (!form.contactId) return;
-    const r = await fetch(`${API_BASE}/recruiting/pipeline`, {
+    const r = await fetch(`${API_BASE}/api/recruiting/pipeline`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contactId: Number(form.contactId), stage: form.stage,
@@ -505,7 +506,7 @@ function PipelineTab() {
   };
 
   const setStage = async (id: number, stage: string) => {
-    const r = await fetch(`${API_BASE}/recruiting/pipeline/${id}`, {
+    const r = await fetch(`${API_BASE}/api/recruiting/pipeline/${id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ stage }),
     });

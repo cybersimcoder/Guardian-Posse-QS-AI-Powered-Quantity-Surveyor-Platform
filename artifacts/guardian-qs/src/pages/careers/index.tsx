@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import { getApiBase } from "../../lib/api";
 import {
   Atom, MapPin, Briefcase, Sparkles, ShieldCheck, ExternalLink,
   Building2, ArrowRight, Mail, Filter,
@@ -47,7 +48,7 @@ type FetchState = {
   error: string | null;
 };
 
-const API = `${import.meta.env.BASE_URL}api-server/api`.replace(/\/+/g, "/");
+const API = `${getApiBase()}/api`;
 
 export default function Careers() {
   const [state, setState] = useState<FetchState>({
