@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Wrench, ExternalLink, RefreshCw, Download, X, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ function readHanger(): HangerData | null {
 }
 
 export default function HangerScheduleBridgePanel() {
+  const { t } = useTranslation();
   const [data, setData] = useState<HangerData | null>(() => readHanger());
   const [dismissed, setDismissed] = useState(false);
 
@@ -96,58 +98,54 @@ export default function HangerScheduleBridgePanel() {
         <div className="flex items-center gap-2">
           <Wrench className="w-4 h-4 text-secondary" />
           <h2 className="text-sm font-mono font-bold text-foreground uppercase tracking-wider">
-            Hanger Schedule — bridged from Lead-on-Pipe
+            {t("bridges.hanger.title")}
           </h2>
           {isStale && (
             <span className="inline-flex items-center gap-1 text-[9px] font-mono text-yellow-400">
-              <AlertTriangle className="w-3 h-3" /> stale ({ageMin}min)
+              <AlertTriangle className="w-3 h-3" /> {t("bridges.hanger.stale", { min: ageMin })}
             </span>
           )}
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={refresh} className="p-1 rounded hover:bg-white/5 text-muted-foreground hover:text-foreground" title="Refresh from Kojie Tools">
+          <button onClick={refresh} className="p-1 rounded hover:bg-white/5 text-muted-foreground hover:text-foreground" title={t("bridges.hanger.refresh")}>
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDismissed(true)} className="p-1 rounded hover:bg-white/5 text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+          <button onClick={() => setDismissed(true)} className="p-1 rounded hover:bg-white/5 text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground leading-relaxed">
-        Pipe-support schedule from your last Lead-on-Pipe run. Hangers are not motor assets and don't write to this register's
-        database — use the CSV export below for field handover, then add individual hanger anchors as separate inspection items
-        in your QS punch list if required.
-      </p>
+      <p className="text-xs text-muted-foreground leading-relaxed">{t("bridges.hanger.body")}</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="Pipe" value={`${data.pipeNps}″ Sch ${data.schedule}`} />
-        <Stat label="Run Length" value={`${data.runLengthFt.toFixed(1)} ft`} />
-        <Stat label="# Hangers" value={data.numHangers.toString()} accent />
-        <Stat label="Spacing" value={`${data.actualSpacingFt.toFixed(2)} ft`} />
-        <Stat label="Load / Hanger" value={`${data.perHangerLoadLb.toLocaleString()} lb`} />
-        <Stat label="Rod" value={`${data.rodSize} (${data.rodCapLb.toLocaleString()} lb cap)`} />
+        <Stat label={t("bridges.hanger.pipe")} value={`${data.pipeNps}″ Sch ${data.schedule}`} />
+        <Stat label={t("bridges.hanger.runLength")} value={`${data.runLengthFt.toFixed(1)} ft`} />
+        <Stat label={t("bridges.hanger.numHangers")} value={data.numHangers.toString()} accent />
+        <Stat label={t("bridges.hanger.spacing")} value={`${data.actualSpacingFt.toFixed(2)} ft`} />
+        <Stat label={t("bridges.hanger.loadPerHanger")} value={`${data.perHangerLoadLb.toLocaleString()} lb`} />
+        <Stat label={t("bridges.hanger.rod")} value={`${data.rodSize} (${data.rodCapLb.toLocaleString()} lb cap)`} />
         <div className={cn("p-3 rounded-xl border", utilPalette)}>
-          <p className="text-[10px] font-mono uppercase tracking-wider opacity-70">Rod Utilisation</p>
+          <p className="text-[10px] font-mono uppercase tracking-wider opacity-70">{t("bridges.hanger.rodUtilisation")}</p>
           <p className="text-lg font-mono font-black">{data.rodUtilPct.toFixed(1)}%</p>
         </div>
-        <Stat label="Anchor"
+        <Stat label={t("bridges.hanger.anchor")}
               value={data.anchorSize ?? "—"}
-              sub={data.seismicBracingRequired ? "Seismic bracing req. (MSS SP-127)" : "No seismic bracing"} />
+              sub={data.seismicBracingRequired ? t("bridges.hanger.seismicReq") : t("bridges.hanger.seismicNo")} />
       </div>
 
       <div className="flex items-center justify-between pt-1 border-t border-border/20">
         <span className="text-[10px] font-mono text-muted-foreground">
-          updated {ageMin < 1 ? "just now" : `${ageMin}min ago`}
+          {t("bridges.hanger.updated")} {ageMin < 1 ? t("bridges.hanger.justNow") : t("bridges.hanger.minutesAgo", { min: ageMin })}
         </span>
         <div className="flex items-center gap-2">
           <button onClick={downloadCsv}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-mono font-bold hover:bg-secondary/15 transition-colors">
-            <Download className="w-3 h-3" /> Export Schedule CSV
+            <Download className="w-3 h-3" /> {t("bridges.hanger.exportCsv")}
           </button>
           <a href={lopUrl} target="_blank" rel="noopener noreferrer"
              className="inline-flex items-center gap-1 text-[10px] font-mono text-secondary hover:underline">
-            Open Lead-on-Pipe <ExternalLink className="w-2.5 h-2.5" />
+            {t("bridges.hanger.openLeadOnPipe")} <ExternalLink className="w-2.5 h-2.5" />
           </a>
         </div>
       </div>

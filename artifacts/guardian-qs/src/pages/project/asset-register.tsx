@@ -5,6 +5,7 @@ import { RegContextPanel } from "@/components/RegContextPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Cog, Plus, Trash2, Loader2, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, Info, Activity, BarChart2 } from "lucide-react";
 import HangerScheduleBridgePanel from "@/components/HangerScheduleBridgePanel";
+import WasteManifestBridgePanel from "@/components/WasteManifestBridgePanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,6 +133,9 @@ export default function AssetRegister() {
 
       {/* Hanger Schedule bridge from Lead-on-Pipe (B7) */}
       <HangerScheduleBridgePanel />
+
+      {/* Waste Manifest bridge from Waste Class Calculator (B5) */}
+      <WasteManifestBridgePanel />
 
       {/* Summary KPIs */}
       {assets.length > 0 && (

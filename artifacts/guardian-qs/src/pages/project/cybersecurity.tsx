@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRoute } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { RegContextPanel } from "@/components/RegContextPanel";
@@ -152,6 +152,29 @@ export default function Cybersecurity() {
       score: totalControls > 0 ? Math.round(((compliant + partial * 0.5) / totalControls) * 100) : 0,
     };
   }, [findings, checks]);
+
+  // ── B9 producer: publish summary for Risk Register cross-calc bridge ────────
+  useEffect(() => {
+    if (!projectId) return;
+    const open = findings.filter(f => f.status !== "resolved" && f.status !== "false-positive");
+    if (open.length === 0) {
+      try { localStorage.removeItem(`gqs-cyber-summary-${projectId}`); } catch {}
+      return;
+    }
+    const SEV_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+    const top = [...open].sort((a, b) => (SEV_RANK[a.severity] ?? 5) - (SEV_RANK[b.severity] ?? 5))[0];
+    try {
+      localStorage.setItem(`gqs-cyber-summary-${projectId}`, JSON.stringify({
+        critical: kpi.critical, high: kpi.high, totalOpen: open.length,
+        topFinding: top ? {
+          title: top.title, severity: top.severity,
+          affectedSystem: top.affectedSystem || "", recommendation: top.recommendation || "",
+          framework: top.framework || "", controlRef: top.controlRef || "",
+        } : null,
+        _ts: Date.now(),
+      }));
+    } catch { /* localStorage unavailable */ }
+  }, [findings, kpi.critical, kpi.high, projectId]);
 
   // ── Compliance helper ────────────────────────────────────────────────────────
   const checkMap = useMemo(() => {

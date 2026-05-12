@@ -11,7 +11,8 @@ import { useState, useMemo, useEffect } from "react";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeSmear, bridgeNdaIsotopes, bridgeDecayStorage } from "@/lib/calcDataBridge";
+import { useTranslation } from "react-i18next";
+import { bridgeSmear, bridgeNdaIsotopes, bridgeDecayStorage, bridgeWasteManifest } from "@/lib/calcDataBridge";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -168,6 +169,7 @@ export default function WasteClassCalculator() {
   const [nextId, setNextId] = useState(1);
   const [addSymbol, setAddSymbol] = useState("H-3");
   const [volume, setVolume] = useState("");
+  const { t } = useTranslation();
   const [smearBridge, setSmearBridge] = useState(() => bridgeSmear.load());
   const [ndaBridge, setNdaBridge] = useState(() => bridgeNdaIsotopes.load());
   const [decayBridge, setDecayBridge] = useState(() => bridgeDecayStorage.load());
@@ -187,6 +189,33 @@ export default function WasteClassCalculator() {
   }), [entries]);
 
   const result = useMemo(() => classifyWaste(concEntries), [concEntries]);
+
+  // ── B5 producer: publish manifest summary so Guardian QS Asset Register can pick it up
+  useEffect(() => {
+    // Only publish strictly populated (positive, finite) isotope entries — the
+    // manifest CSV must not include zero-value placeholder rows nor count them
+    // toward totalIsotopes (keeps list and count aligned).
+    const populatedIsotopes = concEntries
+      .map(ce => ({
+        symbol: ce.symbol,
+        conc_Ci_m3: ce.concCiM3,
+        material: entries.find(en => en.symbol === ce.symbol)?.material ?? "",
+      }))
+      .filter(iso => Number.isFinite(iso.conc_Ci_m3) && iso.conc_Ci_m3 > 0);
+
+    if (populatedIsotopes.length === 0 || result.overallClass === "Exempt") {
+      bridgeWasteManifest.clear();
+      return;
+    }
+    bridgeWasteManifest.save({
+      containerId: "—",
+      classification: result.overallClass,
+      sumFracA: result.sumFracA,
+      sumFracC: result.sumFracC,
+      isotopes: populatedIsotopes,
+      totalIsotopes: populatedIsotopes.length,
+    });
+  }, [result, entries, concEntries]);
 
   const addEntry = () => {
     setEntries(prev => [...prev, { id: nextId, symbol: addSymbol, conc: "", unit: "ci_m3", material: "Mixed solid waste" }]);
@@ -386,11 +415,11 @@ export default function WasteClassCalculator() {
           {/* Cross-calc banner — load post-decay concentration from Decay Storage (B3) */}
           {decayBridge && decayBridge.decayConc_Ci_m3 > 0 && NUCLIDE_DB.some(n => n.symbol === decayBridge.nuclide) && (
             <CrossCalcBanner
-              tool="Decay-in-Storage"
+              tool={t("bridges.toolDecay")}
               detail={`${decayBridge.nuclide} · ${decayBridge.decayConc_Ci_m3.toExponential(3)} Ci/m³ ${
                 decayBridge.timeToClassA_yr != null && decayBridge.timeToClassA_yr > 0
-                  ? `(after ${decayBridge.timeToClassA_yr.toFixed(1)} yr storage → Class A)`
-                  : `(${decayBridge.currentClass} — no decay needed)`
+                  ? t("bridges.decay.afterStorage", { years: decayBridge.timeToClassA_yr.toFixed(1) })
+                  : t("bridges.decay.noDecay", { cls: decayBridge.currentClass })
               }`}
               storageKey="kojie_xc_waste_decay"
               onLoad={() => {

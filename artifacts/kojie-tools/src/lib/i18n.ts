@@ -71,6 +71,34 @@ const en = {
     loading: "Loading…",
     error: "Something went wrong.",
   },
+  bridges: {
+    dismiss: "Dismiss",
+    toolDac: "DAC Calculator",
+    toolDecay: "Decay-in-Storage",
+    air: {
+      title: "Airborne CEDE contribution from Air Sample",
+      body: "Internal-dose estimate from your most recent air sample —",
+      cedeFmt: "{{mrem}} mrem CEDE",
+      fromDac: "from {{dacHrs}} DAC-hrs",
+      sampleAndPf: "({{hours}} hr sample, PF {{pf}}).",
+      locationLabel: "Location:",
+      footnote: "External dose totals below do not include this internal contribution. TEDE = external + CEDE. Conversion: 2,000 DAC-hrs ≈ 5,000 mrem CEDE per 10 CFR 835 App A.",
+    },
+    hotspot: {
+      title: "Hot Spot Evaluator context — {{name}}",
+      statusLabel: "Status:",
+      hotSpotsFmt: "{{count}}/{{total}} hot spots",
+      weightedAvgLabel: "weighted avg",
+      ofDcglW: "of DCGL_W",
+      emcExceedanceOne: "{{count}} EMC exceedance",
+      emcExceedanceOther: "{{count}} EMC exceedances",
+      footnote: "Surface activity (dpm/100cm²) is not directly convertible to dose rate without an isotope-specific factor — use this context to adjust work-control duration or stay-time for entries below.",
+    },
+    decay: {
+      afterStorage: "(after {{years}} yr storage → Class A)",
+      noDecay: "({{cls}} — no decay needed)",
+    },
+  },
 };
 
 const es: typeof en = {
@@ -120,6 +148,34 @@ const es: typeof en = {
     language: "Idioma",
     loading: "Cargando…",
     error: "Algo salió mal.",
+  },
+  bridges: {
+    dismiss: "Descartar",
+    toolDac: "Calculadora DAC",
+    toolDecay: "Decaimiento en almacenamiento",
+    air: {
+      title: "Contribución CEDE aérea de la muestra de aire",
+      body: "Estimación de dosis interna de su muestra de aire más reciente —",
+      cedeFmt: "{{mrem}} mrem CEDE",
+      fromDac: "de {{dacHrs}} DAC-hrs",
+      sampleAndPf: "(muestra de {{hours}} h, PF {{pf}}).",
+      locationLabel: "Ubicación:",
+      footnote: "Los totales de dosis externa abajo no incluyen esta contribución interna. TEDE = externa + CEDE. Conversión: 2.000 DAC-hrs ≈ 5.000 mrem CEDE según 10 CFR 835 Ap. A.",
+    },
+    hotspot: {
+      title: "Contexto del Evaluador de Puntos Calientes — {{name}}",
+      statusLabel: "Estado:",
+      hotSpotsFmt: "{{count}}/{{total}} puntos calientes",
+      weightedAvgLabel: "promedio ponderado",
+      ofDcglW: "del DCGL_W",
+      emcExceedanceOne: "{{count}} exceso EMC",
+      emcExceedanceOther: "{{count}} excesos EMC",
+      footnote: "La actividad superficial (dpm/100cm²) no es directamente convertible a tasa de dosis sin un factor específico del isótopo — use este contexto para ajustar la duración del control de trabajo o el tiempo de permanencia para las entradas siguientes.",
+    },
+    decay: {
+      afterStorage: "(tras {{years}} años de almacenamiento → Clase A)",
+      noDecay: "({{cls}} — sin decaimiento necesario)",
+    },
   },
 };
 

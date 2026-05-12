@@ -476,3 +476,31 @@ export const bridgeHangerSchedule = {
   load: () => load<HangerScheduleBridgeData>(K_HANGER_SCHEDULE),
   clear: () => { try { localStorage.removeItem(K_HANGER_SCHEDULE); } catch {} },
 };
+
+// ── Waste Class → LLRW Manifest (B5) ──────────────────────────────────────────
+// Written by: WasteClassCalculator.tsx whenever a non-Exempt classification
+//             with at least one nuclide entry is computed.
+// Read by:    Guardian QS Asset Register → WasteManifestBridgePanel
+//             Generates a 10 CFR 20 App G / NRC Form 540-541-style CSV for
+//             LLRW shipment paperwork.
+export interface WasteManifestIsotopeEntry {
+  symbol: string;
+  conc_Ci_m3: number;
+  material: string;
+}
+export interface WasteManifestBridgeData {
+  containerId: string;        // "—" if user has not labelled
+  classification: string;     // "Class A" | "Class B" | "Class C" | ">C" | "Exempt"
+  sumFracA: number;
+  sumFracC: number;
+  isotopes: WasteManifestIsotopeEntry[];
+  totalIsotopes: number;
+}
+
+const K_WASTE_MANIFEST = "kojie_bridge_waste_manifest";
+
+export const bridgeWasteManifest = {
+  save: (data: WasteManifestBridgeData) => save(K_WASTE_MANIFEST, data),
+  load: () => load<WasteManifestBridgeData>(K_WASTE_MANIFEST),
+  clear: () => { try { localStorage.removeItem(K_WASTE_MANIFEST); } catch {} },
+};

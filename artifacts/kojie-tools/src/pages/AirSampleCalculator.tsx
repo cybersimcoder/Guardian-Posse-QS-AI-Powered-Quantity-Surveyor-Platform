@@ -23,6 +23,7 @@ import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { DownloadGate } from "@/components/DownloadGate";
 import CrossCalcBanner from "@/components/CrossCalcBanner";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { useTranslation } from "react-i18next";
 import { bridgeDac, bridgeAirSample } from "@/lib/calcDataBridge";
 import {
   FlaskConical, Wind, Printer, CheckCircle2, AlertTriangle,
@@ -149,6 +150,7 @@ export default function AirSampleCalculator() {
   useEffect(() => { trackCalcUse("air-sample-calculator"); }, []);
 
   // ── Bridge: load DAC values from DAC Calculator (B1 consumer) ──────────────
+  const { t } = useTranslation();
   const [dacBridge, setDacBridge] = useState(() => bridgeDac.load());
 
   // ─ Sample header ─
@@ -510,7 +512,7 @@ export default function AirSampleCalculator() {
           {dacBridge && (dacBridge.alphaDac_uCi_mL || dacBridge.betaDac_uCi_mL) && (
             <div className="mt-3">
               <CrossCalcBanner
-                tool="DAC Calculator"
+                tool={t("bridges.toolDac")}
                 detail={[
                   dacBridge.alphaIsotope ? `α: ${dacBridge.alphaIsotope} (${dacBridge.alphaDac_uCi_mL?.toExponential(2)} μCi/mL)` : null,
                   dacBridge.betaIsotope  ? `β/γ: ${dacBridge.betaIsotope} (${dacBridge.betaDac_uCi_mL?.toExponential(2)} μCi/mL)` : null,

@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useRoute, useLocation } from "wouter";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { RegContextPanel } from "@/components/RegContextPanel";
@@ -9,6 +10,7 @@ import {
   BarChart3, Edit2, Trash2, Filter, ArrowUpDown, Loader2,
   Download, BookOpen, DollarSign, Calendar, ChevronRight,
   CheckSquare, Square, Info, ArrowRight, FileWarning, GitBranch, ExternalLink,
+  ShieldX,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -210,6 +212,7 @@ export default function RiskRegister() {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Risk, "id" | "createdAt" | "updatedAt">>(EMPTY_FORM);
+  const { t } = useTranslation();
 
   // ── LOPA bridge from AutoSpec (B10) ─────────────────────────────────────
   interface LopaBridge {
@@ -283,6 +286,73 @@ export default function RiskRegister() {
   const dismissLopaBridge = () => {
     try { localStorage.removeItem("autospec_bridge_lopa"); } catch {}
     setLopaBridge(null);
+  };
+
+  // ── B9 cyber-findings bridge from Cybersecurity (internal) ──────────────────
+  interface CyberBridge {
+    critical: number; high: number; totalOpen: number;
+    topFinding: {
+      title: string; severity: string; affectedSystem: string;
+      recommendation: string; framework: string; controlRef: string;
+    } | null;
+    _ts: number;
+  }
+  const readCyberBridge = (): CyberBridge | null => {
+    if (!projectId) return null;
+    try {
+      const raw = localStorage.getItem(`gqs-cyber-summary-${projectId}`);
+      if (!raw) return null;
+      const d = JSON.parse(raw) as CyberBridge;
+      if (!d._ts || Date.now() - d._ts > 24 * 60 * 60 * 1000) {
+        localStorage.removeItem(`gqs-cyber-summary-${projectId}`);
+        return null;
+      }
+      if (typeof d.critical !== "number" || typeof d.high !== "number" || typeof d.totalOpen !== "number") return null;
+      // Don't show banner if no critical/high findings
+      if (d.critical === 0 && d.high === 0) return null;
+      return d;
+    } catch { return null; }
+  };
+  const [cyberBridge, setCyberBridge] = useState<CyberBridge | null>(() => readCyberBridge());
+
+  // Re-read cyber bridge whenever projectId changes (in-place navigation between projects
+  // would otherwise leave stale prior-project state visible)
+  useEffect(() => {
+    setCyberBridge(readCyberBridge());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
+  const importCyberFinding = () => {
+    if (!cyberBridge?.topFinding) return;
+    const top = cyberBridge.topFinding;
+    const SEV_TO_PI: Record<string, { p: ProbabilityLevel; i: ImpactLevel }> = {
+      critical: { p: 4, i: 5 }, high: { p: 4, i: 4 },
+      medium: { p: 3, i: 3 },   low: { p: 2, i: 2 },
+      info:   { p: 1, i: 1 },
+    };
+    const { p, i } = SEV_TO_PI[top.severity] ?? { p: 3, i: 3 };
+    setForm({
+      ...EMPTY_FORM,
+      title: `Cyber — ${top.title}`,
+      category: "technical",
+      probability: p,
+      impact: i,
+      description:
+        `Cybersecurity finding bridged from project's Cybersecurity tab.\n\n` +
+        `Severity: ${top.severity}\n` +
+        (top.affectedSystem ? `Affected system: ${top.affectedSystem}\n` : "") +
+        (top.framework ? `Framework: ${top.framework}${top.controlRef ? " · " + top.controlRef : ""}\n` : "") +
+        `\nOpen findings in project: ${cyberBridge.totalOpen} (${cyberBridge.critical} critical, ${cyberBridge.high} high).`,
+      mitigation: top.recommendation || "Apply remediation per Cybersecurity finding recommendation; verify with control owner.",
+      owner: "Cyber Lead",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissCyberBridge = () => {
+    if (!projectId) return;
+    try { localStorage.removeItem(`gqs-cyber-summary-${projectId}`); } catch {}
+    setCyberBridge(null);
   };
   const [newAction, setNewAction] = useState("");
   const [heatFilter, setHeatFilter] = useState<{ p: number; i: number } | null>(null);
@@ -453,15 +523,15 @@ export default function RiskRegister() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-1">
               <h3 className="font-bold text-sm text-foreground">
-                AutoSpec LOPA scenario available — <span className="text-violet-400">{lopaBridge.scenarioName}</span>
+                {t("bridges.lopa.titlePrefix")}<span className="text-violet-400">{lopaBridge.scenarioName}</span>
               </h3>
-              <button onClick={dismissLopaBridge} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+              <button onClick={dismissLopaBridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
                 <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed mb-2">
-              Consequence <span className="font-mono">{lopaBridge.severityKey}</span> ·{" "}
-              required SIF integrity{" "}
+              {t("bridges.lopa.consequence")} <span className="font-mono">{lopaBridge.severityKey}</span> ·{" "}
+              {t("bridges.lopa.requiredSif")}{" "}
               <span className={`font-mono font-bold ${
                 lopaBridge.sil.includes("4") ? "text-purple-400"
                 : lopaBridge.sil === "SIL 3" ? "text-primary"
@@ -469,22 +539,64 @@ export default function RiskRegister() {
                 : lopaBridge.sil === "SIL 1" ? "text-yellow-400"
                 : "text-red-400"
               }`}>{lopaBridge.sil}</span>{" "}
-              (PFD ≤ <span className="font-mono">{lopaBridge.requiredSifPfd.toExponential(2)}</span>, RRF{" "}
+              ({t("bridges.lopa.pfdLabel")} <span className="font-mono">{lopaBridge.requiredSifPfd.toExponential(2)}</span>, {t("bridges.lopa.rrfLabel")}{" "}
               <span className="font-mono">{lopaBridge.rrfRequired.toFixed(0)}</span>) ·{" "}
-              <span className="font-mono">{lopaBridge.iplCount}</span> IPL{lopaBridge.iplCount === 1 ? "" : "s"} credited
+              <span className="font-mono">{
+                lopaBridge.iplCount === 1
+                  ? t("bridges.lopa.iplsCreditedOne", { count: lopaBridge.iplCount })
+                  : t("bridges.lopa.iplsCreditedOther", { count: lopaBridge.iplCount })
+              }</span>
               {lopaBridge.unvalidatedIPLs > 0 ? (
-                <> · <span className="text-yellow-400 font-bold">{lopaBridge.unvalidatedIPLs} unvalidated</span></>
+                <> · <span className="text-yellow-400 font-bold">{t("bridges.lopa.unvalidated", { count: lopaBridge.unvalidatedIPLs })}</span></>
               ) : null}
               {lopaBridge.alreadyMet ? (
-                <> · <span className="text-emerald-400 font-bold">existing IPLs meet TMEF</span></>
+                <> · <span className="text-emerald-400 font-bold">{t("bridges.lopa.iplsMeetTmef")}</span></>
               ) : null}
             </p>
             <div className="flex items-center gap-2">
               <Button size="sm" onClick={importLopaScenario} className="bg-violet-500/20 text-violet-300 border border-violet-500/30 hover:bg-violet-500/30 h-7 text-xs gap-1.5">
-                <ArrowRight className="w-3 h-3" /> Add as Risk
+                <ArrowRight className="w-3 h-3" /> {t("bridges.lopa.addAsRisk")}
               </Button>
               <span className="text-[10px] font-mono text-muted-foreground">
-                Bridged from AutoSpec · {Math.round((Date.now() - lopaBridge._ts) / 60000)}min ago
+                {t("bridges.lopa.bridgedFrom", { minutes: Math.round((Date.now() - lopaBridge._ts) / 60000) })}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Cybersecurity bridge banner (B9 — internal) ───────────────── */}
+      {cyberBridge && (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <ShieldX className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">{t("bridges.cyber.title")}</h3>
+              <button onClick={dismissCyberBridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              {t("bridges.cyber.body", { critical: cyberBridge.critical, high: cyberBridge.high })}
+            </p>
+            {cyberBridge.topFinding && (
+              <p className="text-[11px] text-muted-foreground/80 mb-2">
+                <span className="font-mono uppercase">{t("bridges.cyber.noOpenSeverityNotice")}:</span>{" "}
+                <span className="font-mono text-red-300">{cyberBridge.topFinding.title}</span>
+                {cyberBridge.topFinding.affectedSystem ? <> · <span className="font-mono">{cyberBridge.topFinding.affectedSystem}</span></> : null}
+              </p>
+            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" onClick={importCyberFinding} disabled={!cyberBridge.topFinding}
+                      className="bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> {t("bridges.cyber.addAsRisk")}
+              </Button>
+              <button onClick={() => navigate(`/projects/${projectId}/cybersecurity`)}
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-red-300 hover:underline">
+                {t("bridges.cyber.openCyber")} <ExternalLink className="w-2.5 h-2.5" />
+              </button>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {t("bridges.cyber.bridgedFrom", { minutes: Math.round((Date.now() - cyberBridge._ts) / 60000) })}
               </span>
             </div>
           </div>
