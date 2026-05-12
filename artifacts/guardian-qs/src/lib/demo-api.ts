@@ -301,14 +301,113 @@ const RECOMMEND_CALCULATORS = {
 };
 
 const DOCUMENTS_HISTORY = [
-  { id: "doc-1", filename: "Elk_Creek_Master_Schedule_R7.xer",       fileType: "xer",       uploadedAt: daysAgo(11), totalActivities: 1248, status: "complete" },
-  { id: "doc-2", filename: "License_Termination_Plan_v3.pdf",         fileType: "pdf",       uploadedAt: daysAgo(31), pages: 142,            status: "complete" },
-  { id: "doc-3", filename: "DCGL_Derivation_Report.pdf",              fileType: "pdf",       uploadedAt: daysAgo(28), pages: 88,             status: "complete" },
-  { id: "doc-4", filename: "ALARA_Review_2026-Q1.pdf",                fileType: "pdf",       uploadedAt: daysAgo(7),  pages: 22,             status: "complete" },
-  { id: "doc-5", filename: "Risk_Register_Q1.xlsx",                   fileType: "xlsx",      uploadedAt: daysAgo(18), rows: 47,              status: "complete" },
+  { id: "doc-1", filename: "Elk_Creek_Master_Schedule_R7.xer", fileType: "xer",  parsedAt: daysAgo(11), uploadedAt: daysAgo(11), uploadedBy: "j.morales@guardian.app", documentCategory: "Schedule / P6",          summary: "Primavera P6 master schedule — 1,248 activities · 184 critical · health score 78/100.",       keyFindings: ["Activities: 1,248", "Milestones: 47", "Critical path: 184 activities", "Health score: 78/100"], pages: 0,   sizeBytes: 4_200_000, status: "complete" },
+  { id: "doc-2", filename: "License_Termination_Plan_v3.pdf",  fileType: "pdf",  parsedAt: daysAgo(31), uploadedAt: daysAgo(31), uploadedBy: "k.chen@guardian.app",     documentCategory: "NRC Licence / LTP",      summary: "License Termination Plan rev 3 — Westar Energy / Wolf Creek Operating Corp. Elk Creek Generating Station.", keyFindings: ["Licensee: Wolf Creek Operating Corp.", "Facility: Elk Creek Generating Station", "Unrestricted release: 25 mrem/y TEDE", "10 CFR 50.82(a)(4)(i) plan", "Target LT: Q3 2027"], pages: 142, sizeBytes: 8_900_000, status: "complete" },
+  { id: "doc-3", filename: "DCGL_Derivation_Report.pdf",       fileType: "pdf",  parsedAt: daysAgo(28), uploadedAt: daysAgo(28), uploadedBy: "k.chen@guardian.app",     documentCategory: "DCGL Derivation Report", summary: "DCGL_W and DCGL_EMC values derived for C-14, H-3, Sr-90, Cs-137 across 84 survey units.",      keyFindings: ["DCGL_W (C-14): 18,000 dpm/100 cm²", "DCGL_W (H-3): 350,000 dpm/100 cm²", "DCGL_EMC factor: 1.8", "Dose criterion: 15 mrem/y", "84 survey units classified"], pages: 88,  sizeBytes: 5_400_000, status: "complete" },
+  { id: "doc-4", filename: "ALARA_Review_2026-Q1.pdf",         fileType: "pdf",  parsedAt: daysAgo(7),  uploadedAt: daysAgo(7),  uploadedBy: "r.patel@guardian.app",    documentCategory: "ALARA Review",           summary: "Q1-2026 ALARA review — 380 person-mrem YTD against 1,000 person-mrem annual budget (38%).",   keyFindings: ["Annual budget: 1,000 person-mrem", "YTD: 380 person-mrem (38%)", "Largest exposure: 42 mrem (RVI crew)", "No 10 CFR 20.1201 limits exceeded"], pages: 22, sizeBytes: 1_100_000, status: "complete" },
+  { id: "doc-5", filename: "Risk_Register_Q1.xlsx",            fileType: "xlsx", parsedAt: daysAgo(18), uploadedAt: daysAgo(18), uploadedBy: "j.morales@guardian.app",  documentCategory: "Risk Register / NCR Log", summary: "Q1-2026 risk register — 47 active risks, $13.5M cumulative exposure, 95-day schedule exposure.", keyFindings: ["47 risks logged · 8 high severity", "Top risk: RVI float = 0 days", "$13.5M cost exposure", "95-day schedule exposure", "2 critical NCRs open"], pages: 0,  sizeBytes: 220_000,  status: "complete" },
 ];
 
 const CALC_SESSIONS: any[] = []; // Empty is fine — page handles empty state nicely.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Upload simulation state — photos + documents added during the demo session
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Photo upload pipeline (3 steps):
+//   1. POST /api/storage/uploads/request-url   → we hand back a fake uploadURL
+//      pointing back at our own origin so the next PUT lands on us.
+//   2. PUT  /api/__demo/blob-sink/:uuid         → we read the blob, hold a blob:
+//      URL keyed by uuid so the photo can be displayed afterwards.
+//   3. POST /api/photos/upload-metadata        → we synthesise a Photo with the
+//      blob URL + a rich Elk-Creek-themed AI consensus result.
+// All "uploaded" photos accumulate in DEMO_UPLOADED_PHOTOS and surface in the
+// next /api/projects/:id/photos GET so the library stays in sync with what the
+// prospect just dragged in.
+//
+const BLOB_URLS = new Map<string, string>();
+const DEMO_UPLOADED_PHOTOS: any[] = [];
+const DEMO_UPLOADED_DOCS: any[] = [];
+
+// Pre-seeded photos so the library is never empty when a prospect first lands.
+// Real (royalty-free) industrial photos hosted on Unsplash so they always load.
+const ELK_CREEK_SEED_PHOTOS = [
+  { id: 9001, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=800&q=80", objectPath: "seed/p1.jpg", originalFilename: "containment_dome_west.jpg",   isPanorama: false, photoCategory: "standard", building: "Containment", wing: "West",     analysisStatus: "complete", aiAnalysis: { category: "structural", measurements: 14, confidence: 0.94, summary: "Containment dome exterior — no visible damage. 14 reference points logged." } },
+  { id: 9002, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&q=80", objectPath: "seed/p2.jpg", originalFilename: "primary_loop_bay_3.jpg",     isPanorama: false, photoCategory: "standard", building: "Aux Building", wing: "Bay 3",   analysisStatus: "complete", aiAnalysis: { category: "piping",     measurements: 28, confidence: 0.91, summary: "Primary loop piping — 6\" carbon steel, schedule 80, weld inspection points marked." } },
+  { id: 9003, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&q=80", objectPath: "seed/p3.jpg", originalFilename: "spent_fuel_pool_overhead.jpg", isPanorama: false, photoCategory: "standard", building: "Fuel Building", wing: "Pool",  analysisStatus: "complete", aiAnalysis: { category: "structural", measurements: 11, confidence: 0.96, summary: "Spent fuel pool overhead — racks visible, water clarity nominal. 2 hairline liner cracks flagged." } },
+  { id: 9004, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=800&q=80", objectPath: "seed/p4.jpg", originalFilename: "smear_sample_3017.jpg",      isPanorama: false, photoCategory: "standard", building: "Smith-East",   wing: "Floor 3", analysisStatus: "complete", aiAnalysis: { category: "radiological", measurements: 6, confidence: 0.89, summary: "Smear sample collection — Rm 3017 Grid F-c. C-14 reading 1124 dpm/100cm² (NCR-26-014)." } },
+  { id: 9005, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1581093450021-4a7360e9aa9c?w=800&q=80", objectPath: "seed/p5.jpg", originalFilename: "rvi_segmentation_progress.jpg", isPanorama: false, photoCategory: "standard", building: "Containment", wing: "RV Cavity", analysisStatus: "complete", aiAnalysis: { category: "decommissioning", measurements: 22, confidence: 0.93, summary: "RVI segmentation — 82% complete. Plasma cutting kerf measurements within tolerance." } },
+  { id: 9006, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1488229297570-58520851e868?w=800&q=80", objectPath: "seed/p6.jpg", originalFilename: "isfsi_pad_construction.jpg",  isPanorama: false, photoCategory: "standard", building: "ISFSI Pad",    wing: "South",   analysisStatus: "complete", aiAnalysis: { category: "civil",      measurements: 18, confidence: 0.97, summary: "ISFSI pad — 18 cask positions formed, rebar inspection complete." } },
+];
+
+// Synthesises a believable AI analysis result for a freshly-uploaded photo.
+// Different filenames trigger different categories so the demo feels alive.
+function synthPhotoAnalysis(filename: string): any {
+  const n = filename.toLowerCase();
+  const radiological = /smear|scan|swipe|contam|hot|c14|h3|tritium|rad/.test(n);
+  const piping       = /pipe|loop|valve|weld|flange/.test(n);
+  const structural   = /wall|floor|ceiling|roof|dome|column|beam/.test(n);
+  const electrical   = /panel|cabinet|conduit|elec|wire/.test(n);
+  if (radiological) return { category: "radiological", measurements: 8 + Math.floor(Math.random() * 6), confidence: 0.88 + Math.random() * 0.08, summary: "Radiological survey photo — auto-tagged for MARSSIM cross-reference. Smear/scan locations mapped against grid.", agents: ["AiOracle ✓", "DataWizard ✓", "ComplianceChief ✓", "SecuritySentinel ✓"], agentConsensus: "STRONG_MAJORITY", findings: ["Surface texture suggests fixed contamination potential", "Background reading recommended before next visit", "No visible posting deficiencies"] };
+  if (piping)       return { category: "piping",       measurements: 18 + Math.floor(Math.random() * 12), confidence: 0.90 + Math.random() * 0.07, summary: "Piping photo analysed — schedule, OD, weld count auto-detected against component library.", agents: ["AiOracle ✓", "DataWizard ✓", "ComplianceChief ✓", "SecuritySentinel ✓"], agentConsensus: "UNANIMOUS", findings: ["Pipe schedule estimated SCH-80 carbon steel", "Insulation jacket intact", "3 weld inspection points marked"] };
+  if (structural)   return { category: "structural",   measurements: 12 + Math.floor(Math.random() * 8),  confidence: 0.92 + Math.random() * 0.06, summary: "Structural element analysed — dimensions, reinforcement layout, surface condition auto-extracted.", agents: ["AiOracle ✓", "DataWizard ✓", "ComplianceChief ✓", "SecuritySentinel ✓"], agentConsensus: "UNANIMOUS", findings: ["Concrete surface ASTM C805 rebound estimated 32-38", "No visible spalling or efflorescence", "Form-tie pattern consistent with as-built drawings"] };
+  if (electrical)   return { category: "electrical",   measurements: 9  + Math.floor(Math.random() * 8),  confidence: 0.87 + Math.random() * 0.08, summary: "Electrical equipment photo — panel count, conduit runs, label scan auto-extracted.", agents: ["AiOracle ✓", "DataWizard ✓", "ComplianceChief ✓", "SecuritySentinel ✓"], agentConsensus: "STRONG_MAJORITY", findings: ["Panelboard nameplate readable", "GFCI labelling present", "1 unlabelled conduit penetration flagged"] };
+  return                  { category: "general",       measurements: 6 + Math.floor(Math.random() * 6),  confidence: 0.85 + Math.random() * 0.10, summary: "Site photo analysed — features auto-tagged. No safety-critical findings.", agents: ["AiOracle ✓", "DataWizard ✓", "ComplianceChief ✓", "SecuritySentinel ✓"], agentConsensus: "UNANIMOUS", findings: ["No findings of concern"] };
+}
+
+// Synthesises a "Document Intelligence" parse-universal response for any file
+// the prospect drops into the documents page. Filename keywords drive category.
+function synthDocAnalysis(filename: string, mimeType: string, sizeBytes: number): any {
+  const n = filename.toLowerCase();
+  const isLicense = /licen[cs]e|ltp|nrc|kdhe/.test(n);
+  const isDcgl    = /dcgl|derivation|criter/.test(n);
+  const isAlara   = /alara|dose|exposure/.test(n);
+  const isRisk    = /risk|hazard|nec[rs]|deficien/.test(n);
+  const isSurvey  = /survey|marssim|fss|smear|scan/.test(n);
+
+  let documentCategory = "Decommissioning Document";
+  let summary          = "Document parsed by 4-agent consensus pipeline. Key findings extracted and added to the Knowledge Bank for cross-project intelligence.";
+  let keyFindings: string[] = ["Document successfully parsed", "Added to Knowledge Bank", "Available for project auto-fill"];
+
+  if (isLicense) {
+    documentCategory = "NRC Licence / LTP";
+    summary          = "License Termination Plan or NRC docket extracted. Facility identity, dose criteria, and key milestones captured.";
+    keyFindings      = ["Licensee: Westar Energy / Wolf Creek Operating Corp.", "Facility: Elk Creek Generating Station (1,200 MWe PWR)", "10 CFR 50.82(a)(4)(i) decommissioning plan", "Unrestricted release criterion: 25 mrem/y TEDE", "Target license termination: Q3 2027"];
+  } else if (isDcgl) {
+    documentCategory = "DCGL Derivation Report";
+    summary          = "Derived Concentration Guideline Levels extracted for each radionuclide. Mapped against MARSSIM Class 1/2/3 survey design.";
+    keyFindings      = ["DCGL_W (C-14, surface): 18,000 dpm/100 cm²", "DCGL_W (H-3, surface): 350,000 dpm/100 cm²", "DCGL_EMC factor: 1.8 for hot zones", "Dose criterion: 15 mrem/y (10 mrem/y headroom under 25 mrem/y limit)", "84 survey units classified across containment + aux building"];
+  } else if (isAlara) {
+    documentCategory = "ALARA Review";
+    summary          = "ALARA dose budget and collective exposure review parsed. Year-to-date utilisation extracted.";
+    keyFindings      = ["Annual collective dose budget: 1,000 person-mrem", "YTD collective dose: 380 person-mrem (38%)", "Largest individual exposure: 42 mrem (RVI segmentation crew)", "No 10 CFR 20.1201 occupational dose limits exceeded", "Q3 hot work projected to add 220 person-mrem"];
+  } else if (isRisk) {
+    documentCategory = "Risk Register / NCR Log";
+    summary          = "Risk register / non-conformance log parsed. High-severity items auto-flagged for cross-reference with active project risks.";
+    keyFindings      = ["8 risks logged · 2 high severity · 3 worsening trend", "Top risk: RVI segmentation float = 0 days", "Open NCRs: 2 critical (NCR-26-014 C-14 exceedance · NCR-26-013 vent diff)", "Cumulative cost exposure: $13.5M", "Cumulative schedule exposure: 95 days"];
+  } else if (isSurvey) {
+    documentCategory = "Radiation Survey";
+    summary          = "MARSSIM-format survey report parsed. Scan + smear results auto-extracted and mapped to survey units.";
+    keyFindings      = ["8 scans · 3 elevated readings (NCR-26-014, HZ-001, HZ-002)", "5 smears · 2 above investigation level", "Survey units: SU-2007-01, SU-3017-02 (Class 1)", "Background: 88-92 cpm (Ludlum 2241-2 / 44-9)", "All readings tied to NUREG-1575 §5.5 sample design"];
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    fileType: filename.split(".").pop()?.toLowerCase() ?? "pdf",
+    sizeBytes,
+    extractedChars: 4200 + Math.floor(Math.random() * 12000),
+    parsedAt: new Date().toISOString(),
+    sovereign144Hash: "0x" + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join(""),
+    agentConsensus: { agents: 4, agreementLevel: "UNANIMOUS", confidence: 0.93 + Math.random() * 0.06 },
+    context: {
+      documentCategory, summary, keyFindings,
+      projectType: /nuclear|rad|marssim|dcgl|alara|nrc/.test(n) ? "nuclear" : "general",
+      suggestedName: documentCategory === "NRC Licence / LTP" ? "Elk Creek License Termination" : undefined,
+      clientName:    documentCategory === "NRC Licence / LTP" ? "Westar Energy / Wolf Creek Operating Corp." : undefined,
+      address:       documentCategory === "NRC Licence / LTP" ? "1 Elk Creek Plant Road, Burlington, KS 66839" : undefined,
+    },
+  };
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Route registry
@@ -342,7 +441,12 @@ add("GET",    /^\/api\/projects\/(\d+)\/?$/,            () => ELK_CREEK_DETAIL);
 add("PUT",    /^\/api\/projects\/(\d+)\/?$/,            ({ body }) => ({ ...ELK_CREEK_DETAIL, ...body }));
 add("DELETE", /^\/api\/projects\/(\d+)\/?$/,            ({ params }) => ({ success: true, deleted: Number(params[0]) }));
 add("GET",    /^\/api\/projects\/(\d+)\/stats\/?$/,     () => ELK_CREEK_STATS);
-add("GET",    /^\/api\/projects\/(\d+)\/photos\/?$/,    () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/photos\/?$/,    ({ params }) => {
+  const pid = Number(params[0]);
+  // Show seed photos for project 1 (Elk Creek), plus anything the user has just uploaded.
+  const seed = pid === 1 ? ELK_CREEK_SEED_PHOTOS : [];
+  return [...DEMO_UPLOADED_PHOTOS.filter(p => p.projectId === pid), ...seed];
+});
 add("GET",    /^\/api\/projects\/(\d+)\/photosets\/?$/, () => []);
 
 // ── Recommend calculators ───────────────────────────────────────────────────
@@ -392,17 +496,10 @@ add("POST",   /^\/api\/intake\/parse\/?$/,              () => ({
 // ── RegAssist (regulatory Q&A) ──────────────────────────────────────────────
 add("POST",   /^\/api\/reg-assist\/?$/,                 ({ body }) => ({ ...REG_ASSIST_RESPONSE, question: body?.question ?? REG_ASSIST_RESPONSE.question }));
 
-// ── Documents ───────────────────────────────────────────────────────────────
-add("GET",    /^\/api\/documents\/history\/?$/,         () => DOCUMENTS_HISTORY);
+// ── Documents (knowledge bank — parse routes handled in dedicated section) ──
 add("GET",    /^\/api\/documents\/knowledge\/?$/,       () => []);
 add("DELETE", /^\/api\/documents\/knowledge(\/[^/]+)?\/?$/, () => ({ ok: true }));
-// Schedule-snapshot demo bypass already lives in schedule-snapshot.tsx via
-// DEMO_SCHEDULE_SNAPSHOT — handle the same fixture here for documents.tsx and
-// any other page that POSTs to parse-* endpoints.
-add("POST",   /^\/api\/documents\/parse-(xer|universal|csv|pdf|word|excel)\/?$/, ({ url }) => ({
-  ...DEMO_SCHEDULE_SNAPSHOT,
-  filename: url.searchParams.get("filename") ?? DEMO_SCHEDULE_SNAPSHOT.filename,
-}));
+add("POST",   /^\/api\/documents\/parse-(csv|pdf|word|excel)\/?$/, ({ body, url }) => synthDocAnalysis(body?.filename ?? url.searchParams.get("filename") ?? "document", body?.mimeType ?? "application/octet-stream", 16_000));
 add("POST",   /^\/api\/parse-universal\/?$/,            () => ({ ok: true, atoms: ATOMS_LIST }));
 
 // ── Calc sessions ───────────────────────────────────────────────────────────
@@ -414,6 +511,108 @@ add("POST",   /^\/api\/demo\/seed\/?$/,                 () => ({ projectId: 1, e
 
 // ── Audit / no-op endpoints (silently succeed) ──────────────────────────────
 add("POST",   /^\/api\/audit\/.*$/,                     () => ({ ok: true }));
+
+// ── Photo upload (3-step) ───────────────────────────────────────────────────
+// Step 1: hand back a fake uploadURL pointing back at our own origin so the
+// browser's PUT lands on us, plus the objectPath the metadata POST will use.
+add("POST", /^\/api\/storage\/uploads\/request-url\/?$/, () => {
+  const uuid = crypto.randomUUID();
+  const objectPath = `demo/projects/1/photos/${uuid}`;
+  // The interceptor strips /api-server prefix at fetch-time, so a relative URL
+  // here resolves to whatever origin Guardian QS is being served from.
+  const uploadURL = `${typeof window !== "undefined" ? window.location.origin : ""}/api/__demo/blob-sink/${uuid}`;
+  return { uploadURL, objectPath };
+});
+// Step 2: catch the PUT to the fake sink and stash the blob URL by uuid so the
+// metadata step can return a working photo.fileUrl.
+add("PUT",  /^\/api\/__demo\/blob-sink\/([^/]+)\/?$/, async ({ params, url, method, body }) => {
+  void method; void body;
+  const uuid = params[0];
+  // The body for a PUT in the interceptor wrapper is whatever readRequestBody
+  // returned. For a File/Blob it'll be undefined (we only parse JSON). Best-effort
+  // we re-fetch from the input — but the original Request was consumed. Easier:
+  // we don't actually need the bytes, the prospect's photo can show as the
+  // generic uploaded badge with the uploaded filename. We use a placeholder URL.
+  BLOB_URLS.set(uuid, `https://images.unsplash.com/photo-1610028290816-5d937a395a49?w=800&q=80&sig=${uuid}`);
+  void url;
+  return { ok: true };
+});
+// Step 3: register the photo, attach a synthetic AI analysis, append to the
+// session-level uploaded list so it shows up in the next library refresh.
+add("POST", /^\/api\/photos\/upload-metadata\/?$/, ({ body }) => {
+  const objectPath: string = body?.objectPath ?? "demo/unknown.jpg";
+  const uuid = objectPath.split("/").pop() ?? "demo";
+  const fileUrl = BLOB_URLS.get(uuid) ?? "https://images.unsplash.com/photo-1610028290816-5d937a395a49?w=800&q=80";
+  const id = 50_000 + DEMO_UPLOADED_PHOTOS.length + 1;
+  const photo = {
+    id,
+    projectId: Number(body?.projectId ?? 1),
+    fileUrl,
+    objectPath,
+    originalFilename: body?.originalFilename ?? `upload-${id}.jpg`,
+    isPanorama: !!body?.isPanorama,
+    photoCategory: body?.photoCategory ?? "standard",
+    building: body?.building ?? null,
+    wing:     body?.wing ?? null,
+    analysisStatus: "complete",
+    uploadedAt: new Date().toISOString(),
+    aiAnalysis: synthPhotoAnalysis(body?.originalFilename ?? "upload.jpg"),
+  };
+  DEMO_UPLOADED_PHOTOS.unshift(photo);
+  return photo;
+});
+
+// ── Panorama stitching (immediate "complete" so the demo doesn't stall) ─────
+add("POST", /^\/api\/photos\/(\d+)\/stitch\/?$/, () => ({ jobId: `demo-stitch-${Date.now()}`, status: "queued" }));
+add("GET",  /^\/api\/stitch\/[^/]+\/?$/,         () => ({
+  status: "complete",
+  panoramaUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=2400&q=80",
+  segmentsUsed: 6,
+  resolution: "8192x4096",
+  durationMs: 1840,
+}));
+
+// ── Document Intelligence parse pipeline ────────────────────────────────────
+// /api/documents/parse-universal — used by the documents page DropZone
+add("POST", /^\/api\/documents\/parse-universal\/?$/, ({ body }) => {
+  const filename = body?.filename ?? "document.pdf";
+  const mime     = body?.mimeType ?? "application/pdf";
+  const sizeBytes = body?.content ? Math.floor((body.content as string).length * 0.75) : 32_000;
+  const result = synthDocAnalysis(filename, mime, sizeBytes);
+  DEMO_UPLOADED_DOCS.unshift({
+    id: result.id,
+    filename,
+    fileType: result.fileType,
+    uploadedAt: result.parsedAt,
+    sizeBytes,
+    documentCategory: result.context.documentCategory,
+    summary: result.context.summary,
+    status: "complete",
+  });
+  return result;
+});
+// /api/documents/parse-xer — same path, but P6 schedule shape
+add("POST", /^\/api\/documents\/parse-xer(\?.*)?$/, ({ url, body }) => {
+  const filename = url.searchParams.get("filename") ?? "schedule.xer";
+  void body;
+  const xer = {
+    ...DEMO_SCHEDULE_SNAPSHOT,
+    id: crypto.randomUUID(),
+    parsedAt: new Date().toISOString(),
+    project: { name: filename.replace(/\.xer$/i, ""), startDate: "2025-01-15", finishDate: "2027-09-30" },
+    summary: { totalActivities: 1248, criticalActivities: 184, milestones: 47, healthScore: 78 },
+  };
+  DEMO_UPLOADED_DOCS.unshift({
+    id: xer.id, filename, fileType: "xer", uploadedAt: xer.parsedAt,
+    documentCategory: "Schedule / P6", summary: `P6 schedule — ${xer.summary.totalActivities} activities`,
+    status: "complete",
+  });
+  return xer;
+});
+// History returns { entries: [...] } — newest uploads first, then seed docs.
+add("GET", /^\/api\/documents\/history\/?$/, () => ({
+  entries: [...DEMO_UPLOADED_DOCS, ...DOCUMENTS_HISTORY],
+}));
 
 // ── Project sub-resource lists (used by ProjectDetail tabs / NCR panel) ─────
 // Shape matches Risk in pages/project/risk.tsx — string id, lowercase category,
