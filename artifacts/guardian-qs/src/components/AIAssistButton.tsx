@@ -18,6 +18,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { safeFetchJson } from "@/lib/aiFetch";
 import { Sparkles, X, Check, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -62,18 +63,11 @@ export function AIAssistButton({
     setApplied(false);
 
     try {
-      const res = await fetch(`${API_BASE}/document-assist`, {
+      const data = await safeFetchJson<AssistResult>(`${API_BASE}/document-assist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ documentType, sectionId, fieldLabel, currentContent, projectId }),
       });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Request failed" }));
-        throw new Error(err.error ?? `HTTP ${res.status}`);
-      }
-
-      const data = await res.json() as AssistResult;
       setResult(data);
       setState("result");
     } catch (err: unknown) {

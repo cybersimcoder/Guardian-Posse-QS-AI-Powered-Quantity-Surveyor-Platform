@@ -12,6 +12,7 @@
 import { useState } from "react";
 import { Cpu, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/autospec", "/api-server");
@@ -65,16 +66,14 @@ export default function AutoSpecAIPanel({ calculator, inputs, outputs, context }
         ? { context }
         : { calculator, inputs, outputs };
 
-      const res = await fetch(`${API_BASE}/api/autospec-ai`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({ error: "Unknown error" }));
-        throw new Error((e as { error?: string }).error ?? "Request failed");
-      }
-      const data = await res.json() as ReviewResult;
+      const data = await safeFetchJson<ReviewResult>(
+        `${API_BASE}/api/autospec-ai`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
       setResult(data);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "AI review failed");

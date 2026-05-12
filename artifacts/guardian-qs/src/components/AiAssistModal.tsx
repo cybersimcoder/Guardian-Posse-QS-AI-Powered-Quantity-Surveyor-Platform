@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 interface AiAssistResponse {
   answer: string;
@@ -86,17 +87,14 @@ export function AiAssistModal({
     if (q) setQuestion(q);
 
     try {
-      const res = await fetch(`${API_BASE}/api/marssim/ai-assist`, {
+      const data = await safeFetchJson<AiAssistResponse>(`${API_BASE}/api/marssim/ai-assist`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ context, question: finalQuestion, currentData }),
       });
-
-      if (!res.ok) throw new Error("Failed to get AI assistance");
-      const data = await res.json();
       setResponse(data);
     } catch (err) {
-      setError("Failed to get AI assistance. Please try again.");
+      setError(err instanceof Error ? err.message : "Failed to get AI assistance. Please try again.");
     } finally {
       setLoading(false);
     }

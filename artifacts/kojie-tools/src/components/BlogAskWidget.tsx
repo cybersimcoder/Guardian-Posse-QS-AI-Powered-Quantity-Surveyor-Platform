@@ -8,6 +8,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Atom, Loader2 } from "lucide-react";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/kojie-tools", "/api-server");
@@ -59,18 +60,14 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/blog-ask`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, postTitle, postExcerpt, postTags, contentText }),
-      });
-
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({ error: "Unknown error" }));
-        throw new Error((e as { error?: string }).error ?? "Request failed");
-      }
-
-      const data = await res.json() as { answer: string };
+      const data = await safeFetchJson<{ answer: string }>(
+        `${API_BASE}/api/blog-ask`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, postTitle, postExcerpt, postTags, contentText }),
+        },
+      );
       setMessages(prev => [...prev, { role: "assistant", text: data.answer }]);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Something went wrong");

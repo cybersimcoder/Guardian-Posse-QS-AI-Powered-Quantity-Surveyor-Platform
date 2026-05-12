@@ -11,6 +11,7 @@
  */
 import { useState } from "react";
 import { Atom, Sparkles, AlertTriangle, ChevronDown, ChevronUp, XCircle, Beaker, Lightbulb } from "lucide-react";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/kojie-tools", "/api-server");
@@ -65,14 +66,15 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/nda-isotope-id`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ peaks: validPeaks, sampleContext }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
-      setResult(data as AssistResult);
+      const data = await safeFetchJson<AssistResult>(
+        `${API_BASE}/api/nda-isotope-id`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ peaks: validPeaks, sampleContext }),
+        },
+      );
+      setResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Isotope-ID assist failed");
     } finally {

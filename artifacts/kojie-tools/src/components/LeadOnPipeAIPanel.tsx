@@ -8,6 +8,7 @@
  */
 import { useState } from "react";
 import { Sparkles, ChevronUp, ChevronDown, Wrench, AlertTriangle, XCircle, CheckCircle2, ArrowRight } from "lucide-react";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/kojie-tools", "/api-server");
@@ -50,13 +51,14 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
   async function run() {
     setLoading(true); setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/lead-on-pipe-ai`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, inputs, results, context }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
+      const data = await safeFetchJson<Record<string, unknown>>(
+        `${API_BASE}/api/lead-on-pipe-ai`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode, inputs, results, context }),
+        },
+      );
       // Defensive: validate response shape before rendering — server
       // normalizes, but a CDN/proxy or future schema drift could ship junk.
       if (!data || typeof data !== "object") throw new Error("AI response was not an object");

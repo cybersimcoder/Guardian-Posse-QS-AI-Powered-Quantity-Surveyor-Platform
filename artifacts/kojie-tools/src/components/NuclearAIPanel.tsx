@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { Atom, AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 const BASE = ((import.meta as any).env?.BASE_URL ?? "").replace(/\/$/, "");
 const API_BASE = BASE.replace("/kojie-tools", "/api-server");
@@ -47,16 +48,14 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/nuclear-ai`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calculator, inputs, outputs }),
-      });
-      if (!res.ok) {
-        const e = await res.json().catch(() => ({ error: "Unknown error" }));
-        throw new Error((e as { error?: string }).error ?? "Request failed");
-      }
-      const data = await res.json() as ReviewResult;
+      const data = await safeFetchJson<ReviewResult>(
+        `${API_BASE}/api/nuclear-ai`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ calculator, inputs, outputs }),
+        },
+      );
       setResult(data);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "AI interpretation failed");

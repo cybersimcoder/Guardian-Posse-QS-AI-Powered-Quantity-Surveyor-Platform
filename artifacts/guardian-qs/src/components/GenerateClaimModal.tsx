@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { safeFetchJson } from "@/lib/aiFetch";
 const API_BASE = getApiBase();
 
 interface AiAgent {
@@ -89,18 +90,16 @@ export function GenerateClaimModal({ open, onClose, projectId, onCreated }: Gene
     setError(null);
     setAnalysis(null);
     try {
-      const res = await fetch(`${API_BASE}/api/projects/${projectId}/claims/ai-assist`, {
+      const data = await safeFetchJson<AiAnalysis>(`${API_BASE}/api/projects/${projectId}/claims/ai-assist`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ periodStart, periodEnd }),
       });
-      if (!res.ok) throw new Error("AI analysis failed");
-      const data: AiAnalysis = await res.json();
       setAnalysis(data);
       if (!notes) setNotes(data.recommendedNotes);
       setStep("analysis");
-    } catch {
-      setError("Failed to run AI analysis. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to run AI analysis. Please try again.");
     } finally {
       setAnalyzing(false);
     }

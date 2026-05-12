@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { safeFetchJson } from "@/lib/aiFetch";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface AgentConfig {
@@ -228,20 +229,18 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
         : undefined;
 
       const API_BASE = getApiBase();
-      const res = await fetch(`${API_BASE}/api/projects/ai-assist`, {
+      const data = await safeFetchJson<AiAnalysis>(`${API_BASE}/api/projects/ai-assist`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ name, address, clientName, projectType, buildingCount: Number(buildingCount), knowledgeContext }),
       });
-      if (!res.ok) throw new Error();
-      const data: AiAnalysis = await res.json();
       // If AI suggests address/client from knowledge, apply it
       if (data.suggestedAddress && !address) setAddress(data.suggestedAddress);
       if (data.suggestedClient && !clientName) setClientName(data.suggestedClient);
       setAnalysis(data);
       setStep(2);
-    } catch {
-      setError("AI analysis failed — you can still create the project manually.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "AI analysis failed — you can still create the project manually.");
     } finally {
       setAnalysing(false);
     }
