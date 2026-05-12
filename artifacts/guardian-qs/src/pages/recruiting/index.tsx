@@ -126,7 +126,7 @@ function JobBoardTab() {
     fetch(`${API_BASE}/recruiting/jobs/aggregated`).then((r) => r.json()).then((d) => setAggJobs(asArray(d))).catch(() => {});
     fetch(`${API_BASE}/recruiting/jobs?status=open`).then((r) => r.json()).then((d) => setOwnJobs(asArray(d))).catch(() => {});
   };
-  useEffect(reload, []);
+  useEffect(() => { reload(); }, []);
 
   const aggregate = async () => {
     if (!boardToken.trim()) return;
@@ -242,7 +242,7 @@ function MyPostingsTab() {
   const [form, setForm] = useState(initForm);
 
   const reload = () => fetch(`${API_BASE}/recruiting/jobs`).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
-  useEffect(reload, []);
+  useEffect(() => { reload(); }, []);
 
   const submit = async () => {
     if (!form.title.trim()) return alert("Title is required");
@@ -486,7 +486,7 @@ function PipelineTab() {
     fetch(`${API_BASE}/recruiting/pipeline`).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
     fetch(`${API_BASE}/recruiting/contacts`).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
   };
-  useEffect(reload, []);
+  useEffect(() => { reload(); }, []);
 
   const grouped: Record<string, any[]> = Object.fromEntries(STAGES.map((s) => [s, []]));
   rows.forEach((r) => { (grouped[r.stage] || (grouped[r.stage] = [])).push(r); });
