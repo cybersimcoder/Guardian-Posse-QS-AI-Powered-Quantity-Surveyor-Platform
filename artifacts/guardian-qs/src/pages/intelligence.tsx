@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import {
   Camera, Brain, Calculator, FileText, Lock, BookOpen,
   ArrowRight, ShieldCheck, Activity, CheckCircle2, Sparkles,
+  Network, Shapes, GitBranch, KeySquare,
 } from "lucide-react";
 import { POSTS } from "./blogs";
 
@@ -273,12 +274,13 @@ export default function IntelligenceShowcase() {
           <br />not just print.
         </h1>
 
-        <p style={{ fontSize: 18, lineHeight: 1.55, color: muted, maxWidth: 720, margin: "0 0 36px" }}>
-          Kojie.works is the only nuclear decommissioning platform whose every measurement is anchored in
-          <strong style={{ color: text }}> 4× AI consensus</strong>, every calculation is
-          <strong style={{ color: text }}> sha256-receipted</strong>, and every regulation is
-          <strong style={{ color: text }}> live-monitored 24/7</strong> — so any auditor can re-derive the
-          proof on demand.
+        <p style={{ fontSize: 18, lineHeight: 1.55, color: muted, maxWidth: 740, margin: "0 0 36px" }}>
+          Kojie.works is a nuclear decommissioning platform built on an
+          <strong style={{ color: text }}> ontology-aligned typed model</strong> of the regs and instruments,
+          gated by <strong style={{ color: text }}>SHACL-style constraint shapes</strong>, anchored in
+          <strong style={{ color: text }}> 4× AI consensus</strong>, and sealed with a
+          <strong style={{ color: text }}> SHA-256 Merkle root</strong> — so any auditor can
+          re-derive the proof from the evidence bundle that ships with the report.
         </p>
 
         <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 56 }}>
@@ -374,6 +376,98 @@ export default function IntelligenceShowcase() {
         </div>
       </section>
 
+      {/* ── Knowledge layer (ontology + SHACL + provenance + receipts) ─── */}
+      <section style={{ padding: "56px 32px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{ marginBottom: 28 }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 10 }}>
+            THE KNOWLEDGE LAYER
+          </div>
+          <h2 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 500,
+            margin: "0 0 14px", lineHeight: 1.15,
+          }}>
+            Why the math is <em style={{ color: gold }}>verifiable</em>, not just persuasive.
+          </h2>
+          <p style={{ color: muted, maxWidth: 760, fontSize: 15, lineHeight: 1.55 }}>
+            Underneath every chart and PDF is a typed schema modeled on the same vocabulary the regs
+            already use. Measurements, calculators, instruments and regulation clauses are each declared
+            objects with units and ranges — and before a value can be cited downstream, it has to pass
+            a constraint shape, the way a structural engineer stamps a calc, only at every single data
+            point.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16,
+        }}>
+          {[
+            {
+              icon: Network, color: teal, std: "OWL · RDF aligned",
+              title: "Domain Ontology",
+              body: "NUREG, MARSSIM, 10 CFR, instrument families, isotopes and survey units are modeled as typed concepts in a queryable schema. Same vocabulary across every project — no more terms-of-art collisions between teams.",
+            },
+            {
+              icon: Shapes, color: teal, std: "W3C SHACL-style",
+              title: "Constraint Shapes",
+              body: "Every value passes shape rules (units, range, instrument-class fit, MDA threshold) before it can be cited in a calculation. Failures are surfaced and logged — never silently coerced into the next step.",
+            },
+            {
+              icon: GitBranch, color: gold, std: "W3C PROV-O-style",
+              title: "Provenance Graph",
+              body: "Every report value carries a provenance edge: which measurement → which calculator version → which cited regulation clause. Re-derivation isn't a feature; it's a graph traversal.",
+            },
+            {
+              icon: KeySquare, color: gold, std: "SHA-256 · Merkle root",
+              title: "Tamper-Evident Receipts",
+              body: "Each shape-validated value is hashed into a Merkle tree, and the root accompanies the report. Auditors verify the root against the evidence bundle and re-derive any branch on their own machine.",
+            },
+          ].map((c) => {
+            const Ico = c.icon;
+            return (
+              <div key={c.title} style={{
+                padding: 22, borderRadius: 14,
+                background: card, border: `1px solid ${border}`,
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
+                  <div style={{
+                    width: 38, height: 38, borderRadius: 10,
+                    background: `${c.color}10`, border: `1px solid ${c.color}55`,
+                    display: "flex", alignItems: "center", justifyContent: "center", color: c.color,
+                  }}>
+                    <Ico size={20} />
+                  </div>
+                  <span style={{
+                    fontFamily: "ui-monospace, monospace", fontSize: 9, letterSpacing: "1.5px",
+                    color: c.color, opacity: 0.85, marginTop: 4,
+                  }}>{c.std}</span>
+                </div>
+                <div style={{
+                  fontFamily: "'Cormorant Garamond', serif", fontSize: 21,
+                  fontWeight: 600, marginBottom: 8, lineHeight: 1.2, color: text,
+                }}>{c.title}</div>
+                <div style={{ fontSize: 13, color: muted, lineHeight: 1.55 }}>{c.body}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{
+          marginTop: 22, padding: "14px 18px", borderRadius: 12,
+          background: `${gold}08`, border: `1px solid ${gold}26`,
+          display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center",
+          fontSize: 12.5, color: muted, lineHeight: 1.5,
+        }}>
+          <ShieldCheck size={16} color={gold} style={{ flex: "0 0 auto" }} />
+          <span>
+            <strong style={{ color: text }}>What this means in a partner conversation:</strong>{" "}
+            when an auditor or regulator asks <em>"how do you know that number is right?"</em> the answer
+            isn't a screenshot — it's the constraint shape that gated it, the provenance chain that
+            produced it, and the SHA-256 root that seals it, all shipped in the evidence bundle alongside
+            the report.
+          </span>
+        </div>
+      </section>
+
       {/* ── Sample reports the platform produces ──────────────────────── */}
       <section style={{ padding: "56px 32px", maxWidth: 1180, margin: "0 auto" }}>
         <div style={{ marginBottom: 28 }}>
@@ -439,9 +533,10 @@ export default function IntelligenceShowcase() {
           </h3>
 
           <p style={{ color: muted, maxWidth: 720, fontSize: 15, lineHeight: 1.55, marginBottom: 26 }}>
-            Every regulation we track has a live monitor. When the NRC updates a NUREG, your audit chain is
-            recomputed inside the hour. When a measurement drifts, the responsible engineer is paged with a
-            sha256-stamped diff. Nothing is manual; everything is verifiable.
+            Each regulation we track has a live monitor. When the NRC publishes a revision to a NUREG or
+            CFR section, the affected reports are flagged automatically and the dependent values are
+            queued for re-derivation against the new clause — with a diff the responsible engineer can
+            review before re-stamping.
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 28 }}>
