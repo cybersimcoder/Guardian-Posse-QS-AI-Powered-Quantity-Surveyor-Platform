@@ -165,15 +165,18 @@ export default function Dashboard() {
               Knowledge Ready
             </div>
           )}
-          {projects.length > 0 && (
-            <Button
-              className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/20"
-              onClick={() => setShowNewProject(true)}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              NEW PROJECT
-            </Button>
-          )}
+          {/* Primary CTA — always visible so users immediately see the
+             drill-down entry point, even before any projects exist or when
+             the projects fetch errors out. Big, branded, top-right. */}
+          <Button
+            size="lg"
+            data-testid="dashboard-start-project"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-wide shadow-lg shadow-primary/30 px-5 py-6 text-sm sm:text-base"
+            onClick={() => setShowNewProject(true)}
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            START A PROJECT
+          </Button>
         </div>
       </div>
 
@@ -188,7 +191,11 @@ export default function Dashboard() {
           <div className="w-14 h-14 rounded-2xl bg-destructive/10 flex items-center justify-center">
             <AlertTriangle className="w-7 h-7 text-destructive" />
           </div>
-          <p className="text-muted-foreground text-sm">Could not load projects. Please refresh the page.</p>
+          <p className="text-muted-foreground text-sm max-w-md">
+            Could not load your project list. Refresh to retry — or use{" "}
+            <span className="text-primary font-semibold">Start a Project</span>{" "}
+            above to begin a new one right now.
+          </p>
         </div>
       ) : projects.length === 0 ? (
         <EmptyState
