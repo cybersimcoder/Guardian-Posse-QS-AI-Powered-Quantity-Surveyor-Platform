@@ -10,7 +10,8 @@ import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { AlertTriangle, CheckCircle2, XCircle, Target, Flame } from "lucide-react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { trackCalcUse } from "@/lib/calcTrack";
-import { bridgeHotspot } from "@/lib/calcDataBridge";
+import { bridgeHotspot, bridgeGuardianContext } from "@/lib/calcDataBridge";
+import { ExternalLink, X as CloseIcon, ArrowRight } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
   ResponsiveContainer, Cell,
@@ -65,6 +66,30 @@ export default function HotspotEvaluator() {
   const [showBulk, setShowBulk] = useState(false);
 
   useEffect(() => { trackCalcUse("hotspot-evaluator"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── B15 consumer (Guardian QS project context → prefill DCGL_W) ───────────
+  const [guardianCtx, setGuardianCtx] = useState(() => bridgeGuardianContext.load());
+  const dismissGuardianCtx = () => { bridgeGuardianContext.clear(); setGuardianCtx(null); };
+  const applyGuardianCtx = () => {
+    if (!guardianCtx) return;
+    const iso = guardianCtx.primaryIsotope;
+    const dcgl = iso ? guardianCtx.dcglValues[iso] : undefined;
+    if (typeof dcgl !== "number" || !Number.isFinite(dcgl) || dcgl <= 0) return;
+    setPresetIdx(2); // Custom
+    setDcglW(dcgl.toString());
+    // Default DCGL_EMC heuristic of 3× DCGL_W when no project-specific Area
+    // Factor is supplied. This is a practical fallback only — the actual
+    // Area Factor depends on hot spot size, nuclide and dose pathway per
+    // MARSSIM §8.5 / NUREG-1505 — operator should override for site-specific
+    // AFs (smaller hot spots can justify higher AFs; larger ones lower).
+    setDcglEmc((dcgl * 3).toString());
+    setUnitLabel(guardianCtx.dcglUnits || "dpm/100cm²");
+  };
+  const guardianHasUsableDcgl = !!guardianCtx
+    && !!guardianCtx.primaryIsotope
+    && typeof guardianCtx.dcglValues[guardianCtx.primaryIsotope] === "number"
+    && Number.isFinite(guardianCtx.dcglValues[guardianCtx.primaryIsotope])
+    && guardianCtx.dcglValues[guardianCtx.primaryIsotope] > 0;
 
   const applyPreset = (idx: number) => {
     setPresetIdx(idx);
@@ -222,6 +247,40 @@ export default function HotspotEvaluator() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+
+        {/* B15 — Guardian QS project context banner (reverse-direction bridge) */}
+        {guardianCtx && (
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex items-start gap-3">
+            <ExternalLink className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h3 className="font-bold text-sm">
+                  Working from Guardian QS project
+                  {guardianCtx.facilityName ? ` — ${guardianCtx.facilityName}` : ""}
+                </h3>
+                <button onClick={dismissGuardianCtx} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">
+                  <CloseIcon className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+                {guardianHasUsableDcgl
+                  ? <>Project Data Hub has DCGL_W for <span className="font-mono text-emerald-300">{guardianCtx.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{guardianCtx.dcglValues[guardianCtx.primaryIsotope]}</span> {guardianCtx.dcglUnits}. Apply it as the Custom preset — DCGL_EMC will default to 3× DCGL_W as a practical heuristic; override with your site-specific Area Factor per MARSSIM §8.5 / NUREG-1505 before any clearance decision.</>
+                  : <>This project has no DCGL_W set for its primary isotope yet. Open the Project Data Hub in Guardian QS to add one, then return here to prefill.</>}
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {guardianHasUsableDcgl && (
+                  <button onClick={applyGuardianCtx}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
+                    <ArrowRight className="w-3 h-3" /> Use this DCGL
+                  </button>
+                )}
+                <span className="text-[10px] font-mono text-muted-foreground">
+                  Bridged from Guardian QS · {Math.max(0, Math.round((Date.now() - guardianCtx._ts) / 60000))}min ago
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Method explanation */}
         <div className="rounded-2xl border border-border bg-card p-6">

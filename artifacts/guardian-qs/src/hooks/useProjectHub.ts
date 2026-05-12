@@ -9,7 +9,9 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { getApiBase } from "@/lib/api";
+import { bridgeGuardianContext } from "@/lib/guardianBridge";
 
 const API_BASE = getApiBase();
 
@@ -135,11 +137,33 @@ export function useProjectHub(projectId?: number | null) {
     },
   });
 
+  const hub = query.data ?? EMPTY_HUB;
+  const hasData = !!(query.data?.facilityName || query.data?.licenseNumber);
+
+  // ── B15 producer (cross-app, Guardian → Kojie) ─────────────────────────────
+  // Publish active project context so Kojie calculators can offer one-click
+  // prefill. Only publishes when the hub actually has data; clears otherwise.
+  // Re-runs only when meaningful identity/radiological fields change.
+  useEffect(() => {
+    if (!hasData) { bridgeGuardianContext.clear(); return; }
+    bridgeGuardianContext.save({
+      projectId: hub.id,
+      facilityName: hub.facilityName,
+      licenseNumber: hub.licenseNumber,
+      phase: hub.phase,
+      primaryIsotope: hub.isotopes[0] ?? "",
+      isotopes: hub.isotopes,
+      dcglValues: hub.dcglValues,
+      dcglUnits: hub.dcglUnits,
+    });
+  }, [hasData, hub.id, hub.facilityName, hub.licenseNumber, hub.phase,
+      hub.isotopes, hub.dcglValues, hub.dcglUnits]);
+
   return {
-    hub: query.data ?? EMPTY_HUB,
+    hub,
     isLoaded: query.isSuccess,
     isLoading: query.isLoading,
-    hasData: !!(query.data?.facilityName || query.data?.licenseNumber),
+    hasData,
     save: mutation.mutateAsync,
     isSaving: mutation.isPending,
   };

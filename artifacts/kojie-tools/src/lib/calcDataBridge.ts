@@ -62,6 +62,54 @@ const K = {
   sampleSize: "kojie_bridge_sample_size",
 } as const;
 
+// ── Reverse-direction bridge (Guardian QS → Kojie, B15) ─────────────────────
+// Read-only consumer of project context published by Guardian QS. Different
+// storage namespace ("guardian_bridge_*") so we never confuse source/sink.
+export interface GuardianContextBridgeData {
+  projectId?: number;
+  facilityName: string;
+  licenseNumber: string;
+  phase: string;
+  primaryIsotope: string;
+  isotopes: string[];
+  dcglValues: Record<string, number>;
+  dcglUnits: string;
+}
+
+const K_GUARDIAN_CONTEXT = "guardian_bridge_project_context";
+
+function loadGuardianContext(): (GuardianContextBridgeData & { _ts: number }) | null {
+  const clear = () => { try { localStorage.removeItem(K_GUARDIAN_CONTEXT); } catch {} };
+  try {
+    const raw = localStorage.getItem(K_GUARDIAN_CONTEXT);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<GuardianContextBridgeData> & { _ts?: unknown };
+    // Strict shape guard (matches existing Kojie load() pattern).
+    if (!d || typeof d !== "object"
+        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+        || typeof d.facilityName !== "string"
+        || typeof d.licenseNumber !== "string"
+        || typeof d.phase !== "string"
+        || typeof d.primaryIsotope !== "string"
+        || typeof d.dcglUnits !== "string"
+        || !Array.isArray(d.isotopes)
+        || typeof d.dcglValues !== "object" || d.dcglValues === null) {
+      clear(); return null;
+    }
+    if (isExpired(d._ts)) { clear(); return null; }
+    // Suppress empty / pure-default contexts to avoid useless banners.
+    if (!d.facilityName && (!d.isotopes || d.isotopes.length === 0)) {
+      return null;
+    }
+    return d as GuardianContextBridgeData & { _ts: number };
+  } catch { clear(); return null; }
+}
+
+export const bridgeGuardianContext = {
+  load: loadGuardianContext,
+  clear: () => { try { localStorage.removeItem(K_GUARDIAN_CONTEXT); } catch {} },
+};
+
 export const bridgeDcgl = {
   save: (data: DcglBridgeData) => save(K.dcgl, data),
   load: () => load<DcglBridgeData>(K.dcgl),
