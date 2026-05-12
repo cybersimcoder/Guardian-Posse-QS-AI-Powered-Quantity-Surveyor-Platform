@@ -354,6 +354,71 @@ export default function RiskRegister() {
     try { localStorage.removeItem(`gqs-cyber-summary-${projectId}`); } catch {}
     setCyberBridge(null);
   };
+
+  // ── B8 compliance-failures bridge from Kojie ComplianceChecker (cross-app) ──
+  interface FailedCheck { checkId: string; label: string; standard: string; citation: string; }
+  interface ComplianceBridge {
+    totalChecks: number; passCount: number; failCount: number;
+    failedChecks: FailedCheck[]; _ts: number;
+  }
+  const readComplianceBridge = (): ComplianceBridge | null => {
+    const KEY = "kojie_bridge_compliance";
+    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw) as Partial<ComplianceBridge> & Record<string, unknown>;
+      // Strict shape validation — every numeric field must be finite, every
+      // failedChecks item must have all string fields, otherwise clear the
+      // payload so corrupt/legacy data self-heals instead of persisting.
+      if (!d || typeof d !== "object"
+          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+          || typeof d.totalChecks !== "number" || !Number.isFinite(d.totalChecks)
+          || typeof d.passCount !== "number" || !Number.isFinite(d.passCount)
+          || typeof d.failCount !== "number" || !Number.isFinite(d.failCount)
+          || !Array.isArray(d.failedChecks)) {
+        clear(); return null;
+      }
+      for (const f of d.failedChecks) {
+        if (!f || typeof f !== "object"
+            || typeof (f as FailedCheck).checkId !== "string"
+            || typeof (f as FailedCheck).label !== "string"
+            || typeof (f as FailedCheck).standard !== "string"
+            || typeof (f as FailedCheck).citation !== "string") {
+          clear(); return null;
+        }
+      }
+      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
+      if (d.failCount === 0 || d.failedChecks.length === 0) return null;
+      return d as ComplianceBridge;
+    } catch { clear(); return null; }
+  };
+  const [complianceBridge, setComplianceBridge] = useState<ComplianceBridge | null>(() => readComplianceBridge());
+
+  const importComplianceFailure = () => {
+    if (!complianceBridge?.failedChecks?.[0]) return;
+    const top = complianceBridge.failedChecks[0];
+    setForm({
+      ...EMPTY_FORM,
+      title: `Compliance — ${top.label}`,
+      category: "regulatory",
+      probability: 4,
+      impact: 4,
+      description:
+        `Compliance failure bridged from Kojie Compliance Checker.\n\n` +
+        `${t("bridges.compliance.standardLabel")}: ${top.standard}\n` +
+        `${t("bridges.compliance.citationLabel")}: ${top.citation}\n` +
+        `\nFailed checks in last run: ${complianceBridge.failCount} of ${complianceBridge.totalChecks}.`,
+      mitigation: `Re-run check after remediation; verify against ${top.citation}. Document corrective action and retain evidence for audit trail.`,
+      owner: "Compliance Lead",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissComplianceBridge = () => {
+    try { localStorage.removeItem("kojie_bridge_compliance"); } catch {}
+    setComplianceBridge(null);
+  };
   const [newAction, setNewAction] = useState("");
   const [heatFilter, setHeatFilter] = useState<{ p: number; i: number } | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -597,6 +662,47 @@ export default function RiskRegister() {
               </button>
               <span className="text-[10px] font-mono text-muted-foreground">
                 {t("bridges.cyber.bridgedFrom", { minutes: Math.round((Date.now() - cyberBridge._ts) / 60000) })}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Compliance failures bridge banner (B8 — cross-app) ───────── */}
+      {complianceBridge && (
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <FileWarning className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">{t("bridges.compliance.title")}</h3>
+              <button onClick={dismissComplianceBridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              {t("bridges.compliance.body", { count: complianceBridge.failCount })}
+            </p>
+            {complianceBridge.failedChecks[0] && (
+              <p className="text-[11px] text-muted-foreground/80 mb-2">
+                <span className="font-mono uppercase">{t("bridges.compliance.standardLabel")}:</span>{" "}
+                <span className="font-mono text-orange-300">{complianceBridge.failedChecks[0].standard}</span>
+                {" · "}
+                <span className="font-mono">{complianceBridge.failedChecks[0].label}</span>
+                {" — "}
+                <span className="font-mono text-muted-foreground/60">{complianceBridge.failedChecks[0].citation}</span>
+              </p>
+            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" onClick={importComplianceFailure}
+                      className="bg-orange-500/20 text-orange-300 border border-orange-500/30 hover:bg-orange-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> {t("bridges.compliance.addAsRisk")}
+              </Button>
+              <a href={`${window.location.origin}/kojie-tools/compliance-checker`} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-orange-300 hover:underline">
+                {t("bridges.compliance.openCompliance")} <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {t("bridges.compliance.bridgedFrom", { minutes: Math.round((Date.now() - complianceBridge._ts) / 60000) })}
               </span>
             </div>
           </div>

@@ -7,6 +7,7 @@
  */
 
 import { useState, useMemo, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useRoute } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -72,12 +73,22 @@ function fmtDate(iso: string) { return new Date(iso).toLocaleDateString("en-US",
 
 // ─── Add Dose Record Modal ────────────────────────────────────────────────────
 
-function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onClose: () => void; onSaved: () => void }) {
+interface DoseFormPrefill {
+  doseRate?: string;
+  timeInAreaMinutes?: string;
+  notes?: string;
+  activityType?: string;
+}
+
+function AddDoseModal({ projectId, onClose, onSaved, prefill }: { projectId: number; onClose: () => void; onSaved: () => void; prefill?: DoseFormPrefill }) {
   const [form, setForm] = useState({
-    workerName: "", workerId: "", activityType: "scanning",
-    doseRate: "", timeInAreaMinutes: "", ppeFactor: "1.0",
+    workerName: "", workerId: "",
+    activityType: prefill?.activityType ?? "scanning",
+    doseRate: prefill?.doseRate ?? "",
+    timeInAreaMinutes: prefill?.timeInAreaMinutes ?? "",
+    ppeFactor: "1.0",
     entryDatetime: new Date().toISOString().slice(0, 16),
-    loggedBy: "", notes: "",
+    loggedBy: "", notes: prefill?.notes ?? "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -234,6 +245,48 @@ function AddDoseModal({ projectId, onClose, onSaved }: { projectId: number; onCl
       </div>
     </div>
   );
+}
+
+// ─── Kojie Dose Rate / Stay Time bridge (B6 cross-app) ───────────────────────
+// Reads kojie_bridge_dose_rate written by Kojie's Dose Rate / Stay Time tool.
+// Surfaces the latest survey reading so the planner can log it as a dose event
+// without re-typing dose rate / stay time values.
+
+interface KojieDoseRateBridge {
+  locationName: string;
+  doseRateMremHr: number;
+  stayTimeMin: number;
+  doseMrem: number;
+  _ts: number;
+}
+
+const KOJIE_DOSE_RATE_KEY = "kojie_bridge_dose_rate";
+
+function loadKojieDoseRateBridge(): KojieDoseRateBridge | null {
+  try {
+    const raw = localStorage.getItem(KOJIE_DOSE_RATE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<KojieDoseRateBridge> & Record<string, unknown>;
+    if (!d || typeof d !== "object"
+        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+        || typeof d.doseRateMremHr !== "number" || !Number.isFinite(d.doseRateMremHr)
+        || typeof d.stayTimeMin !== "number" || !Number.isFinite(d.stayTimeMin)
+        || typeof d.doseMrem !== "number" || !Number.isFinite(d.doseMrem)
+        || typeof d.locationName !== "string") {
+      try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
+      return null;
+    }
+    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) {
+      try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
+      return null;
+    }
+    // Only show if the calc produced an actionable, finite, positive reading.
+    if (d.doseRateMremHr <= 0 || !Number.isFinite(d.stayTimeMin) || d.stayTimeMin <= 0) return null;
+    return d as KojieDoseRateBridge;
+  } catch {
+    try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
+    return null;
+  }
 }
 
 // ─── Kojie ALARA Calculator bridge (P2 cross-app data flow) ──────────────────
@@ -393,8 +446,27 @@ export default function ALARADashboard() {
   const projectId = Number(params?.id ?? 0);
   const qc = useQueryClient();
 
+  const { t } = useTranslation();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [doseRateBridge, setDoseRateBridge] = useState<KojieDoseRateBridge | null>(() => loadKojieDoseRateBridge());
+  const [pendingPrefill, setPendingPrefill] = useState<DoseFormPrefill | undefined>(undefined);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
+
+  const openLogFromDoseRate = () => {
+    if (!doseRateBridge) return;
+    const minutes = Math.max(1, Math.round(doseRateBridge.stayTimeMin));
+    setPendingPrefill({
+      doseRate: doseRateBridge.doseRateMremHr.toFixed(2),
+      timeInAreaMinutes: String(minutes),
+      activityType: "scanning",
+      notes: t("bridges.doseRate.prefillNote", { name: doseRateBridge.locationName || "Survey Location" }),
+    });
+    setShowAddModal(true);
+  };
+  const dismissDoseRateBridge = () => {
+    try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
+    setDoseRateBridge(null);
+  };
 
   const { data: summary, isLoading: summaryLoading } = useQuery<DoseSummary>({
     queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`],
@@ -420,8 +492,14 @@ export default function ALARADashboard() {
 
   const handleSaved = () => {
     setShowAddModal(false);
+    setPendingPrefill(undefined);
     qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-records`] });
     qc.invalidateQueries({ queryKey: [`${API_BASE}/api/projects/${projectId}/dose-summary`] });
+  };
+
+  const handleClose = () => {
+    setShowAddModal(false);
+    setPendingPrefill(undefined);
   };
 
   // Dose rate chart data from records (last 30)
@@ -480,6 +558,68 @@ export default function ALARADashboard() {
 
       {!isLoading && summary && (
         <>
+          {/* B6 Dose Rate bridge — Kojie Dose Rate / Stay Time Calculator */}
+          {doseRateBridge && (
+            <div
+              className="rounded-2xl border bg-card p-5"
+              style={{ borderColor: "rgba(0, 200, 160, 0.30)", background: "linear-gradient(135deg, rgba(0,200,160,0.05), rgba(167,139,250,0.05))" }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl" style={{ background: "rgba(0,200,160,0.12)" }}>
+                  <Zap className="w-4 h-4 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <p className="text-sm font-bold text-foreground">{t("bridges.doseRate.title")}</p>
+                    <button onClick={dismissDoseRateBridge} className="text-muted-foreground hover:text-foreground transition-colors shrink-0" aria-label={t("common.dismiss")}>
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">{t("bridges.doseRate.body")}</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.doseRate.location")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground truncate" title={doseRateBridge.locationName}>
+                        {doseRateBridge.locationName || "—"}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.doseRate.doseRate")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{doseRateBridge.doseRateMremHr.toFixed(2)} <span className="text-[10px] text-muted-foreground">mrem/hr</span></p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.doseRate.stayTime")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{doseRateBridge.stayTimeMin.toFixed(0)} <span className="text-[10px] text-muted-foreground">min</span></p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.doseRate.plannedDose")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{doseRateBridge.doseMrem.toFixed(2)} <span className="text-[10px] text-muted-foreground">mrem</span></p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mt-3 flex-wrap">
+                    <button
+                      onClick={openLogFromDoseRate}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-background text-xs font-bold hover:bg-primary/80 transition-colors"
+                    >
+                      <Plus className="w-3 h-3" /> {t("bridges.doseRate.logAsEvent")}
+                    </button>
+                    <a
+                      href={`${window.location.origin}/kojie-tools/dose-rate-stay-time`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/20 text-primary text-xs font-bold hover:bg-primary/10 transition-colors"
+                    >
+                      <ArrowRight className="w-3 h-3" /> {t("bridges.doseRate.openDoseRate")}
+                    </a>
+                    <p className="text-[10px] text-muted-foreground/70 font-mono ml-auto">
+                      {t("bridges.doseRate.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - doseRateBridge._ts) / 60000)) })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Cross-tool data — Kojie ALARA Calculator (P2 bridge) */}
           <KojieAlaraBridgeCard
             collectiveDoseMrem={summary.collectiveDoseMrem}
@@ -659,7 +799,7 @@ export default function ALARADashboard() {
       )}
 
       {showAddModal && (
-        <AddDoseModal projectId={projectId} onClose={() => setShowAddModal(false)} onSaved={handleSaved} />
+        <AddDoseModal projectId={projectId} onClose={handleClose} onSaved={handleSaved} prefill={pendingPrefill} />
       )}
 
       {/* Kojie Tools cross-link */}
