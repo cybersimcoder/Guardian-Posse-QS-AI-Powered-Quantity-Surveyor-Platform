@@ -50,27 +50,42 @@
   --clr-chart-border:   rgba(255,255,255,.09);/* recharts tooltip border */
   --clr-chart-grid:     rgba(255,255,255,.05);/* recharts CartesianGrid stroke */
 
-  --background: 223 48% 7%;
+  /* ── Dark palette — surface lift (May 2026) ───────────────────────────────
+     Lifted dark greys: cards, borders, and muted surfaces are all 3-6 pts
+     brighter than the original spec so calculator panels read as crisp
+     "graphite" rather than "void". Keeps the locked brand palette intact
+     (teal/gold/violet/danger unchanged); only the neutral scaffold moves.   */
+  --background: 220 28% 9%;        /* was 223 48% 7%  — 2 pt lift, slight desaturation */
   --foreground: 0 0% 100%;
-  --card: 222 47% 11%;
+  --card: 222 24% 14%;             /* was 222 47% 11% — 3 pt lift, less navy bias */
   --card-foreground: 0 0% 100%;
-  --popover: 222 47% 11%;
+  --popover: 222 24% 14%;
   --popover-foreground: 0 0% 100%;
   --primary: 25 95% 53%;
   --primary-foreground: 223 48% 7%;
   --secondary: 42 63% 55%;
   --secondary-foreground: 223 48% 7%;
-  --muted: 217 32% 17%;
-  --muted-foreground: 215 15% 86%;
+  --muted: 217 18% 23%;            /* was 217 32% 17% — 6 pt lift */
+  --muted-foreground: 215 14% 90%; /* was 215 15% 86% — 4 pt lift */
   --accent: 25 100% 50%;
   --accent-foreground: 210 40% 98%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217 32% 17%;
-  --input: 217 32% 17%;
+  --border: 217 18% 23%;           /* was 217 32% 17% — borders pop on lifted card */
+  --input: 217 18% 23%;
   --ring: 25 95% 53%;
   --radius: 0.75rem;
+
+  /* ── Sticky-bar geometry — single source of truth for nav + verification
+     bar heights so anchors and scroll-padding clear them on every page.    */
+  --nav-h: 64px;
+  --vas-h: 32px;
+  --bars-h: calc(var(--nav-h) + var(--vas-h));
 }
+
+/* Anchor / SPA navigations land cleanly below the two stacked sticky bars. */
+html { scroll-padding-top: var(--bars-h); }
+:where(main h1, main h2, main h3) { scroll-margin-top: var(--bars-h); }
 
 .light {
   /* ── Light-mode overrides for semantic theme tokens ─────────────────────── */
@@ -130,7 +145,9 @@
   --color-orange-600: oklch(0.43 0.18 30);
 }
 
-/* Keep the nav always dark — it uses hardcoded white text throughout */
+/* Keep the nav always dark — it uses hardcoded white text throughout. The
+   nav stays on the original deep navy so brand-colored category labels
+   (amber/violet/teal) keep their punch against a true-dark backdrop. */
 .light nav {
   --background: 223 48% 7%;
   --foreground: 0 0% 100%;

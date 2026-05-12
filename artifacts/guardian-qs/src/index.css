@@ -45,16 +45,19 @@
 
 :root {
   /* Enforcing Dark Theme Always for Guardian Posse Industrial Tech Feel */
-  --background: 223 48% 7%;      /* #0a0f1c */
+  /* ── Dark palette — surface lift (May 2026) ──────────────────────────────
+     Lifted dark greys so dashboard cards, dialogs, and bridge banners read
+     as crisp graphite. Brand teal/gold/violet/danger unchanged.            */
+  --background: 220 28% 9%;
   --foreground: 0 0% 100%;       /* pure white */
   
-  --card: 222 47% 11%;           /* #111827 */
+  --card: 222 24% 14%;
   --card-foreground: 0 0% 100%;
-  --card-border: 217 32% 17%;
+  --card-border: 217 18% 23%;
   
-  --popover: 222 47% 11%;
+  --popover: 222 24% 14%;
   --popover-foreground: 0 0% 100%;
-  --popover-border: 217 32% 17%;
+  --popover-border: 217 18% 23%;
 
   --primary: 25 95% 53%;         /* #f97316 (Brand Orange) */
   --primary-foreground: 0 0% 100%;
@@ -62,8 +65,8 @@
   --secondary: 42 63% 55%;       /* #d4a843 (Gold) */
   --secondary-foreground: 223 48% 7%;
   
-  --muted: 217 32% 17%;          /* Dark gray/blue */
-  --muted-foreground: 215 15% 88%;
+  --muted: 217 18% 23%;
+  --muted-foreground: 215 14% 90%;
   
   --accent: 25 100% 50%;         /* #FF6B00 (Safety Orange) */
   --accent-foreground: 210 40% 98%;
@@ -71,7 +74,7 @@
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 217 32% 17%;
+  --border: 217 18% 23%;
   --input: 217 32% 17%;
   --ring: 25 95% 53%;
 
