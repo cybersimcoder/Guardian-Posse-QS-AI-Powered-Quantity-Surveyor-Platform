@@ -17,6 +17,7 @@
  */
 
 import { useState, useMemo } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   Flame, Plus, Trash2, Printer, ChevronDown, ChevronUp,
   AlertTriangle, CheckCircle2, BookOpen, Shield, Info,
@@ -266,6 +267,22 @@ export default function NFPA72DetectorSpacing() {
   };
 
   return (
+    <>
+      <SiteMeta
+        title="NFPA 72 Smoke & Heat Detector Spacing Calculator · Kojie Tools"
+        description="Free NFPA 72 smoke and heat detector spacing calculator. Determines required detector spacing for smooth and beam ceilings, applies high-ceiling and beam-pocket adjustments per Annex B of NFPA 72 (current edition)."
+        keywords="NFPA 72 detector spacing, smoke detector spacing calculator, heat detector spacing, beam ceiling detectors, fire alarm detector layout"
+        path="/nfpa72-detector-spacing"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "NFPA 72 Detector Spacing Calculator",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="max-w-4xl mx-auto px-4 py-10">
 
       {/* Header */}
@@ -643,5 +660,6 @@ export default function NFPA72DetectorSpacing() {
         Nuclear facility designs require NRC review per 10 CFR 50 Appendix R and applicable licensing basis documents.
       </div>
     </div>
+    </>
   );
 }

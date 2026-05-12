@@ -14,6 +14,7 @@
  */
 
 import { useState, useMemo } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   Droplets, Info, AlertTriangle, CheckCircle2, BarChart3,
   ChevronDown, ChevronUp, BookOpen,
@@ -183,6 +184,22 @@ export default function GroundwaterDoseModel() {
   const iso = ISOTOPES[inputs.isotope];
 
   return (
+    <>
+      <SiteMeta
+        title="Groundwater Dose Model — Residual Radioactivity Dose Pathway · Kojie Tools"
+        description="Free groundwater dose-pathway model for residual radioactivity. Estimates committed effective dose to a future resident from drinking-water and crop-irrigation pathways for tritium, C-14, Sr-90, Cs-137, and other isotopes per NUREG/CR-5512 and DandD methodology."
+        keywords="groundwater dose model, residual radioactivity dose, NUREG/CR-5512, DandD, drinking water dose pathway, tritium dose, license termination dose"
+        path="/groundwater-dose-model"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Groundwater Dose Pathway Model",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div className="flex items-start gap-4">
@@ -409,5 +426,6 @@ export default function GroundwaterDoseModel() {
         </div>
       </div>
     </div>
+    </>
   );
 }

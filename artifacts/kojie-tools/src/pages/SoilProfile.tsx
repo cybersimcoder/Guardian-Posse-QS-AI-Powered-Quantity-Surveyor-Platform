@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mountain, Search, Printer, AlertTriangle, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 const API = () => `${window.location.origin}/api-server/api`;
 
@@ -95,6 +96,22 @@ export default function SoilProfile() {
   }
 
   return (
+    <>
+      <SiteMeta
+        title="Soil Profile & Site Classification — ASCE 7 Site Class A–F · Kojie Tools"
+        description="Free soil profile and ASCE 7 Site Class lookup. Classifies the site (A–F) from average shear-wave velocity (Vs30), SPT N-value, or undrained shear strength for use in seismic design ground-motion adjustment factors Fa and Fv."
+        keywords="ASCE 7 site class, soil profile classification, Vs30 calculator, SPT site class, seismic site coefficient Fa Fv, geotechnical site classification"
+        path="/soil-profile"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "ASCE 7 Soil Profile & Site Classification",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
 
@@ -272,5 +289,6 @@ export default function SoilProfile() {
       </div>
       <style>{`@media print { .print\\:hidden { display: none !important; } }`}</style>
     </div>
+    </>
   );
 }

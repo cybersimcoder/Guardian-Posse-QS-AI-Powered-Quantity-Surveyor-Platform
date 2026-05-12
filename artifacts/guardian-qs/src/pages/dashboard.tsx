@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import SiteMeta from "@/components/SiteMeta";
 import { Link, useLocation } from "wouter";
 import {
   Plus, HardHat, Camera, CheckCircle2, ArrowRight, Trash2,
@@ -115,6 +116,37 @@ export default function Dashboard() {
   });
 
   return (
+    <>
+      <SiteMeta
+        title="Guardian QS — MARSSIM Final Status Survey & Nuclear D&D Project Management"
+        description="Guardian QS is the only purpose-built MARSSIM Final Status Survey (FSS) management platform with multi-agent AI verification. Manages DCGL compliance, ALARA dose tracking, photo documentation, progress claims, license termination plans, and risk registers for NRC-regulated decommissioning projects under 10 CFR 20.1402."
+        keywords="MARSSIM FSS software, nuclear decommissioning project management, DCGL compliance tracking, NUREG-1575, 10 CFR 20.1402, license termination plan, ALARA dose tracking, NRC licence termination, multi-agent AI verification"
+        path="/"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Guardian QS",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "https://kojie.works/guardian-qs/",
+            "description": "AI-powered nuclear decommissioning project management with MARSSIM FSS, DCGL compliance, ALARA dose tracking, license termination, and 4-agent AI consensus verification.",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Guardian Posse, LLC",
+              "url": "https://kojie.works",
+            },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier available" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Guardian QS — Verified AI Systems",
+            "url": "https://kojie.works/guardian-qs/",
+            "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" },
+          },
+        ]}
+      />
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -406,6 +438,7 @@ export default function Dashboard() {
         onCreated={handleProjectCreated}
       />
     </div>
+    </>
   );
 }
 

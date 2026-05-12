@@ -2,6 +2,8 @@ import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { VerificationBar } from "@/components/VerificationBar";
+import SiteMeta from "@/components/SiteMeta";
+import { getRouteSeo } from "@/lib/routeSeo";
 
 const categories = [
   {
@@ -60,6 +62,7 @@ const categories = [
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const seo = getRouteSeo(location);
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
@@ -72,6 +75,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col w-full bg-background text-foreground font-sans">
+      <SiteMeta
+        title={seo.title}
+        description={seo.description}
+        keywords={seo.keywords}
+        path={location}
+        jsonLd={seo.jsonLd}
+      />
       <header className="border-b border-border bg-card/50 sticky top-0 z-50 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4 z-50">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MapPin, Search, Printer, AlertTriangle, ExternalLink, Activity } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 const API = () => `${window.location.origin}/api-server/api`;
 
@@ -90,6 +91,22 @@ export default function SeismicHazard() {
     : 0;
 
   return (
+    <>
+      <SiteMeta
+        title="Seismic Hazard Lookup — USGS PGA, Ss, S1 by Site · Kojie Tools"
+        description="Free seismic hazard lookup tool. Returns USGS Peak Ground Acceleration (PGA), short-period (Ss) and 1-second (S1) mapped spectral accelerations for any site, used for ASCE 7 and IBC seismic design."
+        keywords="seismic hazard lookup, USGS PGA, ASCE 7 Ss S1, mapped spectral acceleration, IBC seismic design, design ground motion"
+        path="/seismic-hazard"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "USGS Seismic Hazard Lookup",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
 
@@ -280,5 +297,6 @@ export default function SeismicHazard() {
       </div>
       <style>{`@media print { .print\\:hidden { display: none !important; } }`}</style>
     </div>
+    </>
   );
 }

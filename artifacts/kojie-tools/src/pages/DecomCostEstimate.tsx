@@ -14,6 +14,7 @@
  */
 
 import { useState, useMemo } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   DollarSign, Plus, Trash2, Printer, Info, BarChart3,
   ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, ExternalLink, Send,
@@ -210,6 +211,22 @@ export default function DecomCostEstimate() {
   function handlePrint() { window.print(); }
 
   return (
+    <>
+      <SiteMeta
+        title="Decommissioning Cost Estimate (DCE) — 10 CFR 50.75 · Kojie Tools"
+        description="Free nuclear decommissioning cost estimate (DCE) calculator. Generates a NUREG-1307 / 10 CFR 50.75 financial assurance cost estimate for nuclear power reactors and research reactors covering DECON, SAFSTOR, and ENTOMB strategies."
+        keywords="decommissioning cost estimate, DCE calculator, 10 CFR 50.75, NUREG-1307, financial assurance, DECON SAFSTOR ENTOMB, nuclear decommissioning cost"
+        path="/decom-cost-estimate"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Nuclear Decommissioning Cost Estimate (DCE)",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
@@ -622,5 +639,6 @@ export default function DecomCostEstimate() {
         <p>PWR: ~$672M · BWR: ~$476M (in 2023 dollars, for a ~1,175 MWe unit). Site-specific estimates must be submitted if costs are expected to exceed these minimums. The decommissioning trust fund must be maintained and annually reported.</p>
       </div>
     </div>
+    </>
   );
 }

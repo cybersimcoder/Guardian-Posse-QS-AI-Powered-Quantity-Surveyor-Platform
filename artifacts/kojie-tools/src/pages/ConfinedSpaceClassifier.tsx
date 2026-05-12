@@ -21,6 +21,7 @@
  */
 
 import { useState, useMemo } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   AlertTriangle, CheckCircle2, XCircle, ChevronDown, ChevronUp,
   BookOpen, Shield, Printer, RotateCcw, ClipboardList, Info, Wind,
@@ -325,6 +326,22 @@ export default function ConfinedSpaceClassifier() {
   );
 
   return (
+    <>
+      <SiteMeta
+        title="OSHA Confined Space Classifier — 29 CFR 1910.146 · Kojie Tools"
+        description="Free OSHA confined space classifier. Determines whether a space is a Permit-Required Confined Space (PRCS) or a non-permit confined space per 29 CFR 1910.146. Evaluates atmospheric, engulfment, configuration, and other-recognized-hazard criteria."
+        keywords="OSHA confined space, 29 CFR 1910.146, permit required confined space, PRCS classifier, atmospheric hazard, engulfment hazard"
+        path="/confined-space-classifier"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "OSHA Confined Space Classifier",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="max-w-3xl mx-auto px-4 py-10">
 
       {/* Header */}
@@ -707,5 +724,6 @@ export default function ConfinedSpaceClassifier() {
         Conditions can change — re-test after any interruption or ventilation change.
       </div>
     </div>
+    </>
   );
 }

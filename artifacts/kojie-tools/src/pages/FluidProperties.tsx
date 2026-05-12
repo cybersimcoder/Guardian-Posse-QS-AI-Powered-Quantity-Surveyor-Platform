@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Thermometer, Search, Printer, AlertTriangle, ExternalLink } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 const API = () => `${window.location.origin}/api-server/api`;
 
@@ -89,6 +90,22 @@ export default function FluidProperties() {
   };
 
   return (
+    <>
+      <SiteMeta
+        title="Fluid Properties Lookup — Density, Viscosity, Cp · Kojie Tools"
+        description="Free fluid properties lookup for engineering calculations. Density, dynamic viscosity, kinematic viscosity, specific heat, thermal conductivity, and Prandtl number for water, air, oils, refrigerants, and process fluids over a temperature range."
+        keywords="fluid properties calculator, density viscosity table, water properties, air properties, dynamic viscosity, kinematic viscosity, Prandtl number"
+        path="/fluid-properties"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Fluid Properties Lookup",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
 
@@ -264,5 +281,6 @@ export default function FluidProperties() {
       </div>
       <style>{`@media print { .print\\:hidden { display: none !important; } }`}</style>
     </div>
+    </>
   );
 }

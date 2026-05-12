@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Atom, Search, Printer, AlertTriangle, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import SiteMeta from "@/components/SiteMeta";
 
 const API = () => `${window.location.origin}/api-server/api`;
 
@@ -76,6 +77,22 @@ export default function NudatLookup() {
   const visibleGamma = showAllGamma ? data?.gammas ?? [] : (data?.gammas ?? []).slice(0, 10);
 
   return (
+    <>
+      <SiteMeta
+        title="NuDat Isotope Lookup — Decay Data, Gamma Energies, Half-Life · Kojie Tools"
+        description="Free isotope lookup for radiation protection and health physics. Provides half-life, decay mode, gamma energies and intensities, and daughter products for over 3,000 nuclides — sourced from the NNDC NuDat 3 evaluated nuclear database."
+        keywords="NuDat lookup, isotope decay data, gamma energy table, half life calculator, nuclear data, NNDC, radioisotope properties"
+        path="/nudat-lookup"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "NuDat Isotope Lookup",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
 
@@ -283,5 +300,6 @@ export default function NudatLookup() {
 
       <style>{`@media print { .print\\:hidden { display: none !important; } }`}</style>
     </div>
+    </>
   );
 }

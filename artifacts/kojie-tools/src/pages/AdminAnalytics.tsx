@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   Lock, BarChart2, Users, Zap, Clock, TrendingUp,
   RefreshCw, ExternalLink, Activity, Shield, Eye
@@ -173,6 +174,12 @@ export default function AdminAnalytics() {
   }
 
   return (
+    <>
+      <SiteMeta
+        title="Admin Analytics — Internal · Kojie Tools"
+        description="Internal admin analytics dashboard."
+        path="/admin/analytics"
+      />
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
 
@@ -348,6 +355,7 @@ export default function AdminAnalytics() {
         </p>
       </div>
     </div>
+    </>
   );
 }
 

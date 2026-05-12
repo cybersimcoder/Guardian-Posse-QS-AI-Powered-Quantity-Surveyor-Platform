@@ -24,6 +24,7 @@
  */
 
 import { useState, useMemo } from "react";
+import SiteMeta from "@/components/SiteMeta";
 import {
   FileText, CheckCircle2, XCircle, AlertTriangle, ChevronDown, ChevronUp,
   Shield, Printer, RotateCcw, ClipboardList, Info, BookOpen,
@@ -285,6 +286,22 @@ export default function CFR5059Screener() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
+    <>
+      <SiteMeta
+        title="10 CFR 50.59 Screening Tool — License Amendment Decision · Kojie Tools"
+        description="Free 10 CFR 50.59 change-evaluation screening tool. Walks through the 8 criteria of 50.59(c)(2) to determine whether a proposed change to a nuclear facility, procedure, or test/experiment requires an NRC License Amendment Request. Aligned with NEI 96-07 Rev. 1, RG 1.187, and NUREG-1764."
+        keywords="10 CFR 50.59, 50.59 screening, license amendment request LAR, NEI 96-07, RG 1.187, NUREG-1764, nuclear change evaluation, UFSAR change"
+        path="/cfr-5059-screener"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "10 CFR 50.59 Screening Tool",
+          "applicationCategory": "EngineeringApplication",
+          "operatingSystem": "Web",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        }}
+      />
     <div className="max-w-3xl mx-auto px-4 py-10">
 
       {/* Header */}
@@ -691,5 +708,6 @@ export default function CFR5059Screener() {
         This screening does not replace a formal 50.59 evaluation package or legal review. Always verify against the current UFSAR revision and applicable licensing basis documents.
       </div>
     </div>
+    </>
   );
 }
