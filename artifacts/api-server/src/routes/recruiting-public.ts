@@ -81,8 +81,14 @@ router.get("/recruiting/careers/locations", (_req, res) => {
 });
 
 // Public job listings, filtered to whitelisted locations.
-router.get("/recruiting/careers/public", async (_req, res) => {
+router.get("/recruiting/careers/public", async (req, res) => {
   try {
+    const requestedLocation = typeof req.query.location === "string"
+      ? req.query.location.toLowerCase()
+      : null;
+    const validLocation = requestedLocation && RECRUITING_LOCATIONS.some((l) => l.id === requestedLocation)
+      ? requestedLocation
+      : null;
     const [aggregated, ours] = await Promise.all([
       db.select().from(recruitingAggregatedJobsTable)
         .orderBy(desc(recruitingAggregatedJobsTable.fetchedAt))
@@ -130,11 +136,16 @@ router.get("/recruiting/careers/public", async (_req, res) => {
         postedAt: x.job.updatedAt,
       }));
 
-    const all = [...oursFiltered, ...aggregatedFiltered];
+    const allUnfiltered = [...oursFiltered, ...aggregatedFiltered];
 
-    // Counts grouped by location
+    // Counts grouped by location reflect the FULL whitelist totals so the
+    // region cards show accurate "N open" pills regardless of active filter.
     const counts: Record<string, number> = {};
-    for (const j of all) counts[j.locationId] = (counts[j.locationId] ?? 0) + 1;
+    for (const j of allUnfiltered) counts[j.locationId] = (counts[j.locationId] ?? 0) + 1;
+
+    const all = validLocation
+      ? allUnfiltered.filter((j) => j.locationId === validLocation)
+      : allUnfiltered;
 
     return res.json({
       jobs: all,
