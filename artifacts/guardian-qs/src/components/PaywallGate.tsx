@@ -261,6 +261,40 @@ interface PaywallGateProps {
   children: React.ReactNode;
 }
 
+/**
+ * DemoBypassCta — visible "Try the live demo" button on the auth screens.
+ *
+ * Activates the same `?demo=1` session bypass that PaywallGate already
+ * recognises (search "DEMO BYPASS" in this file). Setting `gqs_demo_mode`
+ * up-front before navigation makes the bypass trigger on the first effect
+ * pass without flicker, even if the URL param is stripped by the router.
+ *
+ * Designed to be unmissable but not adversarial — pulse dot + brand teal.
+ */
+function DemoBypassCta({ className = "" }: { className?: string }) {
+  const enterDemo = () => {
+    try { sessionStorage.setItem("gqs_demo_mode", "1"); } catch { /* private mode — fall through */ }
+    // Navigate via hard load so the gate re-runs its access checks cleanly.
+    window.location.href = `${window.location.pathname.replace(/\/?$/, "/")}?demo=1`;
+  };
+  return (
+    <button
+      type="button"
+      onClick={enterDemo}
+      data-testid="paywall-demo-bypass"
+      className={`group w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors text-sm ${className}`}
+    >
+      <span className="relative inline-flex w-2 h-2 shrink-0">
+        <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
+        <span className="relative w-2 h-2 rounded-full bg-primary" />
+      </span>
+      <span className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">Live Demo</span>
+      <span className="text-foreground/85">Tour the full UI — no signup, no email</span>
+      <span className="text-primary group-hover:translate-x-0.5 transition-transform font-bold">→</span>
+    </button>
+  );
+}
+
 export function PaywallGate({ children }: PaywallGateProps) {
   const [step, setStep] = useState<"checking" | "signup" | "signin" | "pricing" | "loading" | "granted">("checking");
   const [returnTo, setReturnTo] = useState<string | null>(null);
@@ -692,6 +726,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </h1>
             <p className="text-[9px] font-bold font-mono uppercase tracking-wider mt-1" style={{ color: "#d4a843" }}>A Verified AI Systems Product</p>
           </div>
+
+          <DemoBypassCta />
+
 
           {!otpSent ? (
             <>
@@ -1125,6 +1162,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 {/* ── Step 1: Name + Email ── */}
                 {signupStep === 1 && (
                   <>
+                    <DemoBypassCta className="mb-5" />
                     <div className="mb-6">
                       <h2 className="text-2xl font-display font-black text-foreground mb-1">Create your account</h2>
                       <p className="text-sm text-muted-foreground">Free DCGL &amp; WRS calculators included — no card required.</p>

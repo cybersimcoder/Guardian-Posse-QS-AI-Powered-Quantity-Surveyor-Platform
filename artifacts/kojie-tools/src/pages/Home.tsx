@@ -678,6 +678,26 @@ export default function Home() {
                 <BookOpen className="w-4 h-4" /> Regulations
               </button>
             </div>
+
+            {/* ── Live demo CTA — drops upcoming users straight into Guardian QS
+               in demo mode (no signup, no email, full UI) via the ?demo=1
+               session bypass in PaywallGate. Absolute URL works in dev
+               (path-routed) and prod (kojie.works/guardian-qs/?demo=1).      */}
+            <div className="mt-6 flex justify-center">
+              <a
+                href={`${PLATFORM_URL}guardian-qs/?demo=1`}
+                className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors text-sm"
+                data-testid="hero-live-demo-link"
+              >
+                <span className="relative inline-flex w-2 h-2">
+                  <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
+                  <span className="relative w-2 h-2 rounded-full bg-primary" />
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">Live Demo</span>
+                <span className="text-foreground/85">Tour Guardian QS — no signup</span>
+                <span className="text-primary group-hover:translate-x-0.5 transition-transform font-bold">→</span>
+              </a>
+            </div>
           </div>
         </section>
 
