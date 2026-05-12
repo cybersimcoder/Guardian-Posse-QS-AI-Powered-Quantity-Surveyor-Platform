@@ -1,0 +1,563 @@
+/**
+ * Demo-mode API interceptor
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Wraps the global `fetch` so that, when sessionStorage.gqs_demo_mode === "1",
+ * any request to one of our `/api/*` endpoints is routed to a canned Elk Creek
+ * Generating Station fixture INSTEAD of being sent to the network.
+ *
+ * Why a fetch interceptor instead of editing every page?
+ *   1. The api-server requires a real JWT for almost every protected route.
+ *      Demo sessions hold a synthetic "demo-bypass-token" the server rejects
+ *      with 401, so every list/detail page would crash for a prospect.
+ *   2. Touching ~40 pages individually is risky; one global wrapper guarantees
+ *      coverage.
+ *
+ * How it works:
+ *   - installDemoFetchInterceptor() patches window.fetch ONCE at app boot.
+ *   - The patch checks isDemoMode() at FETCH-TIME (not install-time), so demo
+ *     mode flipping mid-session takes effect on the next request.
+ *   - Each route in ROUTES is { method, pattern, handler }. The pattern is a
+ *     RegExp tested against the URL pathname (after stripping `/api-server`
+ *     and any query string). Handler returns the JSON body to send back.
+ *   - Unmatched URLs fall through to the real fetch — non-`/api/*` (HTML,
+ *     vite hot-reload, telemetry, etc.) is never intercepted.
+ *
+ * Adding a new fixture: search "ROUTES.push" below.
+ */
+
+import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "./demo-data";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Elk Creek fixture data — kept here (not in demo-data.ts) because it's huge
+// and only the interceptor consumes it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const NOW_ISO = new Date().toISOString();
+const daysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
+
+const ELK_CREEK = {
+  id: 1,
+  name: "Elk Creek Generating Station — D&D",
+  address: "1 Elk Creek Plant Road, Burlington, KS 66839",
+  clientName: "Westar Energy / Wolf Creek Operating Corp.",
+  status: "active" as const,
+  photoCount: 1247,
+  lastUpdateDate: daysAgo(0),
+  overallCompletion: 38,
+  createdAt: daysAgo(485),
+};
+
+const PROJECTS_LIST = [
+  ELK_CREEK,
+  {
+    id: 2,
+    name: "Smith-East Research Reactor — License Termination",
+    address: "University of Kansas Medical Campus, Kansas City, KS",
+    clientName: "KU Medical Center",
+    status: "active" as const,
+    photoCount: 412,
+    lastUpdateDate: daysAgo(2),
+    overallCompletion: 71,
+    createdAt: daysAgo(720),
+  },
+  {
+    id: 3,
+    name: "Pinellas Plant Legacy Site — Final Status Survey",
+    address: "7887 Bryan Dairy Rd, Largo, FL 33777",
+    clientName: "DOE-LM",
+    status: "active" as const,
+    photoCount: 893,
+    lastUpdateDate: daysAgo(11),
+    overallCompletion: 92,
+    createdAt: daysAgo(1100),
+  },
+];
+
+const ELK_CREEK_DETAIL = {
+  ...ELK_CREEK,
+  description:
+    "Decommissioning of a 1,200 MWe pressurized water reactor (PWR) — full removal of containment, " +
+    "primary loop, spent fuel pool decon, and Class 1 final status survey to NRC unrestricted-release criteria.",
+  ownerEmail: "demo@guardian-qs.local",
+  startDate: "2025-01-15",
+  plannedEndDate: "2027-09-30",
+  totalPhotos: 1247,
+  analyzedPhotos: 1133,
+  boqCompletion: 41,
+  riskLevel: "High",
+  isNuclear: true,
+  requiresMARSSIM: true,
+  agentConsensus: {
+    agreementLevel: "STRONG_MAJORITY",
+    setupConfidence: 97,
+    note: "4-agent consensus on facility characterisation. MARSSIM Class 1 survey design verified against NUREG-1575 §5.5.",
+  },
+};
+
+const ELK_CREEK_STATS = {
+  projectId: 1,
+  totalPhotos: 1247,
+  analyzedPhotos: 1133,
+  totalMeasurements: 4082,
+  pendingQuestions: 7,
+  answeredQuestions: 184,
+  boqItems: 412,
+  avgConsensusConfidence: 0.927,
+  flaggedMeasurements: 23,
+  measurementsByCategory: {
+    "Concrete Volumes": 612, "Pipe Lengths": 894, "Electrical Conduit": 433,
+    "Excavation": 298, "Reinforcement": 521, "Wall Areas": 1124, "Other": 200,
+  },
+};
+
+const PROGRAM_EVM_SUMMARY = [
+  {
+    projectId: 1, projectName: ELK_CREEK.name, status: "active",
+    overallCompletion: 38,
+    bac: 487_500_000, ev: 185_250_000, pv: 207_187_500, ac: 198_220_000,
+    spi: 0.894, cpi: 0.934,
+    eac: 521_840_000, vac: -34_340_000,
+    latestPeriod: "2026-04", latestDate: daysAgo(11),
+    pendingChanges: 4, fssTotal: 84, fssPassing: 32, fssFailing: 6, fssSurveys: 47,
+    openRisks: 17,
+  },
+  {
+    projectId: 2, projectName: PROJECTS_LIST[1].name, status: "active",
+    overallCompletion: 71,
+    bac: 18_400_000, ev: 13_064_000, pv: 12_512_000, ac: 12_650_000,
+    spi: 1.044, cpi: 1.033,
+    eac: 17_815_000, vac: 585_000,
+    latestPeriod: "2026-04", latestDate: daysAgo(8),
+    pendingChanges: 1, fssTotal: 32, fssPassing: 28, fssFailing: 1, fssSurveys: 31,
+    openRisks: 4,
+  },
+  {
+    projectId: 3, projectName: PROJECTS_LIST[2].name, status: "active",
+    overallCompletion: 92,
+    bac: 64_200_000, ev: 59_064_000, pv: 60_348_000, ac: 57_100_000,
+    spi: 0.979, cpi: 1.034,
+    eac: 62_080_000, vac: 2_120_000,
+    latestPeriod: "2026-04", latestDate: daysAgo(5),
+    pendingChanges: 2, fssTotal: 142, fssPassing: 138, fssFailing: 2, fssSurveys: 142,
+    openRisks: 6,
+  },
+];
+
+const REPORTS_WEEKLY = {
+  sibSaved: true,
+  sibUpdatedAt: daysAgo(2),
+  totalProjects: 3,
+  measurements: { total: 4082 + 1140 + 2891, verified: 7234, flagged: 41 },
+  photos: { uploaded: 1247 + 412 + 893, analysed: 2287 },
+  documentIntelligence: {
+    total: 84, completed: 78, pending: 4, failed: 2,
+    categories: ["XER schedule", "DCGL report", "FSS plan", "ALARA review", "ChangeOrder", "RFI"],
+    recentTopics: ["License Termination Plan", "Spent Fuel Pool decon protocols", "Hot Cell deactivation"],
+    available: true,
+  },
+};
+
+const REPORTS_MONTHLY = {
+  period: "2026-04", projects: PROJECTS_LIST,
+  totals: { spi: 0.972, cpi: 1.000, evMillions: 257.4, acMillions: 268.0 },
+  highlights: [
+    "Elk Creek RVI segmentation 82% complete — on critical path, no float",
+    "Smith-East FSS Class 1 surveys passing at 87% (28/32)",
+    "Pinellas final license amendment package submitted to NRC Region II",
+  ],
+};
+
+const REPORTS_DEFICIENCY = {
+  totalDeficiencies: 14,
+  bySeverity: { critical: 2, high: 5, medium: 4, low: 3 },
+  items: [
+    { id: 101, project: ELK_CREEK.name, severity: "critical", title: "C-14 DCGL exceedance in Rm 3017 Grid F-c", opened: daysAgo(3) },
+    { id: 102, project: ELK_CREEK.name, severity: "critical", title: "Hot Cell ventilation differential below -0.25\" w.c.", opened: daysAgo(7) },
+    { id: 103, project: ELK_CREEK.name, severity: "high", title: "Smear sample LSC batch L26-088 chain-of-custody gap", opened: daysAgo(12) },
+  ],
+};
+
+const REPORTS_RAW = {
+  exportedAt: NOW_ISO, projects: PROJECTS_LIST,
+  evmSummary: PROGRAM_EVM_SUMMARY,
+  marssim: { scans: 47, smears: 84, hotZones: 6 },
+};
+
+const REPORTS_MARSSIM_STATUS = {
+  projectId: 1,
+  projectName: ELK_CREEK.name,
+  generatedAt: NOW_ISO,
+  classification: { class1Units: 12, class2Units: 28, class3Units: 44, totalUnits: 84 },
+  surveyProgress: { scoping: 100, characterisation: 88, remediation: 41, fss: 38 },
+  dcglCompliance: {
+    "C-14": { dcgl: 18000, max: 16240, mean: 4800, units: "dpm/100cm²", passing: true },
+    "H-3":  { dcgl: 350000, max: 412000, mean: 89000, units: "dpm/100cm²", passing: false },
+  },
+  hotZones: 6, openNCRs: 3,
+};
+
+// ── MARSSIM datasets ─────────────────────────────────────────────────────────
+const MARSSIM_SCANS = [
+  { id: 1, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "A-a", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 412, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Room", notes: "Baseline scan. Background subtracted reading 320 cpm — well below 1500 cpm action level." },
+  { id: 2, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 1843, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — scribe net 1751 cpm. Triggered smear collection (S-2007-04)." },
+  { id: 3, date: "2026-03-16", building: "Smith-East Lab", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgCpm: 88, readingCpm: 2918, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "Hot spot. C-14 fixed contamination suspected. Smear S-3017-09 sent to LSC." },
+  { id: 4, date: "2026-03-16", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", instrument: "Mirion RDS-31", serial: "MR-31221", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgCpm: 94, readingCpm: 287, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", notes: "Post-decon scan. Net 193 cpm — passing." },
+  { id: 5, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 198, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Adjacent room — clean." },
+  { id: 6, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "B-b", surveyUnit: "SU-2014-01", surface: "Wall-S", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 142, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Wall scan — clean." },
+  { id: 7, date: "2026-03-18", building: "Smith-East Lab", floor: "1", room: "Corridor 1A", grid: "A-a", surveyUnit: "SU-COR-01", surface: "Floor", instrument: "Thermo FH-40GL", serial: "FH-40-0212", surveyor: "K. Patel, RT", calDate: "2026-02-19", bgCpm: 82, readingCpm: 98, areaCovered: 200, scanType: "Class 3", elevated: false, surveyClass: "Class 3", unitType: "Corridor", notes: "Class 3 — background only. 100% scan coverage." },
+  { id: 8, date: "2026-03-19", building: "Smith-East Lab", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", instrument: "Canberra SPA-3", serial: "SP3-1108", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 91, readingCpm: 4214, areaCovered: 50, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — fume hood interior. Decon planned in WP-2026-041." },
+];
+
+const MARSSIM_SMEARS = [
+  { id: 1, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 8, betaDpm: 38, c14Dpm: 21, h3Dpm: 14, elevated: false, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "Triggered by elevated scan. Total removable < 100 dpm/100cm² — passing." },
+  { id: 2, date: "2026-03-16", building: "Smith-East Lab", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgDpm: 11, alphaDpm: 4, betaDpm: 1812, c14Dpm: 1124, h3Dpm: 38, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — C-14 1124 dpm/100cm² > investigation level (1000). Hot zone HZ-001 logged." },
+  { id: 3, date: "2026-03-16", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgDpm: 14, alphaDpm: 6, betaDpm: 22, c14Dpm: 11, h3Dpm: 9, elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", lscBatch: "L26-088", notes: "Post-decon — passing." },
+  { id: 4, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgDpm: 13, alphaDpm: 3, betaDpm: 18, c14Dpm: 7, h3Dpm: 4, elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", lscBatch: "L26-091", notes: "Routine — clean." },
+  { id: 5, date: "2026-03-19", building: "Smith-East Lab", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 11, betaDpm: 4218, c14Dpm: 2841, h3Dpm: 412, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — fume hood interior. C-14 2841 dpm/100cm². Hot zone HZ-002 logged. Decon WP-2026-041 issued." },
+];
+
+const MARSSIM_HOT_ZONES = [
+  { id: 1, room: "3017", building: "Smith-East Lab", floor: "3", grid: "F-c", surveyUnit: "SU-3017-02", scanCpm: 2918, bgCpm: 88, netCpm: 2830, smearC14: 1124, smearH3: 38, dcglStatus: "Investigation", adjacent: ["3016", "3018"], action: "Decon scheduled WP-2026-041 (week of 2026-04-22). Re-survey within 14 days." },
+  { id: 2, room: "3017", building: "Smith-East Lab", floor: "3", grid: "G-c", surveyUnit: "SU-3017-02", scanCpm: 4214, bgCpm: 91, netCpm: 4123, smearC14: 2841, smearH3: 412, dcglStatus: "Exceeds DCGL", adjacent: ["3017"], action: "Fume hood removal & disposal as Class A LLW. Engineering work order EWO-26-118." },
+  { id: 3, room: "2007", building: "Smith-East Lab", floor: "2", grid: "B-b", surveyUnit: "SU-2007-01", scanCpm: 1843, bgCpm: 92, netCpm: 1751, smearC14: 21, smearH3: 14, dcglStatus: "Resolved", adjacent: ["2006", "2008"], action: "Removable fraction below DCGL. Fixed contamination tagged for chemical decon." },
+];
+
+const MARSSIM_DECOMM_INTELLIGENCE = {
+  ok: true,
+  generatedAt: NOW_ISO,
+  agentConsensus: { agents: 4, agreementLevel: "STRONG_MAJORITY", confidence: 0.91 },
+  insights: [
+    { type: "schedule_risk",   severity: "high",     title: "RVI segmentation float = 0", body: "Reactor Vessel Internals segmentation is on the critical path with 0 days float. Any further slip pushes the ISFSI fuel transfer milestone (currently 2026-03-15) and the License Termination filing." },
+    { type: "dcgl_exceedance", severity: "critical", title: "C-14 exceeds DCGL in Rm 3017 fume hood", body: "Smear S-2007-005 (G-c) returned 2,841 dpm/100cm² C-14 against an 18,000 dpm/100cm² DCGL — well below. However, FIXED contamination indicated by 4,214 cpm scan with low removable suggests internal contamination of fume hood substrate. Recommend hood removal + Class A LLW disposal." },
+    { type: "regulatory",      severity: "medium",   title: "10 CFR 20.1402 unrestricted release on track", body: "Of 84 survey units, 32 have passed FSS (38%). At current pace (≈4 units/month) all units close out by 2027-Q3, aligned with planned end date 2027-09-30." },
+    { type: "ai_finding",      severity: "low",      title: "ALARA dose budget 38% utilized", body: "Cumulative collective dose YTD = 380 person-mrem against 1,000 person-mrem annual budget. Hot work in containment Q3 will increase rate; no mitigation required at this time." },
+  ],
+  citations: [
+    { source: "NUREG-1575 Rev. 1 §5.5.2.4", note: "Class 1 sample size formula for Sign Test" },
+    { source: "10 CFR 20.1402",              note: "Radiological criteria for unrestricted use — 25 mrem/y" },
+    { source: "10 CFR 20.1003",              note: "Definitions — DCGL, MARSSIM, ALARA" },
+  ],
+};
+
+const ATOMS_LIST = [
+  { id: "atom-1", projectId: 1, type: "fact", confidence: 0.94, source: "License Termination Plan v3.pdf", page: 14, text: "Site characterisation indicates predominantly C-14 and H-3 contamination from historic fuel research. No alpha emitters of concern.", status: "accepted", createdAt: daysAgo(31) },
+  { id: "atom-2", projectId: 1, type: "metric", confidence: 0.97, source: "DCGL Derivation Report.pdf", page: 8, text: "DCGL_W for C-14 surface = 18,000 dpm/100 cm²; DCGL_W for H-3 surface = 350,000 dpm/100 cm² (15 mrem/y dose criterion).", status: "accepted", createdAt: daysAgo(28) },
+  { id: "atom-3", projectId: 1, type: "risk", confidence: 0.88, source: "Risk Register Q1.pdf", page: 3, text: "Spent fuel pool liner integrity — visual inspection found 2 hairline cracks below operating waterline. Repair under WP-2026-019.", status: "accepted", createdAt: daysAgo(18) },
+  { id: "atom-4", projectId: 1, type: "milestone", confidence: 0.99, source: "Master Schedule R7.xer", page: 0, text: "ISFSI fuel transfer milestone scheduled 2026-03-15. Predecessor: complete pool decon (WP-2026-008).", status: "pending", createdAt: daysAgo(11) },
+  { id: "atom-5", projectId: 1, type: "fact", confidence: 0.82, source: "ALARA Review 2026-Q1.pdf", page: 6, text: "Collective dose YTD 380 person-mrem (38% of 1,000 person-mrem annual budget). On track.", status: "pending", createdAt: daysAgo(7) },
+];
+
+const SITE_BRIEF_RESPONSE = {
+  ok: true,
+  brief: {
+    projectId: 1,
+    facility: ELK_CREEK.name,
+    summary:
+      "Elk Creek Generating Station — single-unit 1,200 MWe PWR — entered SAFSTOR in 2024 followed by " +
+      "active DECON in 2025. Decommissioning plan filed under 10 CFR 50.82(a)(4)(i). License termination " +
+      "targeted Q3 2027. MARSSIM-based final status survey covering 84 units across containment, aux " +
+      "building, and turbine deck. C-14 and H-3 are the dominant residual radionuclides.",
+    radionuclides: ["C-14", "H-3", "Co-60 (trace)", "Cs-137 (trace)"],
+    regulatoryFramework: ["10 CFR 20.1402", "10 CFR 50.82", "NUREG-1575", "NUREG-1757 Vol. 2"],
+    keyMilestones: [
+      { date: "2025-04-15", name: "DOE License Termination Filed", status: "complete" },
+      { date: "2026-03-15", name: "Fuel Off-Site (ISFSI Transfer)", status: "in_progress" },
+      { date: "2027-09-30", name: "Unrestricted Release Granted", status: "planned" },
+    ],
+    confidence: 0.94, generatedAt: NOW_ISO,
+  },
+};
+
+const REG_ASSIST_RESPONSE = {
+  ok: true,
+  question: "(echoed from request)",
+  answer:
+    "Per **10 CFR 20.1402**, a site is acceptable for unrestricted release when residual radioactivity " +
+    "results in a total effective dose equivalent (TEDE) to the average member of the critical group of " +
+    "**no more than 25 mrem/year**, including from groundwater, AND the residual is ALARA. " +
+    "MARSSIM (NUREG-1575) provides the survey design — for Class 1 survey units the Sign Test or WRS " +
+    "Test is used depending on whether reference area data is available. Your DCGLs of 18,000 dpm/100 cm² " +
+    "for C-14 and 350,000 dpm/100 cm² for H-3 correspond to a **15 mrem/y** unrestricted-release " +
+    "criterion, which provides 10 mrem/y headroom against the 25 mrem/y limit.",
+  citations: [
+    { source: "10 CFR 20.1402", url: "https://www.nrc.gov/reading-rm/doc-collections/cfr/part020/part020-1402.html" },
+    { source: "NUREG-1575 Rev. 1", url: "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1575/r1/" },
+    { source: "NUREG-1757 Vol. 2", url: "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1757/" },
+  ],
+  agentConsensus: { agents: 4, agreementLevel: "UNANIMOUS", confidence: 0.96 },
+  generatedAt: NOW_ISO,
+};
+
+const RECOMMEND_CALCULATORS = {
+  source: "ai" as const,
+  recommendations: [
+    { slug: "dcgl-calculator",       title: "DCGL Calculator",          rationale: "Validate the 18,000 dpm/100cm² C-14 DCGL against 25 mrem/y criterion.", preFill: { isotope: "C-14" } },
+    { slug: "wrs-calculator",        title: "WRS / Sign Test",          rationale: "MARSSIM Class 1 statistical test for FSS units 2007-01 and 3017-02.",   preFill: { surveyClass: "1" } },
+    { slug: "sample-size-calculator",title: "Sample Size Calc",         rationale: "Determine N per survey unit (LBGR, σ, α/β).",                            preFill: {} },
+    { slug: "alara-calculator",      title: "ALARA Dose Estimator",     rationale: "Project hot-work collective dose against 1,000 mrem budget.",            preFill: {} },
+    { slug: "shielding-calculator",  title: "Shielding Calculator",     rationale: "Cask shielding for ISFSI transfer (March 2026).",                        preFill: {} },
+    { slug: "evm-calculator",        title: "EVM Calculator",           rationale: "Current SPI 0.894, CPI 0.934 — recompute with latest period data.",      preFill: {} },
+  ],
+};
+
+const DOCUMENTS_HISTORY = [
+  { id: "doc-1", filename: "Elk_Creek_Master_Schedule_R7.xer",       fileType: "xer",       uploadedAt: daysAgo(11), totalActivities: 1248, status: "complete" },
+  { id: "doc-2", filename: "License_Termination_Plan_v3.pdf",         fileType: "pdf",       uploadedAt: daysAgo(31), pages: 142,            status: "complete" },
+  { id: "doc-3", filename: "DCGL_Derivation_Report.pdf",              fileType: "pdf",       uploadedAt: daysAgo(28), pages: 88,             status: "complete" },
+  { id: "doc-4", filename: "ALARA_Review_2026-Q1.pdf",                fileType: "pdf",       uploadedAt: daysAgo(7),  pages: 22,             status: "complete" },
+  { id: "doc-5", filename: "Risk_Register_Q1.xlsx",                   fileType: "xlsx",      uploadedAt: daysAgo(18), rows: 47,              status: "complete" },
+];
+
+const CALC_SESSIONS: any[] = []; // Empty is fine — page handles empty state nicely.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Route registry
+// ─────────────────────────────────────────────────────────────────────────────
+
+type Handler = (
+  args: { url: URL; pathname: string; method: string; body: any; params: Record<string, string> }
+) => any | Promise<any>;
+
+interface DemoRoute { method: string; pattern: RegExp; handler: Handler; }
+
+const ROUTES: DemoRoute[] = [];
+
+function add(method: string, pattern: RegExp, handler: Handler): void {
+  ROUTES.push({ method: method.toUpperCase(), pattern, handler });
+}
+
+// ── Projects ────────────────────────────────────────────────────────────────
+add("GET",    /^\/api\/projects\/?$/,                   () => PROJECTS_LIST);
+add("POST",   /^\/api\/projects\/?$/,                   ({ body }) => ({
+  ...ELK_CREEK,
+  id: Math.floor(Math.random() * 1000) + 100,
+  name: body?.name ?? "New Demo Project",
+  address: body?.address ?? ELK_CREEK.address,
+  clientName: body?.clientName ?? ELK_CREEK.clientName,
+  status: body?.status ?? "active",
+  overallCompletion: 0,
+  createdAt: NOW_ISO,
+}));
+add("GET",    /^\/api\/projects\/(\d+)\/?$/,            () => ELK_CREEK_DETAIL);
+add("PUT",    /^\/api\/projects\/(\d+)\/?$/,            ({ body }) => ({ ...ELK_CREEK_DETAIL, ...body }));
+add("DELETE", /^\/api\/projects\/(\d+)\/?$/,            ({ params }) => ({ success: true, deleted: Number(params[0]) }));
+add("GET",    /^\/api\/projects\/(\d+)\/stats\/?$/,     () => ELK_CREEK_STATS);
+add("GET",    /^\/api\/projects\/(\d+)\/photos\/?$/,    () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/photosets\/?$/, () => []);
+
+// ── Recommend calculators ───────────────────────────────────────────────────
+add("POST",   /^\/api\/projects\/(\d+)\/recommend-calculators\/?$/, () => RECOMMEND_CALCULATORS);
+
+// ── MARSSIM ─────────────────────────────────────────────────────────────────
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/scans\/?$/,       () => MARSSIM_SCANS);
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/smears\/?$/,      () => MARSSIM_SMEARS);
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/hot-zones\/?$/,   () => MARSSIM_HOT_ZONES);
+add("POST",   /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/?$/, ({ body }) => ({ id: Math.floor(Math.random() * 10000) + 100, ...body }));
+add("PATCH",  /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/(\d+)\/?$/, ({ body, params }) => ({ id: Number(params[2]), ...body }));
+add("DELETE", /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/(\d+)\/?$/, () => ({ success: true }));
+add("POST",   /^\/api\/marssim\/decommission-intelligence\/?$/,    () => MARSSIM_DECOMM_INTELLIGENCE);
+
+// ── Atoms (intel notes from parsed docs) ────────────────────────────────────
+add("GET",    /^\/api\/projects\/(\d+)\/atoms\/?$/,     () => ATOMS_LIST);
+add("POST",   /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/accept\/?$/, () => ({ ok: true }));
+add("DELETE", /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/?$/,         () => ({ ok: true }));
+add("PATCH",  /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/?$/,         ({ body }) => ({ ok: true, ...body }));
+
+// ── Program / EVM ───────────────────────────────────────────────────────────
+add("GET",    /^\/api\/program\/evm-summary\/?$/,       () => PROGRAM_EVM_SUMMARY);
+
+// ── Reports ─────────────────────────────────────────────────────────────────
+add("GET",    /^\/api\/reports\/weekly\/?$/,            () => REPORTS_WEEKLY);
+add("GET",    /^\/api\/reports\/monthly\/?$/,           () => REPORTS_MONTHLY);
+add("GET",    /^\/api\/reports\/deficiency\/?$/,        () => REPORTS_DEFICIENCY);
+add("GET",    /^\/api\/reports\/raw\/?$/,               () => REPORTS_RAW);
+add("GET",    /^\/api\/reports\/marssim-status\/?$/,    () => REPORTS_MARSSIM_STATUS);
+
+// ── Site Intelligence Brief ─────────────────────────────────────────────────
+add("GET",    /^\/api\/site-brief\/?$/,                 () => SITE_BRIEF_RESPONSE);
+add("POST",   /^\/api\/site-brief\/?$/,                 () => SITE_BRIEF_RESPONSE);
+add("POST",   /^\/api\/intake\/parse\/?$/,              () => ({
+  ok: true,
+  extracted: {
+    projectName: ELK_CREEK.name,
+    facts: [
+      "Single-unit 1,200 MWe PWR",
+      "Predominant residual: C-14 and H-3",
+      "License termination targeted 2027-Q3",
+      "84 MARSSIM survey units across 3 buildings",
+    ],
+  },
+}));
+
+// ── RegAssist (regulatory Q&A) ──────────────────────────────────────────────
+add("POST",   /^\/api\/reg-assist\/?$/,                 ({ body }) => ({ ...REG_ASSIST_RESPONSE, question: body?.question ?? REG_ASSIST_RESPONSE.question }));
+
+// ── Documents ───────────────────────────────────────────────────────────────
+add("GET",    /^\/api\/documents\/history\/?$/,         () => DOCUMENTS_HISTORY);
+add("GET",    /^\/api\/documents\/knowledge\/?$/,       () => []);
+add("DELETE", /^\/api\/documents\/knowledge(\/[^/]+)?\/?$/, () => ({ ok: true }));
+// Schedule-snapshot demo bypass already lives in schedule-snapshot.tsx via
+// DEMO_SCHEDULE_SNAPSHOT — handle the same fixture here for documents.tsx and
+// any other page that POSTs to parse-* endpoints.
+add("POST",   /^\/api\/documents\/parse-(xer|universal|csv|pdf|word|excel)\/?$/, ({ url }) => ({
+  ...DEMO_SCHEDULE_SNAPSHOT,
+  filename: url.searchParams.get("filename") ?? DEMO_SCHEDULE_SNAPSHOT.filename,
+}));
+add("POST",   /^\/api\/parse-universal\/?$/,            () => ({ ok: true, atoms: ATOMS_LIST }));
+
+// ── Calc sessions ───────────────────────────────────────────────────────────
+add("GET",    /^\/api\/calc-sessions\/?$/,              () => CALC_SESSIONS);
+add("DELETE", /^\/api\/calc-sessions\/[^/]+\/?$/,       () => ({ ok: true }));
+
+// ── Demo seed (resolve to our canned project) ───────────────────────────────
+add("POST",   /^\/api\/demo\/seed\/?$/,                 () => ({ projectId: 1, existed: true }));
+
+// ── Audit / no-op endpoints (silently succeed) ──────────────────────────────
+add("POST",   /^\/api\/audit\/.*$/,                     () => ({ ok: true }));
+
+// ── Project sub-resource lists (used by ProjectDetail tabs / NCR panel) ─────
+// Shape matches Risk in pages/project/risk.tsx — string id, lowercase category,
+// status ∈ open|mitigating|accepted|closed, includes trend/reviewDate/description.
+const ELK_CREEK_RISKS = [
+  { id: "r-1", title: "RVI segmentation float = 0",                  category: "schedule",     description: "Reactor Vessel Internals segmentation is on the critical path with 0 days float. Any further slip pushes the ISFSI fuel transfer milestone (currently 2026-03-15) and the License Termination filing.", probability: 4, impact: 5, owner: "J. Mitchell, CHP", reviewDate: "2026-06-30", status: "mitigating", trend: "stable",    mitigation: "Add second segmentation crew on shift overlap; expedite cutting consumables.", costImpact: 1_800_000, scheduleImpact: 21, createdAt: daysAgo(45),  updatedAt: daysAgo(3) },
+  { id: "r-2", title: "C-14 fixed contamination in Rm 3017 hood",    category: "safety",       description: "Smear S-2007-005 (G-c) returned 2,841 dpm/100cm² C-14. Fixed contamination indicated by 4,214 cpm scan with low removable suggests internal contamination of fume hood substrate.", probability: 3, impact: 4, owner: "R. Torres, RSO",   reviewDate: "2026-05-15", status: "open",       trend: "worsening", mitigation: "Hood removal + Class A LLW disposal (EWO-26-118).", costImpact: 240_000, scheduleImpact: 4,   createdAt: daysAgo(11),  updatedAt: daysAgo(2) },
+  { id: "r-3", title: "ISFSI cask delivery slippage from vendor",    category: "schedule",     description: "Lead vendor (NAC International) flagged 6-week slip on TS-125 cask delivery against 2026-03-15 fuel transfer milestone.", probability: 3, impact: 5, owner: "M. Chen, PM",      reviewDate: "2026-02-15", status: "mitigating", trend: "improving", mitigation: "Daily vendor stand-up; alternate cask supplier (Holtec) pre-qualified.", costImpact: 4_500_000, scheduleImpact: 42, createdAt: daysAgo(62),  updatedAt: daysAgo(1) },
+  { id: "r-4", title: "LLW disposal cost escalation",                category: "cost",         description: "EnergySolutions / Waste Control Specialists rate sheet escalating 9% YoY. Project budgeted 4%.", probability: 4, impact: 3, owner: "M. Chen, PM",      reviewDate: "2026-12-01", status: "accepted",   trend: "stable",    mitigation: "Lock 3-year rate via take-or-pay contract; volume-banking with EnergySolutions.", costImpact: 6_200_000, scheduleImpact: 0, createdAt: daysAgo(110), updatedAt: daysAgo(28) },
+  { id: "r-5", title: "Spent fuel pool liner hairline cracks",       category: "technical",    description: "Visual inspection found 2 hairline cracks below operating waterline. Repair under WP-2026-019.", probability: 2, impact: 4, owner: "R. Torres, RSO",   reviewDate: "2026-04-30", status: "mitigating", trend: "stable",    mitigation: "Stainless steel weld overlay; secondary boration of pool water during repair.", costImpact: 380_000, scheduleImpact: 7,   createdAt: daysAgo(18),  updatedAt: daysAgo(4) },
+  { id: "r-6", title: "NRC Region IV staffing rotation pre-LTP",     category: "regulatory",   description: "Lead NRC inspector rotates Q3-26; relationship reset risk during LTP review window.", probability: 3, impact: 3, owner: "J. Mitchell, CHP", reviewDate: "2026-07-15", status: "open",       trend: "stable",    mitigation: "Schedule walkdown with incoming inspector before rotation; brief regional admin.", costImpact: 0, scheduleImpact: 14, createdAt: daysAgo(34), updatedAt: daysAgo(10) },
+  { id: "r-7", title: "Tritiated water inventory in spent fuel pool", category: "environmental", description: "H-3 activity in pool water trending up; risk of release via pool decon discharge stream.", probability: 3, impact: 3, owner: "R. Torres, RSO",   reviewDate: "2026-05-30", status: "mitigating", trend: "improving", mitigation: "Add ion-exchange polishing stage to liquid waste system before discharge.", costImpact: 145_000, scheduleImpact: 0, createdAt: daysAgo(55), updatedAt: daysAgo(8) },
+  { id: "r-8", title: "Welder availability for cutting crew",          category: "resource",    description: "Specialist plasma cutters in nationally-tight market; coastal shipyard projects competing for same crews.", probability: 3, impact: 3, owner: "M. Chen, PM",      reviewDate: "2026-08-01", status: "open",       trend: "worsening", mitigation: "Per-diem retention bonus structure; engage 2nd staffing agency.", costImpact: 220_000, scheduleImpact: 7, createdAt: daysAgo(72), updatedAt: daysAgo(14) },
+];
+
+// Shape matches NCRAlertPanel — unitName, surveyName, breachType, measuredValue,
+// limitValue, exceedanceFactor; status ∈ open|acknowledged|resolved|waived.
+const ELK_CREEK_NCRS = [
+  { id: 1, projectId: 1, ncrNumber: "NCR-26-014", unitName: "SU-3017-02 / Rm 3017 Grid F-c", surveyName: "Class 1 FSS — Wall N", breachType: "dcgl_w", isotope: "C-14", measuredValue: 1124, limitValue: 1000, exceedanceFactor: 1.124, status: "open",         severity: "critical", createdAt: daysAgo(11), acknowledgedBy: null },
+  { id: 2, projectId: 1, ncrNumber: "NCR-26-013", unitName: "SU-3017-02 / Rm 3017 Grid G-c", surveyName: "Class 1 FSS — Equipment", breachType: "dcgl_emc", isotope: "C-14", measuredValue: 2841, limitValue: 1800, exceedanceFactor: 1.578, status: "acknowledged", severity: "high",     createdAt: daysAgo(7),  acknowledgedBy: "R. Torres, RSO" },
+  { id: 3, projectId: 1, ncrNumber: "NCR-26-012", unitName: "SU-2007-01 / Rm 2007 Grid B-b", surveyName: "Class 1 scoping",        breachType: "scan_mdc", isotope: "Beta",  measuredValue: 1751, limitValue: 1500, exceedanceFactor: 1.167, status: "resolved",     severity: "medium",   createdAt: daysAgo(22), acknowledgedBy: "J. Mitchell, CHP" },
+];
+
+// Shape matches SCurvePanel Snapshot — periodLabel, periodDate, plannedPct, earnedPct, actualCost.
+const ELK_CREEK_EVM_SNAPSHOTS = [
+  { id: 1, periodLabel: "2026-01", periodDate: "2026-01-31", plannedPct: 35.0, earnedPct: 32.0, actualCost: 162_500_000 },
+  { id: 2, periodLabel: "2026-02", periodDate: "2026-02-28", plannedPct: 37.8, earnedPct: 34.0, actualCost: 175_500_000 },
+  { id: 3, periodLabel: "2026-03", periodDate: "2026-03-31", plannedPct: 40.3, earnedPct: 36.0, actualCost: 187_200_000 },
+  { id: 4, periodLabel: "2026-04", periodDate: "2026-04-30", plannedPct: 42.5, earnedPct: 38.0, actualCost: 198_220_000 },
+];
+const ELK_CREEK_BOQ = [
+  { id: 1, projectId: 1, code: "01-100", description: "Site mobilization & temporary facilities",     unit: "LS",  qty: 1,    unitCost: 4_200_000, completionPct: 100, category: "General" },
+  { id: 2, projectId: 1, code: "02-220", description: "Asbestos abatement — Aux Building",            unit: "SF",  qty: 84_500, unitCost: 32,      completionPct: 88,  category: "Hazmat" },
+  { id: 3, projectId: 1, code: "03-310", description: "Concrete decontamination & scabbling",         unit: "SF",  qty: 412_000, unitCost: 18,     completionPct: 12,  category: "Concrete" },
+  { id: 4, projectId: 1, code: "13-700", description: "Reactor vessel internals segmentation",         unit: "LS",  qty: 1,    unitCost: 78_000_000, completionPct: 82, category: "Nuclear" },
+  { id: 5, projectId: 1, code: "13-720", description: "Spent fuel pool decontamination",              unit: "LS",  qty: 1,    unitCost: 22_400_000, completionPct: 55, category: "Nuclear" },
+  { id: 6, projectId: 1, code: "13-810", description: "MARSSIM Class 1 final status survey",          unit: "EA",  qty: 12,   unitCost: 425_000, completionPct: 38,  category: "Survey" },
+  { id: 7, projectId: 1, code: "13-820", description: "MARSSIM Class 2 final status survey",          unit: "EA",  qty: 28,   unitCost: 185_000, completionPct: 18,  category: "Survey" },
+  { id: 8, projectId: 1, code: "13-900", description: "Low-level waste packaging & shipment",         unit: "CY",  qty: 8_400, unitCost: 1_280, completionPct: 22,   category: "Waste" },
+];
+add("GET", /^\/api\/projects\/(\d+)\/risks\/?$/,           () => ELK_CREEK_RISKS);
+add("GET", /^\/api\/projects\/(\d+)\/ncr-events\/?$/,      () => ELK_CREEK_NCRS);
+add("GET", /^\/api\/projects\/(\d+)\/evm-snapshots\/?$/,   () => ELK_CREEK_EVM_SNAPSHOTS);
+add("GET", /^\/api\/projects\/(\d+)\/boq\/?$/,             () => ELK_CREEK_BOQ);
+add("GET", /^\/api\/projects\/(\d+)\/marssim\/surveys\/?$/, () => [
+  { id: 1, projectId: 1, surveyUnit: "SU-2007-01", surveyClass: "Class 1", status: "passing", scansComplete: 18, smearsComplete: 12, lastSurvey: daysAgo(2) },
+  { id: 2, projectId: 1, surveyUnit: "SU-3017-02", surveyClass: "Class 1", status: "investigation", scansComplete: 22, smearsComplete: 14, lastSurvey: daysAgo(1) },
+  { id: 3, projectId: 1, surveyUnit: "SU-2013-01", surveyClass: "Class 1", status: "passing", scansComplete: 16, smearsComplete: 10, lastSurvey: daysAgo(3) },
+  { id: 4, projectId: 1, surveyUnit: "SU-2014-01", surveyClass: "Class 2", status: "passing", scansComplete: 12, smearsComplete: 6, lastSurvey: daysAgo(4) },
+  { id: 5, projectId: 1, surveyUnit: "SU-COR-01",  surveyClass: "Class 3", status: "passing", scansComplete: 8,  smearsComplete: 0, lastSurvey: daysAgo(5) },
+]);
+
+// ── Various counters used by sidebar/nav badges ─────────────────────────────
+add("GET", /^\/api\/leads\/count\/?$/,                     () => ({ count: 0 }));
+add("GET", /^\/api\/leads\/?$/,                            () => []);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Interceptor
+// ─────────────────────────────────────────────────────────────────────────────
+
+function jsonResponse(body: any, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function findRoute(method: string, pathname: string): { route: DemoRoute; params: Record<string, string> } | null {
+  // Case-insensitive comparison so callers using mixed-case paths (rare but
+  // possible) still match — keeps the demo from silently falling through.
+  const lower = pathname.toLowerCase();
+  for (const route of ROUTES) {
+    if (route.method !== method.toUpperCase()) continue;
+    const m = lower.match(route.pattern);
+    if (m) {
+      const params: Record<string, string> = {};
+      for (let i = 1; i < m.length; i++) params[i - 1] = m[i] ?? "";
+      return { route, params };
+    }
+  }
+  return null;
+}
+
+async function readRequestBody(input: RequestInfo | URL, init?: RequestInit): Promise<any> {
+  try {
+    const body = init?.body ?? (input instanceof Request ? await input.clone().text() : undefined);
+    if (!body) return undefined;
+    if (typeof body === "string") {
+      try { return JSON.parse(body); } catch { return body; }
+    }
+    return body;
+  } catch { return undefined; }
+}
+
+function urlOf(input: RequestInfo | URL): URL {
+  const raw = input instanceof Request ? input.url
+            : input instanceof URL     ? input.toString()
+            :                            String(input);
+  const base = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+  try { return new URL(raw, base); } catch { return new URL("http://localhost" + raw); }
+}
+
+let installed = false;
+
+export function installDemoFetchInterceptor(): void {
+  if (installed || typeof window === "undefined") return;
+  installed = true;
+
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    if (!isDemoMode()) return originalFetch(input, init);
+
+    // Honor caller AbortSignals so React Query / fetch cancellations behave
+    // identically in demo mode (otherwise components can race with stale data).
+    const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
+    if (signal?.aborted) {
+      return Promise.reject(new DOMException("The user aborted a request.", "AbortError"));
+    }
+
+    const url = urlOf(input);
+    // Strip the artifact prefix so /api-server/api/projects matches /api/projects
+    const pathname = url.pathname.replace(/^\/api-server/, "").replace(/^\/+/, "/");
+    if (!pathname.startsWith("/api/")) return originalFetch(input, init);
+
+    const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+    const match = findRoute(method, pathname);
+    if (!match) {
+      // Unmatched API path in demo mode — for GET requests default to an
+      // empty array (most list endpoints expect arrays; returning {} crashes
+      // .map / .filter callers). For other verbs default to { ok: true }.
+      // Logged so we can spot gaps and add explicit fixtures.
+      const stub = method === "GET" ? [] : { ok: true };
+      console.warn(`[demo-api] unmatched ${method} ${pathname} — returning ${method === "GET" ? "[]" : "{ok:true}"} stub`);
+      return jsonResponse(stub);
+    }
+
+    const body = await readRequestBody(input, init);
+    try {
+      const result = await match.route.handler({ url, pathname, method, body, params: match.params });
+      return jsonResponse(result);
+    } catch (err) {
+      console.error(`[demo-api] handler threw for ${method} ${pathname}`, err);
+      return jsonResponse({ error: "demo_handler_error" }, 500);
+    }
+  }) as typeof window.fetch;
+}

@@ -337,12 +337,16 @@ export default function ProgramDashboard() {
     queryKey: ["program-evm"],
     queryFn: async () => {
       const r = await fetch(`${API_BASE}/api/program/evm-summary`, { headers: apiHeaders() });
-      return r.json();
+      const data = await r.json().catch(() => []);
+      // Defensive: server can return an error object (e.g. { error: "auth_required" })
+      // on 401. Coerce non-array responses to [] so .filter / .reduce don't crash.
+      return Array.isArray(data) ? data : [];
     },
     refetchInterval: 60_000,
   });
 
-  const summaries = summaryQ.data ?? [];
+  // Belt-and-braces — even with the queryFn guard above, treat .data defensively.
+  const summaries: ProjectSummary[] = Array.isArray(summaryQ.data) ? summaryQ.data : [];
 
   const stats = useMemo(() => {
     const withData = summaries.filter(s => s.spi != null || s.cpi != null);
