@@ -12,6 +12,7 @@ import CalcLeadCapture from "@/components/CalcLeadCapture";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeSmear, bridgeSmearInput } from "@/lib/calcDataBridge";
+import GuardianContextBanner from "@/components/GuardianContextBanner";
 import { useLocation } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
 
@@ -219,6 +220,18 @@ export default function SmearConverter() {
           blogSlug="smear-surface-activity-to-waste-classification"
           title="Smear Survey to Waste Classification: Converting dpm/100cm² to 10 CFR 61 Class A/B/C"
           citation="10 CFR 61.55 / NUREG-1757"
+        />
+
+        {/* B15 — Guardian QS project context (reverse-direction bridge) */}
+        <GuardianContextBanner
+          canApply={(c) => !!c.primaryIsotope && Object.prototype.hasOwnProperty.call(CLASS_LIMITS, c.primaryIsotope)}
+          onApply={(c) => { setNuclide(c.primaryIsotope); }}
+          applyLabel="Use this nuclide"
+          describe={(c, enabled) => enabled
+            ? <>Project's primary isotope is <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> — apply to set the radionuclide for waste classification under 10 CFR 61.55.</>
+            : c.primaryIsotope
+              ? <>Project's primary isotope <span className="font-mono">{c.primaryIsotope}</span> is not in the 10 CFR 61.55 Table 1/2 list this calculator supports — pick the nearest applicable nuclide manually.</>
+              : <>This project has no primary isotope set — open the Project Data Hub in Guardian QS to add one.</>}
         />
 
         {/* Bridge banner — auto-loaded from Smear Analysis */}
