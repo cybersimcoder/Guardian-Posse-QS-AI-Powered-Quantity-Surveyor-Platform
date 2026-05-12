@@ -320,6 +320,14 @@ const HVAC_TOOLS: ToolDef[] = [
   { slug: "hvac-cooling-load",          label: "HVAC Cooling Load Calculator",  desc: "Simplified Manual J / ACCA methodology — sensible and latent cooling load from envelope (U-value), solar gain, occupants, lighting, equipment, and infiltration. Total BTU/hr, tons, SHR, and recommended unit size with 15% margin.", icon: <Thermometer className="w-5 h-5" />, hot: true },
 ];
 
+const BIOMED_TOOLS: ToolDef[] = [
+  { slug: "iso-14971-risk-matrix",  label: "ISO 14971 Risk Matrix",          desc: "Medical device risk acceptability matrix — severity × probability → broadly acceptable / ALARP / intolerable region with risk control guidance per ISO 14971:2019 §5.5 and Annex C", icon: <ShieldAlert className="w-5 h-5" />, hot: true },
+  { slug: "iso-14644-cleanroom",    label: "ISO 14644-1 Cleanroom Class",    desc: "Particle concentration limits for ISO Class 1–9 cleanrooms with FED-STD-209E and EU GMP Annex 1 grade equivalents — plus minimum sample location count per Annex A.4.2", icon: <Wind className="w-5 h-5" /> },
+  { slug: "fda-pathway-selector",   label: "FDA Submission Pathway",         desc: "510(k), De Novo, PMA, or Class I Exempt routing based on device class, predicate availability, and life-supporting use — with FY 2025 user fees and FDA review timelines per 21 CFR 807/814/860", icon: <FileText className="w-5 h-5" />, hot: true },
+  { slug: "cfr-part-11-assessor",   label: "21 CFR Part 11 Self-Assessment", desc: "16-control compliance checklist for FDA-regulated electronic records and signatures — Met / Partial / Not Met / N/A scoring with inspection-readiness verdict per Part 11 Final Rule and 2003 Scope & Application Guidance", icon: <CheckCircle2 className="w-5 h-5" /> },
+  { slug: "iso-10993-biocompat",    label: "ISO 10993-1 Biocompat Matrix",   desc: "Required biological evaluation endpoints as a function of body contact category (skin/mucosal/breached/blood/implant) and contact duration (limited / prolonged / long-term) per ISO 10993-1:2018 Annex A Table A.1", icon: <FlaskConical className="w-5 h-5" /> },
+];
+
 const INNOVATION_FORGE_TOOLS: ToolDef[] = [
   { slug: "idea-engineering",    label: "Idea Engineering",      desc: "Two-part forge tool: structure any raw engineering idea into a scoping brief (Canvas), then map your engineering mindset to one of 5 innovation archetypes (DNA Profiler) — AES-256-GCM encrypted, device-local, zero PII transmitted", icon: <Rocket className="w-5 h-5" />, hot: true },
   { slug: "meta-prompt-builder", label: "Meta-Prompt Builder",   desc: "Describe your idea → fully structured AI meta-prompt: stack, database, agent orchestra (12 roles), compliance, deploy targets — Claude Code / GPT-4 / Agent Orchestra ready", icon: <Rocket className="w-5 h-5" />, hot: true },
@@ -430,6 +438,19 @@ export const CATEGORY_META = [
     headline: "CVSS v3.1 · Password Entropy · JWT · Hash · HTTP Headers · IP Classifier · Port Risk · NIST 800-171",
     desc: "Engineering-grade cybersecurity calculators from the GPCybersecurity.com ecosystem — Sovereign144 math verified. CVSS v3.1 base score with NVD vector string (AV, AC, PR, UI, Scope, CIA), password entropy & GPU crack time (bcrypt/NTLM/SHA-256), and NIST SP 800-171 self-assessment across all 14 control families and 110 requirements. CMMC Level 2 readiness. Bridging Security Onion, Kali Purple, and BlackArch for red/blue/purple teams — mapped to NIST 800-53, 800-171, and 800-172.",
     tools: CYBERSECURITY_TOOLS,
+  },
+  {
+    key: "biomed",
+    label: "Biomedical Engineering",
+    color: "text-cyan-400",
+    bg: "bg-cyan-500/10",
+    border: "border-cyan-500/20 hover:border-cyan-500/50",
+    glow: "from-cyan-500/10 to-transparent",
+    badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+    icon: <FlaskConical className="w-6 h-6" />,
+    headline: "ISO 14971 · ISO 14644 · FDA Pathway · 21 CFR Part 11 · ISO 10993",
+    desc: "Five engineering-grade biomedical tools for medical device development and FDA submissions. ISO 14971:2019 risk matrix with 5×5 severity × probability acceptability regions and ALARP guidance. ISO 14644-1:2015 cleanroom class lookup with full ISO 1–9 particle limits, FED-STD-209E and EU GMP Annex 1 grade equivalents, and Annex A.4.2 minimum sample location count. FDA submission pathway selector covering 510(k), De Novo, PMA, and Class I Exempt routes per 21 CFR 807/814/860 with FY 2025 user fees. 21 CFR Part 11 self-assessment across 16 controls (validation, audit trail, access, e-signature, system documentation) with weighted Met/Partial/Not Met scoring and inspection-readiness verdict. ISO 10993-1:2018 biocompatibility test matrix with required endpoints (cytotoxicity, sensitization, hemocompatibility, implantation, etc.) by device contact category × contact duration per Annex A Table A.1.",
+    tools: BIOMED_TOOLS,
   },
   {
     key: "innovation-forge",

@@ -40,6 +40,11 @@ import WireSizingCalculator from "@/pages/WireSizingCalculator";
 import VoltageDropCalculator from "@/pages/VoltageDropCalculator";
 import LaborRateCalculator from "@/pages/LaborRateCalculator";
 import RadiationShieldingCalculator from "@/pages/RadiationShieldingCalculator";
+import Iso14971RiskMatrix from "@/pages/Iso14971RiskMatrix";
+import Iso14644Cleanroom from "@/pages/Iso14644Cleanroom";
+import FdaPathwaySelector from "@/pages/FdaPathwaySelector";
+import CfrPart11Assessor from "@/pages/CfrPart11Assessor";
+import Iso10993Biocompat from "@/pages/Iso10993Biocompat";
 import MDACalculator from "@/pages/MDACalculator";
 import LoopPowerBudget from "@/pages/LoopPowerBudget";
 import ConduitFillCalculator from "@/pages/ConduitFillCalculator";
@@ -357,6 +362,11 @@ function Router() {
           <Route path="/voltage-drop-calculator" component={VoltageDropCalculator} />
           <Route path="/labor-rate-calculator" component={LaborRateCalculator} />
           <Route path="/radiation-shielding-calculator" component={RadiationShieldingCalculator} />
+          <Route path="/iso-14971-risk-matrix" component={Iso14971RiskMatrix} />
+          <Route path="/iso-14644-cleanroom" component={Iso14644Cleanroom} />
+          <Route path="/fda-pathway-selector" component={FdaPathwaySelector} />
+          <Route path="/cfr-part-11-assessor" component={CfrPart11Assessor} />
+          <Route path="/iso-10993-biocompat" component={Iso10993Biocompat} />
           <Route path="/mda-calculator" component={MDACalculator} />
           <Route path="/loop-power-budget" component={LoopPowerBudget} />
           <Route path="/conduit-fill-calculator" component={ConduitFillCalculator} />

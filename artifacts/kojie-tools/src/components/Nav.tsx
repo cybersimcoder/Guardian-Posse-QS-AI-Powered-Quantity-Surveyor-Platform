@@ -335,6 +335,19 @@ export const CATEGORIES = [
       { label: "Sprint Velocity Planner",   path: "/sprint-planner",               desc: "Velocity history · capacity · commitment · forecast" },
     ],
   },
+  {
+    key: "biomed",
+    label: "BIOMED",
+    fullLabel: "Biomedical Engineering",
+    twoCol: false,
+    tools: [
+      { label: "ISO 14971 Risk Matrix",          path: "/iso-14971-risk-matrix",  desc: "Medical device risk acceptability · severity × probability · ALARP region" },
+      { label: "ISO 14644-1 Cleanroom Class",    path: "/iso-14644-cleanroom",    desc: "Particle limits ISO 1–9 · sample location count · FED-209E + EU GMP equivalents" },
+      { label: "FDA Pathway Selector",           path: "/fda-pathway-selector",   desc: "510(k) · De Novo · PMA · Class I Exempt · 21 CFR 807/814/860" },
+      { label: "21 CFR Part 11 Self-Assessment", path: "/cfr-part-11-assessor",   desc: "16-control checklist · weighted scoring · inspection-readiness verdict" },
+      { label: "ISO 10993-1 Biocompat Matrix",   path: "/iso-10993-biocompat",    desc: "Biological evaluation endpoints by contact category and duration · Annex A Table A.1" },
+    ],
+  },
 ];
 
 const TOP_LINKS = [
