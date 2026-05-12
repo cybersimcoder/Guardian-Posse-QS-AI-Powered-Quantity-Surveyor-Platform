@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import {
   Camera, Brain, Calculator, FileText, Lock, BookOpen,
   ArrowRight, ShieldCheck, Activity, CheckCircle2, Sparkles,
-  Network, Shapes, GitBranch, KeySquare, Boxes,
+  Network, Shapes, GitBranch, KeySquare, Boxes, Cable, Cpu,
 } from "lucide-react";
 import { POSTS } from "./blogs";
 
@@ -475,6 +475,98 @@ export default function IntelligenceShowcase() {
             {" "}— every claim is one verifiable shard inside the Merkle tree, shipped in the evidence
             bundle alongside the report.
           </span>
+        </div>
+      </section>
+
+      {/* ── Integrity at every layer (Wire / Compute / Records) ─────── */}
+      <section style={{ padding: "32px 32px 56px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{
+          background: card, border: `1px solid ${border}`, borderRadius: 18,
+          padding: "32px 32px 28px",
+        }}>
+          <div style={{ marginBottom: 24, textAlign: "center" }}>
+            <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 10 }}>
+              INTEGRITY AT EVERY LAYER
+            </div>
+            <h3 style={{
+              fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 500,
+              margin: "0 0 8px", lineHeight: 1.2,
+            }}>
+              Same defensive instinct, <em style={{ color: gold }}>three layers deep.</em>
+            </h3>
+            <p style={{ color: muted, maxWidth: 640, margin: "0 auto", fontSize: 13.5, lineHeight: 1.55 }}>
+              Verification only works if the data path is honest end-to-end. The same "no single point
+              holds the whole truth" pattern shows up at the wire, the compute and the records — and
+              they have to agree.
+            </p>
+          </div>
+
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14, alignItems: "stretch",
+          }}>
+            {[
+              {
+                icon: Cable, color: teal, layer: "01 · WIRE",
+                std: "RDMA · RoCE · GPUDirect",
+                title: "Transport integrity",
+                body: "Kernel-bypass, reliable-ordered transport with explicit queue-pair binding between endpoints, and per-frame error detection. Higher-level signing is layered on top so application-level integrity isn't left to the NIC.",
+              },
+              {
+                icon: Cpu, color: teal, layer: "02 · COMPUTE",
+                std: "Tensor + pipeline parallelism",
+                title: "No single GPU holds the model",
+                body: "For frontier-class deployments, the model is partitioned across many GPUs with tensor and pipeline parallelism — no single chip holds the full working state. The same partitioning discipline carries up into how we reason about evidence.",
+              },
+              {
+                icon: ShieldCheck, color: gold, layer: "03 · RECORDS",
+                std: "SHACL · PROV-O · Merkle",
+                title: "Verifiable up the stack",
+                body: "Wire-level integrity is necessary but not sufficient — partners and regulators need integrity at the meaning layer too. Constraint shapes, provenance edges and a published Merkle root carry the same defensive instinct from the NIC all the way to the cited regulation clause.",
+              },
+            ].map((c) => {
+              const Ico = c.icon;
+              return (
+                <div key={c.layer} style={{
+                  padding: "18px 18px 20px",
+                  borderRadius: 12,
+                  background: bg,
+                  border: `1px solid ${border}`,
+                  display: "flex", flexDirection: "column", gap: 10,
+                }}>
+                  <div style={{
+                    display: "flex", alignItems: "center", justifyContent: "space-between",
+                  }}>
+                    <div style={{
+                      display: "flex", alignItems: "center", gap: 10,
+                    }}>
+                      <div style={{
+                        width: 32, height: 32, borderRadius: 8,
+                        background: `${c.color}10`, border: `1px solid ${c.color}55`,
+                        display: "flex", alignItems: "center", justifyContent: "center", color: c.color,
+                      }}>
+                        <Ico size={16} />
+                      </div>
+                      <span style={{
+                        fontFamily: "ui-monospace, monospace", fontSize: 10,
+                        letterSpacing: "1.5px", color: c.color,
+                      }}>{c.layer}</span>
+                    </div>
+                    <span style={{
+                      fontFamily: "ui-monospace, monospace", fontSize: 9,
+                      letterSpacing: "1.2px", color: muted, opacity: 0.85,
+                    }}>{c.std}</span>
+                  </div>
+                  <div style={{
+                    fontFamily: "'Cormorant Garamond', serif", fontSize: 18,
+                    fontWeight: 600, lineHeight: 1.2, color: text,
+                  }}>{c.title}</div>
+                  <div style={{ fontSize: 12.5, color: muted, lineHeight: 1.55 }}>{c.body}</div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
