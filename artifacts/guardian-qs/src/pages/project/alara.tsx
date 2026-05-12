@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Shield, UserCheck, Activity, AlertTriangle, CheckCircle2,
   Plus, Trash2, ChevronDown, ChevronUp, Clock, Zap, Info, Loader2,
-  BarChart2, Users, ArrowRight, TrendingUp, Link2, X,
+  BarChart2, Users, ArrowRight, TrendingUp, Link2, X, Flame, Wind,
 } from "lucide-react";
 import AIInsightPanel from "@/components/AIInsightPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -289,6 +289,102 @@ function loadKojieDoseRateBridge(): KojieDoseRateBridge | null {
   }
 }
 
+// ─── Kojie Hotspot Evaluator bridge (B11 cross-app, work-control context) ────
+interface KojieHotspotBridge {
+  surveyUnitName: string;
+  status: string;
+  dcglW: number;
+  dcglEmc: number;
+  unitLabel: string;
+  surveyUnitArea_ft2: number;
+  totalMeasurements: number;
+  hotspotMeasurements: number;
+  emcExceedances: number;
+  weightedAvg: number;
+  fracOfDcglW: number;
+  _ts: number;
+}
+const KOJIE_HOTSPOT_KEY = "kojie_bridge_hotspot";
+function loadKojieHotspotBridge(): KojieHotspotBridge | null {
+  const clear = () => { try { localStorage.removeItem(KOJIE_HOTSPOT_KEY); } catch {} };
+  try {
+    const raw = localStorage.getItem(KOJIE_HOTSPOT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<KojieHotspotBridge> & Record<string, unknown>;
+    if (!d || typeof d !== "object"
+        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+        || typeof d.dcglW !== "number" || !Number.isFinite(d.dcglW)
+        || typeof d.dcglEmc !== "number" || !Number.isFinite(d.dcglEmc)
+        || typeof d.surveyUnitArea_ft2 !== "number" || !Number.isFinite(d.surveyUnitArea_ft2)
+        || typeof d.totalMeasurements !== "number" || !Number.isFinite(d.totalMeasurements)
+        || typeof d.hotspotMeasurements !== "number" || !Number.isFinite(d.hotspotMeasurements)
+        || typeof d.emcExceedances !== "number" || !Number.isFinite(d.emcExceedances)
+        || typeof d.weightedAvg !== "number" || !Number.isFinite(d.weightedAvg)
+        || typeof d.fracOfDcglW !== "number" || !Number.isFinite(d.fracOfDcglW)
+        || typeof d.surveyUnitName !== "string"
+        || typeof d.status !== "string"
+        || typeof d.unitLabel !== "string") {
+      clear(); return null;
+    }
+    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
+    // Only surface in ALARA when there is a true exceedance the planner must
+    // act on: EMC (Elevated Measurement Comparison) failures, a FAIL status
+    // from the evaluator, or weighted average ≥ DCGL_W. Raw "hotspot rows"
+    // alone are not enough — a unit can have flagged hotspots that still pass
+    // both DCGL_W and EMC tests, so they don't warrant a work-control banner.
+    const trueExceedance =
+      d.emcExceedances > 0
+      || d.status.startsWith("FAIL")
+      || d.fracOfDcglW >= 1;
+    if (!trueExceedance) return null;
+    return d as KojieHotspotBridge;
+  } catch { clear(); return null; }
+}
+
+// ─── Kojie Air Sample bridge (B12 cross-app, internal CEDE context) ──────────
+interface KojieAirSampleBridge {
+  sampleId: string;
+  building: string;
+  location: string;
+  workActivity: string;
+  totalDacHrs: number;
+  dacHrsWithPF: number;
+  sampleHours: number;
+  cedeEstimate_mrem: number;
+  alphaAirConc_uCi_mL: number;
+  betaAirConc_uCi_mL: number;
+  pf: number;
+  _ts: number;
+}
+const KOJIE_AIR_SAMPLE_KEY = "kojie_bridge_air_sample";
+function loadKojieAirSampleBridge(): KojieAirSampleBridge | null {
+  const clear = () => { try { localStorage.removeItem(KOJIE_AIR_SAMPLE_KEY); } catch {} };
+  try {
+    const raw = localStorage.getItem(KOJIE_AIR_SAMPLE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<KojieAirSampleBridge> & Record<string, unknown>;
+    if (!d || typeof d !== "object"
+        || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+        || typeof d.totalDacHrs !== "number" || !Number.isFinite(d.totalDacHrs)
+        || typeof d.dacHrsWithPF !== "number" || !Number.isFinite(d.dacHrsWithPF)
+        || typeof d.sampleHours !== "number" || !Number.isFinite(d.sampleHours)
+        || typeof d.cedeEstimate_mrem !== "number" || !Number.isFinite(d.cedeEstimate_mrem)
+        || typeof d.alphaAirConc_uCi_mL !== "number" || !Number.isFinite(d.alphaAirConc_uCi_mL)
+        || typeof d.betaAirConc_uCi_mL !== "number" || !Number.isFinite(d.betaAirConc_uCi_mL)
+        || typeof d.pf !== "number" || !Number.isFinite(d.pf)
+        || typeof d.sampleId !== "string"
+        || typeof d.building !== "string"
+        || typeof d.location !== "string"
+        || typeof d.workActivity !== "string") {
+      clear(); return null;
+    }
+    if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
+    // Only surface when there is a real CEDE or DAC-hr result to report.
+    if (d.totalDacHrs <= 0 && d.cedeEstimate_mrem <= 0) return null;
+    return d as KojieAirSampleBridge;
+  } catch { clear(); return null; }
+}
+
 // ─── Kojie ALARA Calculator bridge (P2 cross-app data flow) ──────────────────
 // Reads kojie_bridge_alara from shared origin localStorage. Same Replit dev
 // domain → localStorage is shared between kojie-tools and guardian-qs paths.
@@ -449,6 +545,8 @@ export default function ALARADashboard() {
   const { t } = useTranslation();
   const [showAddModal, setShowAddModal] = useState(false);
   const [doseRateBridge, setDoseRateBridge] = useState<KojieDoseRateBridge | null>(() => loadKojieDoseRateBridge());
+  const [hotspotBridge, setHotspotBridge] = useState<KojieHotspotBridge | null>(() => loadKojieHotspotBridge());
+  const [airSampleBridge, setAirSampleBridge] = useState<KojieAirSampleBridge | null>(() => loadKojieAirSampleBridge());
   const [pendingPrefill, setPendingPrefill] = useState<DoseFormPrefill | undefined>(undefined);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
 
@@ -466,6 +564,14 @@ export default function ALARADashboard() {
   const dismissDoseRateBridge = () => {
     try { localStorage.removeItem(KOJIE_DOSE_RATE_KEY); } catch {}
     setDoseRateBridge(null);
+  };
+  const dismissHotspotBridge = () => {
+    try { localStorage.removeItem(KOJIE_HOTSPOT_KEY); } catch {}
+    setHotspotBridge(null);
+  };
+  const dismissAirSampleBridge = () => {
+    try { localStorage.removeItem(KOJIE_AIR_SAMPLE_KEY); } catch {}
+    setAirSampleBridge(null);
   };
 
   const { data: summary, isLoading: summaryLoading } = useQuery<DoseSummary>({
@@ -558,6 +664,112 @@ export default function ALARADashboard() {
 
       {!isLoading && summary && (
         <>
+          {/* B11 Hotspot bridge — Kojie Hotspot Evaluator (work-control context) */}
+          {hotspotBridge && (
+            <div
+              className="rounded-2xl border bg-card p-5"
+              style={{ borderColor: "rgba(239, 107, 107, 0.30)", background: "linear-gradient(135deg, rgba(239,107,107,0.06), rgba(212,168,67,0.04))" }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl" style={{ background: "rgba(239,107,107,0.12)" }}>
+                  <Flame className="w-4 h-4" style={{ color: "#ef6b6b" }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <p className="text-sm font-bold text-foreground">{t("bridges.hotspot.title")}</p>
+                    <button onClick={dismissHotspotBridge} className="text-muted-foreground hover:text-foreground transition-colors shrink-0" aria-label={t("common.dismiss")}>
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">{t("bridges.hotspot.body")}</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.hotspot.surveyUnit")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground truncate" title={hotspotBridge.surveyUnitName}>{hotspotBridge.surveyUnitName || "—"}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.hotspot.status")}</p>
+                      <p className="text-sm font-mono font-bold" style={{ color: hotspotBridge.status.startsWith("FAIL") ? "#ef6b6b" : hotspotBridge.status.startsWith("HOTSPOT") ? "#d4a843" : "#00c8a0" }}>{hotspotBridge.status}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.hotspot.hotspotsLabel")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{hotspotBridge.hotspotMeasurements} <span className="text-[10px] text-muted-foreground">/</span> {hotspotBridge.emcExceedances}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.hotspot.fracDcgl")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{(hotspotBridge.fracOfDcglW * 100).toFixed(0)}<span className="text-[10px] text-muted-foreground">%</span></p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mt-3 flex-wrap">
+                    <a href={`${window.location.origin}/kojie-tools/hotspot-evaluator`} target="_blank" rel="noopener noreferrer"
+                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300 text-xs font-bold hover:bg-red-500/10 transition-colors">
+                      <ArrowRight className="w-3 h-3" /> {t("bridges.hotspot.openHotspot")}
+                    </a>
+                    <p className="text-[10px] text-muted-foreground/70 font-mono ml-auto">
+                      {t("bridges.hotspot.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - hotspotBridge._ts) / 60000)) })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* B12 Air Sample bridge — Kojie Air Sample Calculator (CEDE context) */}
+          {airSampleBridge && (
+            <div
+              className="rounded-2xl border bg-card p-5"
+              style={{ borderColor: "rgba(167, 139, 250, 0.30)", background: "linear-gradient(135deg, rgba(167,139,250,0.06), rgba(0,200,160,0.04))" }}
+            >
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl" style={{ background: "rgba(167,139,250,0.12)" }}>
+                  <Wind className="w-4 h-4" style={{ color: "#a78bfa" }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <p className="text-sm font-bold text-foreground">{t("bridges.airSample.title")}</p>
+                    <button onClick={dismissAirSampleBridge} className="text-muted-foreground hover:text-foreground transition-colors shrink-0" aria-label={t("common.dismiss")}>
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">{t("bridges.airSample.body")}</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.airSample.sample")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground truncate" title={`${airSampleBridge.sampleId} · ${airSampleBridge.location}`}>
+                        {airSampleBridge.sampleId || "—"}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground truncate">{airSampleBridge.building} · {airSampleBridge.location}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.airSample.activity")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground truncate" title={airSampleBridge.workActivity}>{airSampleBridge.workActivity || "—"}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.airSample.dacHrs")}</p>
+                      <p className="text-sm font-mono font-bold text-foreground">{airSampleBridge.dacHrsWithPF.toFixed(2)} <span className="text-[10px] text-muted-foreground">DAC-hr</span></p>
+                      <p className="text-[10px] text-muted-foreground">{t("bridges.airSample.pf")}: ×{airSampleBridge.pf.toFixed(0)}</p>
+                    </div>
+                    <div className="rounded-lg border border-border bg-background/40 p-3">
+                      <p className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">{t("bridges.airSample.cede")}</p>
+                      <p className="text-sm font-mono font-bold" style={{ color: airSampleBridge.cedeEstimate_mrem > 100 ? "#ef6b6b" : airSampleBridge.cedeEstimate_mrem > 20 ? "#d4a843" : "#00c8a0" }}>
+                        {airSampleBridge.cedeEstimate_mrem.toFixed(2)} <span className="text-[10px] text-muted-foreground">mrem</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mt-3 flex-wrap">
+                    <a href={`${window.location.origin}/kojie-tools/air-sample-calculator`} target="_blank" rel="noopener noreferrer"
+                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-500/30 text-purple-300 text-xs font-bold hover:bg-purple-500/10 transition-colors">
+                      <ArrowRight className="w-3 h-3" /> {t("bridges.airSample.openAirSample")}
+                    </a>
+                    <p className="text-[10px] text-muted-foreground/70 font-mono ml-auto">
+                      {t("bridges.airSample.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - airSampleBridge._ts) / 60000)) })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* B6 Dose Rate bridge — Kojie Dose Rate / Stay Time Calculator */}
           {doseRateBridge && (
             <div
