@@ -65,6 +65,7 @@ import complianceReviewRouter from "./compliance-review";
 import documentAssistRouter from "./document-assist";
 import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
+import recruitingRouter from "./recruiting";
 
 const router: IRouter = Router();
 
@@ -141,6 +142,7 @@ protectedRouter.use(complianceReviewRouter);
 protectedRouter.use(documentAssistRouter);
 protectedRouter.use(demoSeedRouter);
 protectedRouter.use(parseUniversalRouter);
+protectedRouter.use(recruitingRouter);
 
 router.use(protectedRouter);
 

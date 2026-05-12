@@ -383,6 +383,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
+      label: "Recruiting & Talent",
+      color: "amber",
+      items: [
+        { name: "Recruiting & Lead Discovery", path: "/recruiting", icon: Briefcase },
+      ],
+    },
+    {
       label: "Community",
       color: "default",
       items: [

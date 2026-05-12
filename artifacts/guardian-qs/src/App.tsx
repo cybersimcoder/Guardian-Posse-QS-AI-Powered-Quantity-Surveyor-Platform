@@ -79,6 +79,7 @@ import RegAssist from "@/pages/RegAssist";
 import CommandLog from "@/pages/command-log";
 import AdamsSearch from "@/pages/adams-search";
 import OccupationalDose from "@/pages/occupational-dose";
+import Recruiting from "@/pages/recruiting";
 import MonthlyReport from "@/pages/project/monthly-report";
 import NotFound from "@/pages/not-found";
 
@@ -179,6 +180,7 @@ function Router() {
         <Route path="/command-log" component={CommandLog} />
         <Route path="/adams-search" component={AdamsSearch} />
         <Route path="/occupational-dose" component={OccupationalDose} />
+        <Route path="/recruiting" component={Recruiting} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />

@@ -1,0 +1,581 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import {
+  Briefcase, Search, GitBranch, RefreshCw, Plus, ExternalLink,
+  Mail, AlertCircle,
+} from "lucide-react";
+
+const teal = "#00c8a0";
+const gold = "#d4a843";
+const bg = "#080b0d";
+const card = "#0f1316";
+const border = "rgba(255,255,255,0.08)";
+const muted = "rgba(255,255,255,0.55)";
+const text = "rgba(255,255,255,0.92)";
+
+const API_BASE = "/api-server/api";
+
+type Tab = "board" | "postings" | "finder" | "pipeline";
+
+export default function Recruiting() {
+  const [tab, setTab] = useState<Tab>("board");
+  const [status, setStatus] = useState<{
+    apollo?: { configured: boolean };
+    hunter?: { configured: boolean };
+  }>({});
+
+  useEffect(() => {
+    fetch(`${API_BASE}/recruiting/integrations/status`)
+      .then((r) => r.json())
+      .then(setStatus)
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div style={{ background: bg, color: text, minHeight: "100vh", padding: "24px 28px" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto" }}>
+        <div style={{ marginBottom: 18 }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 6 }}>
+            RECRUITING &amp; TALENT
+          </div>
+          <h1 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 500,
+            margin: "0 0 6px", lineHeight: 1.15,
+          }}>
+            Lead from the front. <em style={{ color: gold }}>Find people. Post jobs. Run a pipeline.</em>
+          </h1>
+          <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.55, margin: 0, maxWidth: 760 }}>
+            Aggregated job listings from public boards APIs (Greenhouse, Lever, Workable) plus our own
+            postings, Apollo + Hunter people enrichment, and a discovernewleads-style pipeline — all in
+            one place.
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+          <StatusPill name="Apollo" ok={!!status.apollo?.configured} />
+          <StatusPill name="Hunter" ok={!!status.hunter?.configured} />
+          <StatusPill name="Greenhouse boards" ok openApi />
+          <StatusPill name="Lever boards" ok openApi />
+          <StatusPill name="Workable boards" ok openApi />
+        </div>
+
+        <div style={{ display: "flex", gap: 4, borderBottom: `1px solid ${border}`, marginBottom: 20 }}>
+          {[
+            { k: "board" as const,    label: "Job Board",   icon: Briefcase },
+            { k: "postings" as const, label: "My Postings", icon: Plus },
+            { k: "finder" as const,   label: "Lead Finder", icon: Search },
+            { k: "pipeline" as const, label: "Pipeline",    icon: GitBranch },
+          ].map((t) => {
+            const Ico = t.icon;
+            const active = tab === t.k;
+            return (
+              <button
+                key={t.k}
+                onClick={() => setTab(t.k)}
+                style={{
+                  padding: "10px 16px", background: "transparent", border: "none",
+                  borderBottom: active ? `2px solid ${teal}` : "2px solid transparent",
+                  color: active ? text : muted,
+                  fontWeight: active ? 600 : 500, fontSize: 13.5,
+                  cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
+                }}
+              >
+                <Ico size={14} /> {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {tab === "board"    && <JobBoardTab />}
+        {tab === "postings" && <MyPostingsTab />}
+        {tab === "finder"   && <LeadFinderTab apolloOk={!!status.apollo?.configured} hunterOk={!!status.hunter?.configured} />}
+        {tab === "pipeline" && <PipelineTab />}
+      </div>
+    </div>
+  );
+}
+
+function StatusPill({ name, ok, openApi }: { name: string; ok: boolean; openApi?: boolean }) {
+  const color = ok ? teal : "#ef4444";
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 6,
+      padding: "5px 10px", borderRadius: 999,
+      background: `${color}10`, border: `1px solid ${color}44`,
+      fontSize: 11, color, fontFamily: "ui-monospace, monospace",
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: 999, background: color }} />
+      {name} · {ok ? (openApi ? "open API" : "configured") : "missing key"}
+    </span>
+  );
+}
+
+// ── JOB BOARD TAB ──────────────────────────────────────────────────────────
+function JobBoardTab() {
+  const [aggJobs, setAggJobs] = useState<any[]>([]);
+  const [ownJobs, setOwnJobs] = useState<any[]>([]);
+  const [source, setSource] = useState<"greenhouse" | "lever" | "workable">("greenhouse");
+  const [boardToken, setBoardToken] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const reload = () => {
+    fetch(`${API_BASE}/recruiting/jobs/aggregated`).then((r) => r.json()).then(setAggJobs).catch(() => {});
+    fetch(`${API_BASE}/recruiting/jobs?status=open`).then((r) => r.json()).then(setOwnJobs).catch(() => {});
+  };
+  useEffect(reload, []);
+
+  const aggregate = async () => {
+    if (!boardToken.trim()) return;
+    setLoading(true); setMsg(null);
+    try {
+      const r = await fetch(`${API_BASE}/recruiting/jobs/aggregate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source, boardToken: boardToken.trim() }),
+      });
+      const j = await r.json();
+      if (!r.ok) setMsg(`Error: ${j.error || "fetch failed"}`);
+      else { setMsg(`Pulled ${j.fetched} jobs · ${j.upserted} saved`); reload(); }
+    } catch (e: any) { setMsg(`Error: ${e.message}`); }
+    finally { setLoading(false); }
+  };
+
+  const allJobs = [
+    ...ownJobs.map((j) => ({ ...j, _kind: "own" as const })),
+    ...aggJobs.map((j) => ({ ...j, _kind: "agg" as const })),
+  ];
+  const filtered = filter
+    ? allJobs.filter((j) =>
+        `${j.title} ${j.companyName ?? ""} ${j.location ?? ""}`.toLowerCase().includes(filter.toLowerCase()))
+    : allJobs;
+
+  return (
+    <div>
+      <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
+        <div style={{ fontSize: 11, letterSpacing: "0.15em", color: gold, marginBottom: 10 }}>
+          PULL FROM A PUBLIC BOARD
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <select value={source} onChange={(e) => setSource(e.target.value as any)} style={selStyle}>
+            <option value="greenhouse">Greenhouse</option>
+            <option value="lever">Lever</option>
+            <option value="workable">Workable</option>
+          </select>
+          <input
+            placeholder="Board token (e.g. 'anthropic', 'openai', 'stripe')"
+            value={boardToken}
+            onChange={(e) => setBoardToken(e.target.value)}
+            style={{ ...inpStyle, flex: "1 1 280px" }}
+          />
+          <button onClick={aggregate} disabled={loading || !boardToken.trim()} style={btnPrimary}>
+            <RefreshCw size={13} /> {loading ? "Pulling…" : "Pull jobs"}
+          </button>
+        </div>
+        <div style={{ fontSize: 11, color: muted, marginTop: 8, lineHeight: 1.5 }}>
+          Greenhouse → slug from <code>boards.greenhouse.io/&lt;slug&gt;</code> · Lever → <code>jobs.lever.co/&lt;slug&gt;</code> · Workable → <code>apply.workable.com/&lt;slug&gt;</code>.
+        </div>
+        {msg && <div style={{ marginTop: 10, fontSize: 12, color: msg.startsWith("Error") ? "#fca5a5" : teal }}>{msg}</div>}
+      </div>
+
+      <div style={{ marginBottom: 12 }}>
+        <input
+          placeholder="Filter by title, company, location…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          style={{ ...inpStyle, width: "100%" }}
+        />
+      </div>
+
+      <div style={{ display: "grid", gap: 10 }}>
+        {filtered.length === 0 && (
+          <div style={{ padding: 24, textAlign: "center", color: muted, background: card, border: `1px solid ${border}`, borderRadius: 12 }}>
+            No jobs yet. Pull from a board above or post your own under "My Postings".
+          </div>
+        )}
+        {filtered.map((j: any) => (
+          <div key={`${j._kind}-${j.id}`} style={{ display: "flex", gap: 12, alignItems: "flex-start", background: card, border: `1px solid ${border}`, borderRadius: 12, padding: "14px 16px" }}>
+            <div style={{
+              flex: "0 0 auto", padding: "3px 8px", borderRadius: 6,
+              background: j._kind === "own" ? `${gold}15` : `${teal}15`,
+              border: `1px solid ${j._kind === "own" ? gold : teal}55`,
+              color: j._kind === "own" ? gold : teal,
+              fontSize: 9.5, fontFamily: "ui-monospace, monospace", letterSpacing: "1.1px",
+              alignSelf: "flex-start", marginTop: 2,
+            }}>
+              {j._kind === "own" ? "OURS" : (j.source || "EXT").toUpperCase()}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: text }}>{j.title}</div>
+                {j.applyUrl && (
+                  <a href={j.applyUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11.5, color: teal, textDecoration: "none", display: "inline-flex", gap: 4, alignItems: "center", flex: "0 0 auto" }}>
+                    Apply <ExternalLink size={11} />
+                  </a>
+                )}
+              </div>
+              <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+                {[j.companyName, j.department, j.location, j.workType].filter(Boolean).join(" · ")}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── MY POSTINGS TAB ────────────────────────────────────────────────────────
+function MyPostingsTab() {
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const initForm = {
+    title: "", department: "", location: "", workType: "remote",
+    employmentType: "full-time", description: "", requirements: "",
+    compensationMin: "", compensationMax: "", status: "open", applyUrl: "",
+  };
+  const [form, setForm] = useState(initForm);
+
+  const reload = () => fetch(`${API_BASE}/recruiting/jobs`).then((r) => r.json()).then(setJobs).catch(() => {});
+  useEffect(reload, []);
+
+  const submit = async () => {
+    if (!form.title.trim()) return alert("Title is required");
+    const payload: any = { ...form };
+    if (payload.compensationMin) payload.compensationMin = Number(payload.compensationMin);
+    else delete payload.compensationMin;
+    if (payload.compensationMax) payload.compensationMax = Number(payload.compensationMax);
+    else delete payload.compensationMax;
+    Object.keys(payload).forEach((k) => { if (payload[k] === "") delete payload[k]; });
+
+    const r = await fetch(`${API_BASE}/recruiting/jobs`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const j = await r.json();
+      return alert(`Error: ${j.error || "create failed"}`);
+    }
+    setShowForm(false); setForm(initForm); reload();
+  };
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+        <button onClick={() => setShowForm(!showForm)} style={btnPrimary}>
+          <Plus size={13} /> {showForm ? "Cancel" : "New posting"}
+        </button>
+      </div>
+
+      {showForm && (
+        <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16, display: "grid", gap: 10 }}>
+          <input placeholder="Job title *" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={inpStyle} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <input placeholder="Department" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} style={inpStyle} />
+            <input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} style={inpStyle} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+            <select value={form.workType} onChange={(e) => setForm({ ...form, workType: e.target.value })} style={selStyle}>
+              <option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option>
+            </select>
+            <select value={form.employmentType} onChange={(e) => setForm({ ...form, employmentType: e.target.value })} style={selStyle}>
+              <option value="full-time">Full-time</option><option value="contract">Contract</option><option value="part-time">Part-time</option>
+            </select>
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} style={selStyle}>
+              <option value="draft">Draft</option><option value="open">Open</option><option value="closed">Closed</option>
+            </select>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <input placeholder="Comp min ($)" value={form.compensationMin} onChange={(e) => setForm({ ...form, compensationMin: e.target.value })} style={inpStyle} />
+            <input placeholder="Comp max ($)" value={form.compensationMax} onChange={(e) => setForm({ ...form, compensationMax: e.target.value })} style={inpStyle} />
+          </div>
+          <input placeholder="Apply URL (optional)" value={form.applyUrl} onChange={(e) => setForm({ ...form, applyUrl: e.target.value })} style={inpStyle} />
+          <textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} style={{ ...inpStyle, minHeight: 80, fontFamily: "inherit" }} />
+          <textarea placeholder="Requirements" value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} style={{ ...inpStyle, minHeight: 60, fontFamily: "inherit" }} />
+          <button onClick={submit} style={btnPrimary}>Create posting</button>
+        </div>
+      )}
+
+      <div style={{ display: "grid", gap: 10 }}>
+        {jobs.length === 0 && (
+          <div style={{ padding: 24, textAlign: "center", color: muted, background: card, border: `1px solid ${border}`, borderRadius: 12 }}>
+            No postings yet. Click "New posting" above.
+          </div>
+        )}
+        {jobs.map((j: any) => (
+          <div key={j.id} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+              <div style={{ fontWeight: 600, fontSize: 14, color: text }}>{j.title}</div>
+              <span style={{
+                fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
+                padding: "2px 8px", borderRadius: 6,
+                background: j.status === "open" ? `${teal}15` : "rgba(255,255,255,0.05)",
+                color: j.status === "open" ? teal : muted,
+                border: `1px solid ${j.status === "open" ? teal : "rgba(255,255,255,0.15)"}55`,
+              }}>{j.status?.toUpperCase()}</span>
+            </div>
+            <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>
+              {[j.department, j.location, j.workType, j.employmentType].filter(Boolean).join(" · ")}
+            </div>
+            {j.description && (
+              <div style={{ fontSize: 12.5, color: muted, marginTop: 8, lineHeight: 1.5, opacity: 0.8 }}>
+                {j.description.slice(0, 200)}{j.description.length > 200 ? "…" : ""}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── LEAD FINDER TAB ────────────────────────────────────────────────────────
+type Mode = "apollo-search" | "apollo-match" | "hunter-find" | "hunter-domain";
+
+function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: boolean }) {
+  const [mode, setMode] = useState<Mode>("apollo-search");
+  const [domain, setDomain] = useState("");
+  const [titles, setTitles] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [results, setResults] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const needsKey =
+    (mode.startsWith("apollo") && !apolloOk) ||
+    (mode.startsWith("hunter") && !hunterOk);
+
+  const run = async () => {
+    setError(null); setResults([]); setLoading(true);
+    try {
+      let url = "", body: any = {};
+      if (mode === "apollo-search")  { url = `${API_BASE}/recruiting/contacts/search`;        body = { domain, titles: titles.split(",").map((s) => s.trim()).filter(Boolean) }; }
+      if (mode === "apollo-match")   { url = `${API_BASE}/recruiting/contacts/enrich`;        body = { firstName, lastName, organizationDomain: domain }; }
+      if (mode === "hunter-find")    { url = `${API_BASE}/recruiting/contacts/find-email`;    body = { domain, firstName, lastName }; }
+      if (mode === "hunter-domain")  { url = `${API_BASE}/recruiting/contacts/domain-search`; body = { domain, limit: 20 }; }
+
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok) setError(j.message || j.error || `HTTP ${r.status}`);
+      else {
+        if (mode === "apollo-search")  setResults(j.people || []);
+        if (mode === "apollo-match")   setResults(j.person ? [j.person] : []);
+        if (mode === "hunter-find")    setResults(j.person?.email ? [j.person] : []);
+        if (mode === "hunter-domain")  setResults(j.emails || []);
+      }
+    } catch (e: any) { setError(e.message); }
+    finally { setLoading(false); }
+  };
+
+  const saveContact = async (p: any) => {
+    const payload: any = {
+      fullName: p.fullName || `${p.firstName || ""} ${p.lastName || ""}`.trim() || p.email || "Unknown",
+      firstName: p.firstName, lastName: p.lastName,
+      title: p.title, email: p.email, linkedinUrl: p.linkedinUrl,
+      companyName: p.companyName, location: p.location,
+      emailConfidence: p.confidence ?? p.emailConfidence ?? null,
+      source: mode.startsWith("apollo") ? "apollo" : "hunter",
+      enrichmentRaw: p,
+    };
+    Object.keys(payload).forEach((k) => { if (payload[k] === undefined) delete payload[k]; });
+    const r = await fetch(`${API_BASE}/recruiting/contacts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (r.ok) alert("Saved to contacts");
+    else { const j = await r.json(); alert(`Save failed: ${j.error}`); }
+  };
+
+  return (
+    <div>
+      <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
+        <div style={{ fontSize: 11, letterSpacing: "0.15em", color: gold, marginBottom: 10 }}>
+          LOOKUP MODE
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+          {[
+            { k: "apollo-search" as const, label: "Apollo · search by company" },
+            { k: "apollo-match"  as const, label: "Apollo · match person" },
+            { k: "hunter-find"   as const, label: "Hunter · find email" },
+            { k: "hunter-domain" as const, label: "Hunter · all emails @ domain" },
+          ].map((m) => (
+            <button key={m.k} onClick={() => setMode(m.k)} style={{
+              padding: "6px 12px", borderRadius: 8, fontSize: 12,
+              background: mode === m.k ? teal : "transparent",
+              color: mode === m.k ? "#001310" : muted,
+              border: `1px solid ${mode === m.k ? teal : border}`,
+              cursor: "pointer", fontWeight: mode === m.k ? 600 : 500,
+            }}>{m.label}</button>
+          ))}
+        </div>
+
+        {needsKey && (
+          <div style={{ padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
+            <AlertCircle size={14} /> Missing API key for this provider.
+          </div>
+        )}
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <input placeholder="Company domain (e.g. anthropic.com)" value={domain} onChange={(e) => setDomain(e.target.value)} style={inpStyle} />
+          {mode === "apollo-search" && (
+            <input placeholder="Titles (comma-sep, e.g. CTO, VP Eng)" value={titles} onChange={(e) => setTitles(e.target.value)} style={inpStyle} />
+          )}
+          {(mode === "apollo-match" || mode === "hunter-find") && (
+            <>
+              <input placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={inpStyle} />
+              <input placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} style={inpStyle} />
+            </>
+          )}
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <button onClick={run} disabled={loading || needsKey || !domain.trim()} style={btnPrimary}>
+            <Search size={13} /> {loading ? "Searching…" : "Run lookup"}
+          </button>
+        </div>
+
+        {error && (
+          <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12 }}>
+            {error}
+          </div>
+        )}
+      </div>
+
+      {results.length > 0 && (
+        <div style={{ display: "grid", gap: 8 }}>
+          {results.map((p: any, i: number) => (
+            <div key={i} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: text }}>
+                  {p.fullName || `${p.firstName || ""} ${p.lastName || ""}`.trim() || p.email}
+                </div>
+                <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+                  {[p.title, p.companyName, p.location].filter(Boolean).join(" · ")}
+                </div>
+                {p.email && (
+                  <div style={{ fontSize: 11.5, marginTop: 4, fontFamily: "ui-monospace, monospace", color: teal, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Mail size={11} /> {p.email}
+                    {(p.confidence != null || p.emailConfidence != null) && (
+                      <span style={{ color: muted, fontSize: 10 }}>· {p.confidence ?? p.emailConfidence}% confidence</span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button onClick={() => saveContact(p)} style={{ ...btnSecondary, flex: "0 0 auto" }}>Save contact</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── PIPELINE TAB ───────────────────────────────────────────────────────────
+const STAGES = ["new", "contacted", "qualified", "interview", "offer", "hired", "rejected"];
+
+function PipelineTab() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [contacts, setContacts] = useState<any[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
+
+  const reload = () => {
+    fetch(`${API_BASE}/recruiting/pipeline`).then((r) => r.json()).then(setRows).catch(() => {});
+    fetch(`${API_BASE}/recruiting/contacts`).then((r) => r.json()).then(setContacts).catch(() => {});
+  };
+  useEffect(reload, []);
+
+  const grouped: Record<string, any[]> = Object.fromEntries(STAGES.map((s) => [s, []]));
+  rows.forEach((r) => { (grouped[r.stage] || (grouped[r.stage] = [])).push(r); });
+
+  const submit = async () => {
+    if (!form.contactId) return;
+    const r = await fetch(`${API_BASE}/recruiting/pipeline`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contactId: Number(form.contactId), stage: form.stage,
+        ownerEmail: form.ownerEmail || undefined,
+      }),
+    });
+    if (r.ok) { setShowForm(false); setForm({ contactId: "", stage: "new", ownerEmail: "" }); reload(); }
+    else alert("Failed to add to pipeline");
+  };
+
+  const setStage = async (id: number, stage: string) => {
+    const r = await fetch(`${API_BASE}/recruiting/pipeline/${id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stage }),
+    });
+    if (r.ok) reload();
+  };
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ fontSize: 12, color: muted }}>{rows.length} candidates in pipeline · {contacts.length} contacts available</div>
+        <button onClick={() => setShowForm(!showForm)} style={btnPrimary}><Plus size={13} /> Add to pipeline</button>
+      </div>
+
+      {showForm && (
+        <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 14, marginBottom: 14, display: "grid", gap: 8 }}>
+          <select value={form.contactId} onChange={(e) => setForm({ ...form, contactId: e.target.value })} style={selStyle}>
+            <option value="">Select contact…</option>
+            {contacts.map((c: any) => (
+              <option key={c.id} value={c.id}>
+                {c.fullName} {c.companyName ? `· ${c.companyName}` : ""}
+              </option>
+            ))}
+          </select>
+          <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value })} style={selStyle}>
+            {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <input placeholder="Owner email (optional)" value={form.ownerEmail} onChange={(e) => setForm({ ...form, ownerEmail: e.target.value })} style={inpStyle} />
+          <button onClick={submit} style={btnPrimary} disabled={!form.contactId}>Add</button>
+        </div>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
+        {STAGES.map((stage) => (
+          <div key={stage} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 12, minHeight: 200 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+              <div style={{
+                fontSize: 11, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
+                color: stage === "hired" ? teal : (stage === "rejected" ? muted : gold),
+              }}>{stage.toUpperCase()}</div>
+              <div style={{ fontSize: 11, color: muted }}>{(grouped[stage] || []).length}</div>
+            </div>
+            <div style={{ display: "grid", gap: 8 }}>
+              {(grouped[stage] || []).map((r: any) => (
+                <div key={r.id} style={{ background: bg, border: `1px solid ${border}`, borderRadius: 8, padding: 10 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{r.contactName}</div>
+                  <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>
+                    {[r.contactTitle, r.contactCompany].filter(Boolean).join(" · ")}
+                  </div>
+                  <select value={r.stage} onChange={(e) => setStage(r.id, e.target.value)} style={{ ...selStyle, marginTop: 6, fontSize: 11, padding: "4px 6px", width: "100%" }}>
+                    {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const inpStyle: CSSProperties = {
+  padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`,
+  background: bg, color: text, fontSize: 13, outline: "none",
+};
+const selStyle: CSSProperties = { ...inpStyle, cursor: "pointer" };
+const btnPrimary: CSSProperties = {
+  display: "inline-flex", alignItems: "center", gap: 6,
+  padding: "8px 14px", borderRadius: 8,
+  background: teal, color: "#001310", border: "none",
+  fontWeight: 600, fontSize: 12.5, cursor: "pointer",
+};
+const btnSecondary: CSSProperties = {
+  display: "inline-flex", alignItems: "center", gap: 6,
+  padding: "8px 14px", borderRadius: 8,
+  background: "transparent", color: text, border: `1px solid ${border}`,
+  fontWeight: 600, fontSize: 12.5, cursor: "pointer",
+};

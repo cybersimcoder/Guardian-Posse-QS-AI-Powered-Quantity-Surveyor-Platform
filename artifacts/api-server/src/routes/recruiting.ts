@@ -1,0 +1,526 @@
+import { Router } from "express";
+import {
+  db,
+  recruitingJobsTable,
+  recruitingAggregatedJobsTable,
+  recruitingContactsTable,
+  recruitingCompaniesTable,
+  recruitingPipelineTable,
+  recruitingNotesTable,
+  insertRecruitingJobSchema,
+  insertRecruitingContactSchema,
+  insertRecruitingCompanySchema,
+  insertRecruitingPipelineSchema,
+  insertRecruitingNoteSchema,
+} from "@workspace/db";
+import { desc, eq, and } from "drizzle-orm";
+
+const router = Router();
+
+const APOLLO_KEY = process.env.APOLLO_API_KEY ?? null;
+const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;
+
+if (!APOLLO_KEY) console.warn("[recruiting] APOLLO_API_KEY not set — Apollo endpoints will return 503");
+if (!HUNTER_KEY) console.warn("[recruiting] HUNTER_API_KEY not set — Hunter endpoints will return 503");
+
+function requireKey(key: string | null, name: string, res: any): boolean {
+  if (!key) {
+    res.status(503).json({
+      error: "integration_not_configured",
+      message: `${name} API key is not set. Add ${name.toUpperCase()}_API_KEY to your secrets.`,
+    });
+    return false;
+  }
+  return true;
+}
+
+// ── INTEGRATION STATUS (used by frontend to render pills) ────────────────────
+router.get("/recruiting/integrations/status", (_req, res) => {
+  res.json({
+    apollo: { configured: !!APOLLO_KEY },
+    hunter: { configured: !!HUNTER_KEY },
+    boards: { greenhouse: true, lever: true, workable: true },
+  });
+});
+
+// ── OUR OWN JOB POSTINGS ─────────────────────────────────────────────────────
+router.get("/recruiting/jobs", async (req, res) => {
+  try {
+    const status = (req.query.status as string) || undefined;
+    const rows = status
+      ? await db.select().from(recruitingJobsTable)
+          .where(eq(recruitingJobsTable.status, status))
+          .orderBy(desc(recruitingJobsTable.updatedAt))
+      : await db.select().from(recruitingJobsTable)
+          .orderBy(desc(recruitingJobsTable.updatedAt));
+    return res.json(rows);
+  } catch (err: any) {
+    console.error("[recruiting] list jobs failed:", err);
+    return res.status(500).json({ error: err.message || "list_failed" });
+  }
+});
+
+router.post("/recruiting/jobs", async (req, res) => {
+  try {
+    const parsed = insertRecruitingJobSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    }
+    const [row] = await db.insert(recruitingJobsTable).values(parsed.data).returning();
+    return res.status(201).json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message || "create_failed" });
+  }
+});
+
+router.patch("/recruiting/jobs/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+    const [row] = await db.update(recruitingJobsTable)
+      .set({ ...req.body, updatedAt: new Date() })
+      .where(eq(recruitingJobsTable.id, id))
+      .returning();
+    return res.json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.delete("/recruiting/jobs/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+    await db.delete(recruitingJobsTable).where(eq(recruitingJobsTable.id, id));
+    return res.status(204).end();
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── AGGREGATED JOBS (cached pulls from public board APIs) ────────────────────
+router.get("/recruiting/jobs/aggregated", async (_req, res) => {
+  try {
+    const rows = await db.select().from(recruitingAggregatedJobsTable)
+      .orderBy(desc(recruitingAggregatedJobsTable.fetchedAt))
+      .limit(500);
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+type NormalizedJob = {
+  externalId: string; title: string; department?: string | null; location?: string | null;
+  workType?: string | null; applyUrl: string; description?: string | null;
+  companyName?: string | null; raw: any; postedAt?: Date | null;
+};
+
+router.post("/recruiting/jobs/aggregate", async (req, res) => {
+  const { source, boardToken } = req.body || {};
+  if (!source || !boardToken) {
+    return res.status(400).json({ error: "missing_source_or_token" });
+  }
+
+  try {
+    let normalized: NormalizedJob[] = [];
+
+    if (source === "greenhouse") {
+      const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(boardToken)}/jobs?content=true`;
+      const r = await fetch(url);
+      if (!r.ok) return res.status(502).json({ error: `greenhouse_error_${r.status}` });
+      const j: any = await r.json();
+      normalized = (j.jobs || []).map((it: any): NormalizedJob => ({
+        externalId: String(it.id),
+        title: it.title,
+        department: it.departments?.[0]?.name || null,
+        location: it.location?.name || null,
+        workType: it.metadata?.find((m: any) => /work\s*type|remote/i.test(m.name))?.value || null,
+        applyUrl: it.absolute_url,
+        description: typeof it.content === "string" ? it.content.slice(0, 5000) : null,
+        companyName: boardToken,
+        raw: it,
+        postedAt: it.updated_at ? new Date(it.updated_at) : null,
+      }));
+    } else if (source === "lever") {
+      const url = `https://api.lever.co/v0/postings/${encodeURIComponent(boardToken)}?mode=json`;
+      const r = await fetch(url);
+      if (!r.ok) return res.status(502).json({ error: `lever_error_${r.status}` });
+      const j: any = await r.json();
+      normalized = (Array.isArray(j) ? j : []).map((it: any): NormalizedJob => ({
+        externalId: it.id,
+        title: it.text,
+        department: it.categories?.team || it.categories?.department || null,
+        location: it.categories?.location || null,
+        workType: it.categories?.commitment || null,
+        applyUrl: it.applyUrl || it.hostedUrl,
+        description: it.descriptionPlain?.slice(0, 5000) || null,
+        companyName: boardToken,
+        raw: it,
+        postedAt: it.createdAt ? new Date(it.createdAt) : null,
+      }));
+    } else if (source === "workable") {
+      const url = `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(boardToken)}?detail=true`;
+      const r = await fetch(url);
+      if (!r.ok) return res.status(502).json({ error: `workable_error_${r.status}` });
+      const j: any = await r.json();
+      normalized = (j.jobs || []).map((it: any): NormalizedJob => ({
+        externalId: it.id || it.shortcode,
+        title: it.title,
+        department: it.department || null,
+        location: [it.city, it.country].filter(Boolean).join(", ") || null,
+        workType: it.workType || it.type || null,
+        applyUrl: it.url || it.shortlink,
+        description: it.description?.slice(0, 5000) || null,
+        companyName: j.name || boardToken,
+        raw: it,
+        postedAt: it.published ? new Date(it.published) : null,
+      }));
+    } else {
+      return res.status(400).json({ error: "unsupported_source", supported: ["greenhouse", "lever", "workable"] });
+    }
+
+    let upserted = 0;
+    for (const job of normalized) {
+      try {
+        await db.insert(recruitingAggregatedJobsTable).values({
+          source, boardToken,
+          externalId: job.externalId,
+          title: job.title,
+          department: job.department,
+          location: job.location,
+          workType: job.workType,
+          applyUrl: job.applyUrl,
+          description: job.description,
+          companyName: job.companyName,
+          raw: job.raw,
+          postedAt: job.postedAt,
+        }).onConflictDoUpdate({
+          target: [
+            recruitingAggregatedJobsTable.source,
+            recruitingAggregatedJobsTable.boardToken,
+            recruitingAggregatedJobsTable.externalId,
+          ],
+          set: {
+            title: job.title, department: job.department, location: job.location,
+            workType: job.workType, applyUrl: job.applyUrl, description: job.description,
+            companyName: job.companyName, raw: job.raw, fetchedAt: new Date(), postedAt: job.postedAt,
+          },
+        });
+        upserted++;
+      } catch (e: any) {
+        console.warn(`[recruiting] aggregate upsert failed for ${source}/${boardToken}/${job.externalId}:`, e.message);
+      }
+    }
+
+    return res.json({ source, boardToken, fetched: normalized.length, upserted });
+  } catch (err: any) {
+    console.error("[recruiting] aggregate failed:", err);
+    return res.status(500).json({ error: err.message || "aggregate_failed" });
+  }
+});
+
+// ── COMPANIES ────────────────────────────────────────────────────────────────
+router.get("/recruiting/companies", async (_req, res) => {
+  try {
+    const rows = await db.select().from(recruitingCompaniesTable)
+      .orderBy(desc(recruitingCompaniesTable.updatedAt))
+      .limit(500);
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/recruiting/companies", async (req, res) => {
+  try {
+    const parsed = insertRecruitingCompanySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const [row] = await db.insert(recruitingCompaniesTable).values(parsed.data).returning();
+    return res.status(201).json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── CONTACTS ─────────────────────────────────────────────────────────────────
+router.get("/recruiting/contacts", async (_req, res) => {
+  try {
+    const rows = await db.select().from(recruitingContactsTable)
+      .orderBy(desc(recruitingContactsTable.updatedAt))
+      .limit(500);
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/recruiting/contacts", async (req, res) => {
+  try {
+    const parsed = insertRecruitingContactSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const [row] = await db.insert(recruitingContactsTable).values(parsed.data).returning();
+    return res.status(201).json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch("/recruiting/contacts/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+    const [row] = await db.update(recruitingContactsTable)
+      .set({ ...req.body, updatedAt: new Date() })
+      .where(eq(recruitingContactsTable.id, id))
+      .returning();
+    return res.json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── ENRICHMENT: APOLLO ───────────────────────────────────────────────────────
+// Match a single person by email or name+company
+router.post("/recruiting/contacts/enrich", async (req, res) => {
+  if (!requireKey(APOLLO_KEY, "apollo", res)) return;
+  const { email, firstName, lastName, organizationDomain, organizationName } = req.body || {};
+  if (!email && !(firstName && (organizationDomain || organizationName))) {
+    return res.status(400).json({ error: "need_email_or_name_plus_company" });
+  }
+  try {
+    const r = await fetch("https://api.apollo.io/api/v1/people/match", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "X-Api-Key": APOLLO_KEY!,
+      },
+      body: JSON.stringify({
+        email,
+        first_name: firstName,
+        last_name: lastName,
+        organization_name: organizationName,
+        domain: organizationDomain,
+        reveal_personal_emails: false,
+      }),
+    });
+    if (!r.ok) {
+      const text = await r.text();
+      return res.status(502).json({ error: "apollo_error", status: r.status, detail: text.slice(0, 500) });
+    }
+    const j: any = await r.json();
+    const p = j.person || {};
+    return res.json({
+      person: {
+        fullName: p.name,
+        firstName: p.first_name,
+        lastName: p.last_name,
+        title: p.title,
+        email: p.email,
+        linkedinUrl: p.linkedin_url,
+        location: [p.city, p.state, p.country].filter(Boolean).join(", "),
+        companyName: p.organization?.name,
+        companyDomain: p.organization?.primary_domain,
+        emailStatus: p.email_status,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// People-search by company / titles (Apollo)
+router.post("/recruiting/contacts/search", async (req, res) => {
+  if (!requireKey(APOLLO_KEY, "apollo", res)) return;
+  const { domain, titles, page = 1, perPage = 10 } = req.body || {};
+  if (!domain) return res.status(400).json({ error: "domain_required" });
+
+  const titlesArr = Array.isArray(titles) ? titles : (titles ? [titles] : undefined);
+
+  try {
+    const r = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY! },
+      body: JSON.stringify({
+        q_organization_domains: domain,
+        person_titles: titlesArr,
+        page,
+        per_page: Math.min(Number(perPage) || 10, 25),
+      }),
+    });
+    if (!r.ok) {
+      const text = await r.text();
+      return res.status(502).json({ error: "apollo_error", status: r.status, detail: text.slice(0, 500) });
+    }
+    const j: any = await r.json();
+    const people = (j.people || []).map((p: any) => ({
+      fullName: p.name,
+      firstName: p.first_name,
+      lastName: p.last_name,
+      title: p.title,
+      email: p.email,
+      linkedinUrl: p.linkedin_url,
+      location: [p.city, p.state, p.country].filter(Boolean).join(", "),
+      companyName: p.organization?.name,
+      companyDomain: p.organization?.primary_domain,
+    }));
+    return res.json({ people, total: j.pagination?.total_entries, page: j.pagination?.page });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── ENRICHMENT: HUNTER ───────────────────────────────────────────────────────
+router.post("/recruiting/contacts/find-email", async (req, res) => {
+  if (!requireKey(HUNTER_KEY, "hunter", res)) return;
+  const { domain, firstName, lastName, fullName } = req.body || {};
+  if (!domain || (!firstName && !fullName)) {
+    return res.status(400).json({ error: "need_domain_and_name" });
+  }
+  const params = new URLSearchParams({ domain, api_key: HUNTER_KEY! });
+  if (firstName) params.set("first_name", firstName);
+  if (lastName) params.set("last_name", lastName);
+  if (fullName && !firstName) params.set("full_name", fullName);
+
+  try {
+    const r = await fetch(`https://api.hunter.io/v2/email-finder?${params}`);
+    if (!r.ok) {
+      const text = await r.text();
+      return res.status(502).json({ error: "hunter_error", status: r.status, detail: text.slice(0, 500) });
+    }
+    const j: any = await r.json();
+    const d = j.data || {};
+    return res.json({
+      person: {
+        fullName: [d.first_name, d.last_name].filter(Boolean).join(" "),
+        firstName: d.first_name,
+        lastName: d.last_name,
+        email: d.email,
+        emailConfidence: d.score,
+        title: d.position,
+        linkedinUrl: d.linkedin_url,
+        companyName: d.company,
+      },
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/recruiting/contacts/domain-search", async (req, res) => {
+  if (!requireKey(HUNTER_KEY, "hunter", res)) return;
+  const { domain, limit = 10 } = req.body || {};
+  if (!domain) return res.status(400).json({ error: "domain_required" });
+
+  const params = new URLSearchParams({
+    domain,
+    api_key: HUNTER_KEY!,
+    limit: String(Math.min(Number(limit) || 10, 25)),
+  });
+  try {
+    const r = await fetch(`https://api.hunter.io/v2/domain-search?${params}`);
+    if (!r.ok) {
+      const text = await r.text();
+      return res.status(502).json({ error: "hunter_error", status: r.status, detail: text.slice(0, 500) });
+    }
+    const j: any = await r.json();
+    const d = j.data || {};
+    return res.json({
+      domain: d.domain,
+      organization: d.organization,
+      emails: (d.emails || []).map((e: any) => ({
+        email: e.value,
+        firstName: e.first_name,
+        lastName: e.last_name,
+        title: e.position,
+        confidence: e.confidence,
+        linkedinUrl: e.linkedin,
+        sources: e.sources?.length || 0,
+      })),
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── PIPELINE ─────────────────────────────────────────────────────────────────
+router.get("/recruiting/pipeline", async (_req, res) => {
+  try {
+    const rows = await db.select({
+      id: recruitingPipelineTable.id,
+      contactId: recruitingPipelineTable.contactId,
+      jobId: recruitingPipelineTable.jobId,
+      stage: recruitingPipelineTable.stage,
+      ownerEmail: recruitingPipelineTable.ownerEmail,
+      lastActivityAt: recruitingPipelineTable.lastActivityAt,
+      contactName: recruitingContactsTable.fullName,
+      contactCompany: recruitingContactsTable.companyName,
+      contactTitle: recruitingContactsTable.title,
+      contactEmail: recruitingContactsTable.email,
+    })
+    .from(recruitingPipelineTable)
+    .leftJoin(recruitingContactsTable, eq(recruitingPipelineTable.contactId, recruitingContactsTable.id))
+    .orderBy(desc(recruitingPipelineTable.lastActivityAt))
+    .limit(500);
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/recruiting/pipeline", async (req, res) => {
+  try {
+    const parsed = insertRecruitingPipelineSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const [row] = await db.insert(recruitingPipelineTable).values(parsed.data).returning();
+    return res.status(201).json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch("/recruiting/pipeline/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+    const [row] = await db.update(recruitingPipelineTable)
+      .set({ ...req.body, lastActivityAt: new Date() })
+      .where(eq(recruitingPipelineTable.id, id))
+      .returning();
+    return res.json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// ── NOTES (polymorphic on contact|company|job) ──────────────────────────────
+router.get("/recruiting/notes", async (req, res) => {
+  const parentType = req.query.parentType as string;
+  const parentId = Number(req.query.parentId);
+  if (!parentType || !parentId) return res.status(400).json({ error: "missing_parent" });
+  try {
+    const rows = await db.select().from(recruitingNotesTable)
+      .where(and(
+        eq(recruitingNotesTable.parentType, parentType),
+        eq(recruitingNotesTable.parentId, parentId),
+      ))
+      .orderBy(desc(recruitingNotesTable.createdAt));
+    return res.json(rows);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+router.post("/recruiting/notes", async (req, res) => {
+  try {
+    const parsed = insertRecruitingNoteSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    const [row] = await db.insert(recruitingNotesTable).values(parsed.data).returning();
+    return res.status(201).json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+export default router;
