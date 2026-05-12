@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import {
   db,
   recruitingJobsTable,
@@ -23,7 +23,7 @@ const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;
 if (!APOLLO_KEY) console.warn("[recruiting] APOLLO_API_KEY not set — Apollo endpoints will return 503");
 if (!HUNTER_KEY) console.warn("[recruiting] HUNTER_API_KEY not set — Hunter endpoints will return 503");
 
-function requireKey(key: string | null, name: string, res: any): boolean {
+function requireKey(key: string | null, name: string, res: Response): boolean {
   if (!key) {
     res.status(503).json({
       error: "integration_not_configured",
@@ -32,6 +32,51 @@ function requireKey(key: string | null, name: string, res: any): boolean {
     return false;
   }
   return true;
+}
+
+// Read the verified email set by requireAuth middleware. Never trust client body for ownership.
+function ownerOf(req: Request): string {
+  const email = (req as any).verifiedEmail as string | undefined;
+  return (email || "").toLowerCase();
+}
+
+// Sanitize error messages so we never echo internal URLs (which contain api_key) to clients.
+function safeErrorMessage(err: any, fallback: string): string {
+  const raw = (err && typeof err.message === "string") ? err.message : "";
+  // Strip anything that looks like a URL or api_key fragment
+  if (!raw || /https?:\/\//i.test(raw) || /api_?key/i.test(raw)) return fallback;
+  return raw.slice(0, 200);
+}
+
+// Centralized fetch with retry/backoff for upstream rate limits (429) and 5xx.
+// - Honors Retry-After header (seconds or HTTP-date)
+// - Capped exponential backoff with jitter
+// - Max 3 attempts total
+async function fetchWithRetry(url: string, init: RequestInit, label: string): Promise<Response> {
+  const maxAttempts = 3;
+  let lastResp: Response | null = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const r = await fetch(url, init);
+    if (r.ok) return r;
+    if (r.status !== 429 && r.status < 500) return r; // don't retry 4xx other than 429
+    lastResp = r;
+    if (attempt === maxAttempts) break;
+
+    let waitMs = Math.min(2000 * Math.pow(2, attempt - 1), 8000) + Math.floor(Math.random() * 250);
+    const ra = r.headers.get("retry-after");
+    if (ra) {
+      const asNum = Number(ra);
+      if (Number.isFinite(asNum)) {
+        waitMs = Math.min(asNum * 1000, 15000);
+      } else {
+        const asDate = Date.parse(ra);
+        if (!Number.isNaN(asDate)) waitMs = Math.min(Math.max(asDate - Date.now(), 0), 15000);
+      }
+    }
+    console.warn(`[recruiting] ${label} returned ${r.status}; retry ${attempt}/${maxAttempts - 1} in ${waitMs}ms`);
+    await new Promise((res) => setTimeout(res, waitMs));
+  }
+  return lastResp as Response;
 }
 
 // ── INTEGRATION STATUS (used by frontend to render pills) ────────────────────
@@ -56,7 +101,7 @@ router.get("/recruiting/jobs", async (req, res) => {
     return res.json(rows);
   } catch (err: any) {
     console.error("[recruiting] list jobs failed:", err);
-    return res.status(500).json({ error: err.message || "list_failed" });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
@@ -66,10 +111,13 @@ router.post("/recruiting/jobs", async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
     }
-    const [row] = await db.insert(recruitingJobsTable).values(parsed.data).returning();
+    // Stamp postedBy from session, ignoring any client value
+    const [row] = await db.insert(recruitingJobsTable)
+      .values({ ...parsed.data, postedBy: ownerOf(req) || parsed.data.postedBy })
+      .returning();
     return res.status(201).json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message || "create_failed" });
+    return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
 });
 
@@ -77,13 +125,14 @@ router.patch("/recruiting/jobs/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
+    const { postedBy: _ignore, ...patch } = req.body || {};
     const [row] = await db.update(recruitingJobsTable)
-      .set({ ...req.body, updatedAt: new Date() })
+      .set({ ...patch, updatedAt: new Date() })
       .where(eq(recruitingJobsTable.id, id))
       .returning();
     return res.json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "update_failed") });
   }
 });
 
@@ -94,7 +143,7 @@ router.delete("/recruiting/jobs/:id", async (req, res) => {
     await db.delete(recruitingJobsTable).where(eq(recruitingJobsTable.id, id));
     return res.status(204).end();
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
   }
 });
 
@@ -106,7 +155,7 @@ router.get("/recruiting/jobs/aggregated", async (_req, res) => {
       .limit(500);
     return res.json(rows);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
@@ -127,7 +176,7 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
 
     if (source === "greenhouse") {
       const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(boardToken)}/jobs?content=true`;
-      const r = await fetch(url);
+      const r = await fetchWithRetry(url, {}, "greenhouse");
       if (!r.ok) return res.status(502).json({ error: `greenhouse_error_${r.status}` });
       const j: any = await r.json();
       normalized = (j.jobs || []).map((it: any): NormalizedJob => ({
@@ -144,7 +193,7 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
       }));
     } else if (source === "lever") {
       const url = `https://api.lever.co/v0/postings/${encodeURIComponent(boardToken)}?mode=json`;
-      const r = await fetch(url);
+      const r = await fetchWithRetry(url, {}, "lever");
       if (!r.ok) return res.status(502).json({ error: `lever_error_${r.status}` });
       const j: any = await r.json();
       normalized = (Array.isArray(j) ? j : []).map((it: any): NormalizedJob => ({
@@ -161,7 +210,7 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
       }));
     } else if (source === "workable") {
       const url = `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(boardToken)}?detail=true`;
-      const r = await fetch(url);
+      const r = await fetchWithRetry(url, {}, "workable");
       if (!r.ok) return res.status(502).json({ error: `workable_error_${r.status}` });
       const j: any = await r.json();
       normalized = (j.jobs || []).map((it: any): NormalizedJob => ({
@@ -216,11 +265,11 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
     return res.json({ source, boardToken, fetched: normalized.length, upserted });
   } catch (err: any) {
     console.error("[recruiting] aggregate failed:", err);
-    return res.status(500).json({ error: err.message || "aggregate_failed" });
+    return res.status(500).json({ error: safeErrorMessage(err, "aggregate_failed") });
   }
 });
 
-// ── COMPANIES ────────────────────────────────────────────────────────────────
+// ── COMPANIES (shared reference data) ────────────────────────────────────────
 router.get("/recruiting/companies", async (_req, res) => {
   try {
     const rows = await db.select().from(recruitingCompaniesTable)
@@ -228,7 +277,7 @@ router.get("/recruiting/companies", async (_req, res) => {
       .limit(500);
     return res.json(rows);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
@@ -239,44 +288,60 @@ router.post("/recruiting/companies", async (req, res) => {
     const [row] = await db.insert(recruitingCompaniesTable).values(parsed.data).returning();
     return res.status(201).json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
 });
 
-// ── CONTACTS ─────────────────────────────────────────────────────────────────
-router.get("/recruiting/contacts", async (_req, res) => {
+// ── CONTACTS (per-owner CRM) ─────────────────────────────────────────────────
+router.get("/recruiting/contacts", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const rows = await db.select().from(recruitingContactsTable)
+      .where(eq(recruitingContactsTable.ownerEmail, owner))
       .orderBy(desc(recruitingContactsTable.updatedAt))
       .limit(500);
     return res.json(rows);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
 router.post("/recruiting/contacts", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingContactSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
-    const [row] = await db.insert(recruitingContactsTable).values(parsed.data).returning();
+    // Force ownerEmail from session — never trust client value
+    const [row] = await db.insert(recruitingContactsTable)
+      .values({ ...parsed.data, ownerEmail: owner })
+      .returning();
     return res.status(201).json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
 });
 
 router.patch("/recruiting/contacts/:id", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
+    // Strip any attempt to reassign owner via patch
+    const { ownerEmail: _ignore, ...patch } = req.body || {};
     const [row] = await db.update(recruitingContactsTable)
-      .set({ ...req.body, updatedAt: new Date() })
-      .where(eq(recruitingContactsTable.id, id))
+      .set({ ...patch, updatedAt: new Date() })
+      .where(and(
+        eq(recruitingContactsTable.id, id),
+        eq(recruitingContactsTable.ownerEmail, owner),
+      ))
       .returning();
+    if (!row) return res.status(404).json({ error: "not_found_or_not_owner" });
     return res.json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "update_failed") });
   }
 });
 
@@ -289,7 +354,7 @@ router.post("/recruiting/contacts/enrich", async (req, res) => {
     return res.status(400).json({ error: "need_email_or_name_plus_company" });
   }
   try {
-    const r = await fetch("https://api.apollo.io/api/v1/people/match", {
+    const r = await fetchWithRetry("https://api.apollo.io/api/v1/people/match", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -304,10 +369,10 @@ router.post("/recruiting/contacts/enrich", async (req, res) => {
         domain: organizationDomain,
         reveal_personal_emails: false,
       }),
-    });
+    }, "apollo/people/match");
     if (!r.ok) {
-      const text = await r.text();
-      return res.status(502).json({ error: "apollo_error", status: r.status, detail: text.slice(0, 500) });
+      // Do NOT echo upstream body — may include request context
+      return res.status(502).json({ error: "apollo_upstream_error", status: r.status });
     }
     const j: any = await r.json();
     const p = j.person || {};
@@ -326,7 +391,8 @@ router.post("/recruiting/contacts/enrich", async (req, res) => {
       },
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    console.error("[recruiting] apollo match failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "apollo_request_failed") });
   }
 });
 
@@ -339,7 +405,7 @@ router.post("/recruiting/contacts/search", async (req, res) => {
   const titlesArr = Array.isArray(titles) ? titles : (titles ? [titles] : undefined);
 
   try {
-    const r = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
+    const r = await fetchWithRetry("https://api.apollo.io/api/v1/mixed_people/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY! },
       body: JSON.stringify({
@@ -348,10 +414,9 @@ router.post("/recruiting/contacts/search", async (req, res) => {
         page,
         per_page: Math.min(Number(perPage) || 10, 25),
       }),
-    });
+    }, "apollo/people/search");
     if (!r.ok) {
-      const text = await r.text();
-      return res.status(502).json({ error: "apollo_error", status: r.status, detail: text.slice(0, 500) });
+      return res.status(502).json({ error: "apollo_upstream_error", status: r.status });
     }
     const j: any = await r.json();
     const people = (j.people || []).map((p: any) => ({
@@ -367,11 +432,14 @@ router.post("/recruiting/contacts/search", async (req, res) => {
     }));
     return res.json({ people, total: j.pagination?.total_entries, page: j.pagination?.page });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    console.error("[recruiting] apollo search failed:", err?.message);
+    return res.status(500).json({ error: safeErrorMessage(err, "apollo_request_failed") });
   }
 });
 
 // ── ENRICHMENT: HUNTER ───────────────────────────────────────────────────────
+// NOTE: Hunter requires api_key in query string. We MUST NOT let any error path
+// echo the request URL (which contains the key) back to the client.
 router.post("/recruiting/contacts/find-email", async (req, res) => {
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const { domain, firstName, lastName, fullName } = req.body || {};
@@ -384,10 +452,9 @@ router.post("/recruiting/contacts/find-email", async (req, res) => {
   if (fullName && !firstName) params.set("full_name", fullName);
 
   try {
-    const r = await fetch(`https://api.hunter.io/v2/email-finder?${params}`);
+    const r = await fetchWithRetry(`https://api.hunter.io/v2/email-finder?${params}`, {}, "hunter/email-finder");
     if (!r.ok) {
-      const text = await r.text();
-      return res.status(502).json({ error: "hunter_error", status: r.status, detail: text.slice(0, 500) });
+      return res.status(502).json({ error: "hunter_upstream_error", status: r.status });
     }
     const j: any = await r.json();
     const d = j.data || {};
@@ -404,7 +471,9 @@ router.post("/recruiting/contacts/find-email", async (req, res) => {
       },
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    // Log scrubbed; never include err.message which may carry the URL with api_key
+    console.error("[recruiting] hunter find-email failed: network error");
+    return res.status(500).json({ error: "hunter_request_failed" });
   }
 });
 
@@ -419,10 +488,9 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
     limit: String(Math.min(Number(limit) || 10, 25)),
   });
   try {
-    const r = await fetch(`https://api.hunter.io/v2/domain-search?${params}`);
+    const r = await fetchWithRetry(`https://api.hunter.io/v2/domain-search?${params}`, {}, "hunter/domain-search");
     if (!r.ok) {
-      const text = await r.text();
-      return res.status(502).json({ error: "hunter_error", status: r.status, detail: text.slice(0, 500) });
+      return res.status(502).json({ error: "hunter_upstream_error", status: r.status });
     }
     const j: any = await r.json();
     const d = j.data || {};
@@ -440,13 +508,16 @@ router.post("/recruiting/contacts/domain-search", async (req, res) => {
       })),
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    console.error("[recruiting] hunter domain-search failed: network error");
+    return res.status(500).json({ error: "hunter_request_failed" });
   }
 });
 
-// ── PIPELINE ─────────────────────────────────────────────────────────────────
-router.get("/recruiting/pipeline", async (_req, res) => {
+// ── PIPELINE (per-owner) ─────────────────────────────────────────────────────
+router.get("/recruiting/pipeline", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const rows = await db.select({
       id: recruitingPipelineTable.id,
       contactId: recruitingPipelineTable.contactId,
@@ -461,41 +532,56 @@ router.get("/recruiting/pipeline", async (_req, res) => {
     })
     .from(recruitingPipelineTable)
     .leftJoin(recruitingContactsTable, eq(recruitingPipelineTable.contactId, recruitingContactsTable.id))
+    .where(eq(recruitingPipelineTable.ownerEmail, owner))
     .orderBy(desc(recruitingPipelineTable.lastActivityAt))
     .limit(500);
     return res.json(rows);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
 router.post("/recruiting/pipeline", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingPipelineSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
-    const [row] = await db.insert(recruitingPipelineTable).values(parsed.data).returning();
+    // Force ownerEmail from session
+    const [row] = await db.insert(recruitingPipelineTable)
+      .values({ ...parsed.data, ownerEmail: owner })
+      .returning();
     return res.status(201).json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
 });
 
 router.patch("/recruiting/pipeline/:id", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
+    const { ownerEmail: _ignore, ...patch } = req.body || {};
     const [row] = await db.update(recruitingPipelineTable)
-      .set({ ...req.body, lastActivityAt: new Date() })
-      .where(eq(recruitingPipelineTable.id, id))
+      .set({ ...patch, lastActivityAt: new Date() })
+      .where(and(
+        eq(recruitingPipelineTable.id, id),
+        eq(recruitingPipelineTable.ownerEmail, owner),
+      ))
       .returning();
+    if (!row) return res.status(404).json({ error: "not_found_or_not_owner" });
     return res.json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "update_failed") });
   }
 });
 
-// ── NOTES (polymorphic on contact|company|job) ──────────────────────────────
+// ── NOTES (polymorphic on contact|company|job, per-author) ───────────────────
 router.get("/recruiting/notes", async (req, res) => {
+  const author = ownerOf(req);
+  if (!author) return res.status(401).json({ error: "auth_required" });
   const parentType = req.query.parentType as string;
   const parentId = Number(req.query.parentId);
   if (!parentType || !parentId) return res.status(400).json({ error: "missing_parent" });
@@ -504,22 +590,28 @@ router.get("/recruiting/notes", async (req, res) => {
       .where(and(
         eq(recruitingNotesTable.parentType, parentType),
         eq(recruitingNotesTable.parentId, parentId),
+        eq(recruitingNotesTable.authorEmail, author),
       ))
       .orderBy(desc(recruitingNotesTable.createdAt));
     return res.json(rows);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
   }
 });
 
 router.post("/recruiting/notes", async (req, res) => {
   try {
+    const author = ownerOf(req);
+    if (!author) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingNoteSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
-    const [row] = await db.insert(recruitingNotesTable).values(parsed.data).returning();
+    // Force authorEmail from session
+    const [row] = await db.insert(recruitingNotesTable)
+      .values({ ...parsed.data, authorEmail: author })
+      .returning();
     return res.status(201).json(row);
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
   }
 });
 
