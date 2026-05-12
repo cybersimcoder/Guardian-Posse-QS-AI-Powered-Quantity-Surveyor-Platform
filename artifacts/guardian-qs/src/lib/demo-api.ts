@@ -296,7 +296,7 @@ const RECOMMEND_CALCULATORS = {
     { slug: "sample-size-calculator",title: "Sample Size Calc",         rationale: "Determine N per survey unit (LBGR, σ, α/β).",                            preFill: {} },
     { slug: "alara-calculator",      title: "ALARA Dose Estimator",     rationale: "Project hot-work collective dose against 1,000 mrem budget.",            preFill: {} },
     { slug: "shielding-calculator",  title: "Shielding Calculator",     rationale: "Cask shielding for ISFSI transfer (March 2026).",                        preFill: {} },
-    { slug: "evm-calculator",        title: "EVM Calculator",           rationale: "Current SPI 0.894, CPI 0.934 — recompute with latest period data.",      preFill: {} },
+    { slug: "evm-dashboard",         title: "EVM Dashboard",            rationale: "Current SPI 0.894, CPI 0.934 — recompute with latest period data.",      preFill: {} },
   ],
 };
 
