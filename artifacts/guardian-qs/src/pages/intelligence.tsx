@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import {
   Camera, Brain, Calculator, FileText, Lock, BookOpen,
   ArrowRight, ShieldCheck, Activity, CheckCircle2, Sparkles,
-  Network, Shapes, GitBranch, KeySquare,
+  Network, Shapes, GitBranch, KeySquare, Boxes,
 } from "lucide-react";
 import { POSTS } from "./blogs";
 
@@ -398,7 +398,10 @@ export default function IntelligenceShowcase() {
         </div>
 
         <div style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 320px))",
+          justifyContent: "center",
+          gap: 16,
         }}>
           {[
             {
@@ -420,6 +423,11 @@ export default function IntelligenceShowcase() {
               icon: KeySquare, color: gold, std: "SHA-256 · Merkle root",
               title: "Tamper-Evident Receipts",
               body: "Each shape-validated value is hashed into a Merkle tree, and the root accompanies the report. Auditors verify the root against the evidence bundle and re-derive any branch on their own machine.",
+            },
+            {
+              icon: Boxes, color: gold, std: "Map · Reduce · Verify",
+              title: "Sharded Analysis",
+              body: "No single LLM call is trusted with a whole document, panorama or calc set. Inputs are split into clause- or tile-level shards; each shard runs its own SHACL-gated 4× consensus and emits its own receipt. Failed shards are quarantined and surfaced — they cannot silently fold into the Merkle root that seals the report.",
             },
           ].map((c) => {
             const Ico = c.icon;
@@ -460,10 +468,12 @@ export default function IntelligenceShowcase() {
           <ShieldCheck size={16} color={gold} style={{ flex: "0 0 auto" }} />
           <span>
             <strong style={{ color: text }}>What this means in a partner conversation:</strong>{" "}
-            when an auditor or regulator asks <em>"how do you know that number is right?"</em> the answer
-            isn't a screenshot — it's the constraint shape that gated it, the provenance chain that
-            produced it, and the SHA-256 root that seals it, all shipped in the evidence bundle alongside
-            the report.
+            when an auditor asks <em>"how do you know that number is right?"</em> the answer isn't a
+            screenshot — it's the constraint shape that gated it, the provenance chain that produced
+            it, and the SHA-256 root that seals it.{" "}
+            <strong style={{ color: text }}>And no single LLM call is trusted with the whole answer</strong>
+            {" "}— every claim is one verifiable shard inside the Merkle tree, shipped in the evidence
+            bundle alongside the report.
           </span>
         </div>
       </section>
