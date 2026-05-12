@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { isDemoMode, DEMO_SCHEDULE_SNAPSHOT } from "@/lib/demo-data";
 
 const API_BASE = getApiBase();
 
@@ -478,6 +479,19 @@ export default function ScheduleSnapshot() {
 
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+
+      // ── Demo mode short-circuit ───────────────────────────────────────────
+      // The /api/documents/parse-* endpoints require a valid JWT; the demo
+      // session uses a synthetic "demo-bypass-token" that the server rejects
+      // with 401. Instead of letting the prospect hit a "Parse failed: 401"
+      // dead-end, return a realistic Elk Creek decommissioning schedule so
+      // they see every panel of the UI light up — exactly what they would
+      // get with a paid account.
+      if (isDemoMode()) {
+        await new Promise(r => setTimeout(r, 700)); // brief simulated parse
+        setResult({ ...DEMO_SCHEDULE_SNAPSHOT, filename: file.name });
+        return;
+      }
 
       if (ext === "xer") {
         const text = await file.text();
