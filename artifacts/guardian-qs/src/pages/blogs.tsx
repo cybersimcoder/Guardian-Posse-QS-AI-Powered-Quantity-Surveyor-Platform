@@ -8,7 +8,7 @@ interface Post {
   relatedTool?: { label: string; path: string };
 }
 
-const POSTS: Post[] = [
+export const POSTS: Post[] = [
   { slug: "kojie-works-platform-integration-autospec-guardian-qs", title: "One Project, Three Tools: How Kojie.works Connects AutoSpec, Kojie Tools, and Guardian QS", category: "Software", readTime: "6 min read" },
   { slug: "marssim-software-2026",                       title: "The Only Purpose-Built MARSSIM Final Status Survey Software in 2026",                              category: "Software",           readTime: "8 min read" },
   { slug: "dcgl-calculator-guide",                       title: "DCGL Calculator for C-14 and H-3: NRC Unrestricted Release Criteria Explained",                   category: "Nuclear — Technical", readTime: "10 min read", relatedTool: { label: "DCGL Calculator", path: "dcgl-calculator" } },

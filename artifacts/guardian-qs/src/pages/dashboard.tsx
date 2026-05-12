@@ -148,6 +148,28 @@ export default function Dashboard() {
         ]}
       />
     <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Partner-facing entry: links to the Intelligence Layer showcase */}
+      <Link
+        href="/intelligence"
+        data-testid="dashboard-intelligence-cta"
+        className="block rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 via-transparent to-primary/5 px-6 py-5 hover:border-amber-500/40 transition-colors group"
+      >
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">KOJIE.WORKS · INTELLIGENCE LAYER</div>
+            <div className="font-display text-xl text-foreground">
+              Engineering reports you can <em className="text-amber-400 not-italic">prove</em>, not just print.
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              4× AI consensus · sha256 receipts · 24/7 reg monitor · 216+ calculators · 30+ regulations
+            </div>
+          </div>
+          <div className="text-sm font-mono text-primary group-hover:translate-x-1 transition-transform">
+            See how it works →
+          </div>
+        </div>
+      </Link>
+
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">Active Projects</h1>

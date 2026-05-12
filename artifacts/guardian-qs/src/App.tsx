@@ -8,6 +8,7 @@ import { logNav } from "@/lib/api";
 
 import { PaywallGate } from "@/components/PaywallGate";
 import Dashboard from "@/pages/dashboard";
+import IntelligenceShowcase from "@/pages/intelligence";
 import ProjectDetail from "@/pages/project/index";
 import ProjectPhotos from "@/pages/project/photos";
 import AskQuestion from "@/pages/project/ask";
@@ -103,6 +104,7 @@ function Router() {
       <NavLogger />
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/intelligence" component={IntelligenceShowcase} />
         
         {/* Project Specific Routes */}
         <Route path="/projects/:id" component={ProjectDetail} />

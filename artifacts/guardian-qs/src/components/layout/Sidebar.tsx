@@ -341,6 +341,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Platform",
       color: "default",
       items: [
+        { name: "How It Works",   path: "/intelligence", icon: Sparkles },
         { name: "All Projects",   path: "/",            icon: LayoutDashboard },
         { name: "System Reports", path: "/reports",     icon: FileText },
         { name: "Project Calendar", path: "/calendar",  icon: CalendarDays },

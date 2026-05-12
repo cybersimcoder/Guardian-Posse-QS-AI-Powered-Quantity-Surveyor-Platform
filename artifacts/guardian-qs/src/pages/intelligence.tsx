@@ -1,0 +1,456 @@
+import { Link } from "wouter";
+import {
+  Camera, Brain, Calculator, FileText, Lock, BookOpen,
+  ArrowRight, ShieldCheck, Activity, CheckCircle2, Sparkles,
+} from "lucide-react";
+import { POSTS } from "./blogs";
+
+// Single source of truth for the article count surfaced on the showcase.
+const BLOG_COUNT = POSTS.length;
+
+const teal = "#00c8a0";
+const gold = "#d4a843";
+const bg = "#080b0d";
+const card = "#0f1316";
+const border = "rgba(255,255,255,0.08)";
+const muted = "rgba(255,255,255,0.55)";
+const text = "rgba(255,255,255,0.92)";
+
+// ── Headline counts (sourced from real fixtures elsewhere in the codebase) ──
+const STATS = [
+  { value: "216+", label: "Engineering calculators",  sub: "across 22 disciplines" },
+  { value: "30+",  label: "Regulations covered",       sub: "NRC · MARSSIM · NUREG · CFR" },
+  { value: String(BLOG_COUNT), label: "Technical articles", sub: "MARSSIM · DCGL · ALARA · LLW" },
+  { value: "24/7", label: "Verifiable monitoring",     sub: "sha256-receipted audit chain" },
+];
+
+// ── Circular flow nodes (6 stations) ────────────────────────────────────────
+type Node = { id: string; label: string; icon: React.ElementType; color: string };
+const NODES: Node[] = [
+  { id: "capture",  label: "Capture",   icon: Camera,      color: teal },
+  { id: "analyze",  label: "Analyze",   icon: Brain,       color: teal },
+  { id: "calculate",label: "Calculate", icon: Calculator,  color: teal },
+  { id: "report",   label: "Report",    icon: FileText,    color: gold },
+  { id: "audit",    label: "Audit",     icon: Lock,        color: gold },
+  { id: "regs",     label: "Regs",      icon: BookOpen,    color: gold },
+];
+
+const NODE_COPY: Record<string, string> = {
+  capture:  "360° panoramas, drone passes, instrument logs — uploaded with chain-of-custody.",
+  analyze:  "4× independent AI agents reach consensus (κ ≥ 0.75, CV ≤ 1.0%) on every measurement.",
+  calculate:"DCGL, WRS, Sign Test, MDA, ALARA, sample size — 216+ calculators run on consensus data.",
+  report:   "MARSSIM FSS, License Termination, EVM, NCR — partner-grade PDFs with cited sources.",
+  audit:    "Every calculation is sha256-receipted into a tamper-evident chain — re-derivable on demand.",
+  regs:     "NRC NUREG-1757 / 1575, MARSSIM, 10 CFR 20.1402 / 61.55 — feeds back into 24/7 monitoring.",
+};
+
+// ── Sample regs strip (canonical list mirrored from RegAssist) ──────────────
+const REGS = [
+  "NRC NUREG-1757", "NRC NUREG-1575", "MARSSIM Ch. 4–9",
+  "10 CFR 20.1402", "10 CFR 20.1201", "10 CFR 61.55",
+  "NUREG/CR-5512", "NRC RG 1.86", "DOE-STD-1120",
+  "EPA RML",
+];
+
+// ── Featured blogs (top 4 from blogs.tsx) ───────────────────────────────────
+const FEATURED_BLOGS = [
+  { slug: "marssim-software-2026",                title: "The Only Purpose-Built MARSSIM FSS Software in 2026", read: "8 min", tag: "Software" },
+  { slug: "dcgl-calculator-guide",                title: "DCGL for C-14 and H-3: NRC Unrestricted Release Explained", read: "10 min", tag: "Technical" },
+  { slug: "nrc-license-termination-checklist",    title: "NRC License Termination — the 14-Step Checklist (10 CFR 20.1402)", read: "9 min", tag: "Regulatory" },
+  { slug: "photographic-evidence-nuclear-decommissioning", title: "Photographic Evidence: What NRC Expects, How AI Vision Quantifies It", read: "9 min", tag: "Documentation" },
+];
+
+// ── Sample reports the platform produces (links to demo project 1) ──────────
+const SAMPLE_REPORTS = [
+  { title: "MARSSIM Final Status Survey",     desc: "Class 1 / 2 / 3 unit pack with WRS · Sign Test · EMC verdicts", to: "/projects/1/marssim" },
+  { title: "License Termination Report",      desc: "Full NRC submittal with DCGL, dose, and sha256 receipts",       to: "/license-termination-report" },
+  { title: "Risk Register & EVM Snapshot",    desc: "BAC / EV / SPI / CPI with Monte Carlo schedule risk overlay",   to: "/projects/1/risk-report" },
+  { title: "Photo Library → Measurement Log", desc: "Panorama atlas tied to 2,891 verified field measurements",      to: "/projects/1/photos" },
+];
+
+// ── Circular Flow SVG component ─────────────────────────────────────────────
+function CircularFlow() {
+  const size = 560;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r  = 200;
+
+  // place 6 nodes evenly, starting at top
+  const positions = NODES.map((n, i) => {
+    const angle = (-90 + i * 60) * (Math.PI / 180);
+    return { ...n, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), angle };
+  });
+
+  return (
+    <div style={{ display: "flex", justifyContent: "center", padding: "16px 0" }}>
+      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: "100%", maxWidth: 560, height: "auto" }}>
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stopColor={teal} stopOpacity="0.55" />
+            <stop offset="100%" stopColor={gold} stopOpacity="0.55" />
+          </linearGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill={gold} opacity="0.9" />
+          </marker>
+        </defs>
+
+        {/* Outer ring */}
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" strokeDasharray="3 6" />
+
+        {/* Center hub */}
+        <circle cx={cx} cy={cy} r="58" fill={card} stroke={teal} strokeWidth="1" opacity="0.9" />
+        <text x={cx} y={cy - 6}  textAnchor="middle" fill={gold} fontSize="13" fontFamily="serif" fontStyle="italic">verify,</text>
+        <text x={cx} y={cy + 12} textAnchor="middle" fill={text} fontSize="12" letterSpacing="2">NOT TRUST</text>
+        <text x={cx} y={cy + 30} textAnchor="middle" fill={muted} fontSize="9"  letterSpacing="1.5">CONSENSUS · κ ≥ 0.75</text>
+
+        {/* Arrows between nodes (clockwise) */}
+        {positions.map((p, i) => {
+          const next = positions[(i + 1) % positions.length];
+          const a1 = Math.atan2(p.y - cy, p.x - cx);
+          const a2 = Math.atan2(next.y - cy, next.x - cx);
+          // pull arrow start/end inward by 44px (node radius) along the ring tangent
+          const inset = 0.21; // radians, ~12°
+          const sx = cx + (r) * Math.cos(a1 + inset);
+          const sy = cy + (r) * Math.sin(a1 + inset);
+          const ex = cx + (r) * Math.cos(a2 - inset);
+          const ey = cy + (r) * Math.sin(a2 - inset);
+          // bezier control point pushed slightly outward.
+          // Unwrap a2 around a1 so the midpoint stays on the *short* arc;
+          // without this, the 150°→-150° segment (node 5→6) computes a
+          // midpoint on the wrong side of the circle and the arc collapses inward.
+          let a2u = a2;
+          if (a2u - a1 >  Math.PI) a2u -= 2 * Math.PI;
+          if (a2u - a1 < -Math.PI) a2u += 2 * Math.PI;
+          const mid = (a1 + a2u) / 2;
+          const bulge = r + 18;
+          const bx = cx + bulge * Math.cos(mid);
+          const by = cy + bulge * Math.sin(mid);
+          return (
+            <path key={`arc-${i}`} d={`M ${sx} ${sy} Q ${bx} ${by} ${ex} ${ey}`}
+                  fill="none" stroke={gold} strokeOpacity="0.45" strokeWidth="1.25"
+                  markerEnd="url(#arrow)" />
+          );
+        })}
+
+        {/* Nodes */}
+        {positions.map((p) => {
+          const Ico = p.icon;
+          // label position pushed outward of the node
+          const lx = cx + (r + 70) * Math.cos(p.angle);
+          const ly = cy + (r + 70) * Math.sin(p.angle);
+          return (
+            <g key={p.id}>
+              <circle cx={p.x} cy={p.y} r="42" fill={card} stroke={p.color} strokeWidth="1.5" />
+              <foreignObject x={p.x - 14} y={p.y - 14} width="28" height="28">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 28, height: 28, color: p.color }}>
+                  <Ico size={22} />
+                </div>
+              </foreignObject>
+              <text x={lx} y={ly} textAnchor="middle" fill={text} fontSize="14"
+                    fontFamily="serif" fontWeight={600}>{p.label}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+export default function IntelligenceShowcase() {
+  return (
+    <div style={{ background: bg, minHeight: "100vh", color: text, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      {/* ── Hero ───────────────────────────────────────────────────────── */}
+      <section style={{ padding: "64px 32px 40px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{
+          display: "inline-flex", alignItems: "center", gap: 10,
+          padding: "6px 14px", borderRadius: 999,
+          border: `1px solid ${gold}40`, background: `${gold}0c`,
+          fontSize: 11, letterSpacing: "0.18em", color: gold, marginBottom: 28,
+        }}>
+          <span style={{ width: 6, height: 6, borderRadius: 999, background: gold }} />
+          KOJIE.WORKS · NUCLEAR D&D INTELLIGENCE LAYER
+        </div>
+
+        <h1 style={{
+          fontFamily: "'Cormorant Garamond', 'Times New Roman', serif",
+          fontSize: "clamp(40px, 6vw, 72px)", lineHeight: 1.05,
+          fontWeight: 500, margin: "0 0 24px", letterSpacing: "-0.01em",
+        }}>
+          Engineering reports you can{" "}
+          <em style={{ color: gold, fontStyle: "italic" }}>prove</em>,
+          <br />not just print.
+        </h1>
+
+        <p style={{ fontSize: 18, lineHeight: 1.55, color: muted, maxWidth: 720, margin: "0 0 36px" }}>
+          Kojie.works is the only nuclear decommissioning platform whose every measurement is anchored in
+          <strong style={{ color: text }}> 4× AI consensus</strong>, every calculation is
+          <strong style={{ color: text }}> sha256-receipted</strong>, and every regulation is
+          <strong style={{ color: text }}> live-monitored 24/7</strong> — so any auditor can re-derive the
+          proof on demand.
+        </p>
+
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 56 }}>
+          <Link href="/projects/1" style={{
+            padding: "14px 26px", borderRadius: 12, background: teal, color: bg,
+            fontWeight: 700, fontSize: 14, textDecoration: "none",
+            display: "inline-flex", alignItems: "center", gap: 10,
+            letterSpacing: "0.03em",
+          }}>
+            See a live demo project <ArrowRight size={16} />
+          </Link>
+          <Link href="/command-log" style={{
+            padding: "14px 26px", borderRadius: 12, background: "transparent",
+            color: text, fontWeight: 600, fontSize: 14, textDecoration: "none",
+            display: "inline-flex", alignItems: "center", gap: 10,
+            border: `1px solid ${border}`,
+          }}>
+            View the math <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        {/* Stat block */}
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 24, padding: "28px 0", borderTop: `1px solid ${border}`, borderBottom: `1px solid ${border}`,
+        }}>
+          {STATS.map((s) => (
+            <div key={s.label} style={{ textAlign: "left" }}>
+              <div style={{
+                fontFamily: "'Cormorant Garamond', serif", fontSize: 52,
+                fontWeight: 500, color: gold, lineHeight: 1, marginBottom: 8,
+              }}>{s.value}</div>
+              <div style={{ fontSize: 11, letterSpacing: "0.16em", color: muted, textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
+              <div style={{ fontSize: 12, color: muted, opacity: 0.75 }}>{s.sub}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Circular flow diagram ─────────────────────────────────────── */}
+      <section style={{ padding: "56px 32px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 12 }}>HOW IT WORKS</div>
+          <h2 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 40, fontWeight: 500,
+            margin: "0 0 12px",
+          }}>
+            One closed loop. <em style={{ color: gold }}>Six stations.</em>
+          </h2>
+          <p style={{ color: muted, maxWidth: 580, margin: "0 auto", fontSize: 15 }}>
+            Field capture flows into AI consensus, then into calculators, then into reports — every step
+            sha256-receipted into the audit chain, then fed back into the regulatory monitor.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
+          gap: 32, alignItems: "center",
+        }}>
+          <CircularFlow />
+          <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {NODES.map((n, i) => {
+              const Ico = n.icon;
+              return (
+                <li key={n.id} style={{
+                  display: "flex", gap: 16, padding: "14px 0",
+                  borderBottom: i < NODES.length - 1 ? `1px solid ${border}` : "none",
+                }}>
+                  <div style={{
+                    flex: "0 0 44px", width: 44, height: 44, borderRadius: 12,
+                    background: card, border: `1px solid ${n.color}`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: n.color,
+                  }}>
+                    <Ico size={22} />
+                  </div>
+                  <div>
+                    <div style={{
+                      fontFamily: "'Cormorant Garamond', serif", fontSize: 22,
+                      fontWeight: 600, marginBottom: 4, color: text,
+                    }}>
+                      {String(i + 1).padStart(2, "0")} · {n.label}
+                    </div>
+                    <div style={{ fontSize: 14, color: muted, lineHeight: 1.5 }}>
+                      {NODE_COPY[n.id]}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Sample reports the platform produces ──────────────────────── */}
+      <section style={{ padding: "56px 32px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{ marginBottom: 28 }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 10 }}>WHAT IT PRODUCES</div>
+          <h2 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 36, fontWeight: 500,
+            margin: 0,
+          }}>
+            From <em style={{ color: gold }}>panorama</em> to partner-grade report.
+          </h2>
+        </div>
+
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: 16,
+        }}>
+          {SAMPLE_REPORTS.map((r) => (
+            <Link key={r.to} href={r.to}
+              style={{
+                display: "block", padding: 20, borderRadius: 14,
+                background: card, border: `1px solid ${border}`,
+                textDecoration: "none", color: text,
+                transition: "border-color 120ms, transform 120ms",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = `${teal}66`; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = border; }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
+                <FileText size={20} color={teal} />
+                <ArrowRight size={16} color={muted} />
+              </div>
+              <div style={{
+                fontFamily: "'Cormorant Garamond', serif", fontSize: 20,
+                fontWeight: 600, marginBottom: 8, lineHeight: 1.2,
+              }}>{r.title}</div>
+              <div style={{ fontSize: 13, color: muted, lineHeight: 1.45 }}>{r.desc}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 24/7 monitoring + regs strip ───────────────────────────────── */}
+      <section style={{ padding: "56px 32px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{
+          background: card, border: `1px solid ${border}`,
+          borderRadius: 18, padding: 36, position: "relative", overflow: "hidden",
+        }}>
+          <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 20 }}>
+            <span style={{
+              display: "inline-flex", width: 10, height: 10, borderRadius: 999,
+              background: teal, boxShadow: `0 0 10px ${teal}`,
+            }} />
+            <span style={{ fontSize: 11, letterSpacing: "0.18em", color: teal }}>
+              24/7 REGULATORY MONITOR · ACTIVE
+            </span>
+          </div>
+
+          <h3 style={{
+            fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500,
+            margin: "0 0 14px",
+          }}>
+            Compliance you can <em style={{ color: gold }}>re-derive on demand.</em>
+          </h3>
+
+          <p style={{ color: muted, maxWidth: 720, fontSize: 15, lineHeight: 1.55, marginBottom: 26 }}>
+            Every regulation we track has a live monitor. When the NRC updates a NUREG, your audit chain is
+            recomputed inside the hour. When a measurement drifts, the responsible engineer is paged with a
+            sha256-stamped diff. Nothing is manual; everything is verifiable.
+          </p>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 28 }}>
+            {REGS.map((r) => (
+              <span key={r} style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                padding: "6px 12px", borderRadius: 999,
+                border: `1px solid ${teal}33`, background: `${teal}08`,
+                fontSize: 12, color: text, letterSpacing: "0.04em",
+              }}>
+                <CheckCircle2 size={12} color={teal} /> {r}
+              </span>
+            ))}
+          </div>
+
+          <div style={{
+            display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: 16, paddingTop: 24, borderTop: `1px solid ${border}`,
+          }}>
+            <div>
+              <ShieldCheck size={20} color={gold} />
+              <div style={{ fontSize: 13, marginTop: 8, color: text, fontWeight: 600 }}>Tamper-evident chain</div>
+              <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>Every receipt linked to the prior block.</div>
+            </div>
+            <div>
+              <Activity size={20} color={gold} />
+              <div style={{ fontSize: 13, marginTop: 8, color: text, fontWeight: 600 }}>Continuous re-derivation</div>
+              <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>Calculations re-run on every reg update.</div>
+            </div>
+            <div>
+              <Sparkles size={20} color={gold} />
+              <div style={{ fontSize: 13, marginTop: 8, color: text, fontWeight: 600 }}>4× agent consensus</div>
+              <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>CV ≤ 1.0% · Fleiss' κ ≥ 0.75.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Featured blogs ─────────────────────────────────────────────── */}
+      <section style={{ padding: "56px 32px 80px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", marginBottom: 24, flexWrap: "wrap", gap: 16 }}>
+          <div>
+            <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 10 }}>FIELD NOTES</div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, margin: 0 }}>
+              Featured technical writing
+            </h2>
+          </div>
+          <Link href="/blogs" style={{ color: teal, fontSize: 14, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            All {BLOG_COUNT} articles <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
+          {FEATURED_BLOGS.map((b) => (
+            <Link key={b.slug} href={`/blogs#${b.slug}`}
+              style={{
+                display: "block", padding: 18, borderRadius: 14,
+                background: card, border: `1px solid ${border}`,
+                textDecoration: "none", color: text, minHeight: 160,
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = `${teal}66`; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = border; }}
+            >
+              <div style={{ fontSize: 10, letterSpacing: "0.15em", color: gold, marginBottom: 10 }}>
+                {b.tag.toUpperCase()} · {b.read.toUpperCase()}
+              </div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 19, fontWeight: 600, lineHeight: 1.25 }}>
+                {b.title}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Closing CTA ────────────────────────────────────────────────── */}
+      <section style={{ padding: "0 32px 80px", maxWidth: 1180, margin: "0 auto" }}>
+        <div style={{
+          padding: "48px 32px", borderRadius: 18, textAlign: "center",
+          background: `linear-gradient(135deg, ${teal}0a, ${gold}0a)`,
+          border: `1px solid ${border}`,
+        }}>
+          <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 32, fontWeight: 500, margin: "0 0 12px" }}>
+            Ready to see your <em style={{ color: gold }}>own audit chain</em>?
+          </h3>
+          <p style={{ color: muted, fontSize: 15, maxWidth: 540, margin: "0 auto 24px" }}>
+            We'll stand up a live demo project against your NRC docket in under 14 days.
+          </p>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link href="/projects/1" style={{
+              padding: "14px 26px", borderRadius: 12, background: teal, color: bg,
+              fontWeight: 700, fontSize: 14, textDecoration: "none",
+            }}>Tour Elk Creek (live demo)</Link>
+            <Link href="/about" style={{
+              padding: "14px 26px", borderRadius: 12, background: "transparent",
+              color: text, fontWeight: 600, fontSize: 14, textDecoration: "none",
+              border: `1px solid ${border}`,
+            }}>About Kojie.works</Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
