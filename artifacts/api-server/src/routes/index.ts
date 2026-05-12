@@ -66,6 +66,7 @@ import documentAssistRouter from "./document-assist";
 import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
+import recruitingPublicRouter from "./recruiting-public";
 
 const router: IRouter = Router();
 
@@ -96,6 +97,7 @@ router.use(leadOnPipeAiRouter);
 router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
+router.use(recruitingPublicRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();

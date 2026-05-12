@@ -1,0 +1,151 @@
+import { Router } from "express";
+import {
+  db,
+  recruitingJobsTable,
+  recruitingAggregatedJobsTable,
+} from "@workspace/db";
+import { desc, eq, or } from "drizzle-orm";
+
+// Public, no-auth careers endpoints. Jobs are filtered to the locations Kojie
+// chooses to recruit for. This list is intentionally curated — anything outside
+// it is hidden from the public page.
+const router = Router();
+
+// Whitelisted recruiting locations. Each entry has display info + match tokens
+// (lowercase substrings checked against a job's `location` string).
+export const RECRUITING_LOCATIONS = [
+  {
+    id: "hanford",
+    city: "Hanford",
+    state: "WA",
+    site: "Hanford Site",
+    blurb: "DOE's largest cleanup project — plutonium production legacy, tank-waste vitrification, and decommissioning across 580 sq mi.",
+    tokens: ["hanford", "richland, wa", "richland wa"],
+  },
+  {
+    id: "oak-ridge",
+    city: "Oak Ridge",
+    state: "TN",
+    site: "Oak Ridge Reservation",
+    blurb: "Y-12, ORNL, and EM cleanup. Isotope production, uranium processing, and high-flux research reactors.",
+    tokens: ["oak ridge", "oak-ridge"],
+  },
+  {
+    id: "idaho-falls",
+    city: "Idaho Falls",
+    state: "ID",
+    site: "Idaho National Laboratory",
+    blurb: "Advanced reactor R&D, spent-fuel handling, and the National Reactor Innovation Center. SMR demonstration hub.",
+    tokens: ["idaho falls", "idaho national", "inl,", "scoville"],
+  },
+  {
+    id: "aiken",
+    city: "Aiken",
+    state: "SC",
+    site: "Savannah River Site",
+    blurb: "Tritium operations, MOX legacy, liquid-waste tank closures, and SRNL applied research.",
+    tokens: ["aiken", "savannah river", "srs,", "barnwell"],
+  },
+  {
+    id: "virginia",
+    city: "Virginia",
+    state: "VA",
+    site: "Virginia (statewide)",
+    blurb: "North Anna, Surry, NRC HQ in Rockville/DC corridor, naval nuclear at Newport News, and DOE/EPA contracting along the I-95 corridor.",
+    tokens: [
+      "virginia", ", va", " va ", " va,",
+      "richmond", "norfolk", "newport news", "north anna", "surry",
+      "lynchburg", "arlington", "alexandria", "fairfax", "reston",
+      "mclean", "tysons", "herndon", "chantilly", "leesburg",
+      "hampton", "charlottesville", "roanoke", "blacksburg",
+    ],
+  },
+];
+
+function jobMatchesWhitelist(location: string | null | undefined): string | null {
+  if (!location) return null;
+  const loc = location.toLowerCase();
+  for (const entry of RECRUITING_LOCATIONS) {
+    if (entry.tokens.some((t) => loc.includes(t))) return entry.id;
+  }
+  return null;
+}
+
+// Public locations metadata
+router.get("/recruiting/careers/locations", (_req, res) => {
+  res.json({
+    locations: RECRUITING_LOCATIONS.map((l) => ({
+      id: l.id, city: l.city, state: l.state, site: l.site, blurb: l.blurb,
+    })),
+  });
+});
+
+// Public job listings, filtered to whitelisted locations.
+router.get("/recruiting/careers/public", async (_req, res) => {
+  try {
+    const [aggregated, ours] = await Promise.all([
+      db.select().from(recruitingAggregatedJobsTable)
+        .orderBy(desc(recruitingAggregatedJobsTable.fetchedAt))
+        .limit(1000),
+      db.select().from(recruitingJobsTable)
+        .where(or(
+          eq(recruitingJobsTable.status, "open"),
+          eq(recruitingJobsTable.status, "published"),
+        ))
+        .orderBy(desc(recruitingJobsTable.updatedAt))
+        .limit(500),
+    ]);
+
+    const aggregatedFiltered = aggregated
+      .map((j) => ({ job: j, locationId: jobMatchesWhitelist(j.location) }))
+      .filter((x) => x.locationId !== null)
+      .map((x) => ({
+        kind: "aggregated" as const,
+        id: `agg-${x.job.id}`,
+        title: x.job.title,
+        company: x.job.companyName,
+        location: x.job.location,
+        locationId: x.locationId!,
+        department: x.job.department,
+        workType: x.job.workType,
+        applyUrl: x.job.applyUrl,
+        source: x.job.source,
+        postedAt: x.job.postedAt,
+      }));
+
+    const oursFiltered = ours
+      .map((j) => ({ job: j, locationId: jobMatchesWhitelist(j.location) }))
+      .filter((x) => x.locationId !== null)
+      .map((x) => ({
+        kind: "kojie" as const,
+        id: `our-${x.job.id}`,
+        title: x.job.title,
+        company: "Kojie.works",
+        location: x.job.location,
+        locationId: x.locationId!,
+        department: x.job.department,
+        workType: x.job.workType,
+        applyUrl: x.job.applyUrl,
+        source: "kojie",
+        postedAt: x.job.updatedAt,
+      }));
+
+    const all = [...oursFiltered, ...aggregatedFiltered];
+
+    // Counts grouped by location
+    const counts: Record<string, number> = {};
+    for (const j of all) counts[j.locationId] = (counts[j.locationId] ?? 0) + 1;
+
+    return res.json({
+      jobs: all,
+      counts,
+      totalJobs: all.length,
+      sourcesScanned: aggregated.length,
+    });
+  } catch (err: any) {
+    console.error("[recruiting/careers] public list failed:", err);
+    return res.status(500).json({ error: "list_failed" });
+  }
+});
+
+export default router;
