@@ -10,7 +10,7 @@ import {
   BarChart3, Edit2, Trash2, Filter, ArrowUpDown, Loader2,
   Download, BookOpen, DollarSign, Calendar, ChevronRight,
   CheckSquare, Square, Info, ArrowRight, FileWarning, GitBranch, ExternalLink,
-  ShieldX,
+  ShieldX, Zap, Server,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -419,6 +419,137 @@ export default function RiskRegister() {
     try { localStorage.removeItem("kojie_bridge_compliance"); } catch {}
     setComplianceBridge(null);
   };
+
+  // ── B13 Arc Flash bridge from Kojie ArcFlashCalculator (cross-app, Cat 3+) ──
+  // Supply-chain consumes Cat ≥ 2 for PPE procurement. Risk register only
+  // fires at Cat ≥ 3 (≥ 8 cal/cm², 2nd-degree burn risk per IEEE 1584-2018).
+  // This avoids double-banner noise with the existing supply-chain workflow
+  // while ensuring genuinely fatal-energy exposures get a tracked risk owner.
+  interface ArcFlashBridge {
+    incidentEnergy_cal: number;
+    ppeCat: string;
+    ppeLabel: string;
+    afbM: number;
+    voltage_kV: number;
+    cfgKey: string;
+    _ts: number;
+  }
+  const readArcFlashBridge = (): ArcFlashBridge | null => {
+    const KEY = "kojie_bridge_arc_flash";
+    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw) as Partial<ArcFlashBridge> & Record<string, unknown>;
+      if (!d || typeof d !== "object"
+          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+          || typeof d.incidentEnergy_cal !== "number" || !Number.isFinite(d.incidentEnergy_cal)
+          || typeof d.afbM !== "number" || !Number.isFinite(d.afbM)
+          || typeof d.voltage_kV !== "number" || !Number.isFinite(d.voltage_kV)
+          || typeof d.ppeCat !== "string"
+          || typeof d.ppeLabel !== "string"
+          || typeof d.cfgKey !== "string") {
+        clear(); return null;
+      }
+      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
+      // Only fire at Cat 3+ ("3", "4", "DNG"/"Dangerous") OR ≥ 8 cal/cm².
+      // Cat 0/1/2 stays in supply-chain procurement only.
+      const highCat = ["3", "4", "DNG", "Dangerous"].includes(d.ppeCat);
+      if (!highCat && d.incidentEnergy_cal < 8) return null;
+      return d as ArcFlashBridge;
+    } catch { clear(); return null; }
+  };
+  const [arcFlashBridge, setArcFlashBridge] = useState<ArcFlashBridge | null>(() => readArcFlashBridge());
+  const importArcFlashRisk = () => {
+    if (!arcFlashBridge) return;
+    const isFatal = ["4", "DNG", "Dangerous"].includes(arcFlashBridge.ppeCat) || arcFlashBridge.incidentEnergy_cal >= 40;
+    setForm({
+      ...EMPTY_FORM,
+      title: `Arc Flash exposure — PPE Cat ${arcFlashBridge.ppeCat} (${arcFlashBridge.incidentEnergy_cal.toFixed(1)} cal/cm²)`,
+      category: "safety",
+      probability: isFatal ? 4 : 3,
+      impact: isFatal ? 5 : 4,
+      description:
+        `Arc flash hazard bridged from Kojie Arc Flash Calculator (NFPA 70E / IEEE 1584-2018).\n\n` +
+        `Configuration: ${arcFlashBridge.cfgKey} electrode at ${arcFlashBridge.voltage_kV} kV.\n` +
+        `Incident energy: ${arcFlashBridge.incidentEnergy_cal.toFixed(2)} cal/cm² (PPE Cat ${arcFlashBridge.ppeCat} — ${arcFlashBridge.ppeLabel}).\n` +
+        `Arc flash boundary: ${arcFlashBridge.afbM.toFixed(2)} m.\n\n` +
+        (isFatal
+          ? `At Cat 4 / "Dangerous" levels, an arc event is potentially fatal even with rated PPE — engineering controls (de-energize, work clearance, remote racking) take precedence over PPE alone.`
+          : `At Cat 3, second- and third-degree burns are likely without correctly rated PPE; mis-categorized PPE is a known root cause of arc-flash injuries.`),
+      mitigation: isFatal
+        ? `1) De-energize and lock-out before any work within boundary. 2) If energized work is unavoidable, use Energized Electrical Work Permit + 2nd person safety observer + remote racking. 3) Re-run Arc Flash study after any one-line change.`
+        : `1) Issue and verify Cat ${arcFlashBridge.ppeCat} arc-rated PPE per NFPA 70E Table 130.7(C)(15)(c). 2) Post arc-flash boundary signage. 3) Energized Electrical Work Permit for any work inside ${arcFlashBridge.afbM.toFixed(2)} m boundary.`,
+      owner: "Electrical Safety Lead",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissArcFlashBridge = () => {
+    try { localStorage.removeItem("kojie_bridge_arc_flash"); } catch {}
+    setArcFlashBridge(null);
+  };
+
+  // ── B14 MTBF availability bridge from Kojie MTBFCalculator (cross-app) ─────
+  // Surfaces only when availability < 99% (D&D-supporting infrastructure
+  // benchmark — two-nines is the floor for systems on the critical path).
+  interface MtbfBridge {
+    availability_pct: number;
+    mtbf_hr: number;
+    mttr_hr: number;
+    failureRate: number;
+    _ts: number;
+  }
+  const readMtbfBridge = (): MtbfBridge | null => {
+    const KEY = "kojie_bridge_mtbf";
+    const clear = () => { try { localStorage.removeItem(KEY); } catch {} };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw) as Partial<MtbfBridge> & Record<string, unknown>;
+      if (!d || typeof d !== "object"
+          || typeof d._ts !== "number" || !Number.isFinite(d._ts)
+          || typeof d.availability_pct !== "number" || !Number.isFinite(d.availability_pct)
+          || typeof d.mtbf_hr !== "number" || !Number.isFinite(d.mtbf_hr)
+          || typeof d.mttr_hr !== "number" || !Number.isFinite(d.mttr_hr)
+          || typeof d.failureRate !== "number" || !Number.isFinite(d.failureRate)) {
+        clear(); return null;
+      }
+      if (Date.now() - d._ts > 24 * 60 * 60 * 1000) { clear(); return null; }
+      // Only fire below 99% (two-nines) — anything ≥ 99% is acceptable for
+      // D&D infrastructure and should not clutter the risk register.
+      if (d.availability_pct >= 99) return null;
+      return d as MtbfBridge;
+    } catch { clear(); return null; }
+  };
+  const [mtbfBridge, setMtbfBridge] = useState<MtbfBridge | null>(() => readMtbfBridge());
+  const importMtbfRisk = () => {
+    if (!mtbfBridge) return;
+    const isCritical = mtbfBridge.availability_pct < 95;
+    setForm({
+      ...EMPTY_FORM,
+      title: `Infrastructure availability below SLA — ${mtbfBridge.availability_pct.toFixed(2)}%`,
+      category: "technical",
+      probability: isCritical ? 4 : 3,
+      impact: isCritical ? 4 : 3,
+      description:
+        `Reliability gap bridged from Kojie MTBF Calculator.\n\n` +
+        `Availability: ${mtbfBridge.availability_pct.toFixed(3)}% (below 99% two-nines floor for D&D-supporting infrastructure).\n` +
+        `MTBF: ${mtbfBridge.mtbf_hr.toFixed(0)} hr  |  MTTR: ${mtbfBridge.mttr_hr.toFixed(2)} hr.\n` +
+        `Failure rate: ${mtbfBridge.failureRate.toExponential(2)} failures/hr.\n\n` +
+        `Sustained low availability on critical-path systems (process control, ventilation, monitoring) directly erodes schedule and may force re-baselining.`,
+      mitigation: isCritical
+        ? `1) Identify single-points-of-failure and add redundancy (N+1) for any system on the D&D critical path. 2) Increase preventive maintenance frequency. 3) Stage replacement spares on-site. 4) Re-evaluate failure rate quarterly.`
+        : `1) Review preventive maintenance schedule against MTBF prediction. 2) Track incident logs to confirm field MTTR matches calc. 3) Consider redundancy if availability falls further.`,
+      owner: "Reliability Engineer",
+    });
+    setEditingId(null);
+    setShowModal(true);
+  };
+  const dismissMtbfBridge = () => {
+    try { localStorage.removeItem("kojie_bridge_mtbf"); } catch {}
+    setMtbfBridge(null);
+  };
   const [newAction, setNewAction] = useState("");
   const [heatFilter, setHeatFilter] = useState<{ p: number; i: number } | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -703,6 +834,82 @@ export default function RiskRegister() {
               </a>
               <span className="text-[10px] font-mono text-muted-foreground">
                 {t("bridges.compliance.bridgedFrom", { minutes: Math.round((Date.now() - complianceBridge._ts) / 60000) })}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Arc Flash bridge banner (B13 — cross-app, Cat 3+ only) ────── */}
+      {arcFlashBridge && (
+        <div className="rounded-2xl border border-yellow-500/30 bg-yellow-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <Zap className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">{t("bridges.arcFlash.title")}</h3>
+              <button onClick={dismissArcFlashBridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              {t("bridges.arcFlash.body", { cat: arcFlashBridge.ppeCat, energy: arcFlashBridge.incidentEnergy_cal.toFixed(2) })}
+            </p>
+            <p className="text-[11px] text-muted-foreground/80 mb-2">
+              <span className="font-mono uppercase">{t("bridges.arcFlash.cfgLabel")}:</span>{" "}
+              <span className="font-mono text-yellow-300">{arcFlashBridge.cfgKey} · {arcFlashBridge.voltage_kV} kV</span>
+              {" · "}
+              <span className="font-mono">{t("bridges.arcFlash.boundaryLabel")}: {arcFlashBridge.afbM.toFixed(2)} m</span>
+            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" onClick={importArcFlashRisk}
+                      className="bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 hover:bg-yellow-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> {t("bridges.arcFlash.addAsRisk")}
+              </Button>
+              <a href={`${window.location.origin}/kojie-tools/arc-flash-calculator`} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-yellow-300 hover:underline">
+                {t("bridges.arcFlash.openArcFlash")} <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {t("bridges.arcFlash.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - arcFlashBridge._ts) / 60000)) })}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MTBF availability bridge banner (B14 — cross-app, < 99%) ──── */}
+      {mtbfBridge && (
+        <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <Server className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-bold text-sm text-foreground">{t("bridges.mtbf.title")}</h3>
+              <button onClick={dismissMtbfBridge} className="text-muted-foreground hover:text-foreground" aria-label={t("common.dismiss")}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              {t("bridges.mtbf.body", { availability: mtbfBridge.availability_pct.toFixed(2) })}
+            </p>
+            <p className="text-[11px] text-muted-foreground/80 mb-2">
+              <span className="font-mono uppercase">{t("bridges.mtbf.availabilityLabel")}:</span>{" "}
+              <span className="font-mono text-blue-300">{mtbfBridge.availability_pct.toFixed(3)}%</span>
+              {" · "}
+              <span className="font-mono">{t("bridges.mtbf.mtbfLabel")}: {mtbfBridge.mtbf_hr.toFixed(0)} hr</span>
+              {" · "}
+              <span className="font-mono">{t("bridges.mtbf.mttrLabel")}: {mtbfBridge.mttr_hr.toFixed(2)} hr</span>
+            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" onClick={importMtbfRisk}
+                      className="bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30 h-7 text-xs gap-1.5">
+                <ArrowRight className="w-3 h-3" /> {t("bridges.mtbf.addAsRisk")}
+              </Button>
+              <a href={`${window.location.origin}/kojie-tools/mtbf-calculator`} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-300 hover:underline">
+                {t("bridges.mtbf.openMtbf")} <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {t("bridges.mtbf.bridgedFrom", { minutes: Math.max(0, Math.round((Date.now() - mtbfBridge._ts) / 60000)) })}
               </span>
             </div>
           </div>
