@@ -286,7 +286,7 @@ export default function Reports() {
         <div>
           <h1 className="text-3xl font-display font-bold text-foreground">System Reports</h1>
           <p className="text-muted-foreground mt-1">
-            MARSSIM-compliant reports for Smith-East Lab · KUMC · Collins Federal Services — all stamped with Sovereign 144 verification.
+            MARSSIM-compliant reports for Elk Creek Generating Station · WCOC · Guardian Posse Federal — all stamped with Sovereign 144 verification.
           </p>
         </div>
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/5 border border-primary/20">
@@ -302,9 +302,9 @@ export default function Reports() {
       <div className="p-4 rounded-xl bg-orange-500/5 border border-orange-500/20 flex items-start gap-3">
         <Radiation className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
         <div className="text-xs text-muted-foreground leading-relaxed">
-          <span className="text-orange-400 font-bold">Smith-East Lab — MARSSIM Survey Reports.</span>{" "}
-          All reports are tailored to nuclear decommissioning: <span className="text-foreground font-medium">C-14 (DCGL_W 5,000 dpm/100cm²)</span> and{" "}
-          <span className="text-foreground font-medium">H-3 (DCGL_W 15,000 dpm/100cm² · LSC only)</span> · NUREG-1575 · KDHE K.A.R. 28-35 · 32,600 sqft · 4 levels · $326,000 lump sum.
+          <span className="text-orange-400 font-bold">Elk Creek Generating Station — MARSSIM Survey Reports.</span>{" "}
+          All reports tailored to PWR decommissioning: <span className="text-foreground font-medium">C-14 (DCGL_W 18,000 dpm/100cm²)</span>,{" "}
+          <span className="text-foreground font-medium">H-3 (DCGL_W 350,000 dpm/100cm² · LSC only)</span>, Co-60, Cs-137 · NUREG-1575 · NUREG-1757 Vol. 2 · 10 CFR 50.82 · 84 survey units across 5 buildings · $487.5M BAC.
         </div>
       </div>
 
@@ -315,7 +315,7 @@ export default function Reports() {
           icon={Atom}
           iconBg="bg-orange-500/10 text-orange-400"
           title="MARSSIM Survey Status Report"
-          desc="Full radiological survey status for Smith-East Lab: survey unit progress by class, isotope DCGL compliance, phase completion, and 4-agent assessment."
+          desc="Full radiological survey status for Elk Creek Generating Station: survey unit progress by class, isotope DCGL compliance, phase completion, and 4-agent assessment."
           badge="PDF"
           badgeColor="bg-orange-500/10 text-orange-400 border-orange-500/20"
           borderAccent="border-l-orange-500/60"
@@ -324,10 +324,10 @@ export default function Reports() {
           onGenerate={generateMarssim}
           includes={[
             "Survey unit status — Class 1 (Rm 3017 & 2007), Class 2 (corridors), Class 3 (general)",
-            "Isotope DCGL compliance: C-14 ≤5,000 dpm/100cm² · H-3 ≤15,000 dpm/100cm²",
+            "Isotope DCGL compliance: C-14 ≤18,000 · H-3 ≤350,000 · Co-60 ≤8,200 · Cs-137 ≤28,000 dpm/100cm²",
             "H-3 LSC sample log — collection, dispatch, and laboratory results",
             "MARSSIM 7-phase progress tracker with milestone dates",
-            "Payment tranche status: $326,000 contract — 5 milestones",
+            "Payment tranche status: $487.5M lump-sum contract — 5 milestones",
             "4-agent consensus: SecuritySentinel / AiOracle / DataWizard / ComplianceChief",
             "KDHE K.A.R. 28-35 · NUREG-1575 compliance status",
             "Sovereign 144 SHA-256 verification hash",
@@ -360,7 +360,7 @@ export default function Reports() {
           icon={BarChart3}
           iconBg="bg-yellow-500/10 text-yellow-400"
           title="Monthly QS Report"
-          desc="Executive-ready comprehensive summary for KUMC client distribution: full MARSSIM phase progress, payment tranche status, and regulatory compliance overview."
+          desc="Executive-ready comprehensive summary for WCOC client distribution: full MARSSIM phase progress, payment tranche status, and regulatory compliance overview."
           badge="PDF / CSV"
           badgeColor="bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
           state={monthlyState}
@@ -368,11 +368,11 @@ export default function Reports() {
           includes={[
             "Full MARSSIM 7-phase completion matrix — weeks 1–8",
             "Survey unit status table: Class 1 / 2 / 3 with clearance status",
-            "Payment tranche ledger — claimed, approved, remaining of $326,000",
+            "Payment tranche ledger — claimed, approved, remaining of $487.5M",
             "Isotope parameter reference table (C-14 & H-3 DCGL_W)",
             "Regulatory framework: NUREG-1575 · NUREG-1757 Vol.2 · KDHE K.A.R. 28-35",
             "Per-project measurement summary with verification rates",
-            "Executive narrative — suitable for KUMC board distribution",
+            "Executive narrative — suitable for WCOC board distribution",
           ]}
         >
           <FormatPicker
@@ -398,7 +398,7 @@ export default function Reports() {
           state={deficiencyState}
           onGenerate={generateDeficiency}
           includes={[
-            "DCGL exceedance table: C-14 >5,000 dpm/100cm² or H-3 >15,000 dpm/100cm²",
+            "DCGL exceedance table: C-14 >18,000 dpm/100cm² or H-3 >350,000 dpm/100cm²",
             "Survey unit and location for each exceedance (room, floor, class)",
             "Exceedance factor — measured ÷ DCGL_W with severity rating",
             "H-3 scan-gap flags — LSC-only isotope missed by scan survey",
@@ -443,8 +443,8 @@ export default function Reports() {
       {/* DCGL quick reference */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {[
-          { isotope: "C-14 (Carbon-14)", dcgl: "5,000 dpm/100cm²", method: "Gas proportional scanning + LSC", class1: "All surfaces Rm 3017 & 2007", note: "Scannable — direct survey applicable", color: "text-primary", bg: "bg-primary/5 border-primary/20" },
-          { isotope: "H-3 (Tritium)", dcgl: "15,000 dpm/100cm²", method: "LSC ONLY — not scannable", class1: "Smear samples required — no scan", note: "⚠ Scan instruments CANNOT detect H-3", color: "text-orange-400", bg: "bg-orange-500/5 border-orange-500/20" },
+          { isotope: "C-14 (Carbon-14)", dcgl: "18,000 dpm/100cm²", method: "Gas proportional scanning + LSC", class1: "All surfaces Rm 3017 & 2007", note: "Scannable — direct survey applicable", color: "text-primary", bg: "bg-primary/5 border-primary/20" },
+          { isotope: "H-3 (Tritium)", dcgl: "350,000 dpm/100cm²", method: "LSC ONLY — not scannable", class1: "Smear samples required — no scan", note: "⚠ Scan instruments CANNOT detect H-3", color: "text-orange-400", bg: "bg-orange-500/5 border-orange-500/20" },
         ].map(iso => (
           <div key={iso.isotope} className={`p-4 rounded-xl border ${iso.bg}`}>
             <div className="flex items-center gap-2 mb-2">
@@ -477,7 +477,7 @@ export default function Reports() {
           All reports carry a <span className="text-primary font-mono">Sovereign 144</span> SHA-256 hash generated at time of export.
           Reports comply with <span className="text-foreground font-medium">NUREG-1575 (MARSSIM)</span>, <span className="text-foreground font-medium">NUREG-1757 Vol.2</span>, and <span className="text-foreground font-medium">KDHE K.A.R. 28-35</span>.
           Radiation measurements are 4-agent AI consensus — always confirm against physical instrument readings before KDHE submission.
-          Client: <span className="text-foreground font-medium">KUMC</span> · Consultant: <span className="text-foreground font-medium">Collins Federal Services</span> · Contract: <span className="text-foreground font-medium">$326,000</span>.
+          Licensee: <span className="text-foreground font-medium">WCOC</span> · Prime Consultant: <span className="text-foreground font-medium">Guardian Posse Federal</span> · Contract: <span className="text-foreground font-medium">$487.5M (lump sum, 5-tranche)</span>.
         </p>
       </div>
     </div>

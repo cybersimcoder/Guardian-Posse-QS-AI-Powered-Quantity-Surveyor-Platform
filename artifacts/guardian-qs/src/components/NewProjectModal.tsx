@@ -351,11 +351,11 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
 
               <div className="grid grid-cols-1 gap-4">
                 <Field label="Project Name">
-                  <Input value={name} onChange={(v: string) => setName(v)} placeholder="e.g. Smith-East Lab Decommission Survey" />
+                  <Input value={name} onChange={(v: string) => setName(v)} placeholder="e.g. Elk Creek Generating Station Decommission Survey" />
                 </Field>
                 <Field label="Site Address">
                   <div className="flex gap-2">
-                    <Input value={address} onChange={(v: string) => { setAddress(v); setEpaSearched(false); }} placeholder="e.g. 3901 Rainbow Blvd, Russellville, AR 72802 66160" />
+                    <Input value={address} onChange={(v: string) => { setAddress(v); setEpaSearched(false); }} placeholder="e.g. 1 Elk Creek Plant Road, Burlington, KS 66839" />
                     <button
                       type="button"
                       onClick={searchEpaFacilities}
@@ -410,7 +410,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                 )}
 
                 <Field label="Client / Principal Contractor">
-                  <Input value={clientName} onChange={(v: string) => setClientName(v)} placeholder="e.g. University of Kansas Medical Center" />
+                  <Input value={clientName} onChange={(v: string) => setClientName(v)} placeholder="e.g. Wolf Creek Operating Corporation" />
                 </Field>
                 <Field label="Number of Buildings on Site">
                   <div className="flex gap-2">

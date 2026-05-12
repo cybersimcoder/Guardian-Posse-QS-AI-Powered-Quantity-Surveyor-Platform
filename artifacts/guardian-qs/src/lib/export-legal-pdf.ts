@@ -90,7 +90,7 @@ function addHeader(doc: jsPDF, title: string, page: number) {
 
   doc.setTextColor(...muted);
   doc.setFontSize(5.5);
-  doc.text("KUMC Smith-East Lab Decommissioning  ·  Collins Federal Services", textX, 36);
+  doc.text("WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal", textX, 36);
 
   if (page > 1) {
     doc.setTextColor(...muted);
@@ -177,7 +177,7 @@ export function exportLegalPDF(tab: string) {
   doc.setTextColor(...gold);
   doc.setFontSize(7);
   doc.setFont("helvetica", "bold");
-  doc.text("KUMC Smith-East Lab Decommissioning  ·  Collins Federal Services / Robert Collins", pageW / 2, y + 17, { align: "center" });
+  doc.text("WCOC Elk Creek Generating Station Decommissioning  ·  Guardian Posse Federal / Andrew Petrov", pageW / 2, y + 17, { align: "center" });
   doc.setTextColor(...muted);
   doc.setFontSize(7);
   doc.setFont("helvetica", "normal");
@@ -186,14 +186,14 @@ export function exportLegalPDF(tab: string) {
 
   if (tab === "privacy") {
     y = addSection(doc, y, "1. Who We Are", [
-      "Kojie is operated by Guardian Posse LLC, deployed for Collins Federal Services for the KUMC Smith-East Lab nuclear decommissioning project at 3901 Rainbow Blvd, Russellville, AR 72802 66160.",
+      "Kojie is operated by Guardian Posse LLC, deployed for Guardian Posse Federal for the WCOC Elk Creek Generating Station nuclear decommissioning project at 1 Elk Creek Plant Road, Burlington, KS 66839.",
       "This platform operates under Kansas law, federal NRC regulations (10 CFR Part 20), and Kansas Department of Health and Environment (KDHE) K.A.R. 28-35 radiation protection regulations.",
     ], pageW, tab);
     y = addSection(doc, y, "2. Data We Collect", [
-      "• Site Investigation Photos (SEL- prefix survey units) — AI quantity surveying & progress documentation",
-      "• Radiation Survey Data (SENSITIVE) — C-14 and H-3 ONLY. C-14 DCGL_W = 5,000 dpm/100cm². H-3 DCGL_W = 15,000 dpm/100cm² (LSC only — NOT scannable).",
-      "• Hot-Room Records — Room 3017 (Floor 3, 2018 event) and Room 2007 (Floor 2, 2007 event) Class 1 designations",
-      "• Progress Claims & BOQ — $326,000 lump-sum contract, 5-tranche schedule (T1–T5)",
+      "• Site Investigation Photos (ECGS- prefix survey units across 84 units, 5 buildings) — AI quantity surveying & progress documentation",
+      "• Radiation Survey Data (SENSITIVE) — C-14, H-3, Co-60, Cs-137. DCGL_W: C-14 18,000 · H-3 350,000 (LSC only) · Co-60 8,200 · Cs-137 28,000 dpm/100cm².",
+      "• Hot-Zone Records — Aux Bldg Rm 3017 (Floor 3) and Rm 2007 (Floor 2) Class 1 designations; Containment & SFP work zones",
+      "• Progress Claims & BOQ — $487.5M lump-sum contract, 5-tranche milestone schedule (T1–T5)",
       "• 4-Agent Consensus Logs — SecuritySentinel/Grok, AiOracle/GPT-4o, DataWizard/Gemini, ComplianceChief/Claude",
       "• Sovereign 144 Hashes — SHA-256 audit trail for all verified measurements",
       "• Device & Usage Data — Browser type, anonymised IP (after 90 days), feature usage",
@@ -206,24 +206,24 @@ export function exportLegalPDF(tab: string) {
       "A SHA-256 hash is generated for every verified measurement. This hash is one-directional (cannot reconstruct source data), tamper-evident, and retained for the full 10-year NRC decommissioning record period.",
     ], pageW, tab);
     y = addSection(doc, y, "5. Data Rights", [
-      "• Full Export: All Smith-East Lab project data, survey records, BOQ, and AI logs available in JSON/PDF",
+      "• Full Export: All Elk Creek Generating Station project data, survey records, BOQ, and AI logs available in JSON/PDF",
       "• Correction: Request correction of any inaccurate project, survey, or financial data",
       "• AI Decision Review: Request human review of any 4-Agent Consensus result used in a progress claim",
-      "• Audit Trail Access: Full Sovereign 144 audit trail available to KUMC and Collins Federal Services",
-      "Contact: kojie@kojie.works or your Collins Federal Services project representative",
+      "• Audit Trail Access: Full Sovereign 144 audit trail available to WCOC and Guardian Posse Federal",
+      "Contact: kojie@kojie.works or your Guardian Posse Federal project representative",
     ], pageW, tab);
     y = addSection(doc, y, "6. Retention Schedule", [
-      "• Site Investigation Photos (SEL): 10 years post-project — 10 CFR 50.75(g) NRC decommissioning records",
-      "• MARSSIM Survey Data (C-14, H-3): 10 years minimum — NRC / KDHE K.A.R. 28-35",
-      "• Progress Claims & BOQ ($326K): 7 years — Kansas contract law",
+      "• Site Investigation Photos (ECGS): 10 years post-project — 10 CFR 50.75(g) NRC decommissioning records",
+      "• MARSSIM Survey Data (C-14, H-3, Co-60, Cs-137): 10 years minimum — 10 CFR 50.75(g) / NUREG-1757",
+      "• Progress Claims & BOQ ($487.5M): 7 years — Kansas contract law",
       "• Sovereign 144 Hashes: Indefinite — NRC decommissioning audit requirements",
       "• AI Consensus Logs: 10 years — NRC decommissioning record requirements",
       "• Account & Access Data: Project lifetime + 24 months",
     ], pageW, tab);
   } else if (tab === "terms") {
     y = addSection(doc, y, "1. Platform Description & Critical Limitations", [
-      "Kojie manages MARSSIM radiation surveys for C-14 and H-3 isotopes across Smith-East Lab (32,600 sqft, 4 floors), quantity surveying, and progress claims for the $326,000 Collins Federal Services / KUMC contract.",
-      "CRITICAL: All MARSSIM statistical outputs (Wilcoxon Rank Sum, survey unit pass/fail) and BOQ assessments are decision-support tools. Robert Collins / Collins Federal Services must independently certify all data before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
+      "Kojie manages MARSSIM radiation surveys for C-14, H-3, Co-60, and Cs-137 across the Elk Creek Generating Station decommissioning (1,200 MWe PWR, ~520 acres, 5 major structures, 84 survey units), quantity surveying, and progress claims for the $487.5M Guardian Posse Federal / WCOC contract.",
+      "CRITICAL: All MARSSIM statistical outputs (Wilcoxon Rank Sum, survey unit pass/fail) and BOQ assessments are decision-support tools. Andrew Petrov / Guardian Posse Federal must independently certify all data before submission to NRC Region IV (10 CFR 50.82, 10 CFR 20.1402) and KDHE (K.A.R. 28-35).",
     ], pageW, tab);
     y = addSection(doc, y, "2. H-3 Measurement Requirement", [
       "H-3 (Tritium) is NOT detectable by direct scanning. ALL H-3 measurements must use LSC (liquid scintillation counting) exclusively.",
@@ -232,20 +232,20 @@ export function exportLegalPDF(tab: string) {
     y = addSection(doc, y, "3. User Responsibilities", [
       "• All C-14 and H-3 measurements entered by qualified personnel using KDHE-approved calibrated instruments",
       "• Verify MARSSIM results and DCGL compliance before KDHE/NRC submission",
-      "• Certify AI-generated quantity assessments before submitting progress claims to KUMC",
-      "• Restrict platform access to personnel authorised under the KUMC decommissioning contract",
+      "• Certify AI-generated quantity assessments before submitting progress claims to WCOC",
+      "• Restrict platform access to personnel authorised under the WCOC decommissioning contract",
       "• Report any security breach immediately to Guardian Posse LLC",
     ], pageW, tab);
     y = addSection(doc, y, "4. 5-Tranche Payment Schedule", [
-      "• T1: $48,900 (15%) — Mobilisation & historical assessment complete",
-      "• T2: $81,500 (25%) — Class 1 survey units (Rm 3017, Rm 2007) remediated",
-      "• T3: $97,800 (30%) — All-floor scanning & LSC sampling complete",
-      "• T4: $65,200 (20%) — MARSSIM final status survey & statistical evaluation",
-      "• T5: $32,600 (10%) — KDHE/NRC license termination approval",
-      "All amounts USD. Payment terms governed by Kansas law per the Collins Federal Services / KUMC contract.",
+      "• T1: $73.13M (15%) — Mobilisation, ISFSI fuel transfer, historical site assessment complete",
+      "• T2: $121.88M (25%) — Containment & Aux Bldg Class 1 survey units characterised and remediation in progress",
+      "• T3: $146.25M (30%) — All-building scanning, LSC sampling, RVI segmentation & packaging complete",
+      "• T4: $97.50M (20%) — MARSSIM Final Status Survey & statistical evaluation across 84 survey units",
+      "• T5: $48.74M (10%) — NRC license termination approval (10 CFR 50.82) for unrestricted release",
+      "All amounts USD. Payment terms governed by Kansas law per the Guardian Posse Federal / WCOC contract.",
     ], pageW, tab);
     y = addSection(doc, y, "5. Intellectual Property", [
-      "KUMC retains all IP rights in Smith-East Lab decommissioning data. Collins Federal Services retains rights to survey methodologies.",
+      "WCOC retains all IP rights in Elk Creek Generating Station decommissioning data. Guardian Posse Federal retains rights to survey methodologies.",
       "The Kojie platform, 4-Agent Consensus Engine, and Sovereign 144 system are proprietary to Guardian Posse LLC.",
     ], pageW, tab);
     y = addSection(doc, y, "6. Liability & Governing Law", [
@@ -254,45 +254,45 @@ export function exportLegalPDF(tab: string) {
       "Governing law: State of Kansas. Disputes: Wyandotte County, Kansas courts.",
     ], pageW, tab);
   } else if (tab === "acceptable-use") {
-    y = addSection(doc, y, "Permitted Uses — KUMC Smith-East Lab ONLY", [
-      "• Smith-East Lab site photos and survey documentation for AI quantity surveying and decommissioning progress",
-      "• MARSSIM radiation surveys for C-14 and H-3 isotopes exclusively across all 4 floors (32,600 sqft)",
-      "• LSC measurements for H-3 (the ONLY valid H-3 method) and direct scan/smear for C-14",
-      "• Progress claims against the $326,000 Collins Federal Services / KUMC contract (T1–T5 schedule)",
+    y = addSection(doc, y, "Permitted Uses — WCOC Elk Creek Generating Station ONLY", [
+      "• Elk Creek Generating Station site photos and survey documentation for AI quantity surveying and decommissioning progress",
+      "• MARSSIM radiation surveys for C-14, H-3, Co-60, and Cs-137 across all 84 survey units (5 major structures)",
+      "• LSC measurements for H-3 (the ONLY valid H-3 method); direct beta scan/smear for C-14; gamma scan/spec for Co-60 and Cs-137",
+      "• Progress claims against the $487.5M Guardian Posse Federal / WCOC contract (T1–T5 schedule)",
       "• 4-Agent Consensus analysis for survey unit pass/fail determination",
-      "• MARSSIM Final Status Survey reports for Collins Federal Services regulatory submission",
+      "• MARSSIM Final Status Survey reports for Guardian Posse Federal regulatory submission",
     ], pageW, tab);
     y = addSection(doc, y, "Prohibited Uses — Strict Violations", [
       "ISOTOPE / METHOD VIOLATIONS:",
       "• Entering H-3 direct scan data — H-3 is NOT scannable. All H-3 must be LSC measurements only.",
       "• Entering data for isotopes other than C-14 or H-3 — DCGLs are calibrated for these two only",
-      "• Applying C-14 DCGL_W (5,000 dpm/100cm²) to H-3 or H-3 DCGL_W (15,000 dpm/100cm²) to C-14",
+      "• Applying C-14 DCGL_W (18,000 dpm/100cm²) to H-3 or H-3 DCGL_W (350,000 dpm/100cm²) to C-14",
       "REGULATORY VIOLATIONS:",
-      "• Submitting Kojie MARSSIM outputs to KDHE or NRC without Collins Federal Services RPS certification",
-      "• Using platform for any facility other than Smith-East Lab at 3901 Rainbow Blvd, Russellville, AR 72802 66160",
+      "• Submitting Kojie MARSSIM outputs to KDHE or NRC without Guardian Posse Federal RPS certification",
+      "• Using platform for any facility other than Elk Creek Generating Station at 1 Elk Creek Plant Road, Burlington, KS 66839",
       "FRAUDULENT CLAIMS:",
-      "• Uploading documentation of incomplete work to generate false progress claims against KUMC",
+      "• Uploading documentation of incomplete work to generate false progress claims against WCOC",
       "• Manipulating AI inputs to inflate quantity measurements or claim values",
     ], pageW, tab);
     y = addSection(doc, y, "KDHE / NRC Regulatory Obligations", [
-      "All MARSSIM outputs must be reviewed and certified by Robert Collins / Collins Federal Services as the licensed RPS before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
+      "All MARSSIM outputs must be reviewed and certified by Andrew Petrov / Guardian Posse Federal as the licensed RPS before submission to KDHE (K.A.R. 28-35) or NRC (10 CFR 20.1402).",
       "Survey designs must comply with NUREG-1575 (MARSSIM Rev. 1) and NUREG-1757 Vol. 2 (C-14 decommissioning guidance).",
       "Hot-room Class 1 designations for Room 3017 (Floor 3) and Room 2007 (Floor 2) are KDHE-approved classifications. Do not reclassify without KDHE approval.",
       "DCGL_W values represent NRC-approved unrestricted release criteria for this facility and may not be substituted.",
     ], pageW, tab);
   } else if (tab === "dpa") {
     y = addSection(doc, y, "Data Controller / Processor Relationship", [
-      "KUMC is the ultimate Data Owner and NRC licensee. Collins Federal Services is the Data Controller (Consultant).",
-      "Guardian Posse LLC (Kojie) is the Data Processor — processing Smith-East Lab data per contractual instructions from Collins Federal Services.",
+      "WCOC is the ultimate Data Owner and NRC licensee. Guardian Posse Federal is the Data Controller (Consultant).",
+      "Guardian Posse LLC (Kojie) is the Data Processor — processing Elk Creek Generating Station data per contractual instructions from Guardian Posse Federal.",
       "Vision AI providers (Google, OpenAI, Anthropic, xAI) are Sub-processors under written agreements prohibiting training on customer data.",
     ], pageW, tab);
     y = addSection(doc, y, "Technical & Organizational Security Measures", [
       "• AES-256 encryption at rest for all photos, MARSSIM data (C-14/H-3), BOQ records, and AI analysis results",
       "• TLS 1.3 minimum in transit — HSTS enforced on all web endpoints",
       "• FIPS 140-2 Level 3 compliant HSM for encryption key management",
-      "• Role-based access control (RBAC) limited to KUMC decommissioning contract personnel",
-      "• PostgreSQL Row Level Security (RLS) — Smith-East Lab data is architecturally isolated",
-      "• Security incidents reported to Collins Federal Services and KUMC within 24 hours",
+      "• Role-based access control (RBAC) limited to WCOC decommissioning contract personnel",
+      "• PostgreSQL Row Level Security (RLS) — Elk Creek Generating Station data is architecturally isolated",
+      "• Security incidents reported to Guardian Posse Federal and WCOC within 24 hours",
       "• Immutable audit logs retained for full 10-year NRC decommissioning record period",
     ], pageW, tab);
     y = addSection(doc, y, "AI Sub-processors (All US-Based)", [

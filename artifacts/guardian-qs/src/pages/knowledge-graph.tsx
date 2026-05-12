@@ -3,7 +3,7 @@
  *
  * Five drillable levels:
  *   Universe  — 19-node D&D process pipeline (force-directed)
- *   Site      — Smith-East Lab floors in orbital formation
+ *   Site      — Elk Creek Aux Building floors in orbital formation
  *   Floor     — Rooms/areas on a given floor
  *   Room      — Individual survey measurement nodes (live data)
  *   Documents — Document intelligence constellation
@@ -117,18 +117,18 @@ interface FractalEdge {
 
 // ── Universe nodes ────────────────────────────────────────────────────────────
 const NODES: GraphNode[] = [
-  { id: "hub",         label: "Project Hub",        color: C.gold,      icon: HardHat,      radius: 38, description: "KUMC Smith-East Lab · 32,600 sqft · 4 levels · C-14 & H-3 decommissioning — central project authority", path: "/projects/1", drillTarget: "site" },
+  { id: "hub",         label: "Project Hub",        color: C.gold,      icon: HardHat,      radius: 38, description: "WCOC Elk Creek Generating Station · 1,200 MWe PWR · ~520 acres · 5 major structures · C-14, H-3, Co-60, Cs-137 decommissioning — central project authority", path: "/projects/1", drillTarget: "site" },
   { id: "termination", label: "Licence Termination",color: C.emerald,   icon: CheckCircle2, radius: 34, description: "NRC Licence Termination · Final Status Survey approved · Site released for unrestricted/restricted use per 10 CFR 20 Subpart E · End goal of the entire project", path: "/legal" },
   { id: "remediation", label: "Remediation",         color: C.crimson,   icon: Wrench,       radius: 32, description: "Active D&D decontamination · Surface decon, media removal, structural demolition · ALARA work planning · Largest operational phase · Drives waste generation and dose exposure" },
   { id: "ics",         label: "Characterisation",   color: C.amber,     icon: Search,       radius: 28, description: "Initial Characterisation Survey (ICS) · Baseline radiological mapping by floor/zone · Identifies C-14/H-3 hotspots · Defines MARSSIM Class 1/2/3 boundaries per NUREG-1575 §5" },
   { id: "regulatory",  label: "Regulatory",          color: C.lavender,  icon: Scale,        radius: 24, description: "NRC NUREG-1575 MARSSIM · KDHE / Kansas Agreement State · 10 CFR 20 dose limits · 10 CFR 61 waste classification · Licence termination framework", path: "/legal" },
-  { id: "isotopes",    label: "Isotopes / DCGL",    color: C.lgreen,    icon: Atom,         radius: 24, description: "C-14 DCGL_W = 5,000 dpm/100cm² · H-3 DCGL_W = 15,000 dpm/100cm² · DCGL_EMC = 3× DCGL_W · EMC individual-point compliance matrix", path: "/projects/1/measurements" },
+  { id: "isotopes",    label: "Isotopes / DCGL",    color: C.lgreen,    icon: Atom,         radius: 24, description: "C-14 DCGL_W = 18,000 dpm/100cm² · H-3 DCGL_W = 350,000 dpm/100cm² · DCGL_EMC = 1.8× DCGL_W · EMC individual-point compliance matrix", path: "/projects/1/measurements" },
   { id: "waste",       label: "Waste Management",   color: C.clay,      icon: Archive,      radius: 28, description: "Radioactive waste characterisation · 10 CFR 61 Class A/B/C/VLLW classification · Waste manifests & chain-of-custody · DOT 49 CFR 173 transport · Licensed LLW disposal facility" },
   { id: "xer",         label: "XER Schedule",       color: C.teal,      icon: Activity,     radius: 28, description: "P6/Primavera XER schedule · Activities, floats, sub-schedules, critical path & look-ahead · NCR delays feed back in", path: "/projects/1" },
   { id: "alara",       label: "ALARA Workers",      color: C.purple,    icon: Zap,          radius: 26, description: "Worker dose tracking per NRC 10 CFR 20.1201 · Collective dose, annual limit progress · PPE and shielding factors · Dose burden feeds BOQ cost", path: "/projects/1/alara" },
   { id: "boq",         label: "BOQ & Claims",       color: C.green,     icon: FileText,     radius: 26, description: "Bill of Quantities · Measurement items · Progress claims tied to schedule milestones · Funds remediation and waste disposal", path: "/projects/1/claims" },
   { id: "ncr",         label: "NCR Events",         color: C.red,       icon: AlertTriangle,radius: 26, description: "Non-Conformance Reports auto-triggered on DCGL breach or decon anomaly · Acknowledge → Resolve → Waive · Delays feed back into schedule", path: "/projects/1/marssim" },
-  { id: "buildings",   label: "Site Map",           color: C.lblue,     icon: Building2,    radius: 24, description: "Smith-East Lab 4-floor site map · Floor → Survey Unit → Measurement drill-down · Background Reference Area (BRA) designation", path: "/projects/1/marssim", drillTarget: "site" },
+  { id: "buildings",   label: "Site Map",           color: C.lblue,     icon: Building2,    radius: 24, description: "Elk Creek Aux Building 4-floor site map · Floor → Survey Unit → Measurement drill-down · Background Reference Area (BRA) designation", path: "/projects/1/marssim", drillTarget: "site" },
   { id: "units",       label: "Survey Units",       color: C.orange,    icon: ClipboardList,radius: 30, description: "MARSSIM Class 1/2/3 survey units · N_min from NUREG-1575 Appendix B · WRS & Sign test readiness per unit · Classification driven by ICS", path: "/projects/1/marssim" },
   { id: "instruments", label: "Instruments / MDC",  color: C.fuchsia,   icon: Gauge,        radius: 22, description: "Survey instrument management · MDC must be ≤ DCGL_W ÷ 3 per MARSSIM §6.5 · Calibration records, detector efficiency, background subtraction" },
   { id: "background",  label: "Reference Area",     color: C.sky,       icon: MapPin,       radius: 22, description: "MARSSIM Background Reference Area (BRA) · Undisturbed area matching site geology/materials · Reference measurements provide the statistical baseline for WRS & Sign tests" },
@@ -198,7 +198,7 @@ const EDGES: GraphEdge[] = [
 // ── Fractal level data ────────────────────────────────────────────────────────
 
 const SITE_NODES: FractalNode[] = [
-  { id: "site-hub",  label: "Smith-East Lab",  sublabel: "32,600 sqft · 4 Levels", color: C.gold,    radius: 44, isHub: true },
+  { id: "site-hub",  label: "Elk Creek Station",  sublabel: "1,200 MWe PWR · ~520 acres", color: C.gold,    radius: 44, isHub: true },
   { id: "fl-1",      label: "Level 1",         sublabel: "Service · 8,150 sqft",   color: C.green,   radius: 28, drillTarget: "floor-1",  badge: "Class 2", badgeColor: C.yellow },
   { id: "fl-2",      label: "Level 2",         sublabel: "HOT Labs · 9,200 sqft",  color: C.crimson, radius: 36, drillTarget: "floor-2",  badge: "Class 1 ⚠", badgeColor: C.red },
   { id: "fl-3",      label: "Level 3",         sublabel: "Lab Support · 7,800 sqft",color: C.orange, radius: 30, drillTarget: "floor-3",  badge: "Class 1", badgeColor: C.orange },
@@ -340,7 +340,7 @@ function getFractalLevel(stack: DrillEntry[]): { nodes: FractalNode[]; edges: Fr
   if (stack.length === 0) return { nodes: SITE_NODES, edges: SITE_EDGES, title: "" };
   const top = stack[stack.length - 1];
   switch (top.kind) {
-    case "site":       return { nodes: SITE_NODES,      edges: SITE_EDGES,      title: "Smith-East Lab" };
+    case "site":       return { nodes: SITE_NODES,      edges: SITE_EDGES,      title: "Elk Creek Aux Building" };
     case "floor-1":    return { nodes: FLOOR_1_NODES,   edges: FLOOR_1_EDGES,   title: "Level 1 — Service" };
     case "floor-2":    return { nodes: FLOOR_2_NODES,   edges: FLOOR_2_EDGES,   title: "Level 2 — HOT Labs" };
     case "floor-3":    return { nodes: FLOOR_3_NODES,   edges: FLOOR_3_EDGES,   title: "Level 3 — Lab Support" };
@@ -349,7 +349,7 @@ function getFractalLevel(stack: DrillEntry[]): { nodes: FractalNode[]; edges: Fr
     case "room-2011":  return { nodes: ROOM_2011_NODES, edges: ROOM_2011_EDGES, title: "2011 Lab — Measurements" };
     case "room-2010":  return { nodes: ROOM_2010_NODES, edges: ROOM_2010_EDGES, title: "2010 Hood Room" };
     case "documents":  return { nodes: DOCUMENTS_NODES, edges: DOCUMENTS_EDGES, title: "Document Intelligence" };
-    default:           return { nodes: SITE_NODES,      edges: SITE_EDGES,      title: "Smith-East Lab" };
+    default:           return { nodes: SITE_NODES,      edges: SITE_EDGES,      title: "Elk Creek Aux Building" };
   }
 }
 
@@ -895,7 +895,7 @@ export default function KnowledgeGraph() {
   };
 
   const nodeMetrics: Partial<Record<NodeId, string>> = {
-    hub: "KUMC Smith-East", termination: "Project endpoint", ics: "4 floors mapped",
+    hub: "WCOC Elk Creek", termination: "Project endpoint", ics: "4 floors mapped",
     remediation: "Active decon", waste: "10 CFR 61", regulatory: "NUREG-1575",
     isotopes: "C-14 · H-3", xer: "5 phases", alara: `${liveData.collectiveDose.toFixed(1)} mr`,
     boq: `${liveData.claimCount} claims`, ncr: liveData.ncrCount ? `${liveData.ncrCount} events` : "0 events",

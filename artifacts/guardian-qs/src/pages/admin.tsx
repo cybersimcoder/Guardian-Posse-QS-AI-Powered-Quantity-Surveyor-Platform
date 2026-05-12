@@ -22,7 +22,7 @@ const ADMIN_KEY = "collinsfederalservices";
 
 const ALLOWED_ADMINS = new Set([
   "kojie@kojie.works",
-  "racollins@nls.solutions",
+  "andrew@guardian-qs.local",
   "cpweaeo@gmail.com",
 ]);
 

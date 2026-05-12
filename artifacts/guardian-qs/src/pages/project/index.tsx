@@ -129,9 +129,12 @@ function KojieToolsPanel({ projectId, projectName }: { projectId: string; projec
   return (
     <div className="bg-card border border-border rounded-2xl overflow-hidden">
       {/* Header */}
-      <button
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors"
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(o => !o); } }}
+        className="w-full flex items-center justify-between px-6 py-4 hover:bg-white/5 transition-colors cursor-pointer select-none"
       >
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-primary/10">
@@ -166,7 +169,7 @@ function KojieToolsPanel({ projectId, projectName }: { projectId: string; projec
           )}
           <ChevDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
         </div>
-      </button>
+      </div>
 
       {/* Body */}
       {open && (
@@ -1056,15 +1059,15 @@ export default function ProjectDetail() {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Project Name</Label>
-              <Input value={editForm.name} onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Smith-East Lab Decommission" className="bg-background/50" />
+              <Input value={editForm.name} onChange={e => setEditForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Elk Creek Generating Station Decommission" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Site Address</Label>
-              <Input value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))} placeholder="e.g. 3901 Rainbow Blvd, Russellville, AR 72802 66160" className="bg-background/50" />
+              <Input value={editForm.address} onChange={e => setEditForm(p => ({ ...p, address: e.target.value }))} placeholder="e.g. 1 Elk Creek Plant Road, Burlington, KS 66839" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Client / Organization</Label>
-              <Input value={editForm.clientName} onChange={e => setEditForm(p => ({ ...p, clientName: e.target.value }))} placeholder="e.g. University of Kansas Medical Center" className="bg-background/50" />
+              <Input value={editForm.clientName} onChange={e => setEditForm(p => ({ ...p, clientName: e.target.value }))} placeholder="e.g. Wolf Creek Operating Corporation" className="bg-background/50" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Status</Label>

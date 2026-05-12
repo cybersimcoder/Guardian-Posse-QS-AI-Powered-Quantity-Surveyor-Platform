@@ -26,7 +26,7 @@ declare global {
 const firePixel = (event: string, params?: Record<string, unknown>) => {
   try { window.fbq?.("track", event, params ?? {}); } catch { /* non-fatal */ }
 };
-const ADMIN_EMAILS = ["racollins@nls.solutions", "kojie@kojie.works", "cpweaeo@gmail.com"];
+const ADMIN_EMAILS = ["andrew@guardian-qs.local", "kojie@kojie.works", "cpweaeo@gmail.com"];
 const SESSION_KEY = "kojie_user_email";
 const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
 
@@ -1059,7 +1059,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <p className="text-sm text-foreground/70 italic leading-relaxed">
                 "Nuclear D&amp;D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission."
               </p>
-              <p className="text-xs text-muted-foreground font-mono mt-2">Robert Collins · Collins Federal Services</p>
+              <p className="text-xs text-muted-foreground font-mono mt-2">Andrew Petrov · Guardian Posse Federal</p>
             </blockquote>
           </div>
 
@@ -1214,7 +1214,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     <form onSubmit={handleStep2} className="space-y-4">
                       <div className="space-y-1">
                         <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organization</label>
-                        <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Collins Federal Services"
+                        <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Guardian Posse Federal"
                           className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
                       </div>
                       <div className="space-y-1">
@@ -1302,7 +1302,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                             type="text"
                             value={inputBusinessName}
                             onChange={e => setInputBusinessName(e.target.value)}
-                            placeholder="e.g. Collins Federal Services"
+                            placeholder="e.g. Guardian Posse Federal"
                             className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
                           />
                         </div>
@@ -1538,7 +1538,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <blockquote className="text-sm text-foreground italic leading-relaxed border-l-2 border-primary/40 pl-4">
                 "Nuclear D&D consultants bill $150–300/hr. This platform pays for itself in two working hours and eliminates weeks of Excel rework before NRC submission. The 4-agent AI consensus is the only thing I've seen that actually reduces the back-and-forth with NRC reviewers."
               </blockquote>
-              <p className="text-xs text-muted-foreground">— Robert Collins, Collins Federal Services · Smith-East Lab, KUMC</p>
+              <p className="text-xs text-muted-foreground">— Andrew Petrov, Guardian Posse Federal · Elk Creek Aux Building, WCOC</p>
             </div>
 
             <div className="text-center">
@@ -1676,7 +1676,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   ["NRC License Termination Plan (LTP) alignment", "We map your platform outputs to your LTP structure — DCGL tables, FSS design, and release criteria formatted for NRC review."],
                   ["MARSSIM Final Status Survey design review", "Survey unit boundaries, scan frequencies, instrument MDAs, and classification table reviewed against your specific site conditions."],
                   ["10 CFR 20.1402 DCGL_W documentation", "Derived Concentration Guideline Level calculations for your isotope mix — multi-pathway TEDE, dose conversion factors, and area factors applied."],
-                  ["CMMC Level 2 / NIST 800-171 gap assessment", "For defense contractors (Collins Federal Services, DOE contractors) — 110-control gap analysis with a prioritized remediation plan for your audit window."],
+                  ["CMMC Level 2 / NIST 800-171 gap assessment", "For defense contractors (Guardian Posse Federal, DOE contractors) — 110-control gap analysis with a prioritized remediation plan for your audit window."],
                   ["30-day direct access compliance window", "Not a help desk ticket. A direct line to the founder for any compliance question during your first 30 days — email, call, or async video review."],
                   ["Audit-ready calculation archive from day one", "Every calculation run, every AI consensus result, every report is crypto-signed and timestamped — ready for NRC inspector or DCAS auditor review."],
                 ] as [string, string][]).map(([heading, detail]) => (

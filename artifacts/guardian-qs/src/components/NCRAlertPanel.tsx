@@ -5,7 +5,7 @@
  * Shows open NCRs with one-click acknowledge/resolve flow.
  *
  * Props:
- *  projectId — the KUMC project ID
+ *  projectId — the WCOC project ID
  *  compact   — reduced height for embedding in tabs
  */
 

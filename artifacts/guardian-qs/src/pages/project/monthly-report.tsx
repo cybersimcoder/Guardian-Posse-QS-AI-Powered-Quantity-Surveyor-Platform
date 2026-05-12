@@ -379,7 +379,7 @@ export default function MonthlyReport() {
 
         {/* ── Report Header ── */}
         <div className="report-header-block report-section">
-          <div className="report-logo">Verified AI Systems · Guardian QS · Guardian Posse, LLC · Collins Federal Services · Monthly Project Controller's Report</div>
+          <div className="report-logo">Verified AI Systems · Guardian QS · Guardian Posse, LLC · Guardian Posse Federal · Monthly Project Controller's Report</div>
           <div className="report-title-text">{project?.name ?? "Project"}</div>
           <div style={{ fontSize: "0.8rem", color: "var(--muted-foreground)", fontWeight: 600, marginBottom: "0.4rem" }}>
             Monthly Performance Report — {reportPeriod}
@@ -813,7 +813,7 @@ export default function MonthlyReport() {
 
         {/* ── Footer ── */}
         <div className="report-footer">
-          <span>Kojie.works powered by Guardian Posse · Collins Federal Services · Guardian Posse, LLC</span>
+          <span>Kojie.works powered by Guardian Posse · Guardian Posse Federal · Guardian Posse, LLC</span>
           <span>Generated: {reportDate} · Project ID: {id} · Guardian QS Platform</span>
         </div>
 

@@ -241,7 +241,7 @@ export function exportWeeklyPDF(data: any) {
   let y = docHeader(
     doc,
     "Weekly Progress Report",
-    `Smith-East Lab (SEL)  ·  KUMC  ·  Collins Federal Services  ·  Reporting Period: ${since} — ${until}`,
+    `Elk Creek Generating Station (ECGS)  ·  WCOC  ·  Guardian Posse Federal  ·  Reporting Period: ${since} — ${until}`,
     "7-DAY",
     TEAL_P
   );
@@ -255,7 +255,7 @@ export function exportWeeklyPDF(data: any) {
   doc.setTextColor(...SLATE);
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text("3901 Rainbow Blvd, Russellville, AR 72802 66160  ·  32,600 sqft  ·  4 Levels  ·  1 Building  ·  Isotopes: C-14 & H-3", 18, y + 3);
+  doc.text("1 Elk Creek Plant Road, Burlington, KS 66839  ·  ~520 acres  ·  5 buildings  ·  84 survey units  ·  Isotopes: C-14, H-3, Co-60, Cs-137", 18, y + 3);
   y += 14;
 
   // Stat boxes
@@ -395,7 +395,7 @@ export function exportMonthlyPDF(data: any) {
   let y = docHeader(
     doc,
     "Monthly Quantity Surveyor Report",
-    `Smith-East Lab (SEL)  ·  KUMC  ·  Collins Federal Services  ·  Reporting Period: ${since} — ${until}`,
+    `Elk Creek Generating Station (ECGS)  ·  WCOC  ·  Guardian Posse Federal  ·  Reporting Period: ${since} — ${until}`,
     "30-DAY",
     GOLD_P
   );
@@ -588,7 +588,7 @@ export function exportDeficiencyPDF(data: any) {
   let y = docHeader(
     doc,
     "DCGL Deficiency & Exceedance Report",
-    `Smith-East Lab (SEL)  ·  KUMC  ·  Isotopes: C-14 & H-3  ·  KDHE K.A.R. 28-35  ·  NUREG-1575`,
+    `Elk Creek Generating Station (ECGS)  ·  WCOC  ·  Isotopes: C-14 & H-3  ·  KDHE K.A.R. 28-35  ·  NUREG-1575`,
     "ALERT",
     ORANGE_P
   );
@@ -787,7 +787,7 @@ export function exportMarsSimStatusPDF(data: any) {
   let y = docHeader(
     doc,
     "MARSSIM Final Status Survey — Status Report",
-    `${data.facility ?? "Smith-East Lab (SEL)"}  ·  ${data.client ?? "KUMC"}  ·  ${data.consultant ?? "Collins Federal Services"}`,
+    `${data.facility ?? "Elk Creek Generating Station (ECGS)"}  ·  ${data.client ?? "WCOC"}  ·  ${data.consultant ?? "Guardian Posse Federal"}`,
     "FSS",
     ORANGE_P
   );
@@ -803,7 +803,7 @@ export function exportMarsSimStatusPDF(data: any) {
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `${data.address ?? "3901 Rainbow Blvd, Russellville, AR 72802 66160"}  ·  ${bs.totalSqft?.toLocaleString()} sqft  ·  ${bs.levels} Levels  ·  ${bs.buildings} Building  ·  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`,
+    `${data.address ?? "1 Elk Creek Plant Road, Burlington, KS 66839"}  ·  ${bs.totalSqft?.toLocaleString()} sqft  ·  ${bs.levels} Levels  ·  ${bs.buildings} Building  ·  Contract: $${(data.contractValue ?? 326000).toLocaleString()}`,
     18, y + 3
   );
   y += 14;

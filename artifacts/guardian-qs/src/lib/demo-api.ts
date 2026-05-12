@@ -51,17 +51,6 @@ const PROJECTS_LIST = [
   ELK_CREEK,
   {
     id: 2,
-    name: "Smith-East Research Reactor — License Termination",
-    address: "University of Kansas Medical Campus, Kansas City, KS",
-    clientName: "KU Medical Center",
-    status: "active" as const,
-    photoCount: 412,
-    lastUpdateDate: daysAgo(2),
-    overallCompletion: 71,
-    createdAt: daysAgo(720),
-  },
-  {
-    id: 3,
     name: "Pinellas Plant Legacy Site — Final Status Survey",
     address: "7887 Bryan Dairy Rd, Largo, FL 33777",
     clientName: "DOE-LM",
@@ -110,12 +99,69 @@ const ELK_CREEK_STATS = {
   },
 };
 
+// Pinellas Plant Legacy Site (DOE-LM) — small Florida legacy site late in FSS
+// closeout (92% complete, on schedule, slight cost favourability). Numbers
+// reconcile with PROGRAM_EVM_SUMMARY[1]: BAC $64.2M · EV $59.064M · AC $57.1M.
+const PINELLAS_DETAIL = {
+  ...PROJECTS_LIST[1],
+  description:
+    "DOE-LM legacy site closeout — final status survey (FSS) and license amendment package " +
+    "for the former Pinellas Plant. Class 1 surveys complete in 138 of 142 units; final 4 units " +
+    "in re-survey following targeted decon. Tritium and Th-232 are the residual isotopes of concern.",
+  ownerEmail: "demo@guardian-qs.local",
+  startDate: "2023-04-10",
+  plannedEndDate: "2026-09-30",
+  totalPhotos: 893,
+  analyzedPhotos: 871,
+  boqCompletion: 92,
+  riskLevel: "Low",
+  isNuclear: true,
+  requiresMARSSIM: true,
+  agentConsensus: {
+    agreementLevel: "STRONG_MAJORITY",
+    setupConfidence: 96,
+    note: "4-agent consensus on FSS adequacy. Final license amendment package ready for NRC Region II submission.",
+  },
+};
+
+const PINELLAS_STATS = {
+  projectId: 2,
+  totalPhotos: 893,
+  analyzedPhotos: 871,
+  totalMeasurements: 2891,
+  pendingQuestions: 1,
+  answeredQuestions: 92,
+  boqItems: 167,
+  avgConsensusConfidence: 0.961,
+  flaggedMeasurements: 4,
+  measurementsByCategory: {
+    "Concrete Volumes": 412, "Wall Areas": 893, "Floor Areas": 624,
+    "Smear Counts": 521, "Scan Coverage": 298, "Other": 143,
+  },
+};
+
+function projectDetailFor(id: number) {
+  return id === 2 ? PINELLAS_DETAIL : ELK_CREEK_DETAIL;
+}
+function projectStatsFor(id: number) {
+  return id === 2 ? PINELLAS_STATS : ELK_CREEK_STATS;
+}
+
+// Math sanity:
+//   Elk Creek: EV=185.25M PV=207.1875M AC=198.22M
+//     SPI = EV/PV = 0.8941  · CPI = EV/AC = 0.9346
+//     EAC = AC + (BAC-EV)/CPI = 198.22 + (487.5-185.25)/0.9346 = 521.84M
+//     VAC = BAC - EAC = -34.34M
+//   Pinellas:  EV=59.064M PV=60.348M AC=57.1M
+//     SPI = EV/PV = 0.9787 · CPI = EV/AC = 1.0344
+//     EAC = AC + (BAC-EV)/CPI = 57.1 + (64.2-59.064)/1.0344 = 62.07M
+//     VAC = BAC - EAC = 2.13M
 const PROGRAM_EVM_SUMMARY = [
   {
     projectId: 1, projectName: ELK_CREEK.name, status: "active",
     overallCompletion: 38,
     bac: 487_500_000, ev: 185_250_000, pv: 207_187_500, ac: 198_220_000,
-    spi: 0.894, cpi: 0.934,
+    spi: 0.894, cpi: 0.935,
     eac: 521_840_000, vac: -34_340_000,
     latestPeriod: "2026-04", latestDate: daysAgo(11),
     pendingChanges: 4, fssTotal: 84, fssPassing: 32, fssFailing: 6, fssSurveys: 47,
@@ -123,47 +169,44 @@ const PROGRAM_EVM_SUMMARY = [
   },
   {
     projectId: 2, projectName: PROJECTS_LIST[1].name, status: "active",
-    overallCompletion: 71,
-    bac: 18_400_000, ev: 13_064_000, pv: 12_512_000, ac: 12_650_000,
-    spi: 1.044, cpi: 1.033,
-    eac: 17_815_000, vac: 585_000,
-    latestPeriod: "2026-04", latestDate: daysAgo(8),
-    pendingChanges: 1, fssTotal: 32, fssPassing: 28, fssFailing: 1, fssSurveys: 31,
-    openRisks: 4,
-  },
-  {
-    projectId: 3, projectName: PROJECTS_LIST[2].name, status: "active",
     overallCompletion: 92,
     bac: 64_200_000, ev: 59_064_000, pv: 60_348_000, ac: 57_100_000,
     spi: 0.979, cpi: 1.034,
-    eac: 62_080_000, vac: 2_120_000,
+    eac: 62_070_000, vac: 2_130_000,
     latestPeriod: "2026-04", latestDate: daysAgo(5),
-    pendingChanges: 2, fssTotal: 142, fssPassing: 138, fssFailing: 2, fssSurveys: 142,
-    openRisks: 6,
+    pendingChanges: 2, fssTotal: 142, fssPassing: 138, fssFailing: 4, fssSurveys: 142,
+    openRisks: 2,
   },
 ];
 
+// Sums across the 2 active projects:
+//   measurements:  Elk Creek 4,082 + Pinellas 2,891 = 6,973 total
+//   photos:        Elk Creek 1,247 + Pinellas 893   = 2,140 uploaded
 const REPORTS_WEEKLY = {
   sibSaved: true,
   sibUpdatedAt: daysAgo(2),
-  totalProjects: 3,
-  measurements: { total: 4082 + 1140 + 2891, verified: 7234, flagged: 41 },
-  photos: { uploaded: 1247 + 412 + 893, analysed: 2287 },
+  totalProjects: 2,
+  measurements: { total: 4082 + 2891, verified: 6204, flagged: 29 },
+  photos: { uploaded: 1247 + 893, analysed: 1916 },
   documentIntelligence: {
-    total: 84, completed: 78, pending: 4, failed: 2,
+    total: 62, completed: 58, pending: 3, failed: 1,
     categories: ["XER schedule", "DCGL report", "FSS plan", "ALARA review", "ChangeOrder", "RFI"],
-    recentTopics: ["License Termination Plan", "Spent Fuel Pool decon protocols", "Hot Cell deactivation"],
+    recentTopics: ["License Termination Plan", "Spent Fuel Pool decon protocols", "ISFSI Pad construction"],
     available: true,
   },
 };
 
+// Aggregate EV/AC across both projects (Elk Creek + Pinellas):
+//   EV = 185.25 + 59.064 = 244.314M    AC = 198.22 + 57.1 = 255.32M
+//   PV = 207.1875 + 60.348 = 267.5355M
+//   SPI = EV/PV = 0.913    CPI = EV/AC = 0.957
 const REPORTS_MONTHLY = {
   period: "2026-04", projects: PROJECTS_LIST,
-  totals: { spi: 0.972, cpi: 1.000, evMillions: 257.4, acMillions: 268.0 },
+  totals: { spi: 0.913, cpi: 0.957, evMillions: 244.3, acMillions: 255.3 },
   highlights: [
     "Elk Creek RVI segmentation 82% complete — on critical path, no float",
-    "Smith-East FSS Class 1 surveys passing at 87% (28/32)",
     "Pinellas final license amendment package submitted to NRC Region II",
+    "Q1 ALARA collective dose at 38% of annual budget — no mitigation required",
   ],
 };
 
@@ -198,28 +241,28 @@ const REPORTS_MARSSIM_STATUS = {
 
 // ── MARSSIM datasets ─────────────────────────────────────────────────────────
 const MARSSIM_SCANS = [
-  { id: 1, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "A-a", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 412, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Room", notes: "Baseline scan. Background subtracted reading 320 cpm — well below 1500 cpm action level." },
-  { id: 2, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 1843, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — scribe net 1751 cpm. Triggered smear collection (S-2007-04)." },
-  { id: 3, date: "2026-03-16", building: "Smith-East Lab", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgCpm: 88, readingCpm: 2918, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "Hot spot. C-14 fixed contamination suspected. Smear S-3017-09 sent to LSC." },
-  { id: 4, date: "2026-03-16", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", instrument: "Mirion RDS-31", serial: "MR-31221", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgCpm: 94, readingCpm: 287, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", notes: "Post-decon scan. Net 193 cpm — passing." },
-  { id: 5, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 198, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Adjacent room — clean." },
-  { id: 6, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "B-b", surveyUnit: "SU-2014-01", surface: "Wall-S", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 142, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Wall scan — clean." },
-  { id: 7, date: "2026-03-18", building: "Smith-East Lab", floor: "1", room: "Corridor 1A", grid: "A-a", surveyUnit: "SU-COR-01", surface: "Floor", instrument: "Thermo FH-40GL", serial: "FH-40-0212", surveyor: "K. Patel, RT", calDate: "2026-02-19", bgCpm: 82, readingCpm: 98, areaCovered: 200, scanType: "Class 3", elevated: false, surveyClass: "Class 3", unitType: "Corridor", notes: "Class 3 — background only. 100% scan coverage." },
-  { id: 8, date: "2026-03-19", building: "Smith-East Lab", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", instrument: "Canberra SPA-3", serial: "SP3-1108", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 91, readingCpm: 4214, areaCovered: 50, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — fume hood interior. Decon planned in WP-2026-041." },
+  { id: 1, date: "2026-03-15", building: "Auxiliary Building", floor: "2", room: "2007", grid: "A-a", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 412, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Room", notes: "Baseline scan. Background subtracted reading 320 cpm — well below 1500 cpm action level." },
+  { id: 2, date: "2026-03-15", building: "Auxiliary Building", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 92, readingCpm: 1843, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — scribe net 1751 cpm. Triggered smear collection (S-2007-04)." },
+  { id: 3, date: "2026-03-16", building: "Auxiliary Building", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", instrument: "Ludlum 2241-2 w/ 44-9 pancake", serial: "PR-44912", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgCpm: 88, readingCpm: 2918, areaCovered: 100, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "Hot spot. C-14 fixed contamination suspected. Smear S-3017-09 sent to LSC." },
+  { id: 4, date: "2026-03-16", building: "Auxiliary Building", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", instrument: "Mirion RDS-31", serial: "MR-31221", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgCpm: 94, readingCpm: 287, areaCovered: 100, scanType: "Class 1", elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", notes: "Post-decon scan. Net 193 cpm — passing." },
+  { id: 5, date: "2026-03-17", building: "Auxiliary Building", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 198, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Adjacent room — clean." },
+  { id: 6, date: "2026-03-17", building: "Auxiliary Building", floor: "2", room: "2014", grid: "B-b", surveyUnit: "SU-2014-01", surface: "Wall-S", instrument: "Ludlum 3 w/ 44-9", serial: "L3-9904", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgCpm: 85, readingCpm: 142, areaCovered: 100, scanType: "Class 2", elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", notes: "Wall scan — clean." },
+  { id: 7, date: "2026-03-18", building: "Auxiliary Building", floor: "1", room: "Corridor 1A", grid: "A-a", surveyUnit: "SU-COR-01", surface: "Floor", instrument: "Thermo FH-40GL", serial: "FH-40-0212", surveyor: "K. Patel, RT", calDate: "2026-02-19", bgCpm: 82, readingCpm: 98, areaCovered: 200, scanType: "Class 3", elevated: false, surveyClass: "Class 3", unitType: "Corridor", notes: "Class 3 — background only. 100% scan coverage." },
+  { id: 8, date: "2026-03-19", building: "Auxiliary Building", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", instrument: "Canberra SPA-3", serial: "SP3-1108", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgCpm: 91, readingCpm: 4214, areaCovered: 50, scanType: "Class 1", elevated: true, surveyClass: "Class 1", unitType: "Hot Room", notes: "ELEVATED — fume hood interior. Decon planned in WP-2026-041." },
 ];
 
 const MARSSIM_SMEARS = [
-  { id: 1, date: "2026-03-15", building: "Smith-East Lab", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 8, betaDpm: 38, c14Dpm: 21, h3Dpm: 14, elevated: false, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "Triggered by elevated scan. Total removable < 100 dpm/100cm² — passing." },
-  { id: 2, date: "2026-03-16", building: "Smith-East Lab", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgDpm: 11, alphaDpm: 4, betaDpm: 1812, c14Dpm: 1124, h3Dpm: 38, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — C-14 1124 dpm/100cm² > investigation level (1000). Hot zone HZ-001 logged." },
-  { id: 3, date: "2026-03-16", building: "Smith-East Lab", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgDpm: 14, alphaDpm: 6, betaDpm: 22, c14Dpm: 11, h3Dpm: 9, elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", lscBatch: "L26-088", notes: "Post-decon — passing." },
-  { id: 4, date: "2026-03-17", building: "Smith-East Lab", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgDpm: 13, alphaDpm: 3, betaDpm: 18, c14Dpm: 7, h3Dpm: 4, elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", lscBatch: "L26-091", notes: "Routine — clean." },
-  { id: 5, date: "2026-03-19", building: "Smith-East Lab", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 11, betaDpm: 4218, c14Dpm: 2841, h3Dpm: 412, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — fume hood interior. C-14 2841 dpm/100cm². Hot zone HZ-002 logged. Decon WP-2026-041 issued." },
+  { id: 1, date: "2026-03-15", building: "Auxiliary Building", floor: "2", room: "2007", grid: "B-b", surveyUnit: "SU-2007-01", surface: "Floor", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 8, betaDpm: 38, c14Dpm: 21, h3Dpm: 14, elevated: false, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "Triggered by elevated scan. Total removable < 100 dpm/100cm² — passing." },
+  { id: 2, date: "2026-03-16", building: "Auxiliary Building", floor: "3", room: "3017", grid: "F-c", surveyUnit: "SU-3017-02", surface: "Wall-N", surveyor: "R. Torres, RSO", calDate: "2026-01-10", bgDpm: 11, alphaDpm: 4, betaDpm: 1812, c14Dpm: 1124, h3Dpm: 38, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — C-14 1124 dpm/100cm² > investigation level (1000). Hot zone HZ-001 logged." },
+  { id: 3, date: "2026-03-16", building: "Auxiliary Building", floor: "2", room: "2013 Cell", grid: "C-d", surveyUnit: "SU-2013-01", surface: "Floor", surveyor: "R. Torres, RSO", calDate: "2026-02-04", bgDpm: 14, alphaDpm: 6, betaDpm: 22, c14Dpm: 11, h3Dpm: 9, elevated: false, surveyClass: "Class 1", unitType: "Hot Cell", lscBatch: "L26-088", notes: "Post-decon — passing." },
+  { id: 4, date: "2026-03-17", building: "Auxiliary Building", floor: "2", room: "2014", grid: "A-a", surveyUnit: "SU-2014-01", surface: "Floor", surveyor: "K. Patel, RT", calDate: "2026-01-22", bgDpm: 13, alphaDpm: 3, betaDpm: 18, c14Dpm: 7, h3Dpm: 4, elevated: false, surveyClass: "Class 2", unitType: "Adjacent to Hot", lscBatch: "L26-091", notes: "Routine — clean." },
+  { id: 5, date: "2026-03-19", building: "Auxiliary Building", floor: "3", room: "3017", grid: "G-c", surveyUnit: "SU-3017-02", surface: "Equipment", surveyor: "J. Mitchell, CHP", calDate: "2026-01-10", bgDpm: 12, alphaDpm: 11, betaDpm: 4218, c14Dpm: 2841, h3Dpm: 412, elevated: true, surveyClass: "Class 1", unitType: "Hot Room", lscBatch: "L26-091", notes: "ELEVATED — fume hood interior. C-14 2841 dpm/100cm². Hot zone HZ-002 logged. Decon WP-2026-041 issued." },
 ];
 
 const MARSSIM_HOT_ZONES = [
-  { id: 1, room: "3017", building: "Smith-East Lab", floor: "3", grid: "F-c", surveyUnit: "SU-3017-02", scanCpm: 2918, bgCpm: 88, netCpm: 2830, smearC14: 1124, smearH3: 38, dcglStatus: "Investigation", adjacent: ["3016", "3018"], action: "Decon scheduled WP-2026-041 (week of 2026-04-22). Re-survey within 14 days." },
-  { id: 2, room: "3017", building: "Smith-East Lab", floor: "3", grid: "G-c", surveyUnit: "SU-3017-02", scanCpm: 4214, bgCpm: 91, netCpm: 4123, smearC14: 2841, smearH3: 412, dcglStatus: "Exceeds DCGL", adjacent: ["3017"], action: "Fume hood removal & disposal as Class A LLW. Engineering work order EWO-26-118." },
-  { id: 3, room: "2007", building: "Smith-East Lab", floor: "2", grid: "B-b", surveyUnit: "SU-2007-01", scanCpm: 1843, bgCpm: 92, netCpm: 1751, smearC14: 21, smearH3: 14, dcglStatus: "Resolved", adjacent: ["2006", "2008"], action: "Removable fraction below DCGL. Fixed contamination tagged for chemical decon." },
+  { id: 1, room: "3017", building: "Auxiliary Building", floor: "3", grid: "F-c", surveyUnit: "SU-3017-02", scanCpm: 2918, bgCpm: 88, netCpm: 2830, smearC14: 1124, smearH3: 38, dcglStatus: "Investigation", adjacent: ["3016", "3018"], action: "Decon scheduled WP-2026-041 (week of 2026-04-22). Re-survey within 14 days." },
+  { id: 2, room: "3017", building: "Auxiliary Building", floor: "3", grid: "G-c", surveyUnit: "SU-3017-02", scanCpm: 4214, bgCpm: 91, netCpm: 4123, smearC14: 2841, smearH3: 412, dcglStatus: "Exceeds DCGL", adjacent: ["3017"], action: "Fume hood removal & disposal as Class A LLW. Engineering work order EWO-26-118." },
+  { id: 3, room: "2007", building: "Auxiliary Building", floor: "2", grid: "B-b", surveyUnit: "SU-2007-01", scanCpm: 1843, bgCpm: 92, netCpm: 1751, smearC14: 21, smearH3: 14, dcglStatus: "Resolved", adjacent: ["2006", "2008"], action: "Removable fraction below DCGL. Fixed contamination tagged for chemical decon." },
 ];
 
 const MARSSIM_DECOMM_INTELLIGENCE = {
@@ -335,7 +378,7 @@ const ELK_CREEK_SEED_PHOTOS = [
   { id: 9001, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=800&q=80", objectPath: "seed/p1.jpg", originalFilename: "containment_dome_west.jpg",   isPanorama: false, photoCategory: "standard", building: "Containment", wing: "West",     analysisStatus: "complete", aiAnalysis: { category: "structural", measurements: 14, confidence: 0.94, summary: "Containment dome exterior — no visible damage. 14 reference points logged." } },
   { id: 9002, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&q=80", objectPath: "seed/p2.jpg", originalFilename: "primary_loop_bay_3.jpg",     isPanorama: false, photoCategory: "standard", building: "Aux Building", wing: "Bay 3",   analysisStatus: "complete", aiAnalysis: { category: "piping",     measurements: 28, confidence: 0.91, summary: "Primary loop piping — 6\" carbon steel, schedule 80, weld inspection points marked." } },
   { id: 9003, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&q=80", objectPath: "seed/p3.jpg", originalFilename: "spent_fuel_pool_overhead.jpg", isPanorama: false, photoCategory: "standard", building: "Fuel Building", wing: "Pool",  analysisStatus: "complete", aiAnalysis: { category: "structural", measurements: 11, confidence: 0.96, summary: "Spent fuel pool overhead — racks visible, water clarity nominal. 2 hairline liner cracks flagged." } },
-  { id: 9004, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=800&q=80", objectPath: "seed/p4.jpg", originalFilename: "smear_sample_3017.jpg",      isPanorama: false, photoCategory: "standard", building: "Smith-East",   wing: "Floor 3", analysisStatus: "complete", aiAnalysis: { category: "radiological", measurements: 6, confidence: 0.89, summary: "Smear sample collection — Rm 3017 Grid F-c. C-14 reading 1124 dpm/100cm² (NCR-26-014)." } },
+  { id: 9004, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=800&q=80", objectPath: "seed/p4.jpg", originalFilename: "smear_sample_3017.jpg",      isPanorama: false, photoCategory: "standard", building: "Aux Building", wing: "Floor 3", analysisStatus: "complete", aiAnalysis: { category: "radiological", measurements: 6, confidence: 0.89, summary: "Smear sample collection — Rm 3017 Grid F-c. C-14 reading 1124 dpm/100cm² (NCR-26-014)." } },
   { id: 9005, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1581093450021-4a7360e9aa9c?w=800&q=80", objectPath: "seed/p5.jpg", originalFilename: "rvi_segmentation_progress.jpg", isPanorama: false, photoCategory: "standard", building: "Containment", wing: "RV Cavity", analysisStatus: "complete", aiAnalysis: { category: "decommissioning", measurements: 22, confidence: 0.93, summary: "RVI segmentation — 82% complete. Plasma cutting kerf measurements within tolerance." } },
   { id: 9006, projectId: 1, fileUrl: "https://images.unsplash.com/photo-1488229297570-58520851e868?w=800&q=80", objectPath: "seed/p6.jpg", originalFilename: "isfsi_pad_construction.jpg",  isPanorama: false, photoCategory: "standard", building: "ISFSI Pad",    wing: "South",   analysisStatus: "complete", aiAnalysis: { category: "civil",      measurements: 18, confidence: 0.97, summary: "ISFSI pad — 18 cask positions formed, rebar inspection complete." } },
 ];
@@ -437,10 +480,10 @@ add("POST",   /^\/api\/projects\/?$/,                   ({ body }) => ({
   overallCompletion: 0,
   createdAt: NOW_ISO,
 }));
-add("GET",    /^\/api\/projects\/(\d+)\/?$/,            () => ELK_CREEK_DETAIL);
-add("PUT",    /^\/api\/projects\/(\d+)\/?$/,            ({ body }) => ({ ...ELK_CREEK_DETAIL, ...body }));
+add("GET",    /^\/api\/projects\/(\d+)\/?$/,            ({ params }) => projectDetailFor(Number(params[0])));
+add("PUT",    /^\/api\/projects\/(\d+)\/?$/,            ({ params, body }) => ({ ...projectDetailFor(Number(params[0])), ...body }));
 add("DELETE", /^\/api\/projects\/(\d+)\/?$/,            ({ params }) => ({ success: true, deleted: Number(params[0]) }));
-add("GET",    /^\/api\/projects\/(\d+)\/stats\/?$/,     () => ELK_CREEK_STATS);
+add("GET",    /^\/api\/projects\/(\d+)\/stats\/?$/,     ({ params }) => projectStatsFor(Number(params[0])));
 add("GET",    /^\/api\/projects\/(\d+)\/photos\/?$/,    ({ params }) => {
   const pid = Number(params[0]);
   // Show seed photos for project 1 (Elk Creek), plus anything the user has just uploaded.
@@ -453,16 +496,19 @@ add("GET",    /^\/api\/projects\/(\d+)\/photosets\/?$/, () => []);
 add("POST",   /^\/api\/projects\/(\d+)\/recommend-calculators\/?$/, () => RECOMMEND_CALCULATORS);
 
 // ── MARSSIM ─────────────────────────────────────────────────────────────────
-add("GET",    /^\/api\/projects\/(\d+)\/marssim\/scans\/?$/,       () => MARSSIM_SCANS);
-add("GET",    /^\/api\/projects\/(\d+)\/marssim\/smears\/?$/,      () => MARSSIM_SMEARS);
-add("GET",    /^\/api\/projects\/(\d+)\/marssim\/hot-zones\/?$/,   () => MARSSIM_HOT_ZONES);
+// Project-id dispatch: only Elk Creek (id=1) has MARSSIM live data; Pinellas
+// (id=2) is in FSS closeout with no active scans/smears/hot-zones, so return
+// empty arrays rather than leak Elk Creek datasets.
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/scans\/?$/,       ({ params }) => Number(params[0]) === 1 ? MARSSIM_SCANS     : []);
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/smears\/?$/,      ({ params }) => Number(params[0]) === 1 ? MARSSIM_SMEARS    : []);
+add("GET",    /^\/api\/projects\/(\d+)\/marssim\/hot-zones\/?$/,   ({ params }) => Number(params[0]) === 1 ? MARSSIM_HOT_ZONES : []);
 add("POST",   /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/?$/, ({ body }) => ({ id: Math.floor(Math.random() * 10000) + 100, ...body }));
 add("PATCH",  /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/(\d+)\/?$/, ({ body, params }) => ({ id: Number(params[2]), ...body }));
 add("DELETE", /^\/api\/projects\/(\d+)\/marssim\/(scans|smears|hot-zones)\/(\d+)\/?$/, () => ({ success: true }));
 add("POST",   /^\/api\/marssim\/decommission-intelligence\/?$/,    () => MARSSIM_DECOMM_INTELLIGENCE);
 
 // ── Atoms (intel notes from parsed docs) ────────────────────────────────────
-add("GET",    /^\/api\/projects\/(\d+)\/atoms\/?$/,     () => ATOMS_LIST);
+add("GET",    /^\/api\/projects\/(\d+)\/atoms\/?$/,     ({ params }) => Number(params[0]) === 1 ? ATOMS_LIST : []);
 add("POST",   /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/accept\/?$/, () => ({ ok: true }));
 add("DELETE", /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/?$/,         () => ({ ok: true }));
 add("PATCH",  /^\/api\/projects\/(\d+)\/atoms\/[^/]+\/?$/,         ({ body }) => ({ ok: true, ...body }));
@@ -509,21 +555,135 @@ add("DELETE", /^\/api\/calc-sessions\/[^/]+\/?$/,       () => ({ ok: true }));
 // ── Demo seed (resolve to our canned project) ───────────────────────────────
 add("POST",   /^\/api\/demo\/seed\/?$/,                 () => ({ projectId: 1, existed: true }));
 
+// ── ALARA dose tracking (Elk Creek field-team radiological exposure) ────────
+// Shape matches DoseSummary in pages/project/alara.tsx — workers[], collective,
+// counts, annual + warning thresholds. Numbers reconcile with PROGRAM EVM
+// "Collective dose YTD 380 person-mrem (38% of 1,000 person-mrem budget)".
+const DOSE_RECORDS_P1 = [
+  { id: 5101, projectId: 1, workerName: "J. Mitchell, CHP",  workerId: "W-001", activityType: "scanning",   doseRate: 0.42, timeInAreaMinutes: 220, ppeFactor: 1.0, effectiveDoseMrem: 1.54, entryDatetime: new Date(Date.now() -  2 * 86400_000).toISOString(), notes: "SU-3017-02 wall N scan — Class 1 grid F-c." },
+  { id: 5102, projectId: 1, workerName: "J. Mitchell, CHP",  workerId: "W-001", activityType: "sampling",   doseRate: 1.20, timeInAreaMinutes:  85, ppeFactor: 0.8, effectiveDoseMrem: 1.36, entryDatetime: new Date(Date.now() -  4 * 86400_000).toISOString(), notes: "Smear collection Rm 3017 fume hood — HZ-002." },
+  { id: 5103, projectId: 1, workerName: "R. Torres, RSO",    workerId: "W-002", activityType: "supervision",doseRate: 0.18, timeInAreaMinutes: 480, ppeFactor: 1.0, effectiveDoseMrem: 1.44, entryDatetime: new Date(Date.now() -  3 * 86400_000).toISOString(), notes: "Hot zone HZ-001/002 oversight." },
+  { id: 5104, projectId: 1, workerName: "R. Torres, RSO",    workerId: "W-002", activityType: "decon",      doseRate: 0.95, timeInAreaMinutes: 145, ppeFactor: 0.7, effectiveDoseMrem: 1.61, entryDatetime: new Date(Date.now() -  6 * 86400_000).toISOString(), notes: "Fume hood removal prep — WP-2026-041." },
+  { id: 5105, projectId: 1, workerName: "K. Patel, RT",      workerId: "W-003", activityType: "scanning",   doseRate: 0.21, timeInAreaMinutes: 310, ppeFactor: 1.0, effectiveDoseMrem: 1.08, entryDatetime: new Date(Date.now() -  5 * 86400_000).toISOString(), notes: "SU-2014-01 Class 2 floor scan." },
+  { id: 5106, projectId: 1, workerName: "K. Patel, RT",      workerId: "W-003", activityType: "inspection", doseRate: 0.08, timeInAreaMinutes: 240, ppeFactor: 1.0, effectiveDoseMrem: 0.32, entryDatetime: new Date(Date.now() -  9 * 86400_000).toISOString(), notes: "Background reference area survey." },
+  { id: 5107, projectId: 1, workerName: "M. Chen, FE",       workerId: "W-004", activityType: "setup",      doseRate: 0.12, timeInAreaMinutes: 180, ppeFactor: 1.0, effectiveDoseMrem: 0.36, entryDatetime: new Date(Date.now() -  7 * 86400_000).toISOString(), notes: "Instrument calibration check Aux Bldg L2." },
+  { id: 5108, projectId: 1, workerName: "M. Chen, FE",       workerId: "W-004", activityType: "scanning",   doseRate: 0.34, timeInAreaMinutes: 295, ppeFactor: 1.0, effectiveDoseMrem: 1.67, entryDatetime: new Date(Date.now() - 11 * 86400_000).toISOString(), notes: "SU-2007-01 wall + floor sweep." },
+];
+function buildDoseSummary(projectId: number) {
+  const records = DOSE_RECORDS_P1.filter(r => r.projectId === projectId);
+  const byWorker = new Map<string, { name: string; id: string | null; total: number; count: number; last: string; types: Set<string>; minutes: number }>();
+  for (const r of records) {
+    const key = r.workerId ?? r.workerName;
+    const cur = byWorker.get(key) ?? { name: r.workerName, id: r.workerId, total: 0, count: 0, last: r.entryDatetime, types: new Set<string>(), minutes: 0 };
+    cur.total += r.effectiveDoseMrem;
+    cur.count += 1;
+    cur.minutes += r.timeInAreaMinutes;
+    cur.types.add(r.activityType);
+    if (r.entryDatetime > cur.last) cur.last = r.entryDatetime;
+    byWorker.set(key, cur);
+  }
+  const annualLimit = 5000;     // mrem/y per 10 CFR 20.1201
+  const warningMrem = 1500;     // ALARA investigation level
+  const workers = Array.from(byWorker.values()).map(w => {
+    const pct  = (w.total / annualLimit) * 100;
+    const rate = w.minutes > 0 ? (w.total / (w.minutes / 60)) : 0;
+    const status: "ok" | "warning" | "critical" = w.total >= warningMrem * 1.5 ? "critical" : w.total >= warningMrem ? "warning" : "ok";
+    return { workerName: w.name, workerId: w.id, totalEffectiveDoseMrem: Math.round(w.total * 100) / 100, recordCount: w.count, lastEntry: w.last, activities: Array.from(w.types).join(", "), avgDoseRateMremHr: Math.round(rate * 100) / 100, totalTimeMinutes: w.minutes, pctOfAnnualLimit: Math.round(pct * 100) / 100, alaraStatus: status, annualLimitMrem: annualLimit };
+  });
+  const collective = Math.round(workers.reduce((a, w) => a + w.totalEffectiveDoseMrem, 0) * 100) / 100;
+  return { workers, projectId, collectiveDoseMrem: collective, workerCount: workers.length, annualLimitMrem: annualLimit, alaraWarningMrem: warningMrem };
+}
+add("GET",    /^\/api\/projects\/(\d+)\/dose-summary\/?$/, ({ params }) => buildDoseSummary(Number(params[0])));
+add("GET",    /^\/api\/projects\/(\d+)\/dose-records\/?$/, ({ params }) => DOSE_RECORDS_P1.filter(r => r.projectId === Number(params[0])));
+add("POST",   /^\/api\/projects\/(\d+)\/dose-records\/?$/, () => ({ ok: true, id: Math.floor(Math.random() * 100000) }));
+add("DELETE", /^\/api\/projects\/(\d+)\/dose-records\/[^/]+\/?$/, () => ({ ok: true }));
+
+// ── Misc list endpoints used across project pages (silence stub warnings) ──
+add("GET",    /^\/api\/projects\/(\d+)\/issues\/?$/,        () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/claims\/?$/,        () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/measurements\/?$/,  ({ params }) => Number(params[0]) === 1 ? MARSSIM_SCANS : []);
+
+// Timeline view aggregator — shape consumed by ProjectTimeline:
+//   { project, claims, ncr, surveys, units, photoSets }
+// Project 1 (Elk Creek) shows a populated swimlane drawn from existing fixtures.
+// Project 2 (Pinellas) shows the same skeleton minus the unresolved NCRs.
+add("GET",    /^\/api\/projects\/(\d+)\/timeline\/?$/, ({ params }) => {
+  const pid = Number(params[0]);
+  const detail = projectDetailFor(pid);
+  const project = {
+    id: detail.id,
+    name: detail.name,
+    status: detail.status,
+    overallCompletion: detail.overallCompletion ?? 0,
+    createdAt: new Date(detail.createdAt).toISOString(),
+  };
+  if (pid === 2) {
+    return {
+      project,
+      claims: [
+        { id: 21, claimNumber: 11, periodStart: new Date(daysAgo(60)).toISOString(), periodEnd: new Date(daysAgo(30)).toISOString(), totalValue: 4_900_000, status: "approved" },
+        { id: 22, claimNumber: 12, periodStart: new Date(daysAgo(30)).toISOString(), periodEnd: new Date(daysAgo(1)).toISOString(),  totalValue: 5_200_000, status: "submitted" },
+      ],
+      ncr: PINELLAS_NCRS.map(n => ({ id: n.id, unitName: n.unitName, breachType: n.breachType, exceedanceFactor: n.exceedanceFactor, status: n.status, createdAt: new Date(n.createdAt).toISOString(), resolvedAt: null })),
+      surveys: [
+        { id: 31, surveyName: "FSS Class 1 Bldg 100", surveyType: "FSS", status: "passing",      totalSurveyUnits: 142, passingUnits: 138, failingUnits: 4, createdAt: new Date(daysAgo(180)).toISOString(), updatedAt: new Date(daysAgo(3)).toISOString() },
+      ],
+      units: PINELLAS_MARSSIM_SURVEYS.map(s => ({ id: s.id, unitName: s.surveyUnit, classification: s.surveyClass, status: s.status, createdAt: new Date(s.lastSurvey).toISOString() })),
+      photoSets: [
+        { id: 41, captureDate: new Date(daysAgo(120)).toISOString(), floor: "Slab",  area: "Bldg 100",   photoCount: 312, building: "Bldg 100" },
+        { id: 42, captureDate: new Date(daysAgo(60)).toISOString(),  floor: "Slab",  area: "Bldg 200",   photoCount: 287, building: "Bldg 200" },
+        { id: 43, captureDate: new Date(daysAgo(15)).toISOString(),  floor: "Yard",  area: "Perimeter",  photoCount: 294, building: "Site" },
+      ],
+    };
+  }
+  return {
+    project,
+    claims: [
+      { id: 11, claimNumber: 7,  periodStart: new Date(daysAgo(120)).toISOString(), periodEnd: new Date(daysAgo(90)).toISOString(),  totalValue: 18_400_000, status: "approved" },
+      { id: 12, claimNumber: 8,  periodStart: new Date(daysAgo(90)).toISOString(),  periodEnd: new Date(daysAgo(60)).toISOString(),  totalValue: 21_900_000, status: "approved" },
+      { id: 13, claimNumber: 9,  periodStart: new Date(daysAgo(60)).toISOString(),  periodEnd: new Date(daysAgo(30)).toISOString(),  totalValue: 19_800_000, status: "approved" },
+      { id: 14, claimNumber: 10, periodStart: new Date(daysAgo(30)).toISOString(),  periodEnd: new Date(daysAgo(1)).toISOString(),   totalValue: 22_500_000, status: "submitted" },
+    ],
+    ncr: ELK_CREEK_NCRS.map(n => ({ id: n.id, unitName: n.unitName, breachType: n.breachType, exceedanceFactor: n.exceedanceFactor, status: n.status, createdAt: new Date(n.createdAt).toISOString(), resolvedAt: n.status === "resolved" ? new Date(daysAgo(5)).toISOString() : null })),
+    surveys: [
+      { id: 21, surveyName: "Class 1 FSS — Aux Bldg",  surveyType: "FSS",     status: "in_progress", totalSurveyUnits: 12, passingUnits: 4, failingUnits: 1, createdAt: new Date(daysAgo(75)).toISOString(),  updatedAt: new Date(daysAgo(2)).toISOString() },
+      { id: 22, surveyName: "Class 2 FSS — Turbine",   surveyType: "FSS",     status: "in_progress", totalSurveyUnits: 28, passingUnits: 5, failingUnits: 0, createdAt: new Date(daysAgo(40)).toISOString(),  updatedAt: new Date(daysAgo(4)).toISOString() },
+      { id: 23, surveyName: "Class 1 scoping — Rm 2007", surveyType: "scoping", status: "passing",   totalSurveyUnits: 1,  passingUnits: 1, failingUnits: 0, createdAt: new Date(daysAgo(150)).toISOString(), updatedAt: new Date(daysAgo(22)).toISOString() },
+    ],
+    units: [
+      { id: 31, unitName: "SU-2007-01", classification: "Class 1", status: "passing",       createdAt: new Date(daysAgo(150)).toISOString() },
+      { id: 32, unitName: "SU-3017-02", classification: "Class 1", status: "investigation", createdAt: new Date(daysAgo(85)).toISOString() },
+      { id: 33, unitName: "SU-2013-01", classification: "Class 1", status: "passing",       createdAt: new Date(daysAgo(65)).toISOString() },
+      { id: 34, unitName: "SU-2014-01", classification: "Class 2", status: "passing",       createdAt: new Date(daysAgo(45)).toISOString() },
+      { id: 35, unitName: "SU-COR-01",  classification: "Class 3", status: "passing",       createdAt: new Date(daysAgo(30)).toISOString() },
+    ],
+    photoSets: [
+      { id: 41, captureDate: new Date(daysAgo(140)).toISOString(), floor: "Grade",  area: "Aux Bldg L1", photoCount: 312, building: "Aux Building" },
+      { id: 42, captureDate: new Date(daysAgo(95)).toISOString(),  floor: "−12",    area: "Spent Fuel",  photoCount: 198, building: "Reactor Bldg" },
+      { id: 43, captureDate: new Date(daysAgo(50)).toISOString(),  floor: "Grade",  area: "Turbine Hall", photoCount: 421, building: "Turbine Bldg" },
+      { id: 44, captureDate: new Date(daysAgo(10)).toISOString(),  floor: "Roof",   area: "Containment",  photoCount: 316, building: "Reactor Bldg" },
+    ],
+  };
+});
+add("GET",    /^\/api\/projects\/(\d+)\/phases\/?$/, () => []);
+add("GET",    /^\/api\/marssim\/surveys\/(\d+)\/units\/?$/, () => []);
+
 // ── Audit / no-op endpoints (silently succeed) ──────────────────────────────
 add("POST",   /^\/api\/audit\/.*$/,                     () => ({ ok: true }));
 
 // ── Monte Carlo simulation ──────────────────────────────────────────────────
 // Returns a full MonteCarloResult shape — cost + schedule percentiles, S-curves,
-// tornado chart, data-quality scorecard. Numbers tuned to Elk Creek: BAC $570M,
-// 38% earned, slipping (CPI 0.93, SPI 0.89), $13.5M risk exposure.
+// tornado chart, data-quality scorecard. Numbers tied to PROGRAM_EVM_SUMMARY[0]:
+//   BAC $487.5M · EV $185.25M (38% earned) · AC $198.22M · CPI 0.935 · SPI 0.894
+//   det EAC = AC + (BAC-EV)/CPI = $521.84M
 add("POST", /^\/api\/projects\/(\d+)\/monte-carlo\/?$/, ({ params, body }) => {
   const iters = Number(body?.iterations ?? 10_000);
-  const BAC = 570_000_000;
-  const earned = 0.38;
-  const EV = BAC * earned;
-  const PV = BAC * 0.41;
-  const AC = EV / 0.934;
-  const detEAC = AC + (BAC - EV) / 0.934;
+  const BAC = 487_500_000;
+  const EV  = 185_250_000;
+  const AC  = 198_220_000;
+  const PV  = 207_187_500;
+  const CPI = EV / AC;
+  const detEAC = AC + (BAC - EV) / CPI;
   // Cost percentiles (lognormal-ish around det EAC, skew right)
   const cost = (p: number) => Math.round(detEAC * (0.93 + p * 0.22));
   const sched = (p: number) => Math.round(540 * (0.92 + p * 0.28));
@@ -541,8 +701,8 @@ add("POST", /^\/api\/projects\/(\d+)\/monte-carlo\/?$/, ({ params, body }) => {
       BAC, AC: Math.round(AC), EV: Math.round(EV), PV: Math.round(PV),
       earnedPct:        38.0,
       remainingWork:    BAC - EV,
-      remainingDays:    420,
-      currentCPI:       0.934,
+      remainingDays:    505,
+      currentCPI:       0.935,
       detEAC:           Math.round(detEAC),
       cpiDist:          { min: 0.82, mode: 0.93, max: 1.04, source: "12-period EVM history", n: 12 },
       spiDist:          { min: 0.78, mode: 0.89, max: 1.02, source: "12-period EVM history", n: 12 },
@@ -721,17 +881,60 @@ const ELK_CREEK_BOQ = [
   { id: 7, projectId: 1, code: "13-820", description: "MARSSIM Class 2 final status survey",          unit: "EA",  qty: 28,   unitCost: 185_000, completionPct: 18,  category: "Survey" },
   { id: 8, projectId: 1, code: "13-900", description: "Low-level waste packaging & shipment",         unit: "CY",  qty: 8_400, unitCost: 1_280, completionPct: 22,   category: "Waste" },
 ];
-add("GET", /^\/api\/projects\/(\d+)\/risks\/?$/,           () => ELK_CREEK_RISKS);
-add("GET", /^\/api\/projects\/(\d+)\/ncr-events\/?$/,      () => ELK_CREEK_NCRS);
-add("GET", /^\/api\/projects\/(\d+)\/evm-snapshots\/?$/,   () => ELK_CREEK_EVM_SNAPSHOTS);
-add("GET", /^\/api\/projects\/(\d+)\/boq\/?$/,             () => ELK_CREEK_BOQ);
-add("GET", /^\/api\/projects\/(\d+)\/marssim\/surveys\/?$/, () => [
+// Pinellas (project 2) — DOE-LM legacy site in FSS closeout. Small risk
+// register, single open NCR, smooth S-curve approaching 92% earned, BOQ
+// dominated by survey + waste line items. Reconciles with PROGRAM_EVM_SUMMARY[1].
+const PINELLAS_RISKS = [
+  { id: "p2-r-1", title: "Final 4 FSS units in re-survey",                category: "schedule",     description: "Units SU-PIN-138 through SU-PIN-141 returned elevated Th-232 on first FSS pass. Targeted decon complete; re-survey window drives License Amendment submittal.",                                                  probability: 2, impact: 3, owner: "K. Suarez, RSO", reviewDate: "2026-06-15", status: "mitigating", trend: "improving", mitigation: "Re-survey crew mobilized; weekly NRC Region II touch-point.",                                       costImpact: 85_000,  scheduleImpact: 14, createdAt: daysAgo(38), updatedAt: daysAgo(2) },
+  { id: "p2-r-2", title: "Tritium plume monitoring well MW-7B",           category: "environmental", description: "Quarterly H-3 in MW-7B trending down but remains above 2,000 pCi/L action level. Required for unrestricted release narrative.",                                                                              probability: 2, impact: 2, owner: "K. Suarez, RSO", reviewDate: "2026-07-01", status: "open",       trend: "improving", mitigation: "Continue quarterly sampling; include 4-quarter trend in LTP submittal.",                              costImpact: 22_000,  scheduleImpact: 0,  createdAt: daysAgo(95), updatedAt: daysAgo(18) },
+];
+
+const PINELLAS_NCRS = [
+  { id: 11, projectId: 2, ncrNumber: "NCR-26-007", unitName: "SU-PIN-138 / Bldg 100 floor", surveyName: "Class 1 FSS — Floor", breachType: "dcgl_w", isotope: "Th-232", measuredValue: 14.2, limitValue: 12.0, exceedanceFactor: 1.183, status: "acknowledged", severity: "medium", createdAt: daysAgo(28), acknowledgedBy: "K. Suarez, RSO" },
+];
+
+const PINELLAS_EVM_SNAPSHOTS = [
+  { id: 1, periodLabel: "2026-01", periodDate: "2026-01-31", plannedPct: 86.0, earnedPct: 84.5, actualCost: 51_800_000 },
+  { id: 2, periodLabel: "2026-02", periodDate: "2026-02-28", plannedPct: 89.2, earnedPct: 87.8, actualCost: 53_900_000 },
+  { id: 3, periodLabel: "2026-03", periodDate: "2026-03-31", plannedPct: 92.5, earnedPct: 90.4, actualCost: 55_600_000 },
+  { id: 4, periodLabel: "2026-04", periodDate: "2026-04-30", plannedPct: 94.0, earnedPct: 92.0, actualCost: 57_100_000 },
+];
+
+// Pinellas BOQ — reconciles with PROGRAM_EVM_SUMMARY[1] (BAC $64.2M, EV $59.064M)
+// to within EVM rounding (<0.1% on both totals):
+//   ΣBAC = 18.600 + 12.219 + 26.270 + 3.344 + 1.637 + 0.480 + 1.650 = 64.200M
+//   ΣEV  = 18.042 +  9.714 + 25.482 + 3.344 + 1.571 + 0.374 + 0.578 = 59.105M
+const PINELLAS_BOQ = [
+  { id: 21, projectId: 2, code: "01-100", description: "Site characterisation & MARSSIM survey design", unit: "LS", qty: 1,    unitCost: 18_600_000, completionPct: 97,  category: "Characterization" },
+  { id: 22, projectId: 2, code: "02-300", description: "Soil & concrete remediation (Bldgs 100/200)",   unit: "CY", qty: 4_611, unitCost: 2_650,    completionPct: 79.5, category: "Remediation" },
+  { id: 23, projectId: 2, code: "13-810", description: "MARSSIM Class 1 final status survey",            unit: "EA", qty: 142,  unitCost: 185_000,   completionPct: 97,   category: "Survey" },
+  { id: 24, projectId: 2, code: "13-820", description: "MARSSIM Class 2 final status survey",            unit: "EA", qty: 38,   unitCost: 88_000,    completionPct: 100,  category: "Survey" },
+  { id: 25, projectId: 2, code: "13-900", description: "Low-level waste packaging & shipment",           unit: "CY", qty: 1_240, unitCost: 1_320,    completionPct: 96,   category: "Waste" },
+  { id: 26, projectId: 2, code: "20-100", description: "License Termination Plan submittal package",     unit: "LS", qty: 1,    unitCost: 480_000,   completionPct: 78,   category: "Regulatory" },
+  { id: 27, projectId: 2, code: "01-900", description: "Demobilization & site restoration",              unit: "LS", qty: 1,    unitCost: 1_650_000, completionPct: 35,   category: "General" },
+];
+
+const PINELLAS_MARSSIM_SURVEYS = [
+  { id: 21, projectId: 2, surveyUnit: "SU-PIN-001", surveyClass: "Class 1", status: "passing",       scansComplete: 24, smearsComplete: 18, lastSurvey: daysAgo(8) },
+  { id: 22, projectId: 2, surveyUnit: "SU-PIN-138", surveyClass: "Class 1", status: "investigation", scansComplete: 22, smearsComplete: 16, lastSurvey: daysAgo(3) },
+  { id: 23, projectId: 2, surveyUnit: "SU-PIN-139", surveyClass: "Class 1", status: "investigation", scansComplete: 20, smearsComplete: 14, lastSurvey: daysAgo(3) },
+  { id: 24, projectId: 2, surveyUnit: "SU-PIN-201", surveyClass: "Class 2", status: "passing",       scansComplete: 14, smearsComplete: 8,  lastSurvey: daysAgo(12) },
+  { id: 25, projectId: 2, surveyUnit: "SU-PIN-COR", surveyClass: "Class 3", status: "passing",       scansComplete: 6,  smearsComplete: 0,  lastSurvey: daysAgo(20) },
+];
+
+const ELK_CREEK_MARSSIM_SURVEYS = [
   { id: 1, projectId: 1, surveyUnit: "SU-2007-01", surveyClass: "Class 1", status: "passing", scansComplete: 18, smearsComplete: 12, lastSurvey: daysAgo(2) },
   { id: 2, projectId: 1, surveyUnit: "SU-3017-02", surveyClass: "Class 1", status: "investigation", scansComplete: 22, smearsComplete: 14, lastSurvey: daysAgo(1) },
   { id: 3, projectId: 1, surveyUnit: "SU-2013-01", surveyClass: "Class 1", status: "passing", scansComplete: 16, smearsComplete: 10, lastSurvey: daysAgo(3) },
   { id: 4, projectId: 1, surveyUnit: "SU-2014-01", surveyClass: "Class 2", status: "passing", scansComplete: 12, smearsComplete: 6, lastSurvey: daysAgo(4) },
   { id: 5, projectId: 1, surveyUnit: "SU-COR-01",  surveyClass: "Class 3", status: "passing", scansComplete: 8,  smearsComplete: 0, lastSurvey: daysAgo(5) },
-]);
+];
+
+add("GET", /^\/api\/projects\/(\d+)\/risks\/?$/,           ({ params }) => Number(params[0]) === 2 ? PINELLAS_RISKS : ELK_CREEK_RISKS);
+add("GET", /^\/api\/projects\/(\d+)\/ncr-events\/?$/,      ({ params }) => Number(params[0]) === 2 ? PINELLAS_NCRS  : ELK_CREEK_NCRS);
+add("GET", /^\/api\/projects\/(\d+)\/evm-snapshots\/?$/,   ({ params }) => Number(params[0]) === 2 ? PINELLAS_EVM_SNAPSHOTS : ELK_CREEK_EVM_SNAPSHOTS);
+add("GET", /^\/api\/projects\/(\d+)\/boq\/?$/,             ({ params }) => Number(params[0]) === 2 ? PINELLAS_BOQ : ELK_CREEK_BOQ);
+add("GET", /^\/api\/projects\/(\d+)\/marssim\/surveys\/?$/, ({ params }) => Number(params[0]) === 2 ? PINELLAS_MARSSIM_SURVEYS : ELK_CREEK_MARSSIM_SURVEYS);
 
 // ── Various counters used by sidebar/nav badges ─────────────────────────────
 add("GET", /^\/api\/leads\/count\/?$/,                     () => ({ count: 0 }));

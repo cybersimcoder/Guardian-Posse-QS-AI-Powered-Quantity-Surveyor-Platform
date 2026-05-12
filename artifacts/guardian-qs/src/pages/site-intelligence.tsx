@@ -19,14 +19,14 @@ interface QA {
   regulatory: string;
 }
 
-// ── KUMC Default Q&A (project-seeded intelligence) ────────────────────────────
+// ── WCOC Default Q&A (project-seeded intelligence) ────────────────────────────
 const INITIAL_QA: QA[] = [
   {
     id: "facility",
     category: "Facility Identity",
     question: "What facility is being decommissioned, and where is it located?",
-    answer: "Smith-East Laboratory, University of Kansas Medical Center (KUMC), 3901 Rainbow Blvd, Kansas City, Kansas 66160. One building, four levels.",
-    defaultAnswer: "Smith-East Laboratory, University of Kansas Medical Center (KUMC), 3901 Rainbow Blvd, Kansas City, Kansas 66160. One building, four levels.",
+    answer: "Elk Creek Generating Station — single-unit 1,200 MWe pressurised water reactor (PWR), Wolf Creek Operating Corporation, 1 Elk Creek Plant Road, Burlington, KS 66839. ~520-acre site: Containment, Auxiliary Building, Fuel Building, Turbine Building, Radwaste Building, ISFSI pad. Plant entered SAFSTOR in 2024, active DECON in 2025.",
+    defaultAnswer: "Elk Creek Generating Station — single-unit 1,200 MWe PWR, Wolf Creek Operating Corp., Burlington KS. ~520 acres, 5 major structures plus ISFSI pad. SAFSTOR 2024 → DECON 2025 → unrestricted release Q3 2027.",
     source: "default",
     regulatory: "NUREG-1757 Vol. 1 §4.2 — DSAR site description requirement",
   },
@@ -34,8 +34,8 @@ const INITIAL_QA: QA[] = [
     id: "license",
     category: "Facility Identity",
     question: "What is the NRC or KDHE license number governing radioactive material use at this facility?",
-    answer: "Confirm with KUMC Radiation Safety Office. KUMC holds a broad-scope byproduct material license administered by KDHE Bureau of Air and Radiation (Kansas Agreement State). Upload the license document to auto-extract the license number.",
-    defaultAnswer: "Confirm with KUMC Radiation Safety Office. KUMC holds a broad-scope byproduct material license administered by KDHE Bureau of Air and Radiation (Kansas Agreement State). Upload the license document to auto-extract the license number.",
+    answer: "WCOC operates Elk Creek under NRC Operating License NPF-42 (Part 50). Decommissioning filed under 10 CFR 50.82(a)(4)(i) — Post-Shutdown Decommissioning Activities Report (PSDAR) accepted by NRC Region IV in 2024. Kansas Agreement State (KDHE) is notified per K.A.R. 28-35 for any byproduct-material activities outside the Part 50 envelope. Upload the license document to confirm exact docket number.",
+    defaultAnswer: "Elk Creek operates under NRC Operating License NPF-42 (10 CFR Part 50). Decommissioning filed under 10 CFR 50.82(a)(4)(i). NRC Region IV is the primary regulator; KDHE notified per K.A.R. 28-35 for residual byproduct-material activities.",
     source: "default",
     regulatory: "10 CFR 30.36 — License termination; K.A.R. 28-35-214",
   },
@@ -43,8 +43,8 @@ const INITIAL_QA: QA[] = [
     id: "isotopes",
     category: "Radionuclides & DCGLs",
     question: "Which radionuclides have been used at this facility and require decommissioning?",
-    answer: "Carbon-14 (C-14, T½ = 5,730 yr, β⁻ 156 keV max) and Tritium (H-3, T½ = 12.32 yr, β⁻ 18.6 keV max). These are the ONLY isotopes of concern for the Smith-East Lab decommissioning. H-3 is not detectable by direct field scanning — LSC of wipe samples is the only valid measurement method.",
-    defaultAnswer: "Carbon-14 (C-14, T½ = 5,730 yr, β⁻ 156 keV max) and Tritium (H-3, T½ = 12.32 yr, β⁻ 18.6 keV max). These are the ONLY isotopes of concern for the Smith-East Lab decommissioning. H-3 is not detectable by direct field scanning — LSC of wipe samples is the only valid measurement method.",
+    answer: "Dominant residual radionuclides (per 2024 site characterisation): Carbon-14 (C-14, T½ = 5,730 yr, β⁻ 156 keV max) and Tritium (H-3, T½ = 12.32 yr, β⁻ 18.6 keV max). Trace activation/fission products: Co-60 (in RVI hardware) and Cs-137 (spent fuel pool walls). H-3 is not detectable by direct field scanning — LSC of wipe samples is the only valid measurement method. Co-60 and Cs-137 are addressed by direct gamma scan and gamma spec.",
+    defaultAnswer: "Dominant: C-14 and H-3. Trace: Co-60 (RVI), Cs-137 (SFP walls). H-3 requires LSC wipe analysis — not scannable.",
     source: "default",
     regulatory: "NUREG-1757 Vol. 2 §3.4 — H-3 LSC requirement; NUREG-1575 App. H",
   },
@@ -52,8 +52,8 @@ const INITIAL_QA: QA[] = [
     id: "dcgls",
     category: "Radionuclides & DCGLs",
     question: "What are the applicable Derived Concentration Guideline Levels (DCGL_W) for each radionuclide?",
-    answer: "C-14: DCGL_W = 5,000 dpm/100 cm² · DCGL_EMC = 15,000 dpm/100 cm² (= 3× DCGL_W). H-3: DCGL_W = 15,000 dpm/100 cm² · DCGL_EMC = 45,000 dpm/100 cm². Both DCGLs derived under 10 CFR 20.1402 unrestricted release criterion (25 mrem/yr TEDE) using NUREG-1757 residential exposure scenario. Kansas Agreement State (KDHE) applies the same 25 mrem/yr criterion per K.A.R. 28-35-214.",
-    defaultAnswer: "C-14: DCGL_W = 5,000 dpm/100 cm² · DCGL_EMC = 15,000 dpm/100 cm² (= 3× DCGL_W). H-3: DCGL_W = 15,000 dpm/100 cm² · DCGL_EMC = 45,000 dpm/100 cm². Both DCGLs derived under 10 CFR 20.1402 unrestricted release criterion (25 mrem/yr TEDE) using NUREG-1757 residential exposure scenario.",
+    answer: "C-14: DCGL_W = 18,000 dpm/100 cm² · DCGL_EMC = 32,400 dpm/100 cm² (= 1.8× DCGL_W). H-3: DCGL_W = 350,000 dpm/100 cm² · DCGL_EMC = 630,000 dpm/100 cm². Co-60: DCGL_W = 8,200 dpm/100 cm². Cs-137: DCGL_W = 28,000 dpm/100 cm². Derived under a 15 mrem/yr TEDE design dose criterion (10 mrem/yr headroom against the 25 mrem/yr 10 CFR 20.1402 limit) using the NUREG-1757 industrial-occupancy exposure scenario appropriate to the post-LT site reuse profile.",
+    defaultAnswer: "DCGL_W: C-14 = 18,000 · H-3 = 350,000 · Co-60 = 8,200 · Cs-137 = 28,000 dpm/100 cm². EMC factor 1.8. Design dose 15 mrem/yr (industrial scenario), 10 mrem/yr headroom against 25 mrem/yr 10 CFR 20.1402 limit.",
     source: "default",
     regulatory: "10 CFR 20.1402; NUREG-1757 Vol. 2 App. B; MARSSIM NUREG-1575 App. H",
   },
@@ -61,8 +61,8 @@ const INITIAL_QA: QA[] = [
     id: "building",
     category: "Building & Survey Units",
     question: "What is the total area and configuration of the structure being surveyed?",
-    answer: "One building. Total area: 32,600 square feet across 4 levels (approximately 8,150 sqft per floor). All four levels are in scope for the Final Status Survey. Levels 2 and 3 contain the primary hot zone laboratories.",
-    defaultAnswer: "One building. Total area: 32,600 square feet across 4 levels (approximately 8,150 sqft per floor). All four levels are in scope for the Final Status Survey. Levels 2 and 3 contain the primary hot zone laboratories.",
+    answer: "84 survey units across 5 major structures: Containment (12 units · Class 1) · Auxiliary Building (28 units · mixed Class 1/2) · Fuel Building (14 units · Class 1) · Turbine Building (18 units · Class 3) · Radwaste Building (8 units · Class 2) · plus exterior soils & ISFSI pad (4 units · Class 3). Hot zones currently active: Aux Bldg Rm 2007 (Floor 2), Rm 2013 (Floor 2 decon bay), Rm 3017 (Floor 3 sample lab) — all Class 1.",
+    defaultAnswer: "84 survey units across 5 buildings + soils. 12 Class 1 · 28 Class 2 · 44 Class 3. Active hot zones: Aux Bldg Rm 2007, 2013, 3017.",
     source: "default",
     regulatory: "MARSSIM NUREG-1575 §5.5.2 — survey unit definition; NUREG-1757 Vol. 1",
   },
@@ -70,8 +70,8 @@ const INITIAL_QA: QA[] = [
     id: "hotzones",
     category: "Building & Survey Units",
     question: "Which rooms or areas are confirmed Class 1 hot zones, and which are Class 2 or 3?",
-    answer: "Class 1 (direct C-14 and H-3 use, 100% scan coverage, WRS Test): Room 2013 (Hot Cell), Room 3017, Room 2007. Class 2 (adjacent / drain-connected, Sign Test): Rooms 2014, 2008, 2006, 3018, 3016, and all corridors directly connected to Class 1 rooms per K.A.R. 28-35-282. Class 3 (general areas, Sign Test): remaining rooms, restrooms, closets with no known radioactive material use.",
-    defaultAnswer: "Class 1 (direct C-14 and H-3 use, 100% scan coverage, WRS Test): Room 2013 (Hot Cell), Room 3017, Room 2007. Class 2 (adjacent / drain-connected, Sign Test): Rooms 2014, 2008, 2006, 3018, 3016, and all corridors directly connected to Class 1 rooms per K.A.R. 28-35-282. Class 3 (general areas, Sign Test): remaining rooms, restrooms, closets.",
+    answer: "Class 1 (100% scan, WRS Test): Containment interior surfaces, Aux Bldg Rm 2013 (decon bay), Rm 3017, Rm 2007, Fuel Building spent-fuel pool walls and liner, RVI work zones. Class 2 (Sign Test): Aux Bldg Rms 2014/2008/2006/3018/3016, Radwaste Building tank rooms, Auxiliary corridors with drain connections to Class 1. Class 3 (Sign Test): Turbine Building, exterior soils outside the 25 ft impact perimeter, restrooms, mechanical/electrical rooms with no contamination history.",
+    defaultAnswer: "Class 1: Containment, Aux Bldg Rms 2007/2013/3017, SFP walls, RVI work zones. Class 2: Aux Bldg adjacent rooms, Radwaste tank rooms, drain-connected corridors. Class 3: Turbine Bldg, exterior soils.",
     source: "default",
     regulatory: "MARSSIM NUREG-1575 Chapter 4 — site classification; K.A.R. 28-35-282",
   },
@@ -79,8 +79,8 @@ const INITIAL_QA: QA[] = [
     id: "regulatory",
     category: "Regulatory Framework",
     question: "Which regulatory authorities govern this decommissioning, and what is the release criterion?",
-    answer: "Primary authority: KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612 (NRC Agreement State under K.S.A. 48-1601 et seq. and K.A.R. 28-35). Dual notification required to both KDHE and NRC Region IV. Release criterion: ≤ 25 mrem/yr TEDE above background for unrestricted use (10 CFR 20.1402 / K.A.R. 28-35-214). Restricted use at ≤ 100 mrem/yr requires institutional controls (10 CFR 20.1403).",
-    defaultAnswer: "Primary authority: KDHE Bureau of Air and Radiation, 1000 SW Jackson, Topeka, KS 66612 (NRC Agreement State under K.S.A. 48-1601 et seq. and K.A.R. 28-35). Release criterion: ≤ 25 mrem/yr TEDE for unrestricted use (10 CFR 20.1402 / K.A.R. 28-35-214).",
+    answer: "Primary authority: NRC Region IV (Arlington, TX) under 10 CFR Part 50 reactor licence NPF-42. License termination governed by 10 CFR 50.82, 10 CFR 50.75 (financial assurance) and 10 CFR 20 Subpart E (release criteria). Secondary: KDHE Bureau of Air and Radiation (Topeka, KS) is notified per K.A.R. 28-35-214 for any residual byproduct-material activities. Release criterion: ≤ 25 mrem/yr TEDE above background for unrestricted use (10 CFR 20.1402); restricted use at ≤ 100 mrem/yr requires institutional controls (10 CFR 20.1403).",
+    defaultAnswer: "NRC Region IV under 10 CFR 50.82 (license NPF-42). KDHE notified per K.A.R. 28-35-214. Release criterion: ≤ 25 mrem/yr TEDE for unrestricted use (10 CFR 20.1402).",
     source: "default",
     regulatory: "K.A.R. 28-35-214; 10 CFR 20.1402; K.S.A. 48-1601",
   },
@@ -97,8 +97,8 @@ const INITIAL_QA: QA[] = [
     id: "instruments",
     category: "Survey Methods & Instruments",
     question: "What instruments are used for scanning, smear analysis, and isotope confirmation?",
-    answer: "C-14 direct scan: Ludlum Model 2241-3 ratemeter with 44-9 pancake GM probe. Scan speed ≤ 0.05 m/s in Class 1; 1-min static frisk per 3 m² grid centre. H-3 (wipes only — NOT scannable): LSC (Liquid Scintillation Counting) of wipe/smear samples. C-14 isotope-specific wipe confirmation: LSC. Calibration: 12-month maximum interval per NUREG-1757 Vol. 2 §5.1, NRC-approved calibration lab required.",
-    defaultAnswer: "C-14 scan: Ludlum 44-9 pancake GM at ≤ 0.05 m/s. H-3 and isotope-specific confirmation: LSC only. Cal interval: 12 months (NUREG-1757 Vol. 2 §5.1).",
+    answer: "Beta scan (C-14, low-E β): Ludlum 2241-2 ratemeter with 44-9 pancake GM probe (≤ 0.05 m/s in Class 1; 1-min static frisk per 3 m² grid centre). Gamma scan (Co-60, Cs-137): Mirion RDS-31 micro-R meter for ambient field, Canberra SPA-3 NaI for isotope spec. H-3 (wipes only — NOT scannable): LSC. Smear sample LSC: Hidex 300 SL with quench-corrected C-14/H-3 dual-channel protocol. Calibration: 12-month maximum interval per NUREG-1757 Vol. 2 §5.1, NRC-approved calibration lab required.",
+    defaultAnswer: "Beta: Ludlum 2241-2 / 44-9 ≤ 0.05 m/s. Gamma: Mirion RDS-31, Canberra SPA-3. H-3: LSC only (Hidex 300 SL). Cal interval: 12 months (NUREG-1757 Vol. 2 §5.1).",
     source: "default",
     regulatory: "NUREG-1757 Vol. 2 §4.2 (beta scan) · §3.4 (H-3 LSC) · §5.1 (calibration)",
   },
@@ -106,8 +106,8 @@ const INITIAL_QA: QA[] = [
     id: "team",
     category: "Project Team",
     question: "Who is the Radiation Protection Supervisor (RPS), client, and consulting organization for this project?",
-    answer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins (racollins@nls.solutions). RPS: confirm with KUMC Radiation Safety Office — must be named on the KDHE license. Upload the license document to auto-extract the RPS name.",
-    defaultAnswer: "Client: University of Kansas Medical Center (KUMC). Consulting Organization: Collins Federal Services. Principal Consultant: Robert Collins. RPS: to be confirmed per KUMC license.",
+    answer: "Licensee: Wolf Creek Operating Corporation. D&D Prime Consultant: Guardian Posse Federal. Principal Consultant: Andrew Petrov (andrew@guardian-qs.local). RPS / Certified Health Physicist of record: J. Mitchell, CHP. Backup RPS: R. Torres, RSO. Both named on the NRC Operating License NPF-42 administrative record per 10 CFR 50.54.",
+    defaultAnswer: "Licensee: WCOC. Prime Consultant: Guardian Posse Federal (Andrew Petrov). RPS: J. Mitchell, CHP. Backup: R. Torres, RSO.",
     source: "default",
     regulatory: "10 CFR 30.36; NUREG-1757 Vol. 1 §4.2 (DSAR team identification)",
   },
@@ -115,8 +115,8 @@ const INITIAL_QA: QA[] = [
     id: "phase",
     category: "Project Timeline",
     question: "What is the current decommissioning phase and the target schedule for FSS and licence termination?",
-    answer: "Current phase: Site Characterisation — establishing baseline measurements and confirming survey unit classifications across all 4 levels. Next phases: Decontamination & Remediation (hot zones: Rm 2013 Cell, Rm 3017, Rm 2007), then Final Status Survey. Target dates: to be established with KUMC and KDHE. Per 10 CFR 30.36, NRC (and KDHE) must be notified within 60 days of deciding to decommission.",
-    defaultAnswer: "Current phase: Site Characterisation. Target FSS completion and licence termination dates: to be confirmed with KDHE. 60-day notification required per 10 CFR 30.36.",
+    answer: "Current phase (May 2026): concurrent Decontamination & Remediation + Final Status Survey. Overall completion 38% (EV $185.25M / BAC $487.5M). Scoping & characterisation complete (84 units classified). FSS in progress: 32 of 84 units passing (38%) at ~4 units/month. Active hot zones: Aux Bldg Rm 2007, 2013, 3017. Next critical milestone: ISFSI fuel transfer 2026-03-15 (in progress). Planned unrestricted-release approval: 2027-09-30. NRC notification per 10 CFR 50.82(a)(1) was filed 2024-Q4.",
+    defaultAnswer: "Phase: D&R + FSS concurrent. 38% complete · 32/84 units passing FSS · ISFSI transfer in progress · LT target 2027-09-30. 10 CFR 50.82(a)(1) notification filed 2024-Q4.",
     source: "default",
     regulatory: "10 CFR 30.36 — license termination; NUREG-1757 Vol. 1 — DSAR schedule",
   },
@@ -124,8 +124,8 @@ const INITIAL_QA: QA[] = [
     id: "dsar",
     category: "Project Timeline",
     question: "Has the Decommissioning Site Assessment Report (DSAR) been submitted to KDHE/NRC?",
-    answer: "DSAR submission status: to be confirmed. Per NUREG-1757 Vol. 1 §4.2, the DSAR must be submitted to KDHE Bureau of Air and Radiation before decommissioning activities commence. Required DSAR content: site description, radionuclide inventory (C-14 and H-3), dose model (RESRAD/DandD), DCGL derivation, classification scheme, and survey plan with statistical design.",
-    defaultAnswer: "DSAR status: to be confirmed with KDHE. Required before decommissioning commences per NUREG-1757 Vol. 1 §4.2.",
+    answer: "License Termination Plan (LTP) Rev. 3 submitted to NRC Region IV in 2025-Q3 per 10 CFR 50.82(a)(9), accepted for technical review 2025-Q4. PSDAR (Post-Shutdown Decommissioning Activities Report) submitted 2024-Q4 per 10 CFR 50.82(a)(4)(i). Both contain: site description, radionuclide inventory (C-14, H-3, Co-60, Cs-137), RESRAD-BUILD dose model, DCGL derivation, 84-unit classification scheme, FSS survey plan with WRS/Sign-Test design.",
+    defaultAnswer: "LTP Rev. 3 submitted 2025-Q3 per 10 CFR 50.82(a)(9). PSDAR submitted 2024-Q4 per 10 CFR 50.82(a)(4)(i). Both under NRC review.",
     source: "default",
     regulatory: "NUREG-1757 Vol. 1 §4.2; K.A.R. 28-35-214 — KDHE notification",
   },
@@ -133,7 +133,7 @@ const INITIAL_QA: QA[] = [
     id: "chainofcustody",
     category: "QA / Documentation",
     question: "What chain-of-custody and documentation requirements apply to restricted zone activities?",
-    answer: "Per NUREG-1757 Vol. 1 §4.3: All personnel and instrument entries into Class 1 zones (Rm 2013 Cell, Rm 3017, Rm 2007) must be logged with surveyor name, date, time, instrument serial number, and purpose. Wipe media from restricted zones must be stored in sealed poly bags with chain-of-custody until LSC analysis. H-3 wipes must be refrigerated — H-3 is volatile and can be released as HTO (tritiated water vapour) from wipe media.",
+    answer: "Per NUREG-1757 Vol. 1 §4.3 and 10 CFR 20.1502: all personnel and instrument entries into Class 1 zones (Containment, Aux Bldg Rms 2007/2013/3017, SFP/RVI work zones) must be logged with surveyor name, date, time, instrument serial number, dosimetry assignment, and purpose. RWP (Radiation Work Permit) required for all Class 1 entries. Wipe media from restricted zones stored in sealed poly bags with chain-of-custody until LSC analysis. H-3 wipes refrigerated — H-3 is volatile and can be released as HTO (tritiated water vapour). All records retained for 10 years per 10 CFR 50.75(g).",
     defaultAnswer: "Chain-of-custody required for all Class 1 zone entries and sample handling per NUREG-1757 Vol. 1 §4.3. H-3 wipes must be refrigerated (volatile as HTO).",
     source: "default",
     regulatory: "NUREG-1757 Vol. 1 §4.3; 10 CFR 20.2001 — records requirement",
@@ -142,8 +142,8 @@ const INITIAL_QA: QA[] = [
     id: "ncr",
     category: "QA / Documentation",
     question: "Are there any known DCGL_EMC exceedances or open Non-Conformance Reports (NCRs)?",
-    answer: "No confirmed DCGL_EMC exceedances on record at time of intake. Any single measurement meeting or exceeding DCGL_EMC (C-14: ≥ 15,000 dpm/100 cm²; H-3: ≥ 45,000 dpm/100 cm²) automatically triggers an NCR and immediate HP notification, independent of the statistical test outcome (WRS or Sign Test). Each NCR must document the location, measurement value, instrument, surveyor, date, and corrective action.",
-    defaultAnswer: "No known EMC exceedances at intake. DCGL_EMC: C-14 ≥ 15,000 dpm/100cm²; H-3 ≥ 45,000 dpm/100cm². Any exceedance triggers an NCR per MARSSIM §9.4.",
+    answer: "3 active hot zones currently logged (HZ-001/002/003 — see MARSSIM module): Aux Bldg Rm 3017 fume hood (C-14 fixed contamination, EWO-26-118 fume-hood removal in progress) and Aux Bldg Rm 2007 floor (resolved — fixed-contamination chemical decon). Open NCRs: NCR-26-014 (C-14 DCGL exceedance investigation Rm 3017 Grid F-c), NCR-26-009 (Hot Cell ventilation differential below -0.25\" w.c.), NCR-26-022 (smear LSC batch L26-088 chain-of-custody gap). Any single measurement ≥ DCGL_EMC (C-14: ≥ 32,400 · H-3: ≥ 630,000 dpm/100 cm²) triggers an NCR + immediate HP notification per MARSSIM §9.4.",
+    defaultAnswer: "3 active hot zones, 3 open NCRs (incl. NCR-26-014 C-14 DCGL investigation, NCR-26-009 Hot Cell ventilation). DCGL_EMC: C-14 ≥ 32,400 · H-3 ≥ 630,000 dpm/100 cm². Any exceedance → NCR per MARSSIM §9.4.",
     source: "default",
     regulatory: "MARSSIM NUREG-1575 §9.4 — Elevated Measurement Comparison (EMC)",
   },
@@ -151,8 +151,8 @@ const INITIAL_QA: QA[] = [
     id: "financial",
     category: "Financial & Legal",
     question: "What financial assurance is in place for decommissioning costs, and are all insurance obligations met?",
-    answer: "Financial assurance status: to be confirmed per 10 CFR 30.35. KUMC as a large university licensee must demonstrate financial assurance for the full cost of decommissioning. Acceptable methods include: pre-paid decommissioning trust fund, surety bond, letter of credit, or NRC-approved self-guarantee. NUREG-1757 Vol. 3 provides guidance on cost estimation and financial assurance requirements.",
-    defaultAnswer: "Financial assurance per 10 CFR 30.35: method to be confirmed. NUREG-1757 Vol. 3 provides cost estimation guidance.",
+    answer: "Financial assurance per 10 CFR 50.75 — Decommissioning Trust Fund (DTF) of $612.4M held by Northern Trust (Chicago, IL) as escrowed fiduciary. Coverage = 1.18× current EAC ($521.84M) — exceeds 10 CFR 50.75(b) minimum. DTF performance: +4.2% YTD vs benchmark 5.1% (under-performing; trustee replacement under review). Annual DTF report filed with NRC per 10 CFR 50.75(f)(1). NUREG-1757 Vol. 3 cost-estimation methodology applied; next 5-year recompute due 2026-Q4.",
+    defaultAnswer: "Decommissioning Trust Fund: $612.4M (Northern Trust). Coverage 1.18× EAC. Annual report filed per 10 CFR 50.75(f)(1). Next 5-yr recompute 2026-Q4.",
     source: "default",
     regulatory: "10 CFR 30.35 — financial assurance; NUREG-1757 Vol. 3",
   },
@@ -257,16 +257,16 @@ export default function SiteIntelligenceBrief() {
 
       const payload = {
         projectId: selectedProjectId,
-        facilityName: "Smith-East Lab (SEL)",
-        address: "3901 Rainbow Blvd, Russellville, AR 72802 66160",
-        licenseNumber: licenseMatch?.[1] ?? null,
-        isotopes: ["C-14", "H-3"],
-        dcglValues: { "C-14": 5000, "H-3": 15000 },
-        hotRooms: ["Rm 2013 (Hot Cell)", "Rm 3017", "Rm 2007"],
-        sqft: 32600,
-        floors: 4,
-        clientOrg: "University of Kansas Medical Center (KUMC)",
-        consultantOrg: "Collins Federal Services",
+        facilityName: "Elk Creek Generating Station (ECGS)",
+        address: "1 Elk Creek Plant Road, Burlington, KS 66839",
+        licenseNumber: licenseMatch?.[1] ?? "NPF-42",
+        isotopes: ["C-14", "H-3", "Co-60", "Cs-137"],
+        dcglValues: { "C-14": 18000, "H-3": 350000, "Co-60": 8200, "Cs-137": 28000 },
+        hotRooms: ["Aux Bldg Rm 2007", "Aux Bldg Rm 2013", "Aux Bldg Rm 3017"],
+        siteAcres: 520,
+        buildings: ["Containment", "Aux Building", "Fuel Building", "Turbine Building", "Radwaste Building", "ISFSI Pad"],
+        clientOrg: "Wolf Creek Operating Corporation",
+        consultantOrg: "Guardian Posse Federal",
         rpsName: (() => {
           const teamAnswer = getAnswer("team")?.answer ?? "";
           const match = teamAnswer.match(/RPS[:\s]+([A-Z][a-z]+(?: [A-Z][a-z]+)+)/);
@@ -343,25 +343,25 @@ export default function SiteIntelligenceBrief() {
       const updates: Partial<Record<string, string>> = {};
 
       if (extracted.licenseNumber)
-        updates.license = `NRC/KDHE License Number: ${extracted.licenseNumber} (extracted from ${file.name})`;
+        updates.license = `NRC License Number: ${extracted.licenseNumber} (extracted from ${file.name}). Decommissioning under 10 CFR 50.82.`;
 
       if (extracted.isotopes?.length > 0)
-        updates.isotopes = `Isotopes identified from document: ${(extracted.isotopes as string[]).join(", ")}. Default KUMC context: C-14 and H-3.`;
+        updates.isotopes = `Isotopes identified from document: ${(extracted.isotopes as string[]).join(", ")}. Elk Creek baseline: C-14, H-3, Co-60 (trace), Cs-137 (trace).`;
 
       if (extracted.sqft || extracted.floors) {
-        const sqft = extracted.sqft ? `${extracted.sqft.toLocaleString()} sqft` : "sqft: confirm";
-        const floors = extracted.floors ? `${extracted.floors} floor${extracted.floors > 1 ? "s" : ""}` : "floors: confirm";
-        updates.building = `From ${file.name}: ${sqft}, ${floors}. Confirm against floor plans.`;
+        const sqft = extracted.sqft ? `${extracted.sqft.toLocaleString()} sqft` : "area: confirm";
+        const floors = extracted.floors ? `${extracted.floors} level${extracted.floors > 1 ? "s" : ""}` : "levels: confirm";
+        updates.building = `From ${file.name}: ${sqft}, ${floors}. Confirm against site plot plans and 84-unit classification map.`;
       }
 
       if (extracted.hotRooms?.length > 0)
-        updates.hotzones = `Rooms identified in document: ${(extracted.hotRooms as string[]).join(", ")}. Classify as Class 1/2/3 based on historical use records.`;
+        updates.hotzones = `Rooms identified in document: ${(extracted.hotRooms as string[]).join(", ")}. Classify as Class 1/2/3 based on historical operational records.`;
 
       if (extracted.rpsName)
-        updates.team = `RPS identified: ${extracted.rpsName} (from ${file.name}). Client: KUMC. Consultant: Collins Federal Services.`;
+        updates.team = `RPS identified: ${extracted.rpsName} (from ${file.name}). Licensee: WCOC. Prime Consultant: Guardian Posse Federal.`;
 
       if (extracted.address)
-        updates.facility = `Facility address from document: ${extracted.address}. Smith-East Laboratory, KUMC.`;
+        updates.facility = `Facility address from document: ${extracted.address}. Elk Creek Generating Station, WCOC.`;
 
       if (extracted.phase)
         updates.phase = `Decommissioning phase identified: ${extracted.phase} (from ${file.name}).`;
@@ -397,7 +397,7 @@ export default function SiteIntelligenceBrief() {
   // ── Brief generation ──────────────────────────────────────────────────────
   const briefText = `SITE INTELLIGENCE BRIEF
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Project: KUMC Smith-East Lab Decommissioning
+Project: WCOC Elk Creek Generating Station Decommissioning
 Platform: Verified AI Systems · Guardian QS · by Guardian Posse, LLC
 Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
 Document Sources: ${documentCount > 0 ? files.filter(f => f.status === "done").map(f => f.name).join(", ") : "Platform intelligence (no documents uploaded)"}
@@ -412,7 +412,7 @@ Source: ${SOURCE_CONFIG[q.source].label}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 This Site Intelligence Brief is generated by the Kojie platform for planning purposes.
 All regulatory compliance determinations must be confirmed with KDHE and NRC.
-Collins Federal Services retains responsibility for all regulatory submissions.
+Guardian Posse Federal retains responsibility for all regulatory submissions.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
 
   const copyBrief = async () => {
@@ -437,11 +437,11 @@ Collins Federal Services retains responsibility for all regulatory submissions.
               </div>
               <div>
                 <h1 className="text-2xl font-display font-bold text-foreground tracking-wide">Site Intelligence Brief</h1>
-                <p className="text-xs font-mono text-muted-foreground">Collins Federal Services · Powered by Kojie</p>
+                <p className="text-xs font-mono text-muted-foreground">Guardian Posse Federal · Powered by Kojie</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Structured regulatory Q&amp;A for your decommissioning project — pre-loaded with KUMC project intelligence.
+              Structured regulatory Q&amp;A for your decommissioning project — pre-loaded with WCOC project intelligence.
               Upload NRC licence documents, floor plans, or historical surveys to auto-populate answers from document content.
               Every answer is fully editable.
             </p>
@@ -540,7 +540,7 @@ Collins Federal Services retains responsibility for all regulatory submissions.
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-foreground flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-primary" />
-              Site Intelligence Brief — KUMC Smith-East Lab
+              Site Intelligence Brief — WCOC Elk Creek Generating Station
             </h2>
             <div className="flex items-center gap-2">
               <button
@@ -624,11 +624,11 @@ Collins Federal Services retains responsibility for all regulatory submissions.
               Platform Intelligence Sources
             </p>
             {[
-              ["KUMC Project Context", "Smith-East Lab, 32,600 sqft, 4 levels", "text-primary"],
-              ["Isotopes (ONLY)", "C-14 · H-3", "text-orange-400"],
-              ["DCGL_W (C-14)", "5,000 dpm/100cm²", "text-orange-400"],
-              ["DCGL_W (H-3)", "15,000 dpm/100cm²", "text-red-400"],
-              ["Kansas Reg. Authority", "KDHE K.A.R. 28-35", "text-blue-400"],
+              ["Project Context", "Elk Creek Generating Station · 1,200 MWe PWR · ~520 acres", "text-primary"],
+              ["Dominant Isotopes", "C-14 · H-3 · Co-60 (trace) · Cs-137 (trace)", "text-orange-400"],
+              ["DCGL_W (C-14)", "18,000 dpm/100cm²", "text-orange-400"],
+              ["DCGL_W (H-3)", "350,000 dpm/100cm²", "text-red-400"],
+              ["Primary Regulator", "NRC Region IV · 10 CFR 50.82", "text-blue-400"],
               ["Statistical Tests", "WRS (Class 1) · Sign (Class 2/3)", "text-primary"],
             ].map(([k, v, c]) => (
               <div key={k} className="flex justify-between text-[9px] font-mono">

@@ -3,7 +3,7 @@
  *
  * Payment structure (tranches + contract value) is stored per-project in the DB
  * via GET/PUT /api/projects/:id/payment-structure. If no structure is configured,
- * sensible KUMC-style defaults are shown with a prominent configure prompt.
+ * sensible WCOC-style defaults are shown with a prominent configure prompt.
  */
 
 import { useRoute } from "wouter";
@@ -58,10 +58,10 @@ interface Project {
   clientName?: string;
 }
 
-// ── KUMC fallback defaults ────────────────────────────────────────────────────
+// ── WCOC fallback defaults ────────────────────────────────────────────────────
 // Used only when a project has no custom payment structure configured.
 
-const KUMC_DEFAULTS: PaymentStructure = {
+const WCOC_DEFAULTS: PaymentStructure = {
   contractValue: 326000,
   tranches: [
     { tranche: 1, milestone: "Mobilisation & Characterisation Plan", value: 48900,  pct: 15 },
@@ -279,8 +279,8 @@ export default function ProgressClaims() {
   const [savingStructure, setSavingStructure] = useState(false);
   const isDefaultStructure = rawStructure === null;
 
-  // Effective structure — use custom if configured, KUMC defaults otherwise
-  const structure: PaymentStructure = rawStructure ?? KUMC_DEFAULTS;
+  // Effective structure — use custom if configured, WCOC defaults otherwise
+  const structure: PaymentStructure = rawStructure ?? WCOC_DEFAULTS;
   const { contractValue: CONTRACT_TOTAL, tranches: PAYMENT_TRANCHES } = structure;
 
   // ── Fetch data ──────────────────────────────────────────────────────────────
@@ -423,9 +423,9 @@ export default function ProgressClaims() {
         <div className="flex items-start gap-3 rounded-xl border border-yellow-500/30 bg-yellow-500/5 p-4">
           <Info className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-foreground/90 font-medium">Using KUMC default payment structure</p>
+            <p className="text-sm text-foreground/90 font-medium">Using WCOC default payment structure</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              This project has no custom contract structure configured. The 5-tranche KUMC nuclear decommissioning template is shown as a starting point.
+              This project has no custom contract structure configured. The 5-tranche WCOC nuclear decommissioning template is shown as a starting point.
               Click <strong>Configure Structure</strong> above to set the correct milestones and values for this project.
             </p>
           </div>
@@ -485,7 +485,7 @@ export default function ProgressClaims() {
           </span>
           <span className="text-xs font-mono text-muted-foreground ml-auto">
             {project?.clientName ?? "Client"} · ${CONTRACT_TOTAL.toLocaleString()} contract
-            {isDefaultStructure && " · KUMC defaults"}
+            {isDefaultStructure && " · WCOC defaults"}
           </span>
         </div>
         <div className={`p-4 grid gap-2`} style={{ gridTemplateColumns: `repeat(${Math.min(PAYMENT_TRANCHES.length, 5)}, 1fr)` }}>
