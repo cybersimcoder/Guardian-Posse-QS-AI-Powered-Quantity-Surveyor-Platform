@@ -71,6 +71,16 @@ function jobMatchesWhitelist(location: string | null | undefined): string | null
   return null;
 }
 
+// Integration status — boolean flags only, no secret material. Public so the
+// recruiting UI can render configuration pills without an auth round-trip.
+router.get("/recruiting/integrations/status", (_req, res) => {
+  res.json({
+    apollo: { configured: !!process.env.APOLLO_API_KEY },
+    hunter: { configured: !!process.env.HUNTER_API_KEY },
+    boards: { greenhouse: true, lever: true, workable: true },
+  });
+});
+
 // Public locations metadata
 router.get("/recruiting/careers/locations", (_req, res) => {
   res.json({

@@ -79,14 +79,8 @@ async function fetchWithRetry(url: string, init: RequestInit, label: string): Pr
   return lastResp as Response;
 }
 
-// ── INTEGRATION STATUS (used by frontend to render pills) ────────────────────
-router.get("/recruiting/integrations/status", (_req, res) => {
-  res.json({
-    apollo: { configured: !!APOLLO_KEY },
-    hunter: { configured: !!HUNTER_KEY },
-    boards: { greenhouse: true, lever: true, workable: true },
-  });
-});
+// Integration status moved to recruiting-public.ts so frontend can read it
+// without an auth round-trip. The endpoint only returns boolean flags.
 
 // ── OUR OWN JOB POSTINGS ─────────────────────────────────────────────────────
 router.get("/recruiting/jobs", async (req, res) => {
