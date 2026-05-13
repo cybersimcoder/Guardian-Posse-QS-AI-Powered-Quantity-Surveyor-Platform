@@ -418,8 +418,15 @@ router.post("/recruiting/contacts/enrich", async (req, res) => {
       }),
     }, "apollo/people/match");
     if (!r.ok) {
-      // Do NOT echo upstream body — may include request context
-      return res.status(502).json({ error: "apollo_upstream_error", status: r.status });
+      // Surface a safe extract of Apollo's error so the user can fix bad input
+      // (e.g. "domain must be a valid hostname"), without leaking auth context.
+      const body: any = await r.json().catch(() => ({}));
+      const upstreamMsg = String(body?.error || body?.message || body?.errors?.[0] || "").slice(0, 200);
+      return res.status(502).json({
+        error: "apollo_upstream_error",
+        status: r.status,
+        message: upstreamMsg || `Apollo returned HTTP ${r.status}`,
+      });
     }
     const j: any = await r.json();
     const p = j.person || {};
@@ -448,6 +455,15 @@ router.post("/recruiting/contacts/search", async (req, res) => {
   if (!requireKey(APOLLO_KEY, "apollo", res)) return;
   const { domain, titles, page = 1, perPage = 10 } = req.body || {};
   if (!domain) return res.status(400).json({ error: "domain_required" });
+  // Apollo's organization-domain filter expects a real hostname (e.g.
+  // "anthropic.com"), not a bare word like "ai". Reject early with a useful
+  // hint instead of letting Apollo 422 with an opaque error.
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(String(domain).trim())) {
+    return res.status(400).json({
+      error: "invalid_domain",
+      message: `"${domain}" is not a valid domain. Use a full hostname like "anthropic.com".`,
+    });
+  }
 
   const titlesArr = Array.isArray(titles) ? titles : (titles ? [titles] : undefined);
 
@@ -463,7 +479,13 @@ router.post("/recruiting/contacts/search", async (req, res) => {
       }),
     }, "apollo/people/search");
     if (!r.ok) {
-      return res.status(502).json({ error: "apollo_upstream_error", status: r.status });
+      const body: any = await r.json().catch(() => ({}));
+      const upstreamMsg = String(body?.error || body?.message || body?.errors?.[0] || "").slice(0, 200);
+      return res.status(502).json({
+        error: "apollo_upstream_error",
+        status: r.status,
+        message: upstreamMsg || `Apollo returned HTTP ${r.status}`,
+      });
     }
     const j: any = await r.json();
     const people = (j.people || []).map((p: any) => ({
