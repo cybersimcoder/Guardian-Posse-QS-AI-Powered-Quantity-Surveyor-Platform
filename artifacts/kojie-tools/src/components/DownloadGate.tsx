@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2 } from "lucide-react";
+import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE    = BASE.replace(/\/kojie-tools\/?$/, "/api-server");
@@ -228,6 +228,17 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
           >
             Start free trial — download automatically after
             <ArrowRight className="w-4 h-4" />
+          </a>
+          {/* Live demo bypass — drops the visitor straight into Guardian QS
+              with the ?demo=1 session flag (see PaywallGate "DEMO BYPASS").
+              No signup, no email — lets them tour the full UI before paying. */}
+          <a
+            href={`${GQS_URL}/?demo=1`}
+            className="group flex items-center justify-center gap-2 w-full bg-transparent border border-orange-500/30 hover:bg-orange-500/10 text-orange-300 font-medium py-2.5 rounded-xl transition-colors text-sm"
+          >
+            <PlayCircle className="w-4 h-4" />
+            Go to live demo — tour Guardian QS, no signup
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </a>
           <a
             href={CALENDLY}
