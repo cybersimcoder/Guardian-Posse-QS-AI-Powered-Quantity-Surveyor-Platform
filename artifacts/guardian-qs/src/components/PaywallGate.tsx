@@ -729,12 +729,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
           <DemoBypassCta />
 
-
           {!otpSent ? (
             <>
               <div className="text-center">
                 <h2 className="text-xl font-display font-bold text-foreground">Welcome back</h2>
-                <p className="text-sm text-muted-foreground mt-1">Enter your email — we'll send you a secure sign-in code.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {ADMIN_EMAILS.includes(signinEmail.trim().toLowerCase())
+                    ? <>Recognized admin account — we'll email you a 6-digit sign-in code.</>
+                    : <>Enter your email — we'll send you a secure sign-in code.</>}
+                </p>
               </div>
               <form onSubmit={handleSignin} className="space-y-4">
                 <div className="space-y-1">
@@ -802,11 +805,39 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </>
           )}
 
-          <p className="text-center text-xs text-muted-foreground">
-            New here?{" "}
-            <button onClick={() => { setError(""); setOtpSent(false); setOtpCode(""); setStep("signup"); }}
-              className="text-primary hover:underline">Create an account →</button>
-          </p>
+          <div className="space-y-2 text-center text-xs text-muted-foreground">
+            <p>
+              New here?{" "}
+              <button onClick={() => { setError(""); setOtpSent(false); setOtpCode(""); setSigninEmail(""); setStep("signup"); }}
+                className="text-primary hover:underline">Create an account →</button>
+            </p>
+            {/* Escape hatches — prevent the "stuck on signin" trap when the
+                saved email is an admin and OTP delivery fails or the user
+                just wants to bail out and browse the free site. */}
+            <p className="flex items-center justify-center gap-3 pt-2 border-t border-border/40">
+              <button
+                type="button"
+                onClick={() => {
+                  clearSession();
+                  setSigninEmail("");
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setError("");
+                  setStep("signup");
+                }}
+                className="hover:text-foreground transition-colors"
+              >
+                Forget saved email
+              </button>
+              <span className="text-border">·</span>
+              <a
+                href={KOJIE_TOOLS_BASE}
+                className="hover:text-foreground transition-colors"
+              >
+                ← Back to free tools
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     );
