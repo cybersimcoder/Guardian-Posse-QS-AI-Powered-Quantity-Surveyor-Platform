@@ -67,6 +67,7 @@ import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
 import recruitingPublicRouter from "./recruiting-public";
+import regwatchRouter from "./regwatch";
 
 const router: IRouter = Router();
 
@@ -98,6 +99,9 @@ router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
 router.use(recruitingPublicRouter);
+// Regulation watch — public, read-only, cached. No auth required because
+// it's just a proxy onto the public Federal Register API.
+router.use(regwatchRouter);
 // Recruiting CRM is now a free, anonymous tool exposed via kojie-tools.
 // Mounted with `optionalAuth` so:
 //   • Signed-in guardian-qs users (Bearer JWT) still resolve to their

@@ -1,6 +1,36 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { Database, Plus, Trash2, Info, FileText, GitBranch, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { Database, Plus, Trash2, Info, FileText, GitBranch, CheckCircle, Clock, AlertCircle, ShieldAlert, RefreshCw, ExternalLink, X } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
+import { REG_CATALOG, findReg, regMatchesArticle, type RegEntry } from "@/lib/regCatalog";
+
+// ─── NRC Federal Register feed types ────────────────────────────────────────
+type FrArticle = {
+  document_number: string;
+  title: string;
+  abstract: string | null;
+  publication_date: string;
+  effective_on: string | null;
+  type: string;
+  html_url: string;
+  pdf_url: string | null;
+  agencies: { name: string }[];
+  cfr_references?: { title: number; part: number }[];
+  topics?: string[];
+};
+type RegWatchResponse = {
+  source: string;
+  agency: string;
+  windowDays: number;
+  cached: boolean;
+  fetchedAt: string;
+  count: number;
+  articles: FrArticle[];
+};
+type RegWatchState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ok"; data: RegWatchResponse }
+  | { status: "error"; message: string };
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -34,6 +64,7 @@ interface CI {
   status: CIStatus;
   remarks: string;
   nuclearQA: boolean;
+  regulationRefs: string[];
 }
 
 function ciStatusRag(status: CIStatus): RAG {
@@ -65,6 +96,7 @@ interface ECN {
   implementedRev: string;
   verifiedBy: string;
   remarks: string;
+  regulationRefs: string[];
 }
 
 function ecnStatusRag(status: ECNStatus): RAG {
@@ -90,6 +122,7 @@ const emptCI = (): CI => ({
   status: "Current",
   remarks: "",
   nuclearQA: false,
+  regulationRefs: [],
 });
 
 const emptyECN = (): ECN => ({
@@ -107,6 +140,7 @@ const emptyECN = (): ECN => ({
   implementedRev: "",
   verifiedBy: "",
   remarks: "",
+  regulationRefs: [],
 });
 
 const STATUS_ICON: Record<ECNStatus, React.ReactElement> = {
@@ -126,6 +160,129 @@ const BASELINE_COLORS: Record<BaselineType, string> = {
   "Not Baselined":            "text-gray-400   bg-gray-800/30   border-gray-700",
 };
 
+// ─── Reg citation picker cell ───────────────────────────────────────────────
+// Used inside both the CI Register and the ECN Log. Shows selected reg
+// citations as small badges, an "+ Add" button that pops a checkbox list
+// drawn from REG_CATALOG, and amber re-evaluation alerts when one of the
+// cited regs has a recent Federal Register entry (passed in via `alerts`).
+function RegCell({
+  rowKey, selected, alerts, openId, setOpen, onToggle,
+}: {
+  rowKey: string;
+  selected: string[];
+  alerts: FrArticle[];
+  openId: string | null;
+  setOpen: (id: string | null) => void;
+  onToggle: (regId: string) => void;
+}) {
+  const isOpen = openId === rowKey;
+  return (
+    <div className="space-y-1.5">
+      {/* selected citations */}
+      <div className="flex flex-wrap gap-1">
+        {selected.length === 0 && (
+          <span className="text-[10px] text-gray-600 italic">No regulations cited</span>
+        )}
+        {selected.map(rid => {
+          const reg = findReg(rid);
+          if (!reg) return null;
+          return (
+            <span
+              key={rid}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono"
+              title={reg.label}
+            >
+              {reg.id}
+              <button
+                onClick={() => onToggle(rid)}
+                className="text-indigo-400/60 hover:text-red-400"
+                title="Remove citation"
+              >
+                <X className="w-2.5 h-2.5" />
+              </button>
+            </span>
+          );
+        })}
+        <button
+          onClick={() => setOpen(isOpen ? null : rowKey)}
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-700 hover:border-indigo-500/50 text-gray-500 hover:text-indigo-400 text-[10px]"
+          title="Add a regulation citation"
+        >
+          <Plus className="w-2.5 h-2.5" /> Add
+        </button>
+      </div>
+
+      {/* re-evaluation alerts */}
+      {alerts.length > 0 && (
+        <div className="space-y-1">
+          {alerts.slice(0, 2).map(a => (
+            <a
+              key={a.document_number}
+              href={a.html_url} target="_blank" rel="noopener noreferrer"
+              className="block px-1.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300 hover:bg-amber-500/20"
+              title={a.title}
+            >
+              <div className="flex items-center gap-1">
+                <ShieldAlert className="w-2.5 h-2.5 flex-shrink-0" />
+                <span className="font-semibold uppercase tracking-wider">Re-eval</span>
+                <span className="text-amber-400/60">· {a.publication_date}</span>
+              </div>
+              <div className="truncate text-amber-200/80 mt-0.5">{a.title}</div>
+            </a>
+          ))}
+          {alerts.length > 2 && (
+            <div className="text-[10px] text-amber-400/60 px-1">+{alerts.length - 2} more recent entries</div>
+          )}
+        </div>
+      )}
+
+      {/* picker modal — fixed position so it never clips inside table overflow */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setOpen(null)}
+        >
+          <div
+            className="w-full max-w-md max-h-[80vh] overflow-y-auto bg-[#0a0a0a] border border-indigo-500/40 rounded-xl shadow-2xl shadow-black/80 p-3"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-1 pb-2 mb-2 border-b border-gray-800">
+              <span className="text-xs text-gray-300 uppercase tracking-wider font-semibold">Cite regulations</span>
+              <button onClick={() => setOpen(null)} className="text-gray-500 hover:text-gray-300">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {REG_CATALOG.map(reg => {
+              const checked = selected.includes(reg.id);
+              return (
+                <label
+                  key={reg.id}
+                  className={`flex items-start gap-3 px-3 py-2 rounded cursor-pointer text-xs ${checked ? "bg-indigo-500/10" : "hover:bg-white/[0.03]"}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => onToggle(reg.id)}
+                    className="mt-0.5 accent-indigo-500"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-mono text-[11px] text-indigo-300">{reg.id}</div>
+                    <div className="text-gray-400 text-[11px] leading-snug">{reg.label}</div>
+                  </div>
+                  <span className="text-[9px] uppercase tracking-wider text-gray-600 flex-shrink-0 mt-0.5">{reg.authority}</span>
+                </label>
+              );
+            })}
+            <div className="mt-2 pt-2 border-t border-gray-800 text-[10px] text-gray-500 px-1">
+              Tap rows to toggle. Click outside or press × to close.
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ConfigManagement() {
   const [projectName, setProjectName]   = useState("");
   const [systemName, setSystemName]     = useState("");
@@ -133,18 +290,49 @@ export default function ConfigManagement() {
   const [ecnItems, setEcnItems]         = useState<ECN[]>([emptyECN()]);
   const [activeTab, setActiveTab]       = useState<"ci" | "ecn">("ci");
   const [showRef, setShowRef]           = useState(false);
+  const [regWatch, setRegWatch]         = useState<RegWatchState>({ status: "idle" });
+  const [regPickerOpenFor, setRegPickerOpenFor] = useState<string | null>(null);
+  const [showRegWatch, setShowRegWatch] = useState(true);
+
+  // ── NRC Federal Register feed ────────────────────────────────────────────
+  // Hits our /api/regwatch/nrc proxy (cached server-side for 1h). Honest
+  // error state: we never silently fall back to fake data.
+  const fetchRegWatch = useCallback(async (force = false) => {
+    setRegWatch({ status: "loading" });
+    try {
+      const r = await fetch(`/api/regwatch/nrc?windowDays=90${force ? "&refresh=1" : ""}`);
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.detail || j.error || `HTTP ${r.status}`);
+      }
+      const data = await r.json() as RegWatchResponse;
+      setRegWatch({ status: "ok", data });
+    } catch (err: any) {
+      setRegWatch({ status: "error", message: err?.message || "Could not reach the regulation feed" });
+    }
+  }, []);
+
+  useEffect(() => { fetchRegWatch(false); }, [fetchRegWatch]);
 
   // CI operations
   const addCI    = useCallback(() => setCiItems(c => [...c, emptCI()]), []);
   const removeCI = useCallback((id: string) => setCiItems(c => c.filter(x => x.id !== id)), []);
-  const updateCI = useCallback((id: string, field: keyof CI, val: string | boolean) =>
+  const updateCI = useCallback((id: string, field: keyof CI, val: string | boolean | string[]) =>
     setCiItems(c => c.map(x => x.id === id ? { ...x, [field]: val } : x)), []);
+  const toggleCIReg = useCallback((id: string, regId: string) =>
+    setCiItems(c => c.map(x => x.id === id
+      ? { ...x, regulationRefs: x.regulationRefs.includes(regId) ? x.regulationRefs.filter(r => r !== regId) : [...x.regulationRefs, regId] }
+      : x)), []);
 
   // ECN operations
   const addECN    = useCallback(() => setEcnItems(e => [...e, emptyECN()]), []);
   const removeECN = useCallback((id: string) => setEcnItems(e => e.filter(x => x.id !== id)), []);
-  const updateECN = useCallback((id: string, field: keyof ECN, val: string) =>
+  const updateECN = useCallback((id: string, field: keyof ECN, val: string | string[]) =>
     setEcnItems(e => e.map(x => x.id === id ? { ...x, [field]: val } : x)), []);
+  const toggleECNReg = useCallback((id: string, regId: string) =>
+    setEcnItems(e => e.map(x => x.id === id
+      ? { ...x, regulationRefs: x.regulationRefs.includes(regId) ? x.regulationRefs.filter(r => r !== regId) : [...x.regulationRefs, regId] }
+      : x)), []);
 
   // Metrics
   const ciMetrics = useMemo(() => {
@@ -166,8 +354,32 @@ export default function ConfigManagement() {
     return { open, pending, approved, closed, safety, regulatory, total: ecnItems.length };
   }, [ecnItems]);
 
-  const parsedCIs  = useMemo(() => ciItems.map(c => ({ ...c, rag: ciStatusRag(c.status) })), [ciItems]);
-  const parsedECNs = useMemo(() => ecnItems.map(e => ({ ...e, rag: ecnStatusRag(e.status) })), [ecnItems]);
+  // For each cited reg, find Federal Register articles in the watch window
+  // that match it (same CFR part or a keyword match). Empty when the feed
+  // hasn't loaded or errored — we never fabricate matches.
+  const regAlertMap = useMemo(() => {
+    const out = new Map<string, FrArticle[]>();
+    if (regWatch.status !== "ok") return out;
+    for (const reg of REG_CATALOG) {
+      const matches = regWatch.data.articles.filter(a => regMatchesArticle(reg, a));
+      if (matches.length > 0) out.set(reg.id, matches);
+    }
+    return out;
+  }, [regWatch]);
+
+  const parsedCIs  = useMemo(() => ciItems.map(c => {
+    const alerts = c.regulationRefs.flatMap(r => regAlertMap.get(r) ?? []);
+    return { ...c, rag: ciStatusRag(c.status), alerts };
+  }), [ciItems, regAlertMap]);
+  const parsedECNs = useMemo(() => ecnItems.map(e => {
+    const alerts = e.regulationRefs.flatMap(r => regAlertMap.get(r) ?? []);
+    return { ...e, rag: ecnStatusRag(e.status), alerts };
+  }), [ecnItems, regAlertMap]);
+
+  const reEvalCount = useMemo(() => {
+    return parsedCIs.filter(c => c.alerts.length > 0).length
+         + parsedECNs.filter(e => e.alerts.length > 0).length;
+  }, [parsedCIs, parsedECNs]);
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 py-8 px-4">
@@ -210,6 +422,122 @@ export default function ConfigManagement() {
           </div>
         </div>
 
+        {/* ── NRC Federal Register Watch ─────────────────────────── */}
+        <div className="bg-[#111] border border-gray-800 rounded-xl overflow-hidden">
+          <div className="w-full flex items-center justify-between px-5 py-4">
+            <button
+              type="button"
+              onClick={() => setShowRegWatch(s => !s)}
+              className="flex items-center gap-3 text-left flex-1 min-w-0 hover:opacity-80 transition-opacity"
+            >
+              <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 flex-shrink-0">
+                <ShieldAlert className="w-4 h-4 text-amber-400" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-white text-sm">NRC Regulation Watch — last 90 days</div>
+                <div className="text-xs text-gray-500 mt-0.5">
+                  Live feed from the Federal Register API. CIs and ECNs that cite a regulation
+                  with a recent rule, proposed rule, or notice are flagged for re-evaluation.
+                </div>
+              </div>
+            </button>
+            <div className="flex items-center gap-3 flex-shrink-0 pl-4">
+              {regWatch.status === "ok" && (
+                <span className="text-xs text-gray-500 hidden md:inline">
+                  Updated {new Date(regWatch.data.fetchedAt).toLocaleString()}
+                  {regWatch.data.cached && <span className="ml-1 text-gray-600">(cached)</span>}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => fetchRegWatch(true)}
+                disabled={regWatch.status === "loading"}
+                className="flex items-center gap-1 px-2 py-1 rounded border border-gray-700 hover:border-gray-600 text-xs text-gray-300 disabled:opacity-50"
+                title="Force refresh from Federal Register"
+              >
+                <RefreshCw className={`w-3 h-3 ${regWatch.status === "loading" ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRegWatch(s => !s)}
+                className="text-gray-500 text-sm hover:text-gray-300"
+              >
+                {showRegWatch ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+          {showRegWatch && (
+            <div className="px-5 pb-5 border-t border-gray-800 pt-4">
+              {regWatch.status === "loading" && (
+                <div className="text-xs text-gray-500 flex items-center gap-2">
+                  <RefreshCw className="w-3 h-3 animate-spin" /> Pulling latest NRC entries from Federal Register…
+                </div>
+              )}
+              {regWatch.status === "error" && (
+                <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                  <div className="font-semibold mb-1">Federal Register feed unavailable</div>
+                  <div className="text-red-300/80">{regWatch.message}</div>
+                  <div className="text-gray-500 mt-2">No cached data shown — we never substitute fake regulatory updates.</div>
+                </div>
+              )}
+              {regWatch.status === "ok" && regWatch.data.articles.length === 0 && (
+                <div className="text-xs text-gray-400">
+                  No NRC publications in the last {regWatch.data.windowDays} days. The feed is reachable.
+                </div>
+              )}
+              {regWatch.status === "ok" && regWatch.data.articles.length > 0 && (
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {(regWatch.data as any).truncated && (
+                    <div className="text-[10px] text-amber-400/80 bg-amber-500/5 border border-amber-500/20 rounded px-2 py-1">
+                      Showing the {(regWatch.data as any).returnedCount ?? regWatch.data.articles.length} most-recent NRC entries.
+                      Federal Register reports {(regWatch.data as any).totalCount} total in the last {regWatch.data.windowDays} days —
+                      narrow the window or visit federalregister.gov for the full list.
+                    </div>
+                  )}
+                  {regWatch.data.articles.slice(0, 25).map(a => {
+                    const matchedRegs = REG_CATALOG.filter(r => regMatchesArticle(r, a));
+                    return (
+                      <a
+                        key={a.document_number}
+                        href={a.html_url} target="_blank" rel="noopener noreferrer"
+                        className="block bg-[#0a0a0a] border border-gray-800 hover:border-amber-500/40 rounded-lg p-3 transition-colors group"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] uppercase font-semibold tracking-wider">{a.type}</span>
+                              <span>{a.publication_date}</span>
+                              {a.effective_on && <span className="text-gray-600">· effective {a.effective_on}</span>}
+                              <span className="text-gray-600 font-mono">{a.document_number}</span>
+                            </div>
+                            <div className="text-sm text-gray-200 group-hover:text-amber-300 leading-snug">{a.title}</div>
+                            {matchedRegs.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-2">
+                                {matchedRegs.map(r => (
+                                  <span key={r.id} className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                                    matches {r.id}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <ExternalLink className="w-3 h-3 text-gray-600 group-hover:text-amber-400 flex-shrink-0 mt-1" />
+                        </div>
+                      </a>
+                    );
+                  })}
+                  {regWatch.data.articles.length > 25 && (
+                    <div className="text-xs text-gray-500 text-center pt-2">
+                      Showing top 25 of {regWatch.data.articles.length} entries on this page (max page size 50).
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Baseline Summary Tiles */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
@@ -227,13 +555,14 @@ export default function ConfigManagement() {
         </div>
 
         {/* Change Metrics */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
           {[
             { label: "Total CIs",         value: ciMetrics.total,       color: "text-gray-300" },
             { label: "Under Change",      value: ciMetrics.underChange,  color: "text-yellow-400" },
             { label: "Open ECNs",         value: ecnMetrics.open,        color: "text-yellow-400" },
             { label: "Safety ECNs",       value: ecnMetrics.safety,      color: ecnMetrics.safety > 0 ? "text-red-400" : "text-gray-500" },
             { label: "Closed ECNs",       value: ecnMetrics.closed,      color: "text-green-400" },
+            { label: "Re-eval Pending",   value: reEvalCount,            color: reEvalCount > 0 ? "text-amber-400" : "text-gray-500" },
           ].map(s => (
             <div key={s.label} className="bg-[#111] border border-gray-800 rounded-xl p-4 text-center">
               <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{s.label}</div>
@@ -290,6 +619,7 @@ export default function ConfigManagement() {
                     <th className="text-center px-3 py-3 w-24">Last Reviewed</th>
                     <th className="text-center px-3 py-3 w-20">Nuc. QA</th>
                     <th className="text-center px-3 py-3 w-28">Status</th>
+                    <th className="text-left px-3 py-3 min-w-[180px]">Reg Citations / Re-eval</th>
                     <th className="text-left px-3 py-3 min-w-[120px]">Remarks</th>
                     <th className="w-8 px-2" />
                   </tr>
@@ -385,6 +715,16 @@ export default function ConfigManagement() {
                           </select>
                         </td>
                         <td className="px-3 py-2">
+                          <RegCell
+                            rowKey={`ci-${ci.id}`}
+                            selected={ci.regulationRefs}
+                            alerts={ci.alerts}
+                            openId={regPickerOpenFor}
+                            setOpen={setRegPickerOpenFor}
+                            onToggle={(regId) => toggleCIReg(ci.id, regId)}
+                          />
+                        </td>
+                        <td className="px-3 py-2">
                           <input
                             className="w-full bg-transparent border-b border-gray-700 focus:border-indigo-500 outline-none text-gray-400 placeholder-gray-600 py-0.5"
                             placeholder="ECN-001 open, pending PB update…"
@@ -452,6 +792,7 @@ export default function ConfigManagement() {
                     <th className="text-left px-3 py-3 w-24">Approval Auth.</th>
                     <th className="text-center px-3 py-3 w-20">New Rev</th>
                     <th className="text-left px-3 py-3 w-24">Verified By</th>
+                    <th className="text-left px-3 py-3 min-w-[180px]">Reg Citations / Re-eval</th>
                     <th className="text-left px-3 py-3 min-w-[100px]">Remarks</th>
                     <th className="w-8 px-2" />
                   </tr>
@@ -538,6 +879,16 @@ export default function ConfigManagement() {
                           <input className="w-full bg-transparent border-b border-gray-700 focus:border-indigo-500 outline-none text-gray-400 placeholder-gray-600 py-0.5"
                             placeholder="QA name"
                             value={ecn.verifiedBy} onChange={e => updateECN(ecn.id, "verifiedBy", e.target.value)} />
+                        </td>
+                        <td className="px-3 py-2">
+                          <RegCell
+                            rowKey={`ecn-${ecn.id}`}
+                            selected={ecn.regulationRefs}
+                            alerts={ecn.alerts}
+                            openId={regPickerOpenFor}
+                            setOpen={setRegPickerOpenFor}
+                            onToggle={(regId) => toggleECNReg(ecn.id, regId)}
+                          />
                         </td>
                         <td className="px-3 py-2">
                           <input className="w-full bg-transparent border-b border-gray-700 focus:border-indigo-500 outline-none text-gray-400 placeholder-gray-600 py-0.5"
