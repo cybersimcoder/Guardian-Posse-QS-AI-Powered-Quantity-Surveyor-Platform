@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Shield, CheckCircle2, Layers, BarChart2, Calculator, FileText, Zap, Users, BookOpen, Activity } from "lucide-react";
+import { Shield, CheckCircle2, Layers, BarChart2, Calculator, FileText, Zap, Users, BookOpen, Activity, Database, GitBranch, Cpu, Eye, FileCheck2, Network } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 
@@ -169,6 +169,169 @@ export default function MarsSimLanding() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* ── Data Intelligence Flows & Intelligence Layer ─────────────── */}
+        <section className="space-y-10">
+          <div className="text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+                 style={{ borderColor: "#00c8a055", color: "#00c8a0", background: "#00c8a011" }}>
+              <Network className="w-3 h-3" /> Data Intelligence Architecture
+            </div>
+            <h2 className="text-2xl font-display font-bold text-foreground">How Field Data Becomes an NRC-Ready Result</h2>
+            <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+              Every measurement entering Kojie passes through six verification gates before a number is allowed to land in your Final Status Survey report. Nothing is silently corrected. Nothing is silently averaged. Every transform is auditable.
+            </p>
+          </div>
+
+          {/* ── FLOW DIAGRAM — Data Intelligence Pipeline ─────────────── */}
+          <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#00c8a033" }}>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-primary mb-6">Data Intelligence Flow</p>
+
+            {/* Desktop horizontal pipeline */}
+            <div className="hidden md:grid grid-cols-6 gap-2 items-stretch">
+              {[
+                { icon: <Database className="w-5 h-5" />,   label: "Field Capture",        sub: "Scan · smear · LSC",            color: "#00c8a0" },
+                { icon: <CheckCircle2 className="w-5 h-5" />, label: "Method Validation",  sub: "Isotope ↔ instrument",          color: "#00c8a0" },
+                { icon: <GitBranch className="w-5 h-5" />,  label: "Statistical Engine",   sub: "WRS · Sign · MDA",              color: "#d4a843" },
+                { icon: <Cpu className="w-5 h-5" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-4o · Gemini · Claude", color: "#a78bfa" },
+                { icon: <Eye className="w-5 h-5" />,        label: "Sovereign 144 Review", sub: "Override on disagreement",      color: "#a78bfa" },
+                { icon: <FileCheck2 className="w-5 h-5" />, label: "FSS Report",           sub: "10 CFR 20.1402 ready",          color: "#00c8a0" },
+              ].map((node, i, arr) => (
+                <div key={node.label} className="relative flex flex-col items-center text-center">
+                  <div
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center mb-2 border"
+                    style={{ background: `${node.color}15`, color: node.color, borderColor: `${node.color}55` }}
+                  >
+                    {node.icon}
+                  </div>
+                  <div className="text-[11px] font-bold text-foreground leading-tight">{node.label}</div>
+                  <div className="text-[10px] text-muted-foreground mt-1 leading-tight">{node.sub}</div>
+                  {i < arr.length - 1 && (
+                    <div
+                      className="absolute top-7 -right-1 h-px w-2 sm:w-3"
+                      style={{ background: `linear-gradient(90deg, ${node.color}aa, ${arr[i+1].color}aa)` }}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile vertical pipeline */}
+            <div className="md:hidden space-y-3">
+              {[
+                { icon: <Database className="w-4 h-4" />,   label: "Field Capture",        sub: "Scan · smear · LSC",            color: "#00c8a0" },
+                { icon: <CheckCircle2 className="w-4 h-4" />, label: "Method Validation",  sub: "Isotope ↔ instrument compatibility", color: "#00c8a0" },
+                { icon: <GitBranch className="w-4 h-4" />,  label: "Statistical Engine",   sub: "WRS · Sign · MDA computation",  color: "#d4a843" },
+                { icon: <Cpu className="w-4 h-4" />,        label: "4-Agent Consensus",    sub: "Grok · GPT-4o · Gemini · Claude", color: "#a78bfa" },
+                { icon: <Eye className="w-4 h-4" />,        label: "Sovereign 144 Review", sub: "Override review on agent disagreement", color: "#a78bfa" },
+                { icon: <FileCheck2 className="w-4 h-4" />, label: "FSS Report",           sub: "10 CFR 20.1402 license-termination ready", color: "#00c8a0" },
+              ].map((n, i, arr) => (
+                <div key={n.label} className="flex items-start gap-3">
+                  <div className="flex flex-col items-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center border"
+                         style={{ background: `${n.color}15`, color: n.color, borderColor: `${n.color}55` }}>
+                      {n.icon}
+                    </div>
+                    {i < arr.length - 1 && <div className="w-px flex-1 mt-1 mb-1" style={{ background: `${n.color}55`, minHeight: 12 }} />}
+                  </div>
+                  <div className="pt-1">
+                    <div className="text-sm font-bold text-foreground">{n.label}</div>
+                    <div className="text-xs text-muted-foreground">{n.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-[10px] font-mono text-muted-foreground/70 mt-6 pt-4 border-t border-border/40">
+              Every gate writes a sha-256 receipt to the immutable audit chain · No measurement bypasses validation
+            </p>
+          </div>
+
+          {/* ── INTELLIGENCE LAYER STACK ──────────────────────────────── */}
+          <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#a78bfa33" }}>
+            <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#a78bfa" }}>Intelligence Layer</p>
+            <h3 className="text-lg font-display font-bold text-foreground mb-1">The Verified-AI Stack — Top to Bottom</h3>
+            <p className="text-xs text-muted-foreground mb-6">No layer trusts the layer above without checking it. That's the point.</p>
+
+            <div className="space-y-2">
+              {[
+                {
+                  tier: "L5",
+                  name: "Audit & Receipts",
+                  what: "sha-256 hash chain · per-determination .md report · regulatory citation embedded",
+                  color: "#00c8a0",
+                  width: "100%",
+                },
+                {
+                  tier: "L4",
+                  name: "Sovereign 144 Override",
+                  what: "Triggered on any agent disagreement — human-in-the-loop escalation with full agent transcripts",
+                  color: "#d4a843",
+                  width: "85%",
+                },
+                {
+                  tier: "L3",
+                  name: "4-Agent Consensus",
+                  what: "SecuritySentinel (Grok) · AiOracle (GPT-4o) · DataWizard (Gemini) · ComplianceChief (Claude) — all four must agree",
+                  color: "#a78bfa",
+                  width: "75%",
+                },
+                {
+                  tier: "L2",
+                  name: "Statistical & Regulatory Engine",
+                  what: "MARSSIM WRS · Sign · MDA · DCGL · waste classification per 10 CFR 61.55",
+                  color: "#a78bfa",
+                  width: "62%",
+                },
+                {
+                  tier: "L1",
+                  name: "Validated Field Data",
+                  what: "Method-isotope gating · instrument MDC verification · background reference qualification",
+                  color: "#00c8a0",
+                  width: "50%",
+                },
+                {
+                  tier: "L0",
+                  name: "Raw Measurements",
+                  what: "Direct scan CPM · smear gross counts · LSC dpm · timestamped & operator-signed",
+                  color: "#00c8a0",
+                  width: "38%",
+                },
+              ].map((layer) => (
+                <div
+                  key={layer.tier}
+                  className="rounded-xl border px-4 py-3 flex items-center gap-4 hover:bg-background/40 transition-colors"
+                  style={{ borderColor: `${layer.color}33`, background: `linear-gradient(90deg, ${layer.color}10 0%, transparent ${layer.width})` }}
+                >
+                  <div
+                    className="font-mono font-bold text-xs px-2 py-1 rounded shrink-0"
+                    style={{ color: layer.color, background: `${layer.color}15`, border: `1px solid ${layer.color}44` }}
+                  >
+                    {layer.tier}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-bold text-foreground">{layer.name}</div>
+                    <div className="text-xs text-muted-foreground leading-snug">{layer.what}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-border/40">
+              {[
+                { v: "4×", l: "independent AI agents must agree" },
+                { v: "≤ 1.0%", l: "tolerated coefficient of variation" },
+                { v: "≥ 0.75", l: "Fleiss' κ inter-agent agreement" },
+              ].map((m) => (
+                <div key={m.l} className="text-center p-3 rounded-xl bg-background/40 border border-border/40">
+                  <div className="text-lg font-mono font-bold" style={{ color: "#00c8a0" }}>{m.v}</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{m.l}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
