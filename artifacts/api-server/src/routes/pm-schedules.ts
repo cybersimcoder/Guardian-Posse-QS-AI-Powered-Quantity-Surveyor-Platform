@@ -7,6 +7,7 @@ import {
   woPartsTable,
 } from "@workspace/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
+import { logComplianceEvent } from "../lib/compliance-log.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PM Schedules — preventive maintenance templates that generate draft WOs
@@ -228,6 +229,27 @@ router.post("/projects/:projectId/pm-schedules/:id/generate-wo", async (req, res
     if (result.kind === "no_interval") return res.status(400).json({ error: "no_interval", detail: "PM has no intervalDays set." });
     if (result.kind === "already_generated") return res.status(409).json({ error: "already_generated_today", detail: `A WO was already generated from this PM on ${result.lastGeneratedDate}. Wait for the next cycle.` });
     if (result.kind === "bad_template") return res.status(400).json({ error: "bad_parts_template", detail: "PM partsTemplate contains an entry with invalid partId or qty. Fix the schedule before generating." });
+
+    // Compliance trail — PM generation invokes Test Control (10 CFR 50 App B
+    // Crit XI / NQA-1 R11) and the equipment-reliability process (INPO
+    // AP-913). This is the auditable record that the PM was actioned on
+    // its scheduled cycle.
+    await logComplianceEvent({
+      type: "compliance:pm.generate",
+      projectId,
+      entityKind: "pm_schedule",
+      entityId: id,
+      summary: `PM ${result.wo.woNumber} generated from schedule (next due ${result.nextDueDate})`,
+      bundles: ["PM_GENERATE"],
+      detail: {
+        woNumber: result.wo.woNumber,
+        woId: result.wo.id,
+        nextDueDate: result.nextDueDate,
+        requestedBy,
+      },
+      req,
+    });
+
     res.json({ ok: true, wo: result.wo, nextDueDate: result.nextDueDate });
   } catch (err: any) {
     console.error("[PMSchedules generate-wo]", err?.message);

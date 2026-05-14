@@ -10,6 +10,7 @@ import {
   partsTransactionsTable,
 } from "@workspace/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
+import { logComplianceEvent } from "../lib/compliance-log.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Work Orders router — corrective + preventive + outage work tracking.
@@ -112,6 +113,29 @@ router.post("/projects/:projectId/work-orders", async (req, res) => {
       parentPmScheduleId: parentId.value,
       notes: b.notes ?? "",
     }).returning();
+
+    // Compliance trail: every new WO is a QA record (NQA-1 R17 / 10 CFR 50
+    // App B Crit XVII). LOTO-required WOs additionally invoke OSHA 1910.147
+    // + NFPA 70E since the LOTO procedure must be applied before work begins.
+    await logComplianceEvent({
+      type: "compliance:wo.create",
+      projectId,
+      entityKind: "work_order",
+      entityId: row.id,
+      summary: `Work order ${row.woNumber} created (${row.workType}, P${row.criticality})`,
+      bundles: lockout ? ["WO_COMPLETE", "WO_LOTO_REQUIRED"] : ["WO_COMPLETE"],
+      detail: {
+        woNumber: row.woNumber,
+        workType: row.workType,
+        priority: row.priority,
+        criticality: row.criticality,
+        lockoutRequired: lockout,
+        twoPersonRule: twoPerson,
+        assetTag: row.assetTag || null,
+      },
+      req,
+    });
+
     res.json({ ok: true, row });
   } catch (err: any) {
     console.error("[WorkOrders POST]", err?.message);
@@ -182,13 +206,44 @@ router.patch("/projects/:projectId/work-orders/:id", async (req, res) => {
       if ("error" in r) return bad(res, `estimatedHours ${r.error}`);
       patch.estimatedHours = r.value;
     }
-    // Status side-effects: stamp actualStart on first move to in-progress.
+    // Status side-effects: stamp actualStart on first move to in-progress;
+    // stamp actualFinish on first move to completed (mirrors POST /complete).
     if (b.status === "in-progress") patch.actualStart = patch.actualStart ?? new Date();
+    if (b.status === "completed") patch.actualFinish = patch.actualFinish ?? new Date();
 
     const [row] = await db.update(workOrdersTable).set(patch)
       .where(and(eq(workOrdersTable.id, id), eq(workOrdersTable.projectId, projectId)))
       .returning();
     if (!row) return res.status(404).json({ error: "not_found" });
+
+    // Compliance trail — if this PATCH transitioned the WO to completed,
+    // emit the same closeout-evidence event as POST /complete. Otherwise
+    // a client could bypass the WO_COMPLETE citation by closing via PATCH.
+    if (b.status === "completed") {
+      const [taskAgg] = await db.select({
+        total: sql<number>`count(*)::int`,
+        done: sql<number>`count(*) filter (where ${woTasksTable.completed})::int`,
+      }).from(woTasksTable).where(eq(woTasksTable.woId, id));
+      await logComplianceEvent({
+        type: "compliance:wo.complete",
+        projectId,
+        entityKind: "work_order",
+        entityId: row.id,
+        summary: `Work order ${row.woNumber} closed out via PATCH (${taskAgg?.done ?? 0}/${taskAgg?.total ?? 0} tasks complete)`,
+        bundles: ["WO_COMPLETE"],
+        detail: {
+          woNumber: row.woNumber,
+          closedVia: "patch",
+          actualHours: row.actualHours ?? null,
+          tasksComplete: taskAgg?.done ?? 0,
+          tasksTotal: taskAgg?.total ?? 0,
+          actualFinish: row.actualFinish,
+          workType: row.workType,
+        },
+        req,
+      });
+    }
+
     res.json({ ok: true, row });
   } catch (err: any) {
     console.error("[WorkOrders PATCH]", err?.message);
@@ -213,6 +268,32 @@ router.post("/projects/:projectId/work-orders/:id/complete", async (req, res) =>
     }).where(and(eq(workOrdersTable.id, id), eq(workOrdersTable.projectId, projectId)))
       .returning();
     if (!row) return res.status(404).json({ error: "not_found" });
+
+    // QA record creation event — closing a WO finalizes the evidence package
+    // (tasks completed, labor charged, parts consumed) under NQA-1 R17 /
+    // 10 CFR 50 App B Crit XVII / ISO 9001 §7.5 / INPO AP-913.
+    const [taskAgg] = await db.select({
+      total: sql<number>`count(*)::int`,
+      done: sql<number>`count(*) filter (where ${woTasksTable.completed})::int`,
+    }).from(woTasksTable).where(eq(woTasksTable.woId, id));
+    await logComplianceEvent({
+      type: "compliance:wo.complete",
+      projectId,
+      entityKind: "work_order",
+      entityId: row.id,
+      summary: `Work order ${row.woNumber} closed out (${Number(total).toFixed(2)} hrs labor, ${taskAgg?.done ?? 0}/${taskAgg?.total ?? 0} tasks complete)`,
+      bundles: ["WO_COMPLETE"],
+      detail: {
+        woNumber: row.woNumber,
+        actualHours: Number(total) || 0,
+        tasksComplete: taskAgg?.done ?? 0,
+        tasksTotal: taskAgg?.total ?? 0,
+        actualFinish: row.actualFinish,
+        workType: row.workType,
+      },
+      req,
+    });
+
     res.json({ ok: true, row });
   } catch (err: any) {
     console.error("[WorkOrders COMPLETE]", err?.message);
@@ -370,6 +451,55 @@ router.post("/wo-parts/:id/issue", async (req, res) => {
     if (result.kind === "no_inventory") return res.status(404).json({ error: "inventory_not_found" });
     if (result.kind === "wrong_part") return res.status(400).json({ error: "inventory_part_mismatch" });
     if (result.kind === "insufficient") return res.status(409).json({ error: "insufficient_stock", onHand: result.onHand });
+
+    // Compliance trail for WO-driven part issuance — mirrors the standalone
+    // /parts/:partId/transactions issue path. Safety-related/QL/hazmat parts
+    // pull procurement (10 CFR 50 App B Crit VII / NQA-1 R7 / 10 CFR 21) and
+    // HazCom/DOT (29 CFR 1910.1200 / 49 CFR 172). Commercial-grade issuance
+    // tied to a WO is captured under INVENTORY_LEDGER (NQA-1 R17) so the
+    // ledger remains complete for material-control reconciliation.
+    try {
+      const [meta] = await db.select({
+        projectId: partsCatalogTable.projectId,
+        partNumber: partsCatalogTable.partNumber,
+        safetyRelated: partsCatalogTable.safetyRelated,
+        qaLevel: partsCatalogTable.qaLevel,
+        hazmat: partsCatalogTable.hazmat,
+      }).from(partsCatalogTable)
+        .innerJoin(woPartsTable, eq(woPartsTable.partId, partsCatalogTable.id))
+        .where(eq(woPartsTable.id, id)).limit(1);
+      if (meta) {
+        const isControlled = meta.safetyRelated || (meta.qaLevel && meta.qaLevel !== "commercial");
+        const isHazmat = meta.hazmat === true;
+        const bundles: ("PART_SAFETY_RELATED" | "PART_HAZMAT" | "INVENTORY_LEDGER")[] = [];
+        if (isControlled) bundles.push("PART_SAFETY_RELATED");
+        if (isHazmat) bundles.push("PART_HAZMAT");
+        if (bundles.length === 0) bundles.push("INVENTORY_LEDGER");
+        await logComplianceEvent({
+          type: "compliance:part.issue",
+          projectId: meta.projectId,
+          entityKind: "wo_part",
+          entityId: id,
+          summary: `Issued ${qty} of ${meta.partNumber} to WO #${result.row.woId}${isControlled ? ` (safety-related${meta.qaLevel !== "commercial" ? `/${meta.qaLevel}` : ""})` : ""}${isHazmat ? " [HAZMAT]" : ""}`,
+          bundles,
+          performedBy: issuedBy,
+          detail: {
+            partNumber: meta.partNumber,
+            quantity: qty,
+            woId: result.row.woId,
+            inventoryId,
+            onHandAfter: result.onHandAfter,
+            safetyRelated: meta.safetyRelated,
+            qaLevel: meta.qaLevel,
+            hazmat: meta.hazmat,
+          },
+          req,
+        });
+      }
+    } catch (logErr: any) {
+      console.error("[WO Parts ISSUE compliance-log]", logErr?.message);
+    }
+
     res.json({ ok: true, row: result.row, onHandAfter: result.onHandAfter });
   } catch (err: any) {
     console.error("[WO Parts ISSUE]", err?.message);

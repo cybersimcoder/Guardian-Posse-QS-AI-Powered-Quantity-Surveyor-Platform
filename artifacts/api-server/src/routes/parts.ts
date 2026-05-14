@@ -6,6 +6,8 @@ import {
   partsTransactionsTable,
 } from "@workspace/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
+import { logComplianceEvent } from "../lib/compliance-log.js";
+import type { ComplianceBundleKey } from "@workspace/db";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Parts — catalog (master), inventory (per-location stock), and an
@@ -143,10 +145,44 @@ router.delete("/projects/:projectId/parts/:id", async (req, res) => {
       });
     }
 
+    // Capture identity BEFORE delete so the audit record carries the
+    // human-meaningful part number even after the row is gone.
+    const [meta] = await db.select({
+      partNumber: partsCatalogTable.partNumber,
+      safetyRelated: partsCatalogTable.safetyRelated,
+      qaLevel: partsCatalogTable.qaLevel,
+    }).from(partsCatalogTable)
+      .where(and(eq(partsCatalogTable.id, id), eq(partsCatalogTable.projectId, projectId))).limit(1);
+    if (!meta) return res.status(404).json({ error: "not_found" });
+
     const result = await db.delete(partsCatalogTable)
       .where(and(eq(partsCatalogTable.id, id), eq(partsCatalogTable.projectId, projectId)))
       .returning({ id: partsCatalogTable.id });
     if (result.length === 0) return res.status(404).json({ error: "not_found" });
+
+    // Records-destruction event — even when forced, we preserve the fact of
+    // destruction in the audit log. Required by NQA-1 R17 / 10 CFR 50 App B
+    // Crit XVII / ISO 9001 §7.5: a record can be destroyed but the
+    // destruction itself remains discoverable.
+    if (force) {
+      await logComplianceEvent({
+        type: "compliance:part.delete_forced",
+        projectId,
+        entityKind: "part",
+        entityId: id,
+        summary: `Forced delete of part ${meta.partNumber} (had ${stock.total} on hand, ${stock.txCount} historical tx) — audit trail destroyed`,
+        bundles: ["RECORDS_DESTROYED"],
+        detail: {
+          partNumber: meta.partNumber,
+          safetyRelated: meta.safetyRelated,
+          qaLevel: meta.qaLevel,
+          onHandAtDeletion: Number(stock?.total ?? 0),
+          txCountAtDeletion: Number(stock?.txCount ?? 0),
+        },
+        req,
+      });
+    }
+
     res.json({ ok: true, forced: force });
   } catch (err: any) {
     console.error("[Parts DELETE]", err?.message);
@@ -288,6 +324,71 @@ router.post("/parts/:partId/transactions", async (req, res) => {
     if (result.kind === "wrong_part") return res.status(400).json({ error: "inventory_part_mismatch" });
     if (result.kind === "bad_delta") return bad(res, "delta must be a finite number");
     if (result.kind === "insufficient") return res.status(409).json({ error: "insufficient_stock", onHand: result.onHand });
+
+    // Compliance trail — every stock movement on a SAFETY-RELATED, QL-graded,
+    // or HAZMAT part is independently auditable. Procurement/material control
+    // is governed by 10 CFR 50 App B Crit VII + NQA-1 R7 + 10 CFR 21 (defects)
+    // for nuclear-safety parts; HazCom (29 CFR 1910.1200) and DOT shipping
+    // papers (49 CFR 172) cover hazmat. Off-cycle adjustments are logged
+    // for every part class — the audit trail must explain inventory drift.
+    try {
+      const [meta] = await db
+        .select({
+          projectId: partsCatalogTable.projectId,
+          partNumber: partsCatalogTable.partNumber,
+          safetyRelated: partsCatalogTable.safetyRelated,
+          qaLevel: partsCatalogTable.qaLevel,
+          hazmat: partsCatalogTable.hazmat,
+        })
+        .from(partsCatalogTable).where(eq(partsCatalogTable.id, partId)).limit(1);
+
+      const isControlled = meta && (meta.safetyRelated || (meta.qaLevel && meta.qaLevel !== "commercial"));
+      const isHazmat = meta?.hazmat === true;
+      const shouldLog =
+        txType === "adjust" ||
+        ((txType === "issue" || txType === "receive" || txType === "return") && (isControlled || isHazmat));
+
+      if (meta && shouldLog) {
+        const bundles: ComplianceBundleKey[] = [];
+        if (isControlled) bundles.push("PART_SAFETY_RELATED");
+        if (isHazmat) bundles.push("PART_HAZMAT");
+        // Adjustments without a controlled/hazmat flag still need a citation:
+        // the inventory ledger itself is a quality record (NQA-1 R17), and
+        // the drift may signal a corrective-action condition (NQA-1 R16).
+        if (bundles.length === 0) bundles.push("INVENTORY_LEDGER");
+
+        const eventType =
+          txType === "issue" ? "compliance:part.issue"
+          : txType === "receive" || txType === "return" ? "compliance:part.receive"
+          : "compliance:part.adjust";
+
+        await logComplianceEvent({
+          type: eventType as any,
+          projectId: meta.projectId,
+          entityKind: "part",
+          entityId: partId,
+          summary: `${txType.toUpperCase()} ${Math.abs(result.tx.quantity)} of ${meta.partNumber}${isControlled ? ` (safety-related${meta.qaLevel !== "commercial" ? `/${meta.qaLevel}` : ""})` : ""}${isHazmat ? " [HAZMAT]" : ""}`,
+          bundles,
+          performedBy,
+          detail: {
+            partNumber: meta.partNumber,
+            txType,
+            quantity: result.tx.quantity,
+            onHandAfter: result.onHandAfter,
+            inventoryId,
+            woId: result.tx.woId ?? null,
+            safetyRelated: meta.safetyRelated,
+            qaLevel: meta.qaLevel,
+            hazmat: meta.hazmat,
+            notes: b.notes ?? "",
+          },
+          req,
+        });
+      }
+    } catch (logErr: any) {
+      console.error("[Parts TX compliance-log]", logErr?.message);
+    }
+
     res.json({ ok: true, tx: result.tx, onHandAfter: result.onHandAfter });
   } catch (err: any) {
     console.error("[Parts TX]", err?.message);

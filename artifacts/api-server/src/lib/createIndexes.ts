@@ -33,6 +33,18 @@ const INDEXES: { name: string; ddl: string }[] = [
   // Audit logs: time-range queries by user
   { name: "qs_audit_logs_created_at_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_created_at_idx        ON qs_audit_logs       (created_at DESC)" },
   { name: "qs_audit_logs_user_email_idx",        ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_user_email_idx        ON qs_audit_logs       (user_email, created_at DESC)" },
+  // Compliance trail filters: per-project event lookup keyed by metadata.projectId,
+  // ordered by createdAt DESC, restricted to compliance:* event types. Partial
+  // index keeps it small since compliance events are a fraction of audit volume.
+  { name: "qs_audit_logs_compliance_project_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_compliance_project_idx ON qs_audit_logs ((metadata->>'projectId'), created_at DESC) WHERE event_type LIKE 'compliance:%'" },
+  // Event-type prefix scan for /compliance-events?type=compliance:wo etc.
+  { name: "qs_audit_logs_event_type_created_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_event_type_created_idx ON qs_audit_logs (event_type, created_at DESC)" },
+  // GIN over metadata.regulations array so the ?reg=<id> filter
+  // (metadata->'regulations' ? '<id>') uses an index instead of a full scan.
+  { name: "qs_audit_logs_metadata_regulations_gin_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS qs_audit_logs_metadata_regulations_gin_idx ON qs_audit_logs USING GIN ((metadata->'regulations'))" },
   // Leads + user sessions: lookup by email
   { name: "leads_email_idx",                     ddl: "CREATE INDEX IF NOT EXISTS leads_email_idx                      ON leads               (email)" },
   { name: "user_sessions_email_idx",             ddl: "CREATE INDEX IF NOT EXISTS user_sessions_email_idx              ON user_sessions        (email, created_at DESC)" },
