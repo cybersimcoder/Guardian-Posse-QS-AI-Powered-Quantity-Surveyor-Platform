@@ -4,7 +4,7 @@ import {
   recruitingJobsTable,
   recruitingAggregatedJobsTable,
 } from "@workspace/db";
-import { desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 
 // Public, no-auth careers endpoints. Jobs are filtered to the locations Kojie
 // chooses to recruit for. This list is intentionally curated — anything outside
@@ -103,10 +103,17 @@ router.get("/recruiting/careers/public", async (req, res) => {
       db.select().from(recruitingAggregatedJobsTable)
         .orderBy(desc(recruitingAggregatedJobsTable.fetchedAt))
         .limit(1000),
+      // Public careers feed: only postings that are BOTH open/published AND
+      // admin-approved. Without the moderationStatus filter, any anonymous
+      // kojie-tools submitter could surface unreviewed content on the public
+      // Guardian careers page just by setting status='open' on creation.
       db.select().from(recruitingJobsTable)
-        .where(or(
-          eq(recruitingJobsTable.status, "open"),
-          eq(recruitingJobsTable.status, "published"),
+        .where(and(
+          eq(recruitingJobsTable.moderationStatus, "approved"),
+          or(
+            eq(recruitingJobsTable.status, "open"),
+            eq(recruitingJobsTable.status, "published"),
+          ),
         ))
         .orderBy(desc(recruitingJobsTable.updatedAt))
         .limit(500),

@@ -245,7 +245,10 @@ function MyPostingsTab() {
   };
   const [form, setForm] = useState(initForm);
 
-  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
+  // ?mine=1 returns the caller's own postings regardless of moderation
+  // status, so users can see their pending submissions while only approved
+  // ones land on the public board.
+  const reload = () => fetch(`${API_BASE}/api/recruiting/jobs?mine=1`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setJobs(Array.isArray(d) ? d : [])).catch(() => {});
   useEffect(() => { reload(); }, []);
 
   const submit = async () => {
@@ -266,6 +269,7 @@ function MyPostingsTab() {
       return alert(`Error: ${j.error || j.message || `HTTP ${r.status}`}`);
     }
     setShowForm(false); setForm(initForm); reload();
+    alert("Posting submitted! It will appear on the public board after an admin approves it.");
   };
 
   return (
@@ -315,13 +319,30 @@ function MyPostingsTab() {
           <div key={j.id} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
               <div style={{ fontWeight: 600, fontSize: 14, color: text }}>{j.title}</div>
-              <span style={{
-                fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
-                padding: "2px 8px", borderRadius: 6,
-                background: j.status === "open" ? `${teal}15` : "rgba(255,255,255,0.05)",
-                color: j.status === "open" ? teal : muted,
-                border: `1px solid ${j.status === "open" ? teal : "rgba(255,255,255,0.15)"}55`,
-              }}>{j.status?.toUpperCase()}</span>
+              <div style={{ display: "flex", gap: 6, flex: "0 0 auto" }}>
+                {(() => {
+                  const m = j.moderationStatus || "pending";
+                  const palette = m === "approved"
+                    ? { bg: `${teal}15`, fg: teal, bd: `${teal}55` }
+                    : m === "rejected"
+                      ? { bg: "rgba(252,165,165,0.10)", fg: "#fca5a5", bd: "rgba(252,165,165,0.4)" }
+                      : { bg: `${gold}15`, fg: gold, bd: `${gold}55` };
+                  return (
+                    <span title={m === "pending" ? "Awaiting admin approval before it appears on the public board" : undefined} style={{
+                      fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
+                      padding: "2px 8px", borderRadius: 6,
+                      background: palette.bg, color: palette.fg, border: `1px solid ${palette.bd}`,
+                    }}>{m.toUpperCase()}</span>
+                  );
+                })()}
+                <span style={{
+                  fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
+                  padding: "2px 8px", borderRadius: 6,
+                  background: j.status === "open" ? `${teal}15` : "rgba(255,255,255,0.05)",
+                  color: j.status === "open" ? teal : muted,
+                  border: `1px solid ${j.status === "open" ? teal : "rgba(255,255,255,0.15)"}55`,
+                }}>{j.status?.toUpperCase()}</span>
+              </div>
             </div>
             <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>
               {[j.department, j.location, j.workType, j.employmentType].filter(Boolean).join(" · ")}

@@ -395,8 +395,9 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
         ...(isAdminUser ? [
-          { name: "Lead Capture", path: "/leads", icon: Mail },
-          { name: "Admin Panel",  path: "/admin", icon: Lock },
+          { name: "Lead Capture",          path: "/leads",                  icon: Mail },
+          { name: "Recruiting Moderation", path: "/recruiting-moderation", icon: Briefcase },
+          { name: "Admin Panel",           path: "/admin",                  icon: Lock },
         ] : []),
         { name: "Settings",           path: "/settings", icon: Settings },
         { name: "Legal & Compliance", path: "/legal",    icon: Scale },

@@ -80,6 +80,7 @@ import CommandLog from "@/pages/command-log";
 import AdamsSearch from "@/pages/adams-search";
 import OccupationalDose from "@/pages/occupational-dose";
 import Careers from "@/pages/careers";
+import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import NotFound from "@/pages/not-found";
 
@@ -184,6 +185,7 @@ function Router() {
             bookmarks rather than 404. */}
         <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
         <Route path="/careers" component={Careers} />
+        <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route path="/admin" component={AdminPanel} />
         
         <Route component={NotFound} />

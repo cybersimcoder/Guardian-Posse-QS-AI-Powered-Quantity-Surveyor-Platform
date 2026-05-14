@@ -59,6 +59,13 @@ export const recruitingJobsTable = pgTable("recruiting_jobs", {
   status: text("status").notNull().default("draft"),
   applyUrl: text("apply_url"),
   postedBy: text("posted_by"),
+  // Moderation — postings from anonymous kojie-tools visitors land as
+  // `pending` and only show on the public board after an admin approves
+  // them. `rejected` keeps a record so the same posting can't be re-pushed.
+  moderationStatus: text("moderation_status").notNull().default("pending"),
+  moderatedBy: text("moderated_by"),
+  moderatedAt: timestamp("moderated_at"),
+  moderationNote: text("moderation_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

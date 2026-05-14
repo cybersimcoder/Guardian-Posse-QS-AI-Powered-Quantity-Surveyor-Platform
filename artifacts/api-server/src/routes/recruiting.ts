@@ -96,15 +96,40 @@ async function fetchWithRetry(url: string, init: RequestInit, label: string): Pr
 // without an auth round-trip. The endpoint only returns boolean flags.
 
 // ── OUR OWN JOB POSTINGS ─────────────────────────────────────────────────────
+// GET /recruiting/jobs
+//   default       → public board: only `moderationStatus = 'approved'` jobs.
+//   ?mine=1       → caller's own postings, any moderation status (requires
+//                   either auth or X-Recruiting-Session — owner-scoped).
+//   ?moderation=pending|rejected|all
+//                 → admin moderation queue (requires verifiedIsAdmin from
+//                   optionalAuth Bearer token).
 router.get("/recruiting/jobs", async (req, res) => {
   try {
     const status = (req.query.status as string) || undefined;
-    const rows = status
-      ? await db.select().from(recruitingJobsTable)
-          .where(eq(recruitingJobsTable.status, status))
-          .orderBy(desc(recruitingJobsTable.updatedAt))
-      : await db.select().from(recruitingJobsTable)
-          .orderBy(desc(recruitingJobsTable.updatedAt));
+    const mine = req.query.mine === "1" || req.query.mine === "true";
+    const moderation = (req.query.moderation as string) || undefined;
+
+    const conds: any[] = [];
+    if (status) conds.push(eq(recruitingJobsTable.status, status));
+
+    if (moderation) {
+      const isAdminUser = !!(req as any).verifiedIsAdmin;
+      if (!isAdminUser) return res.status(403).json({ error: "admin_required" });
+      if (moderation !== "all") {
+        conds.push(eq(recruitingJobsTable.moderationStatus, moderation));
+      }
+    } else if (mine) {
+      const owner = ownerOf(req);
+      if (!owner) return res.status(401).json({ error: "auth_required" });
+      conds.push(eq(recruitingJobsTable.postedBy, owner));
+    } else {
+      conds.push(eq(recruitingJobsTable.moderationStatus, "approved"));
+    }
+
+    const where = conds.length === 1 ? conds[0] : (conds.length > 1 ? and(...conds) : undefined);
+    const rows = where
+      ? await db.select().from(recruitingJobsTable).where(where).orderBy(desc(recruitingJobsTable.updatedAt))
+      : await db.select().from(recruitingJobsTable).orderBy(desc(recruitingJobsTable.updatedAt));
     return res.json(rows);
   } catch (err: any) {
     console.error("[recruiting] list jobs failed:", err);
@@ -120,9 +145,15 @@ router.post("/recruiting/jobs", async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
     }
-    // Stamp postedBy from session, ignoring any client value
+    // Stamp postedBy + force moderationStatus to "pending" on every insert,
+    // regardless of any client-supplied value. Approval happens via the
+    // admin-only POST /jobs/:id/moderate endpoint below.
+    const {
+      moderationStatus: _ms, moderatedBy: _mb, moderatedAt: _mt, moderationNote: _mn,
+      ...safe
+    } = parsed.data as any;
     const [row] = await db.insert(recruitingJobsTable)
-      .values({ ...parsed.data, postedBy: owner })
+      .values({ ...safe, postedBy: owner, moderationStatus: "pending" })
       .returning();
     return res.status(201).json(row);
   } catch (err: any) {
@@ -138,7 +169,12 @@ router.patch("/recruiting/jobs/:id", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
-    const { postedBy: _ignore, ...patch } = req.body || {};
+    // Strip fields the owner is never allowed to self-set.
+    const {
+      postedBy: _ignore,
+      moderationStatus: _ms, moderatedBy: _mb, moderatedAt: _mt, moderationNote: _mn,
+      ...patch
+    } = req.body || {};
     const [row] = await db.update(recruitingJobsTable)
       .set({ ...patch, updatedAt: new Date() })
       .where(and(eq(recruitingJobsTable.id, id), eq(recruitingJobsTable.postedBy, owner)))
@@ -163,6 +199,36 @@ router.delete("/recruiting/jobs/:id", async (req, res) => {
     return res.status(204).end();
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
+  }
+});
+
+// ── MODERATION (admin-only) ──────────────────────────────────────────────────
+// Admin = signed-in user whose JWT carries isAdmin=true. Comes from the
+// optionalAuth middleware that wraps the recruiting router.
+router.post("/recruiting/jobs/:id/moderate", async (req, res) => {
+  try {
+    if (!(req as any).verifiedIsAdmin) return res.status(403).json({ error: "admin_required" });
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: "invalid_id" });
+    const decision = String(req.body?.decision || "").toLowerCase();
+    if (!["approved", "rejected", "pending"].includes(decision)) {
+      return res.status(400).json({ error: "invalid_decision" });
+    }
+    const note = typeof req.body?.note === "string" ? req.body.note.slice(0, 1000) : null;
+    const [row] = await db.update(recruitingJobsTable)
+      .set({
+        moderationStatus: decision,
+        moderatedBy: (req as any).verifiedEmail || null,
+        moderatedAt: new Date(),
+        moderationNote: note,
+        updatedAt: new Date(),
+      })
+      .where(eq(recruitingJobsTable.id, id))
+      .returning();
+    if (!row) return res.status(404).json({ error: "not_found" });
+    return res.json(row);
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "moderate_failed") });
   }
 });
 
