@@ -602,9 +602,9 @@ export default function Nav() {
             <a
               href="/kojie-tools/recruiting"
               className="hidden xl:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-amber-400/30 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/60 transition-all whitespace-nowrap"
-              title="Recruiting & Lead Discovery — free, no signup"
+              title="Jobs & Lead Discovery — free, no signup"
             >
-              RECRUIT
+              JOBS
             </a>
             <a
               href={PLATFORM_URL}
