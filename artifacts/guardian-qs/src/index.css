@@ -43,11 +43,46 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ── Light palette (May 2026) ──────────────────────────────────────────────
+   Soft warm-grey paper background with deep ink text. Brand orange/gold are
+   kept intact so CTAs and accents stay on-brand across modes. Active when
+   <html class="light"> is set by next-themes. */
+.light {
+  --background: 30 20% 97%;       /* paper white */
+  --foreground: 222 47% 11%;      /* near-black ink */
+
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 220 14% 88%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 220 14% 88%;
+
+  --primary: 25 95% 53%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 42 63% 45%;
+  --secondary-foreground: 0 0% 100%;
+
+  --muted: 220 14% 92%;
+  --muted-foreground: 222 25% 32%;
+
+  --accent: 25 100% 50%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 220 14% 88%;
+  --input: 220 14% 92%;
+  --ring: 25 95% 53%;
+}
+
 :root {
-  /* Enforcing Dark Theme Always for Guardian Posse Industrial Tech Feel */
-  /* ── Dark palette — surface lift (May 2026) ──────────────────────────────
-     Lifted dark greys so dashboard cards, dialogs, and bridge banners read
-     as crisp graphite. Brand teal/gold/violet/danger unchanged.            */
+  /* Default (no class) and explicit `.dark` both use the dark palette so
+     pre-hydration paint never flashes light. next-themes adds `.dark` or
+     `.light` to <html> after mount. */
   --background: 220 28% 9%;
   --foreground: 0 0% 100%;       /* pure white */
   
@@ -95,7 +130,7 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-wide text-white;
+    @apply font-display tracking-wide text-foreground;
   }
 }
 

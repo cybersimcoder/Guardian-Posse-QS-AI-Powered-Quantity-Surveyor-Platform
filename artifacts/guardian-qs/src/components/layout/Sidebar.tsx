@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface SidebarProps {
   projectId?: string;
@@ -282,6 +285,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const [location] = useLocation();
   const { userEmail, signOut, openBillingPortal } = useAuth();
   const [expandedCalc, setExpandedCalc] = useState<string | null>(null);
+  const { t } = useTranslation();
+  // Translate calculator-category labels by their stable `key`. The English
+  // label in CALC_CATEGORIES is the fallback shown when no translation exists.
+  const tCat = (key: string, fallback: string) => t(`guardianQs.sidebar.cat.${key}`, fallback);
 
   // Auto-close mobile nav when the user navigates to a new route
   const prevLocationRef = useRef(location);
@@ -305,10 +312,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     active: string; icon: string; iconHover: string; iconActive: string;
   }> = {
     default: {
-      dot: "bg-zinc-500",      label: "text-emerald-400/80",
-      text: "text-zinc-300",   hover: "hover:bg-emerald-500/5 hover:text-emerald-200",
-      active: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
-      icon: "text-zinc-400",   iconHover: "group-hover:text-emerald-300", iconActive: "text-emerald-400",
+      dot: "bg-muted-foreground/60",      label: "text-emerald-500 dark:text-emerald-400/80",
+      text: "text-foreground/80",   hover: "hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-200",
+      active: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 dark:border-emerald-500/20",
+      icon: "text-muted-foreground",   iconHover: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300", iconActive: "text-emerald-600 dark:text-emerald-400",
     },
     sky: {
       dot: "bg-sky-500",       label: "text-sky-400/80",
@@ -651,7 +658,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                         : "text-emerald-400/90 hover:text-emerald-300 hover:bg-emerald-500/5"
                     )}
                   >
-                    <span>{cat.label}</span>
+                    <span>{tCat(cat.key, cat.label)}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
@@ -680,13 +687,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-emerald-500/10 text-emerald-400"
-                                : "text-zinc-200 hover:bg-emerald-500/5 hover:text-emerald-200"
+                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                : "text-foreground/80 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-200"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-emerald-400" : "text-zinc-400 group-hover:text-emerald-300"
+                              isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
@@ -727,12 +734,20 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           )}
           <button
             onClick={signOut}
-            title="Sign out"
+            title={t("common.signOut", "Sign out")}
             className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-primary hover:border-primary/30 transition-all"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign out</span>
+            <span>{t("common.signOut", "Sign out")}</span>
           </button>
+        </div>
+
+        {/* Theme + Language — desktop sidebar controls. Mobile header has its
+            own copies in AppLayout.tsx. Keeping them paired here means a user
+            who lives in the sidebar never has to hunt for them. */}
+        <div className="flex items-center justify-between gap-2 px-1 pt-1">
+          <ThemeToggle />
+          <LanguageSwitcher />
         </div>
 
         <div className="flex items-center gap-2 px-1">

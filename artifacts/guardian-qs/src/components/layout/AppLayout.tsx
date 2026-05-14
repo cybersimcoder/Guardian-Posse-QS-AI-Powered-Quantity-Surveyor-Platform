@@ -4,6 +4,7 @@ import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerificationBar } from "@/components/VerificationBar";
 
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
@@ -19,6 +20,7 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
         </span>
       </div>
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <LanguageSwitcher />
         <button
           onClick={onOpenNav}

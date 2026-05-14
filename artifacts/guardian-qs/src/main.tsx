@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "next-themes";
 import App from "./App";
 import "./index.css";
 import "./lib/i18n";
@@ -10,4 +11,8 @@ import { installDemoFetchInterceptor } from "./lib/demo-api";
 // Elk Creek fixture instead of hitting the JWT-protected backend.
 installDemoFetchInterceptor();
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="gqs_theme">
+    <App />
+  </ThemeProvider>
+);

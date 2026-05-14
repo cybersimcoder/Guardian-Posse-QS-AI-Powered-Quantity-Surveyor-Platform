@@ -45,6 +45,19 @@ const en = {
       nrcDocBuilders: "NRC Document Builders",
       proTools: "PRO TOOLS",
       calcCategories: "CALC CATEGORIES",
+      cat: {
+        nuclear: "Nuclear D&D",
+        datacenter: "Data Center",
+        "project-controls": "Project Controls",
+        ogp: "Oil, Gas & Process",
+        civil: "Civil, Structural & Electrical",
+        mechanical: "Mechanical & Machine Shop",
+        computer: "Computer, Electronics & Software",
+        "industrial-eng": "Industrial Eng.",
+        "scada-ctrl": "SCADA & Ctrl.",
+        automation: "Drives & Auto.",
+        cybersecurity: "Cybersecurity",
+      },
     },
     paywall: {
       freeCalcsLink: "All 200+ Free Calculators — No Account",
@@ -52,7 +65,10 @@ const en = {
       searchPlaceholder: "Search 200+ calculators, tools & features…",
     },
   },
-  common: { language: "Language", loading: "Loading…", dismiss: "Dismiss", refresh: "Refresh", openInNewTab: "Open in new tab" },
+  common: {
+    language: "Language", loading: "Loading…", dismiss: "Dismiss", refresh: "Refresh", openInNewTab: "Open in new tab",
+    signOut: "Sign out", switchToLight: "Switch to light mode", switchToDark: "Switch to dark mode",
+  },
   bridges: {
     lopa: {
       titlePrefix: "AutoSpec LOPA scenario available — ",
@@ -198,6 +214,19 @@ const es: typeof en = {
       nrcDocBuilders: "Generadores de documentos NRC",
       proTools: "HERRAMIENTAS PRO",
       calcCategories: "CATEGORÍAS DE CÁLCULO",
+      cat: {
+        nuclear: "D&D Nuclear",
+        datacenter: "Centro de Datos",
+        "project-controls": "Control de Proyectos",
+        ogp: "Petróleo, Gas y Procesos",
+        civil: "Civil, Estructural y Eléctrico",
+        mechanical: "Mecánico y Taller",
+        computer: "Computación, Electrónica y Software",
+        "industrial-eng": "Ing. Industrial",
+        "scada-ctrl": "SCADA y Ctrl.",
+        automation: "Variadores y Auto.",
+        cybersecurity: "Ciberseguridad",
+      },
     },
     paywall: {
       freeCalcsLink: "Más de 200 calculadoras gratuitas — sin cuenta",
@@ -205,7 +234,10 @@ const es: typeof en = {
       searchPlaceholder: "Buscar calculadoras, herramientas y funciones…",
     },
   },
-  common: { language: "Idioma", loading: "Cargando…", dismiss: "Descartar", refresh: "Actualizar", openInNewTab: "Abrir en nueva pestaña" },
+  common: {
+    language: "Idioma", loading: "Cargando…", dismiss: "Descartar", refresh: "Actualizar", openInNewTab: "Abrir en nueva pestaña",
+    signOut: "Cerrar sesión", switchToLight: "Cambiar a modo claro", switchToDark: "Cambiar a modo oscuro",
+  },
   bridges: {
     lopa: {
       titlePrefix: "Escenario LOPA de AutoSpec disponible — ",
