@@ -13,7 +13,7 @@ import {
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and, notInArray } from "drizzle-orm";
+import { desc, eq, and, notInArray, sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -455,6 +455,22 @@ router.post("/recruiting/contacts", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingContactSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
+    // Dedup by email (case-insensitive) within this owner's contacts. We
+    // return 200 with `_duplicate: true` instead of 201 so the frontend can
+    // surface a "merged with existing" message without treating it as an
+    // error. No-email contacts cannot be deduped (we don't guess by name).
+    const incomingEmail = parsed.data.email?.trim().toLowerCase();
+    if (incomingEmail) {
+      const existing = await db.select().from(recruitingContactsTable)
+        .where(and(
+          eq(recruitingContactsTable.ownerEmail, owner),
+          sql`lower(${recruitingContactsTable.email}) = ${incomingEmail}`,
+        ))
+        .limit(1);
+      if (existing.length) {
+        return res.status(200).json({ ...existing[0], _duplicate: true });
+      }
+    }
     // Force ownerEmail from session — never trust client value
     const [row] = await db.insert(recruitingContactsTable)
       .values({ ...parsed.data, ownerEmail: owner })
@@ -682,6 +698,94 @@ router.post("/recruiting/contacts/find-email", async (req, res) => {
     console.error("[recruiting] hunter find-email failed: network error");
     return res.status(500).json({ error: "hunter_request_failed" });
   }
+});
+
+// Bulk reveal endpoint for obfuscated Apollo Search results.
+//
+// Honest design note: Hunter's email-finder *requires* last_name (we verified
+// the 400 directly), and Apollo Search obfuscates last names. So per-person
+// enrichment is impossible from Search output alone. Instead we group requested
+// people by company domain, fire ONE Hunter domain-search per unique domain
+// (returning every published email at that company), and match the requested
+// firstName against the returned roster client-side. This costs 1 Hunter
+// search per company (not per person) and reveals as many people as Hunter
+// has indexed for that company.
+router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
+  if (!requireKey(HUNTER_KEY, "hunter", res)) return;
+  const owner = ownerOf(req);
+  if (!owner) return res.status(401).json({ error: "auth_required" });
+  const { people } = req.body || {};
+  if (!Array.isArray(people) || people.length === 0) {
+    return res.status(400).json({ error: "people_array_required" });
+  }
+  if (people.length > 50) {
+    return res.status(400).json({ error: "too_many", message: "Maximum 50 inputs per batch." });
+  }
+
+  // Group inputs by domain so we only hit Hunter once per company.
+  const byDomain = new Map<string, { firstName: string; idx: number }[]>();
+  people.forEach((p: any, idx: number) => {
+    const domain = String(p.companyDomain || p.domain || "").trim().toLowerCase();
+    const firstName = String(p.firstName || "").trim();
+    if (!domain || !firstName) return;
+    if (!byDomain.has(domain)) byDomain.set(domain, []);
+    byDomain.get(domain)!.push({ firstName, idx });
+  });
+
+  const matches: Record<number, any> = {};
+  const domainStats: { domain: string; ok: boolean; emailsFound: number; matched: number; error?: string }[] = [];
+
+  for (const [domain, requested] of byDomain) {
+    // Hunter caps domain-search at 10 results per call on the current plan
+    // (verified — limit=25 returns 400 "search results are limited to 10").
+    // For deeper coverage the user pivots to the standalone hunter-domain
+    // mode where they can re-run with a custom limit.
+    const params = new URLSearchParams({ domain, api_key: HUNTER_KEY!, limit: "10" });
+    try {
+      const r = await fetchWithRetry(`https://api.hunter.io/v2/domain-search?${params}`, {}, "hunter/domain-search/bulk");
+      if (!r.ok) {
+        domainStats.push({ domain, ok: false, emailsFound: 0, matched: 0, error: `hunter_http_${r.status}` });
+        continue;
+      }
+      const j: any = await r.json();
+      const emails: any[] = j.data?.emails || [];
+      let matched = 0;
+      for (const req of requested) {
+        const target = req.firstName.toLowerCase();
+        const hit = emails.find((e) => String(e.first_name || "").toLowerCase() === target);
+        if (hit) {
+          matched++;
+          matches[req.idx] = {
+            fullName: [hit.first_name, hit.last_name].filter(Boolean).join(" "),
+            firstName: hit.first_name,
+            lastName: hit.last_name,
+            email: hit.value,
+            emailConfidence: hit.confidence,
+            title: hit.position,
+            linkedinUrl: hit.linkedin,
+            companyName: j.data?.organization,
+            companyDomain: domain,
+          };
+        }
+      }
+      domainStats.push({ domain, ok: true, emailsFound: emails.length, matched });
+    } catch {
+      console.error("[recruiting] hunter bulk-reveal failed for", domain);
+      domainStats.push({ domain, ok: false, emailsFound: 0, matched: 0, error: "hunter_request_failed" });
+    }
+  }
+
+  const matchedCount = Object.keys(matches).length;
+  return res.json({
+    matches,
+    summary: {
+      total: people.length,
+      matched: matchedCount,
+      unmatched: people.length - matchedCount,
+      hunterCalls: byDomain.size,
+    },
+    domainStats,
+  });
 });
 
 router.post("/recruiting/contacts/domain-search", async (req, res) => {

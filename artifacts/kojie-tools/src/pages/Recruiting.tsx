@@ -388,6 +388,9 @@ function MyPostingsTab() {
 // ── LEAD FINDER TAB ────────────────────────────────────────────────────────
 type Mode = "apollo-search" | "apollo-match" | "hunter-find" | "hunter-domain";
 
+type SavedSearch = { mode: Mode; domain: string; titles?: string; firstName?: string; lastName?: string; ts: number };
+const SAVED_SEARCHES_KEY = "recruiting.savedSearches.v1";
+
 function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: boolean }) {
   const [mode, setMode] = useState<Mode>("apollo-search");
   const [domain, setDomain] = useState("");
@@ -397,13 +400,49 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkSummary, setBulkSummary] = useState<string | null>(null);
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_SEARCHES_KEY);
+      if (raw) setSavedSearches(JSON.parse(raw));
+    } catch {}
+  }, []);
+
+  const persistSavedSearches = (next: SavedSearch[]) => {
+    setSavedSearches(next);
+    try { localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(next)); } catch {}
+  };
+
+  const rememberSearch = () => {
+    const entry: SavedSearch = { mode, domain: domain.trim(), titles, firstName, lastName, ts: Date.now() };
+    if (!entry.domain) return;
+    // Normalize so "Stripe.com" + "stripe.com " collapse to one entry
+    const dedupKey = (s: SavedSearch) =>
+      [s.mode, (s.domain || "").trim().toLowerCase(), (s.titles || "").trim().toLowerCase(), (s.firstName || "").trim().toLowerCase(), (s.lastName || "").trim().toLowerCase()].join("|");
+    const next = [entry, ...savedSearches.filter((s) => dedupKey(s) !== dedupKey(entry))].slice(0, 10);
+    persistSavedSearches(next);
+  };
+
+  const removeSavedSearch = (ts: number) => persistSavedSearches(savedSearches.filter((s) => s.ts !== ts));
+
+  const loadSavedSearch = (s: SavedSearch) => {
+    setMode(s.mode);
+    setDomain(s.domain);
+    setTitles(s.titles || "");
+    setFirstName(s.firstName || "");
+    setLastName(s.lastName || "");
+    setResults([]); setError(null); setBulkSummary(null);
+  };
 
   const needsKey =
     (mode.startsWith("apollo") && !apolloOk) ||
     (mode.startsWith("hunter") && !hunterOk);
 
   const run = async () => {
-    setError(null); setResults([]); setLoading(true);
+    setError(null); setResults([]); setLoading(true); setBulkSummary(null);
     try {
       let url = "", body: any = {};
       if (mode === "apollo-search")  { url = `${API_BASE}/api/recruiting/contacts/search`;        body = { domain, titles: titles.split(",").map((s) => s.trim()).filter(Boolean) }; }
@@ -419,9 +458,48 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
         if (mode === "apollo-match")   setResults(j.person ? [j.person] : []);
         if (mode === "hunter-find")    setResults(j.person?.email ? [j.person] : []);
         if (mode === "hunter-domain")  setResults(j.emails || []);
+        rememberSearch();
       }
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
+  };
+
+  const bulkRevealAll = async () => {
+    const obfuscatedRows = results
+      .map((p: any, idx: number) => ({ p, idx }))
+      .filter(({ p }) => p.lastNameObfuscated && p.firstName);
+    if (obfuscatedRows.length === 0) return;
+    if (!hunterOk) { setError("Hunter API key required for bulk reveal."); return; }
+    const uniqueDomains = new Set(obfuscatedRows.map(({ p }) => (p.companyDomain || domain || "").toLowerCase()).filter(Boolean));
+    if (!confirm(`Run Hunter domain-search on ${uniqueDomains.size} compan${uniqueDomains.size === 1 ? "y" : "ies"} to try to match ${obfuscatedRows.length} obfuscated row${obfuscatedRows.length === 1 ? "" : "s"} by first name? This uses ${uniqueDomains.size} Hunter search${uniqueDomains.size === 1 ? "" : "es"} from your monthly quota.`)) return;
+    setBulkLoading(true); setError(null); setBulkSummary(null);
+    try {
+      // Send the FULL results-array index so the server can return matches keyed by it.
+      const inputPeople = obfuscatedRows.map(({ p, idx }) => ({
+        firstName: p.firstName,
+        companyDomain: p.companyDomain || domain,
+        _idx: idx,
+      }));
+      const r = await fetch(`${API_BASE}/api/recruiting/contacts/bulk-reveal`, {
+        method: "POST", headers: apiHeaders(),
+        body: JSON.stringify({ people: inputPeople }),
+      });
+      const j = await r.json();
+      if (!r.ok) { setError(j.message || j.error || `HTTP ${r.status}`); return; }
+      // Server returns matches keyed by the index in the inputPeople array (not the
+      // results array). Map back through inputPeople to find the original row index.
+      const matchesByOriginalIdx = new Map<number, any>();
+      Object.entries(j.matches || {}).forEach(([sentIdx, person]) => {
+        const original = inputPeople[Number(sentIdx)];
+        if (original) matchesByOriginalIdx.set(original._idx, person);
+      });
+      setResults(results.map((p: any, i: number) => {
+        const revealed = matchesByOriginalIdx.get(i);
+        return revealed ? { ...revealed, _revealed: true } : p;
+      }));
+      setBulkSummary(`Hunter resolved ${j.summary.matched} of ${j.summary.total} from ${j.summary.hunterCalls} domain search${j.summary.hunterCalls === 1 ? "" : "es"}.`);
+    } catch (e: any) { setError(e.message); }
+    finally { setBulkLoading(false); }
   };
 
   const saveContact = async (p: any) => {
@@ -436,8 +514,13 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
     };
     Object.keys(payload).forEach((k) => { if (payload[k] === undefined) delete payload[k]; });
     const r = await fetch(`${API_BASE}/api/recruiting/contacts`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(payload) });
-    if (r.ok) alert("Saved to contacts");
-    else { const j = await r.json(); alert(`Save failed: ${j.error}`); }
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      if (j._duplicate) alert(`Already in your contacts (${j.fullName || j.email}). No duplicate created.`);
+      else alert("Saved to contacts");
+    } else {
+      alert(`Save failed: ${j.error || r.status}`);
+    }
   };
 
   return (
@@ -497,6 +580,25 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
           </button>
         </div>
 
+        {savedSearches.length > 0 && (
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${border}` }}>
+            <div style={{ fontSize: 10, letterSpacing: "0.15em", color: muted, marginBottom: 8 }}>RECENT SEARCHES</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {savedSearches.map((s) => {
+                const label = `${s.mode.replace("apollo-", "A·").replace("hunter-", "H·")}  ${s.domain}${s.titles ? ` · ${s.titles}` : ""}${s.firstName ? ` · ${s.firstName}` : ""}`;
+                return (
+                  <div key={s.ts} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "#ffffff06", border: `1px solid ${border}`, borderRadius: 6, padding: "3px 4px 3px 8px", fontSize: 11 }}>
+                    <button onClick={() => loadSavedSearch(s)} style={{ background: "none", border: "none", color: text, cursor: "pointer", fontSize: 11, padding: 0 }} title="Reload this search">
+                      {label}
+                    </button>
+                    <button onClick={() => removeSavedSearch(s.ts)} style={{ background: "none", border: "none", color: muted, cursor: "pointer", fontSize: 12, padding: "0 4px", lineHeight: 1 }} title="Remove">×</button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {error && (
           <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12 }}>
             {error}
@@ -506,9 +608,24 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
 
       {results.length > 0 && (
         <div style={{ display: "grid", gap: 8 }}>
-          {mode === "apollo-search" && (
-            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#00c8a012", border: "1px solid #00c8a033", color: muted, fontSize: 11.5 }}>
-              Apollo Search returns discovery records — last names obfuscated, contact details hidden. Switch to <strong>Apollo · match person</strong> (1 credit) or <strong>Hunter · find email</strong> (free) using the first name + company to reveal the full record.
+          {mode === "apollo-search" && (() => {
+            const obfCount = results.filter((p: any) => p.lastNameObfuscated && p.firstName).length;
+            return (
+              <div style={{ padding: "10px 12px", borderRadius: 8, background: "#00c8a012", border: "1px solid #00c8a033", color: muted, fontSize: 11.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <span style={{ flex: 1, minWidth: 240 }}>
+                  Apollo Search returns discovery records — last names obfuscated, contact details hidden. Use the bulk reveal button or switch to <strong>Apollo · match person</strong> / <strong>Hunter · find email</strong>.
+                </span>
+                {obfCount > 0 && (
+                  <button onClick={bulkRevealAll} disabled={bulkLoading || !hunterOk} style={{ ...btnPrimary, padding: "6px 12px", fontSize: 11.5 }} title={hunterOk ? `Run Hunter find-email on all ${obfCount} obfuscated rows` : "Hunter API key required"}>
+                    {bulkLoading ? "Resolving…" : `Reveal all ${obfCount} via Hunter`}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+          {bulkSummary && (
+            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#d4a84312", border: "1px solid #d4a84344", color: gold, fontSize: 11.5 }}>
+              {bulkSummary}
             </div>
           )}
           {results.map((p: any, i: number) => {
@@ -546,11 +663,11 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
                   <button onClick={() => saveContact(p)} style={{ ...btnSecondary, flex: "0 0 auto" }}>Save contact</button>
                 ) : (
                   <button
-                    onClick={() => { setMode("hunter-find"); setFirstName(p.firstName || ""); setLastName(""); setDomain((p.companyDomain || domain || "").toString()); }}
+                    onClick={() => { setMode("hunter-domain"); setDomain((p.companyDomain || domain || "").toString()); setResults([]); }}
                     style={{ ...btnSecondary, flex: "0 0 auto" }}
-                    title="Switch to Hunter find-email with this person's first name + company domain prefilled"
+                    title="Switch to Hunter domain-search to enumerate every email at this company (Hunter requires last names that Apollo redacts, so per-person lookup isn't possible — this is the closest viable path)."
                   >
-                    Reveal via Hunter
+                    Search company emails
                   </button>
                 )}
               </div>
@@ -565,11 +682,30 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
 // ── PIPELINE TAB ───────────────────────────────────────────────────────────
 const STAGES = ["new", "contacted", "qualified", "interview", "offer", "hired", "rejected"];
 
+function csvEscape(v: any): string {
+  if (v == null) return "";
+  const s = String(v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function downloadCSV(filename: string, headers: string[], rows: any[][]) {
+  const body = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
+  const blob = new Blob([body], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
 function PipelineTab() {
   const [rows, setRows] = useState<any[]>([]);
   const [contacts, setContacts] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [dragOverStage, setDragOverStage] = useState<string | null>(null);
+  const [announce, setAnnounce] = useState("");
 
   const reload = () => {
     fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
@@ -594,18 +730,43 @@ function PipelineTab() {
   };
 
   const setStage = async (id: number, stage: string) => {
+    // Optimistic update — restore from server on failure.
+    const prev = rows;
+    const row = rows.find((x) => x.id === id);
+    setRows(rows.map((r) => (r.id === id ? { ...r, stage } : r)));
+    if (row) setAnnounce(`Moved ${row.contactName || "candidate"} to ${stage}`);
     const r = await fetch(`${API_BASE}/api/recruiting/pipeline/${id}`, {
       method: "PATCH", headers: apiHeaders(),
       body: JSON.stringify({ stage }),
     });
-    if (r.ok) reload();
+    if (!r.ok) { setRows(prev); setAnnounce(`Stage change failed`); alert("Stage change failed"); }
+    else reload();
+  };
+
+  const moveByOffset = (id: number, currentStage: string, offset: number) => {
+    const cur = STAGES.indexOf(currentStage);
+    const next = STAGES[Math.max(0, Math.min(STAGES.length - 1, cur + offset))];
+    if (next && next !== currentStage) setStage(id, next);
+  };
+
+  const exportCSV = () => {
+    if (rows.length === 0) { alert("No pipeline rows to export."); return; }
+    const ts = new Date().toISOString().slice(0, 10);
+    downloadCSV(
+      `recruiting-pipeline-${ts}.csv`,
+      ["id", "contactName", "title", "company", "email", "stage", "ownerEmail", "lastActivityAt"],
+      rows.map((r) => [r.id, r.contactName, r.contactTitle, r.contactCompany, r.contactEmail, r.stage, r.ownerEmail, r.lastActivityAt]),
+    );
   };
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <div style={{ fontSize: 12, color: muted }}>{rows.length} candidates in pipeline · {contacts.length} contacts available</div>
-        <button onClick={() => setShowForm(!showForm)} style={btnPrimary}><Plus size={13} /> Add to pipeline</button>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 8, flexWrap: "wrap" }}>
+        <div style={{ fontSize: 12, color: muted }}>{rows.length} candidates in pipeline · {contacts.length} contacts available · drag cards between columns to change stage</div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={exportCSV} style={btnSecondary} disabled={rows.length === 0} title="Download pipeline as CSV">Export CSV</button>
+          <button onClick={() => setShowForm(!showForm)} style={btnPrimary}><Plus size={13} /> Add to pipeline</button>
+        </div>
       </div>
 
       {showForm && (
@@ -626,31 +787,110 @@ function PipelineTab() {
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
-        {STAGES.map((stage) => (
-          <div key={stage} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 12, minHeight: 200 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-              <div style={{
-                fontSize: 11, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
-                color: stage === "hired" ? teal : (stage === "rejected" ? muted : gold),
-              }}>{stage.toUpperCase()}</div>
-              <div style={{ fontSize: 11, color: muted }}>{(grouped[stage] || []).length}</div>
+      {/* Live region for assistive tech: announces stage changes triggered by
+          drag, keyboard, or the per-card select. Visually hidden. */}
+      <div aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}>
+        {announce}
+      </div>
+
+      <div role="list" aria-label="Pipeline stages" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+        {STAGES.map((stage, stageIdx) => {
+          const isDropTarget = dragOverStage === stage;
+          const stageCount = (grouped[stage] || []).length;
+          return (
+            <div
+              key={stage}
+              role="listitem"
+              aria-label={`${stage} column, ${stageCount} candidate${stageCount === 1 ? "" : "s"}. Drop target.`}
+              onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (dragOverStage !== stage) setDragOverStage(stage); }}
+              onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOverStage(null); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const idStr = e.dataTransfer.getData("text/plain");
+                const id = Number(idStr);
+                setDragOverStage(null); setDraggingId(null);
+                if (!id) return;
+                const row = rows.find((r) => r.id === id);
+                if (row && row.stage !== stage) setStage(id, stage);
+              }}
+              style={{
+                background: isDropTarget ? "#00c8a008" : card,
+                border: `1px solid ${isDropTarget ? teal : border}`,
+                borderRadius: 12, padding: 12, minHeight: 200,
+                transition: "border-color 120ms, background 120ms",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+                <div style={{
+                  fontSize: 11, fontFamily: "ui-monospace, monospace", letterSpacing: "1px",
+                  color: stage === "hired" ? teal : (stage === "rejected" ? muted : gold),
+                }}>{stage.toUpperCase()}</div>
+                <div style={{ fontSize: 11, color: muted }}>{stageCount}</div>
+              </div>
+              <div style={{ display: "grid", gap: 8 }}>
+                {(grouped[stage] || []).map((r: any) => {
+                  const canMoveLeft = stageIdx > 0;
+                  const canMoveRight = stageIdx < STAGES.length - 1;
+                  return (
+                    <div
+                      key={r.id}
+                      draggable
+                      role="group"
+                      tabIndex={0}
+                      aria-label={`${r.contactName || "Candidate"}, ${r.contactTitle || "no title"}, ${r.contactCompany || "no company"}, currently in ${stage}. Use left and right arrow keys or the stage menu to move.`}
+                      onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(r.id)); e.dataTransfer.effectAllowed = "move"; setDraggingId(r.id); }}
+                      onDragEnd={() => { setDraggingId(null); setDragOverStage(null); }}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowLeft")  { e.preventDefault(); moveByOffset(r.id, r.stage, -1); }
+                        if (e.key === "ArrowRight") { e.preventDefault(); moveByOffset(r.id, r.stage, +1); }
+                      }}
+                      style={{
+                        background: bg,
+                        border: `1px solid ${border}`,
+                        borderRadius: 8, padding: 10,
+                        cursor: "grab",
+                        opacity: draggingId === r.id ? 0.45 : 1,
+                        userSelect: "none",
+                        outline: "none",
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.boxShadow = `0 0 0 2px ${teal}`; }}
+                      onBlur={(e) => { e.currentTarget.style.boxShadow = "none"; }}
+                    >
+                      <div style={{ fontSize: 12.5, fontWeight: 600 }}>{r.contactName}</div>
+                      <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>
+                        {[r.contactTitle, r.contactCompany].filter(Boolean).join(" · ")}
+                      </div>
+                      <div style={{ display: "flex", gap: 4, marginTop: 6, alignItems: "center" }}>
+                        <button
+                          onClick={() => moveByOffset(r.id, r.stage, -1)}
+                          disabled={!canMoveLeft}
+                          aria-label={`Move ${r.contactName || "candidate"} to previous stage (${canMoveLeft ? STAGES[stageIdx - 1] : "none"})`}
+                          style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, opacity: canMoveLeft ? 1 : 0.3 }}
+                          title="Previous stage (← key)"
+                        >‹</button>
+                        <select
+                          value={r.stage}
+                          onChange={(e) => setStage(r.id, e.target.value)}
+                          aria-label={`Stage for ${r.contactName || "candidate"}`}
+                          style={{ ...selStyle, fontSize: 11, padding: "4px 6px", flex: 1 }}
+                        >
+                          {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                        <button
+                          onClick={() => moveByOffset(r.id, r.stage, +1)}
+                          disabled={!canMoveRight}
+                          aria-label={`Move ${r.contactName || "candidate"} to next stage (${canMoveRight ? STAGES[stageIdx + 1] : "none"})`}
+                          style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, opacity: canMoveRight ? 1 : 0.3 }}
+                          title="Next stage (→ key)"
+                        >›</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div style={{ display: "grid", gap: 8 }}>
-              {(grouped[stage] || []).map((r: any) => (
-                <div key={r.id} style={{ background: bg, border: `1px solid ${border}`, borderRadius: 8, padding: 10 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600 }}>{r.contactName}</div>
-                  <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>
-                    {[r.contactTitle, r.contactCompany].filter(Boolean).join(" · ")}
-                  </div>
-                  <select value={r.stage} onChange={(e) => setStage(r.id, e.target.value)} style={{ ...selStyle, marginTop: 6, fontSize: 11, padding: "4px 6px", width: "100%" }}>
-                    {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
