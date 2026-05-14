@@ -157,14 +157,27 @@ function JobBoardTab() {
         `${j.title} ${j.companyName ?? ""} ${j.location ?? ""}`.toLowerCase().includes(filter.toLowerCase()))
     : allJobs;
 
+  // Per-source UX: reactive placeholder + hint so changing the dropdown
+  // visibly updates the form (previously the placeholder was static, which
+  // made the dropdown feel like a no-op until you clicked Pull).
+  const SOURCE_META: Record<typeof source, { placeholder: string; hint: React.ReactNode }> = {
+    greenhouse:      { placeholder: "Board token (e.g. 'anthropic', 'openai', 'stripe')",     hint: <>Find the slug at <code>boards.greenhouse.io/&lt;slug&gt;</code>.</> },
+    lever:           { placeholder: "Lever company slug (e.g. 'spotify', 'netflix')",         hint: <>Find the slug at <code>jobs.lever.co/&lt;slug&gt;</code>.</> },
+    workable:        { placeholder: "Workable subdomain (e.g. 'shopify', 'remote')",          hint: <>Find the slug at <code>apply.workable.com/&lt;slug&gt;</code>.</> },
+    smartrecruiters: { placeholder: "SmartRecruiters company name (e.g. 'BWXTechnologies')",  hint: <>Use the company name as it appears at <code>careers.smartrecruiters.com/&lt;name&gt;</code>.</> },
+    ashby:           { placeholder: "Ashby company slug (e.g. 'radiant', 'notion')",          hint: <>Find the slug at <code>jobs.ashbyhq.com/&lt;slug&gt;</code>.</> },
+  };
+  const meta = SOURCE_META[source];
+
   return (
     <div>
+      <style>{`@keyframes kj-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 11, letterSpacing: "0.15em", color: gold, marginBottom: 10 }}>
           PULL FROM A PUBLIC BOARD
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <select value={source} onChange={(e) => setSource(e.target.value as any)} style={selStyle}>
+          <select value={source} onChange={(e) => { setSource(e.target.value as any); setMsg(null); }} style={selStyle}>
             <option value="greenhouse">Greenhouse</option>
             <option value="lever">Lever</option>
             <option value="workable">Workable</option>
@@ -172,17 +185,28 @@ function JobBoardTab() {
             <option value="ashby">Ashby</option>
           </select>
           <input
-            placeholder="Board token (e.g. 'anthropic', 'openai', 'stripe')"
+            placeholder={meta.placeholder}
             value={boardToken}
             onChange={(e) => setBoardToken(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && boardToken.trim() && !loading) aggregate(); }}
             style={{ ...inpStyle, flex: "1 1 280px" }}
           />
-          <button onClick={aggregate} disabled={loading || !boardToken.trim()} style={btnPrimary}>
-            <RefreshCw size={13} /> {loading ? "Pulling…" : "Pull jobs"}
+          <button
+            onClick={aggregate}
+            disabled={loading || !boardToken.trim()}
+            title={!boardToken.trim() ? `Enter a ${source} board token first` : `Pull jobs from ${source}`}
+            style={{
+              ...btnPrimary,
+              opacity: loading || !boardToken.trim() ? 0.55 : 1,
+              cursor: loading || !boardToken.trim() ? "not-allowed" : "pointer",
+            }}
+          >
+            <RefreshCw size={13} style={loading ? { animation: "kj-spin 0.9s linear infinite" } : undefined} />
+            {loading ? `Pulling from ${source}…` : `Pull from ${source.charAt(0).toUpperCase() + source.slice(1)}`}
           </button>
         </div>
         <div style={{ fontSize: 11, color: muted, marginTop: 8, lineHeight: 1.5 }}>
-          Greenhouse → <code>boards.greenhouse.io/&lt;slug&gt;</code> · Lever → <code>jobs.lever.co/&lt;slug&gt;</code> · Workable → <code>apply.workable.com/&lt;slug&gt;</code> · SmartRecruiters → company name (e.g. <code>BWXTechnologies</code>) · Ashby → company slug (e.g. <code>radiant</code>).
+          {meta.hint}
         </div>
         {msg && <div style={{ marginTop: 10, fontSize: 12, color: msg.startsWith("Error") ? "#fca5a5" : teal }}>{msg}</div>}
       </div>
