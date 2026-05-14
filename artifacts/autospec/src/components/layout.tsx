@@ -1,6 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { VerificationBar } from "@/components/VerificationBar";
 import SiteMeta from "@/components/SiteMeta";
 import { getRouteSeo } from "@/lib/routeSeo";
@@ -129,9 +128,6 @@ export function Layout({ children }: { children: ReactNode }) {
               );
             })}
           </div>
-
-          {/* Language switcher */}
-          <LanguageSwitcher className="hidden md:inline-flex" />
 
           <button 
             className="md:hidden p-2 -mr-2 text-foreground z-50"

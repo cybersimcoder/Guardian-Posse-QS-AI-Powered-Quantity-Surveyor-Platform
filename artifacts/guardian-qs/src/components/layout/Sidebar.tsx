@@ -16,7 +16,6 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface SidebarProps {
@@ -740,7 +739,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             who lives in the sidebar never has to hunt for them. */}
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           <ThemeToggle />
-          <LanguageSwitcher />
         </div>
 
         <div className="flex items-center gap-2 px-1">

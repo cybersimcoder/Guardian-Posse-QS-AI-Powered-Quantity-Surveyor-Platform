@@ -3,7 +3,6 @@ import { Menu, X, Atom } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerificationBar } from "@/components/VerificationBar";
 
@@ -21,7 +20,6 @@ function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <LanguageSwitcher />
         <button
           onClick={onOpenNav}
           className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
