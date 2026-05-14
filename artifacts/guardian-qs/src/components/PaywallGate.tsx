@@ -1461,6 +1461,12 @@ export function PaywallGate({ children }: PaywallGateProps) {
           </p>
         </div>
 
+        {/* Live demo bypass — same ?demo=1 session flag the auth screens use.
+            Lets evaluators tour the product before being asked to subscribe. */}
+        <div className="max-w-md mx-auto">
+          <DemoBypassCta />
+        </div>
+
         <div className="flex justify-center">
           <div className="inline-flex items-center bg-card border border-border rounded-xl p-1 gap-1">
             <button
