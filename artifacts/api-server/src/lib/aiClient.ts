@@ -63,7 +63,11 @@ export interface ChatOptions {
   temperature?: number;         // default 0.1
   maxTokens?:   number;         // default 900
   jsonMode?:    boolean;        // default false (true → response_format json_object)
-  timeoutMs?:   number;         // default 30000
+  timeoutMs?:   number;         // default 30000 — applied to single-attempt calls
+  /** chatWithFallback only: cap the primary attempt at this many ms so the
+   *  fallback has time left in the request budget before the edge proxy
+   *  (~60 s) returns its own HTML error page. Falls back to timeoutMs/2. */
+  primaryTimeoutMs?: number;
   /** When true, ignore AI_PROVIDER_DEFAULT and use exactly the provider passed.
    *  chatWithFallback() sets this internally so primary/secondary stay distinct. */
   pinProvider?: boolean;
@@ -123,11 +127,30 @@ export async function chatWithFallback<T = unknown>(
   secondary: AiProvider,
   opts: ChatOptions = {},
 ): Promise<ChatResult<T>> {
+  // Split the time budget so a slow primary cannot starve the fallback.
+  // Replit's edge proxy returns its own HTML 5xx page after ~60 s — if
+  // primary blocks the full 45 s and fallback then takes 15+ s, the proxy
+  // wins the race and the client gets HTML instead of our JSON error.
+  //
+  // Clamp every value to a sane range so pathological caller inputs
+  // (zero, negative, oversized) cannot produce a 0 ms abort or push
+  // total wall time past the proxy cutoff.
+  const PROXY_LIMIT_MS = 55_000;
+  const MIN_ATTEMPT_MS = 1_000;
+  const totalRaw = opts.timeoutMs ?? 30_000;
+  const total    = Math.min(Math.max(totalRaw, 2 * MIN_ATTEMPT_MS), PROXY_LIMIT_MS);
+  const primaryRaw  = opts.primaryTimeoutMs ?? Math.floor(total / 2);
+  const primaryMs   = Math.min(Math.max(primaryRaw, MIN_ATTEMPT_MS), total - MIN_ATTEMPT_MS);
+  const secondaryMs = total - primaryMs; // always ≥ MIN_ATTEMPT_MS by construction
   try {
-    return await chat<T>(messages, { ...opts, provider: primary, pinProvider: true });
+    return await chat<T>(messages, {
+      ...opts, provider: primary, pinProvider: true, timeoutMs: primaryMs,
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[aiClient] primary=${primary} failed (${msg.slice(0, 120)}) — falling back to ${secondary}`);
-    return await chat<T>(messages, { ...opts, provider: secondary, pinProvider: true });
+    console.warn(`[aiClient] primary=${primary} failed in ${primaryMs}ms (${msg.slice(0, 120)}) — falling back to ${secondary} (${secondaryMs}ms left)`);
+    return await chat<T>(messages, {
+      ...opts, provider: secondary, pinProvider: true, timeoutMs: secondaryMs,
+    });
   }
 }

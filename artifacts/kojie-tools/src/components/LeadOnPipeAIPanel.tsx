@@ -2,7 +2,7 @@
  * Lead-on-Pipe AI Engineering Reviewer Panel
  *
  * Drop-in for the Lead-on-Pipe calculator. Sends the active inputs +
- * deterministic results to /api/lead-on-pipe-ai (Grok-4 → OpenAI fallback)
+ * deterministic results to /api/lead-on-pipe-ai (Grok-4 Fast → GPT-4o fallback)
  * and returns an engineering-review narrative with severity-tagged findings
  * and concrete next steps. Math is unchanged; this is a second opinion.
  */
@@ -100,7 +100,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
           <Sparkles style={{ width: 18, height: 18, color: headerColor }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Engineering Reviewer</span>
           <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
-            GROK-4 · OPENAI FALLBACK
+            GROK-4 FAST · GPT-4o FALLBACK
           </span>
           {counts && (
             <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
@@ -116,7 +116,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
           {!result && !loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
               <p style={{ flex: 1, minWidth: 220, margin: 0, fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>
-                Send the {mode === "pump" ? "API 610 nozzle" : "B31.1 / MSS SP-58 / ASCE 7"} load case to a senior piping &amp; structural engineer (Grok-4) for narrative review — margin analysis, missing-check call-outs, and next-action recommendations. The deterministic numbers above are unchanged.
+                Send the {mode === "pump" ? "API 610 nozzle" : "B31.1 / MSS SP-58 / ASCE 7"} load case to a senior piping &amp; structural engineer (Grok-4 Fast) for narrative review — margin analysis, missing-check call-outs, and next-action recommendations. The deterministic numbers above are unchanged.
               </p>
               <button
                 onClick={run}

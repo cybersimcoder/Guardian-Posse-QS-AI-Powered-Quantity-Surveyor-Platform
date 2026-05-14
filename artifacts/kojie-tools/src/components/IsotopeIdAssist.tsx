@@ -4,7 +4,7 @@
  * Drop-in companion for NDA Report Builder. The deterministic peak-matcher
  * already pairs energies to library nuclides within ±0.5 keV, but the analyst
  * still has to reason about interferences, background lines, branching ratios,
- * and the unknowns. This panel sends the active peak list to Grok-4 (with
+ * and the unknowns. This panel sends the active peak list to Grok-4 Fast (with
  * OpenAI fallback) and returns ranked candidates with regulatory notes.
  *
  * The math is unchanged — this is purely an AI assist. Analyst confirms.
@@ -92,7 +92,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
           <Sparkles style={{ width: 18, height: 18, color: violet }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Isotope-ID Assist</span>
           <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
-            GROK-4 · OPENAI FALLBACK
+            GROK-4 FAST · GPT-4o FALLBACK
           </span>
           {result && (
             <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
@@ -108,7 +108,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
           {!result && !loading && (
             <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
               <p style={{ flex: 1, minWidth: 220, margin: 0, fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>
-                Send {validPeaks.length} peak{validPeaks.length === 1 ? "" : "s"} to Grok-4 for candidate isotope identification with branching analysis, interference notes, and 10&nbsp;CFR&nbsp;61.55 / 49&nbsp;CFR&nbsp;173.435 regulatory context. The deterministic ±0.5&nbsp;keV match in the table above is unchanged — this is a second-opinion assist.
+                Send {validPeaks.length} peak{validPeaks.length === 1 ? "" : "s"} to Grok-4 Fast for candidate isotope identification with branching analysis, interference notes, and 10&nbsp;CFR&nbsp;61.55 / 49&nbsp;CFR&nbsp;173.435 regulatory context. The deterministic ±0.5&nbsp;keV match in the table above is unchanged — this is a second-opinion assist.
               </p>
               <button
                 onClick={run}

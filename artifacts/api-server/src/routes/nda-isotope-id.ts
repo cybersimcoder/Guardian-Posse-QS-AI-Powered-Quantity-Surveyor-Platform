@@ -129,9 +129,14 @@ Identify the most likely radionuclides present. List candidates ordered by confi
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user",   content: userMsg },
       ],
-      "grok",
+      // Use grok-fast (x-ai/grok-4-fast) — full grok-4 hangs upstream at
+      // OpenRouter and pushes us past the edge-proxy timeout. GPT-4o
+      // remains the fallback so any provider outage degrades gracefully.
+      "grok-fast",
       "openai",
-      { jsonMode: true, temperature: 0.1, maxTokens: 1400, timeoutMs: 45_000 },
+      // Same split-budget pattern as lead-on-pipe-ai: cap primary so the
+      // fallback always gets to run before the edge proxy returns HTML.
+      { jsonMode: true, temperature: 0.1, maxTokens: 1400, timeoutMs: 50_000, primaryTimeoutMs: 22_000 },
     );
 
     if (!result.json) {

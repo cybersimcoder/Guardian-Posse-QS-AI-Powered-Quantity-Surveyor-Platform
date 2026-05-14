@@ -4,8 +4,8 @@
  * POST /api/lead-on-pipe-ai
  * Body: { mode: "pipe" | "pump", inputs: {...}, results: {...} }
  *
- * Sends the deterministic ASME B31.1 / API 610 / MSS SP-58 result to Grok-4
- * (with OpenAI fallback) for an engineering review in plain regulator
+ * Sends the deterministic ASME B31.1 / API 610 / MSS SP-58 result to
+ * Grok-4 Fast (with GPT-4o fallback) for an engineering review in plain regulator
  * language. The numbers are unchanged — this is a second-opinion narrative.
  *
  * Public route (matches blog-ask / nda-isotope-id) — calculator is unauth'd.
@@ -141,9 +141,16 @@ Review this design. Identify margin concerns, missing checks, and the next concr
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user",   content: userMsg },
       ],
-      "grok",
+      // grok-4-fast (xAI Grok-4 Fast via OpenRouter) is what we actually run
+      // here — full grok-4 has been observed to hang upstream at OpenRouter
+      // for >60 s, which makes the edge proxy return its own HTML 5xx page.
+      // grok-4-fast answers in ~2-5 s with the same reasoning quality for
+      // bounded engineering review prompts. GPT-4o stays as the fallback.
+      "grok-fast",
       "openai",
-      { jsonMode: true, temperature: 0.1, maxTokens: 1100, timeoutMs: 45_000 },
+      // 50 s total budget: primary 22 s, fallback ≥ 28 s. Both stay under
+      // the ~60 s edge-proxy cutoff so timeouts always return JSON, not HTML.
+      { jsonMode: true, temperature: 0.1, maxTokens: 1100, timeoutMs: 50_000, primaryTimeoutMs: 22_000 },
     );
 
     if (!result.json) {
