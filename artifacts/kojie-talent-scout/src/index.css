@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --font-sans: 'Raleway', sans-serif;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --clr-warning:        #ffd43b;
+  --clr-warning-bg:     rgba(255,212,59,.08);
+  --clr-warning-border: rgba(255,212,59,.30);
+  --clr-ok:             #00c8a0;
+  --clr-ok-bg:          rgba(0,200,160,.08);
+  --clr-gold:           #d4a843;
+  --clr-gold-bg:        rgba(212,168,67,.12);
+  --clr-gold-border:    rgba(212,168,67,.25);
+  --clr-violet:         #a78bfa;
+
+  --background: 204 24% 4%;
+  --foreground: 0 0% 100%;
+  --card: 206 19% 7%;
+  --card-foreground: 0 0% 100%;
+  --popover: 206 19% 7%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 167 100% 39%;
+  --primary-foreground: 223 48% 7%;
+  --secondary: 42 63% 55%;
+  --secondary-foreground: 223 48% 7%;
+  --muted: 217 18% 23%;
+  --muted-foreground: 215 14% 90%;
+  --accent: 42 63% 55%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217 18% 23%;
+  --input: 217 18% 23%;
+  --ring: 167 100% 39%;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply font-sans antialiased bg-background text-foreground; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.015em;
+    font-weight: 600;
+  }
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.glass-panel {
+  background: rgba(15, 19, 22, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.teal-glow { box-shadow: 0 0 40px rgba(0, 200, 160, 0.10); }
+.gold-text { color: #d4a843; }
+.teal-text { color: #00c8a0; }
+.violet-text { color: #a78bfa; }

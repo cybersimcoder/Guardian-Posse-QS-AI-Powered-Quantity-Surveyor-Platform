@@ -77,6 +77,7 @@ router.get("/recruiting/integrations/status", (_req, res) => {
   res.json({
     apollo: { configured: !!process.env.APOLLO_API_KEY },
     hunter: { configured: !!process.env.HUNTER_API_KEY },
+    resend: { configured: !!process.env.RESEND_API_KEY },
     boards: { greenhouse: true, lever: true, workable: true, smartrecruiters: true, ashby: true },
   });
 });
