@@ -225,7 +225,7 @@ export default function SteelSectionProperties() {
                   { label: `Section Depth d`,     value: `${fmt2(r.d_or_h)} ${units === "us" ? "in" : "mm"}` },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border p-4 ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`font-bold font-mono mt-1 ${(m as any).big ? "text-lg text-primary" : "text-base text-foreground"}`}>{m.value}</p>
                   </div>
                 ))}

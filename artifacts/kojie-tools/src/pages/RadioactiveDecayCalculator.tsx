@@ -306,11 +306,11 @@ export default function RadioactiveDecayCalculator() {
               <div className="flex flex-wrap gap-6 mt-3">
                 <div>
                   <div className="text-3xl font-bold text-primary">{result.pctRemain.toFixed(4)}%</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Fraction remaining</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Fraction remaining</div>
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-foreground">{(result.decayFactor).toExponential(4)}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Decay factor</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Decay factor</div>
                 </div>
               </div>
             </div>

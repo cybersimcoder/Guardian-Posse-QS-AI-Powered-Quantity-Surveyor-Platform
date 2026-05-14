@@ -118,13 +118,13 @@ export default function PortRiskReference() {
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">{exactMatch.desc}</p>
             <div className="bg-black/30 rounded-lg px-3 py-2">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Known Exploits / Attack Vectors</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Known Exploits / Attack Vectors</p>
               <p className="text-xs text-red-300">{exactMatch.exploits}</p>
             </div>
             <div className="flex items-center gap-2">
               {ACTION_ICON[exactMatch.action]}
               <span className="text-xs font-semibold text-foreground">{exactMatch.action}</span>
-              {exactMatch.nistRef && <span className="text-[10px] text-muted-foreground font-mono">NIST 800-171 req. {exactMatch.nistRef}</span>}
+              {exactMatch.nistRef && <span className="text-[13px] text-muted-foreground font-mono">NIST 800-171 req. {exactMatch.nistRef}</span>}
             </div>
           </div>
         )}
@@ -135,16 +135,16 @@ export default function PortRiskReference() {
               <div className="flex items-start gap-3">
                 <div className="shrink-0">
                   <p className={`text-lg font-mono font-bold ${RISK_COLORS[p.risk]} w-14`}>{p.port}</p>
-                  <p className="text-[10px] font-mono text-muted-foreground">{p.proto}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground">{p.proto}</p>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <p className="text-sm font-semibold text-foreground">{p.service}</p>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full border font-mono ${RISK_BG[p.risk]} ${RISK_COLORS[p.risk]}`}>{p.risk}</span>
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">{ACTION_ICON[p.action]} {p.action}</span>
+                    <span className={`text-[13px] px-1.5 py-0.5 rounded-full border font-mono ${RISK_BG[p.risk]} ${RISK_COLORS[p.risk]}`}>{p.risk}</span>
+                    <span className="flex items-center gap-1 text-[13px] text-muted-foreground">{ACTION_ICON[p.action]} {p.action}</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
-                  <p className="text-[10px] text-red-400/70 mt-1">{p.exploits}</p>
+                  <p className="text-[13px] text-red-400/70 mt-1">{p.exploits}</p>
                 </div>
               </div>
             </div>

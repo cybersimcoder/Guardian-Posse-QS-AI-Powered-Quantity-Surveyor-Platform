@@ -48,8 +48,8 @@ const CONF_COLOR = {
 
 const card     = "#0f1316";
 const cardDeep = "#0a0d10";
-const muted    = "rgba(255,255,255,0.55)";
-const mutedHi  = "rgba(255,255,255,0.78)";
+const muted    = "rgba(255,255,255,0.72)";
+const mutedHi  = "rgba(255,255,255,0.88)";
 const border   = "rgba(255,255,255,0.08)";
 const violet   = "#a78bfa";
 
@@ -91,11 +91,11 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Sparkles style={{ width: 18, height: 18, color: violet }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Isotope-ID Assist</span>
-          <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
+          <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
             GROK-4 FAST · GPT-4o FALLBACK
           </span>
           {result && (
-            <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
               · {result.candidates.length} candidate{result.candidates.length === 1 ? "" : "s"}
             </span>
           )}
@@ -117,7 +117,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
                   padding: "10px 18px",
                   background: canRun ? violet : "rgba(255,255,255,0.06)",
                   color: canRun ? "#0a0d10" : muted,
-                  border: "none", borderRadius: 8, fontWeight: 700, fontSize: 12.5,
+                  border: "none", borderRadius: 8, fontWeight: 700, fontSize: 13,
                   cursor: canRun ? "pointer" : "not-allowed", letterSpacing: "0.04em",
                   display: "inline-flex", alignItems: "center", gap: 8,
                 }}
@@ -140,7 +140,7 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
             <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#ef6b6b", fontSize: 13 }}>
               <XCircle style={{ width: 16, height: 16, flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{error}</span>
-              <button onClick={run} style={{ background: "transparent", border: `1px solid #ef6b6b55`, color: "#ef6b6b", padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Retry</button>
+              <button onClick={run} style={{ background: "transparent", border: `1px solid #ef6b6b55`, color: "#ef6b6b", padding: "4px 10px", borderRadius: 6, fontSize: 12.5, cursor: "pointer" }}>Retry</button>
             </div>
           )}
 
@@ -158,18 +158,18 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
                           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
                             <Beaker style={{ width: 14, height: 14, color: conf.fg, flexShrink: 0 }} />
                             <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, fontWeight: 700, color: conf.fg }}>{c.isotope}</span>
-                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: muted }}>· t½ {c.halfLife}</span>
-                            <span style={{ marginLeft: "auto", fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", color: conf.fg, border: `1px solid ${conf.bd}`, padding: "2px 7px", borderRadius: 4 }}>
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>· t½ {c.halfLife}</span>
+                            <span style={{ marginLeft: "auto", fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", color: conf.fg, border: `1px solid ${conf.bd}`, padding: "2px 7px", borderRadius: 4 }}>
                               {c.confidence.toUpperCase()}
                             </span>
                           </div>
-                          <div style={{ display: "flex", gap: 18, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: mutedHi, marginBottom: 8, flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", gap: 18, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi, marginBottom: 8, flexWrap: "wrap" }}>
                             <span><span style={{ color: muted }}>principal:</span> {c.principalPeaksKev.map(k => k.toFixed(1)).join(", ")} keV</span>
                             <span><span style={{ color: muted }}>matched:</span> {c.matchedPeaksKev.map(k => k.toFixed(1)).join(", ")} keV</span>
                           </div>
-                          <p style={{ margin: "0 0 6px", fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>{c.branchingNotes}</p>
+                          <p style={{ margin: "0 0 6px", fontSize: 13, color: mutedHi, lineHeight: 1.55 }}>{c.branchingNotes}</p>
                           {c.regulatoryNotes && (
-                            <p style={{ margin: 0, fontSize: 11.5, color: muted, lineHeight: 1.5, borderLeft: `2px solid ${conf.bd}`, paddingLeft: 8 }}>{c.regulatoryNotes}</p>
+                            <p style={{ margin: 0, fontSize: 13, color: muted, lineHeight: 1.5, borderLeft: `2px solid ${conf.bd}`, paddingLeft: 8 }}>{c.regulatoryNotes}</p>
                           )}
                         </div>
                       );
@@ -182,9 +182,9 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
                 <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, padding: "12px 14px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <AlertTriangle style={{ width: 14, height: 14, color: "#d4a843" }} />
-                    <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "#d4a843", letterSpacing: "0.12em", fontWeight: 700 }}>INTERFERENCE NOTES</span>
+                    <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "#d4a843", letterSpacing: "0.12em", fontWeight: 700 }}>INTERFERENCE NOTES</span>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 12, lineHeight: 1.6 }}>
+                  <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 13, lineHeight: 1.6 }}>
                     {result.interferences.map((s, i) => <li key={i}>{s}</li>)}
                   </ul>
                 </div>
@@ -195,15 +195,15 @@ export default function IsotopeIdAssist({ peaks, sampleContext }: Props) {
                 <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, padding: "12px 14px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <Lightbulb style={{ width: 14, height: 14, color: "#00c8a0" }} />
-                    <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "#00c8a0", letterSpacing: "0.12em", fontWeight: 700 }}>RECOMMENDED NEXT STEPS</span>
+                    <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "#00c8a0", letterSpacing: "0.12em", fontWeight: 700 }}>RECOMMENDED NEXT STEPS</span>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 12, lineHeight: 1.6 }}>
+                  <ul style={{ margin: 0, paddingLeft: 18, color: mutedHi, fontSize: 13, lineHeight: 1.6 }}>
                     {result.recommendations.map((s, i) => <li key={i}>{s}</li>)}
                   </ul>
                 </div>
               )}
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
                 <span>provider · {result.provider} · {result.model}</span>
                 <button onClick={run} style={{ background: "transparent", border: "none", color: violet, cursor: "pointer", fontSize: 11 }}>↺ Re-run</button>
               </div>

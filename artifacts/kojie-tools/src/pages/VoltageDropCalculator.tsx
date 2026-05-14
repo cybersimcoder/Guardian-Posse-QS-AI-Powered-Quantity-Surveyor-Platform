@@ -142,7 +142,7 @@ export default function VoltageDropCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">One-Way Run Length (ft)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 150"
                 value={distFt} onChange={e => setDistFt(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Distance from panel to load — not round-trip.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Distance from panel to load — not round-trip.</p>
             </div>
           </div>
 
@@ -264,7 +264,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-xl font-bold text-foreground">{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

@@ -132,19 +132,19 @@ export default function DCRedundancySizing() {
                   className={`rounded-xl border p-3 text-left transition-all ${targetTier === String(t) ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/40"}`}
                 >
                   <div className="text-sm font-bold text-foreground">Tier {t}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{TIER_CONFIG[t].scheme}</div>
-                  <div className="text-[10px] text-primary mt-1">{TIER_CONFIG[t].uptime}</div>
+                  <div className="text-[13px] text-muted-foreground mt-0.5">{TIER_CONFIG[t].scheme}</div>
+                  <div className="text-[13px] text-primary mt-1">{TIER_CONFIG[t].uptime}</div>
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">{TIER_CONFIG[parseInt(targetTier) as 2|3|4].desc}</p>
+            <p className="text-[13px] text-muted-foreground mt-1">{TIER_CONFIG[parseInt(targetTier) as 2|3|4].desc}</p>
           </div>
 
           <div>
             <Label className="text-xs text-muted-foreground mb-1 block">Total IT Load (kW)</Label>
             <Input type="number" min="1" step="any" placeholder="e.g. 2000"
               value={itLoadKw} onChange={e => setItLoadKw(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Design IT load at full occupancy (servers, storage, networking).</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Design IT load at full occupancy (servers, storage, networking).</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -152,13 +152,13 @@ export default function DCRedundancySizing() {
               <Label className="text-xs text-muted-foreground mb-1 block">UPS Module Rated kW</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 500"
                 value={upsModuleKw} onChange={e => setUpsModuleKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Single module kW at rated PF. E.g. Eaton 9395: 275–1100 kW.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Single module kW at rated PF. E.g. Eaton 9395: 275–1100 kW.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Total Cooling Load (tons)</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 600"
                 value={coolingTons} onChange={e => setCoolingTons(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Total cooling tons required at full IT load. 1 kW IT ≈ 0.29 tons.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Total cooling tons required at full IT load. 1 kW IT ≈ 0.29 tons.</p>
             </div>
           </div>
 
@@ -167,13 +167,13 @@ export default function DCRedundancySizing() {
               <Label className="text-xs text-muted-foreground mb-1 block">Cooling Unit Capacity (tons each)</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 100"
                 value={coolingUnitTons} onChange={e => setCoolingUnitTons(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Single CRAC/CRAH/chiller rated tons.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Single CRAC/CRAH/chiller rated tons.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Energy Cost ($/kWh)</Label>
               <Input type="number" min="0.01" step="0.01" placeholder="0.12"
                 value={energyCost} onChange={e => setEnergyCost(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Used to calculate annual cost of redundancy overhead.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Used to calculate annual cost of redundancy overhead.</p>
             </div>
           </div>
 
@@ -208,18 +208,18 @@ export default function DCRedundancySizing() {
                 <div className="grid grid-cols-3 gap-3">
                   <div className="rounded-xl bg-muted/30 p-3 text-center">
                     <div className="text-xl font-bold text-foreground">{s.n}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider">N (minimum)</div>
-                    <div className="text-[10px] text-muted-foreground">{(s.n * s.unitCapacity).toFixed(0)} {s.unit} total</div>
+                    <div className="text-[13px] text-muted-foreground uppercase tracking-wider">N (minimum)</div>
+                    <div className="text-[13px] text-muted-foreground">{(s.n * s.unitCapacity).toFixed(0)} {s.unit} total</div>
                   </div>
                   <div className="rounded-xl bg-muted/30 p-3 text-center">
                     <div className="text-xl font-bold text-yellow-400">{s.n1}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider">N+1 (Tier II/III)</div>
-                    <div className="text-[10px] text-muted-foreground">{(s.n1 * s.unitCapacity).toFixed(0)} {s.unit} total</div>
+                    <div className="text-[13px] text-muted-foreground uppercase tracking-wider">N+1 (Tier II/III)</div>
+                    <div className="text-[13px] text-muted-foreground">{(s.n1 * s.unitCapacity).toFixed(0)} {s.unit} total</div>
                   </div>
                   <div className="rounded-xl bg-muted/30 p-3 text-center">
                     <div className="text-xl font-bold text-primary">{s.twoN}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider">2N (Tier IV)</div>
-                    <div className="text-[10px] text-muted-foreground">{(s.twoN * s.unitCapacity).toFixed(0)} {s.unit} total</div>
+                    <div className="text-[13px] text-muted-foreground uppercase tracking-wider">2N (Tier IV)</div>
+                    <div className="text-[13px] text-muted-foreground">{(s.twoN * s.unitCapacity).toFixed(0)} {s.unit} total</div>
                   </div>
                 </div>
                 <div className="pt-2 space-y-2">
@@ -267,7 +267,7 @@ function Stat({ label, value, primary }: { label: string; value: string; primary
   return (
     <div>
       <div className={`text-xl font-bold ${primary ? "text-primary" : "text-foreground"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

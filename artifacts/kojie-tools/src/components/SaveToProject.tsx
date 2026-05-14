@@ -172,7 +172,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-sm font-mono tracking-widest text-primary uppercase">Save to Calculation Report</span>
-            <p className="text-[10px] text-muted-foreground">Builds a printable professional engineering report in Guardian QS.</p>
+            <p className="text-[13px] text-muted-foreground">Builds a printable professional engineering report in Guardian QS.</p>
           </div>
           <button onClick={() => setState("idle")} className="text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />
@@ -189,7 +189,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
                   {linkedProjName || `Project #${linkedProjId}`}
                 </p>
                 {linkedProjName && (
-                  <p className="text-[10px] text-muted-foreground font-mono">Project #{linkedProjId}</p>
+                  <p className="text-[13px] text-muted-foreground font-mono">Project #{linkedProjId}</p>
                 )}
               </div>
             </div>
@@ -242,7 +242,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
                             <FolderOpen className={`w-3.5 h-3.5 flex-shrink-0 ${String(p.id) === selId ? "text-primary" : "text-muted-foreground"}`} />
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-foreground leading-tight truncate">{p.name}</p>
-                              <p className="text-[10px] text-muted-foreground font-mono">
+                              <p className="text-[13px] text-muted-foreground font-mono">
                                 #{p.id}{p.clientName ? ` · ${p.clientName}` : ""} · {p.status}
                               </p>
                             </div>
@@ -266,7 +266,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
                   {!loading && fetchedFor && (
                     <button
                       onClick={() => { setFetchedFor(""); loadProjects(email); }}
-                      className="text-[10px] text-primary hover:underline flex items-center gap-1"
+                      className="text-[13px] text-primary hover:underline flex items-center gap-1"
                     >
                       <RefreshCw className="w-3 h-3" /> Retry
                     </button>
@@ -302,7 +302,7 @@ export default function SaveToProject({ tool, toolLabel, inputs, outputs, result
                 </div>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">Shown as analyst on report. Used to auto-load your Guardian QS projects.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Shown as analyst on report. Used to auto-load your Guardian QS projects.</p>
           </div>
 
           {/* Label */}

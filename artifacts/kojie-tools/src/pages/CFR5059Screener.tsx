@@ -316,7 +316,7 @@ export default function CFR5059Screener() {
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
           {["10 CFR 50.59", "RG 1.187", "NEI 96-07 Rev. 1", "NUREG-1764"].map(r => (
-            <span key={r} className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
+            <span key={r} className="text-[13px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
           ))}
         </div>
       </div>
@@ -428,7 +428,7 @@ export default function CFR5059Screener() {
             return (
               <div key={q.id} className="bg-card border border-border rounded-xl p-5">
                 <div className="flex items-start gap-3 mb-3">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">A{i + 1}</span>
+                  <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">A{i + 1}</span>
                   <p className="text-sm font-semibold text-foreground leading-snug">{q.question}</p>
                 </div>
                 <div className="flex gap-2 mb-3">
@@ -502,15 +502,15 @@ export default function CFR5059Screener() {
                 <div className="p-5">
                   <div className="flex items-start gap-3 mb-3">
                     <div className="flex flex-col items-center gap-1 shrink-0">
-                      <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5">{i + 1}</span>
+                      <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5">{i + 1}</span>
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                        <span className="text-[10px] font-mono font-bold text-orange-400">{c.ref}</span>
+                        <span className="text-[13px] font-mono font-bold text-orange-400">{c.ref}</span>
                         <span className="text-xs font-bold text-foreground">{c.label}</span>
-                        {ans === "yes" && <Badge className="bg-red-500/20 text-red-300 border-red-500/30 text-[9px] font-bold">LAR REQUIRED</Badge>}
-                        {ans === "no" && <Badge className="bg-green-500/20 text-green-300 border-green-500/30 text-[9px] font-bold">CLEARED</Badge>}
-                        {ans === "uncertain" && <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-500/30 text-[9px] font-bold">RESOLVE</Badge>}
+                        {ans === "yes" && <Badge className="bg-red-500/20 text-red-300 border-red-500/30 text-[13px] font-bold">LAR REQUIRED</Badge>}
+                        {ans === "no" && <Badge className="bg-green-500/20 text-green-300 border-green-500/30 text-[13px] font-bold">CLEARED</Badge>}
+                        {ans === "uncertain" && <Badge className="bg-yellow-500/20 text-yellow-300 border-yellow-500/30 text-[13px] font-bold">RESOLVE</Badge>}
                       </div>
                       <p className="text-sm text-foreground leading-snug">{c.question}</p>
                     </div>
@@ -529,7 +529,7 @@ export default function CFR5059Screener() {
                   {/* Basis text */}
                   {ans && (
                     <div className="ml-8">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Basis / Justification</label>
+                      <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Basis / Justification</label>
                       <Textarea rows={2} className="text-xs resize-none"
                         placeholder="Document the technical basis for this answer (required for NRC-inspectable record)…"
                         value={basis}
@@ -614,10 +614,10 @@ export default function CFR5059Screener() {
               const basis = criterionBasis[c.id];
               return (
                 <div key={c.id} className={`px-5 py-3 flex items-start gap-3 text-sm border-b border-border last:border-0 ${i % 2 === 0 ? "" : "bg-muted/20"}`}>
-                  <span className="text-[10px] font-mono text-muted-foreground bg-muted rounded px-1 shrink-0 mt-0.5">{i + 1}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground bg-muted rounded px-1 shrink-0 mt-0.5">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                      <span className="text-[10px] font-mono text-orange-400">{c.ref}</span>
+                      <span className="text-[13px] font-mono text-orange-400">{c.ref}</span>
                       <span className="text-xs font-semibold text-foreground">{c.label}</span>
                     </div>
                     {basis && <p className="text-xs text-muted-foreground truncate">{basis}</p>}
@@ -652,7 +652,7 @@ export default function CFR5059Screener() {
             </div>
             {info.description && (
               <div className="mt-3 pt-3 border-t border-border">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Description</p>
+                <p className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Description</p>
                 <p className="text-xs text-foreground leading-relaxed">{info.description}</p>
               </div>
             )}

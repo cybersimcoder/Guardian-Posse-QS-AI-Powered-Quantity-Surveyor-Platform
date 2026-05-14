@@ -242,7 +242,7 @@ export default function ProjectWorkspace() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold font-display">Project Workspace</h1>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
+                  <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
                 <p className="text-sm text-muted-foreground">Save & organize calculation runs by project · exports to text file · stored locally in your browser</p>
               </div>
@@ -320,7 +320,7 @@ export default function ProjectWorkspace() {
                         {p.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {p.tags.map(t => (
-                            <span key={t} className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">{t}</span>
+                            <span key={t} className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">{t}</span>
                           ))}
                         </div>
                       </div>
@@ -384,7 +384,7 @@ export default function ProjectWorkspace() {
                     {currentProject.description && <p className="text-sm text-muted-foreground mt-1">{currentProject.description}</p>}
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {currentProject.tags.map(t => (
-                        <span key={t} className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">
+                        <span key={t} className="flex items-center gap-1 text-[13px] font-mono px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">
                           <Tag className="w-2.5 h-2.5" />{t}
                         </span>
                       ))}
@@ -433,7 +433,7 @@ export default function ProjectWorkspace() {
                         onClick={() => toggleCalc(calc.id)}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${calcColor(calc.discipline)}`}>
+                          <span className={`text-[13px] font-mono font-bold px-2 py-0.5 rounded-full border ${calcColor(calc.discipline)}`}>
                             {calc.discipline}
                           </span>
                           <span className="font-medium text-sm">{calc.calcName}</span>
@@ -453,7 +453,7 @@ export default function ProjectWorkspace() {
                           {calc.note && <p className="text-sm text-muted-foreground italic mb-3">Note: {calc.note}</p>}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Inputs</p>
+                              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Inputs</p>
                               {Object.entries(calc.inputs).map(([k, v]) => (
                                 <div key={k} className="flex justify-between text-sm py-1 border-b border-border/40">
                                   <span className="text-muted-foreground">{k}</span>
@@ -462,7 +462,7 @@ export default function ProjectWorkspace() {
                               ))}
                             </div>
                             <div>
-                              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Outputs</p>
+                              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Outputs</p>
                               {Object.entries(calc.outputs).map(([k, v]) => (
                                 <div key={k} className="flex justify-between text-sm py-1 border-b border-border/40">
                                   <span className="text-muted-foreground">{k}</span>

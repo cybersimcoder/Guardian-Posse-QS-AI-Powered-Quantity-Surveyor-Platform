@@ -175,7 +175,7 @@ export default function PLCIOSizing() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold font-display">PLC I/O Sizing & BOM Estimator</h1>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
+                  <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
                 <p className="text-sm text-muted-foreground">Brand-agnostic rack sizing · ISA-5.1 loop count → card count → BOM</p>
               </div>

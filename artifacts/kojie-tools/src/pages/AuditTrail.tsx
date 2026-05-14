@@ -11,8 +11,8 @@ export default function AuditTrail() {
   const card = "#0f1316";
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
-  const muted = "rgba(255,255,255,0.78)";
-  const mutedHi = "rgba(255,255,255,0.78)";
+  const muted = "rgba(255,255,255,0.88)";
+  const mutedHi = "rgba(255,255,255,0.88)";
   const fg = "#eef2f6";
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.10)";
@@ -103,7 +103,7 @@ export default function AuditTrail() {
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.30)", fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.12em", fontWeight: 700 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.30)", fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.12em", fontWeight: 700 }}>
               ◆ VERIFIED AI SYSTEMS · THE RECEIPT · v1.0
             </div>
           </div>
@@ -123,12 +123,12 @@ export default function AuditTrail() {
           <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 18, padding: "26px 28px", marginTop: 36, marginBottom: 36 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 18, flexWrap: "wrap", gap: 6 }}>
               <div>
-                <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 4 }}>Receipt Chain · queryId q-7f41a3</div>
+                <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 4 }}>Receipt Chain · queryId q-7f41a3</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, color: fg, fontWeight: 600 }}>One verified answer → 4 immutable blocks</div>
               </div>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "rgba(0,200,160,0.18)", border: `1px solid ${primary}` }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: primary }} />
-                <span style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>CHAIN VALID</span>
+                <span style={{ fontSize: 12.5, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>CHAIN VALID</span>
               </div>
             </div>
 
@@ -137,32 +137,32 @@ export default function AuditTrail() {
                 <div style={{ padding: "16px 18px", background: card, border: `1px solid ${border}`, borderLeft: `3px solid ${b.kindColor}`, borderRadius: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6, flexWrap: "wrap", gap: 6 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: b.kindColor, fontWeight: 700, letterSpacing: "0.12em" }}>{b.kind}</span>
-                      <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>{b.block}</span>
+                      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: b.kindColor, fontWeight: 700, letterSpacing: "0.12em" }}>{b.kind}</span>
+                      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>{b.block}</span>
                     </div>
-                    <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted }}>{b.ts}</span>
+                    <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted }}>{b.ts}</span>
                   </div>
                   <p style={{ fontSize: 13, color: fg, margin: "4px 0 6px", lineHeight: 1.45 }}>{b.claim}</p>
-                  <p style={{ fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: "0 0 8px", letterSpacing: "0.02em", lineHeight: 1.5 }}>{b.meta}</p>
+                  <p style={{ fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: "0 0 8px", letterSpacing: "0.02em", lineHeight: 1.5 }}>{b.meta}</p>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingTop: 8, borderTop: `1px dashed ${border}` }}>
                     <div>
-                      <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>hash </span>
-                      <span style={{ fontSize: 11, color: gold, fontFamily: "'JetBrains Mono', monospace" }}>{b.hash}</span>
+                      <span style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>hash </span>
+                      <span style={{ fontSize: 12.5, color: gold, fontFamily: "'JetBrains Mono', monospace" }}>{b.hash}</span>
                     </div>
                     <div>
-                      <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>parent </span>
-                      <span style={{ fontSize: 11, color: b.parent === "— GENESIS —" ? muted : mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{b.parent}</span>
+                      <span style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>parent </span>
+                      <span style={{ fontSize: 12.5, color: b.parent === "— GENESIS —" ? muted : mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{b.parent}</span>
                     </div>
                     <div style={{ gridColumn: "1 / -1" }}>
-                      <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>signer </span>
-                      <span style={{ fontSize: 10, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{b.signer}</span>
+                      <span style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>signer </span>
+                      <span style={{ fontSize: 13, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{b.signer}</span>
                     </div>
                   </div>
                 </div>
                 {i < chain.length - 1 && (
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "6px 0" }}>
                     <div style={{ width: 1, height: 14, background: "rgba(212,168,67,0.5)" }} />
-                    <span style={{ fontSize: 10, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", padding: "1px 0" }}>↑ parent ↑</span>
+                    <span style={{ fontSize: 13, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", padding: "1px 0" }}>↑ parent ↑</span>
                     <div style={{ width: 1, height: 14, background: "rgba(212,168,67,0.5)" }} />
                   </div>
                 )}
@@ -173,7 +173,7 @@ export default function AuditTrail() {
           {/* Why it matters */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Why a hash chain · not a log file</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Why a hash chain · not a log file</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -202,7 +202,7 @@ export default function AuditTrail() {
               <Fragment key={s.label}>
                 <div style={{ textAlign: "center", flex: 1, minWidth: 110 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: gold, lineHeight: 1, marginBottom: 4 }}>{s.v}</div>
-                  <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>{s.label}</div>
+                  <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>{s.label}</div>
                 </div>
                 {i < arr.length - 1 && <div style={{ width: 1, background: border }} />}
               </Fragment>
@@ -238,10 +238,10 @@ export default function AuditTrail() {
 
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
               VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
             </p>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               EIA-649C · ASME NQA-1 Req.3 · 10 CFR 50.59 · NIST SP 800-92
             </p>
           </div>

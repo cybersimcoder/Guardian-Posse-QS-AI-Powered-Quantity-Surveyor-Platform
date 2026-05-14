@@ -116,7 +116,7 @@ export default function PIDTuning() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">PID Tuning Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Calculate Kp, Ki, Kd from a FOPDT process model (open-loop step test) or ultimate gain/period (closed-loop). Compares Ziegler-Nichols, IMC-PID, and Cohen-Coon side by side.</p>
           </div>
@@ -197,7 +197,7 @@ export default function PIDTuning() {
             ))}
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest">Standard Reference</p>
               <p>Ziegler-Nichols open-loop rules (1942). Cohen-Coon (1953) adds dead-time correction. IMC-PID from Rivera, Morari & Skogestad (1986) — τc is your one tuning knob. Ki = Kp/Ti, Kd = Kp·Td. For parallel PID form (ISA standard): output = Kp·e + Ki·∫e + Kd·de/dt. Always validate against actual process — Z-N produces quarter-decay response which may be too aggressive for your application.</p>
             </div>
             <SaveToProject

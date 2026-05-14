@@ -111,7 +111,7 @@ export default function FluidProperties() {
 
         {/* Header */}
         <div className="space-y-2">
-          <p className="text-[10px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
+          <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
             <Thermometer className="w-3 h-3" /> Free Tool · No Login Required · Live NIST Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
@@ -132,8 +132,8 @@ export default function FluidProperties() {
                 <button key={f.key} onClick={() => selectFluid(f.key)}
                   className={`p-3 rounded-xl border text-center transition-all ${fluid === f.key ? "bg-primary/10 border-primary/40 text-primary" : "border-border hover:border-border/80 text-muted-foreground hover:text-foreground"}`}>
                   <div className="text-lg mb-0.5">{f.icon}</div>
-                  <div className="text-[9px] font-mono font-bold leading-tight">{f.symbol}</div>
-                  <div className="text-[8px] leading-tight mt-0.5">{f.name.split("(")[0].trim()}</div>
+                  <div className="text-[13px] font-mono font-bold leading-tight">{f.symbol}</div>
+                  <div className="text-[13px] leading-tight mt-0.5">{f.name.split("(")[0].trim()}</div>
                 </button>
               ))}
             </div>
@@ -265,7 +265,7 @@ export default function FluidProperties() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground border-t border-border pt-3">
+            <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground border-t border-border pt-3">
               <span>{result.source}</span>
               <a href="https://webbook.nist.gov/chemistry/fluid/" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-1 hover:text-primary transition-colors">

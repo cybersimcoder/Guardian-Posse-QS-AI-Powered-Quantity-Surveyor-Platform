@@ -95,7 +95,7 @@ export default function FiberLinkBudget() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Fiber Optic Link Budget</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Calculates optical power budget, link margin, received power, and maximum distance for industrial fiber runs — single-mode and multimode at 850/1300/1310/1550 nm. ITU-T G.652 / IEC 61300 reference.</p>
           </div>
@@ -194,7 +194,7 @@ export default function FiberLinkBudget() {
               ].map(r => (
                 <div key={r.label} className="p-3 bg-card border border-border rounded-xl text-center">
                   <p className="text-lg font-mono font-bold">{r.value}</p>
-                  <p className="text-[10px] text-muted-foreground/60">{r.note}</p>
+                  <p className="text-[13px] text-muted-foreground/60">{r.note}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{r.label}</p>
                 </div>
               ))}
@@ -221,7 +221,7 @@ export default function FiberLinkBudget() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Fiber attenuation per ITU-T G.652 (OS2 single-mode) and IEC 60793-2 (multimode). Connector loss per IEC 61300-3-4 (typical 0.3–0.5 dB). Fusion splice loss: 0.02–0.1 dB. Recommended minimum margin: 3 dB for industrial links (temperature variation, aging, field-made connectors). Max distance: {result.maxDist.toFixed(2)} km at current budget.</p>
             </div>
             <SaveToProject

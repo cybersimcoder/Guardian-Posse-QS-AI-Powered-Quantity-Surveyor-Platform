@@ -82,7 +82,7 @@ function TaperSVG({ large, small, length, name }: { large: number; small: number
       {/* Small dia label */}
       <text x={cx + 4} y={cy + halfSD + 14} textAnchor="start" fontSize="7" fill="rgba(0,204,160,0.9)" fontFamily="monospace">Ø{small.toFixed(4)}"</text>
       {/* Name */}
-      <text x={cx - L / 2} y={145} textAnchor="middle" fontSize="8" fill="rgba(255,255,255,0.5)" fontFamily="monospace">{name}</text>
+      <text x={cx - L / 2} y={145} textAnchor="middle" fontSize="8" fill="rgba(255,255,255,0.7)" fontFamily="monospace">{name}</text>
     </svg>
   );
 }
@@ -118,13 +118,13 @@ function CustomTaperCalc() {
 
   return (
     <div className="rounded-xl border border-border p-4 space-y-4 bg-card">
-      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Custom Taper Calculator</p>
+      <p className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Custom Taper Calculator</p>
       <div className="grid sm:grid-cols-3 gap-3">
         {[{ label:"Large Dia (in)", val:large, set:setLarge, ph:"1.2500" },
           { label:"Small Dia (in)", val:small, set:setSmall, ph:"1.0200" },
           { label:"Length (in)",    val:length,set:setLength, ph:"4.0630" }].map(f => (
           <div key={f.label}>
-            <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">{f.label}</label>
+            <label className="text-[13px] font-mono text-muted-foreground uppercase mb-1 block">{f.label}</label>
             <input type="number" step="0.0001" value={f.val} onChange={e => f.set(e.target.value)} placeholder={f.ph}
               className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono text-foreground focus:outline-none focus:border-primary/60" />
           </div>
@@ -140,7 +140,7 @@ function CustomTaperCalc() {
               { label:"Full Included Angle",     val:`${L.inclAngle.toFixed(4)}°`, color:"#818cf8" },
             ].map(r => (
               <div key={r.label} className="rounded-lg p-3 bg-background border border-border">
-                <p className="text-[10px] font-mono text-muted-foreground">{r.label}</p>
+                <p className="text-[13px] font-mono text-muted-foreground">{r.label}</p>
                 <p className="text-lg font-black font-mono mt-0.5" style={{ color: r.color }}>{r.val}</p>
               </div>
             ))}
@@ -153,19 +153,19 @@ function CustomTaperCalc() {
 
       {/* Ball gauge offset */}
       <div className="border-t border-border pt-4 space-y-2">
-        <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Ball / Pin Gauge Offset Calculator</p>
-        <p className="text-[11px] text-muted-foreground">Place a ball bearing against the taper — calculate how far the ball center sits from the small end face. Used for CMM and surface plate measurement.</p>
+        <p className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground">Ball / Pin Gauge Offset Calculator</p>
+        <p className="text-[13px] text-muted-foreground">Place a ball bearing against the taper — calculate how far the ball center sits from the small end face. Used for CMM and surface plate measurement.</p>
         <div className="flex gap-3 items-end">
           <div className="flex-1">
-            <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Ball Diameter (in)</label>
+            <label className="text-[13px] font-mono text-muted-foreground uppercase mb-1 block">Ball Diameter (in)</label>
             <input type="number" step="0.0001" value={ballDia} onChange={e => setBallDia(e.target.value)} placeholder="0.5000"
               className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono text-foreground focus:outline-none focus:border-primary/60" />
           </div>
           {ballOffset && (
             <div className="rounded-lg px-4 py-2 text-right" style={{ background: "rgba(0,204,160,0.1)", border: "1px solid rgba(0,204,160,0.3)" }}>
-              <p className="text-[10px] font-mono text-muted-foreground">Ball Center Offset</p>
+              <p className="text-[13px] font-mono text-muted-foreground">Ball Center Offset</p>
               <p className="text-xl font-black font-mono" style={{ color: "var(--clr-ok)" }}>{ballOffset.toFixed(4)}"</p>
-              <p className="text-[10px] font-mono text-muted-foreground">{(ballOffset * 25.4).toFixed(3)} mm</p>
+              <p className="text-[13px] font-mono text-muted-foreground">{(ballOffset * 25.4).toFixed(3)} mm</p>
             </div>
           )}
         </div>
@@ -188,7 +188,7 @@ export default function MachinistTaperCalculator() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Taper Reference</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Taper Reference</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Taper Reference & Calculator</h1>
           <p className="text-sm text-muted-foreground">Morse · CAT/BT · HSK · R8 · 5C · Jacobs · Brown & Sharpe · Custom taper angle · Ball gauge offset</p>
         </div>
@@ -204,13 +204,13 @@ export default function MachinistTaperCalculator() {
               <table className="w-full">
                 <thead className="bg-card">
                   <tr>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Standard</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Large Ø (in)</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Small Ø (in)</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Length (in)</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Incl. Angle</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">TPF</th>
-                    <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Used In</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Standard</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Large Ø (in)</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Small Ø (in)</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Length (in)</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Incl. Angle</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">TPF</th>
+                    <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Used In</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -222,7 +222,7 @@ export default function MachinistTaperCalculator() {
                       <td className="px-3 py-2.5 text-xs font-mono text-muted-foreground border-t border-border/50">{t.length.toFixed(3)}</td>
                       <td className="px-3 py-2.5 text-xs font-mono border-t border-border/50" style={{ color: "#818cf8" }}>{t.angle_incl > 0 ? t.angle_incl.toFixed(3) + "°" : "Dual Contact"}</td>
                       <td className="px-3 py-2.5 text-xs font-mono text-muted-foreground border-t border-border/50">{t.tpf > 0 ? t.tpf.toFixed(4) : "N/A"}</td>
-                      <td className="px-3 py-2.5 text-[10px] font-mono text-muted-foreground border-t border-border/50 max-w-[180px] truncate">{t.used_in}</td>
+                      <td className="px-3 py-2.5 text-[13px] font-mono text-muted-foreground border-t border-border/50 max-w-[180px] truncate">{t.used_in}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -233,7 +233,7 @@ export default function MachinistTaperCalculator() {
           {selected && (
             <div className="lg:w-64 space-y-4">
               <div className="rounded-xl border border-border p-4 space-y-3 bg-card">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>{selected.name}</p>
+                <p className="text-[13px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>{selected.name}</p>
                 <TaperSVG large={selected.large_d} small={selected.small_d} length={selected.length} name={selected.name} />
                 <div className="space-y-1.5">
                   {[
@@ -246,13 +246,13 @@ export default function MachinistTaperCalculator() {
                     { l:"TPF",    v: selected.tpf > 0 ? selected.tpf.toFixed(4) + `"/ft` : "—" },
                   ].map(r => (
                     <div key={r.l} className="flex justify-between items-center">
-                      <span className="text-[10px] font-mono text-muted-foreground">{r.l}</span>
-                      <span className="text-[11px] font-mono font-bold text-foreground">{r.v}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{r.l}</span>
+                      <span className="text-[13px] font-mono font-bold text-foreground">{r.v}</span>
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed border-t border-border pt-2">{selected.notes}</p>
-                <p className="text-[10px] font-mono leading-relaxed" style={{ color: "var(--clr-gold)" }}>{selected.used_in}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed border-t border-border pt-2">{selected.notes}</p>
+                <p className="text-[13px] font-mono leading-relaxed" style={{ color: "var(--clr-gold)" }}>{selected.used_in}</p>
               </div>
             </div>
           )}

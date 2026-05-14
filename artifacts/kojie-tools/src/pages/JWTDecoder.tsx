@@ -41,8 +41,8 @@ function ClaimRow({ k, v, warn }: { k: string; v: unknown; warn?: string }) {
       <span className="text-xs font-mono text-emerald-400 shrink-0 w-24">{k}</span>
       <div className="flex-1 min-w-0">
         <span className={`text-xs font-mono break-all ${warn ? "text-yellow-400" : "text-foreground"}`}>{str}</span>
-        {date && <p className={`text-[10px] font-mono mt-0.5 ${k === "exp" && isPast ? "text-red-400" : "text-muted-foreground"}`}>{date} ({drift})</p>}
-        {warn && <p className="text-[10px] text-yellow-400 mt-0.5">⚠ {warn}</p>}
+        {date && <p className={`text-[13px] font-mono mt-0.5 ${k === "exp" && isPast ? "text-red-400" : "text-muted-foreground"}`}>{date} ({drift})</p>}
+        {warn && <p className="text-[13px] text-yellow-400 mt-0.5">⚠ {warn}</p>}
       </div>
       <button onClick={copy} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-all shrink-0">
         {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -178,7 +178,7 @@ export default function JWTDecoder() {
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
                   <p className="text-xs font-mono font-bold text-foreground">HEADER</p>
-                  <span className="text-[10px] text-muted-foreground">{parsed.header.alg} · {parsed.header.typ}</span>
+                  <span className="text-[13px] text-muted-foreground">{parsed.header.alg} · {parsed.header.typ}</span>
                 </div>
                 <button onClick={() => copyJson(parsed.header, setCopiedHeader)} className="text-muted-foreground hover:text-foreground">
                   {copiedHeader ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -197,7 +197,7 @@ export default function JWTDecoder() {
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-purple-400" />
                   <p className="text-xs font-mono font-bold text-foreground">PAYLOAD</p>
-                  <span className="text-[10px] text-muted-foreground">{Object.keys(parsed.payload).length} claims</span>
+                  <span className="text-[13px] text-muted-foreground">{Object.keys(parsed.payload).length} claims</span>
                 </div>
                 <button onClick={() => copyJson(parsed.payload, setCopiedPayload)} className="text-muted-foreground hover:text-foreground">
                   {copiedPayload ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -213,7 +213,7 @@ export default function JWTDecoder() {
                     }
                   />
                 ))}
-                {!parsed.payload.exp && <p className="text-[10px] text-yellow-400 mt-2">⚠ No exp claim — token never expires</p>}
+                {!parsed.payload.exp && <p className="text-[13px] text-yellow-400 mt-2">⚠ No exp claim — token never expires</p>}
               </div>
             </div>
           </div>
@@ -221,9 +221,9 @@ export default function JWTDecoder() {
 
         {parsed && (
           <div className="bg-card border border-border rounded-xl p-4">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Signature (not verified here)</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Signature (not verified here)</p>
             <p className="text-xs font-mono text-muted-foreground/60 break-all">{parsed.signature}</p>
-            <p className="text-[10px] text-muted-foreground mt-2">Signature verification requires the secret key (HS256/HS512) or public key (RS256/ES256). Use your JWT library's <code className="text-emerald-400">verify()</code> — not <code className="text-red-400">decode()</code> — for authentication.</p>
+            <p className="text-[13px] text-muted-foreground mt-2">Signature verification requires the secret key (HS256/HS512) or public key (RS256/ES256). Use your JWT library's <code className="text-emerald-400">verify()</code> — not <code className="text-red-400">decode()</code> — for authentication.</p>
           </div>
         )}
       </div>

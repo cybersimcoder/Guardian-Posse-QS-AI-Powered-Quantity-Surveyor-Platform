@@ -188,7 +188,7 @@ export default function DirectLiquidCoolingCalc() {
             <input type="number" value={numRacks} onChange={e => setNumRacks(e.target.value)}
               placeholder="e.g. 500"
               className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-            <p className="text-[10px] text-muted-foreground mt-0.5">GPU-only racks. Add overhead for networking, storage, and management separately.</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">GPU-only racks. Add overhead for networking, storage, and management separately.</p>
           </div>
         </div>
 
@@ -202,8 +202,8 @@ export default function DirectLiquidCoolingCalc() {
                 <div className="flex items-center justify-between">
                   <p className={`text-xs font-bold ${gpuKey === k ? "text-primary" : "text-foreground"}`}>{v.label}</p>
                   <div className="flex gap-4">
-                    <span className="text-[10px] font-mono text-muted-foreground">{v.gpuPerServer}× GPU/server</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{v.rackU}U/server</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{v.gpuPerServer}× GPU/server</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{v.rackU}U/server</span>
                   </div>
                 </div>
               </button>
@@ -243,10 +243,10 @@ export default function DirectLiquidCoolingCalc() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <p className={`text-xs font-bold ${dlcKey === k ? "text-primary" : "text-foreground"}`}>{v.label}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{v.desc}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{v.desc}</p>
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase">Heat capture</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase">Heat capture</p>
                     <p className={`text-sm font-bold font-mono ${v.captureRate >= 0.95 ? "text-green-400" : v.captureRate >= 0.80 ? "text-yellow-400" : "text-orange-400"}`}>
                       {(v.captureRate * 100).toFixed(0)}%
                     </p>
@@ -266,14 +266,14 @@ export default function DirectLiquidCoolingCalc() {
               <input type="number" value={supplyF} onChange={e => setSupplyF(e.target.value)}
                 placeholder="65" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Cold plate: 60–75 °F · RDHX: 65–80 °F · Immersion: 80–95 °F</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Cold plate: 60–75 °F · RDHX: 65–80 °F · Immersion: 80–95 °F</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Coolant Return Temp (°F)</label>
               <input type="number" value={returnF} onChange={e => setReturnF(e.target.value)}
                 placeholder="80" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">ΔT = 15–25 °F typical for cold plate / chassis DLC</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">ΔT = 15–25 °F typical for cold plate / chassis DLC</p>
             </div>
           </div>
         </div>
@@ -301,9 +301,9 @@ export default function DirectLiquidCoolingCalc() {
                 { label: "Coolant Flow",   val: `${fmt(result.totalFlowGpm)} GPM`, sub: `${result.flowPerRackGpm.toFixed(1)} GPM/rack · ΔT ${result.deltaT}°F` },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                 </div>
               ))}
             </div>
@@ -319,9 +319,9 @@ export default function DirectLiquidCoolingCalc() {
                   { label: "Loop Pressure",        val: `${result.supplyPsi} PSI`,           sub: "HX + rack pressure drop" },
                 ].map(c => (
                   <div key={c.label}>
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                     <p className="text-lg font-bold text-foreground font-display">{c.val}</p>
-                    <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -331,7 +331,7 @@ export default function DirectLiquidCoolingCalc() {
             {result.residualKw > 0 && (
               <div className={`flex gap-2.5 p-3 rounded-xl border ${result.residualKw / result.totalKw > 0.15 ? "border-yellow-500/30 bg-yellow-500/5" : "border-border bg-muted/30"}`}>
                 <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Residual air cooling required: {result.residualKw.toFixed(0)} kW</strong> ({(result.residualKw / result.totalKw * 100).toFixed(0)}% of total load)
                   — from server peripherals, networking, and the uncaptured fraction of GPU heat.
                   {result.residualKw / result.totalKw > 0.15
@@ -344,7 +344,7 @@ export default function DirectLiquidCoolingCalc() {
             {/* Scale-up: connect to CHW */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-2">
               <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Scale to Chilled Water Plant</h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 The CDU secondary loop ({fmt(result.totalFlowGpm)} GPM) connects to your chilled water primary loop via a plate-frame heat exchanger.
                 Use the Chilled Water System Calculator with <strong className="text-foreground">{(result.capturedKw).toFixed(0)} kW captured IT load</strong> (not total) as the plant input.
               </p>
@@ -368,7 +368,7 @@ export default function DirectLiquidCoolingCalc() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -378,7 +378,7 @@ export default function DirectLiquidCoolingCalc() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 GPU TDP values: H100 SXM5 700 W (NVIDIA spec), H200 SXM5 1000 W, GB200 1200 W estimated, MI300X 750 W (AMD spec).
                 Servers per rack calculated on 42U basis; actual configurations vary with blanking panels and OCP chassis.
                 CDU sizing is preliminary — manufacturer selection must account for glycol mix, site elevation, and altitude derating.

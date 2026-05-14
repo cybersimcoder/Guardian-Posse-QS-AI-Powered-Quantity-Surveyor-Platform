@@ -119,13 +119,13 @@ export default function UPSRuntimeCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">UPS Load (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 100"
                 value={loadKw} onChange={e => setLoadKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">IT load the UPS must support during an outage.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">IT load the UPS must support during an outage.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Battery Capacity per String (Ah)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 100"
                 value={ah} onChange={e => setAh(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Ah rating from battery spec sheet (typically at C10 or C8 rate).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Ah rating from battery spec sheet (typically at C10 or C8 rate).</p>
             </div>
           </div>
 
@@ -134,13 +134,13 @@ export default function UPSRuntimeCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Number of Battery Strings</Label>
               <Input type="number" min="1" step="1" placeholder="e.g. 1"
                 value={strings} onChange={e => setStrings(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Parallel strings multiply total Ah (not voltage).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Parallel strings multiply total Ah (not voltage).</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">UPS Efficiency (%)</Label>
               <Input type="number" min="1" max="100" step="any" placeholder="e.g. 95"
                 value={effPct} onChange={e => setEffPct(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typical: 92–96% at full load. Check UPS spec sheet.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typical: 92–96% at full load. Check UPS spec sheet.</p>
             </div>
           </div>
 
@@ -182,11 +182,11 @@ export default function UPSRuntimeCalculator() {
               <div className="flex flex-wrap gap-8 mb-3">
                 <div>
                   <div className="text-3xl font-bold text-foreground">{result.runtimeMin.toFixed(1)} min</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Runtime at specified load</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Runtime at specified load</div>
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-foreground">{Math.floor(result.runtimeSec / 3600)}h {Math.floor((result.runtimeSec % 3600) / 60)}m</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Hours : Minutes</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Hours : Minutes</div>
                 </div>
               </div>
               <p className={`text-sm ${rating.color}`}>{rating.desc}</p>

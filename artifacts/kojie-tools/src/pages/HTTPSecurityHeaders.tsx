@@ -206,7 +206,7 @@ export default function HTTPSecurityHeaders() {
         {score && grade && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="sm:col-span-2 bg-card border border-border rounded-xl p-4">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">OWASP Security Grade</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">OWASP Security Grade</p>
               <div className="flex items-baseline gap-3">
                 <span className={`text-5xl font-mono font-black ${grade.color}`}>{grade.g}</span>
                 <div>
@@ -224,7 +224,7 @@ export default function HTTPSecurityHeaders() {
               { label: "Missing / Failing", val: results.filter(r => !r.ok).length, color: "text-red-400" },
             ].map(k => (
               <div key={k.label} className="bg-card border border-border rounded-xl p-4">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                 <p className={`text-3xl font-mono font-bold ${k.color}`}>{k.val}</p>
               </div>
             ))}
@@ -244,8 +244,8 @@ export default function HTTPSecurityHeaders() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-mono font-semibold text-foreground">{r.name}</p>
-                    {r.required && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono">critical</span>}
-                    <span className="text-[10px] text-muted-foreground">{r.weight} pts</span>
+                    {r.required && <span className="text-[13px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono">critical</span>}
+                    <span className="text-[13px] text-muted-foreground">{r.weight} pts</span>
                   </div>
                   {r.value ? (
                     <p className="text-xs font-mono text-foreground/60 mt-0.5 break-all">{r.value}</p>
@@ -256,7 +256,7 @@ export default function HTTPSecurityHeaders() {
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{r.why}</p>
                   {(!r.ok || r.warn) && (
                     <div className="mt-2 flex items-center gap-2 bg-black/20 rounded-lg px-2 py-1.5">
-                      <code className="text-[10px] font-mono text-emerald-300/80 flex-1 break-all">{r.recommend}</code>
+                      <code className="text-[13px] font-mono text-emerald-300/80 flex-1 break-all">{r.recommend}</code>
                       <button onClick={() => copy(r.recommend, r.name)} className="text-muted-foreground hover:text-foreground shrink-0">
                         {copied === r.name ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       </button>

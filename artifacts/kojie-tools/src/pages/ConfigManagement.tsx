@@ -181,7 +181,7 @@ function RegCell({
       {/* selected citations */}
       <div className="flex flex-wrap gap-1">
         {selected.length === 0 && (
-          <span className="text-[10px] text-gray-600 italic">No regulations cited</span>
+          <span className="text-[13px] text-gray-600 italic">No regulations cited</span>
         )}
         {selected.map(rid => {
           const reg = findReg(rid);
@@ -189,7 +189,7 @@ function RegCell({
           return (
             <span
               key={rid}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[13px] font-mono"
               title={reg.label}
             >
               {reg.id}
@@ -205,7 +205,7 @@ function RegCell({
         })}
         <button
           onClick={() => setOpen(isOpen ? null : rowKey)}
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-700 hover:border-indigo-500/50 text-gray-500 hover:text-indigo-400 text-[10px]"
+          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-gray-700 hover:border-indigo-500/50 text-gray-500 hover:text-indigo-400 text-[13px]"
           title="Add a regulation citation"
         >
           <Plus className="w-2.5 h-2.5" /> Add
@@ -219,7 +219,7 @@ function RegCell({
             <a
               key={a.document_number}
               href={a.html_url} target="_blank" rel="noopener noreferrer"
-              className="block px-1.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300 hover:bg-amber-500/20"
+              className="block px-1.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-[13px] text-amber-300 hover:bg-amber-500/20"
               title={a.title}
             >
               <div className="flex items-center gap-1">
@@ -231,7 +231,7 @@ function RegCell({
             </a>
           ))}
           {alerts.length > 2 && (
-            <div className="text-[10px] text-amber-400/60 px-1">+{alerts.length - 2} more recent entries</div>
+            <div className="text-[13px] text-amber-400/60 px-1">+{alerts.length - 2} more recent entries</div>
           )}
         </div>
       )}
@@ -266,14 +266,14 @@ function RegCell({
                     className="mt-0.5 accent-indigo-500"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono text-[11px] text-indigo-300">{reg.id}</div>
-                    <div className="text-gray-400 text-[11px] leading-snug">{reg.label}</div>
+                    <div className="font-mono text-[13px] text-indigo-300">{reg.id}</div>
+                    <div className="text-gray-400 text-[13px] leading-snug">{reg.label}</div>
                   </div>
-                  <span className="text-[9px] uppercase tracking-wider text-gray-600 flex-shrink-0 mt-0.5">{reg.authority}</span>
+                  <span className="text-[13px] uppercase tracking-wider text-gray-600 flex-shrink-0 mt-0.5">{reg.authority}</span>
                 </label>
               );
             })}
-            <div className="mt-2 pt-2 border-t border-gray-800 text-[10px] text-gray-500 px-1">
+            <div className="mt-2 pt-2 border-t border-gray-800 text-[13px] text-gray-500 px-1">
               Tap rows to toggle. Click outside or press × to close.
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function ConfigManagement() {
               {regWatch.status === "ok" && regWatch.data.articles.length > 0 && (
                 <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                   {(regWatch.data as any).truncated && (
-                    <div className="text-[10px] text-amber-400/80 bg-amber-500/5 border border-amber-500/20 rounded px-2 py-1">
+                    <div className="text-[13px] text-amber-400/80 bg-amber-500/5 border border-amber-500/20 rounded px-2 py-1">
                       Showing the {(regWatch.data as any).returnedCount ?? regWatch.data.articles.length} most-recent NRC entries.
                       Federal Register reports {(regWatch.data as any).totalCount} total in the last {regWatch.data.windowDays} days —
                       narrow the window or visit federalregister.gov for the full list.
@@ -506,7 +506,7 @@ export default function ConfigManagement() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 text-xs text-gray-500 mb-1">
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] uppercase font-semibold tracking-wider">{a.type}</span>
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[13px] uppercase font-semibold tracking-wider">{a.type}</span>
                               <span>{a.publication_date}</span>
                               {a.effective_on && <span className="text-gray-600">· effective {a.effective_on}</span>}
                               <span className="text-gray-600 font-mono">{a.document_number}</span>
@@ -515,7 +515,7 @@ export default function ConfigManagement() {
                             {matchedRegs.length > 0 && (
                               <div className="flex flex-wrap gap-1 mt-2">
                                 {matchedRegs.map(r => (
-                                  <span key={r.id} className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                                  <span key={r.id} className="text-[13px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
                                     matches {r.id}
                                   </span>
                                 ))}

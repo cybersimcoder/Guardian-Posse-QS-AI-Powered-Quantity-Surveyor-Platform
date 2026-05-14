@@ -188,8 +188,8 @@ export default function ConduitFillCalculator() {
             </div>
             <div className="space-y-2">
               <div className="grid grid-cols-12 gap-1 px-1">
-                <p className="col-span-8 text-[10px] text-muted-foreground uppercase tracking-wider">Size (THHN)</p>
-                <p className="col-span-3 text-[10px] text-muted-foreground uppercase tracking-wider">Qty</p>
+                <p className="col-span-8 text-[13px] text-muted-foreground uppercase tracking-wider">Size (THHN)</p>
+                <p className="col-span-3 text-[13px] text-muted-foreground uppercase tracking-wider">Qty</p>
               </div>
               {entries.map(e => (
                 <div key={e.id} className="grid grid-cols-12 gap-1 items-center">
@@ -234,11 +234,11 @@ export default function ConduitFillCalculator() {
               <div className="flex flex-wrap gap-8">
                 <div>
                   <div className={`text-3xl font-bold ${result.ok ? "text-emerald-400" : "text-red-400"}`}>{result.fillPct.toFixed(1)}%</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Fill percentage</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Fill percentage</div>
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-foreground">{result.maxPct}%</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">NEC maximum ({result.totalQty} conductor{result.totalQty !== 1 ? "s" : ""})</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">NEC maximum ({result.totalQty} conductor{result.totalQty !== 1 ? "s" : ""})</div>
                 </div>
               </div>
             </div>

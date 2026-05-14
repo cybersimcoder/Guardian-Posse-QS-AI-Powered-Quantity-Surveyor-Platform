@@ -125,7 +125,7 @@ export default function NetworkPPSCalculator() {
                 ["s64", "64B frames"], ["s256", "256B frames"], ["s512", "512B frames"], ["s1500", "1500B frames"],
               ] as [keyof typeof mixFrames, string][]).map(([k, lbl]) => (
                 <div key={k}>
-                  <label className="text-[10px] text-muted-foreground block mb-1">{lbl}</label>
+                  <label className="text-[13px] text-muted-foreground block mb-1">{lbl}</label>
                   <div className="flex items-center gap-1">
                     <input type="number" value={mixFrames[k]} min="0" max="100"
                       onChange={e => setMixFrames(m => ({ ...m, [k]: e.target.value }))}
@@ -150,7 +150,7 @@ export default function NetworkPPSCalculator() {
                 { label: `Mixed (avg ${r.avgFrame}B)`, value: fmt(r.mixPPS), sub: `${r.mixMpps.toFixed(2)} Mpps`, warn: r.totalPct !== 100 },
               ].map(k => (
                 <div key={k.label} className={`bg-card border ${k.warn ? "border-yellow-500/30" : "border-border"} rounded-xl p-4`}>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className="text-2xl font-mono font-bold text-violet-400">{k.value}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{k.sub}</p>
                 </div>

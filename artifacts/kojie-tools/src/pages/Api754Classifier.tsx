@@ -264,7 +264,7 @@ export default function Api754Classifier() {
 
           {/* Outcome type */}
           <div>
-            <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Outcome Type</label>
+            <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Outcome Type</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {([
                 { v: "release",        l: "Unplanned Release" },
@@ -284,7 +284,7 @@ export default function Api754Classifier() {
           <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/40">
             <div>
               <p className="text-sm text-foreground">Process-related event?</p>
-              <p className="text-[10px] text-muted-foreground">Caused by or related to the management of process hazards (per API 754 §3.5)</p>
+              <p className="text-[13px] text-muted-foreground">Caused by or related to the management of process hazards (per API 754 §3.5)</p>
             </div>
             <button onClick={() => f("processRelated", !inp.processRelated)}
               className={`relative w-10 h-6 rounded-full transition-colors ${inp.processRelated ? "bg-orange-500" : "bg-muted"}`}>
@@ -298,7 +298,7 @@ export default function Api754Classifier() {
               <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/40">
                 <div>
                   <p className="text-sm text-foreground">Planned / permitted release?</p>
-                  <p className="text-[10px] text-muted-foreground">Authorised blowdown, PSV lift under test conditions, permitted purge</p>
+                  <p className="text-[13px] text-muted-foreground">Authorised blowdown, PSV lift under test conditions, permitted purge</p>
                 </div>
                 <button onClick={() => f("plannedRelease", !inp.plannedRelease)}
                   className={`relative w-10 h-6 rounded-full transition-colors ${inp.plannedRelease ? "bg-orange-500" : "bg-muted"}`}>
@@ -310,7 +310,7 @@ export default function Api754Classifier() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Fluid class */}
                   <div>
-                    <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Fluid Hazard Class</label>
+                    <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Fluid Hazard Class</label>
                     {([
                       { v: "flammable",     l: "Flammable", sub: "Tier 1 ≥500 kg · Tier 2 ≥50 kg" },
                       { v: "toxic",         l: "Toxic (TLV ≤10 ppm)", sub: "Tier 1 ≥50 kg · Tier 2 ≥5 kg" },
@@ -322,7 +322,7 @@ export default function Api754Classifier() {
                         <span className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${inp.fluidClass === fc.v ? "bg-orange-400" : "bg-muted"}`} />
                         <div>
                           <p className={`text-xs font-medium ${inp.fluidClass === fc.v ? "text-orange-400" : "text-foreground"}`}>{fc.l}</p>
-                          <p className="text-[10px] text-muted-foreground">{fc.sub}</p>
+                          <p className="text-[13px] text-muted-foreground">{fc.sub}</p>
                         </div>
                       </button>
                     ))}
@@ -331,19 +331,19 @@ export default function Api754Classifier() {
                   {/* Mass + ignition */}
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Total Release Mass (kg)</label>
+                      <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Total Release Mass (kg)</label>
                       <input type="number" min="0" step="0.1"
                         value={inp.releaseKg}
                         onChange={e => f("releaseKg", e.target.value)}
                         placeholder="e.g. 250"
                         className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/40" />
-                      <p className="text-[10px] text-muted-foreground mt-1">Include all material released to atmosphere outside secondary containment.</p>
+                      <p className="text-[13px] text-muted-foreground mt-1">Include all material released to atmosphere outside secondary containment.</p>
                     </div>
 
                     <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-background/40">
                       <div>
                         <p className="text-sm text-foreground">Did release ignite?</p>
-                        <p className="text-[10px] text-muted-foreground">Immediate or delayed ignition resulting in fire/flash fire/explosion</p>
+                        <p className="text-[13px] text-muted-foreground">Immediate or delayed ignition resulting in fire/flash fire/explosion</p>
                       </div>
                       <button onClick={() => f("ignited", !inp.ignited)}
                         className={`relative w-10 h-6 rounded-full transition-colors ${inp.ignited ? "bg-red-500" : "bg-muted"}`}>
@@ -356,7 +356,7 @@ export default function Api754Classifier() {
 
               {!inp.plannedRelease && inp.outcomeType === "injury" && (
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Injury Severity</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Injury Severity</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {([
                       { v: "fatality",   l: "Fatality" },
@@ -388,21 +388,21 @@ export default function Api754Classifier() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-lg border border-border bg-background/40 space-y-1">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Reporting Timeline</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Reporting Timeline</p>
               <p className="text-sm text-foreground leading-relaxed">{result.reportingTimeline}</p>
             </div>
             <div className="p-4 rounded-lg border border-border bg-background/40 space-y-1">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Regulatory Reference</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Regulatory Reference</p>
               <p className="text-sm text-foreground leading-relaxed">{result.regulatoryRef}</p>
             </div>
           </div>
 
           <div>
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Recommended Actions</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Recommended Actions</p>
             <ul className="space-y-1.5">
               {result.recommendedActions.map((a, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[9px] font-bold flex-shrink-0 mt-0.5 ${result.border} ${result.color}`}>{i + 1}</span>
+                  <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[13px] font-bold flex-shrink-0 mt-0.5 ${result.border} ${result.color}`}>{i + 1}</span>
                   <span className="text-xs text-foreground/80 leading-relaxed">{a}</span>
                 </li>
               ))}
@@ -413,7 +413,7 @@ export default function Api754Classifier() {
         {/* Quick reference table */}
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <div className="p-4 border-b border-border">
-            <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider">API 754 Release Threshold Quick Reference</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">API 754 Release Threshold Quick Reference</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -444,7 +444,7 @@ export default function Api754Classifier() {
             </table>
           </div>
           <div className="p-3 border-t border-border/30 bg-muted/5">
-            <p className="text-[10px] text-muted-foreground">Source: API RP 754 (3rd Ed., 2021). Thresholds apply to unplanned, uncontrolled releases to atmosphere outside secondary containment. Always verify jurisdiction-specific requirements — OSHA, EPA RMP, UK COMAH, ADNOC OSHMS may impose additional obligations.</p>
+            <p className="text-[13px] text-muted-foreground">Source: API RP 754 (3rd Ed., 2021). Thresholds apply to unplanned, uncontrolled releases to atmosphere outside secondary containment. Always verify jurisdiction-specific requirements — OSHA, EPA RMP, UK COMAH, ADNOC OSHMS may impose additional obligations.</p>
           </div>
         </div>
       </div>

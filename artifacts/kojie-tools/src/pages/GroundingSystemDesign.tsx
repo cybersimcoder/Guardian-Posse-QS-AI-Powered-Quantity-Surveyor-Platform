@@ -283,7 +283,7 @@ export default function GroundingSystemDesign() {
                   { label: "Min. Conductor Area",        val: `${fmt1(r.A_mm2)} mm² (${fmt1(r.A_kcmil)} kcmil)` },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border p-3 ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border bg-muted/20"}`}>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`font-bold font-mono mt-1 ${(m as any).big ? "text-lg text-primary" : "text-sm"}`}>{m.val}</p>
                   </div>
                 ))}
@@ -292,12 +292,12 @@ export default function GroundingSystemDesign() {
               {/* Touch / Step Voltage Check */}
               <div className="grid grid-cols-2 gap-3">
                 <div className={`rounded-xl border p-4 ${r.touchOK ? "border-green-700/40 bg-green-950/20" : "border-red-700/40 bg-red-950/20"}`}>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Touch Voltage Check</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Touch Voltage Check</p>
                   <p className={`font-mono font-bold text-lg mt-1 ${r.touchOK ? "text-green-400" : "text-red-400"}`}>{r.touchOK ? "PASS" : "FAIL"}</p>
                   <p className="text-xs text-muted-foreground mt-1">Vm ≈ {Math.round(r.Vm)} V vs. {Math.round(r.Vt_max)} V max</p>
                 </div>
                 <div className={`rounded-xl border p-4 ${r.stepOK ? "border-green-700/40 bg-green-950/20" : "border-red-700/40 bg-red-950/20"}`}>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Step Voltage Check</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Step Voltage Check</p>
                   <p className={`font-mono font-bold text-lg mt-1 ${r.stepOK ? "text-green-400" : "text-red-400"}`}>{r.stepOK ? "PASS" : "FAIL"}</p>
                   <p className="text-xs text-muted-foreground mt-1">Vs ≈ {Math.round(r.Vs_actual)} V vs. {Math.round(r.Vs_max)} V max</p>
                 </div>

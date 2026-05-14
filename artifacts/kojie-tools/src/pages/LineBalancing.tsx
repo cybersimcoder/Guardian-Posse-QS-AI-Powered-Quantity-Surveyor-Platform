@@ -107,7 +107,7 @@ export default function LineBalancing() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Assembly Line Balancing</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Calculates minimum workstation count, line balancing efficiency, idle time per station, and task assignments using the Largest Task Rule heuristic.
@@ -130,7 +130,7 @@ export default function LineBalancing() {
               </button>
             </div>
             <div className="space-y-2">
-              <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-1">
+              <div className="grid grid-cols-12 gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider px-1">
                 <span className="col-span-7">Task Name</span>
                 <span className="col-span-4">Time (sec)</span>
                 <span className="col-span-1"></span>
@@ -215,7 +215,7 @@ export default function LineBalancing() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Line balancing efficiency = Σ(task times) ÷ (n × takt time). Minimum stations = ⌈Σ(task times) ÷ takt⌉. Largest Task Rule is a greedy heuristic — not guaranteed optimal but fast and practical. For precedence-constrained assembly, apply Ranked Positional Weight (Helgeson-Birnie) or Kilbridge-Wester method manually.</p>
             </div>
             <SaveToProject

@@ -185,7 +185,7 @@ export default function CoolingTowerSizing() {
               <input type="number" value={heatKw} onChange={e => setHeatKw(e.target.value)}
                 placeholder="e.g. 403200 for 336 MW IT at PUE 1.2"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Total facility heat = IT kW × PUE (from CHW System Calculator)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Total facility heat = IT kW × PUE (from CHW System Calculator)</p>
             </div>
           ) : (
             <div>
@@ -193,7 +193,7 @@ export default function CoolingTowerSizing() {
               <input type="number" value={heatTons} onChange={e => setHeatTons(e.target.value)}
                 placeholder="e.g. 95000"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">1 cooling tower ton = 15,000 BTU/hr heat rejection</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">1 cooling tower ton = 15,000 BTU/hr heat rejection</p>
             </div>
           )}
         </div>
@@ -207,28 +207,28 @@ export default function CoolingTowerSizing() {
               <input type="number" value={wetBulbF} onChange={e => setWetBulbF(e.target.value)}
                 placeholder="72" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">ASHRAE 0.4% summer WB · Abilene TX ≈ 72 °F</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">ASHRAE 0.4% summer WB · Abilene TX ≈ 72 °F</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">CWS Supply Temp (°F)</label>
               <input type="number" value={cwsSupply} onChange={e => setCwsSupply(e.target.value)}
                 placeholder="85" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Condenser supply to chiller · typically 75–85 °F</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Condenser supply to chiller · typically 75–85 °F</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Temperature Range (°F)</label>
               <input type="number" value={rangeF} onChange={e => setRangeF(e.target.value)}
                 placeholder="10" step="1" min="5" max="30"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Return − supply temp · 10 °F standard</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Return − supply temp · 10 °F standard</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Cycles of Concentration</label>
               <input type="number" value={coc} onChange={e => setCoc(e.target.value)}
                 placeholder="5" step="0.5" min="2" max="10"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">3–6 typical · higher = less blowdown</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">3–6 typical · higher = less blowdown</p>
             </div>
             <div className="col-span-2">
               <label className="block text-xs text-muted-foreground mb-1">Drift Rate (%)</label>
@@ -266,9 +266,9 @@ export default function CoolingTowerSizing() {
                 { label: "Makeup Water",    val: result.makeupMgd.toFixed(3),      unit: "MGD" },
               ].map(c => (
                 <div key={c.label + c.unit} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.unit}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.unit}</p>
                 </div>
               ))}
             </div>
@@ -284,7 +284,7 @@ export default function CoolingTowerSizing() {
                   { label: "Approach",     val: `${result.approachF.toFixed(1)} °F` },
                 ].map(c => (
                   <div key={c.label}>
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                     <p className="font-bold text-foreground">{c.val}</p>
                   </div>
                 ))}
@@ -306,7 +306,7 @@ export default function CoolingTowerSizing() {
                   <div key={r.label} className={`flex items-center justify-between py-1.5 border-b border-border/40 last:border-0 ${r.bold ? "font-bold" : ""}`}>
                     <span className={`text-xs ${r.bold ? "text-foreground" : "text-muted-foreground"}`}>{r.label}</span>
                     <div className="flex items-center gap-3">
-                      {r.pct && <span className="text-[10px] font-mono text-muted-foreground">{r.pct}</span>}
+                      {r.pct && <span className="text-[13px] font-mono text-muted-foreground">{r.pct}</span>}
                       <span className={`text-xs font-mono ${r.bold ? "text-primary" : "text-foreground"}`}>{r.val} {r.unit}</span>
                     </div>
                   </div>
@@ -318,7 +318,7 @@ export default function CoolingTowerSizing() {
             <div className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="px-4 pt-3 pb-2 border-b border-border">
                 <p className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Cell Count by Tower Size — {fmt(result.heatRejectionTons)} Tower Tons</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">N = minimum cells · N+1 = recommended with standby redundancy</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">N = minimum cells · N+1 = recommended with standby redundancy</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
@@ -349,14 +349,14 @@ export default function CoolingTowerSizing() {
               <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Infrastructure Estimates</h3>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase">Basin Volume (est.)</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase">Basin Volume (est.)</p>
                   <p className="font-bold text-foreground">{fmt(result.basinVolGal)} gal</p>
-                  <p className="text-[10px] text-muted-foreground">~1.5 gal per GPM condenser flow</p>
+                  <p className="text-[13px] text-muted-foreground">~1.5 gal per GPM condenser flow</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase">Fan HP (est.)</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase">Fan HP (est.)</p>
                   <p className="font-bold text-foreground">{fmt(result.fanHpEst)} HP total</p>
-                  <p className="text-[10px] text-muted-foreground">~0.10 HP per tower ton (induced draft)</p>
+                  <p className="text-[13px] text-muted-foreground">~0.10 HP per tower ton (induced draft)</p>
                 </div>
               </div>
             </div>
@@ -375,7 +375,7 @@ export default function CoolingTowerSizing() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -385,7 +385,7 @@ export default function CoolingTowerSizing() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 1 cooling tower ton = 15,000 BTU/hr (vs 12,000 BTU/hr for a refrigeration ton).
                 Evaporation: 0.85% of condenser flow per 10 °F range. Makeup = evaporation + blowdown + drift.
                 Cell sizing is indicative — actual selection depends on manufacturer performance curves at design wet bulb.

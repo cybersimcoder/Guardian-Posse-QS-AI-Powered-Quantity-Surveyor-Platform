@@ -60,7 +60,7 @@ export default function GuardianContextBanner({
               <ArrowRight className="w-3 h-3" /> {applyLabel}
             </button>
           )}
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-[13px] font-mono text-muted-foreground">
             Bridged from Guardian QS · {Math.max(0, Math.round((Date.now() - ctx._ts) / 60000))}min ago
           </span>
         </div>

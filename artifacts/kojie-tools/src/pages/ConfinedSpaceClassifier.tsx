@@ -358,7 +358,7 @@ export default function ConfinedSpaceClassifier() {
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
           {["29 CFR 1910.146", "OSHA App. A", "ANSI Z117.1", "10 CFR 50 Worker Safety"].map(r => (
-            <span key={r} className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
+            <span key={r} className="text-[13px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
           ))}
         </div>
       </div>
@@ -450,9 +450,9 @@ export default function ConfinedSpaceClassifier() {
           {DEFINITION_Qs.map((q, i) => (
             <div key={q.id} className={`bg-card border rounded-xl p-5 transition-colors ${defAnswers[q.id] === "yes" ? "border-orange-500/30" : defAnswers[q.id] === "no" ? "border-green-500/30" : "border-border"}`}>
               <div className="flex items-start gap-3 mb-3">
-                <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">D{i + 1}</span>
+                <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">D{i + 1}</span>
                 <div>
-                  <p className="text-[10px] font-mono text-orange-400 mb-0.5">{q.ref}</p>
+                  <p className="text-[13px] font-mono text-orange-400 mb-0.5">{q.ref}</p>
                   <p className="text-sm font-semibold text-foreground leading-snug">{q.question}</p>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export default function ConfinedSpaceClassifier() {
                 </div>
               )}
               {defAnswers[q.id] && (
-                <p className="ml-8 mt-2 text-[10px] text-muted-foreground leading-relaxed">{q.guidance}</p>
+                <p className="ml-8 mt-2 text-[13px] text-muted-foreground leading-relaxed">{q.guidance}</p>
               )}
             </div>
           ))}
@@ -495,9 +495,9 @@ export default function ConfinedSpaceClassifier() {
               {HAZARD_Qs.map((q, i) => (
                 <div key={q.id} className={`bg-card border rounded-xl p-5 transition-colors ${hazAnswers[q.id] === "yes" ? "border-red-500/40" : hazAnswers[q.id] === "no" ? "border-border" : "border-border"}`}>
                   <div className="flex items-start gap-3 mb-3">
-                    <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">H{i + 1}</span>
+                    <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0 mt-0.5">H{i + 1}</span>
                     <div>
-                      <p className="text-[10px] font-mono text-orange-400 mb-0.5">{q.ref}</p>
+                      <p className="text-[13px] font-mono text-orange-400 mb-0.5">{q.ref}</p>
                       <p className="text-sm font-semibold text-foreground leading-snug">{q.question}</p>
                     </div>
                   </div>
@@ -508,7 +508,7 @@ export default function ConfinedSpaceClassifier() {
                       color="bg-green-500/15 border-green-400/50 text-green-300" />
                   </div>
                   {hazAnswers[q.id] && (
-                    <p className="ml-8 mt-1 text-[10px] text-muted-foreground leading-relaxed">{q.guidance}</p>
+                    <p className="ml-8 mt-1 text-[13px] text-muted-foreground leading-relaxed">{q.guidance}</p>
                   )}
                 </div>
               ))}
@@ -556,10 +556,10 @@ export default function ConfinedSpaceClassifier() {
             return (
               <div key={p.id} className={`bg-card border rounded-xl p-5 transition-colors ${level ? hazardBg[level] : "border-border"}`}>
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0">{i + 1}</span>
+                  <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5 shrink-0">{i + 1}</span>
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-foreground">{p.parameter}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       {p.id === "o2" ? "Normal: 20.9% · Safe: 19.5–23.5% (OSHA §1910.146(b)(1)(i))"
                        : p.id === "lel" ? "Action level: 10% LEL · IDLH: 25% LEL (§1910.146(b)(1)(ii))"
                        : p.id === "co" ? "TLV-TWA: 35 ppm · PEL: 50 ppm · IDLH: 1,200 ppm"
@@ -567,7 +567,7 @@ export default function ConfinedSpaceClassifier() {
                     </p>
                   </div>
                   {level && (
-                    <Badge className={`text-[9px] font-bold shrink-0 ${level === "safe" ? "bg-green-500/20 text-green-300 border-green-500/30" : level === "caution" ? "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" : "bg-red-500/20 text-red-300 border-red-500/30"}`}>
+                    <Badge className={`text-[13px] font-bold shrink-0 ${level === "safe" ? "bg-green-500/20 text-green-300 border-green-500/30" : level === "caution" ? "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" : "bg-red-500/20 text-red-300 border-red-500/30"}`}>
                       {label}
                     </Badge>
                   )}
@@ -662,7 +662,7 @@ export default function ConfinedSpaceClassifier() {
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm ${permit[item.id] ? "text-foreground" : "text-foreground"}`}>{item.label}</p>
                 </div>
-                <span className="text-[10px] font-mono text-muted-foreground shrink-0">{item.section}</span>
+                <span className="text-[13px] font-mono text-muted-foreground shrink-0">{item.section}</span>
               </label>
             ))}
           </div>

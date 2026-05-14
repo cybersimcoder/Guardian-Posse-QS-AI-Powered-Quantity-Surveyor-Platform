@@ -163,7 +163,7 @@ export default function VLSMPlanner() {
                 { label: "Efficiency", value: `${result.efficiency}%`, color: result.efficiency > 80 ? "text-green-400" : result.efficiency > 60 ? "text-yellow-400" : "text-red-400" },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
                 </div>
               ))}

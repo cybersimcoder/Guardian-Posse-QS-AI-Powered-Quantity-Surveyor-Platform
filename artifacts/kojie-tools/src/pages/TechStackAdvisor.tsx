@@ -197,7 +197,7 @@ export default function TechStackAdvisor() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-bold text-foreground">{rec.name}</p>
-                      {i === 0 && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">Best match</span>}
+                      {i === 0 && <span className="text-[13px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">Best match</span>}
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden max-w-[120px]">

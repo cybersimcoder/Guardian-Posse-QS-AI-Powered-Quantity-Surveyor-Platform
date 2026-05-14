@@ -299,7 +299,7 @@ export default function GlobalSearch() {
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border text-[10px] text-muted-foreground font-mono">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border text-[13px] text-muted-foreground font-mono">
             Esc
           </kbd>
         </div>
@@ -308,7 +308,7 @@ export default function GlobalSearch() {
         <div ref={listRef} className="overflow-y-auto max-h-[420px] p-2">
           {/* Section label */}
           {items.length > 0 && (
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2 pb-1.5">
+            <p className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider px-2 pb-1.5">
               {query.trim() ? `${items.length} result${items.length !== 1 ? "s" : ""}` : "Popular calculators"}
             </p>
           )}
@@ -336,7 +336,7 @@ export default function GlobalSearch() {
                 }`}
               >
                 {/* Category badge */}
-                <span className={`mt-0.5 text-[9px] font-bold font-mono px-1.5 py-0.5 rounded border flex-shrink-0 leading-none ${color}`}>
+                <span className={`mt-0.5 text-[13px] font-bold font-mono px-1.5 py-0.5 rounded border flex-shrink-0 leading-none ${color}`}>
                   {entry.catShort === "COMPUTER & ELECTRONICS" ? "COMP" : entry.catShort.length > 10 ? entry.catShort.slice(0, 10) : entry.catShort}
                 </span>
 
@@ -345,7 +345,7 @@ export default function GlobalSearch() {
                   <p className="text-sm font-medium leading-snug truncate">
                     {query.trim() ? highlight(entry.label, query) : entry.label}
                   </p>
-                  <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  <p className="text-[13px] text-muted-foreground truncate mt-0.5">
                     {entry.desc.split(" · ").slice(0, 2).join(" · ")}
                   </p>
                 </div>
@@ -359,7 +359,7 @@ export default function GlobalSearch() {
 
         {/* Footer */}
         <div className="flex items-center justify-between gap-4 px-4 py-2.5 border-t border-border/50 bg-muted/20">
-          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <kbd className="px-1 py-0.5 rounded border border-border font-mono">↑↓</kbd> navigate
             </span>
@@ -370,7 +370,7 @@ export default function GlobalSearch() {
               <kbd className="px-1 py-0.5 rounded border border-border font-mono">Esc</kbd> close
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground font-mono">189 tools</span>
+          <span className="text-[13px] text-muted-foreground font-mono">189 tools</span>
         </div>
       </div>
     </div>

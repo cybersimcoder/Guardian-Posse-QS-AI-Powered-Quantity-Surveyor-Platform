@@ -73,11 +73,11 @@ function GaugeArc({ value, max, label, unit, color }: { value: number; max: numb
         <path d={describeArc(startAngle, endAngle)} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="8" strokeLinecap="round" />
         {pct > 0 && <path d={describeArc(startAngle, angle)} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" />}
         <circle cx={arcX(angle)} cy={arcY(angle)} r="5" fill={color} />
-        <text x="60" y="72" textAnchor="middle" fontSize="9" fill="rgba(255,255,255,0.5)">{label}</text>
+        <text x="60" y="72" textAnchor="middle" fontSize="9" fill="rgba(255,255,255,0.7)">{label}</text>
       </svg>
       <div className="text-center -mt-2">
         <div className="text-2xl font-black font-mono" style={{ color }}>{isFinite(value) ? value.toLocaleString() : "—"}</div>
-        <div className="text-[10px] font-mono text-muted-foreground">{unit}</div>
+        <div className="text-[13px] font-mono text-muted-foreground">{unit}</div>
       </div>
     </div>
   );
@@ -114,7 +114,7 @@ export default function MachinistFeedsAndSpeeds() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Feeds & Speeds</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Feeds & Speeds</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Feeds & Speeds Calculator</h1>
           <p className="text-sm text-muted-foreground">24 materials · HSS & carbide · End mill, drilling, turning, reaming, tapping</p>
         </div>
@@ -124,17 +124,17 @@ export default function MachinistFeedsAndSpeeds() {
           <div className="space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Tool Diameter (inches)</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Tool Diameter (inches)</label>
                 <input type="number" step="0.0625" min="0.0313" value={diameter} onChange={e => setDiameter(e.target.value)} placeholder="0.5000"
                   className="w-full px-3 py-2.5 rounded-xl bg-card border border-border text-sm font-mono text-foreground focus:outline-none focus:border-primary/60" />
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   {["0.125","0.250","0.375","0.500","0.625","0.750","1.000","1.500"].map(v => (
-                    <button key={v} onClick={() => setDiameter(v)} className="px-2 py-0.5 text-[10px] font-mono rounded bg-primary/10 text-primary hover:bg-primary/20">{v}"</button>
+                    <button key={v} onClick={() => setDiameter(v)} className="px-2 py-0.5 text-[13px] font-mono rounded bg-primary/10 text-primary hover:bg-primary/20">{v}"</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Operation</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Operation</label>
                 <select value={opKey} onChange={e => setOpKey(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground focus:outline-none focus:border-primary/60">
                   {OPERATIONS.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
@@ -144,14 +144,14 @@ export default function MachinistFeedsAndSpeeds() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Tool Material</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Tool Material</label>
                 <div className="flex gap-2">
                   <button onClick={() => setToolMat("carbide")} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${toolMat === "carbide" ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground hover:text-foreground"}`}>Carbide</button>
                   <button onClick={() => setToolMat("hss")} className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${toolMat === "hss" ? "bg-amber-500 text-black" : "bg-card border border-border text-muted-foreground hover:text-foreground"}`}>HSS</button>
                 </div>
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Number of Flutes / Inserts</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Number of Flutes / Inserts</label>
                 <div className="flex gap-2">
                   {[1,2,3,4,5,6,8].map(n => (
                     <button key={n} onClick={() => setFlutes(n)} className={`flex-1 py-2 rounded-lg text-xs font-mono font-bold transition-all ${flutes === n ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground hover:text-foreground"}`}>{n}</button>
@@ -162,12 +162,12 @@ export default function MachinistFeedsAndSpeeds() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">SFM Aggressiveness · {sfmPct}%</label>
-                <span className="text-[10px] font-mono text-muted-foreground">Range: {sfmRange[0]}–{sfmRange[1]} SFM ({toolMat.toUpperCase()})</span>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground">SFM Aggressiveness · {sfmPct}%</label>
+                <span className="text-[13px] font-mono text-muted-foreground">Range: {sfmRange[0]}–{sfmRange[1]} SFM ({toolMat.toUpperCase()})</span>
               </div>
               <input type="range" min={40} max={100} value={sfmPct} onChange={e => setSfmPct(Number(e.target.value))}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer" style={{ accentColor: "var(--clr-ok)" }} />
-              <div className="flex justify-between text-[9px] font-mono text-muted-foreground mt-0.5">
+              <div className="flex justify-between text-[13px] font-mono text-muted-foreground mt-0.5">
                 <span>Conservative (40%)</span><span>Mid-point (70%)</span><span>Aggressive (100%)</span>
               </div>
             </div>
@@ -175,10 +175,10 @@ export default function MachinistFeedsAndSpeeds() {
             {/* Material picker */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Workpiece Material</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Workpiece Material</label>
                 <div className="flex gap-1 flex-wrap">
-                  <button onClick={() => setFilterGroup("")} className={`px-2 py-0.5 text-[10px] font-mono rounded transition-all ${!filterGroup ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>All</button>
-                  {GROUPS.map(g => <button key={g} onClick={() => setFilterGroup(g)} className={`px-2 py-0.5 text-[10px] font-mono rounded transition-all ${filterGroup === g ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>{g}</button>)}
+                  <button onClick={() => setFilterGroup("")} className={`px-2 py-0.5 text-[13px] font-mono rounded transition-all ${!filterGroup ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>All</button>
+                  {GROUPS.map(g => <button key={g} onClick={() => setFilterGroup(g)} className={`px-2 py-0.5 text-[13px] font-mono rounded transition-all ${filterGroup === g ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>{g}</button>)}
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
@@ -188,7 +188,7 @@ export default function MachinistFeedsAndSpeeds() {
                     <button key={realIdx} onClick={() => setMatIdx(realIdx)}
                       className={`text-left px-3 py-2 rounded-lg border text-xs transition-all ${realIdx === matIdx ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/40"}`}>
                       <div className={`font-semibold ${realIdx === matIdx ? "text-primary" : "text-foreground"}`}>{m.name}</div>
-                      <div className="text-[10px] text-muted-foreground">{toolMat === "carbide" ? `${m.sfm_carbide[0]}–${m.sfm_carbide[1]}` : `${m.sfm_hss[0]}–${m.sfm_hss[1]}`} SFM</div>
+                      <div className="text-[13px] text-muted-foreground">{toolMat === "carbide" ? `${m.sfm_carbide[0]}–${m.sfm_carbide[1]}` : `${m.sfm_hss[0]}–${m.sfm_hss[1]}`} SFM</div>
                     </button>
                   );
                 })}
@@ -199,7 +199,7 @@ export default function MachinistFeedsAndSpeeds() {
           {/* Output gauges */}
           <div className="lg:w-64 space-y-4">
             <div className="rounded-2xl border border-border p-4 bg-card space-y-2">
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-center">Calculated Values</p>
+              <p className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-center">Calculated Values</p>
               <div className="flex justify-around">
                 <GaugeArc value={isFinite(rpm) ? Math.round(rpm) : 0} max={Math.round(rpm * 1.5) || 5000} label="RPM" unit="rev/min" color="var(--clr-ok)" />
                 <GaugeArc value={isFinite(feedRate) ? Math.round(feedRate * 10) / 10 : 0} max={(isFinite(feedRate) ? feedRate * 1.5 : 50) || 50} label="FEED" unit="in/min" color="var(--clr-gold)" />
@@ -212,7 +212,7 @@ export default function MachinistFeedsAndSpeeds() {
                   { label:"Feed Rate",     val: isFinite(feedRate) ? feedRate.toFixed(1) + " IPM" : "—", color:"var(--clr-gold)" },
                 ].map(r => (
                   <div key={r.label} className="flex justify-between items-center">
-                    <span className="text-[10px] font-mono text-muted-foreground">{r.label}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{r.label}</span>
                     <span className="text-xs font-mono font-bold" style={{ color: r.color }}>{r.val}</span>
                   </div>
                 ))}
@@ -221,15 +221,15 @@ export default function MachinistFeedsAndSpeeds() {
 
             {mat && (
               <div className="rounded-xl border p-3 space-y-2" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
-                <p className="text-[9px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Shop Notes · {mat.name}</p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{mat.note}</p>
-                <p className="text-[10px] font-mono" style={{ color: "var(--clr-gold)" }}>Coolant: {mat.coolant}</p>
+                <p className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Shop Notes · {mat.name}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{mat.note}</p>
+                <p className="text-[13px] font-mono" style={{ color: "var(--clr-gold)" }}>Coolant: {mat.coolant}</p>
               </div>
             )}
 
             {!diameter && (
               <div className="rounded-xl border border-dashed border-border p-3 text-center">
-                <p className="text-[11px] text-muted-foreground">Enter a tool diameter to calculate RPM and feed rate</p>
+                <p className="text-[13px] text-muted-foreground">Enter a tool diameter to calculate RPM and feed rate</p>
               </div>
             )}
           </div>
@@ -238,27 +238,27 @@ export default function MachinistFeedsAndSpeeds() {
         {/* SFM Reference Table */}
         <div className="rounded-xl border border-border overflow-hidden">
           <div className="px-4 py-2 bg-card border-b border-border">
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">SFM Quick Reference — All Materials</p>
+            <p className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground">SFM Quick Reference — All Materials</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-card">
                 <tr>
-                  <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Material</th>
-                  <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Group</th>
-                  <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">HSS SFM</th>
-                  <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Carbide SFM</th>
-                  <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Chip Load / Tooth</th>
+                  <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Material</th>
+                  <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Group</th>
+                  <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">HSS SFM</th>
+                  <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Carbide SFM</th>
+                  <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Chip Load / Tooth</th>
                 </tr>
               </thead>
               <tbody>
                 {MATERIALS.map((m, i) => (
                   <tr key={i} onClick={() => setMatIdx(i)} className={`cursor-pointer transition-colors hover:bg-primary/5 ${i === matIdx ? "bg-primary/10" : ""}`}>
                     <td className="px-3 py-2 text-xs font-mono text-foreground border-t border-border/50">{m.name}</td>
-                    <td className="px-3 py-2 text-[10px] font-mono text-muted-foreground border-t border-border/50">{m.group}</td>
+                    <td className="px-3 py-2 text-[13px] font-mono text-muted-foreground border-t border-border/50">{m.group}</td>
                     <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-gold)" }}>{m.sfm_hss[0]}–{m.sfm_hss[1]}</td>
                     <td className="px-3 py-2 text-xs font-mono border-t border-border/50" style={{ color: "var(--clr-ok)" }}>{m.sfm_carbide[0]}–{m.sfm_carbide[1]}</td>
-                    <td className="px-3 py-2 text-[10px] font-mono text-muted-foreground border-t border-border/50">{(m.chip_load[0]*1000).toFixed(1)}–{(m.chip_load[1]*1000).toFixed(1)} thou</td>
+                    <td className="px-3 py-2 text-[13px] font-mono text-muted-foreground border-t border-border/50">{(m.chip_load[0]*1000).toFixed(1)}–{(m.chip_load[1]*1000).toFixed(1)} thou</td>
                   </tr>
                 ))}
               </tbody>
@@ -266,7 +266,7 @@ export default function MachinistFeedsAndSpeeds() {
           </div>
         </div>
 
-        <div className="text-[10px] font-mono text-muted-foreground leading-relaxed p-3 rounded-xl border border-border bg-card">
+        <div className="text-[13px] font-mono text-muted-foreground leading-relaxed p-3 rounded-xl border border-border bg-card">
           RPM = (SFM × 12) / (π × D) · Feed Rate = RPM × Flutes × Chip Load · Values are starting points — adjust based on machine rigidity, toolholder runout, and depth/width of cut. Slotting: reduce feed 40–50%. Deep pockets: reduce SFM 20–30%.
         </div>
       </div>

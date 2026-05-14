@@ -552,7 +552,7 @@ export default function BaselineComparison() {
               {f.icon}
               <div>
                 <div className="text-xs font-bold">{f.title}</div>
-                <div className="text-[10px] text-muted-foreground">{f.desc}</div>
+                <div className="text-[13px] text-muted-foreground">{f.desc}</div>
               </div>
             </div>
           ))}
@@ -610,7 +610,7 @@ export default function BaselineComparison() {
                       </div>
                     )}
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground/50 hidden sm:block">
+                  <span className="text-[13px] font-mono text-muted-foreground/50 hidden sm:block">
                     {(f.size / 1024).toFixed(0)} KB
                   </span>
                   <button onClick={() => removeFile(f.id)} className="text-muted-foreground hover:text-red-400 transition-colors">
@@ -704,7 +704,7 @@ export default function BaselineComparison() {
                     {k.icon} {k.label}
                   </div>
                   <div className="text-xl font-display font-bold">{k.value}</div>
-                  <div className="text-[10px] text-muted-foreground">{k.sub}</div>
+                  <div className="text-[13px] text-muted-foreground">{k.sub}</div>
                 </div>
               ))}
             </div>
@@ -719,8 +719,8 @@ export default function BaselineComparison() {
                   <ResponsiveContainer width="100%" height={160}>
                     <BarChart data={overviewData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                      <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                      <XAxis dataKey="label" tick={{ fontSize: 13, fill: "#cbd5e1" }} />
+                      <YAxis tick={{ fontSize: 13, fill: "#cbd5e1" }} />
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
                       <Legend wrapperStyle={{ fontSize: 10 }} />
                       <Bar dataKey="a" name={fileA.name.replace(/\.[^.]+$/, "")} fill="#60a5fa" radius={[3,3,0,0]} />
@@ -736,7 +736,7 @@ export default function BaselineComparison() {
                   <ResponsiveContainer width="100%" height={160}>
                     <RadarChart data={changeRadarData} cx="50%" cy="50%" outerRadius={60}>
                       <PolarGrid stroke="#1e293b" />
-                      <PolarAngleAxis dataKey="axis" tick={{ fontSize: 9, fill: "#94a3b8" }} />
+                      <PolarAngleAxis dataKey="axis" tick={{ fontSize: 12.5, fill: "#cbd5e1" }} />
                       <PolarRadiusAxis tick={false} />
                       <Radar dataKey="value" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.2} />
                       <Tooltip contentStyle={TOOLTIP_STYLE} />
@@ -803,13 +803,13 @@ export default function BaselineComparison() {
                         className="w-full flex items-center gap-3 p-3 text-left hover:bg-white/3 transition-colors"
                         onClick={() => toggleExpand(item.id)}
                       >
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.text} ${badge.bg} ${badge.border} flex-shrink-0`}>
+                        <span className={`text-[13px] font-bold px-2 py-0.5 rounded border ${badge.text} ${badge.bg} ${badge.border} flex-shrink-0`}>
                           {badge.label}
                         </span>
                         <span className="text-xs font-mono text-muted-foreground flex-shrink-0">{item.id}</span>
                         <span className="text-sm font-medium flex-1 truncate">{item.name}</span>
                         {item.fields.length > 0 && (
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${sevCfg.text} ${sevCfg.bg} ${sevCfg.border} flex-shrink-0 hidden sm:flex items-center gap-1`}>
+                          <span className={`text-[13px] font-bold px-2 py-0.5 rounded border ${sevCfg.text} ${sevCfg.bg} ${sevCfg.border} flex-shrink-0 hidden sm:flex items-center gap-1`}>
                             {maxSev.toUpperCase()} · {item.fields.length} field{item.fields.length !== 1 ? "s" : ""}
                           </span>
                         )}
@@ -836,7 +836,7 @@ export default function BaselineComparison() {
                                 <span className="text-muted-foreground text-xs">→</span>
                                 <span className="text-xs font-mono text-green-300 flex-1 truncate">{String(f.after ?? "—")}</span>
                                 {isNum && f.severity !== "none" && (
-                                  <span className={`text-[10px] font-mono flex-shrink-0 flex items-center gap-0.5 ${delta >= 0 ? "text-yellow-300" : "text-green-300"}`}>
+                                  <span className={`text-[13px] font-mono flex-shrink-0 flex items-center gap-0.5 ${delta >= 0 ? "text-yellow-300" : "text-green-300"}`}>
                                     {delta >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                                     {pct >= 0 ? "+" : ""}{fmtPct(pct)}
                                   </span>
@@ -891,7 +891,7 @@ export default function BaselineComparison() {
               <div className="flex items-center gap-2 px-5 py-3 border-b border-primary/20 bg-primary/5">
                 <Zap className="w-4 h-4 text-primary" />
                 <span className="text-sm font-bold">Take this to a project</span>
-                <span className="text-[10px] text-muted-foreground ml-1">— link findings to your intelligence layer</span>
+                <span className="text-[13px] text-muted-foreground ml-1">— link findings to your intelligence layer</span>
               </div>
               <div className="p-4 space-y-3">
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -911,8 +911,8 @@ export default function BaselineComparison() {
                       className="flex flex-col gap-2 p-3 rounded-xl border border-border/50 hover:border-primary/40 bg-background hover:bg-primary/5 transition-all group"
                     >
                       <div className="flex items-center gap-2 text-primary">{item.icon}<span className="text-xs font-bold">{item.label}</span></div>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{item.desc}</p>
-                      <div className="flex items-center gap-1 text-[10px] text-primary font-semibold mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      <div className="flex items-center gap-1 text-[13px] text-primary font-semibold mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
                         Open <ArrowRight className="w-3 h-3" />
                       </div>
                     </a>

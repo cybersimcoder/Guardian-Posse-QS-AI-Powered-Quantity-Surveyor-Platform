@@ -191,7 +191,7 @@ export default function RTDCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Measured Resistance (Ω)</Label>
               <Input type="number" min="0" step="any" placeholder={`e.g. ${R_100C.toFixed(2)}`}
                 value={rInput} onChange={e => setRInput(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-[13px] text-muted-foreground mt-1">
                 Valid range: {tempToResistance(-200, R0).toFixed(2)} Ω (−200°C) to {tempToResistance(850, R0).toFixed(2)} Ω (850°C)
               </p>
             </div>
@@ -271,7 +271,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-2xl font-bold text-primary">{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

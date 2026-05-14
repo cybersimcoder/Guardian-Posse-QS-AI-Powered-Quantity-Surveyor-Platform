@@ -91,7 +91,7 @@ export default function OEECalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">OEE Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Overall Equipment Effectiveness = Availability × Performance × Quality. World-class target: ≥ 85%. Used in TPM, Lean, and Six Sigma programs.
@@ -157,17 +157,17 @@ export default function OEECalculator() {
               <div className="p-4 bg-card border border-border rounded-xl text-center">
                 <p className={`text-2xl font-mono font-bold ${metColor(result.availability, WORLD_CLASS.a)}`}>{result.availability.toFixed(1)}%</p>
                 <p className="text-xs text-muted-foreground mt-1">Availability</p>
-                <p className="text-[10px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.a}%</p>
+                <p className="text-[13px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.a}%</p>
               </div>
               <div className="p-4 bg-card border border-border rounded-xl text-center">
                 <p className={`text-2xl font-mono font-bold ${metColor(result.performance, WORLD_CLASS.p)}`}>{result.performance.toFixed(1)}%</p>
                 <p className="text-xs text-muted-foreground mt-1">Performance</p>
-                <p className="text-[10px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.p}%</p>
+                <p className="text-[13px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.p}%</p>
               </div>
               <div className="p-4 bg-card border border-border rounded-xl text-center">
                 <p className={`text-2xl font-mono font-bold ${metColor(result.quality, WORLD_CLASS.q)}`}>{result.quality.toFixed(1)}%</p>
                 <p className="text-xs text-muted-foreground mt-1">Quality</p>
-                <p className="text-[10px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.q}%</p>
+                <p className="text-[13px] text-muted-foreground/60 font-mono">WC ≥ {WORLD_CLASS.q}%</p>
               </div>
             </div>
 
@@ -197,7 +197,7 @@ export default function OEECalculator() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest">Standard Reference</p>
               <p>OEE formula per SEMI E10 standard. World-class benchmarks from the OEE Industry Standard (Nakajima, 1988 TPM methodology). Availability loss = planned downtime + unplanned failures. Performance loss = speed losses + minor stoppages. Quality loss = scrap + rework.</p>
             </div>
             <SaveToProject

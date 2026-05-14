@@ -1206,7 +1206,7 @@ export default function ComplianceChecker() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-2xl font-bold font-display">Code & Standard Compliance Checker</h1>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
+                  <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
                 <p className="text-sm text-muted-foreground">Select a standard → pick a check → enter your values → get PASS/FAIL with exact code citation</p>
               </div>
@@ -1214,7 +1214,7 @@ export default function ComplianceChecker() {
           </div>
 
           {/* ── Column headers (desktop only) ── */}
-          <div className="hidden lg:grid lg:grid-cols-[220px_300px_1fr] gap-4 mb-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-1">
+          <div className="hidden lg:grid lg:grid-cols-[220px_300px_1fr] gap-4 mb-2 text-[13px] font-mono uppercase tracking-widest text-muted-foreground px-1">
             <span>① Standard</span>
             <span>② Regulation Check</span>
             <span>③ Run Check / Result</span>
@@ -1240,10 +1240,10 @@ export default function ComplianceChecker() {
                     }`}
                   >
                     <div className={`font-mono font-bold text-xs ${s.color}`}>{s.shortLabel}</div>
-                    <div className="text-[11px] text-foreground/80 mt-0.5 leading-tight">{s.label}</div>
+                    <div className="text-[13px] text-foreground/80 mt-0.5 leading-tight">{s.label}</div>
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-[9px] text-muted-foreground">{s.domain}</span>
-                      <span className="text-[9px] text-muted-foreground font-mono">
+                      <span className="text-[13px] text-muted-foreground">{s.domain}</span>
+                      <span className="text-[13px] text-muted-foreground font-mono">
                         {runCount === 0 ? `${s.checks.length} checks` : `${passCount}✓ ${failCount > 0 ? `${failCount}✗` : ""} / ${s.checks.length}`}
                       </span>
                     </div>
@@ -1256,7 +1256,7 @@ export default function ComplianceChecker() {
             <div className="space-y-1.5 lg:max-h-[calc(100vh-220px)] lg:overflow-y-auto lg:pr-1">
               <div className="flex items-center justify-between mb-2 px-0.5">
                 <span className={`text-xs font-bold font-mono ${std.color}`}>{std.label}</span>
-                <span className="text-[10px] text-muted-foreground">{std.checks.length} checks</span>
+                <span className="text-[13px] text-muted-foreground">{std.checks.length} checks</span>
               </div>
               {std.checks.map(c => {
                 const { name, ref } = extractRegRef(c.label);
@@ -1278,10 +1278,10 @@ export default function ComplianceChecker() {
                     <div className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
                         {ref && (
-                          <div className={`text-[9px] font-mono font-bold mb-0.5 ${std.color}`}>{ref}</div>
+                          <div className={`text-[13px] font-mono font-bold mb-0.5 ${std.color}`}>{ref}</div>
                         )}
                         <div className="text-xs font-semibold leading-tight text-foreground">{name}</div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2 leading-relaxed">{c.description}</div>
+                        <div className="text-[13px] text-muted-foreground mt-0.5 line-clamp-2 leading-relaxed">{c.description}</div>
                       </div>
                       {r && (
                         <div className="flex-shrink-0 mt-0.5">
@@ -1310,11 +1310,11 @@ export default function ComplianceChecker() {
                     {/* Reg pill */}
                     <div className="flex items-center gap-2 flex-wrap mb-3">
                       {checkRef && (
-                        <span className={`inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border ${std.color} bg-muted/10 border-border/50`}>
+                        <span className={`inline-flex items-center gap-1.5 text-[13px] font-mono font-bold px-2.5 py-1 rounded-full border ${std.color} bg-muted/10 border-border/50`}>
                           <ShieldCheck className="w-3 h-3" /> {checkRef}
                         </span>
                       )}
-                      <span className="text-[10px] text-muted-foreground border border-border/40 rounded-full px-2.5 py-1 font-mono">{std.shortLabel} · {std.domain}</span>
+                      <span className="text-[13px] text-muted-foreground border border-border/40 rounded-full px-2.5 py-1 font-mono">{std.shortLabel} · {std.domain}</span>
                     </div>
                     <h2 className="font-semibold text-base mb-1">{checkName}</h2>
                     <p className="text-sm text-muted-foreground mb-5 leading-relaxed">{checkDef.description}</p>
@@ -1363,7 +1363,7 @@ export default function ComplianceChecker() {
                       <div className="flex items-start gap-2 bg-background/50 rounded-xl p-3 border border-border/40">
                         <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                         <div>
-                          <p className="text-[10px] font-mono text-muted-foreground font-bold uppercase tracking-wider">Exact Code Citation</p>
+                          <p className="text-[13px] font-mono text-muted-foreground font-bold uppercase tracking-wider">Exact Code Citation</p>
                           <p className="text-sm text-foreground mt-0.5 font-mono">{currentResult.citation}</p>
                         </div>
                       </div>
@@ -1373,7 +1373,7 @@ export default function ComplianceChecker() {
                   {/* Other results for this standard */}
                   {std.checks.some(c => c.id !== selectedCheck && results[c.id] !== undefined) && (
                     <div className="bg-card border border-border/50 rounded-xl p-4">
-                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Other {std.shortLabel} Results This Session</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Other {std.shortLabel} Results This Session</p>
                       <div className="space-y-1.5">
                         {std.checks.filter(c => c.id !== selectedCheck && results[c.id] !== undefined).map(c => {
                           const r = results[c.id];
@@ -1383,10 +1383,10 @@ export default function ComplianceChecker() {
                               className="w-full flex items-center gap-3 text-left hover:bg-muted/10 rounded-lg px-2 py-1.5 transition-colors">
                               {r.pass ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400 flex-shrink-0" /> : <XCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />}
                               <div className="flex-1 min-w-0">
-                                {rr && <span className={`text-[9px] font-mono font-bold mr-1.5 ${std.color}`}>{rr}</span>}
-                                <span className="text-[11px] text-muted-foreground">{n}</span>
+                                {rr && <span className={`text-[13px] font-mono font-bold mr-1.5 ${std.color}`}>{rr}</span>}
+                                <span className="text-[13px] text-muted-foreground">{n}</span>
                               </div>
-                              <span className={`text-[10px] font-mono font-bold flex-shrink-0 ${r.pass ? "text-green-400" : "text-red-400"}`}>{r.pass ? "PASS" : "FAIL"}</span>
+                              <span className={`text-[13px] font-mono font-bold flex-shrink-0 ${r.pass ? "text-green-400" : "text-red-400"}`}>{r.pass ? "PASS" : "FAIL"}</span>
                             </button>
                           );
                         })}

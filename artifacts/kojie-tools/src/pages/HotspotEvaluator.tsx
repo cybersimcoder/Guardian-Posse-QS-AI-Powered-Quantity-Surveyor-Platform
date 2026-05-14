@@ -249,7 +249,7 @@ export default function HotspotEvaluator() {
 
         {/* Method explanation */}
         <div className="rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
             <Target className="w-3.5 h-3.5" /> MARSSIM §8.5 Hot Spot Evaluation Logic
           </div>
           <div className="grid md:grid-cols-3 gap-3 text-xs">
@@ -274,7 +274,7 @@ export default function HotspotEvaluator() {
             <div className="flex gap-1.5">
               {KUMC_PRESETS.map((p, i) => (
                 <button key={i} onClick={() => applyPreset(i)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold transition-all ${presetIdx === i ? "border-red-500/50 bg-red-500/15 text-red-300" : "border-border text-muted-foreground hover:border-red-500/30"}`}>
+                  className={`px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold transition-all ${presetIdx === i ? "border-red-500/50 bg-red-500/15 text-red-300" : "border-border text-muted-foreground hover:border-red-500/30"}`}>
                   {p.label}
                 </button>
               ))}
@@ -291,7 +291,7 @@ export default function HotspotEvaluator() {
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1.5">{f.label}</label>
                 <input value={f.value} onChange={e => f.set(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-red-500/30" />
-                <p className="text-[10px] text-muted-foreground mt-1 leading-snug">{f.hint}</p>
+                <p className="text-[13px] text-muted-foreground mt-1 leading-snug">{f.hint}</p>
               </div>
             ))}
           </div>
@@ -330,7 +330,7 @@ export default function HotspotEvaluator() {
             </div>
           ) : (
             <div className="space-y-1.5">
-              <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-2 mb-1">
+              <div className="grid grid-cols-12 gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider px-2 mb-1">
                 <div className="col-span-1">#</div>
                 <div className="col-span-4">Value ({unitLabel})</div>
                 <div className="col-span-3">Hot spot?</div>
@@ -349,8 +349,8 @@ export default function HotspotEvaluator() {
                         onChange={e => updateRow(r.id, "value", e.target.value)}
                         className="w-full px-2 py-1.5 rounded-lg border border-border bg-background text-xs font-mono focus:outline-none"
                         placeholder="0" />
-                      {overE && <span className="text-[9px] text-red-400 font-bold shrink-0">EMC!</span>}
-                      {overW && !overE && <span className="text-[9px] text-orange-400 font-bold shrink-0">&gt;W</span>}
+                      {overE && <span className="text-[13px] text-red-400 font-bold shrink-0">EMC!</span>}
+                      {overW && !overE && <span className="text-[13px] text-orange-400 font-bold shrink-0">&gt;W</span>}
                     </div>
                     <div className="col-span-3 flex items-center gap-2">
                       <label className="flex items-center gap-1.5 cursor-pointer">
@@ -402,7 +402,7 @@ export default function HotspotEvaluator() {
                   { label: "Weighted Average",       value: `${fmt(weightedAvg)} ${unitLabel}`, alert: weightedAvg > DCGL_W },
                 ].map((m, i) => (
                   <div key={i} className="rounded-xl bg-black/20 p-3 text-center">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{m.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{m.label}</p>
                     <p className="font-display font-black text-xl" style={{ color: m.alert ? statusCfg.color : "inherit" }}>{m.value}</p>
                   </div>
                 ))}
@@ -416,21 +416,21 @@ export default function HotspotEvaluator() {
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                  <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 11 }} />
-                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => fmt(v)} />
+                  <XAxis dataKey="name" tick={{ fill: "#b8b8b8", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => fmt(v)} />
                   <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                     formatter={(v: number) => [`${fmt(v)} ${unitLabel}`, "Value"]} />
                   {DCGL_W > 0 && (
                     <ReferenceLine y={DCGL_W} stroke="#f97316" strokeDasharray="5 3"
-                      label={{ value: `DCGL_W = ${fmt(DCGL_W)}`, fill: "#f97316", fontSize: 9, position: "insideTopRight" }} />
+                      label={{ value: `DCGL_W = ${fmt(DCGL_W)}`, fill: "#f97316", fontSize: 12.5, position: "insideTopRight" }} />
                   )}
                   {DCGL_EMC > 0 && (
                     <ReferenceLine y={DCGL_EMC} stroke="#ef4444" strokeDasharray="5 3"
-                      label={{ value: `EMC = ${fmt(DCGL_EMC)}`, fill: "#ef4444", fontSize: 9, position: "insideTopLeft" }} />
+                      label={{ value: `EMC = ${fmt(DCGL_EMC)}`, fill: "#ef4444", fontSize: 12.5, position: "insideTopLeft" }} />
                   )}
                   {weightedAvg > 0 && (
                     <ReferenceLine y={weightedAvg} stroke="#60a5fa" strokeDasharray="4 2"
-                      label={{ value: `Avg = ${fmt(weightedAvg)}`, fill: "#60a5fa", fontSize: 9, position: "insideTopRight" }} />
+                      label={{ value: `Avg = ${fmt(weightedAvg)}`, fill: "#60a5fa", fontSize: 12.5, position: "insideTopRight" }} />
                   )}
                   <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                     {chartData.map((d, i) => (
@@ -448,7 +448,7 @@ export default function HotspotEvaluator() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                      <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                         <th className="text-left py-2 pr-4">Measurement</th>
                         <th className="text-right pr-4">Value</th>
                         <th className="text-right pr-4">DCGL_W</th>
@@ -471,7 +471,7 @@ export default function HotspotEvaluator() {
                     </tbody>
                   </table>
                 </div>
-                <p className="text-[10px] text-muted-foreground/70 mt-3">
+                <p className="text-[13px] text-muted-foreground/70 mt-3">
                   Decontamination factor (DF) = initial activity / post-decon activity required.
                   Typical achievable DFs: chemical wipe = 2–10×, abrasive blasting = 10–100×, surface removal = 100–1000×.
                 </p>

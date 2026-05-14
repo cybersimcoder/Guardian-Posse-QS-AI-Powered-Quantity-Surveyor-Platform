@@ -283,7 +283,7 @@ export default function AirSampleCalculator() {
 
   // ── Field helpers ─────────────────────────────────────────────────────────
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
-  const labelCls = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function CountRowInput({ label, value, onChange, row }: { label: string; value: CountRow; onChange: (v: CountRow) => void; row: "α" | "β" }) {
     const c = calcCount(value);
@@ -329,28 +329,28 @@ export default function AirSampleCalculator() {
         {/* Computed row */}
         <div className="ml-6 grid grid-cols-4 gap-3 text-xs bg-muted/20 rounded-lg px-3 py-2">
           <div>
-            <p className="text-muted-foreground text-[10px]">Bkgd CPM</p>
+            <p className="text-muted-foreground text-[13px]">Bkgd CPM</p>
             <p className="font-mono text-foreground">{fmtCpm(c.bkgdCpm)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-[10px]">Gross CPM</p>
+            <p className="text-muted-foreground text-[13px]">Gross CPM</p>
             <p className="font-mono text-foreground">{fmtCpm(c.grossCpm)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-[10px]">Net CPM</p>
+            <p className="text-muted-foreground text-[13px]">Net CPM</p>
             <p className={`font-mono font-bold ${c.netCpm < 0 ? "text-muted-foreground" : "text-foreground"}`}>{fmtCpm(c.netCpm)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-[10px]">Counter Lc (dpm)</p>
+            <p className="text-muted-foreground text-[13px]">Counter Lc (dpm)</p>
             <p className="font-mono text-foreground">{fmtSci(c.lc_dpm)}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-muted-foreground text-[10px]">Activity (dpm)</p>
+            <p className="text-muted-foreground text-[13px]">Activity (dpm)</p>
             <p className={`font-mono font-bold text-sm ${c.activity_dpm <= 0 ? "text-muted-foreground" : rowColor}`}>{c.activity_dpm > 0 ? fmtSci(c.activity_dpm) : c.netCpm <= 0 ? "ND (< Lc)" : "—"}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-muted-foreground text-[10px]">Formula: Lc = 1.645 × √(B/t_b) × (t_b/t_c) × CF</p>
-            <p className="text-muted-foreground/60 font-mono text-[10px]">Activity = Net CPM × CF</p>
+            <p className="text-muted-foreground text-[13px]">Formula: Lc = 1.645 × √(B/t_b) × (t_b/t_c) × CF</p>
+            <p className="text-muted-foreground/60 font-mono text-[13px]">Activity = Net CPM × CF</p>
           </div>
         </div>
       </div>
@@ -413,7 +413,7 @@ export default function AirSampleCalculator() {
             <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
               <div className="flex items-center gap-2">
                 <Activity size={13} className="text-primary" />
-                <p className="text-[10px] font-semibold text-primary tracking-widest">EPA RADNET — AMBIENT GAMMA BACKGROUND REFERENCE</p>
+                <p className="text-[13px] font-semibold text-primary tracking-widest">EPA RADNET — AMBIENT GAMMA BACKGROUND REFERENCE</p>
               </div>
               <div className="flex items-center gap-2">
                 <select value={radnetState} onChange={e => setRadnetState(e.target.value)}
@@ -435,14 +435,14 @@ export default function AirSampleCalculator() {
                   Ambient gamma: <strong className="text-foreground">{radnetData.avgUremHr} µR/hr</strong>{" "}
                   = <strong className="text-foreground">{radnetData.mremPerYear} mrem/yr</strong>
                 </span>
-                {radnetData.note && <span className="text-muted-foreground/60 italic text-[10px]">{radnetData.note}</span>}
+                {radnetData.note && <span className="text-muted-foreground/60 italic text-[13px]">{radnetData.note}</span>}
               </div>
             ) : (
-              <p className="text-[10px] text-muted-foreground/70">
+              <p className="text-[13px] text-muted-foreground/70">
                 Select state and load to see NCRP-160 ambient gamma dose rate for site background context. Use for HP dosimetry narrative — not a direct input to count calculations.
               </p>
             )}
-            {radnetError && <p className="text-[10px] text-red-400 mt-1">{radnetError}</p>}
+            {radnetError && <p className="text-[13px] text-red-400 mt-1">{radnetError}</p>}
           </div>
         </div>
 
@@ -535,7 +535,7 @@ export default function AirSampleCalculator() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold text-foreground">Issuance Information</h2>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Track sampler deployment periods. Sample volume auto-computes from flow rate × time.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Track sampler deployment periods. Sample volume auto-computes from flow rate × time.</p>
             </div>
             {issues.length < 6 && (
               <button onClick={() => setIssues(p => [...p, newIssue()])}
@@ -549,7 +549,7 @@ export default function AirSampleCalculator() {
             {issueCalcs.map((iss, idx) => (
               <div key={iss.id} className="border border-border/50 rounded-xl p-4 space-y-3 bg-background/20">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{["First","Second","Third","Fourth","Fifth","Sixth"][idx]} Issue</span>
+                  <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{["First","Second","Third","Fourth","Fifth","Sixth"][idx]} Issue</span>
                   {issues.length > 1 && (
                     <button onClick={() => removeIssue(iss.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                   )}
@@ -636,7 +636,7 @@ export default function AirSampleCalculator() {
                         </div>
                       )}
                       <button onClick={() => updateIssue(iss.id, { volOverride: !iss.volOverride })}
-                        className="text-[9px] text-primary/50 hover:text-primary shrink-0" title="Override volume">
+                        className="text-[13px] text-primary/50 hover:text-primary shrink-0" title="Override volume">
                         {iss.volOverride ? "↩" : "✎"}
                       </button>
                     </div>
@@ -657,14 +657,14 @@ export default function AirSampleCalculator() {
               <span className="font-display font-bold text-primary text-lg">{totalVolumeMl.toFixed(0)}</span>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground">Note: 1 ft³ = 28,320 mL · 1 L = 1,000 mL · Average Flow Rate = (Flow On + Flow Off) / 2</p>
+          <p className="text-[13px] text-muted-foreground">Note: 1 ft³ = 28,320 mL · 1 L = 1,000 mL · Average Flow Rate = (Flow On + Flow Off) / 2</p>
         </div>
 
         {/* ── WORK CREW ─────────────────────────────────────────────────────── */}
         <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
           <h2 className="text-sm font-bold text-foreground">Work Crew Information for BZ Sampling</h2>
           <div className="space-y-2">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Worker Wearing BZ (Highest Potential Intake)</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Worker Wearing BZ (Highest Potential Intake)</p>
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className={labelCls}>Name</label>
@@ -677,7 +677,7 @@ export default function AirSampleCalculator() {
             </div>
           </div>
           <div className="space-y-2">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Other Crew Members Associated with this BZ Sample</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Other Crew Members Associated with this BZ Sample</p>
             {crew.map((m, i) => (
               <div key={i} className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -699,7 +699,7 @@ export default function AirSampleCalculator() {
         <div className="bg-card border border-border rounded-2xl p-5 space-y-5">
           <div>
             <h2 className="text-sm font-bold text-foreground">Field Count Information</h2>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Enter raw counts for alpha and beta/gamma separately. Correction Factor = 1/counting efficiency.</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">Enter raw counts for alpha and beta/gamma separately. Correction Factor = 1/counting efficiency.</p>
           </div>
           <div className="grid sm:grid-cols-3 gap-3 pb-3 border-b border-border">
             <div className="space-y-1">
@@ -760,9 +760,9 @@ export default function AirSampleCalculator() {
             { label: `DAC-Hours w/ PF=${PF}`, value: fmt(dacHrsWPF, 6),   sub: `Total ÷ ${PF} — effective intake`,  color: "text-primary"    },
           ].map(card => (
             <div key={card.label} className="bg-card border border-border rounded-2xl p-4 space-y-1">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{card.label}</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{card.label}</p>
               <p className={`text-2xl font-display font-bold ${card.color}`}>{card.value}</p>
-              <p className="text-[10px] text-muted-foreground">{card.sub}</p>
+              <p className="text-[13px] text-muted-foreground">{card.sub}</p>
             </div>
           ))}
         </div>
@@ -806,7 +806,7 @@ export default function AirSampleCalculator() {
                 ["Badge #2",  badge2   || "—"],
               ].map(([k,v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium truncate">{v}</p>
                 </div>
               ))}
@@ -824,7 +824,7 @@ export default function AirSampleCalculator() {
                 ["Beta DAC (μCi/mL)",  betaDacInput  || "—"],
               ].map(([k,v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium truncate">{v}</p>
                 </div>
               ))}
@@ -835,16 +835,16 @@ export default function AirSampleCalculator() {
               <table className="w-full text-xs min-w-[700px]">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border">
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Issue</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Sampler ID</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">RWP #</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">On (Date/Time)</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Off (Date/Time)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Time (min)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Flow On</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Flow Off</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Avg Flow</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Vol (mL)</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Issue</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Sampler ID</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">RWP #</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">On (Date/Time)</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Off (Date/Time)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Time (min)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Flow On</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Flow Off</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Avg Flow</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Vol (mL)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -863,7 +863,7 @@ export default function AirSampleCalculator() {
                     </tr>
                   ))}
                   <tr className="bg-muted/20 font-bold border-t border-border">
-                    <td colSpan={5} className="px-3 py-2 text-muted-foreground font-mono text-[9px] uppercase">Totals</td>
+                    <td colSpan={5} className="px-3 py-2 text-muted-foreground font-mono text-[13px] uppercase">Totals</td>
                     <td className="px-3 py-2 text-right font-mono text-primary">{totalMinutes.toFixed(1)}</td>
                     <td colSpan={3} />
                     <td className="px-3 py-2 text-right font-mono text-primary">{totalVolumeMl.toFixed(0)}</td>
@@ -875,20 +875,20 @@ export default function AirSampleCalculator() {
             {/* Field Count table */}
             <div className="border border-border border-t-0 overflow-x-auto">
               <div className="bg-muted/20 px-4 py-2 border-b border-border">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Field Count Information — Counter: {counterModel || "—"} · S/N: {counterSn || "—"} · Cal Due: {calDue || "—"}</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Field Count Information — Counter: {counterModel || "—"} · S/N: {counterSn || "—"} · Cal Due: {calDue || "—"}</p>
               </div>
               <table className="w-full text-xs min-w-[700px]">
                 <thead>
                   <tr className="bg-muted/10 border-b border-border">
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Type</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Bkgd Duration (min)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Bkgd Counts</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Gross Duration (min)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Gross Counts</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Corr. Factor</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Net CPM</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Activity (dpm)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Counter Lc (dpm)</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Type</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Bkgd Duration (min)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Bkgd Counts</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Gross Duration (min)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Gross Counts</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Corr. Factor</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Net CPM</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Activity (dpm)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Counter Lc (dpm)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -917,12 +917,12 @@ export default function AirSampleCalculator() {
             {/* Calculation of Air Concentration & DAC-Hours */}
             <div className="border border-border border-t-0">
               <div className="bg-muted/20 px-4 py-2 border-b border-border">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Calculation of Air Concentration, Percent DAC and DAC-Hours</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Calculation of Air Concentration, Percent DAC and DAC-Hours</p>
               </div>
               <div className="grid sm:grid-cols-2 divide-x divide-border">
                 {/* Alpha */}
                 <div className="p-4 space-y-2 text-xs">
-                  <p className="font-mono text-[10px] text-orange-400 uppercase tracking-wider font-bold">α (Alpha)</p>
+                  <p className="font-mono text-[13px] text-orange-400 uppercase tracking-wider font-bold">α (Alpha)</p>
                   {[
                     ["α Activity (dpm)", aCalc.activity_dpm > 0 ? fmtSci(aCalc.activity_dpm) : "ND"],
                     ["× CF (4.5×10⁻⁷ μCi/dpm)", "4.5×10⁻⁷"],
@@ -942,7 +942,7 @@ export default function AirSampleCalculator() {
                 </div>
                 {/* Beta */}
                 <div className="p-4 space-y-2 text-xs">
-                  <p className="font-mono text-[10px] text-blue-400 uppercase tracking-wider font-bold">β (Beta)</p>
+                  <p className="font-mono text-[13px] text-blue-400 uppercase tracking-wider font-bold">β (Beta)</p>
                   {[
                     ["β Activity (dpm)", bCalc.activity_dpm > 0 ? fmtSci(bCalc.activity_dpm) : "ND"],
                     ["× CF (4.5×10⁻⁷ μCi/dpm)", "4.5×10⁻⁷"],
@@ -964,16 +964,16 @@ export default function AirSampleCalculator() {
               {/* Summary row */}
               <div className="border-t border-border grid sm:grid-cols-3 divide-x divide-border text-xs">
                 <div className="p-4 space-y-1">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Total DAC-Hours</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Total DAC-Hours</p>
                   <p className={`text-xl font-display font-bold ${aboveReportable ? "text-yellow-400" : "text-primary"}`}>{fmt(totalDacHrs, 6)}</p>
                 </div>
                 <div className="p-4 space-y-1">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">DAC-Hours w/ PF={PF} ({RESPIRATOR_OPTIONS[pfIdx].label.split("—")[0].trim()})</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">DAC-Hours w/ PF={PF} ({RESPIRATOR_OPTIONS[pfIdx].label.split("—")[0].trim()})</p>
                   <p className="text-xl font-display font-bold text-primary">{fmt(dacHrsWPF, 6)}</p>
-                  <p className="text-[9px] text-muted-foreground">= Total DAC-Hrs ÷ {PF}</p>
+                  <p className="text-[13px] text-muted-foreground">= Total DAC-Hrs ÷ {PF}</p>
                 </div>
                 <div className="p-4 space-y-1">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Status</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Status</p>
                   {totalDacHrs === 0 ? (
                     <p className="text-muted-foreground text-sm">No data entered</p>
                   ) : aboveReportable ? (
@@ -985,7 +985,7 @@ export default function AirSampleCalculator() {
                       <CheckCircle2 className="w-4 h-4" /> &lt; 0.1 DAC-Hr — Non-Reportable
                     </div>
                   )}
-                  <p className="text-[9px] text-muted-foreground">Notes: F(N)=50, PAM=50, Supplied Air=1,000</p>
+                  <p className="text-[13px] text-muted-foreground">Notes: F(N)=50, PAM=50, Supplied Air=1,000</p>
                 </div>
               </div>
             </div>
@@ -994,14 +994,14 @@ export default function AirSampleCalculator() {
             <div className="border border-border border-t-0 rounded-b-lg grid grid-cols-2 divide-x divide-border text-xs">
               {["Performed by (RCT/HP)", "Supervisor Review"].map(label => (
                 <div key={label} className="px-5 py-4 space-y-4">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p>
                       <div className="border-b border-border h-6" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Badge # / Date</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Badge # / Date</p>
                       <div className="border-b border-border h-6" />
                     </div>
                   </div>
@@ -1011,7 +1011,7 @@ export default function AirSampleCalculator() {
           </div>
 
           <div className="px-6 pb-4 pt-1">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Generated by Kojie AI — Nuclear Decommissioning Tools · kojie.works · {new Date().toLocaleDateString()} ·
               Verify all DAC values against 10 CFR 835 Appendix A or site-specific RCM. Correction factors must be current instrument calibration values.
             </p>

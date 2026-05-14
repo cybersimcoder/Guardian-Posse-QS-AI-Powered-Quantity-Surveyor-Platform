@@ -109,7 +109,7 @@ export default function NIOSHLifting() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">NIOSH Lifting Equation</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               1994 NIOSH Revised Lifting Equation — calculates the Recommended Weight Limit (RWL) and Lifting Index (LI) for any manual lifting task. LI &gt; 1.0 indicates musculoskeletal injury risk.
@@ -229,7 +229,7 @@ export default function NIOSHLifting() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>NIOSH Technical Report 94-110: Applications Manual for the Revised NIOSH Lifting Equation (1994). Load Constant (LC) = 51 lbs. OSHA uses this equation in ergonomics enforcement guidance. LI &gt; 1.0 = elevated risk; LI &gt; 3.0 = immediate intervention.</p>
             </div>
             <SaveToProject

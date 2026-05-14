@@ -108,7 +108,7 @@ export default function ProcessCapability() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Process Capability</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Cp, Cpk, Ppk, Cpm, sigma level, and DPMO from summary statistics or raw data. The core Six Sigma / SPC metric set — no subscription required.
@@ -214,7 +214,7 @@ export default function ProcessCapability() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Cp/Cpk per AIAG SPC Manual 2nd Ed. Cpm per Taguchi (1986). Sigma level conversion assumes ±1.5σ long-term shift (Motorola convention). DPMO derived from normal distribution CDF. Ppk uses long-term overall σ — input overall σ for Ppk interpretation.</p>
             </div>
             <SaveToProject

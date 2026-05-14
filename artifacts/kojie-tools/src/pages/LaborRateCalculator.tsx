@@ -176,38 +176,38 @@ export default function LaborRateCalculator() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {fredData.cpi && (
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">CPI Inflation (YoY)</p>
+                    <p className="text-[13px] text-muted-foreground uppercase tracking-wider">CPI Inflation (YoY)</p>
                     <p className={`text-lg font-bold ${fredData.cpi.yoyChangePct > 4 ? "text-orange-400" : fredData.cpi.yoyChangePct > 2 ? "text-yellow-400" : "text-orange-400"}`}>
                       {fredData.cpi.yoyChangePct > 0 ? "+" : ""}{fredData.cpi.yoyChangePct.toFixed(1)}%
                     </p>
-                    <p className="text-[10px] text-muted-foreground">{fredData.cpi.date}</p>
+                    <p className="text-[13px] text-muted-foreground">{fredData.cpi.date}</p>
                   </div>
                 )}
                 {fredData.fedFunds && (
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Fed Funds Rate</p>
+                    <p className="text-[13px] text-muted-foreground uppercase tracking-wider">Fed Funds Rate</p>
                     <p className="text-lg font-bold text-foreground">{fredData.fedFunds.value.toFixed(2)}%</p>
-                    <p className="text-[10px] text-muted-foreground">{fredData.fedFunds.date}</p>
+                    <p className="text-[13px] text-muted-foreground">{fredData.fedFunds.date}</p>
                   </div>
                 )}
                 {fredData.treasury10yr && (
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">10-Yr Treasury</p>
+                    <p className="text-[13px] text-muted-foreground uppercase tracking-wider">10-Yr Treasury</p>
                     <p className="text-lg font-bold text-foreground">{fredData.treasury10yr.value.toFixed(2)}%</p>
-                    <p className="text-[10px] text-muted-foreground">{fredData.treasury10yr.date}</p>
+                    <p className="text-[13px] text-muted-foreground">{fredData.treasury10yr.date}</p>
                   </div>
                 )}
                 {fredData.ppi && (
                   <div className="text-center">
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">PPI Index</p>
+                    <p className="text-[13px] text-muted-foreground uppercase tracking-wider">PPI Index</p>
                     <p className="text-lg font-bold text-foreground">{fredData.ppi.value.toFixed(1)}</p>
-                    <p className="text-[10px] text-muted-foreground">{fredData.ppi.date}</p>
+                    <p className="text-[13px] text-muted-foreground">{fredData.ppi.date}</p>
                   </div>
                 )}
               </div>
             )}
             {fredData?.cpi && (
-              <p className="text-[10px] text-muted-foreground mt-2 border-t border-border/40 pt-2">
+              <p className="text-[13px] text-muted-foreground mt-2 border-t border-border/40 pt-2">
                 ℹ Inflation context: At {fredData.cpi.yoyChangePct.toFixed(1)}% CPI, a $35/hr wage from 2 years ago has lost ~${(35 * fredData.cpi.yoyChangePct / 100 * 2).toFixed(2)}/hr in real purchasing power. Consider escalating base wages to maintain competitive bids.
               </p>
             )}
@@ -228,19 +228,19 @@ export default function LaborRateCalculator() {
                 <Label className="text-xs text-muted-foreground mb-1 block">FICA (Social Security + Medicare %)</Label>
                 <Input type="number" min="0" step="any" placeholder="7.65"
                   value={ficaPct} onChange={e => setFicaPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Fixed at 7.65% (6.2% SS + 1.45% Medicare).</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Fixed at 7.65% (6.2% SS + 1.45% Medicare).</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">FUTA (Federal Unemployment %)</Label>
                 <Input type="number" min="0" step="any" placeholder="0.60"
                   value={fuiPct} onChange={e => setFuiPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Typically 0.6% on first $7,000 wages.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Typically 0.6% on first $7,000 wages.</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">SUTA (State Unemployment %)</Label>
                 <Input type="number" min="0" step="any" placeholder="2.70"
                   value={suiPct} onChange={e => setSuiPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Varies by state and experience rating.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Varies by state and experience rating.</p>
               </div>
             </div>
           </div>
@@ -252,25 +252,25 @@ export default function LaborRateCalculator() {
                 <Label className="text-xs text-muted-foreground mb-1 block">Health Insurance ($/hr)</Label>
                 <Input type="number" min="0" step="any" placeholder="e.g. 4.00"
                   value={healthHr} onChange={e => setHealthHr(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Employer share ÷ 2080 hrs/yr.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Employer share ÷ 2080 hrs/yr.</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">Retirement Match (%)</Label>
                 <Input type="number" min="0" step="any" placeholder="3.0"
                   value={retirePct} onChange={e => setRetirePct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">% of wage matched to 401k/SIMPLE IRA.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">% of wage matched to 401k/SIMPLE IRA.</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">Workers Comp Rate (%)</Label>
                 <Input type="number" min="0" step="any" placeholder="5.0"
                   value={wcPct} onChange={e => setWcPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Varies by trade class code and state. Rad workers: 3–8%.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Varies by trade class code and state. Rad workers: 3–8%.</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">General Liability (%)</Label>
                 <Input type="number" min="0" step="any" placeholder="1.5"
                   value={glPct} onChange={e => setGlPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">GL insurance as % of payroll.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">GL insurance as % of payroll.</p>
               </div>
             </div>
           </div>
@@ -282,13 +282,13 @@ export default function LaborRateCalculator() {
                 <Label className="text-xs text-muted-foreground mb-1 block">Overhead (%)</Label>
                 <Input type="number" min="0" step="any" placeholder="15"
                   value={overheadPct} onChange={e => setOverheadPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Office, tools, vehicle, indirect labor allocation.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Office, tools, vehicle, indirect labor allocation.</p>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1 block">Profit Margin (%)</Label>
                 <Input type="number" min="0" step="any" placeholder="10"
                   value={profitPct} onChange={e => setProfitPct(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Applied to burdened + overhead cost.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Applied to burdened + overhead cost.</p>
               </div>
             </div>
           </div>
@@ -309,18 +309,18 @@ export default function LaborRateCalculator() {
           <div className="mt-6 space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="rounded-2xl border border-border bg-card/60 px-4 py-4 text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Base Wage</p>
+                <p className="text-[13px] text-muted-foreground uppercase tracking-wider mb-1">Base Wage</p>
                 <p className="text-xl font-bold text-foreground">{fmt(result.wage)}</p>
               </div>
               <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-4 py-4 text-center">
-                <p className="text-[10px] text-orange-400 uppercase tracking-wider mb-1">Burdened Rate</p>
+                <p className="text-[13px] text-orange-400 uppercase tracking-wider mb-1">Burdened Rate</p>
                 <p className="text-xl font-bold text-orange-400">{fmt(result.burdenedRate)}</p>
-                <p className="text-[10px] text-muted-foreground">+{result.burdenPct.toFixed(1)}% burden</p>
+                <p className="text-[13px] text-muted-foreground">+{result.burdenPct.toFixed(1)}% burden</p>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-primary/10 px-4 py-4 text-center">
-                <p className="text-[10px] text-primary uppercase tracking-wider mb-1">Billing Rate</p>
+                <p className="text-[13px] text-primary uppercase tracking-wider mb-1">Billing Rate</p>
                 <p className="text-xl font-bold text-primary">{fmt(result.billingRate)}</p>
-                <p className="text-[10px] text-muted-foreground">+{result.markupOverWage.toFixed(1)}% over wage</p>
+                <p className="text-[13px] text-muted-foreground">+{result.markupOverWage.toFixed(1)}% over wage</p>
               </div>
             </div>
 

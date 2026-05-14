@@ -99,7 +99,7 @@ function MethodCard({ method, requiredDf, isPrimary }: { method: Method; require
     <div className={`rounded-xl border p-5 space-y-4 ${isPrimary ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <span className={`text-[10px] font-mono uppercase tracking-widest ${isPrimary ? "text-primary" : "text-muted-foreground"}`}>
+          <span className={`text-[13px] font-mono uppercase tracking-widest ${isPrimary ? "text-primary" : "text-muted-foreground"}`}>
             {isPrimary ? "Recommended Method" : "Escalation Method"}
           </span>
           <h3 className="text-base font-semibold text-foreground mt-0.5 leading-snug">{method.name}</h3>

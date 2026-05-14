@@ -368,19 +368,19 @@ export default function SumOfFractionsCalculator() {
               <div className="grid sm:grid-cols-2 gap-3">
                 {mode === "volumetric" && (
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Sample ID / Logbook #</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Sample ID / Logbook #</label>
                     <input value={sampleId} onChange={e => setSampleId(e.target.value)} placeholder="e.g. SMP-2024-0047"
                       className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                   </div>
                 )}
                 <div className={`space-y-1 ${mode !== "volumetric" ? "sm:col-span-2" : ""}`}>
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Facility / Project</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Facility / Project</label>
                   <input value={facility} onChange={e => setFacility(e.target.value)}
                     placeholder={mode === "volumetric" ? "e.g. Portsmouth GDP X-326 Building" : "e.g. KUMC Smith-East Lab"}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">
                     {mode === "marssim" ? "Survey Unit ID" : mode === "waste" ? "Waste Stream / Container" : mode === "volumetric" ? "Survey Unit / Location Code" : "Area / Room"}
                   </label>
                   <input value={surveyUnit} onChange={e => setSurveyUnit(e.target.value)}
@@ -388,18 +388,18 @@ export default function SumOfFractionsCalculator() {
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Location / Description</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Location / Description</label>
                   <input value={location} onChange={e => setLocation(e.target.value)}
                     placeholder={mode === "volumetric" ? "Cell 3-A, 0–6 inch depth" : "Level 3, Rm 317"}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Date</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Date</label>
                   <input type="date" value={surveyDate} onChange={e => setSurveyDate(e.target.value)}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">
                     {mode === "volumetric" ? "Radiological Control Technician / HP" : "Radiological Engineer / HP"}
                   </label>
                   <input value={surveyor} onChange={e => setSurveyor(e.target.value)} placeholder="Name"
@@ -414,13 +414,13 @@ export default function SumOfFractionsCalculator() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Sample Concentrations</h2>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Enter analytical results in pCi/g. Leave blank if not detected / not applicable.</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">Enter analytical results in pCi/g. Leave blank if not detected / not applicable.</p>
                   </div>
-                  <span className="text-[10px] font-mono bg-primary/10 text-primary px-2.5 py-1 rounded-lg border border-primary/20">pCi/g</span>
+                  <span className="text-[13px] font-mono bg-primary/10 text-primary px-2.5 py-1 rounded-lg border border-primary/20">pCi/g</span>
                 </div>
 
                 {/* Column headers */}
-                <div className="grid grid-cols-12 gap-1 text-[9px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border pb-1.5">
+                <div className="grid grid-cols-12 gap-1 text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border pb-1.5">
                   <span className="col-span-4">Radionuclide</span>
                   <span className="col-span-3 text-right">Conc. (pCi/g)</span>
                   <span className="col-span-1 text-center">/</span>
@@ -462,7 +462,7 @@ export default function SumOfFractionsCalculator() {
                       <div className="col-span-1 flex justify-end">
                         <button
                           onClick={() => updateVolRow(r.id, { useCustom: !r.useCustom, customLimit: r.nuclide.screeningLevel.toString() })}
-                          className="text-[9px] text-primary/50 hover:text-primary transition-colors"
+                          className="text-[13px] text-primary/50 hover:text-primary transition-colors"
                           title={r.useCustom ? "Restore default screening level" : "Override screening level"}
                         >
                           {r.useCustom ? "↩" : "✎"}
@@ -472,7 +472,7 @@ export default function SumOfFractionsCalculator() {
                   ))}
                 </div>
 
-                <p className="text-[10px] text-muted-foreground/70 pt-1 border-t border-border">
+                <p className="text-[13px] text-muted-foreground/70 pt-1 border-t border-border">
                   Default screening levels: 3 pCi/g for alpha-emitting nuclides (Pu, Am, Th); 30 pCi/g for beta/gamma (Tc-99, U, Np-237). Use ✎ to override with site-specific RCA-approved values.
                 </p>
               </div>
@@ -507,7 +507,7 @@ export default function SumOfFractionsCalculator() {
                     return (
                       <div key={row.id} className="space-y-2 pb-3 border-b border-border/40 last:border-0 last:pb-0">
                         <div className="flex gap-2 items-center">
-                          <span className="text-[10px] font-mono text-muted-foreground w-5 text-right shrink-0">{idx + 1}</span>
+                          <span className="text-[13px] font-mono text-muted-foreground w-5 text-right shrink-0">{idx + 1}</span>
                           <div className="relative flex-1 min-w-0">
                             <select
                               value={row.nuclideId}
@@ -551,7 +551,7 @@ export default function SumOfFractionsCalculator() {
                         </div>
 
                         {row.nuclideId && (mode === "marssim" || mode === "dac") && (
-                          <div className="flex items-center gap-3 ml-7 text-[10px]">
+                          <div className="flex items-center gap-3 ml-7 text-[13px]">
                             {!row.useCustom && autoLimit != null && (
                               <span className="text-muted-foreground">
                                 {mode === "marssim" ? `DCGL_W = ${autoLimit.toLocaleString()} dpm/100cm²` : `DAC = ${fmtSci(autoLimit)} μCi/mL`}
@@ -574,7 +574,7 @@ export default function SumOfFractionsCalculator() {
                         {mode === "waste" && row.nuclideId && (
                           <div className="ml-7 space-y-1">
                             {isTRU ? (
-                              <div className="flex items-center gap-3 text-[10px]">
+                              <div className="flex items-center gap-3 text-[13px]">
                                 <span className="text-red-400 font-bold">TRU — assess nCi/g:</span>
                                 <input type="number" step="any" min="0" value={row.truNciG ?? ""}
                                   onChange={e => updateRow(row.id, { truNciG: e.target.value })}
@@ -584,7 +584,7 @@ export default function SumOfFractionsCalculator() {
                                 <span className="text-muted-foreground">&gt;100 nCi/g → GTCC</span>
                               </div>
                             ) : wNuclide && (
-                              <div className="flex flex-wrap gap-4 text-[10px] text-muted-foreground">
+                              <div className="flex flex-wrap gap-4 text-[13px] text-muted-foreground">
                                 {wNuclide.classA != null && <span>Class A: {wNuclide.classA} Ci/m³</span>}
                                 {wNuclide.classB != null && <span>Class B: {wNuclide.classB} Ci/m³</span>}
                                 {wNuclide.classC != null && <span>Class C: {wNuclide.classC} Ci/m³</span>}
@@ -598,7 +598,7 @@ export default function SumOfFractionsCalculator() {
                   })}
                 </div>
 
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   {mode === "marssim" && "Enter measured surface activities in dpm/100cm². DCGL_W values are generic NUREG-1757 — use site-specific approved values when available."}
                   {mode === "waste"   && "Enter concentrations in Ci/m³. For TRU nuclides, enter nCi/g. SOF is computed for Table 1 and Table 2 separately."}
                   {mode === "dac"     && "Enter measured air concentrations in μCi/mL. DAC values from 10 CFR 835 Appendix A (most restrictive form)."}
@@ -614,7 +614,7 @@ export default function SumOfFractionsCalculator() {
             <div className={`rounded-2xl border p-5 space-y-4 ${
               !currentPass ? "bg-red-500/10 border-red-500/30" : "bg-primary/10 border-primary/30"
             }`}>
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">
                 {mode === "volumetric" ? "SOF = Σ(Conc / Screening Level)"
                   : mode === "marssim" ? "MARSSIM SOF = Σ(C / DCGL_W)"
                   : mode === "dac" ? "DAC SOF = Σ(C / DAC)"
@@ -630,7 +630,7 @@ export default function SumOfFractionsCalculator() {
                       style={{ width: `${Math.min(currentSOF * 100, 100)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
+                  <div className="flex justify-between text-[13px] font-mono text-muted-foreground">
                     <span>0</span><span>0.5</span><span>1.0 LIMIT</span>
                   </div>
                   <div className={`flex items-center gap-2 text-sm font-bold ${currentPass ? "text-primary" : "text-red-400"}`}>
@@ -671,7 +671,7 @@ export default function SumOfFractionsCalculator() {
                           <p className={`font-mono font-bold ${s.val > 0 ? (s.pass ? "text-primary" : "text-red-400") : "text-muted-foreground"}`}>
                             {fmtSOF(s.val)}
                           </p>
-                          <p className={`text-[10px] font-bold ${s.pass ? "text-primary" : "text-red-400"}`}>
+                          <p className={`text-[13px] font-bold ${s.pass ? "text-primary" : "text-red-400"}`}>
                             {s.val > 0 ? (s.pass ? "PASS" : "FAIL") : "—"}
                           </p>
                         </div>
@@ -738,7 +738,7 @@ export default function SumOfFractionsCalculator() {
             </div>
 
             {/* Regulatory note */}
-            <div className="bg-card border border-border rounded-xl p-3 text-[10px] text-muted-foreground space-y-1">
+            <div className="bg-card border border-border rounded-xl p-3 text-[13px] text-muted-foreground space-y-1">
               {mode === "volumetric" && <>
                 <p className="font-bold text-foreground text-xs">DOE-STD-5400.5 / NUREG-1575 / Facility RCA</p>
                 <p>SOF = Σ(C<sub>i</sub>/SL<sub>i</sub>) ≤ 1.0 → Volumetric Release is Allowed. Alpha-emitting nuclides (Pu, Am, Th) use 3 pCi/g; beta/gamma nuclides (Tc-99, U, Np-237) use 30 pCi/g unless site-specific criteria are more restrictive.</p>
@@ -785,7 +785,7 @@ export default function SumOfFractionsCalculator() {
             {/* Identification header */}
             <div className="border border-border rounded-lg overflow-hidden mb-0">
               <div className="bg-muted/20 px-4 py-2 border-b border-border">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Sample / Survey Identification</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Sample / Survey Identification</p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-0 text-xs divide-x divide-border">
                 {[
@@ -802,7 +802,7 @@ export default function SumOfFractionsCalculator() {
                     : "10 CFR 835.209(c)"],
                 ].map(([k, v]) => (
                   <div key={k} className="px-3 py-2">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                     <p className="text-foreground font-medium truncate">{v}</p>
                   </div>
                 ))}
@@ -873,12 +873,12 @@ export default function SumOfFractionsCalculator() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-muted/30 border-b border-border">
-                      <th className="text-left px-4 py-2.5 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Nuclide</th>
-                      <th className="text-right px-4 py-2.5 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Measured</th>
-                      <th className="text-right px-4 py-2.5 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">
+                      <th className="text-left px-4 py-2.5 text-[13px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Nuclide</th>
+                      <th className="text-right px-4 py-2.5 text-[13px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Measured</th>
+                      <th className="text-right px-4 py-2.5 text-[13px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">
                         {mode === "marssim" ? "DCGL_W" : mode === "dac" ? "DAC" : "Limit"}
                       </th>
-                      <th className="text-right px-4 py-2.5 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Fraction (C/L)</th>
+                      <th className="text-right px-4 py-2.5 text-[13px] font-mono font-semibold text-muted-foreground uppercase tracking-wide">Fraction (C/L)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -928,14 +928,14 @@ export default function SumOfFractionsCalculator() {
                 "RSO / Authorized Reviewer",
               ].map(label => (
                 <div key={label} className="px-4 py-4 space-y-5">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
                   <div className="space-y-3">
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Signature / Badge #</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Signature / Badge #</p>
                       <div className="border-b border-border h-5" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Date</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Date</p>
                       <div className="border-b border-border h-5" />
                     </div>
                   </div>
@@ -945,7 +945,7 @@ export default function SumOfFractionsCalculator() {
           </div>
 
           <div className="px-6 pb-4 pt-2">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Generated by Kojie AI — Nuclear Decommissioning Tools · kojie.works · {new Date().toLocaleDateString()} ·
               Reference values are generic. Verify against site-specific approved screening criteria, RCA, and current regulatory guidance before use in official records.
             </p>

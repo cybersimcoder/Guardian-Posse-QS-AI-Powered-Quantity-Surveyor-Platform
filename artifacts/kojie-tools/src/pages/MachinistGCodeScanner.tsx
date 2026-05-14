@@ -402,7 +402,7 @@ export default function MachinistGCodeScanner() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">G-Code Security Scanner</h1>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
+                  <span className="text-[13px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
                     style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Cybersecurity
                   </span>
@@ -427,11 +427,11 @@ export default function MachinistGCodeScanner() {
                   <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">G-Code Program</p>
                   <div className="flex items-center gap-2">
                     <button onClick={() => { setGcode(SAMPLE_BAD); setExpanded(null); }}
-                      className="text-[10px] font-mono px-2 py-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors border border-red-500/20">
+                      className="text-[13px] font-mono px-2 py-1 rounded bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors border border-red-500/20">
                       Load Bad Sample
                     </button>
                     <button onClick={() => { setGcode(SAMPLE_CLEAN); setExpanded(null); }}
-                      className="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors border border-emerald-500/20">
+                      className="text-[13px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors border border-emerald-500/20">
                       Load Clean Sample
                     </button>
                   </div>
@@ -457,7 +457,7 @@ export default function MachinistGCodeScanner() {
                   )}
                 </div>
                 {gcode && (
-                  <p className="text-[10px] text-muted-foreground font-mono">
+                  <p className="text-[13px] text-muted-foreground font-mono">
                     {gcode.split("\n").length} lines · {gcode.length.toLocaleString()} bytes
                   </p>
                 )}
@@ -476,13 +476,13 @@ export default function MachinistGCodeScanner() {
                     { label: "Rapid Z Threshold", value: rapidZThresh, set: setRapidZThresh, placeholder: "0.05" },
                   ].map(({ label, value, set, placeholder }) => (
                     <div key={label}>
-                      <label className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{label}</label>
+                      <label className="block text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{label}</label>
                       <input type="number" value={value} onChange={e => set(e.target.value)} placeholder={placeholder}
                         className="w-full px-2.5 py-2 rounded-lg bg-background border border-border text-foreground text-xs font-mono focus:outline-none focus:border-primary/60 transition-colors" />
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-muted-foreground">Set 0 to disable a limit check. Rapid Z threshold flags G0 moves below this Z value.</p>
+                <p className="text-[13px] text-muted-foreground">Set 0 to disable a limit check. Rapid Z threshold flags G0 moves below this Z value.</p>
               </div>
             </div>
 
@@ -541,11 +541,11 @@ export default function MachinistGCodeScanner() {
                           <span className={`${meta.color} mt-0.5 shrink-0`}>{meta.icon}</span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-[10px] font-mono font-bold uppercase ${meta.color}`}>{f.code}</span>
-                              {f.lineNo > 0 && <span className="text-[10px] font-mono text-muted-foreground">Line {f.lineNo}</span>}
+                              <span className={`text-[13px] font-mono font-bold uppercase ${meta.color}`}>{f.code}</span>
+                              {f.lineNo > 0 && <span className="text-[13px] font-mono text-muted-foreground">Line {f.lineNo}</span>}
                             </div>
                             <p className="text-sm font-medium text-foreground mt-0.5">{f.message}</p>
-                            {f.line && <p className="text-[11px] font-mono text-muted-foreground mt-1 truncate">{f.line}</p>}
+                            {f.line && <p className="text-[13px] font-mono text-muted-foreground mt-1 truncate">{f.line}</p>}
                           </div>
                           <ChevronDown className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                         </div>
@@ -554,7 +554,7 @@ export default function MachinistGCodeScanner() {
                             <p className="text-xs text-foreground/70 mt-2 leading-relaxed">{f.detail}</p>
                             {f.line && (
                               <div className="mt-2 flex items-center gap-2">
-                                <code className="text-[11px] font-mono bg-background/60 px-2 py-1 rounded text-foreground/80 flex-1 truncate">{f.line}</code>
+                                <code className="text-[13px] font-mono bg-background/60 px-2 py-1 rounded text-foreground/80 flex-1 truncate">{f.line}</code>
                               </div>
                             )}
                           </div>

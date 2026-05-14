@@ -149,7 +149,7 @@ export default function Iso10993Biocompat() {
                   }`}
                 >
                   <div className="font-bold">{o.label}</div>
-                  <div className="text-[11px] opacity-70 mt-0.5">{o.desc}</div>
+                  <div className="text-[13px] opacity-70 mt-0.5">{o.desc}</div>
                 </button>
               ))}
             </div>
@@ -170,15 +170,15 @@ export default function Iso10993Biocompat() {
                   }`}
                 >
                   <div className="font-bold">{o.label}</div>
-                  <div className="text-[11px] opacity-70 mt-0.5">{o.desc}</div>
+                  <div className="text-[13px] opacity-70 mt-0.5">{o.desc}</div>
                 </button>
               ))}
             </div>
 
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2 mt-2">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300/70">Required Endpoints</div>
+              <div className="text-[13px] font-mono uppercase tracking-wider text-emerald-300/70">Required Endpoints</div>
               <div className="text-2xl font-mono font-bold text-emerald-300">{required.length}<span className="text-base opacity-60"> / {TESTS.length}</span></div>
-              <div className="text-[11px] text-emerald-300/60 mt-0.5">{ct.label} · {du.label}</div>
+              <div className="text-[13px] text-emerald-300/60 mt-0.5">{ct.label} · {du.label}</div>
             </div>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function Iso10993Biocompat() {
                       : <span className="w-4 h-4 inline-block shrink-0" />}
                     <span className={`text-sm ${req ? "text-foreground font-medium" : "text-muted-foreground"}`}>{t}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-muted-foreground">{TEST_REFS[t]}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground">{TEST_REFS[t]}</span>
                 </div>
               );
             })}

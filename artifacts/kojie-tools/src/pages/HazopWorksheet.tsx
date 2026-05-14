@@ -181,7 +181,7 @@ export default function HazopWorksheet() {
               { label: "Study Date", value: studyDate, set: setStudyDate, type: "date" },
             ].map(f => (
               <div key={f.label} className={f.label === "Design Intent" ? "sm:col-span-2 lg:col-span-1" : ""}>
-                <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{f.label}</label>
+                <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{f.label}</label>
                 <input
                   type={(f as any).type ?? "text"}
                   value={f.value}
@@ -202,7 +202,7 @@ export default function HazopWorksheet() {
               return (
                 <div key={lvl} className={`p-3 rounded-lg border ${rl.bg} ${rl.border} text-center`}>
                   <p className={`text-lg font-bold font-mono ${rl.text}`}>{stats[lvl]}</p>
-                  <p className={`text-[10px] font-mono uppercase tracking-wider ${rl.text}/70`}>{lvl}</p>
+                  <p className={`text-[13px] font-mono uppercase tracking-wider ${rl.text}/70`}>{lvl}</p>
                 </div>
               );
             })}
@@ -227,21 +227,21 @@ export default function HazopWorksheet() {
               {/* Guideword + Parameter row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Guideword</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Guideword</label>
                   <select value={form.guideword} onChange={e => updateFormField("guideword", e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring">
                     {GUIDEWORDS.map(g => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Parameter</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Parameter</label>
                   <select value={form.parameter} onChange={e => updateFormField("parameter", e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring">
                     {PARAMETERS.map(p => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Deviation (auto)</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Deviation (auto)</label>
                   <input value={form.deviation} onChange={e => setForm(f => ({ ...f, deviation: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
@@ -250,7 +250,7 @@ export default function HazopWorksheet() {
               {/* Cause / Consequence / Safeguards */}
               {(["cause","consequence","safeguards"] as const).map(field => (
                 <div key={field}>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{field}</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{field}</label>
                   <textarea
                     value={form[field]}
                     onChange={e => setForm(f => ({ ...f, [field]: e.target.value }))}
@@ -268,21 +268,21 @@ export default function HazopWorksheet() {
               {/* Severity × Likelihood */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Severity (1–5)</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Severity (1–5)</label>
                   <select value={form.severity} onChange={e => setForm(f => ({ ...f, severity: +e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring">
                     {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} — {["Negligible","Minor","Moderate","Major","Catastrophic"][n-1]}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Likelihood (1–5)</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Likelihood (1–5)</label>
                   <select value={form.likelihood} onChange={e => setForm(f => ({ ...f, likelihood: +e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring">
                     {[1,2,3,4,5].map(n => <option key={n} value={n}>{n} — {["Rare","Unlikely","Possible","Likely","Almost Certain"][n-1]}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Risk Score</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Risk Score</p>
                   <ScoreCell s={form.severity} l={form.likelihood} />
                 </div>
               </div>
@@ -290,19 +290,19 @@ export default function HazopWorksheet() {
               {/* Action */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-1">
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Recommended Action</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Recommended Action</label>
                   <textarea value={form.action} onChange={e => setForm(f => ({ ...f, action: e.target.value }))}
                     rows={2} placeholder="e.g. Install low-flow trip on FIC-101 with SIL 1 rating"
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-ring resize-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Action Party</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Action Party</label>
                   <input value={form.actionParty} onChange={e => setForm(f => ({ ...f, actionParty: e.target.value }))}
                     placeholder="e.g. Process Safety Eng."
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Target Date</label>
+                  <label className="block text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Target Date</label>
                   <input type="date" value={form.targetDate} onChange={e => setForm(f => ({ ...f, targetDate: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
                 </div>
@@ -374,7 +374,7 @@ export default function HazopWorksheet() {
                         <td className="px-3 py-2 text-center">
                           <div className={`inline-flex flex-col items-center gap-0.5 px-2 py-1 rounded border ${rl.bg} ${rl.border}`}>
                             <span className={`text-base font-bold font-mono leading-none ${rl.text}`}>{score}</span>
-                            <span className={`text-[9px] font-mono uppercase tracking-wider ${rl.text}/70`}>{rl.label}</span>
+                            <span className={`text-[13px] font-mono uppercase tracking-wider ${rl.text}/70`}>{rl.label}</span>
                           </div>
                           <p className="text-muted-foreground/50 mt-0.5">S{d.severity}×L{d.likelihood}</p>
                         </td>
@@ -385,8 +385,8 @@ export default function HazopWorksheet() {
                         </td>
                         <td className="px-3 py-2 print:hidden">
                           <div className="flex flex-col gap-1">
-                            <button onClick={() => startEdit(d)} className="text-[10px] text-blue-400 hover:text-blue-300">edit</button>
-                            <button onClick={() => remove(d.id)} className="text-[10px] text-red-400 hover:text-red-300"><Trash2 className="w-3 h-3" /></button>
+                            <button onClick={() => startEdit(d)} className="text-[13px] text-blue-400 hover:text-blue-300">edit</button>
+                            <button onClick={() => remove(d.id)} className="text-[13px] text-red-400 hover:text-red-300"><Trash2 className="w-3 h-3" /></button>
                           </div>
                         </td>
                       </tr>
@@ -400,14 +400,14 @@ export default function HazopWorksheet() {
 
         {/* Risk Matrix legend */}
         <div className="rounded-xl border border-border bg-card p-5 print:hidden">
-          <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-wider mb-3">5×5 Risk Matrix — Severity × Likelihood</p>
+          <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-3">5×5 Risk Matrix — Severity × Likelihood</p>
           <div className="grid grid-cols-5 gap-1 max-w-xs">
             {[5,4,3,2,1].map(s =>
               [1,2,3,4,5].map(l => {
                 const score = s * l;
                 const rl = riskLevel(score);
                 return (
-                  <div key={`${s}${l}`} className={`aspect-square rounded flex items-center justify-center text-[10px] font-mono font-bold border ${rl.bg} ${rl.text} ${rl.border}`}>
+                  <div key={`${s}${l}`} className={`aspect-square rounded flex items-center justify-center text-[13px] font-mono font-bold border ${rl.bg} ${rl.text} ${rl.border}`}>
                     {score}
                   </div>
                 );
@@ -418,7 +418,7 @@ export default function HazopWorksheet() {
             {[{ s: 25, l: "Critical ≥15" }, { s: 12, l: "High 9–14" }, { s: 6, l: "Medium 4–8" }, { s: 1, l: "Low 1–3" }].map(x => {
               const rl = riskLevel(x.s);
               return (
-                <span key={x.l} className={`flex items-center gap-1.5 text-[10px] font-mono ${rl.text}`}>
+                <span key={x.l} className={`flex items-center gap-1.5 text-[13px] font-mono ${rl.text}`}>
                   <span className={`w-2.5 h-2.5 rounded-sm border ${rl.bg} ${rl.border}`} />
                   {x.l}
                 </span>
@@ -427,7 +427,7 @@ export default function HazopWorksheet() {
           </div>
           <div className="mt-3 flex items-start gap-2 p-3 rounded-lg border border-orange-500/20 bg-orange-500/5">
             <AlertTriangle className="w-3.5 h-3.5 text-orange-400 mt-0.5 flex-shrink-0" />
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
               HAZOP findings with HIGH or CRITICAL risk scores require a LOPA study to verify that the remaining independent protection layers provide adequate risk reduction to meet your tolerable risk frequency.
               </p>
               <div className="flex items-center gap-2 mt-2">
@@ -440,7 +440,7 @@ export default function HazopWorksheet() {
                   Build Bow-Tie →
                 </a>
               </div>
-              <p className="text-[10px] text-muted-foreground/60 mt-1 hidden">placeholder
+              <p className="text-[13px] text-muted-foreground/60 mt-1 hidden">placeholder
             </p>
           </div>
         </div>

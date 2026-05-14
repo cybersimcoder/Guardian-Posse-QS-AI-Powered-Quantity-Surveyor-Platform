@@ -176,7 +176,7 @@ export default function CronBuilder() {
                   <span className={`font-bold text-sm ${
                     fields[i] && fields[i] !== "*" ? "text-cyan-400" : "text-foreground"
                   }`}>{fields[i] ?? "?"}</span>
-                  <span className="whitespace-pre-line text-[10px] leading-tight">{l}</span>
+                  <span className="whitespace-pre-line text-[13px] leading-tight">{l}</span>
                 </div>
               );
             })}
@@ -205,7 +205,7 @@ export default function CronBuilder() {
               >
                 <div>
                   <div className="text-sm font-medium text-foreground">{p.label}</div>
-                  <div className="text-[10px] text-muted-foreground">{p.desc}</div>
+                  <div className="text-[13px] text-muted-foreground">{p.desc}</div>
                 </div>
                 <code className="text-xs font-mono text-cyan-400 shrink-0 ml-3">{p.expr}</code>
               </button>

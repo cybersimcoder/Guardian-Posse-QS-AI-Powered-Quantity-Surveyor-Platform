@@ -370,13 +370,13 @@ export default function MachinistGCodeTranslator() {
 
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Plain English → G-Code</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Plain English → G-Code</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Plain English → G-Code</h1>
           <p className="text-sm text-muted-foreground">Describe the cut in plain English — get G-code, conversational setup steps, and Mazatrol output</p>
         </div>
 
         <div className="rounded-xl border p-4 space-y-3" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Quick Examples — Click to Load</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: "var(--clr-gold)" }}>Quick Examples — Click to Load</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map(e => (
               <button key={e.label} onClick={() => { setInput(e.text); setResult(null); }}
@@ -389,7 +389,7 @@ export default function MachinistGCodeTranslator() {
         </div>
 
         <div className="space-y-3">
-          <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground block">Describe Your Machining Operation</label>
+          <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground block">Describe Your Machining Operation</label>
           <textarea rows={4} value={input} onChange={e => { setInput(e.target.value); setResult(null); }}
             placeholder='Examples: "Drill a 3/8 hole 2 inches deep at X1.5 Y0.75 with 1/4 peck depth"  ·  "Tap 1/4-20 holes 0.75 deep in aluminum"  ·  "Mill a slot 0.5 wide, 0.25 deep"  ·  "Turn OD 1.5 diameter stock, 3 inches long"'
             className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors resize-none leading-relaxed font-mono" />
@@ -416,7 +416,7 @@ export default function MachinistGCodeTranslator() {
 
             {result.warnings.map((w, i) => (
               <div key={i} className="rounded-xl px-4 py-3 flex items-start gap-3" style={{ background: "var(--clr-gold-bg)", border: "1px solid rgba(212,168,67,0.3)" }}>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 mt-0.5" style={{ color: "var(--clr-gold)" }}>⚠ Verify</span>
+                <span className="text-[13px] font-mono font-bold uppercase tracking-wider shrink-0 mt-0.5" style={{ color: "var(--clr-gold)" }}>⚠ Verify</span>
                 <p className="text-xs font-mono" style={{ color: "var(--clr-gold)" }}>{w}</p>
               </div>
             ))}
@@ -433,13 +433,13 @@ export default function MachinistGCodeTranslator() {
                 </button>
               </div>
 
-              <pre className="w-full rounded-xl p-4 text-[11px] leading-relaxed whitespace-pre font-mono overflow-x-auto border border-border bg-card"
+              <pre className="w-full rounded-xl p-4 text-[13px] leading-relaxed whitespace-pre font-mono overflow-x-auto border border-border bg-card"
                 style={{ color: outTab === "gcode" ? "var(--clr-ok)" : outTab === "mazatrol" ? "var(--clr-gold)" : "#e2e8f0", minHeight: "200px" }}>
                 {outText}
               </pre>
 
               <div className="rounded-xl p-3 border border-dashed border-border">
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                   <span className="font-bold text-foreground">Always dry-run (single-block) first.</span> Verify all coordinates against your part setup before cutting. Tool numbers, work offsets (G54), and speeds are starting points — adjust for your machine, toolholder, and material condition. G83 peck drill; G81 straight drill; G84 rigid tap; G85 bore/ream; G96 CSS turning.
                 </p>
               </div>

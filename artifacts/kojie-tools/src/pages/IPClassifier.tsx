@@ -136,16 +136,16 @@ export default function IPClassifier() {
                 { label: "Hex", value: "0x" + result.hex, color: "text-emerald-400" },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className={`text-sm font-mono font-bold ${k.color}`}>{k.value}</p>
                 </div>
               ))}
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4 space-y-2">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Binary Representation</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Binary Representation</p>
               <p className="text-sm font-mono text-foreground tracking-wider">{result.binary}</p>
-              <div className="flex gap-4 text-[10px] font-mono text-muted-foreground">
+              <div className="flex gap-4 text-[13px] font-mono text-muted-foreground">
                 {input.trim().split(".").map((o, i) => <span key={i} className="w-[72px] text-center">{o}</span>)}
               </div>
               <p className="text-xs font-mono text-muted-foreground mt-2">Reverse PTR: <span className="text-emerald-400">{result.reversePtr}</span></p>
@@ -164,7 +164,7 @@ export default function IPClassifier() {
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">{result.match.desc}</p>
                 <div className="bg-black/30 rounded-lg px-3 py-2">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Firewall Recommendation</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Firewall Recommendation</p>
                   <p className="text-xs text-orange-300">{result.match.firewall}</p>
                 </div>
               </div>

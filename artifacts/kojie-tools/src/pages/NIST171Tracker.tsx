@@ -88,7 +88,7 @@ export default function NIST171Tracker() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="sm:col-span-2 bg-card border border-border rounded-xl p-4">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Self-Assessment Score</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Self-Assessment Score</p>
             <div className="flex items-baseline gap-2">
               <span className={`text-4xl font-mono font-black ${scoreColor}`}>{r.totalScore.toFixed(0)}</span>
               <span className="text-lg text-muted-foreground font-mono">/ {r.totalPossible} ({r.overallPct}%)</span>
@@ -103,7 +103,7 @@ export default function NIST171Tracker() {
             { label: "Families Not Met", value: r.notFamilies, color: "text-red-400" },
           ].map(k => (
             <div key={k.label} className="bg-card border border-border rounded-xl p-4">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
               <p className={`text-3xl font-mono font-bold ${k.color}`}>{k.value}</p>
             </div>
           ))}
@@ -125,7 +125,7 @@ export default function NIST171Tracker() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-foreground">{f.id} {f.name}</p>
-                    <span className="text-[10px] text-muted-foreground font-mono">{f.count} requirements</span>
+                    <span className="text-[13px] text-muted-foreground font-mono">{f.count} requirements</span>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
@@ -138,7 +138,7 @@ export default function NIST171Tracker() {
                 <div className="flex gap-1.5 shrink-0">
                   {(["met", "partial", "not"] as Status[]).map(s => (
                     <button key={s} onClick={e => { e.stopPropagation(); setStatus(f.abbr, s); }}
-                      className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors ${f.s === s ? STATUS_COLORS[s] : "bg-background border-border text-muted-foreground hover:border-border"}`}>
+                      className={`text-[13px] font-mono px-2 py-1 rounded border transition-colors ${f.s === s ? STATUS_COLORS[s] : "bg-background border-border text-muted-foreground hover:border-border"}`}>
                       {STATUS_LABELS[s]}
                     </button>
                   ))}

@@ -235,23 +235,23 @@ function SecurityBanner({ keyReady }: { keyReady: boolean }) {
         <div className="px-4 pb-4 border-t space-y-3" style={{ borderColor: "rgba(0,204,160,0.15)" }}>
           <div className="grid sm:grid-cols-2 gap-3 pt-3">
             <div className="rounded-lg p-3 space-y-1" style={{ background: "rgba(0,204,160,0.06)" }}>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "#f97316" }}>What stays on this device</p>
+              <p className="text-[13px] font-mono font-bold uppercase tracking-wider" style={{ color: "#f97316" }}>What stays on this device</p>
               {["Your canvas answers", "Your profiler responses", "Sensitive IP and ideas", "Personal challenge narratives"].map(t => (
-                <div key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div key={t} className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
                   <Lock className="w-2.5 h-2.5 shrink-0" style={{ color: "#f97316" }} /> {t}
                 </div>
               ))}
             </div>
             <div className="rounded-lg p-3 space-y-1" style={{ background: "var(--clr-gold-bg)", borderColor: "var(--clr-gold-border)" }}>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>What is audit-logged (no PII)</p>
+              <p className="text-[13px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>What is audit-logged (no PII)</p>
               {["Anonymous session ID (UUID, not linked to you)", "Event type (page opened, assessment completed)", "Your archetype result (public category only)", "Timestamp + browser agent string"].map(t => (
-                <div key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div key={t} className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
                   <Eye className="w-2.5 h-2.5 shrink-0" style={{ color: "var(--clr-gold)" }} /> {t}
                 </div>
               ))}
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <p className="text-[13px] text-muted-foreground leading-relaxed">
             Your answers are encrypted with AES-256-GCM before being written to localStorage. The encryption key is generated on this device and never transmitted. Audit logs record that you used the tool — not what you said. Session IDs are random UUIDs with no linkage to your identity unless you choose to share your result.
           </p>
         </div>
@@ -370,7 +370,7 @@ Encrypted on device · Not transmitted to any server
             <div className="flex items-center gap-2">
               <label className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">{f.label}</label>
               {PII_FIELDS.has(f.key) && (
-                <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
+                <span className="flex items-center gap-1 text-[13px] font-mono px-1.5 py-0.5 rounded" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
                   <Lock className="w-2 h-2" /> Encrypted on device
                 </span>
               )}
@@ -403,7 +403,7 @@ Encrypted on device · Not transmitted to any server
         </button>
       </div>
 
-      {saving && <p className="text-[10px] text-muted-foreground font-mono">Encrypting…</p>}
+      {saving && <p className="text-[13px] text-muted-foreground font-mono">Encrypting…</p>}
 
       {brief && (
         <div className="space-y-3">
@@ -413,7 +413,7 @@ Encrypted on device · Not transmitted to any server
               {copied ? <><CheckCircle className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
             </button>
           </div>
-          <pre className="rounded-xl p-4 text-[11px] leading-relaxed text-muted-foreground whitespace-pre-wrap font-mono overflow-auto max-h-80 border border-border bg-card">
+          <pre className="rounded-xl p-4 text-[13px] leading-relaxed text-muted-foreground whitespace-pre-wrap font-mono overflow-auto max-h-80 border border-border bg-card">
             {brief}
           </pre>
         </div>
@@ -514,13 +514,13 @@ function ArchetypeCard({ archetypeKey, discipline, onNavigate }: { archetypeKey:
       <div className="px-6 py-5 space-y-3" style={{ background: `linear-gradient(135deg, ${a.accent}, transparent)` }}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Engineering DNA · Kojie.works</p>
+            <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Engineering DNA · Kojie.works</p>
             <div className="text-3xl mb-1">{a.badge}</div>
             <h3 className="text-2xl font-display font-black text-foreground leading-tight">{a.name}</h3>
             <p className="text-sm mt-1 font-medium leading-snug" style={{ color: a.color }}>{a.tagline}</p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[9px] font-mono text-muted-foreground uppercase">Primary discipline</p>
+            <p className="text-[13px] font-mono text-muted-foreground uppercase">Primary discipline</p>
             <p className="text-xs font-semibold text-foreground mt-0.5 max-w-[140px] text-right leading-tight">{discLabel}</p>
           </div>
         </div>
@@ -529,7 +529,7 @@ function ArchetypeCard({ archetypeKey, discipline, onNavigate }: { archetypeKey:
 
       <div className="px-6 py-5 border-t space-y-5" style={{ borderColor: a.color + "25" }}>
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">Your Kojie Tool Stack</p>
+          <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-3">Your Kojie Tool Stack</p>
           <div className="flex flex-wrap gap-2">
             {a.tools.map(t => (
               <button key={t.path} onClick={() => onNavigate(t.path)}
@@ -542,11 +542,11 @@ function ArchetypeCard({ archetypeKey, discipline, onNavigate }: { archetypeKey:
         </div>
 
         <div className="rounded-xl p-4" style={{ background: a.accent, border: `1px solid ${a.color}25` }}>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-wider mb-2" style={{ color: a.color }}>Your 90-Day Innovation Challenge</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-wider mb-2" style={{ color: a.color }}>Your 90-Day Innovation Challenge</p>
           <p className="text-sm text-foreground leading-relaxed">{a.challenge}</p>
         </div>
 
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
+        <div className="flex items-center gap-2 text-[13px] text-muted-foreground font-mono">
           <Lock className="w-3 h-3" style={{ color: "#f97316" }} />
           Your responses are encrypted on this device. Only your archetype result was audit-logged.
         </div>
@@ -644,12 +644,12 @@ function ProfilerTab({ cryptoKey }: { cryptoKey: CryptoKey | null }) {
         <div className="flex items-start gap-2">
           <h3 className="text-base font-semibold text-foreground leading-snug flex-1">{q.label}</h3>
           {q.pii && (
-            <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
+            <span className="flex items-center gap-1 text-[13px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid rgba(212,168,67,0.25)" }}>
               <Lock className="w-2 h-2" /> Encrypted
             </span>
           )}
           {q.sensitive && (
-            <span className="flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "rgba(129,140,248,0.12)", color: "#818cf8", border: "1px solid rgba(129,140,248,0.25)" }}>
+            <span className="flex items-center gap-1 text-[13px] font-mono px-1.5 py-0.5 rounded shrink-0 mt-0.5" style={{ background: "rgba(129,140,248,0.12)", color: "#818cf8", border: "1px solid rgba(129,140,248,0.25)" }}>
               <Shield className="w-2 h-2" /> Sensitive IP
             </span>
           )}
@@ -737,7 +737,7 @@ export default function IdeaEngineering() {
               <Rocket className="w-4 h-4" style={{ color: "#818cf8" }} />
             </div>
             <div>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: "rgba(129,140,248,0.7)" }}>Innovation Forge · Idea Engineering</p>
+              <p className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: "rgba(129,140,248,0.7)" }}>Innovation Forge · Idea Engineering</p>
             </div>
           </div>
           <h1 className="text-3xl font-display font-black text-foreground leading-tight mb-2">

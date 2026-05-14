@@ -199,14 +199,14 @@ export default function ChilledWaterSystemCalc() {
               <input type="number" value={itKw} onChange={e => setItKw(e.target.value)}
                 placeholder="e.g. 336000 for 336 MW"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Enter total MW × 1000 (e.g. 336 MW = 336,000 kW)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Enter total MW × 1000 (e.g. 336 MW = 336,000 kW)</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">PUE</label>
               <input type="number" value={pue} onChange={e => setPue(e.target.value)}
                 placeholder="1.4" step="0.05" min="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Total facility heat = IT × PUE</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Total facility heat = IT × PUE</p>
             </div>
           </div>
         </div>
@@ -220,14 +220,14 @@ export default function ChilledWaterSystemCalc() {
               <input type="number" value={supplyF} onChange={e => setSupplyF(e.target.value)}
                 placeholder="42" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Typical: 42–50 °F (ASHRAE W1–W4)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Typical: 42–50 °F (ASHRAE W1–W4)</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">CHW Return Temp (°F)</label>
               <input type="number" value={returnF} onChange={e => setReturnF(e.target.value)}
                 placeholder="54" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">ΔT = 10–16 °F typical for large systems</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">ΔT = 10–16 °F typical for large systems</p>
             </div>
             <div className="col-span-2">
               <label className="block text-xs text-muted-foreground mb-1">Heat Transfer Fluid</label>
@@ -250,28 +250,28 @@ export default function ChilledWaterSystemCalc() {
               <input type="number" value={pipeLen} onChange={e => setPipeLen(e.target.value)}
                 placeholder="500"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">One-way distance, plant to farthest AHU/CDU</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">One-way distance, plant to farthest AHU/CDU</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Static Elevation Head (ft)</label>
               <input type="number" value={elevation} onChange={e => setElevation(e.target.value)}
                 placeholder="30"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Vertical rise from plant to highest coil</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Vertical rise from plant to highest coil</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Number of Pumps (parallel)</label>
               <input type="number" value={numPumps} onChange={e => setNumPumps(e.target.value)}
                 placeholder="2" min="1" max="10"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">N+1 → use N+1 pumps. Each pump handles 1/N of flow.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">N+1 → use N+1 pumps. Each pump handles 1/N of flow.</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Pump Hydraulic Efficiency</label>
               <input type="number" value={pumpEff} onChange={e => setPumpEff(e.target.value)}
                 placeholder="0.82" step="0.01" min="0.4" max="0.95"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">0.78–0.88 typical for large centrifugal</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">0.78–0.88 typical for large centrifugal</p>
             </div>
           </div>
         </div>
@@ -298,9 +298,9 @@ export default function ChilledWaterSystemCalc() {
                 { label: "CHW Flow",       val: `${result.gpm.toLocaleString(undefined,{maximumFractionDigits:0})} GPM`, sub: `ΔT = ${result.deltaTF.toFixed(1)} °F` },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                 </div>
               ))}
             </div>
@@ -309,7 +309,7 @@ export default function ChilledWaterSystemCalc() {
             <div className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="px-4 pt-3 pb-2 border-b border-border">
                 <p className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Pipe Sizing — {result.gpm.toLocaleString(undefined,{maximumFractionDigits:0})} GPM Total Flow</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Velocity target: 4–8 ft/s · Friction loss target: ≤ 2.5 ft/100ft · ✅ = within both limits</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">Velocity target: 4–8 ft/s · Friction loss target: ≤ 2.5 ft/100ft · ✅ = within both limits</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
@@ -329,7 +329,7 @@ export default function ChilledWaterSystemCalc() {
                       return (
                         <tr key={p.nom} className={`border-b border-border/50 ${isRec ? "bg-primary/8" : ""}`}>
                           <td className="px-4 py-2 font-mono font-bold text-foreground">
-                            {p.nom}" {isRec && <span className="ml-1 text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded px-1 py-0.5">RECOMMENDED</span>}
+                            {p.nom}" {isRec && <span className="ml-1 text-[13px] font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded px-1 py-0.5">RECOMMENDED</span>}
                           </td>
                           <td className={`px-4 py-2 text-right font-mono ${velOk ? "text-foreground" : "text-red-400"}`}>{p.vel.toFixed(2)}</td>
                           <td className={`px-4 py-2 text-right font-mono ${fricOk ? "text-foreground" : "text-yellow-400"}`}>{p.fric.toFixed(2)}</td>
@@ -357,9 +357,9 @@ export default function ChilledWaterSystemCalc() {
                   { label: "Total Pump kW", val: `${result.pumpKw.toFixed(0)} kW`, sub: "All pumps running" },
                 ].map(c => (
                   <div key={c.label} className="text-center">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                     <p className="text-lg font-bold text-foreground font-display">{c.val}</p>
-                    <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -379,7 +379,7 @@ export default function ChilledWaterSystemCalc() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -389,7 +389,7 @@ export default function ChilledWaterSystemCalc() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 Preliminary sizing only. TDH estimate uses straight-pipe friction plus 30 ft allowance for minor losses — a detailed system curve analysis with valve, fitting, and coil pressure drops is required for equipment specification.
                 Pipe friction uses Darcy-Weisbach with Colebrook-White (ε = 0.00015 ft for Schedule 40 steel).
                 References: <span className="font-mono">ASHRAE Handbook — HVAC Systems & Equipment</span>, <span className="font-mono">ASHRAE 90.4-2022</span>.

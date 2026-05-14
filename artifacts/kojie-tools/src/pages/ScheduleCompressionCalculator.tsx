@@ -178,9 +178,9 @@ export default function ScheduleCompressionCalculator() {
                   { label: "Direct Cost / Day Saved", value: fmtM(pC.cpdDay), sub: "Per calendar day compressed (direct only)", color: "text-foreground" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`text-xl font-bold font-mono mt-1 ${(m as any).color ?? "text-foreground"}`}>{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>
@@ -218,9 +218,9 @@ export default function ScheduleCompressionCalculator() {
                   { label: "Net Schedule Gain",  value: `${fmt1(rFT.netSaved)} days`, sub: "Realistic gain" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-xl font-bold font-mono text-foreground mt-1">{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>

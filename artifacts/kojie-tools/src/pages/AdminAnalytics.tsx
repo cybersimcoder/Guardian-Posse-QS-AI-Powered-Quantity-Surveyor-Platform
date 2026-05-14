@@ -124,7 +124,7 @@ export default function AdminAnalytics() {
               Unlock Dashboard
             </button>
           </div>
-          <p className="text-[10px] text-muted-foreground text-center">CPWE AI · Kojie.works · Admin</p>
+          <p className="text-[13px] text-muted-foreground text-center">CPWE AI · Kojie.works · Admin</p>
         </div>
       </div>
     );
@@ -235,14 +235,14 @@ export default function AdminAnalytics() {
                 <div className="w-full bg-primary/80 rounded-sm transition-all group-hover:bg-primary"
                   style={{ height: `${Math.max(2, (d.count / maxDaily) * 100)}%` }} />
                 {i % 5 === 0 && (
-                  <span className="absolute -bottom-5 text-[8px] text-muted-foreground font-mono whitespace-nowrap">
+                  <span className="absolute -bottom-5 text-[13px] text-muted-foreground font-mono whitespace-nowrap">
                     {d.day.slice(5)}
                   </span>
                 )}
               </div>
             ))}
           </div>
-          <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-6">
+          <div className="flex justify-between text-[13px] text-muted-foreground font-mono mt-6">
             <span>30 days ago</span>
             <span>Today</span>
           </div>
@@ -257,18 +257,18 @@ export default function AdminAnalytics() {
             <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
               {topTools.slice(0, 30).map((t, i) => (
                 <div key={t.tool} className="flex items-center gap-2 group">
-                  <span className="text-[10px] font-mono text-muted-foreground w-4 shrink-0 text-right">{i + 1}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground w-4 shrink-0 text-right">{i + 1}</span>
                   <div className="flex-1 space-y-0.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-foreground truncate">{t.tool}</span>
-                      <span className="text-[11px] font-mono font-bold text-foreground shrink-0">{fmt(t.count)}</span>
+                      <span className="text-[13px] font-mono text-foreground truncate">{t.tool}</span>
+                      <span className="text-[13px] font-mono font-bold text-foreground shrink-0">{fmt(t.count)}</span>
                     </div>
                     <div className="relative h-1.5 bg-muted/40 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${catColor(t.category)} transition-all`}
                         style={{ width: `${pct(t.count, maxToolCount)}%` }} />
                     </div>
                   </div>
-                  <span className="text-[9px] font-mono text-muted-foreground shrink-0 w-12 text-right">{t.uniqueVisitors} uniq</span>
+                  <span className="text-[13px] font-mono text-muted-foreground shrink-0 w-12 text-right">{t.uniqueVisitors} uniq</span>
                 </div>
               ))}
             </div>
@@ -282,12 +282,12 @@ export default function AdminAnalytics() {
                 {byCategory.map(c => (
                   <div key={c.category} className="flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full shrink-0 ${catColor(c.category)}`} />
-                    <span className="text-[11px] font-mono text-foreground flex-1 truncate">{c.category}</span>
+                    <span className="text-[13px] font-mono text-foreground flex-1 truncate">{c.category}</span>
                     <div className="w-24 h-1.5 bg-muted/40 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${catColor(c.category)}`}
                         style={{ width: `${pct(c.count, t?.totalEvents ?? 1)}%` }} />
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground w-10 text-right">{fmt(c.count)}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground w-10 text-right">{fmt(c.count)}</span>
                   </div>
                 ))}
               </div>
@@ -308,7 +308,7 @@ export default function AdminAnalytics() {
                   );
                 })}
               </div>
-              <div className="flex justify-between text-[8px] text-muted-foreground font-mono">
+              <div className="flex justify-between text-[13px] text-muted-foreground font-mono">
                 <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
               </div>
             </section>
@@ -322,9 +322,9 @@ export default function AdminAnalytics() {
                 {recentActivity.map((r, i) => (
                   <div key={i} className="flex items-center gap-2 py-0.5 border-b border-border/20 last:border-0">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0" />
-                    <span className="text-[11px] font-mono text-foreground flex-1 truncate">{r.tool}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground shrink-0">{r.ip ?? "—"}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground shrink-0 w-20 text-right">
+                    <span className="text-[13px] font-mono text-foreground flex-1 truncate">{r.tool}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground shrink-0">{r.ip ?? "—"}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground shrink-0 w-20 text-right">
                       {new Date(r.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
@@ -350,7 +350,7 @@ export default function AdminAnalytics() {
           </div>
         </section>
 
-        <p className="text-[10px] text-muted-foreground text-center font-mono">
+        <p className="text-[13px] text-muted-foreground text-center font-mono">
           CPWE AI · Internal Admin Dashboard · This page is not indexed, not linked from any public page, and requires the ADMIN_KEY to access.
         </p>
       </div>
@@ -367,10 +367,10 @@ function KPICard({ icon, label, value, sub, highlight }: {
     <div className={`rounded-xl border p-4 space-y-1 ${highlight ? "bg-primary/10 border-primary/30" : "bg-card border-border"}`}>
       <div className={`flex items-center gap-1.5 ${highlight ? "text-primary" : "text-muted-foreground"}`}>
         {icon}
-        <span className="text-[9px] font-mono uppercase tracking-wider">{label}</span>
+        <span className="text-[13px] font-mono uppercase tracking-wider">{label}</span>
       </div>
       <div className={`text-2xl font-display font-black ${highlight ? "text-primary" : "text-foreground"}`}>{value}</div>
-      {sub && <div className="text-[9px] text-muted-foreground font-mono">{sub}</div>}
+      {sub && <div className="text-[13px] text-muted-foreground font-mono">{sub}</div>}
     </div>
   );
 }

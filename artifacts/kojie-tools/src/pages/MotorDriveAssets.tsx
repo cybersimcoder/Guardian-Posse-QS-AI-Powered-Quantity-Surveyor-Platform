@@ -175,8 +175,8 @@ export default function MotorDriveAssets() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Motor & Drive Assets</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">INDUSTRIAL MAINTENANCE</span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE</span>
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">INDUSTRIAL MAINTENANCE</span>
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Motor and VFD asset register for industrial facilities. Track nameplate data, efficiency ratings, VFD assignments, next PM dates, and operating status.
@@ -250,7 +250,7 @@ export default function MotorDriveAssets() {
                 { k: "nextPM"   as const, label: "Next PM Date", placeholder: "", type: "date" },
               ].map(({ k, label, placeholder, type }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <input type={type ?? "text"} value={form[k] as string} onChange={e => fld(k, e.target.value)} placeholder={placeholder}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                 </div>
@@ -261,7 +261,7 @@ export default function MotorDriveAssets() {
                 { k: "status" as const, label: "Status", opts: STATUSES },
               ].map(({ k, label, opts }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <select value={form[k] as string} onChange={e => fld(k, e.target.value)}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                     {opts.map(o => <option key={o}>{o}</option>)}
@@ -275,7 +275,7 @@ export default function MotorDriveAssets() {
               <span className="text-sm text-foreground">VFD / Variable Frequency Drive</span>
             </label>
             <div className="space-y-1">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
               <textarea value={form.notes} onChange={e => fld("notes", e.target.value)} rows={2}
                 placeholder="Installation notes, bearing type, grease interval…"
                 className="w-full rounded-lg border border-border bg-background text-sm px-3 py-2 resize-none focus:outline-none focus:border-primary/60 transition-colors" />
@@ -297,7 +297,7 @@ export default function MotorDriveAssets() {
             <div className="bg-muted/40 border-b border-border px-6 py-4 flex items-center gap-2">
               <Wrench className="w-4 h-4 text-primary" />
               <h2 className="font-bold text-sm">Asset Register</h2>
-              <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{motors.length} motors</span>
+              <span className="text-[13px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{motors.length} motors</span>
             </div>
 
             {motors.length === 0 ? (
@@ -320,11 +320,11 @@ export default function MotorDriveAssets() {
                           <Settings className="w-4 h-4 text-primary shrink-0" />
                           <span className="font-mono font-bold text-sm text-foreground">{m.motorId}</span>
                           <span className="text-xs text-muted-foreground truncate hidden sm:block">{m.service}</span>
-                          {m.vfd && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">VFD</span>}
+                          {m.vfd && <span className="text-[13px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">VFD</span>}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${statusColor(m.status)}`}>{m.status}</span>
-                          {m.nextPM && <span className={`text-[10px] font-mono ${pmDueColor(m.nextPM)}`}>{m.nextPM}</span>}
+                          <span className={`px-2 py-0.5 rounded-full text-[13px] font-bold ${statusColor(m.status)}`}>{m.status}</span>
+                          {m.nextPM && <span className={`text-[13px] font-mono ${pmDueColor(m.nextPM)}`}>{m.nextPM}</span>}
                           {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                         </div>
                       </button>
@@ -345,7 +345,7 @@ export default function MotorDriveAssets() {
                               ["Created",  m.createdAt],
                             ].map(([label, value]) => (
                               <div key={label}>
-                                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
+                                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
                                 <p className={`font-medium mt-0.5 ${label === "Eff%" ? effColor : "text-foreground"}`}>{value || "—"}</p>
                               </div>
                             ))}
@@ -390,7 +390,7 @@ export default function MotorDriveAssets() {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Motor ID *</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Motor ID *</label>
                     <select value={pmForm.motorId} onChange={e => fpd("motorId", e.target.value)}
                       className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                       <option value="">— Select motor —</option>
@@ -398,12 +398,12 @@ export default function MotorDriveAssets() {
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Date</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Date</label>
                     <input type="date" value={pmForm.date} onChange={e => fpd("date", e.target.value)}
                       className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">PM Type</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">PM Type</label>
                     <select value={pmForm.type} onChange={e => fpd("type", e.target.value)}
                       className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                       {["Routine Inspection","Greasing","Bearing Replacement","Insulation Test","Vibration Check","VFD Parameter Backup","Overhaul"].map(t => <option key={t}>{t}</option>)}
@@ -415,14 +415,14 @@ export default function MotorDriveAssets() {
                     { k: "insulationR" as const, label: "Insulation R (MΩ)",  placeholder: "500" },
                   ].map(({ k, label, placeholder }) => (
                     <div key={k} className="space-y-1">
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                      <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                       <input value={pmForm[k]} onChange={e => fpd(k, e.target.value)} placeholder={placeholder}
                         className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                     </div>
                   ))}
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Notes / Findings</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Notes / Findings</label>
                   <textarea value={pmForm.notes} onChange={e => fpd("notes", e.target.value)} rows={2}
                     placeholder="Findings, parts replaced, corrective actions taken…"
                     className="w-full rounded-lg border border-border bg-background text-sm px-3 py-2 resize-none focus:outline-none focus:border-primary/60 transition-colors" />
@@ -442,7 +442,7 @@ export default function MotorDriveAssets() {
               <div className="bg-muted/40 border-b border-border px-6 py-4 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-primary" />
                 <h2 className="font-bold text-sm">PM Activity Log</h2>
-                <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{pms.length} records</span>
+                <span className="text-[13px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{pms.length} records</span>
               </div>
 
               {pms.length === 0 ? (
@@ -456,7 +456,7 @@ export default function MotorDriveAssets() {
                     <thead>
                       <tr className="border-b border-border bg-muted/20">
                         {["Motor","Date","Type","Technician","Vibration","Insulation R","Notes",""].map(h => (
-                          <th key={h} className="text-left px-4 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[9px] whitespace-nowrap">{h}</th>
+                          <th key={h} className="text-left px-4 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[13px] whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>

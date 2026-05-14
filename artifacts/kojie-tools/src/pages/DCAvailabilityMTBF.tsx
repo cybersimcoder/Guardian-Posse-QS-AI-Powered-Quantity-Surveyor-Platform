@@ -144,7 +144,7 @@ export default function DCAvailabilityMTBF() {
             </div>
 
             <div className="rounded-xl border border-border overflow-hidden">
-              <div className="grid grid-cols-12 gap-0 text-[10px] font-mono text-muted-foreground uppercase tracking-widest px-3 py-2 bg-muted/20 border-b border-border">
+              <div className="grid grid-cols-12 gap-0 text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-3 py-2 bg-muted/20 border-b border-border">
                 <span className="col-span-3">Component</span>
                 <span className="col-span-2 text-center">MTBF (hr)</span>
                 <span className="col-span-2 text-center">MTTR (hr)</span>
@@ -177,7 +177,7 @@ export default function DCAvailabilityMTBF() {
                   <div className="col-span-3 flex justify-center">
                     <button
                       onClick={() => updateComp(i, "parallel", !c.parallel)}
-                      className={`text-[10px] px-2 py-1 rounded transition-all ${c.parallel ? "bg-primary/20 text-primary border border-primary/40" : "bg-muted/30 text-muted-foreground border border-transparent"}`}
+                      className={`text-[13px] px-2 py-1 rounded transition-all ${c.parallel ? "bg-primary/20 text-primary border border-primary/40" : "bg-muted/30 text-muted-foreground border border-transparent"}`}
                     >
                       {c.parallel ? "Parallel (N+1)" : "Series"}
                     </button>
@@ -188,14 +188,14 @@ export default function DCAvailabilityMTBF() {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground">Series = single path, failure affects system. Parallel = N+1/2N redundant, modeled as 1-(1-A)².</p>
+            <p className="text-[13px] text-muted-foreground">Series = single path, failure affects system. Parallel = N+1/2N redundant, modeled as 1-(1-A)².</p>
           </div>
 
           <div>
             <Label className="text-xs text-muted-foreground mb-1 block">Downtime Cost ($/hr)</Label>
             <Input type="number" min="0" step="any" placeholder="e.g. 10000"
               value={downtimeCostPerHr} onChange={e => setDowntimeCostPerHr(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Ponemon: avg enterprise DC downtime ~$9,000–$17,000/min. Enter your SLA penalty + revenue loss per hour.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Ponemon: avg enterprise DC downtime ~$9,000–$17,000/min. Enter your SLA penalty + revenue loss per hour.</p>
           </div>
 
           {error && (
@@ -235,7 +235,7 @@ export default function DCAvailabilityMTBF() {
                   <div key={c.name} className="px-5 py-3 flex items-center justify-between">
                     <div>
                       <span className="text-sm font-semibold text-foreground">{c.name}</span>
-                      <span className={`ml-2 text-[10px] px-1.5 py-0.5 rounded ${c.parallel ? "bg-primary/10 text-primary" : "bg-muted/30 text-muted-foreground"}`}>
+                      <span className={`ml-2 text-[13px] px-1.5 py-0.5 rounded ${c.parallel ? "bg-primary/10 text-primary" : "bg-muted/30 text-muted-foreground"}`}>
                         {c.parallel ? "Parallel" : "Series"}
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export default function DCAvailabilityMTBF() {
                       <div className={`text-sm font-bold ${(1 - c.availability) * 100 < 0.01 ? "text-emerald-400" : (1 - c.availability) * 100 < 0.1 ? "text-yellow-400" : "text-red-400"}`}>
                         {fmtAvail(c.availability)}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">{fmtDowntime(c.annualDowntimeHr)}/yr</div>
+                      <div className="text-[13px] text-muted-foreground">{fmtDowntime(c.annualDowntimeHr)}/yr</div>
                     </div>
                   </div>
                 ))}
@@ -295,7 +295,7 @@ function Stat({ label, value, primary, colorClass }: { label: string; value: str
   return (
     <div>
       <div className={`text-xl font-bold ${colorClass ?? (primary ? "text-primary" : "text-foreground")}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

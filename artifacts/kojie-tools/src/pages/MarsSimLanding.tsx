@@ -84,7 +84,7 @@ export default function MarsSimLanding() {
             <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Kojie is the world's first AI-powered platform purpose-built for nuclear decommissioning — unifying MARSSIM Final Status Survey management, ALARA dose optimization, and a calculator suite where every result traces directly to the NRC regulation it satisfies. No spreadsheets. No manual WRS. No guesswork.
             </p>
-            <p className="mt-3 text-[11px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70">
+            <p className="mt-3 text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70">
               Verified AI Systems · Powered by Guardian Posse
             </p>
             <div className="flex flex-wrap justify-center gap-4 mt-8">
@@ -175,7 +175,7 @@ export default function MarsSimLanding() {
         {/* ── Data Intelligence Flows & Intelligence Layer ─────────────── */}
         <section className="space-y-10">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                  style={{ borderColor: "#00c8a055", color: "#00c8a0", background: "#00c8a011" }}>
               <Network className="w-3 h-3" /> Data Intelligence Architecture
             </div>
@@ -187,7 +187,7 @@ export default function MarsSimLanding() {
 
           {/* ── FLOW DIAGRAM — Data Intelligence Pipeline ─────────────── */}
           <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#00c8a033" }}>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-primary mb-6">Data Intelligence Flow</p>
+            <p className="text-[13px] font-mono uppercase tracking-widest text-primary mb-6">Data Intelligence Flow</p>
 
             {/* Desktop horizontal pipeline */}
             <div className="hidden md:grid grid-cols-6 gap-2 items-stretch">
@@ -206,8 +206,8 @@ export default function MarsSimLanding() {
                   >
                     {node.icon}
                   </div>
-                  <div className="text-[11px] font-bold text-foreground leading-tight">{node.label}</div>
-                  <div className="text-[10px] text-muted-foreground mt-1 leading-tight">{node.sub}</div>
+                  <div className="text-[13px] font-bold text-foreground leading-tight">{node.label}</div>
+                  <div className="text-[13px] text-muted-foreground mt-1 leading-tight">{node.sub}</div>
                   {i < arr.length - 1 && (
                     <div
                       className="absolute top-7 -right-1 h-px w-2 sm:w-3"
@@ -245,14 +245,14 @@ export default function MarsSimLanding() {
               ))}
             </div>
 
-            <p className="text-[10px] font-mono text-muted-foreground/70 mt-6 pt-4 border-t border-border/40">
+            <p className="text-[13px] font-mono text-muted-foreground/70 mt-6 pt-4 border-t border-border/40">
               Every gate writes a sha-256 receipt to the immutable audit chain · No measurement bypasses validation
             </p>
           </div>
 
           {/* ── INTELLIGENCE LAYER STACK ──────────────────────────────── */}
           <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#a78bfa33" }}>
-            <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#a78bfa" }}>Intelligence Layer</p>
+            <p className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: "#a78bfa" }}>Intelligence Layer</p>
             <h3 className="text-lg font-display font-bold text-foreground mb-1">The Verified-AI Stack — Top to Bottom</h3>
             <p className="text-xs text-muted-foreground mb-6">No layer trusts the layer above without checking it. That's the point.</p>
 
@@ -328,7 +328,7 @@ export default function MarsSimLanding() {
               ].map((m) => (
                 <div key={m.l} className="text-center p-3 rounded-xl bg-background/40 border border-border/40">
                   <div className="text-lg font-mono font-bold" style={{ color: "#00c8a0" }}>{m.v}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{m.l}</div>
+                  <div className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{m.l}</div>
                 </div>
               ))}
             </div>
@@ -338,7 +338,7 @@ export default function MarsSimLanding() {
         {/* Regulation → Calculator mapping */}
         <section className="space-y-8">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                  style={{ borderColor: "#a78bfa55", color: "#a78bfa", background: "#a78bfa11" }}>
               <BookOpen className="w-3 h-3" /> Regulatory Traceability Matrix
             </div>
@@ -377,9 +377,9 @@ export default function MarsSimLanding() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm text-foreground">{r.tool}</span>
-                    <span className="text-[9px] font-mono uppercase" style={{ color: "#d4a843" }}>Open →</span>
+                    <span className="text-[13px] font-mono uppercase" style={{ color: "#d4a843" }}>Open →</span>
                   </div>
-                  <p className="text-[10px] font-mono" style={{ color: "#d4a843cc" }}>{r.reg}</p>
+                  <p className="text-[13px] font-mono" style={{ color: "#d4a843cc" }}>{r.reg}</p>
                   <p className="text-xs text-muted-foreground leading-snug">{r.what}</p>
                 </button>
               ))}
@@ -417,9 +417,9 @@ export default function MarsSimLanding() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm text-foreground">{r.tool}</span>
-                    <span className="text-[9px] font-mono uppercase text-primary">Open →</span>
+                    <span className="text-[13px] font-mono uppercase text-primary">Open →</span>
                   </div>
-                  <p className="text-[10px] font-mono text-primary/80">{r.reg}</p>
+                  <p className="text-[13px] font-mono text-primary/80">{r.reg}</p>
                   <p className="text-xs text-muted-foreground leading-snug">{r.what}</p>
                 </button>
               ))}
@@ -456,9 +456,9 @@ export default function MarsSimLanding() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm text-foreground">{r.tool}</span>
-                    <span className="text-[9px] font-mono uppercase" style={{ color: "#a78bfa" }}>Open →</span>
+                    <span className="text-[13px] font-mono uppercase" style={{ color: "#a78bfa" }}>Open →</span>
                   </div>
-                  <p className="text-[10px] font-mono" style={{ color: "#a78bfacc" }}>{r.reg}</p>
+                  <p className="text-[13px] font-mono" style={{ color: "#a78bfacc" }}>{r.reg}</p>
                   <p className="text-xs text-muted-foreground leading-snug">{r.what}</p>
                 </button>
               ))}
@@ -466,7 +466,7 @@ export default function MarsSimLanding() {
           </div>
 
           <div className="text-center pt-2">
-            <p className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground/70">
+            <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/70">
               Every result is reviewed by the 4-agent AI consensus · Sovereign 144 escalation on disagreement
             </p>
           </div>
@@ -494,7 +494,7 @@ export default function MarsSimLanding() {
               ].map(s => (
                 <div key={s.v} className="text-center p-3 bg-background/40 rounded-xl">
                   <p className="text-lg font-mono font-bold text-primary">{s.v}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{s.l}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{s.l}</p>
                 </div>
               ))}
             </div>
@@ -518,7 +518,7 @@ export default function MarsSimLanding() {
                 onClick={() => setLoc(a.path)}
                 className="text-left p-5 bg-card border border-border rounded-2xl hover:border-primary/30 transition-colors space-y-2 group"
               >
-                <span className="text-[9px] font-mono text-primary uppercase tracking-widest">{a.tag}</span>
+                <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{a.tag}</span>
                 <h3 className="font-bold text-foreground text-sm leading-snug group-hover:text-primary transition-colors">{a.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{a.desc}</p>
                 <span className="text-xs font-medium text-primary">Read guide →</span>

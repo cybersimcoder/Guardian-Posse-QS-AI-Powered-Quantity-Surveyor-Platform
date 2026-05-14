@@ -151,13 +151,13 @@ export default function DCLoadBankSizing() {
               <Label className="text-xs text-muted-foreground mb-1 block">Generator Rated kW Output</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 1000"
                 value={genKw} onChange={e => setGenKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Prime or standby kW from nameplate (not kVA).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Prime or standby kW from nameplate (not kVA).</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Generator Power Factor</Label>
               <Input type="number" min="0.6" max="1" step="0.01" placeholder="e.g. 0.8"
                 value={pf} onChange={e => setPf(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typically 0.8 — check generator nameplate.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typically 0.8 — check generator nameplate.</p>
             </div>
           </div>
 
@@ -171,7 +171,7 @@ export default function DCLoadBankSizing() {
                 <option key={k} value={k}>{v.label}</option>
               ))}
             </select>
-            <p className="text-[10px] text-muted-foreground mt-1">{PROTOCOLS[protocol].desc}</p>
+            <p className="text-[13px] text-muted-foreground mt-1">{PROTOCOLS[protocol].desc}</p>
           </div>
 
           {protocol === "custom" && (
@@ -179,7 +179,7 @@ export default function DCLoadBankSizing() {
               <Label className="text-xs text-muted-foreground mb-1 block">Step Percentages (comma-separated)</Label>
               <Input type="text" placeholder="e.g. 25,50,75,100"
                 value={customSteps} onChange={e => setCustomSteps(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Ascending order, max 100%. E.g. 25,50,75,100</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Ascending order, max 100%. E.g. 25,50,75,100</p>
             </div>
           )}
 
@@ -187,7 +187,7 @@ export default function DCLoadBankSizing() {
             <Label className="text-xs text-muted-foreground mb-1 block">Day Tank Capacity (gallons) — optional</Label>
             <Input type="number" min="0" step="any" placeholder="e.g. 2000"
               value={tankGal} onChange={e => setTankGal(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Used to check adequacy for the 72-hour test.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Used to check adequacy for the 72-hour test.</p>
           </div>
 
           {error && (
@@ -239,7 +239,7 @@ export default function DCLoadBankSizing() {
                         <div><span className="text-muted-foreground">kVAR: </span><span className="font-semibold text-foreground">{s.bankKvar.toFixed(0)}</span></div>
                         <div><span className="text-muted-foreground">Fuel: </span><span className="font-semibold text-foreground">{s.fuelGph.toFixed(1)} gal/hr</span></div>
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">Cumulative fuel at end of step: {s.cumFuelGal.toFixed(0)} gal</p>
+                      <p className="text-[13px] text-muted-foreground mt-1">Cumulative fuel at end of step: {s.cumFuelGal.toFixed(0)} gal</p>
                     </div>
                   </div>
                 ))}
@@ -279,7 +279,7 @@ function Stat({ label, value, primary }: { label: string; value: string; primary
   return (
     <div>
       <div className={`text-2xl font-bold ${primary ? "text-primary" : "text-foreground"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

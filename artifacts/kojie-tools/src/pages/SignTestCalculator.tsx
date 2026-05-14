@@ -236,7 +236,7 @@ export default function SignTestCalculator() {
               placeholder="Enter measurements separated by commas, spaces, or new lines&#10;e.g. 210, 180, 4800, 320, 450, 2100, 88, 340, 290, 5100"
               className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 placeholder:text-muted-foreground/50 font-mono resize-none"
             />
-            <p className="text-[11px] text-muted-foreground">Include all measurements from the survey unit (including those near zero). Background measurements go in the WRS calculator.</p>
+            <p className="text-[13px] text-muted-foreground">Include all measurements from the survey unit (including those near zero). Background measurements go in the WRS calculator.</p>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-5">
@@ -246,7 +246,7 @@ export default function SignTestCalculator() {
                 type="number" value={dcglW} onChange={e => setDcglW(e.target.value)} min="1"
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
               />
-              <p className="text-[11px] text-muted-foreground">Sign Test counts measurements above this value</p>
+              <p className="text-[13px] text-muted-foreground">Sign Test counts measurements above this value</p>
             </div>
 
             <div className="space-y-1.5">
@@ -255,7 +255,7 @@ export default function SignTestCalculator() {
                 type="number" value={dcglEmc} onChange={e => setDcglEmc(e.target.value)} min="1"
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
               />
-              <p className="text-[11px] text-muted-foreground">Shown separately — any single measurement above this requires immediate HP notification</p>
+              <p className="text-[13px] text-muted-foreground">Shown separately — any single measurement above this requires immediate HP notification</p>
             </div>
           </div>
 
@@ -306,7 +306,7 @@ export default function SignTestCalculator() {
               ].map(s => (
                 <div key={s.label} className={`bg-card border rounded-xl p-4 text-center ${s.highlight ? "border-destructive/30" : "border-border"}`}>
                   <p className="text-2xl font-display font-bold text-foreground">{s.value}</p>
-                  <p className="text-[10px] text-muted-foreground mt-1 leading-tight">{s.label}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1 leading-tight">{s.label}</p>
                 </div>
               ))}
             </div>

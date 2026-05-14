@@ -155,24 +155,24 @@ function FracConverter() {
 
   return (
     <div className="rounded-xl border border-border p-4 bg-card">
-      <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Quick Converter · Fraction ↔ Decimal ↔ mm</p>
+      <p className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">Quick Converter · Fraction ↔ Decimal ↔ mm</p>
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Fraction</label>
+          <label className="text-[13px] font-mono text-muted-foreground uppercase mb-1 block">Fraction</label>
           <input value={frac} onChange={e => onFrac(e.target.value)} placeholder="3/8" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground font-mono focus:outline-none focus:border-primary/60" />
         </div>
         <div>
-          <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Decimal (in)</label>
+          <label className="text-[13px] font-mono text-muted-foreground uppercase mb-1 block">Decimal (in)</label>
           <input value={dec} onChange={e => onDec(e.target.value)} placeholder="0.3750" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground font-mono focus:outline-none focus:border-primary/60" />
         </div>
         <div>
-          <label className="text-[10px] font-mono text-muted-foreground uppercase mb-1 block">Millimeters</label>
+          <label className="text-[13px] font-mono text-muted-foreground uppercase mb-1 block">Millimeters</label>
           <input value={mm} readOnly placeholder="9.525" className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm font-mono focus:outline-none cursor-default" style={{ color: "var(--clr-ok)" }} />
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {["1/64","1/32","1/16","3/32","1/8","5/32","3/16","7/32","1/4","5/16","3/8","7/16","1/2","9/16","5/8","11/16","3/4","13/16","7/8","15/16","1"].map(f => (
-          <button key={f} onClick={() => onFrac(f)} className="px-2 py-0.5 rounded text-[10px] font-mono bg-primary/10 text-primary hover:bg-primary/20 transition-colors">{f}</button>
+          <button key={f} onClick={() => onFrac(f)} className="px-2 py-0.5 rounded text-[13px] font-mono bg-primary/10 text-primary hover:bg-primary/20 transition-colors">{f}</button>
         ))}
       </div>
     </div>
@@ -203,7 +203,7 @@ export default function MachinistTapDrill() {
     return { nums, lets };
   }, [search]);
 
-  const thClass = "px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-left whitespace-nowrap";
+  const thClass = "px-3 py-2 text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground text-left whitespace-nowrap";
   const tdClass = "px-3 py-2.5 text-xs font-mono text-foreground border-t border-border/50";
   const hiClass = "px-3 py-2.5 text-xs font-mono font-bold border-t border-border/50";
 
@@ -213,7 +213,7 @@ export default function MachinistTapDrill() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-5">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Tap & Drill Master</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Tap & Drill Master</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Tap & Drill Size Chart</h1>
           <p className="text-sm text-muted-foreground">UNC · UNF · Metric · Number Drills · Letter Drills · Fraction ↔ Decimal ↔ mm</p>
         </div>
@@ -276,7 +276,7 @@ export default function MachinistTapDrill() {
               </table>
             </div>
             <div className="px-4 py-2 bg-card/50 border-t border-border">
-              <p className="text-[10px] font-mono text-muted-foreground">UNC = Coarse · UNF = Fine (teal) · Tap drill = {engagement}% thread engagement · Use 50% in hard materials (stainless, titanium, tool steel)</p>
+              <p className="text-[13px] font-mono text-muted-foreground">UNC = Coarse · UNF = Fine (teal) · Tap drill = {engagement}% thread engagement · Use 50% in hard materials (stainless, titanium, tool steel)</p>
             </div>
           </div>
         )}
@@ -314,7 +314,7 @@ export default function MachinistTapDrill() {
               </table>
             </div>
             <div className="px-4 py-2 bg-card/50 border-t border-border">
-              <p className="text-[10px] font-mono text-muted-foreground">Tap drill = {engagement}% thread engagement · ISO metric · Standard and fine pitch included</p>
+              <p className="text-[13px] font-mono text-muted-foreground">Tap drill = {engagement}% thread engagement · ISO metric · Standard and fine pitch included</p>
             </div>
           </div>
         )}
@@ -323,7 +323,7 @@ export default function MachinistTapDrill() {
           <div className="grid sm:grid-cols-2 gap-5">
             <div className="rounded-xl border border-border overflow-hidden">
               <div className="px-4 py-2 bg-card border-b border-border">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Number Drills — #{allDrills.nums.length} shown</p>
+                <p className="text-[13px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Number Drills — #{allDrills.nums.length} shown</p>
               </div>
               <div className="overflow-y-auto max-h-[50vh]">
                 <table className="w-full">
@@ -344,7 +344,7 @@ export default function MachinistTapDrill() {
             </div>
             <div className="rounded-xl border border-border overflow-hidden">
               <div className="px-4 py-2 bg-card border-b border-border">
-                <p className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Letter Drills A–Z</p>
+                <p className="text-[13px] font-mono font-bold uppercase tracking-wider" style={{ color: "var(--clr-gold)" }}>Letter Drills A–Z</p>
               </div>
               <table className="w-full">
                 <thead className="bg-card">

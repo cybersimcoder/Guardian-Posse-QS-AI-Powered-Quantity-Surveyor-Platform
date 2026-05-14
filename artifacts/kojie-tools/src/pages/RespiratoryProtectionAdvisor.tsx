@@ -221,7 +221,7 @@ export default function RespiratoryProtectionAdvisor() {
 
             {/* Nuclide selector */}
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1 block">Radionuclide (DAC from 10 CFR 20 App B)</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">Radionuclide (DAC from 10 CFR 20 App B)</label>
               <select
                 value={selectedNuclide}
                 onChange={e => { setSelectedNuclide(e.target.value); trackCalcUse("respiratory-protection-advisor"); }}
@@ -232,7 +232,7 @@ export default function RespiratoryProtectionAdvisor() {
                 ))}
               </select>
               {dac && (
-                <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
                   <div className="rounded border border-border/50 bg-background/50 px-2 py-1.5">
                     <div className="text-muted-foreground">DAC (10 CFR 20 App B)</div>
                     <div className="text-foreground font-bold">{dacDisplay} μCi/mL</div>
@@ -253,7 +253,7 @@ export default function RespiratoryProtectionAdvisor() {
 
             {/* Input mode toggle */}
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1.5 block">Input Method</label>
+              <label className="text-[13px] text-muted-foreground mb-1.5 block">Input Method</label>
               <div className="flex rounded-lg border border-border overflow-hidden text-xs">
                 <button
                   className={`flex-1 py-2 font-mono transition-colors ${inputMode === "conc" ? "bg-primary/20 text-primary" : "text-muted-foreground hover:bg-muted/20"}`}
@@ -268,7 +268,7 @@ export default function RespiratoryProtectionAdvisor() {
 
             {inputMode === "conc" ? (
               <div>
-                <label className="text-[11px] text-muted-foreground mb-1 block">Measured Air Concentration (μCi/mL)</label>
+                <label className="text-[13px] text-muted-foreground mb-1 block">Measured Air Concentration (μCi/mL)</label>
                 <input
                   type="text" inputMode="decimal"
                   value={airConc}
@@ -276,11 +276,11 @@ export default function RespiratoryProtectionAdvisor() {
                   placeholder="e.g. 1.5e-8"
                   className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">From Air Sample Calculator output or HP field badge pump result.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">From Air Sample Calculator output or HP field badge pump result.</p>
               </div>
             ) : (
               <div>
-                <label className="text-[11px] text-muted-foreground mb-1 block">DAC Fraction (dimensionless × DAC)</label>
+                <label className="text-[13px] text-muted-foreground mb-1 block">DAC Fraction (dimensionless × DAC)</label>
                 <input
                   type="number" step="any" min="0"
                   value={dacFracInput}
@@ -288,25 +288,25 @@ export default function RespiratoryProtectionAdvisor() {
                   placeholder="e.g. 2.5"
                   className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">1.0 = concentration equal to the DAC. From air sample report.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">1.0 = concentration equal to the DAC. From air sample report.</p>
               </div>
             )}
 
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1 block">Work Duration (hours)</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">Work Duration (hours)</label>
               <input
                 type="number" step="0.5" min="0" max="24"
                 value={workHours}
                 onChange={e => setWorkHours(e.target.value)}
                 className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Used to calculate accumulated DAC-Hours per 10 CFR 835.209(c).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Used to calculate accumulated DAC-Hours per 10 CFR 835.209(c).</p>
             </div>
           </div>
 
           {/* DAC-Hours summary */}
           {result && result.dacHours !== null && (
-            <div className="rounded-xl border border-border/50 bg-card/60 p-4 text-[11px] font-mono space-y-1">
+            <div className="rounded-xl border border-border/50 bg-card/60 p-4 text-[13px] font-mono space-y-1">
               <div className="flex justify-between"><span className="text-muted-foreground">DAC Fraction</span><span className="text-foreground font-bold">{result.dacFrac.toFixed(4)} × DAC</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">DAC-Hours (without respirator)</span><span className={result.dacHours >= 12 ? "text-red-400 font-bold" : result.dacHours >= 2 ? "text-orange-400 font-bold" : "text-foreground font-bold"}>{result.dacHours.toFixed(3)} DAC-hr</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Annual budget used (2000 DAC-hr = 1 ALI)</span><span className="text-muted-foreground">{((result.dacHours / 2000) * 100).toFixed(3)}%</span></div>
@@ -323,10 +323,10 @@ export default function RespiratoryProtectionAdvisor() {
               <div className={`rounded-xl border p-5 space-y-2 ${result.protection.bg}`}>
                 <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Protection Determination</h2>
                 <div className={`text-lg font-bold font-mono leading-tight ${result.protection.color}`}>{result.protection.level}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{result.protection.rationale}</p>
-                <p className="text-[10px] text-muted-foreground/60">{result.protection.ref}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{result.protection.rationale}</p>
+                <p className="text-[13px] text-muted-foreground/60">{result.protection.ref}</p>
                 {result.protection.required && (
-                  <div className="mt-2 rounded border border-current/20 px-3 py-2 text-[11px]">
+                  <div className="mt-2 rounded border border-current/20 px-3 py-2 text-[13px]">
                     <span className="text-muted-foreground">Minimum required APF: </span>
                     <span className={`font-bold text-base ${result.protection.color}`}>{result.protection.minAPF}</span>
                   </div>
@@ -344,8 +344,8 @@ export default function RespiratoryProtectionAdvisor() {
                           <span className={`text-xs font-bold font-mono ${r.color}`}>{r.name}</span>
                           <span className={`text-xs font-mono ${r.color}`}>APF = {r.apf}</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground">{r.desc}</p>
-                        <ul className="text-[10px] text-muted-foreground/70 space-y-0.5 mt-1">
+                        <p className="text-[13px] text-muted-foreground">{r.desc}</p>
+                        <ul className="text-[13px] text-muted-foreground/70 space-y-0.5 mt-1">
                           {r.notes.map((n, i) => <li key={i}>• {n}</li>)}
                         </ul>
                       </div>
@@ -357,7 +357,7 @@ export default function RespiratoryProtectionAdvisor() {
               {/* Effective conc table */}
               <div className="rounded-xl border border-border/50 bg-card/50 p-4">
                 <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Effective DAC Fraction Inside Each Respirator</h2>
-                <div className="space-y-1 text-[11px] font-mono">
+                <div className="space-y-1 text-[13px] font-mono">
                   {result.concInside.map(r => {
                     const eff = r.effDacFrac;
                     const color = eff >= 1 ? "text-red-400" : eff >= 0.1 ? "text-orange-400" : eff >= 0.01 ? "text-yellow-400" : "text-green-400";
@@ -371,12 +371,12 @@ export default function RespiratoryProtectionAdvisor() {
                     );
                   })}
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-2">Target: effective concentration inside respirator &lt; 0.1 × DAC (NRC RG 8.15 §C.1). ✓ = adequate protection for target level.</p>
+                <p className="text-[13px] text-muted-foreground mt-2">Target: effective concentration inside respirator &lt; 0.1 × DAC (NRC RG 8.15 §C.1). ✓ = adequate protection for target level.</p>
               </div>
 
               <div className="flex justify-end">
                 <button
-                  className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
+                  className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
                   onClick={() => {
                     const txt = `Respiratory Protection Advisor — OSHA 29 CFR 1910.134 / 10 CFR 20 App B / NRC RG 8.15\nNuclide=${selectedNuclide} | DAC=${dacDisplay} μCi/mL | DAC fraction=${dacFracForContext} | Min APF=${result.protection.minAPF} | ${result.protection.level}\n${PLATFORM_URL}/kojie-tools/respiratory-protection-advisor`;
                     navigator.clipboard.writeText(txt);
@@ -404,7 +404,7 @@ export default function RespiratoryProtectionAdvisor() {
           FORMULA & REGULATORY REFERENCE — OSHA 29 CFR 1910.134 / 10 CFR 20 App B
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-4">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-4">
             <div>
               <p className="text-foreground font-bold mb-1">DAC Fraction (10 CFR 20 App B)</p>
               <p>DAC fraction = measured air conc (μCi/mL) / DAC (μCi/mL)</p>

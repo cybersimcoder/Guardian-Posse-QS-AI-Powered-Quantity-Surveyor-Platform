@@ -19,7 +19,7 @@ const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
 const danger = "#ef6b6b";
-const muted = "rgba(255,255,255,0.65)";
+const muted = "rgba(255,255,255,0.78)";
 
 const SEED: Task[] = [
   { id: "t1", name: "Pre-job dose mapping",     doseRate_mremh: 2,   duration_h: 4, workers: 2, prereqs: [],         alaraTier: "AL-0" },
@@ -107,7 +107,7 @@ export default function CollectiveDoseSequencer() {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                style={{ borderColor: `${gold}55`, color: gold, background: `${gold}11` }}>
             <GitBranch className="w-3 h-3" /> Hot Cell Math · Innovation Series
           </div>
@@ -133,7 +133,7 @@ export default function CollectiveDoseSequencer() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] font-mono uppercase tracking-wide" style={{ color: muted }}>
+                <tr className="text-[13px] font-mono uppercase tracking-wide" style={{ color: muted }}>
                   <th className="text-left py-2 px-2">Name</th>
                   <th className="text-right py-2 px-2">Dose-rate (mrem/h)</th>
                   <th className="text-right py-2 px-2">Duration (h)</th>
@@ -149,7 +149,7 @@ export default function CollectiveDoseSequencer() {
                     <td className="py-1.5 px-2">
                       <input value={t.name} onChange={e => updateTask(t.id, { name: e.target.value })}
                         className="w-full bg-transparent text-foreground" />
-                      <span className="text-[9px] font-mono" style={{ color: muted }}>id: {t.id}</span>
+                      <span className="text-[13px] font-mono" style={{ color: muted }}>id: {t.id}</span>
                     </td>
                     <td className="py-1.5 px-2 text-right">
                       <input type="number" step="any" value={t.doseRate_mremh}
@@ -170,7 +170,7 @@ export default function CollectiveDoseSequencer() {
                       <input value={t.prereqs.join(",")}
                         onChange={e => updateTask(t.id, { prereqs: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })}
                         placeholder="t1,t2"
-                        className="w-28 bg-background/40 border rounded px-2 py-1 text-[11px] font-mono" style={{ borderColor: border }} />
+                        className="w-28 bg-background/40 border rounded px-2 py-1 text-[13px] font-mono" style={{ borderColor: border }} />
                     </td>
                     <td className="py-1.5 px-2">
                       <select value={t.alaraTier} onChange={e => updateTask(t.id, { alaraTier: e.target.value as Task["alaraTier"] })}
@@ -207,11 +207,11 @@ export default function CollectiveDoseSequencer() {
                   <div className="text-xs font-mono font-bold w-6 text-right" style={{ color: teal }}>{i + 1}</div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm text-foreground truncate">{t.name}</div>
-                    <div className="text-[10px] font-mono" style={{ color: muted }}>
+                    <div className="text-[13px] font-mono" style={{ color: muted }}>
                       {t.doseRate_mremh} mrem/h × {t.duration_h} h × {t.workers}w = <b style={{ color: gold }}>{(t.doseRate_mremh * t.duration_h * t.workers).toFixed(1)} person-mrem</b>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border"
+                  <span className="text-[13px] font-mono uppercase px-1.5 py-0.5 rounded border"
                     style={{ color: tierColor(t.alaraTier), borderColor: `${tierColor(t.alaraTier)}55` }}>{t.alaraTier}</span>
                 </div>
               ))}
@@ -224,27 +224,27 @@ export default function CollectiveDoseSequencer() {
             </h2>
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-background/40 border" style={{ borderColor: border }}>
-                <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>Optimized total</div>
+                <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>Optimized total</div>
                 <div className="text-2xl font-mono font-bold" style={{ color: teal }}>{result.total.toFixed(1)}</div>
-                <div className="text-[10px] font-mono" style={{ color: muted }}>person-mrem</div>
+                <div className="text-[13px] font-mono" style={{ color: muted }}>person-mrem</div>
               </div>
               <div className="p-3 rounded-lg bg-background/40 border" style={{ borderColor: border }}>
-                <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>As-listed baseline</div>
+                <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>As-listed baseline</div>
                 <div className="text-2xl font-mono font-bold" style={{ color: muted }}>{baseline.toFixed(1)}</div>
-                <div className="text-[10px] font-mono" style={{ color: muted }}>person-mrem</div>
+                <div className="text-[13px] font-mono" style={{ color: muted }}>person-mrem</div>
               </div>
               <div className="col-span-2 p-3 rounded-lg border" style={{ borderColor: `${gold}55`, background: `${gold}11` }}>
-                <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>Schedule ↔ baseline (sanity check)</div>
+                <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>Schedule ↔ baseline (sanity check)</div>
                 <div className="text-2xl font-mono font-bold" style={{ color: gold }}>
                   Δ {savings >= 0 ? "−" : "+"}{Math.abs(savings).toFixed(2)} %
                 </div>
-                <div className="text-[10px] font-mono mt-1" style={{ color: muted }}>
+                <div className="text-[13px] font-mono mt-1" style={{ color: muted }}>
                   For static dose-rates, Δ should be 0.00 % (order-invariant). Non-zero Δ here only reflects dropped tasks from a prerequisite cycle — see warning above. Use the schedule as your defensible execution order; the ledger as your audit-trail.
                 </div>
               </div>
             </div>
             <div className="pt-2">
-              <div className="text-[10px] font-mono uppercase mb-1" style={{ color: muted }}>Cumulative dose-up build</div>
+              <div className="text-[13px] font-mono uppercase mb-1" style={{ color: muted }}>Cumulative dose-up build</div>
               <div className="flex items-end gap-1 h-20 border-t border-l p-1" style={{ borderColor: border }}>
                 {result.cumulative.map((c, i) => {
                   const h = (c / Math.max(1, result.total)) * 100;

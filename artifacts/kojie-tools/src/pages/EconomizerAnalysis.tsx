@@ -198,14 +198,14 @@ export default function EconomizerAnalysis() {
               <input type="number" value={loadTons} onChange={e => setLoadTons(e.target.value)}
                 placeholder="e.g. 95000"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">From Cooling Tower Sizing or CHW System Calculator</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">From Cooling Tower Sizing or CHW System Calculator</p>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs text-muted-foreground mb-1">CWS Supply Temp (°F) <span className="text-[10px] text-muted-foreground">(waterside only)</span></label>
+              <label className="block text-xs text-muted-foreground mb-1">CWS Supply Temp (°F) <span className="text-[13px] text-muted-foreground">(waterside only)</span></label>
               <input type="number" value={cwsSupplyF} onChange={e => setCwsSupplyF(e.target.value)}
                 placeholder="85" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Determines free cooling threshold for waterside economizer</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Determines free cooling threshold for waterside economizer</p>
             </div>
           </div>
         </div>
@@ -222,7 +222,7 @@ export default function EconomizerAnalysis() {
               <button key={t.key} onClick={() => setEcoType(t.key)}
                 className={`text-left p-3 rounded-xl border transition-colors ${ecoType === t.key ? "border-primary/40 bg-primary/8" : "border-border bg-card/50 hover:border-primary/20"}`}>
                 <p className={`text-xs font-bold mb-1 ${ecoType === t.key ? "text-primary" : "text-foreground"}`}>{t.label}</p>
-                <p className="text-[10px] text-muted-foreground leading-snug">{t.desc}</p>
+                <p className="text-[13px] text-muted-foreground leading-snug">{t.desc}</p>
               </button>
             ))}
           </div>
@@ -252,7 +252,7 @@ export default function EconomizerAnalysis() {
               <input type="number" value={chillerCop} onChange={e => setChillerCop(e.target.value)}
                 placeholder="6.0" step="0.1" min="1" max="12"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">5–7 typical centrifugal · 3–4 for air-cooled DX</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">5–7 typical centrifugal · 3–4 for air-cooled DX</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Electricity Rate ($/kWh)</label>
@@ -265,7 +265,7 @@ export default function EconomizerAnalysis() {
               <input type="number" value={capCostPer} onChange={e => setCapCostPer(e.target.value)}
                 placeholder="150" step="10"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Waterside: $100–200/ton · Airside: $50–120/ton · Indirect: $120–250/ton</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Waterside: $100–200/ton · Airside: $50–120/ton · Indirect: $120–250/ton</p>
             </div>
           </div>
         </div>
@@ -292,22 +292,22 @@ export default function EconomizerAnalysis() {
                 { label: "Mech. Cooling",   val: fmt(result.mechCoolHrs),    unit: "hrs/yr", color: "text-red-400" },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className={`text-xl font-bold font-display ${c.color}`}>{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.unit}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.unit}</p>
                 </div>
               ))}
             </div>
 
             {/* Annual hours bar */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Annual Operating Mode — {result.climate}</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Annual Operating Mode — {result.climate}</p>
               <div className="flex h-6 rounded-full overflow-hidden gap-0.5">
                 <div className="bg-green-500/70" style={{ width: `${(result.freeCoolHrs / 8760 * 100).toFixed(1)}%` }} title={`Free: ${fmt(result.freeCoolHrs)} hrs`} />
                 <div className="bg-yellow-500/70" style={{ width: `${(result.partialCoolHrs / 8760 * 100).toFixed(1)}%` }} title={`Partial: ${fmt(result.partialCoolHrs)} hrs`} />
                 <div className="bg-red-500/40 flex-1" title={`Mechanical: ${fmt(result.mechCoolHrs)} hrs`} />
               </div>
-              <div className="flex gap-4 text-[10px] text-muted-foreground">
+              <div className="flex gap-4 text-[13px] text-muted-foreground">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-green-500/70 inline-block" />Free {(result.freeCoolHrs / 8760 * 100).toFixed(1)}%</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-yellow-500/70 inline-block" />Partial {(result.partialCoolHrs / 8760 * 100).toFixed(1)}%</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-red-500/40 inline-block" />Mechanical {(result.mechCoolHrs / 8760 * 100).toFixed(1)}%</span>
@@ -327,9 +327,9 @@ export default function EconomizerAnalysis() {
                   { label: "Simple Payback",       val: result.paybackYrs < 50 ? `${result.paybackYrs.toFixed(1)} yrs` : "N/A", sub: "cap cost ÷ annual savings" },
                 ].map(c => (
                   <div key={c.label}>
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                     <p className="text-lg font-bold text-primary font-display">{c.val}</p>
-                    <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -339,7 +339,7 @@ export default function EconomizerAnalysis() {
             {climateId === "abilene-tx" && (
               <div className="flex gap-2.5 p-3 rounded-xl border border-primary/20 bg-primary/5">
                 <Sun className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Abilene/West Texas context:</strong> The 2B climate zone offers significant waterside economizer potential — 
                   roughly {fmt(result.freeCoolHrs)} hours per year where the cooling tower alone can serve the load without 
                   running chillers. Combined with on-site BESS and the region's strong wind resource, the Crusoe-scale 
@@ -362,7 +362,7 @@ export default function EconomizerAnalysis() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -372,7 +372,7 @@ export default function EconomizerAnalysis() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 Climate bin hours are approximate ASHRAE 169-2021 representative values.
                 Waterside threshold = CWS supply − 5 °F approach. Economizer pump/fan energy estimated at 5% of full chiller power.
                 CO₂ factor: 0.386 kg/kWh (US EPA eGRID national average).

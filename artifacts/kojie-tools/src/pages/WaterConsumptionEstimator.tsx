@@ -149,7 +149,7 @@ export default function WaterConsumptionEstimator() {
         {/* Inputs from cooling tower */}
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 flex items-start gap-2">
           <Info className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Use the <a href={`${BASE}cooling-tower-sizing`} className="text-primary hover:underline">Cooling Tower Sizing Calculator</a> to obtain
             makeup water (GPM) and blowdown (GPM) values, then paste them here.
           </p>
@@ -163,28 +163,28 @@ export default function WaterConsumptionEstimator() {
               <input type="number" value={makeupGpm} onChange={e => setMakeupGpm(e.target.value)}
                 placeholder="e.g. 2800"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Evaporation + blowdown + drift from cooling tower</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Evaporation + blowdown + drift from cooling tower</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Blowdown Flow (GPM)</label>
               <input type="number" value={blowdownGpm} onChange={e => setBlowdownGpm(e.target.value)}
                 placeholder="0"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">From cooling tower water balance (informational)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">From cooling tower water balance (informational)</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">IT Load (MW)</label>
               <input type="number" value={itMw} onChange={e => setItMw(e.target.value)}
                 placeholder="336"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">For WUE calculation (L/kWh)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">For WUE calculation (L/kWh)</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Water Rate ($/kgal)</label>
               <input type="number" value={waterRate} onChange={e => setWaterRate(e.target.value)}
                 placeholder="3.00" step="0.25"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Abilene industrial water: $2.50–4.00/kgal (2024)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Abilene industrial water: $2.50–4.00/kgal (2024)</p>
             </div>
           </div>
         </div>
@@ -197,7 +197,7 @@ export default function WaterConsumptionEstimator() {
               <button key={k} onClick={() => setSourceKey(k)}
                 className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors ${sourceKey === k ? "border-primary/50 bg-primary/8" : "border-border bg-card/50 hover:border-primary/20"}`}>
                 <p className={`text-xs font-bold ${sourceKey === k ? "text-primary" : "text-foreground"}`}>{v.label}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{v.notes}</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{v.notes}</p>
               </button>
             ))}
           </div>
@@ -235,9 +235,9 @@ export default function WaterConsumptionEstimator() {
                 { label: "WUE",                val: `${(result.waterM3PerMwh * 1000).toFixed(3)} L/kWh`, sub: "Water usage effectiveness" },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                 </div>
               ))}
             </div>
@@ -265,7 +265,7 @@ export default function WaterConsumptionEstimator() {
             {/* WUE context */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-2">
               <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">WUE Benchmarking</h3>
-              <p className="text-[10px] text-muted-foreground mb-2">Industry WUE targets (L/kWh IT load):</p>
+              <p className="text-[13px] text-muted-foreground mb-2">Industry WUE targets (L/kWh IT load):</p>
               <div className="space-y-1">
                 {[
                   { tier: "Best-in-class (Google/Microsoft 2023)", wue: 0.25, compare: result.waterM3PerMwh * 1000 },
@@ -295,7 +295,7 @@ export default function WaterConsumptionEstimator() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -305,7 +305,7 @@ export default function WaterConsumptionEstimator() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 1 acre-foot = 325,851 US gallons = 1,233.5 m³. WUE = annual water consumption (L) ÷ annual IT energy (kWh).
                 Embedded CO₂ estimated at 0.5 kg CO₂/m³ for treated municipal supply (EPRI 2013).
                 TCEQ threshold: Texas Water Code §11.024 — users diverting ≥ 10,000 AF/yr require individual permit; ≥ 1 MGD requires large-user declaration.

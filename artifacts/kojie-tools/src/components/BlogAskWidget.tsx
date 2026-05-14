@@ -107,7 +107,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
             <Atom className="w-4 h-4 text-orange-400 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground">Ask Kojie AI</p>
-              <p className="text-[10px] text-muted-foreground truncate">{postTitle}</p>
+              <p className="text-[13px] text-muted-foreground truncate">{postTitle}</p>
             </div>
             <button
               onClick={() => setOpen(false)}
@@ -133,7 +133,7 @@ export default function BlogAskWidget({ postTitle, postExcerpt, postTags, postCo
                     <button
                       key={suggestion}
                       onClick={() => { setInput(suggestion); textareaRef.current?.focus(); }}
-                      className="text-[11px] px-2.5 py-1 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full transition-colors"
+                      className="text-[13px] px-2.5 py-1 bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full transition-colors"
                     >
                       {suggestion}
                     </button>

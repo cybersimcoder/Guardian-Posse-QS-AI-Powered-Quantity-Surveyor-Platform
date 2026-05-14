@@ -205,7 +205,7 @@ export default function RetainingWall() {
                   { label: "Resultant eccentricity", value: `${fmt2(r.e)} ${units === "us" ? "ft" : "m"}` },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-base font-bold font-mono text-foreground mt-1">{m.value}</p>
                   </div>
                 ))}

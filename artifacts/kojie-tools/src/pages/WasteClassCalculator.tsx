@@ -319,7 +319,7 @@ export default function WasteClassCalculator() {
 
         {/* Method box */}
         <div className="rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
             <Info className="w-3.5 h-3.5" /> 10 CFR 61.55 Summing-Fractions Rule
           </div>
           <div className="rounded-xl bg-muted/40 border border-border px-6 py-4 font-mono text-sm text-center mb-4">
@@ -335,7 +335,7 @@ export default function WasteClassCalculator() {
               <div key={cls} className="rounded-lg px-3 py-2.5 text-center"
                 style={{ background: CLASS_BG[cls], border: `1px solid ${CLASS_COLOR[cls]}30` }}>
                 <div className="font-bold font-mono mb-0.5" style={{ color: CLASS_COLOR[cls] }}>{cls}</div>
-                <div className="text-muted-foreground text-[10px]">
+                <div className="text-muted-foreground text-[13px]">
                   {cls === "Class A" ? "Sum ≤ 1 (A limits)" :
                    cls === "Class B" ? "Sum ≤ 1 (B limits)" :
                    cls === "Class C" ? "Sum ≤ 1 (C limits)" :
@@ -344,7 +344,7 @@ export default function WasteClassCalculator() {
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground/60 mt-3 leading-relaxed">
+          <p className="text-[13px] text-muted-foreground/60 mt-3 leading-relaxed">
             Table 1 nuclides (long-lived) have no Class B — concentration falls directly from A to C.
             For mixtures, each table is summed separately; the higher result governs.
             Always verify against current 10 CFR 61 and consult your HP/RSO.
@@ -464,7 +464,7 @@ export default function WasteClassCalculator() {
           ) : (
             <div className="space-y-2">
               {/* Header */}
-              <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
+              <div className="grid grid-cols-12 gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
                 <div className="col-span-2">Nuclide</div>
                 <div className="col-span-3">Concentration</div>
                 <div className="col-span-2">Unit</div>
@@ -477,7 +477,7 @@ export default function WasteClassCalculator() {
                   <div key={e.id} className="grid grid-cols-12 gap-2 items-center p-3 rounded-xl bg-muted/20 border border-border">
                     <div className="col-span-2">
                       <span className="font-mono font-bold text-sm" style={{ color: "#b45309" }}>{e.symbol}</span>
-                      <div className="text-[10px] text-muted-foreground">Tbl {spec.table}</div>
+                      <div className="text-[13px] text-muted-foreground">Tbl {spec.table}</div>
                     </div>
                     <div className="col-span-3">
                       <input
@@ -554,7 +554,7 @@ export default function WasteClassCalculator() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                    <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                       <th className="text-left py-2 pr-4">Nuclide</th>
                       <th className="text-right pr-4">Conc. (Ci/m³)</th>
                       <th className="text-right pr-4">Class A limit</th>
@@ -590,7 +590,7 @@ export default function WasteClassCalculator() {
                             }
                           </td>
                           <td className="text-center">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                            <span className="px-2 py-0.5 rounded-full text-[13px] font-mono font-bold"
                               style={{ background: `${CLASS_COLOR[row.individualClass]}20`, color: CLASS_COLOR[row.individualClass] }}>
                               {row.individualClass}
                             </span>
@@ -610,8 +610,8 @@ export default function WasteClassCalculator() {
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                  <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 11, fontFamily: "monospace" }} />
-                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => v.toFixed(1)} />
+                  <XAxis dataKey="name" tick={{ fill: "#b8b8b8", fontSize: 12.5, fontFamily: "monospace" }} />
+                  <YAxis tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => v.toFixed(1)} />
                   <Tooltip
                     contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 12 }}
                     formatter={(v: number, _: string, props: any) => [
@@ -621,7 +621,7 @@ export default function WasteClassCalculator() {
                       "Fraction of Class A limit"
                     ]}
                   />
-                  <ReferenceLine y={1} stroke="#ff4757" strokeDasharray="4 3" label={{ value: "Class A limit", fill: "#ff4757", fontSize: 10, position: "insideTopRight" }} />
+                  <ReferenceLine y={1} stroke="#ff4757" strokeDasharray="4 3" label={{ value: "Class A limit", fill: "#ff4757", fontSize: 13, position: "insideTopRight" }} />
                   <Bar dataKey="fracA" radius={[6, 6, 0, 0]} name="Fraction of Class A">
                     {chartData.map((d, i) => (
                       <Cell key={i} fill={d.rawFracA > 1 ? "#FF6B00" : "var(--clr-ok)"} />
@@ -643,7 +643,7 @@ export default function WasteClassCalculator() {
                 <div className="space-y-3">
                   <div className="rounded-xl p-4 border"
                     style={{ background: CLASS_BG[overallClass], borderColor: `${CLASS_COLOR[overallClass]}30` }}>
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
                       Typical cost range per ft³
                     </p>
                     <p className="text-3xl font-display font-black" style={{ color: CLASS_COLOR[overallClass] }}>
@@ -653,7 +653,7 @@ export default function WasteClassCalculator() {
                   </div>
 
                   <div className="rounded-xl p-4 border border-border bg-muted/20">
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">
                       Volume input (ft³)
                     </p>
                     <input
@@ -676,7 +676,7 @@ export default function WasteClassCalculator() {
 
                 {/* Typical volumes by material */}
                 <div className="rounded-xl p-4 border border-border bg-muted/20">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-3">
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-3">
                     Typical D&amp;D waste volumes (small lab)
                   </p>
                   <div className="space-y-2 text-xs">
@@ -692,7 +692,7 @@ export default function WasteClassCalculator() {
                         <div>
                           <span className="font-medium text-foreground/80">{r.material}</span>
                           <span className="text-muted-foreground ml-1.5">· {r.vol}</span>
-                          <div className="text-muted-foreground/60 text-[10px]">{r.note}</div>
+                          <div className="text-muted-foreground/60 text-[13px]">{r.note}</div>
                         </div>
                       </div>
                     ))}
@@ -712,7 +712,7 @@ export default function WasteClassCalculator() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                   <th className="text-left py-2 pr-3">Nuclide</th>
                   <th className="text-left pr-3">Half-life</th>
                   <th className="text-center pr-3">Table</th>
@@ -727,7 +727,7 @@ export default function WasteClassCalculator() {
                     <td className="py-2 pr-3 font-mono font-bold" style={{ color: n.symbol === "H-3" || n.symbol === "C-14" ? "#b45309" : undefined }}>
                       {n.symbol}
                       {(n.symbol === "H-3" || n.symbol === "C-14") && (
-                        <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded font-normal"
+                        <span className="ml-1.5 text-[13px] px-1.5 py-0.5 rounded font-normal"
                           style={{ background: "#b4530920", color: "#b45309" }}>KUMC</span>
                       )}
                     </td>
@@ -741,7 +741,7 @@ export default function WasteClassCalculator() {
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground/50 mt-4">
+          <p className="text-[13px] text-muted-foreground/50 mt-4">
             Source: 10 CFR 61.55 Tables 1 & 2 — Long-lived and short-lived radionuclides. Verify against current CFR.
             Alpha-emitting TRU radionuclides and activated metals have additional special limits not listed here.
           </p>

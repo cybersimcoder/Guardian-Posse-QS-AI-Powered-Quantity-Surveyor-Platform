@@ -139,7 +139,7 @@ export default function WiFiPathLossCalculator() {
               <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {SENSITIVITY_PRESETS.map(p => (
                   <button key={p.val} onClick={() => setRxSens(p.val)}
-                    className="text-[10px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-violet-500/40 font-mono transition-colors">
+                    className="text-[13px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-violet-500/40 font-mono transition-colors">
                     {p.label}
                   </button>
                 ))}
@@ -160,7 +160,7 @@ export default function WiFiPathLossCalculator() {
                 { label: "Signal Grade", value: r.g.label, color: r.g.color },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
                 </div>
               ))}

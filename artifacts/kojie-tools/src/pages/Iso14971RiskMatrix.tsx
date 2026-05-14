@@ -106,7 +106,7 @@ export default function Iso14971RiskMatrix() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold">S{o.v} · {o.label}</span>
                   </div>
-                  <div className="text-[11px] opacity-70 mt-0.5">{o.sub}</div>
+                  <div className="text-[13px] opacity-70 mt-0.5">{o.sub}</div>
                 </button>
               ))}
             </div>
@@ -129,7 +129,7 @@ export default function Iso14971RiskMatrix() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold">P{o.v} · {o.label}</span>
                   </div>
-                  <div className="text-[11px] opacity-70 mt-0.5">{o.sub}</div>
+                  <div className="text-[13px] opacity-70 mt-0.5">{o.sub}</div>
                 </button>
               ))}
             </div>
@@ -146,7 +146,7 @@ export default function Iso14971RiskMatrix() {
             <div className="text-right">
               <div className="text-xs font-mono uppercase tracking-wider opacity-70">Risk Score</div>
               <div className={`text-2xl font-bold font-mono ${style.text}`}>{score}</div>
-              <div className="text-[11px] opacity-60 font-mono">S{sev} × P{prob}</div>
+              <div className="text-[13px] opacity-60 font-mono">S{sev} × P{prob}</div>
             </div>
           </div>
           <div className={`text-sm mt-3 ${style.text} opacity-90`}>{style.action}</div>
@@ -188,7 +188,7 @@ export default function Iso14971RiskMatrix() {
               ))}
             </tbody>
           </table>
-          <div className="flex flex-wrap gap-3 mt-3 text-[11px]">
+          <div className="flex flex-wrap gap-3 mt-3 text-[13px]">
             {(["acceptable", "alarp", "intolerable"] as const).map(k => (
               <div key={k} className="flex items-center gap-1.5">
                 <div className={`w-3 h-3 rounded ${REGION_STYLE[k].bg} ${REGION_STYLE[k].border} border`} />

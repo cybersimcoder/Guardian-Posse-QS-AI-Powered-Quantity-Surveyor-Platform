@@ -56,11 +56,11 @@ export default function ChartExportPanel({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-sm text-foreground">{title}</span>
-              <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 border border-orange-500/25 rounded px-1.5 py-0.5 flex items-center gap-1">
+              <span className="text-[13px] font-mono font-bold uppercase tracking-widest text-orange-400 bg-orange-500/10 border border-orange-500/25 rounded px-1.5 py-0.5 flex items-center gap-1">
                 <Star className="w-2.5 h-2.5" /> Premium Visual
               </span>
             </div>
-            {subtitle && <p className="text-[11px] text-muted-foreground mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[13px] text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export default function ChartExportPanel({
       </div>
 
       <div className="px-5 py-2.5 border-t border-border/40 bg-muted/5">
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           <strong className="text-orange-400/80">Report-ready:</strong> Click{" "}
           <strong className="text-foreground">Copy JSON</strong> to paste structured chart data into AI prompts or
           engineering reports. PNG download requires a subscription — all data remains yours.

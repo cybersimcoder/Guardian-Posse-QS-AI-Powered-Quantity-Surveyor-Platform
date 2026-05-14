@@ -164,7 +164,7 @@ export default function ApiRetryBackoff() {
                   }`}
                 >
                   <div className="text-sm font-medium text-foreground">{m.label}</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">{m.desc}</div>
+                  <div className="text-[13px] text-muted-foreground mt-0.5">{m.desc}</div>
                 </button>
               ))}
             </div>
@@ -177,12 +177,12 @@ export default function ApiRetryBackoff() {
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-5">
                 <p className="text-xs font-mono text-cyan-400 uppercase tracking-wider">Max Wait Budget</p>
                 <p className="text-3xl font-display font-bold text-foreground mt-1">{fmtMs(totalMax)}</p>
-                <p className="text-[10px] text-muted-foreground mt-1">all delays at max</p>
+                <p className="text-[13px] text-muted-foreground mt-1">all delays at max</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-5">
                 <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Avg Wait Budget</p>
                 <p className="text-3xl font-display font-bold text-foreground mt-1">{fmtMs(totalAvg)}</p>
-                <p className="text-[10px] text-muted-foreground mt-1">expected wait (jitter avg)</p>
+                <p className="text-[13px] text-muted-foreground mt-1">expected wait (jitter avg)</p>
               </div>
             </div>
 
@@ -234,7 +234,7 @@ export default function ApiRetryBackoff() {
                   {copied ? "Copied!" : "Copy"}
                 </button>
               </div>
-              <pre className="text-[11px] font-mono text-muted-foreground bg-background rounded p-4 overflow-x-auto leading-relaxed">{CODE_SAMPLES[lang]}</pre>
+              <pre className="text-[13px] font-mono text-muted-foreground bg-background rounded p-4 overflow-x-auto leading-relaxed">{CODE_SAMPLES[lang]}</pre>
             </div>
           </div>
         </div>

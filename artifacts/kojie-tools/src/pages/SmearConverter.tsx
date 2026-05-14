@@ -241,7 +241,7 @@ export default function SmearConverter() {
               <ArrowRight className="w-4 h-4 text-violet-400 shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-violet-300">Loaded from Smear Analysis</p>
-                <p className="text-[11px] text-muted-foreground">Max detected: {bridgeBanner.dpm.toLocaleString(undefined, { maximumFractionDigits: 1 })} dpm/100cm² · {bridgeBanner.label} group · Input pre-filled below</p>
+                <p className="text-[13px] text-muted-foreground">Max detected: {bridgeBanner.dpm.toLocaleString(undefined, { maximumFractionDigits: 1 })} dpm/100cm² · {bridgeBanner.label} group · Input pre-filled below</p>
               </div>
             </div>
             <button onClick={() => setBridgeBanner(null)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
@@ -252,11 +252,11 @@ export default function SmearConverter() {
 
         {/* Method */}
         <div className="rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-4">
             <Info className="w-3.5 h-3.5" /> Conversion Method
           </div>
           <div className="rounded-xl bg-muted/40 border border-border px-6 py-4 font-mono text-xs space-y-1.5 leading-relaxed">
-            <div><span className="text-muted-foreground">Step 1 — Correct for smear efficiency:</span>  actual dpm/100cm² = measured / η<span className="text-[10px]">smear</span></div>
+            <div><span className="text-muted-foreground">Step 1 — Correct for smear efficiency:</span>  actual dpm/100cm² = measured / η<span className="text-[13px]">smear</span></div>
             <div><span className="text-muted-foreground">Step 2 — Convert to linear surface density:</span>  dpm/cm² = actual dpm/100cm² ÷ 100</div>
             <div><span className="text-muted-foreground">Step 3 — Convert to volumetric:</span>  dpm/cm³ = dpm/cm² ÷ depth (cm)</div>
             <div><span className="text-muted-foreground">Step 4 — Convert to Ci/m³:</span>  Ci/m³ = dpm/cm³ × 10⁶ ÷ 2.22×10¹²</div>
@@ -274,7 +274,7 @@ export default function SmearConverter() {
             <div className="flex gap-2">
               {KUMC_PRESETS.map(p => (
                 <button key={p.label} onClick={() => applyPreset(p)}
-                  className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold transition-all hover:opacity-80"
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold transition-all hover:opacity-80"
                   style={{ background: "#7c3aed15", borderColor: "#7c3aed40", color: "#a78bfa" }}>
                   {p.nuclide} preset
                 </button>
@@ -325,7 +325,7 @@ export default function SmearConverter() {
                     value={detEff}
                     onChange={e => setDetEff(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-                  <p className="text-[10px] text-muted-foreground mt-1">e.g. 0.25 = 25% (check instrument calibration record)</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">e.g. 0.25 = 25% (check instrument calibration record)</p>
                 </div>
               )}
             </div>
@@ -338,7 +338,7 @@ export default function SmearConverter() {
                   value={smearEff}
                   onChange={e => setSmearEff(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-[13px] text-muted-foreground mt-1">
                   MARSSIM default = 0.10 (10%). May be 0.20 for loose surface contamination.
                 </p>
               </div>
@@ -349,7 +349,7 @@ export default function SmearConverter() {
                   value={depth}
                   onChange={e => setDepth(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-[13px] text-muted-foreground mt-1">
                   Surface decon: ~0.5 cm. Floor concrete: ~1–2 cm. Core drilling required for deeper.
                 </p>
               </div>
@@ -362,7 +362,7 @@ export default function SmearConverter() {
                     <option key={m}>{m} (ρ = {d} g/cm³)</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-muted-foreground mt-1">Density = {density} g/cm³</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Density = {density} g/cm³</p>
               </div>
             </div>
           </div>
@@ -381,7 +381,7 @@ export default function SmearConverter() {
                 { label: "SI Volumetric",        value: fmtSci(bqM3), unit: "Bq/m³" },
               ].map((r, i) => (
                 <div key={i} className={`rounded-xl p-4 border ${r.primary ? "border-violet-500/40 bg-violet-500/8" : "border-border bg-muted/20"}`}>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{r.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{r.label}</p>
                   <p className={`text-2xl font-display font-black ${r.primary ? "text-violet-300" : "text-foreground"}`}>
                     {r.value}
                   </p>
@@ -404,7 +404,7 @@ export default function SmearConverter() {
               <div className="rounded-xl border p-4 flex items-center justify-between"
                 style={{ background: `${CLASS_COLOR[wasteClass]}10`, borderColor: `${CLASS_COLOR[wasteClass]}40` }}>
                 <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">
                     10 CFR 61 Class (single nuclide, {nuclide})
                   </p>
                   <div className="flex items-center gap-3">
@@ -437,7 +437,7 @@ export default function SmearConverter() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                   <th className="text-left py-2 pr-4">Surface condition</th>
                   <th className="text-right pr-4">Smear efficiency</th>
                   <th className="text-left">Notes</th>

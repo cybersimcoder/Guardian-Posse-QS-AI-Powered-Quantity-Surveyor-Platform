@@ -81,7 +81,7 @@ export default function OEEDashboard() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">OEE Dashboard</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
                 INDUSTRIAL MAINTENANCE
               </span>
             </div>
@@ -102,17 +102,17 @@ export default function OEEDashboard() {
               <div className="space-y-1.5">
                 <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Planned Production Time (min)</Label>
                 <Input value={plannedTime} onChange={e => setPlannedTime(e.target.value)} type="number" min="0" />
-                <p className="text-[10px] text-muted-foreground">Shift length minus scheduled breaks</p>
+                <p className="text-[13px] text-muted-foreground">Shift length minus scheduled breaks</p>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Unplanned Downtime (min)</Label>
                 <Input value={downtime} onChange={e => setDowntime(e.target.value)} type="number" min="0" />
-                <p className="text-[10px] text-muted-foreground">Breakdowns, changeovers, material wait</p>
+                <p className="text-[13px] text-muted-foreground">Breakdowns, changeovers, material wait</p>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Ideal Cycle Time (min/part)</Label>
                 <Input value={idealCycle} onChange={e => setIdealCycle(e.target.value)} type="number" min="0" step="0.01" />
-                <p className="text-[10px] text-muted-foreground">Theoretical maximum rate</p>
+                <p className="text-[13px] text-muted-foreground">Theoretical maximum rate</p>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Total Parts Produced</Label>
@@ -134,7 +134,7 @@ export default function OEEDashboard() {
           <div className="space-y-6">
             {/* Main OEE */}
             <div className={`rounded-2xl border p-6 text-center ${oS === "ok" ? "border-emerald-500/30 bg-emerald-500/5" : oS === "warn" ? "border-yellow-500/30 bg-yellow-500/5" : "border-red-500/30 bg-red-500/5"}`}>
-              <p className="text-[11px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Overall Equipment Effectiveness</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Overall Equipment Effectiveness</p>
               <p className={`text-6xl font-display font-black ${statusColor(oS)}`}>{fmt(oee)}</p>
               <p className="text-sm text-muted-foreground mt-1">World-class target: ≥ 85%</p>
               <div className="flex items-center justify-center gap-2 mt-2">
@@ -156,9 +156,9 @@ export default function OEEDashboard() {
                   <k.icon className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
                   <p className={`text-3xl font-display font-black ${statusColor(k.status)}`}>{fmt(k.value)}</p>
                   <p className="text-xs font-bold text-foreground mt-0.5">{k.label}</p>
-                  <p className="text-[10px] text-muted-foreground mt-1 font-mono">Target ≥ {k.target}%</p>
+                  <p className="text-[13px] text-muted-foreground mt-1 font-mono">Target ≥ {k.target}%</p>
                   <div className="mt-2 pt-2 border-t border-border">
-                    <p className="text-[9px] text-muted-foreground uppercase tracking-wider">{k.lossLabel}</p>
+                    <p className="text-[13px] text-muted-foreground uppercase tracking-wider">{k.lossLabel}</p>
                     <p className="text-xs font-mono font-bold text-red-400 mt-0.5">{k.loss}</p>
                   </div>
                 </div>
@@ -170,14 +170,14 @@ export default function OEEDashboard() {
               <div className="bg-muted/40 border-b border-border px-6 py-4 flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-primary" />
                 <h2 className="font-bold text-sm">10-Shift OEE Trend</h2>
-                <span className="text-[10px] font-mono text-muted-foreground/50 bg-muted/30 px-2 py-0.5 rounded ml-2">Demo data</span>
+                <span className="text-[13px] font-mono text-muted-foreground/50 bg-muted/30 px-2 py-0.5 rounded ml-2">Demo data</span>
               </div>
               <div className="p-6">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={DEMO_TREND}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                    <XAxis dataKey="shift" tick={{ fill: "#888", fontSize: 9 }} interval={1} />
-                    <YAxis domain={[60, 100]} tick={{ fill: "#888", fontSize: 10 }} unit="%" />
+                    <XAxis dataKey="shift" tick={{ fill: "#b8b8b8", fontSize: 9 }} interval={1} />
+                    <YAxis domain={[60, 100]} tick={{ fill: "#b8b8b8", fontSize: 10 }} unit="%" />
                     <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #ffffff15", borderRadius: 8 }}
                       formatter={(v: any) => [`${v}%`, "OEE"]} />
                     <Bar dataKey="oee" radius={[4,4,0,0]}>
@@ -189,7 +189,7 @@ export default function OEEDashboard() {
                   {[{ color:"bg-emerald-500", label:"≥85% world-class" }, { color:"bg-yellow-500", label:"77–84% average" }, { color:"bg-red-500", label:"<77% poor" }].map(l => (
                     <div key={l.label} className="flex items-center gap-1.5">
                       <div className={`w-2.5 h-2.5 rounded-sm ${l.color}`} />
-                      <span className="text-[10px] text-muted-foreground">{l.label}</span>
+                      <span className="text-[13px] text-muted-foreground">{l.label}</span>
                     </div>
                   ))}
                 </div>

@@ -98,7 +98,7 @@ export default function NudatLookup() {
 
         {/* Header */}
         <div className="space-y-2">
-          <p className="text-[10px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
+          <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
             <Atom className="w-3 h-3" /> Free Tool · No Login Required · Live IAEA Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
@@ -133,7 +133,7 @@ export default function NudatLookup() {
               <button
                 key={s}
                 onClick={() => { setQuery(s); lookup(s); }}
-                className="px-2.5 py-1 text-[10px] font-mono border border-border rounded-full hover:border-primary/50 hover:text-primary transition-colors"
+                className="px-2.5 py-1 text-[13px] font-mono border border-border rounded-full hover:border-primary/50 hover:text-primary transition-colors"
               >
                 {s}
               </button>
@@ -158,9 +158,9 @@ export default function NudatLookup() {
             {/* Identity card */}
             <div className="bg-card border border-border rounded-2xl p-6 flex flex-wrap gap-6 items-start">
               <div className="w-20 h-20 rounded-2xl bg-primary/10 border-2 border-primary/30 flex flex-col items-center justify-center shrink-0">
-                <span className="text-[10px] font-mono text-muted-foreground">{data.a}</span>
+                <span className="text-[13px] font-mono text-muted-foreground">{data.a}</span>
                 <span className="text-2xl font-display font-bold text-primary leading-tight">{data.symbol}</span>
-                <span className="text-[10px] font-mono text-muted-foreground">{data.z}</span>
+                <span className="text-[13px] font-mono text-muted-foreground">{data.z}</span>
               </div>
               <div className="flex-1 space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -178,17 +178,17 @@ export default function NudatLookup() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="bg-background/60 rounded-xl p-3">
-                    <p className="text-[10px] text-muted-foreground mb-0.5">Half-Life</p>
+                    <p className="text-[13px] text-muted-foreground mb-0.5">Half-Life</p>
                     <p className="font-mono font-bold text-foreground text-lg">{formatHalfLife(data.half_life)}</p>
                     {data.half_life_sec > 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{data.half_life_sec.toExponential(3)} s</p>
+                      <p className="text-[13px] text-muted-foreground mt-0.5">{data.half_life_sec.toExponential(3)} s</p>
                     )}
                   </div>
                   <div className="bg-background/60 rounded-xl p-3">
-                    <p className="text-[10px] text-muted-foreground mb-1">Decay Mode(s)</p>
+                    <p className="text-[13px] text-muted-foreground mb-1">Decay Mode(s)</p>
                     <div className="flex flex-wrap gap-1.5">
                       {data.decay_modes.filter(Boolean).map((d, i) => (
-                        <span key={i} className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${decayColor(d.mode)}`}>
+                        <span key={i} className={`px-2 py-0.5 rounded-full text-[13px] font-mono font-bold border ${decayColor(d.mode)}`}>
                           {d.mode}{d.pct && d.pct !== "100" ? ` ${d.pct}%` : ""}
                         </span>
                       ))}
@@ -213,7 +213,7 @@ export default function NudatLookup() {
               <div className="bg-card border border-border rounded-2xl overflow-hidden">
                 <div className="px-5 py-3 border-b border-border flex items-center justify-between">
                   <p className="text-xs font-mono text-primary uppercase tracking-wider">Gamma Emissions ({data.gammas.length} lines)</p>
-                  <button onClick={() => window.print()} className="text-[10px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors print:hidden">
+                  <button onClick={() => window.print()} className="text-[13px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors print:hidden">
                     <Printer className="w-3 h-3" /> Print
                   </button>
                 </div>
@@ -275,14 +275,14 @@ export default function NudatLookup() {
                 { label: "Mass Excess (keV)", val: data.mass_excess || "—" },
               ].map(item => (
                 <div key={item.label} className="bg-card border border-border rounded-xl p-4 text-center">
-                  <p className="text-[10px] text-muted-foreground">{item.label}</p>
+                  <p className="text-[13px] text-muted-foreground">{item.label}</p>
                   <p className="font-mono font-bold text-sm mt-0.5">{item.val}</p>
                 </div>
               ))}
             </div>
 
             {/* Source footer */}
-            <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground border-t border-border pt-3">
+            <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground border-t border-border pt-3">
               <span>Source: {data.source} · Retrieved: {new Date(data.retrieved).toUTCString()}</span>
               <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-1 hover:text-primary transition-colors">

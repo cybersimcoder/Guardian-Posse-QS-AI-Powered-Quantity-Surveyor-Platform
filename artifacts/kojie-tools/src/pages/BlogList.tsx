@@ -74,14 +74,14 @@ export default function BlogList() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{post.readTime}</span>
+                      <span className="text-[13px] font-mono text-primary uppercase tracking-wider bg-primary/10 px-2 py-0.5 rounded-full">{post.category}</span>
+                      <span className="text-[13px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{post.readTime}</span>
                     </div>
                     <h2 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">{post.title}</h2>
                     <p className="text-sm text-muted-foreground leading-relaxed">{post.excerpt}</p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {post.tags.slice(0, 4).map(tag => (
-                        <span key={tag} className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">{tag}</span>
+                        <span key={tag} className="text-[13px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">{tag}</span>
                       ))}
                     </div>
                   </div>

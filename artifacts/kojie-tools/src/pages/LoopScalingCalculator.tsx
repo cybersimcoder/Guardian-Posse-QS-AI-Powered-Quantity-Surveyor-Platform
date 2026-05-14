@@ -155,7 +155,7 @@ export default function LoopScalingCalculator() {
                   value={hiRange} onChange={e => setHiRange(e.target.value)} />
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">Leave at 4/20 for standard 4-20mA. Change for 1-5V, 0-10V, or split-range configurations.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Leave at 4/20 for standard 4-20mA. Change for 1-5V, 0-10V, or split-range configurations.</p>
           </div>
 
           <div>
@@ -205,11 +205,11 @@ export default function LoopScalingCalculator() {
           <div className="mt-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-2xl border border-primary/30 bg-primary/10 px-5 py-4">
-                <p className="text-[10px] text-primary uppercase tracking-wider mb-1">Loop Current</p>
+                <p className="text-[13px] text-primary uppercase tracking-wider mb-1">Loop Current</p>
                 <p className="text-3xl font-bold text-primary">{result.ma.toFixed(4)} mA</p>
               </div>
               <div className="rounded-2xl border border-orange-400/30 bg-orange-400/10 px-5 py-4">
-                <p className="text-[10px] text-orange-400 uppercase tracking-wider mb-1">Process Variable</p>
+                <p className="text-[13px] text-orange-400 uppercase tracking-wider mb-1">Process Variable</p>
                 <p className="text-3xl font-bold text-orange-400">{result.pv.toFixed(4)} {units}</p>
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function LoopScalingCalculator() {
               <div className="rounded-2xl border border-border bg-card/60 p-5">
                 <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">Full Span Table</p>
                 <div className="space-y-1">
-                  <div className="grid grid-cols-3 text-[10px] text-muted-foreground uppercase tracking-wider pb-1 border-b border-border/40">
+                  <div className="grid grid-cols-3 text-[13px] text-muted-foreground uppercase tracking-wider pb-1 border-b border-border/40">
                     <span>mA</span><span className="text-center">% Span</span><span className="text-right">{units || "PV"}</span>
                   </div>
                   {tablePoints.map(ma => {

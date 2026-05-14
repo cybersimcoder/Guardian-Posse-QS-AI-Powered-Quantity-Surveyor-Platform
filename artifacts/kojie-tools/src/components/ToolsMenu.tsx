@@ -31,7 +31,7 @@ export function ToolsMenu() {
   }, [open]);
 
   const teal = "#00c8a0";
-  const fg = "rgba(255,255,255,0.78)";
+  const fg = "rgba(255,255,255,0.88)";
 
   const go = (slug: string) => {
     navigate(slug.startsWith("/") ? slug : `/${slug}`);
@@ -51,7 +51,7 @@ export function ToolsMenu() {
           color: teal,
           cursor: "pointer",
           fontFamily: "inherit",
-          fontSize: 10.5,
+          fontSize: 13,
           fontWeight: 700,
           letterSpacing: "0.04em",
           padding: 0,
@@ -109,7 +109,7 @@ export function ToolsMenu() {
                 <div
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: 10,
+                    fontSize: 13,
                     color: teal,
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
@@ -118,7 +118,7 @@ export function ToolsMenu() {
                 >
                   All Tools by Domain
                 </div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", marginTop: 2 }}>
+                <div style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", marginTop: 2 }}>
                   Pick any tool — same engine, same audit chain.
                 </div>
               </div>
@@ -134,7 +134,7 @@ export function ToolsMenu() {
                   borderRadius: 8,
                   padding: "4px 10px",
                   fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: 10,
+                  fontSize: 13,
                   letterSpacing: "0.08em",
                 }}
               >
@@ -172,11 +172,11 @@ export function ToolsMenu() {
                         cursor: "pointer",
                         textAlign: "left",
                         fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: 10.5,
+                        fontSize: 13,
                         fontWeight: 700,
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
-                        color: "rgba(255,255,255,0.78)",
+                        color: "rgba(255,255,255,0.88)",
                       }}
                     >
                       {cat.label}
@@ -184,8 +184,8 @@ export function ToolsMenu() {
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: 9.5,
-                        color: "rgba(255,255,255,0.35)",
+                        fontSize: 12.5,
+                        color: "rgba(255,255,255,0.65)",
                       }}
                     >
                       {cat.tools.length}
@@ -205,7 +205,7 @@ export function ToolsMenu() {
                             color: "rgba(255,255,255,0.72)",
                             cursor: "pointer",
                             fontFamily: "inherit",
-                            fontSize: 12.5,
+                            fontSize: 13,
                             lineHeight: 1.4,
                             padding: "4px 6px",
                             textAlign: "left",
@@ -219,7 +219,7 @@ export function ToolsMenu() {
                             <span style={{
                               marginLeft: 6,
                               fontFamily: "'JetBrains Mono', monospace",
-                              fontSize: 8,
+                              fontSize: 12.5,
                               color: "#d4a843",
                               letterSpacing: "0.08em",
                             }}>★</span>

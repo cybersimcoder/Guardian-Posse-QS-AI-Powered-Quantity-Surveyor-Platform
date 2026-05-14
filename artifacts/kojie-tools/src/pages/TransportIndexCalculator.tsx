@@ -173,11 +173,11 @@ export default function TransportIndexCalculator() {
           {/* TI Section */}
           <div className="rounded-xl border border-border bg-card p-5 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-widest text-primary">Transport Index (TI)</h2>
-            <p className="text-[11px] text-muted-foreground">49 CFR 173.403: TI = maximum dose rate in mrem/h at 1 m from external surface. Use ISL if measured at different distance.</p>
+            <p className="text-[13px] text-muted-foreground">49 CFR 173.403: TI = maximum dose rate in mrem/h at 1 m from external surface. Use ISL if measured at different distance.</p>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] text-muted-foreground mb-1 block">Measured Dose Rate (mrem/hr)</label>
+                <label className="text-[13px] text-muted-foreground mb-1 block">Measured Dose Rate (mrem/hr)</label>
                 <input
                   type="number" step="any" min="0"
                   value={drMeasured}
@@ -186,7 +186,7 @@ export default function TransportIndexCalculator() {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-muted-foreground mb-1 block">Distance of Measurement (m)</label>
+                <label className="text-[13px] text-muted-foreground mb-1 block">Distance of Measurement (m)</label>
                 <input
                   type="number" step="any" min="0.01"
                   value={measuredDist}
@@ -197,24 +197,24 @@ export default function TransportIndexCalculator() {
             </div>
 
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1 block">Surface Dose Rate at Accessible Surface (mrem/hr)</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">Surface Dose Rate at Accessible Surface (mrem/hr)</label>
               <input
                 type="number" step="any" min="0"
                 value={surfaceDr}
                 onChange={e => setSurfaceDr(e.target.value)}
                 className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Maximum at closest accessible surface (not necessarily 30 cm). White-I ≤ 0.5 · Yellow-II ≤ 50 · Yellow-III ≤ 200 · Blocked &gt; 200 mrem/h unless exclusive use.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Maximum at closest accessible surface (not necessarily 30 cm). White-I ≤ 0.5 · Yellow-II ≤ 50 · Yellow-III ≤ 200 · Blocked &gt; 200 mrem/h unless exclusive use.</p>
             </div>
           </div>
 
           {/* Package Type Section */}
           <div className="rounded-xl border border-border bg-card p-5 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-widest text-primary">Package Type (Activity vs A2)</h2>
-            <p className="text-[11px] text-muted-foreground">49 CFR 173.431–173.433: Activity ≤ A2 → Type A; Activity &gt; A2 → Type B. A2 is for normal form; fissile materials require separate Criticality Safety Index (CSI).</p>
+            <p className="text-[13px] text-muted-foreground">49 CFR 173.431–173.433: Activity ≤ A2 → Type A; Activity &gt; A2 → Type B. A2 is for normal form; fissile materials require separate Criticality Safety Index (CSI).</p>
 
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1 block">Radionuclide</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">Radionuclide</label>
               <select
                 value={selectedNuclide}
                 onChange={e => setSelectedNuclide(e.target.value)}
@@ -225,11 +225,11 @@ export default function TransportIndexCalculator() {
                 ))}
               </select>
               {nuclide?.note && (
-                <p className="text-[10px] text-yellow-400/80 mt-1">⚠ {nuclide.note}</p>
+                <p className="text-[13px] text-yellow-400/80 mt-1">⚠ {nuclide.note}</p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-[11px] font-mono">
+            <div className="grid grid-cols-2 gap-3 text-[13px] font-mono">
               <div className="rounded border border-border/50 bg-background/50 px-3 py-2">
                 <div className="text-muted-foreground">A1 (special form)</div>
                 <div className="text-foreground font-bold">{a1Ci} Ci</div>
@@ -243,7 +243,7 @@ export default function TransportIndexCalculator() {
             </div>
 
             <div>
-              <label className="text-[11px] text-muted-foreground mb-1 block">Package Activity (Ci)</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">Package Activity (Ci)</label>
               <input
                 type="number" step="any" min="0"
                 value={activityCi}
@@ -265,10 +265,10 @@ export default function TransportIndexCalculator() {
                   <div className="text-5xl font-bold text-primary font-mono">{result.ti === 0 ? "0" : result.ti.toFixed(1)}</div>
                   <div className="text-xs text-muted-foreground mt-1">mrem/hr at 1 m</div>
                   {result.ti_raw !== result.ti && (
-                    <div className="text-[10px] text-muted-foreground/60 mt-1">Raw: {result.ti_raw.toFixed(3)} → rounded to {result.ti} per 49 CFR 173.403(l)</div>
+                    <div className="text-[13px] text-muted-foreground/60 mt-1">Raw: {result.ti_raw.toFixed(3)} → rounded to {result.ti} per 49 CFR 173.403(l)</div>
                   )}
                 </div>
-                <div className="text-[10px] text-muted-foreground text-center border-t border-border/40 pt-3">
+                <div className="text-[13px] text-muted-foreground text-center border-t border-border/40 pt-3">
                   H_1m = {drMeasured} mrem/hr × ({measuredDist} m)² = {result.ti_raw.toFixed(3)} mrem/hr · TI rounded to nearest 0.1
                 </div>
               </div>
@@ -277,23 +277,23 @@ export default function TransportIndexCalculator() {
               <div className={`rounded-xl border p-5 space-y-2 ${result.label.bg}`}>
                 <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">DOT RAM Label Category</h2>
                 <div className={`text-2xl font-bold font-mono ${result.label.color}`}>{result.label.label}</div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{result.label.description}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{result.label.description}</p>
                 {result.label.placard && (
-                  <div className="flex items-start gap-2 mt-2 text-[11px] text-yellow-300 bg-yellow-400/5 rounded p-2 border border-yellow-400/20">
+                  <div className="flex items-start gap-2 mt-2 text-[13px] text-yellow-300 bg-yellow-400/5 rounded p-2 border border-yellow-400/20">
                     <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                     Placarding required on vehicle (49 CFR 172.500). TI sum for vehicle ≥ 50 → Radioactive placard required.
                   </div>
                 )}
                 {result.label.exclusiveUse && result.label.code !== "BLOCKED" && (
-                  <div className="text-[11px] text-amber-400 bg-amber-400/5 rounded p-2 border border-amber-400/20 mt-1">
+                  <div className="text-[13px] text-amber-400 bg-amber-400/5 rounded p-2 border border-amber-400/20 mt-1">
                     Exclusive Use: Vehicle used solely for this shipment. Shipper must provide written instructions for driver (49 CFR 173.441).
                   </div>
                 )}
               </div>
 
               {/* Label threshold reference */}
-              <div className="rounded-xl border border-border/50 bg-card/50 p-4 text-[10px] font-mono text-muted-foreground space-y-1">
-                <div className="text-foreground text-[11px] mb-2 font-bold">Label Threshold Reference — 49 CFR 173.416</div>
+              <div className="rounded-xl border border-border/50 bg-card/50 p-4 text-[13px] font-mono text-muted-foreground space-y-1">
+                <div className="text-foreground text-[13px] mb-2 font-bold">Label Threshold Reference — 49 CFR 173.416</div>
                 {[
                   { name: "White-I",    tiMax: "= 0",   surfMax: "≤ 0.5 mrem/h",   ok: result.label.code === "WHITE-I" },
                   { name: "Yellow-II",  tiMax: "≤ 1.0", surfMax: "≤ 50 mrem/h",    ok: result.label.code === "YELLOW-II" },
@@ -313,9 +313,9 @@ export default function TransportIndexCalculator() {
                 <div className="rounded-xl border border-border bg-card p-5 space-y-2">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Package Type</h2>
                   <div className={`text-xl font-bold font-mono ${result.pkgResult.color}`}>{result.pkgResult.type}</div>
-                  <p className="text-[11px] text-muted-foreground">{result.pkgResult.desc}</p>
-                  <div className="text-[10px] text-muted-foreground/60 font-mono">{result.pkgResult.ref}</div>
-                  <div className="text-[10px] text-muted-foreground/80 mt-2 border-t border-border/40 pt-2">
+                  <p className="text-[13px] text-muted-foreground">{result.pkgResult.desc}</p>
+                  <div className="text-[13px] text-muted-foreground/60 font-mono">{result.pkgResult.ref}</div>
+                  <div className="text-[13px] text-muted-foreground/80 mt-2 border-t border-border/40 pt-2">
                     Activity ratio: {parseFloat(activityCi).toFixed(3)} Ci / {a2Ci} Ci (A2) = {(parseFloat(activityCi) / (parseFloat(a2Ci))).toFixed(3)} × A2
                   </div>
                 </div>
@@ -323,7 +323,7 @@ export default function TransportIndexCalculator() {
 
               <div className="flex justify-end">
                 <button
-                  className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
+                  className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
                   onClick={() => {
                     const txt = `RAM Transport Index Calculator — 49 CFR 173.403 / 173.416 / 173.431-433\nTI=${result.ti} | Surface=${result.surf} mrem/h | Label=${result.label.code}${result.pkgResult ? ` | Package=${result.pkgResult.type}` : ""}\n${PLATFORM_URL}/kojie-tools/transport-index-calculator`;
                     navigator.clipboard.writeText(txt);
@@ -351,7 +351,7 @@ export default function TransportIndexCalculator() {
           FORMULA & REGULATORY REFERENCE — 49 CFR 173 / IAEA SSR-6
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-4">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-4">
             <div>
               <p className="text-foreground font-bold mb-1">Transport Index (49 CFR 173.403)</p>
               <p>TI = dose rate (mrem/h) at 1 m from any accessible external surface</p>

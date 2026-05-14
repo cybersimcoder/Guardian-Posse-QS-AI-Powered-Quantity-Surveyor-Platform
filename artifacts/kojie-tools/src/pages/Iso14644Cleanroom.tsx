@@ -138,9 +138,9 @@ export default function Iso14644Cleanroom() {
               <span className="text-xs font-mono text-muted-foreground">m²</span>
             </div>
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300/70">Min. Sample Locations</div>
+              <div className="text-[13px] font-mono uppercase tracking-wider text-emerald-300/70">Min. Sample Locations</div>
               <div className="text-2xl font-mono font-bold text-emerald-300">{sampleLocations}</div>
-              <div className="text-[11px] text-emerald-300/60 mt-0.5">ISO 14644-1:2015 §A.4.2</div>
+              <div className="text-[13px] text-emerald-300/60 mt-0.5">ISO 14644-1:2015 §A.4.2</div>
             </div>
           </div>
         </div>

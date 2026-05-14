@@ -132,12 +132,12 @@ export default function ContainerizedDCPowerBalance() {
                   <button key={key} onClick={() => setRackKey(key)}
                     className={`w-full text-left rounded-lg border px-3 py-2.5 transition-colors ${rackKey === key ? "bg-primary/10 border-primary" : "border-border hover:bg-muted"}`}>
                     <div className={`text-xs font-bold ${rackKey === key ? "text-primary" : "text-foreground"}`}>{g.label}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5 flex gap-3 font-mono flex-wrap">
+                    <div className="text-[13px] text-muted-foreground mt-0.5 flex gap-3 font-mono flex-wrap">
                       <span>{g.kw} kW/rack</span>
                       <span>{g.gpusPerRack} GPUs/rack</span>
                       <span>${g.rentPerHrPerGpu}/hr/GPU</span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground/70 mt-0.5">{g.desc}</div>
+                    <div className="text-[13px] text-muted-foreground/70 mt-0.5">{g.desc}</div>
                   </button>
                 ))}
               </div>
@@ -206,7 +206,7 @@ export default function ContainerizedDCPowerBalance() {
                 <Stat label="Total CapEx" value={fmtM(r.totalCapex)} big />
                 <Stat label="Simple Payback" value={isFinite(r.paybackYrs) ? `${fmt(r.paybackYrs, 1)} years` : "N/A"} color={r.paybackYrs < 4 ? "text-green-400" : r.paybackYrs < 7 ? "text-yellow-400" : "text-red-400"} />
               </div>
-              <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/40">
+              <p className="text-[13px] text-muted-foreground pt-1 border-t border-border/40">
                 CapEx excludes land, civil works, and networking. GPU rack cost assumes containerized modular deployment.
                 Revenue based on {r.rack.label} at ${r.rack.rentPerHrPerGpu}/GPU/hr spot pricing.
               </p>
@@ -225,7 +225,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div>
       <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">{label}</label>
-      {hint && <p className="text-[10px] text-muted-foreground/70 mb-1.5">{hint}</p>}
+      {hint && <p className="text-[13px] text-muted-foreground/70 mb-1.5">{hint}</p>}
       {children}
     </div>
   );
@@ -260,7 +260,7 @@ function Stat({ label, value, big, highlight, hint, color }: {
 }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 ${highlight ? "bg-primary/10 border border-primary/30" : "bg-muted/30 border border-border/40"}`}>
-      <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}{hint && <span className="ml-1 normal-case opacity-60">{hint}</span>}</div>
+      <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}{hint && <span className="ml-1 normal-case opacity-60">{hint}</span>}</div>
       <div className={`font-mono font-bold mt-0.5 ${big ? "text-lg" : "text-sm"} ${highlight ? "text-primary" : color ?? "text-foreground"}`}>{value}</div>
     </div>
   );

@@ -86,7 +86,7 @@ export default function PoEBudget() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">PoE Switch Power Budget</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">IEEE 802.3af/at/bt (PoE/PoE+/PoE++) power budget — mix device classes, enter switch PSU rating, get port power draw, PSU headroom, and over-budget warning. IP cameras, wireless APs, VoIP, I/O modules.</p>
           </div>
@@ -179,7 +179,7 @@ export default function PoEBudget() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>IEEE 802.3af (PoE, 2003): max 15.4 W port / 12.95 W device. IEEE 802.3at (PoE+, 2009): max 30 W / 25.5 W. IEEE 802.3bt (PoE++, 2018): Type 3 = 60 W / 51 W; Type 4 = 90 W / 71.3 W (4-pair). PSU budget uses port (not device) watts because the switch guarantees port power regardless of device consumption. Maintain ≥ 20% headroom for thermal margin and future expansion.</p>
             </div>
             <SaveToProject

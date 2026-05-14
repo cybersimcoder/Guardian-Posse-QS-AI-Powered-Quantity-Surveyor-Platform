@@ -91,7 +91,7 @@ export default function SCADATagBandwidth() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">SCADA Tag Bandwidth Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Estimates SCADA network bandwidth from tag count, update rate, bytes per tag, and protocol overhead for OPC-UA, Modbus TCP, DNP3, EtherNet/IP, and S7. Used to size OT network links and verify update rate feasibility.</p>
           </div>
@@ -179,7 +179,7 @@ export default function SCADATagBandwidth() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Protocol overhead: IP header 20 bytes + TCP header 20 bytes + application layer per protocol. OPC-UA Part 14 (PubSub) reduces overhead vs. client-server model. ISA-99 / IEC 62443 recommends OT network utilization ≤ 30% to maintain determinism and accommodate burst traffic. Layer 2 Industrial Ethernet switches must be managed with VLAN segmentation between OT and IT zones.</p>
             </div>
             <SaveToProject

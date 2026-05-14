@@ -164,13 +164,13 @@ export default function RackCapacityPlanner() {
               <Label className="text-xs text-muted-foreground mb-1 block">Circuit Capacity (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 20"
                 value={circuitKw} onChange={e => setCircuitKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Total kW available from rack PDU circuit(s).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Total kW available from rack PDU circuit(s).</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Rack Weight Limit (lbs)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 2000"
                 value={weightLim} onChange={e => setWeightLim(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Rack static load or floor tile rating.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Rack static load or floor tile rating.</p>
             </div>
           </div>
 
@@ -185,7 +185,7 @@ export default function RackCapacityPlanner() {
             <div className="space-y-2">
               <div className="grid grid-cols-12 gap-1 px-1">
                 {["Name", "U", "kW", "lbs", ""].map((h, i) => (
-                  <p key={i} className={`text-[10px] text-muted-foreground uppercase tracking-wider ${i === 0 ? "col-span-5" : i === 4 ? "col-span-1" : "col-span-2"}`}>{h}</p>
+                  <p key={i} className={`text-[13px] text-muted-foreground uppercase tracking-wider ${i === 0 ? "col-span-5" : i === 4 ? "col-span-1" : "col-span-2"}`}>{h}</p>
                 ))}
               </div>
               {devices.map(d => (

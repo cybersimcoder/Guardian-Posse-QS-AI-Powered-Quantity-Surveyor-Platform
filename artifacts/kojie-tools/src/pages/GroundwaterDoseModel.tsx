@@ -136,7 +136,7 @@ function OutputRow({ label, value, unit, highlight }: { label: string; value: st
     <div className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className={`text-sm font-mono font-semibold ${highlight ? colors[highlight] : "text-foreground"}`}>
-        {value}{unit && <span className="text-[10px] text-muted-foreground ml-1">{unit}</span>}
+        {value}{unit && <span className="text-[13px] text-muted-foreground ml-1">{unit}</span>}
       </span>
     </div>
   );
@@ -212,9 +212,9 @@ export default function GroundwaterDoseModel() {
             Soil → Leachate → Aquifer → Drinking Water ingestion dose · RESRAD methodology · NUREG-1757 Vol. 2
           </p>
           <div className="flex gap-2 mt-2">
-            <Badge variant="outline" className="text-[10px]">10 CFR 20.1402</Badge>
-            <Badge variant="outline" className="text-[10px]">RESRAD-ONSITE</Badge>
-            <Badge variant="outline" className="text-[10px]">NUREG-1757</Badge>
+            <Badge variant="outline" className="text-[13px]">10 CFR 20.1402</Badge>
+            <Badge variant="outline" className="text-[13px]">RESRAD-ONSITE</Badge>
+            <Badge variant="outline" className="text-[13px]">NUREG-1757</Badge>
           </div>
         </div>
       </div>
@@ -237,7 +237,7 @@ export default function GroundwaterDoseModel() {
                     ))}
                   </SelectContent>
                 </Select>
-                {iso && <p className="text-[10px] text-muted-foreground mt-1">{iso.note}</p>}
+                {iso && <p className="text-[13px] text-muted-foreground mt-1">{iso.note}</p>}
               </div>
 
               {inputs.isotope === "Custom" && (
@@ -259,9 +259,9 @@ export default function GroundwaterDoseModel() {
 
               {iso && inputs.isotope !== "Custom" && (
                 <div className="grid grid-cols-3 gap-2 bg-muted/20 rounded-lg p-2 text-xs">
-                  <div><p className="text-muted-foreground text-[10px]">Kd (mL/g)</p><p className="font-mono font-semibold">{sciStr(iso.Kd)}</p></div>
-                  <div><p className="text-muted-foreground text-[10px]">DCF (mrem/pCi)</p><p className="font-mono font-semibold">{sciStr(iso.DCF_ing)}</p></div>
-                  <div><p className="text-muted-foreground text-[10px]">t½ (yr)</p><p className="font-mono font-semibold">{sciStr(iso.t_half)}</p></div>
+                  <div><p className="text-muted-foreground text-[13px]">Kd (mL/g)</p><p className="font-mono font-semibold">{sciStr(iso.Kd)}</p></div>
+                  <div><p className="text-muted-foreground text-[13px]">DCF (mrem/pCi)</p><p className="font-mono font-semibold">{sciStr(iso.DCF_ing)}</p></div>
+                  <div><p className="text-muted-foreground text-[13px]">t½ (yr)</p><p className="font-mono font-semibold">{sciStr(iso.t_half)}</p></div>
                 </div>
               )}
 
@@ -311,7 +311,7 @@ export default function GroundwaterDoseModel() {
                 <div>
                   <Label className="text-xs">Annual Water Ingestion (L/yr)</Label>
                   <Input type="number" value={inputs.ingestionRate_L_yr} onChange={e => set("ingestionRate_L_yr", e.target.value)} className="mt-1 text-xs" />
-                  <p className="text-[10px] text-muted-foreground mt-0.5">Default: 730 L/yr (2 L/day)</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">Default: 730 L/yr (2 L/day)</p>
                 </div>
                 <div>
                   <Label className="text-xs">Exposure Duration (yr)</Label>
@@ -329,12 +329,12 @@ export default function GroundwaterDoseModel() {
                   <div>
                     <Label className="text-xs">Bulk Density (g/cm³)</Label>
                     <Input type="number" value={inputs.bulkDensity_g_cm3} onChange={e => set("bulkDensity_g_cm3", e.target.value)} step="0.05" className="mt-1 text-xs" />
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Typical: 1.4–1.7 g/cm³</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">Typical: 1.4–1.7 g/cm³</p>
                   </div>
                   <div>
                     <Label className="text-xs">Volumetric Moisture Content</Label>
                     <Input type="number" value={inputs.moisture_content} onChange={e => set("moisture_content", e.target.value)} step="0.01" min="0" max="1" className="mt-1 text-xs" />
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Typical: 0.25–0.40</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">Typical: 0.25–0.40</p>
                   </div>
                 </div>
               )}
@@ -393,7 +393,7 @@ export default function GroundwaterDoseModel() {
                 value={sciStr(results.dcgl_fraction, 3)}
                 highlight={results.dcgl_fraction <= 1 ? "green" : "red"}
               />
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="text-[13px] text-muted-foreground mt-2">
                 DCGL derived for this pathway alone. Per NUREG-1757 §2.4, the Sum of Fractions
                 must be ≤ 1 across all applicable pathways (external, inhalation, ingestion, groundwater).
               </p>
@@ -401,7 +401,7 @@ export default function GroundwaterDoseModel() {
           </Card>
 
           <InfoBox>
-            <p className="font-mono text-orange-400 text-[10px] uppercase mb-1">Methodology Notes</p>
+            <p className="font-mono text-orange-400 text-[13px] uppercase mb-1">Methodology Notes</p>
             <ul className="space-y-1 list-disc list-inside">
               <li>Leachate Cw = Cs × ρb / (Kd × ρb + θ) × 1000 [mL/L]</li>
               <li>Retardation R = 1 + (ρb × Kd / θ)</li>

@@ -200,14 +200,14 @@ export default function OnSiteGenerationCalc() {
               <input type="number" value={loadMw} onChange={e => setLoadMw(e.target.value)}
                 placeholder="336" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Full facility demand — IT + cooling + BOP</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Full facility demand — IT + cooling + BOP</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Annual Capacity Factor (%)</label>
               <input type="number" value={capFactor} onChange={e => setCapFactor(e.target.value)}
                 placeholder="85" step="5" min="1" max="100"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Data centers: 85–95% for baseload generation</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Data centers: 85–95% for baseload generation</p>
             </div>
           </div>
         </div>
@@ -222,12 +222,12 @@ export default function OnSiteGenerationCalc() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <p className={`text-xs font-bold ${genKey === k ? "text-primary" : "text-foreground"}`}>{v.label}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{v.desc}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{v.desc}</p>
                   </div>
                   <div className="flex-shrink-0 text-right space-y-0.5">
-                    {v.heatRate > 0 && <p className="text-[9px] font-mono text-muted-foreground">{v.heatRate.toLocaleString()} BTU/kWh</p>}
-                    <p className="text-[9px] font-mono text-muted-foreground">{(v.efficiency * 100).toFixed(1)}% efficiency</p>
-                    <p className="text-[9px] font-mono text-muted-foreground">~${v.capexPerKw}/kW</p>
+                    {v.heatRate > 0 && <p className="text-[13px] font-mono text-muted-foreground">{v.heatRate.toLocaleString()} BTU/kWh</p>}
+                    <p className="text-[13px] font-mono text-muted-foreground">{(v.efficiency * 100).toFixed(1)}% efficiency</p>
+                    <p className="text-[13px] font-mono text-muted-foreground">~${v.capexPerKw}/kW</p>
                   </div>
                 </div>
               </button>
@@ -251,10 +251,10 @@ export default function OnSiteGenerationCalc() {
               <input type="number" value={fuelPrice} onChange={e => setFuelPrice(e.target.value)}
                 placeholder={String(fuel.pricePerUnit)} step="0.10"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Leave blank for EIA 2024 reference price</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Leave blank for EIA 2024 reference price</p>
             </div>
             <div className="col-span-2">
-              <label className="block text-xs text-muted-foreground mb-1">Custom Heat Rate (BTU/kWh) <span className="text-[10px] text-muted-foreground">— leave blank for technology default</span></label>
+              <label className="block text-xs text-muted-foreground mb-1">Custom Heat Rate (BTU/kWh) <span className="text-[13px] text-muted-foreground">— leave blank for technology default</span></label>
               <input type="number" value={customHr} onChange={e => setCustomHr(e.target.value)}
                 placeholder={`Default: ${gen.heatRate.toLocaleString()} BTU/kWh`} step="100"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
@@ -285,9 +285,9 @@ export default function OnSiteGenerationCalc() {
                 { label: "CO₂ Emissions",    val: `${fmt(result.co2TonsPerYear)} MT/yr`, sub: "Metric tons CO₂" },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-lg font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                 </div>
               ))}
             </div>
@@ -303,9 +303,9 @@ export default function OnSiteGenerationCalc() {
                   { label: "Approx. LCOE",     val: `$${(result.lcoe * 100).toFixed(2)}¢/kWh`, sub: "20-yr, 8% discount rate" },
                 ].map(c => (
                   <div key={c.label}>
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                     <p className="text-lg font-bold text-foreground font-display">{c.val}</p>
-                    <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -314,7 +314,7 @@ export default function OnSiteGenerationCalc() {
             {/* West TX context */}
             <div className="flex gap-2.5 p-3 rounded-xl border border-primary/20 bg-primary/5">
               <Flame className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 <strong className="text-foreground">West Texas context:</strong> Abilene area has Atmos Energy and CoServ gas infrastructure.
                 For a {result.genMw} MW plant, gas supply would require a dedicated {result.heatInputMmbtuHr > 200 ? "large" : "medium"}-diameter pipeline tap ({result.heatInputMmbtuHr.toFixed(0)} MMBTU/hr peak).
                 {genKey === "gt_combined" && " CCGT is the preferred choice for baseload data center self-supply — highest efficiency, lowest $/MWh at scale, proven at 200–500 MW."}
@@ -336,7 +336,7 @@ export default function OnSiteGenerationCalc() {
                     className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                   </a>
@@ -346,7 +346,7 @@ export default function OnSiteGenerationCalc() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 Heat rates: CCGT 6,300–6,700 BTU/kWh (modern F/H-class), Simple cycle 9,500–11,000 BTU/kWh, Diesel 8,800–9,500 BTU/kWh, NG recip 8,500–10,000 BTU/kWh.
                 CapEx excludes site development, gas interconnection, substation, and cooling systems.
                 CO₂ emissions use EPA AP-42 combustion factors (natural gas: 117 lb CO₂/MMBTU; diesel: 161 lb CO₂/MMBTU).

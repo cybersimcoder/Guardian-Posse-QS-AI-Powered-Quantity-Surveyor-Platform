@@ -92,7 +92,7 @@ export default function EOQCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">EOQ / Reorder Point Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Wilson EOQ formula — calculates the optimal order quantity that minimizes total annual holding and ordering cost. Includes reorder point (ROP) and safety stock.
@@ -188,7 +188,7 @@ export default function EOQCalculator() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Wilson EOQ formula (1913). Assumes constant demand rate, instantaneous replenishment, and no quantity discounts. Reorder Point ROP = (D/365) × L + SS. At EOQ, annual holding cost = annual ordering cost (balanced). For variable demand, apply safety stock using: SS = z × σ_d × √L where z is service level z-score.</p>
             </div>
             <SaveToProject

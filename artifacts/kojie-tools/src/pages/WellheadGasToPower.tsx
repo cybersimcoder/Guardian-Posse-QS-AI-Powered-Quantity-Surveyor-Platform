@@ -188,7 +188,7 @@ export default function WellheadGasToPower() {
                   <button key={key} onClick={() => setGenKey(key)}
                     className={`w-full text-left rounded-lg border px-3 py-3 transition-colors ${genKey === key ? "bg-primary/10 border-primary" : "border-border hover:bg-muted"}`}>
                     <div className={`text-xs font-bold ${genKey === key ? "text-primary" : "text-foreground"}`}>{g.label}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5 flex gap-3 font-mono flex-wrap">
+                    <div className="text-[13px] text-muted-foreground mt-0.5 flex gap-3 font-mono flex-wrap">
                       <span>{g.heatRate.toLocaleString()} BTU/kWh</span>
                       <span>{g.unitMw} MW/unit</span>
                       <span className={g.leadTimeMonths >= 48 ? "text-red-400 font-bold" : "text-green-400"}>
@@ -251,7 +251,7 @@ export default function WellheadGasToPower() {
                 <Stat label="CO₂ if Combusted"     value={`${fmt(r.co2TonneDay)} t/day`} />
                 <Stat label="CO₂e if Vented (CH₄)" value={`${fmt(r.ventingCO2eDay)} t CO₂e/day`} color="text-red-400" hint="GWP 25× CH₄" />
               </div>
-              <p className="text-[10px] text-muted-foreground">Combusting wellhead gas for power produces ~{fmt((1 - r.co2TonneDay / Math.max(r.ventingCO2eDay, 0.01)) * -100, 0)}% the climate impact of uncontrolled methane venting.</p>
+              <p className="text-[13px] text-muted-foreground">Combusting wellhead gas for power produces ~{fmt((1 - r.co2TonneDay / Math.max(r.ventingCO2eDay, 0.01)) * -100, 0)}% the climate impact of uncontrolled methane venting.</p>
             </section>
 
             {/* Gas Conditioning */}
@@ -264,7 +264,7 @@ export default function WellheadGasToPower() {
                   {r.conditioning.map((c, i) => (
                     <div key={i} className="rounded-lg border border-orange-500/20 bg-orange-500/5 px-3 py-2">
                       <div className="text-xs font-bold text-orange-300">{c.label} <span className="font-normal text-orange-400/80">{c.cost}</span></div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">{c.reason}</div>
+                      <div className="text-[13px] text-muted-foreground mt-0.5">{c.reason}</div>
                     </div>
                   ))}
                   <div className="text-xs text-muted-foreground pt-1">Estimated conditioning CapEx: <span className="text-foreground font-mono">{fmtK(r.condCapex)}–{fmtM(r.condCapex * 3)}</span></div>
@@ -293,7 +293,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div>
       <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">{label}</label>
-      {hint && <p className="text-[10px] text-muted-foreground/70 mb-1.5">{hint}</p>}
+      {hint && <p className="text-[13px] text-muted-foreground/70 mb-1.5">{hint}</p>}
       {children}
     </div>
   );
@@ -319,7 +319,7 @@ function Stat({ label, value, big, dim, highlight, hint, color }: {
 }) {
   return (
     <div className={`rounded-lg px-3 py-2.5 ${highlight ? "bg-primary/10 border border-primary/30" : "bg-muted/30 border border-border/40"}`}>
-      <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}{hint && <span className="ml-1 normal-case not-italic opacity-60">{hint}</span>}</div>
+      <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}{hint && <span className="ml-1 normal-case not-italic opacity-60">{hint}</span>}</div>
       <div className={`font-mono font-bold mt-0.5 ${big ? "text-lg" : "text-sm"} ${highlight ? "text-primary" : dim ? "text-muted-foreground" : color ?? "text-foreground"}`}>{value}</div>
     </div>
   );

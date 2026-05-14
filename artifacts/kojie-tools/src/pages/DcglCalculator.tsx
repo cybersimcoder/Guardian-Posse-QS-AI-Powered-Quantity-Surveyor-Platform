@@ -217,7 +217,7 @@ export default function DcglCalculator() {
                 <ChevronDown className="absolute right-2.5 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
               </div>
               {isotopeId !== "custom" && (
-                <p className="text-[10px] text-muted-foreground">{isotope.notes}</p>
+                <p className="text-[13px] text-muted-foreground">{isotope.notes}</p>
               )}
             </div>
 
@@ -232,7 +232,7 @@ export default function DcglCalculator() {
                   placeholder="e.g. 5000"
                   className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
                 />
-                <p className="text-[10px] text-muted-foreground">Use the site-specific value approved by your RPS and NRC/KDHE.</p>
+                <p className="text-[13px] text-muted-foreground">Use the site-specific value approved by your RPS and NRC/KDHE.</p>
               </div>
             )}
 
@@ -276,7 +276,7 @@ export default function DcglCalculator() {
                 onChange={e => setAreaInput(e.target.value)}
                 className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
               />
-              <p className="text-[10px] text-muted-foreground">DCGL_W is defined per 100cm². Enter your actual survey area to auto-scale.</p>
+              <p className="text-[13px] text-muted-foreground">DCGL_W is defined per 100cm². Enter your actual survey area to auto-scale.</p>
             </div>
 
             {/* Measured activity */}
@@ -393,7 +393,7 @@ export default function DcglCalculator() {
                   <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center">⚛</span>
                   Residual Dose Projection — 10 CFR 20.1402
                 </p>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   Based on the NUREG-1757 residential exposure scenario. The DCGL_W is defined as the surface activity that yields exactly 25 mrem/yr above background. Dose scales linearly with measured activity.
                 </p>
                 <div className="space-y-2">
@@ -420,8 +420,8 @@ export default function DcglCalculator() {
                     },
                   ].map(r => (
                     <div key={r.label} className="flex justify-between items-center">
-                      <span className="text-[10px] text-muted-foreground">{r.label}</span>
-                      <span className={`text-[10px] font-mono font-bold ${r.color}`}>{r.value}</span>
+                      <span className="text-[13px] text-muted-foreground">{r.label}</span>
+                      <span className={`text-[13px] font-mono font-bold ${r.color}`}>{r.value}</span>
                     </div>
                   ))}
                 </div>
@@ -432,12 +432,12 @@ export default function DcglCalculator() {
                       style={{ width: `${Math.min((measuredVal / scaledDcgl) * 100, 100)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[9px] font-mono text-muted-foreground mt-1">
+                  <div className="flex justify-between text-[13px] font-mono text-muted-foreground mt-1">
                     <span>0 mrem/yr</span>
                     <span className="text-orange-400">25 mrem/yr limit</span>
                   </div>
                 </div>
-                <p className="text-[9px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   Exposure scenario: NUREG-1757 Vol. 2, Appendix B — Residential occupant (2,000 hr/yr indoor). Pathways: external irradiation, inhalation of resuspended material, inadvertent soil ingestion. Kansas Agreement State (KDHE) applies the same 25 mrem/yr criterion per K.A.R. 28-35.
                 </p>
               </div>
@@ -489,14 +489,14 @@ export default function DcglCalculator() {
                     <Info className="w-4 h-4" />
                     {msg.title}
                   </p>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">{msg.body}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{msg.body}</p>
 
                   {isEmc && (
                     <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
                       <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-[10px] font-bold text-red-400">EMC Exceedance — Individual Investigation Required</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="text-[13px] font-bold text-red-400">EMC Exceedance — Individual Investigation Required</p>
+                        <p className="text-[13px] text-muted-foreground mt-0.5">
                           {measuredNum.toLocaleString()} dpm exceeds the Elevated Measurement Comparison threshold ({emcThreshold.toLocaleString()} dpm = 3 × DCGL_W). Per MARSSIM and NUREG-1757 Vol. 2 §4.5, this measurement triggers a mandatory individual investigation, independent of the survey unit statistical test result. An NCR (Non-Conformance Report) must be raised and resolved before the FSS is declared complete.
                         </p>
                       </div>
@@ -511,8 +511,8 @@ export default function DcglCalculator() {
                       { label: "Approval needed", value: pass ? "Consultant of record sign-off" : "RP Supervisor + Consultant" },
                     ].map(r => (
                       <div key={r.label} className="space-y-0.5">
-                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
-                        <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                        <p className="text-[13px] text-foreground font-medium">{r.value}</p>
                       </div>
                     ))}
                   </div>

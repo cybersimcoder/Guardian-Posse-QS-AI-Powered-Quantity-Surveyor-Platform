@@ -109,10 +109,10 @@ export default function LoopPerformanceLog() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Loop Performance Log</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
                 INDUSTRIAL MAINTENANCE
               </span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 LIVE
               </span>
             </div>
@@ -164,7 +164,7 @@ export default function LoopPerformanceLog() {
               <div className="flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-primary" />
                 <h2 className="font-bold text-sm">Loop Checks</h2>
-                <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{logs.length} records</span>
+                <span className="text-[13px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{logs.length} records</span>
               </div>
             </div>
 
@@ -180,7 +180,7 @@ export default function LoopPerformanceLog() {
                   <thead>
                     <tr className="border-b border-border bg-muted/20">
                       {["Tag", "Date", "Mode", "SP", "PV", "Out%", "Err%", "Oscillating", "Tuned?", "Technician", ""].map(h => (
-                        <th key={h} className="text-left px-3 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[9px] whitespace-nowrap">{h}</th>
+                        <th key={h} className="text-left px-3 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[13px] whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -192,7 +192,7 @@ export default function LoopPerformanceLog() {
                           <td className="px-3 py-3 font-bold text-primary">{row.tag}</td>
                           <td className="px-3 py-3 text-foreground/70">{row.date}</td>
                           <td className="px-3 py-3">
-                            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${row.mode === "Auto" ? "bg-emerald-500/10 text-emerald-400" : row.mode === "Cascade" ? "bg-blue-500/10 text-blue-400" : "bg-yellow-500/10 text-yellow-400"}`}>{row.mode}</span>
+                            <span className={`px-1.5 py-0.5 rounded text-[13px] font-bold ${row.mode === "Auto" ? "bg-emerald-500/10 text-emerald-400" : row.mode === "Cascade" ? "bg-blue-500/10 text-blue-400" : "bg-yellow-500/10 text-yellow-400"}`}>{row.mode}</span>
                           </td>
                           <td className="px-3 py-3 text-foreground/80">{row.sp || "—"}</td>
                           <td className="px-3 py-3 text-foreground/80">{row.pv || "—"}</td>
@@ -214,8 +214,8 @@ export default function LoopPerformanceLog() {
                           <td className="px-3 py-3">
                             {deleting === row.id ? (
                               <div className="flex items-center gap-1">
-                                <button onClick={() => deleteLog(row.id)} className="text-[9px] text-red-400 hover:text-red-300 font-bold">DEL</button>
-                                <button onClick={() => setDeleting(null)} className="text-[9px] text-muted-foreground">✕</button>
+                                <button onClick={() => deleteLog(row.id)} className="text-[13px] text-red-400 hover:text-red-300 font-bold">DEL</button>
+                                <button onClick={() => setDeleting(null)} className="text-[13px] text-muted-foreground">✕</button>
                               </div>
                             ) : (
                               <button onClick={() => setDeleting(row.id)} className="text-muted-foreground hover:text-red-400 transition-colors">
@@ -251,13 +251,13 @@ export default function LoopPerformanceLog() {
                 { k: "workOrder"  as const, label: "Work Order",      placeholder: "WO-12345" },
               ].map(({ k, label, placeholder, type }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <input type={type ?? "text"} value={form[k] as string} onChange={e => f(k, e.target.value)} placeholder={placeholder}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                 </div>
               ))}
               <div className="space-y-1">
-                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Mode</label>
+                <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Mode</label>
                 <select value={form.mode} onChange={e => f("mode", e.target.value as any)}
                   className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                   {["Auto", "Manual", "Cascade"].map(m => <option key={m}>{m}</option>)}
@@ -280,14 +280,14 @@ export default function LoopPerformanceLog() {
 
             {form.tuningChanged && (
               <div className="grid grid-cols-3 gap-4 bg-muted/20 rounded-xl p-4 border border-border">
-                <p className="col-span-3 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">New PID Parameters</p>
+                <p className="col-span-3 text-[13px] font-mono text-muted-foreground uppercase tracking-wider">New PID Parameters</p>
                 {[
                   { k: "kp" as const, label: "Kp (Proportional)", placeholder: "1.5" },
                   { k: "ki" as const, label: "Ki (Integral)",      placeholder: "0.8" },
                   { k: "kd" as const, label: "Kd (Derivative)",    placeholder: "0.05" },
                 ].map(({ k, label, placeholder }) => (
                   <div key={k} className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground">{label}</label>
+                    <label className="text-[13px] font-mono text-muted-foreground">{label}</label>
                     <input value={form[k]} onChange={e => f(k, e.target.value)} placeholder={placeholder}
                       className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                   </div>
@@ -296,7 +296,7 @@ export default function LoopPerformanceLog() {
             )}
 
             <div className="space-y-1">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Notes / Observations</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Notes / Observations</label>
               <textarea value={form.notes} onChange={e => f("notes", e.target.value)} rows={2}
                 placeholder="Loop behaviour, alarm conditions, corrective actions taken…"
                 className="w-full rounded-lg border border-border bg-background text-sm px-3 py-2 resize-none focus:outline-none focus:border-primary/60 transition-colors" />

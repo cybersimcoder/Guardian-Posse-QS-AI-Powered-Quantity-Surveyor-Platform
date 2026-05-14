@@ -114,7 +114,7 @@ export default function SprintPlanner() {
             <div key={k.label} className="rounded-xl border border-border bg-card p-5">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{k.label}</p>
               <p className={`text-2xl font-display font-bold mt-1 ${k.color}`}>{k.val}</p>
-              <p className="text-[10px] text-muted-foreground mt-1">{k.unit}</p>
+              <p className="text-[13px] text-muted-foreground mt-1">{k.unit}</p>
             </div>
           ))}
         </div>
@@ -167,7 +167,7 @@ export default function SprintPlanner() {
                   return (
                     <div key={s.id} className="flex-1 flex flex-col items-center gap-1">
                       <div className="w-full bg-cyan-500/30 rounded-t" style={{ height: `${h}%`, minHeight: 4 }} />
-                      <span className="text-[9px] text-muted-foreground font-mono">S{i + 1}</span>
+                      <span className="text-[13px] text-muted-foreground font-mono">S{i + 1}</span>
                     </div>
                   );
                 })}
@@ -204,13 +204,13 @@ export default function SprintPlanner() {
                     <input type="number" min={0} max={sprintDays} value={m.daysOff}
                       onChange={e => updateMember(m.id, "daysOff", parseInt(e.target.value) || 0)}
                       className="w-10 bg-background border border-border rounded px-1.5 py-1.5 text-xs font-mono text-foreground outline-none" />
-                    <span className="text-[10px] text-muted-foreground">off</span>
+                    <span className="text-[13px] text-muted-foreground">off</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <input type="number" min={10} max={100} value={m.focusPct}
                       onChange={e => updateMember(m.id, "focusPct", parseInt(e.target.value) || 50)}
                       className="w-12 bg-background border border-border rounded px-1.5 py-1.5 text-xs font-mono text-foreground outline-none" />
-                    <span className="text-[10px] text-muted-foreground">% focus</span>
+                    <span className="text-[13px] text-muted-foreground">% focus</span>
                   </div>
                   <button onClick={() => removeMember(m.id)} className="text-muted-foreground hover:text-red-400 transition-colors">
                     <Trash2 className="w-3.5 h-3.5" />
@@ -252,7 +252,7 @@ export default function SprintPlanner() {
               { label: "Weeks to Done", val: sprintsToComplete < 1000 ? `~${weeksToComplete.toFixed(0)}` : "—" },
             ].map(k => (
               <div key={k.label} className="rounded-lg border border-border bg-background p-4 text-center">
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{k.label}</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{k.label}</p>
                 <p className="text-2xl font-display font-bold text-foreground mt-1">{k.val}</p>
               </div>
             ))}

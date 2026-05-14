@@ -37,8 +37,8 @@ const bg = "#080b0d";
 const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const fg = "#ffffff";
-const muted = "rgba(255,255,255,0.55)";
-const mutedHi = "rgba(255,255,255,0.78)";
+const muted = "rgba(255,255,255,0.72)";
+const mutedHi = "rgba(255,255,255,0.88)";
 const border = "rgba(255,255,255,0.08)";
 const primary = "#00c8a0";
 const gold = "#d4a843";
@@ -259,7 +259,7 @@ export default function SmearSwipeRollup() {
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px", border: `1px solid ${border}`, background: cardDeep, borderRadius: 999, marginBottom: 18 }}>
             <ClipboardList style={{ width: 13, height: 13, color: violet }} />
-            <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>SURVEY UNIT ROLLUP · 10 CFR 835 App D · MARSSIM</span>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>SURVEY UNIT ROLLUP · 10 CFR 835 App D · MARSSIM</span>
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             Smear / Swipe Survey Rollup
@@ -290,8 +290,8 @@ export default function SmearSwipeRollup() {
               </select>
             </Field>
           </div>
-          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 11.5, color: mutedHi, lineHeight: 1.55 }}>
-            <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700 }}>APPLIED · </span>
+          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 13, color: mutedHi, lineHeight: 1.55 }}>
+            <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700 }}>APPLIED · </span>
             {group.label} → removable <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace" }}>{group.removable}</span> dpm/100 cm² · total + fixed <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace" }}>{group.totalFixed}</span> dpm/100 cm² · {group.ref}
           </div>
         </div>
@@ -304,7 +304,7 @@ export default function SmearSwipeRollup() {
           </div>
           <div style={{ overflowX: "auto" }}>
             <div style={{ minWidth: 1180 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "90px 90px 80px 70px 70px 80px 70px 80px 130px 110px 60px 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "90px 90px 80px 70px 70px 80px 70px 80px 130px 110px 60px 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 <span>Loc</span><span>Gross cpm</span><span>Bg cpm</span><span>T_cnt s</span><span>T_bg s</span><span>Area cm²</span><span>ε_tot</span><span>ε_rem</span><span>Removable dpm/100cm²</span><span>MDC</span><span>Pass</span><span></span>
               </div>
               {rows.map(r => (
@@ -317,15 +317,15 @@ export default function SmearSwipeRollup() {
                   <input type="number" value={r.s.swipeAreaCm2} onChange={e => updateSmear(r.s.id, { swipeAreaCm2: +e.target.value || 1 })} style={cellInput} />
                   <input type="number" step="0.01" value={r.s.effTotal}     onChange={e => updateSmear(r.s.id, { effTotal:     +e.target.value || 0 })} style={cellInput} />
                   <input type="number" step="0.01" value={r.s.effRemovable} onChange={e => updateSmear(r.s.id, { effRemovable: +e.target.value || 0 })} style={cellInput} />
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: r.passRemovable ? (r.aboveMdc ? gold : mutedHi) : danger, fontWeight: 700 }}>{r.removableDpm100.toFixed(1)}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: muted }}>{r.mdcDpm100.toFixed(1)}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: r.passRemovable ? primary : danger, fontWeight: 700 }}>{r.passRemovable ? "✓" : "✗"}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: r.passRemovable ? (r.aboveMdc ? gold : mutedHi) : danger, fontWeight: 700 }}>{r.removableDpm100.toFixed(1)}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>{r.mdcDpm100.toFixed(1)}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: r.passRemovable ? primary : danger, fontWeight: 700 }}>{r.passRemovable ? "✓" : "✗"}</span>
                   <button onClick={() => removeSmear(r.s.id)} style={{ background: "transparent", border: "none", color: danger, cursor: "pointer", padding: 4 }}><Trash2 style={{ width: 14, height: 14 }} /></button>
                 </div>
               ))}
             </div>
           </div>
-          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 11, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.6 }}>
+          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.6 }}>
             <span style={{ color: gold }}>removable_dpm/100cm² = </span>(net_cpm × 100) / (ε_total · ε_rem · area_cm²) &nbsp;·&nbsp;
             <span style={{ color: gold }}>MDC = </span>((4.65√(bg_cpm·t_bg) + 3) × 60/t_cnt × 100) / (ε_total · ε_rem · area_cm²)
           </div>
@@ -343,7 +343,7 @@ export default function SmearSwipeRollup() {
         <div style={{ background: cardDeep, border: `1px solid ${gold}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 280 }}>
             <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 6px", color: gold }}>3 · Export Math-Receipted Report</h3>
-            <p style={{ fontSize: 12.5, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
+            <p style={{ fontSize: 13, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
               Markdown deliverable: survey unit setup, applied limits, all smear rows with per-smear pass/fail, rollup statistics, MARSSIM coverage check, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
@@ -352,8 +352,8 @@ export default function SmearSwipeRollup() {
 
         {/* Code basis */}
         <div style={{ padding: "20px 24px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 12 }}>
-          <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 11, color: mutedHi, lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>
             <Cite code="10 CFR 835 App D"   what="DOE removable + total surface contamination limits" />
             <Cite code="NRC Reg Guide 1.86" what="Legacy NRC release values (still cited in license terms)" />
             <Cite code="NUREG-1757"          what="NRC license-termination guidance" />
@@ -367,8 +367,8 @@ export default function SmearSwipeRollup() {
           </div>
           <div style={{ marginTop: 14, padding: "10px 12px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
-            <p style={{ fontSize: 11, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
-              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
+            <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
+              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
               ε_removable (smear pickup efficiency) is typically 0.10 for dry smears on hard surfaces per ANSI N13.12 §6.3.2 — verify per facility procedure.
               Total + fixed contamination requires direct frisk (e.g., gas-flow proportional or scintillator) — this rollup covers the removable column only.
               Pair with <span style={{ color: primary }}>/dac-calculator</span> for inhalation airborne and <span style={{ color: primary }}>/wrs-calculator</span> for the WRS test on direct frisk results.
@@ -383,7 +383,7 @@ export default function SmearSwipeRollup() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label style={{ display: "block", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );
@@ -391,22 +391,22 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function VerdictCard({ label, big, sub, tone }: { label: string; big: string; sub: string; tone: string }) {
   return (
     <div style={{ padding: "20px 22px", background: cardDeep, border: `1px solid ${tone}`, borderRadius: 12 }}>
-      <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700, color: tone, marginBottom: 10 }}>{label}</div>
+      <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700, color: tone, marginBottom: 10 }}>{label}</div>
       <div style={{ fontSize: 28, fontFamily: "'Cormorant Garamond', serif", color: tone, fontWeight: 600, marginBottom: 6 }}>{big}</div>
-      <div style={{ fontSize: 11, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>
+      <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>
     </div>
   );
 }
 function Cite({ code, what }: { code: string; what: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
-      <span style={{ fontSize: 11, color: mutedHi }}>{what}</span>
+      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
+      <span style={{ fontSize: 12.5, color: mutedHi }}>{what}</span>
     </div>
   );
 }
 const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: "none", cursor: "pointer" };
-const cellInput: React.CSSProperties = { width: "100%", padding: "5px 7px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
-const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
-const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const cellInput: React.CSSProperties = { width: "100%", padding: "5px 7px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
+const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };

@@ -270,7 +270,7 @@ export default function DoseRateStayTime() {
       doseMrem: totalPlannedDose,
     });
   }, [hasResult, totalPlannedDose, rateAt30cm]);
-  const labelCls  = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls  = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function UnitSelect({ options, value, onChange }: { options: { label: string }[]; value: number; onChange: (v: number) => void }) {
     return (
@@ -388,7 +388,7 @@ export default function DoseRateStayTime() {
         <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
           <div>
             <h2 className="text-sm font-bold text-foreground">Source Measurement</h2>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Enter the measured dose rate and the distance at which it was taken. All work locations below use inverse square law from this measurement.</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">Enter the measured dose rate and the distance at which it was taken. All work locations below use inverse square law from this measurement.</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-3">
@@ -409,7 +409,7 @@ export default function DoseRateStayTime() {
                     placeholder="30" className={`${fieldCls} flex-1`} />
                   <UnitSelect options={DIST_UNITS} value={measDistUnit} onChange={setMeasDistUnit} />
                 </div>
-                <p className="text-[9px] text-muted-foreground">Standard HP survey distance: 30 cm from accessible surface</p>
+                <p className="text-[13px] text-muted-foreground">Standard HP survey distance: 30 cm from accessible surface</p>
               </div>
               <div className="space-y-1">
                 <label className={labelCls}>Background Dose Rate (subtract)</label>
@@ -442,9 +442,9 @@ export default function DoseRateStayTime() {
                     <ShieldAlert className="w-4 h-4" />
                     {posting.label}
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">{posting.sublabel}</p>
-                  {posting.sign && <p className="text-[10px] text-muted-foreground">{posting.sign}</p>}
-                  <p className="text-[9px] text-muted-foreground/60 mt-0.5">{posting.ref}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">{posting.sublabel}</p>
+                  {posting.sign && <p className="text-[13px] text-muted-foreground">{posting.sign}</p>}
+                  <p className="text-[13px] text-muted-foreground/60 mt-0.5">{posting.ref}</p>
                 </div>
               </div>
 
@@ -473,14 +473,14 @@ export default function DoseRateStayTime() {
               <input type="number" step="any" min="0" value={budgetMrem}
                 onChange={e => setBudgetMrem(e.target.value)}
                 placeholder="100" className={fieldCls} />
-              <p className="text-[9px] text-muted-foreground">Typical ALARA task budget: 100 mrem</p>
+              <p className="text-[13px] text-muted-foreground">Typical ALARA task budget: 100 mrem</p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>ALARA Goal (% of budget)</label>
               <input type="number" step="any" min="1" max="100" value={alaraGoalPct}
                 onChange={e => setAlaraGoalPct(e.target.value)}
                 placeholder="50" className={fieldCls} />
-              <p className="text-[9px] text-muted-foreground">Stay time target at {alaraGoalPct}% = {(budget * n(alaraGoalPct)/100).toFixed(1)} mrem</p>
+              <p className="text-[13px] text-muted-foreground">Stay time target at {alaraGoalPct}% = {(budget * n(alaraGoalPct)/100).toFixed(1)} mrem</p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Year-to-Date Dose (mrem)</label>
@@ -526,7 +526,7 @@ export default function DoseRateStayTime() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-sm font-bold text-foreground">Work Locations</h2>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Each location gets a dose rate via ISL from the source measurement, or enter manually. Planned duration → dose contribution.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Each location gets a dose rate via ISL from the source measurement, or enter manually. Planned duration → dose contribution.</p>
             </div>
             {locations.length < 8 && (
               <button onClick={() => setLocations(p => [...p, newLoc()])}
@@ -543,7 +543,7 @@ export default function DoseRateStayTime() {
               return (
                 <div key={loc.id} className="border border-border/50 rounded-xl p-4 space-y-3 bg-background/20">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest">Location {idx + 1}</span>
+                    <span className="text-[13px] font-mono text-primary uppercase tracking-widest">Location {idx + 1}</span>
                     {locations.length > 1 && (
                       <button onClick={() => removeLoc(loc.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                     )}
@@ -598,25 +598,25 @@ export default function DoseRateStayTime() {
                   {hasLocResult && (
                     <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs rounded-xl px-3 py-2.5 border ${loc.postAtLoc.bg}`}>
                       <div>
-                        <p className="text-muted-foreground text-[10px]">Dose Rate at Location</p>
+                        <p className="text-muted-foreground text-[13px]">Dose Rate at Location</p>
                         <p className={`font-mono font-bold text-base ${loc.postAtLoc.color}`}>{fmtRate(loc.rateAtLoc)}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground text-[10px]">Posting</p>
+                        <p className="text-muted-foreground text-[13px]">Posting</p>
                         <p className={`font-bold text-xs ${loc.postAtLoc.color}`}>{loc.postAtLoc.label}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground text-[10px]">Dose for {loc.durationMin || 0} min</p>
+                        <p className="text-muted-foreground text-[13px]">Dose for {loc.durationMin || 0} min</p>
                         <p className={`font-mono font-bold text-base ${loc.doseAtLoc > budget ? "text-red-400" : loc.doseAtLoc > alaraGoal ? "text-yellow-400" : "text-primary"}`}>
                           {loc.doseAtLoc > 0 ? loc.doseAtLoc.toFixed(2) : "—"} mrem
                         </p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground text-[10px]">Stay Time</p>
+                        <p className="text-muted-foreground text-[13px]">Stay Time</p>
                         <div className="space-y-0.5">
-                          <p className="font-mono text-foreground text-[10px]">Budget: <strong className="text-primary">{fmtTime(st.budget)}</strong></p>
-                          <p className="font-mono text-foreground text-[10px]">ALARA: <strong className="text-primary">{fmtTime(st.alaraGoal)}</strong></p>
-                          {annualLimit > 0 && <p className="font-mono text-foreground text-[10px]">Annual rem.: <strong className="text-primary">{fmtTime(st.remaining)}</strong></p>}
+                          <p className="font-mono text-foreground text-[13px]">Budget: <strong className="text-primary">{fmtTime(st.budget)}</strong></p>
+                          <p className="font-mono text-foreground text-[13px]">ALARA: <strong className="text-primary">{fmtTime(st.alaraGoal)}</strong></p>
+                          {annualLimit > 0 && <p className="font-mono text-foreground text-[13px]">Annual rem.: <strong className="text-primary">{fmtTime(st.remaining)}</strong></p>}
                         </div>
                       </div>
                     </div>
@@ -657,7 +657,7 @@ export default function DoseRateStayTime() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-foreground">Track this dose event against a worker's annual limit</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Use the ALARA Calculator to log this job's dose, compare against the 5,000 mrem/yr 10 CFR 835.202 limit, and track cumulative exposure over the year.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Use the ALARA Calculator to log this job's dose, compare against the 5,000 mrem/yr 10 CFR 835.202 limit, and track cumulative exposure over the year.</p>
             </div>
             <a
               href={`${BASE}alara-calculator`}
@@ -695,7 +695,7 @@ export default function DoseRateStayTime() {
                 ["Cal Due", calDue || "—"],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium truncate">{v}</p>
                 </div>
               ))}
@@ -711,7 +711,7 @@ export default function DoseRateStayTime() {
                 ["Area Posting Required", posting.label],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className={`font-medium ${k === "Area Posting Required" ? posting.color : "text-foreground"}`}>{v}</p>
                 </div>
               ))}
@@ -726,7 +726,7 @@ export default function DoseRateStayTime() {
                 ["Remaining Annual Budget", remaining > 0 ? `${remaining.toLocaleString()} mrem` : "—"],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium">{v}</p>
                 </div>
               ))}
@@ -737,15 +737,15 @@ export default function DoseRateStayTime() {
               <table className="w-full text-xs min-w-[700px]">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border">
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">#</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Location</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Dist. from Source</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Dose Rate</th>
-                    <th className="px-3 py-2 text-center font-mono text-[9px] text-muted-foreground uppercase">Posting</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Stay Time (Budget)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Stay Time (ALARA)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Planned (min)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Dose (mrem)</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">#</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Location</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Dist. from Source</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Dose Rate</th>
+                    <th className="px-3 py-2 text-center font-mono text-[13px] text-muted-foreground uppercase">Posting</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Stay Time (Budget)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Stay Time (ALARA)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Planned (min)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Dose (mrem)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -759,7 +759,7 @@ export default function DoseRateStayTime() {
                           {loc.useISL ? `${loc.distValue || "—"} ${DIST_UNITS[loc.distUnit].label}` : "Direct"}
                         </td>
                         <td className="px-3 py-2 text-right font-mono font-semibold text-foreground">{loc.rateAtLoc > 0 ? fmtRate(loc.rateAtLoc) : "—"}</td>
-                        <td className={`px-3 py-2 text-center font-bold text-[10px] ${loc.postAtLoc.color}`}>{loc.postAtLoc.label}</td>
+                        <td className={`px-3 py-2 text-center font-bold text-[13px] ${loc.postAtLoc.color}`}>{loc.postAtLoc.label}</td>
                         <td className="px-3 py-2 text-right font-mono text-primary font-semibold">{st ? fmtTime(st.budget) : "—"}</td>
                         <td className="px-3 py-2 text-right font-mono text-primary">{st ? fmtTime(st.alaraGoal) : "—"}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{loc.durationMin || "—"}</td>
@@ -770,7 +770,7 @@ export default function DoseRateStayTime() {
                     );
                   })}
                   <tr className="bg-muted/20 border-t border-border font-bold">
-                    <td colSpan={7} className="px-3 py-2 text-muted-foreground font-mono text-[9px] uppercase">Total Planned Dose</td>
+                    <td colSpan={7} className="px-3 py-2 text-muted-foreground font-mono text-[13px] uppercase">Total Planned Dose</td>
                     <td colSpan={2} className={`px-3 py-2 text-right font-mono font-bold ${totalPlannedDose > budget ? "text-red-400" : "text-primary"}`}>
                       {totalPlannedDose.toFixed(2)} mrem
                     </td>
@@ -795,14 +795,14 @@ export default function DoseRateStayTime() {
             <div className="border border-border border-t-0 rounded-b-lg grid grid-cols-2 divide-x divide-border text-xs">
               {["Prepared by (RCT/HP)", "Approved by (HP Supervisor)"].map(label => (
                 <div key={label} className="px-5 py-4 space-y-4">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p>
                       <div className="border-b border-border h-6" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Badge # / Date</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Badge # / Date</p>
                       <div className="border-b border-border h-6" />
                     </div>
                   </div>
@@ -812,7 +812,7 @@ export default function DoseRateStayTime() {
           </div>
 
           <div className="px-6 pb-4 pt-1">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Generated by Kojie AI — Nuclear Decommissioning Tools · kojie.works · {new Date().toLocaleDateString()} ·
               ISL applies to point sources in open geometry only. Verify with direct measurement for extended or irregular sources.
               Stay times reflect external dose only — consult HP for internal exposure controls.

@@ -137,12 +137,12 @@ export default function HashGenerator() {
               <div key={r.algo} className="bg-card border border-border rounded-xl p-4 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono font-bold text-emerald-400 w-20">{r.algo}</span>
-                  <span className="text-[10px] text-muted-foreground">{r.hex.length * 4} bits · {r.hex.length / 2} bytes</span>
-                  {r.algo === "SHA-1" && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 font-mono">DEPRECATED</span>}
+                  <span className="text-[13px] text-muted-foreground">{r.hex.length * 4} bits · {r.hex.length / 2} bytes</span>
+                  {r.algo === "SHA-1" && <span className="text-[13px] px-1.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 font-mono">DEPRECATED</span>}
                 </div>
                 {(["hex", "base64"] as const).map(fmt => (
                   <div key={fmt} className="flex items-center gap-2 bg-background rounded-lg px-3 py-2">
-                    <span className="text-[10px] font-mono text-muted-foreground w-10 shrink-0">{fmt}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground w-10 shrink-0">{fmt}</span>
                     <code className="text-xs font-mono text-foreground/80 flex-1 break-all">{fmt === "hex" ? r.hex : r.base64}</code>
                     <button onClick={() => copy(fmt === "hex" ? r.hex : r.base64, `${r.algo}-${fmt}`)} className="text-muted-foreground hover:text-foreground shrink-0">
                       {copied === `${r.algo}-${fmt}` ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}

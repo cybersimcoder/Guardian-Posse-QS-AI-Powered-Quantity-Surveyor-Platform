@@ -145,10 +145,10 @@ export default function LoopDatasheets() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Loop Datasheets</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">
                 ISA 5.1
               </span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 LIVE
               </span>
             </div>
@@ -202,7 +202,7 @@ export default function LoopDatasheets() {
                 { k: "location"   as const, label: "Location",             placeholder: "Panel 3, Bldg A" },
               ].map(({ k, label, placeholder }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <input value={form[k]} onChange={e => f(k, e.target.value)} placeholder={placeholder}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                 </div>
@@ -211,7 +211,7 @@ export default function LoopDatasheets() {
 
             {/* Instrument type selector */}
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Instrument Type</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2 block">Instrument Type</label>
               <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                 {INSTRUMENT_TYPES.map(t => (
                   <button key={t.code} onClick={() => f("instrumentType", t.code)}
@@ -221,8 +221,8 @@ export default function LoopDatasheets() {
                         : "border-border bg-muted/20 text-muted-foreground hover:border-primary/30 hover:text-foreground"
                     }`}>
                     <t.icon className="w-4 h-4" />
-                    <span className="text-[10px] font-mono font-bold">{t.code}</span>
-                    <span className="text-[9px] text-center leading-tight opacity-70">{t.name.split(" ").slice(-1)[0]}</span>
+                    <span className="text-[13px] font-mono font-bold">{t.code}</span>
+                    <span className="text-[13px] text-center leading-tight opacity-70">{t.name.split(" ").slice(-1)[0]}</span>
                   </button>
                 ))}
               </div>
@@ -230,14 +230,14 @@ export default function LoopDatasheets() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Signal Type</label>
+                <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Signal Type</label>
                 <select value={form.signal} onChange={e => f("signal", e.target.value)}
                   className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                   {SIGNAL_TYPES.map(s => <option key={s}>{s}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Fail State</label>
+                <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Fail State</label>
                 <select value={form.failState} onChange={e => f("failState", e.target.value)}
                   className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                   {FAIL_STATES.map(s => <option key={s}>{s}</option>)}
@@ -246,7 +246,7 @@ export default function LoopDatasheets() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
               <textarea value={form.notes} onChange={e => f("notes", e.target.value)} rows={2}
                 placeholder="Installation notes, calibration intervals, special conditions…"
                 className="w-full rounded-lg border border-border bg-background text-sm px-3 py-2 resize-none focus:outline-none focus:border-primary/60 transition-colors" />
@@ -287,12 +287,12 @@ export default function LoopDatasheets() {
                     <div className="flex items-center gap-3 min-w-0">
                       <Tag className="w-4 h-4 text-primary shrink-0" />
                       <span className="font-mono font-bold text-foreground text-sm">{sheet.tagNumber}</span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">{sheet.instrumentType}</span>
+                      <span className="text-[13px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">{sheet.instrumentType}</span>
                       <span className="text-xs text-muted-foreground truncate hidden sm:block">{sheet.service}</span>
                       <span className="text-xs text-muted-foreground hidden md:block shrink-0">{sheet.signal}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-mono text-muted-foreground">{sheet.failState}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{sheet.failState}</span>
                       {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                     </div>
                   </button>
@@ -311,14 +311,14 @@ export default function LoopDatasheets() {
                           ["Location", sheet.location],
                         ].map(([label, value]) => (
                           <div key={label}>
-                            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
+                            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
                             <p className="font-medium text-foreground mt-0.5">{value || "—"}</p>
                           </div>
                         ))}
                       </div>
                       {sheet.notes && <p className="text-sm text-muted-foreground border-t border-border/40 pt-3">{sheet.notes}</p>}
                       <div className="flex items-center justify-between pt-1 border-t border-border/40">
-                        <span className="text-[10px] font-mono text-muted-foreground">{sheet.createdAt}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{sheet.createdAt}</span>
                         <div className="flex gap-2">
                           <button onClick={() => printSheet(sheet)}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">

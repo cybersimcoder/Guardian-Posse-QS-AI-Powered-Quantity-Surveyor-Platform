@@ -102,7 +102,7 @@ function KnurlPreview({ type, grooves }: { type: string; grooves: number }) {
       {grooveLines}
       {diamondLines}
       <circle cx={cx} cy={cy} r={3} fill="rgba(0,204,160,0.3)" />
-      <text x={cx} y={130} textAnchor="middle" fontSize="8" fill="rgba(255,255,255,0.4)" fontFamily="monospace">{grooves} grooves</text>
+      <text x={cx} y={130} textAnchor="middle" fontSize="8" fill="rgba(255,255,255,0.65)" fontFamily="monospace">{grooves} grooves</text>
     </svg>
   );
 }
@@ -138,43 +138,43 @@ export default function MachinistKnurling() {
 
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         <div>
-          <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Precision Knurling</p>
+          <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: "var(--clr-gold)" }}>Machine Shop · Precision Knurling</p>
           <h1 className="text-3xl font-display font-black text-foreground mb-1">Knurling Tracker Calculator</h1>
           <p className="text-sm text-muted-foreground leading-relaxed">Fix the drunken knurl — find the exact diameter where your knurl pitch tracks cleanly. The knurl wheel must return to the same groove it started in, or it double-tracks.</p>
         </div>
 
         <div className="rounded-xl border p-4 space-y-1" style={{ borderColor: "var(--clr-gold-border)", background: "var(--clr-gold-bg)" }}>
           <p className="text-xs font-mono font-bold" style={{ color: "var(--clr-gold)" }}>The Problem Most Machinists Solve By Trial and Error</p>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">For a knurl pattern to track cleanly, the circumference of the workpiece must be an exact integer multiple of the knurl pitch. If it's not, the wheel wanders — creating a "drunken" or double-pattern knurl. The formula: <span className="text-foreground font-mono">Good Diameter = (n × pitch) / π</span> for any integer n. This calculator finds the nearest clean diameters above and below your target.</p>
+          <p className="text-[13px] text-muted-foreground leading-relaxed">For a knurl pattern to track cleanly, the circumference of the workpiece must be an exact integer multiple of the knurl pitch. If it's not, the wheel wanders — creating a "drunken" or double-pattern knurl. The formula: <span className="text-foreground font-mono">Good Diameter = (n × pitch) / π</span> for any integer n. This calculator finds the nearest clean diameters above and below your target.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-6">
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Target Diameter</label>
+                <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Target Diameter</label>
                 <div className="flex gap-1">
-                  <button onClick={() => setUnit("inch")} className={`px-2.5 py-0.5 text-[10px] font-mono rounded transition-all ${unit === "inch" ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>inch</button>
-                  <button onClick={() => setUnit("mm")} className={`px-2.5 py-0.5 text-[10px] font-mono rounded transition-all ${unit === "mm" ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>mm</button>
+                  <button onClick={() => setUnit("inch")} className={`px-2.5 py-0.5 text-[13px] font-mono rounded transition-all ${unit === "inch" ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>inch</button>
+                  <button onClick={() => setUnit("mm")} className={`px-2.5 py-0.5 text-[13px] font-mono rounded transition-all ${unit === "mm" ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>mm</button>
                 </div>
               </div>
               <input type="number" step={unit === "mm" ? "0.1" : "0.001"} value={targetDia} onChange={e => setTargetDia(e.target.value)} placeholder={unit === "mm" ? "25.4" : "1.0000"}
                 className="w-full px-3 py-2.5 rounded-xl bg-card border border-border text-sm font-mono text-foreground focus:outline-none focus:border-primary/60" />
               <div className="flex flex-wrap gap-1 mt-1.5">
                 {(unit === "mm" ? ["10","12","16","20","25","32","38","50"] : ["0.375","0.500","0.625","0.750","1.000","1.250","1.500","2.000"]).map(v => (
-                  <button key={v} onClick={() => setTargetDia(v)} className="px-2 py-0.5 text-[10px] font-mono rounded bg-primary/10 text-primary hover:bg-primary/20">{v}</button>
+                  <button key={v} onClick={() => setTargetDia(v)} className="px-2 py-0.5 text-[13px] font-mono rounded bg-primary/10 text-primary hover:bg-primary/20">{v}</button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Knurl Pitch / Diametral Pitch</label>
+              <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Knurl Pitch / Diametral Pitch</label>
               <div className="space-y-1">
                 {KNURL_PITCHES.map((p, i) => (
                   <button key={i} onClick={() => setPitchIdx(i)}
                     className={`w-full text-left px-3 py-2 rounded-lg border transition-all ${pitchIdx === i ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
                     <div className={`text-xs font-semibold ${pitchIdx === i ? "text-primary" : "text-foreground"}`}>{p.label}</div>
-                    <div className="text-[10px] text-muted-foreground">{p.dp > 0 ? `Pitch: ${p.pitch_in.toFixed(6)}" (${(p.pitch_in * 25.4).toFixed(4)} mm)` : "Enter custom pitch below"} · {p.desc}</div>
+                    <div className="text-[13px] text-muted-foreground">{p.dp > 0 ? `Pitch: ${p.pitch_in.toFixed(6)}" (${(p.pitch_in * 25.4).toFixed(4)} mm)` : "Enter custom pitch below"} · {p.desc}</div>
                   </button>
                 ))}
               </div>
@@ -185,12 +185,12 @@ export default function MachinistKnurling() {
             </div>
 
             <div>
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Knurl Type</label>
+              <label className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">Knurl Type</label>
               <div className="grid grid-cols-3 gap-2">
                 {KNURL_TYPES.map(t => (
                   <button key={t.key} onClick={() => setKnurlType(t.key)}
                     className={`p-2 rounded-lg border text-center transition-all ${knurlType === t.key ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/30"}`}>
-                    <div className={`text-[10px] font-mono font-bold ${knurlType === t.key ? "text-primary" : "text-foreground"}`}>{t.label}</div>
+                    <div className={`text-[13px] font-mono font-bold ${knurlType === t.key ? "text-primary" : "text-foreground"}`}>{t.label}</div>
                   </button>
                 ))}
               </div>
@@ -206,41 +206,41 @@ export default function MachinistKnurling() {
                   </div>
 
                   <div className="rounded-xl p-3 border" style={{ borderColor: errColor + "40", background: errColor + "10" }}>
-                    <p className="text-[9px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: errColor }}>Tracking Error at Target Diameter</p>
+                    <p className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: errColor }}>Tracking Error at Target Diameter</p>
                     <p className="text-3xl font-black font-mono" style={{ color: errColor }}>{result.latheError.toFixed(2)}%</p>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{result.advice}</p>
+                    <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">{result.advice}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl p-3 border border-border text-center">
-                      <p className="text-[10px] font-mono text-muted-foreground mb-1">Turn DOWN to</p>
+                      <p className="text-[13px] font-mono text-muted-foreground mb-1">Turn DOWN to</p>
                       <p className="text-xl font-black font-mono" style={{ color: "var(--clr-ok)" }}>{result.nearestBelow.dia.toFixed(4)}"</p>
-                      <p className="text-[10px] font-mono text-muted-foreground">{(result.nearestBelow.dia * 25.4).toFixed(3)} mm</p>
-                      <p className="text-[10px] font-mono mt-1" style={{ color: "var(--clr-ok)" }}>{result.nearestBelow.grooves} grooves</p>
-                      <p className="text-[9px] text-muted-foreground">{Math.abs(result.nearestBelow.variance * 1000).toFixed(1)} thou from target</p>
+                      <p className="text-[13px] font-mono text-muted-foreground">{(result.nearestBelow.dia * 25.4).toFixed(3)} mm</p>
+                      <p className="text-[13px] font-mono mt-1" style={{ color: "var(--clr-ok)" }}>{result.nearestBelow.grooves} grooves</p>
+                      <p className="text-[13px] text-muted-foreground">{Math.abs(result.nearestBelow.variance * 1000).toFixed(1)} thou from target</p>
                     </div>
                     <div className="rounded-xl p-3 border border-border text-center">
-                      <p className="text-[10px] font-mono text-muted-foreground mb-1">Turn UP to</p>
+                      <p className="text-[13px] font-mono text-muted-foreground mb-1">Turn UP to</p>
                       <p className="text-xl font-black font-mono" style={{ color: "#818cf8" }}>{result.nearestAbove.dia.toFixed(4)}"</p>
-                      <p className="text-[10px] font-mono text-muted-foreground">{(result.nearestAbove.dia * 25.4).toFixed(3)} mm</p>
-                      <p className="text-[10px] font-mono mt-1" style={{ color: "#818cf8" }}>{result.nearestAbove.grooves} grooves</p>
-                      <p className="text-[9px] text-muted-foreground">{Math.abs(result.nearestAbove.variance * 1000).toFixed(1)} thou from target</p>
+                      <p className="text-[13px] font-mono text-muted-foreground">{(result.nearestAbove.dia * 25.4).toFixed(3)} mm</p>
+                      <p className="text-[13px] font-mono mt-1" style={{ color: "#818cf8" }}>{result.nearestAbove.grooves} grooves</p>
+                      <p className="text-[13px] text-muted-foreground">{Math.abs(result.nearestAbove.variance * 1000).toFixed(1)} thou from target</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-border overflow-hidden">
                   <div className="px-3 py-2 bg-card border-b border-border">
-                    <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">All Clean-Tracking Diameters Near {parseFloat(targetDia).toFixed(unit === "mm" ? 1 : 4)}{unit === "mm" ? " mm" : "\""}</p>
+                    <p className="text-[13px] font-mono font-bold uppercase tracking-wider text-muted-foreground">All Clean-Tracking Diameters Near {parseFloat(targetDia).toFixed(unit === "mm" ? 1 : 4)}{unit === "mm" ? " mm" : "\""}</p>
                   </div>
                   <div className="max-h-60 overflow-y-auto">
                     <table className="w-full">
                       <thead className="bg-card sticky top-0">
                         <tr>
-                          <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Grooves</th>
-                          <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Diameter (in)</th>
-                          <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Diameter (mm)</th>
-                          <th className="px-3 py-2 text-left text-[10px] font-mono font-bold uppercase text-muted-foreground">Δ from Target</th>
+                          <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Grooves</th>
+                          <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Diameter (in)</th>
+                          <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Diameter (mm)</th>
+                          <th className="px-3 py-2 text-left text-[13px] font-mono font-bold uppercase text-muted-foreground">Δ from Target</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -271,7 +271,7 @@ export default function MachinistKnurling() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border p-4 space-y-2 bg-card text-[11px] font-mono text-muted-foreground leading-relaxed">
+        <div className="rounded-xl border border-border p-4 space-y-2 bg-card text-[13px] font-mono text-muted-foreground leading-relaxed">
           <p className="font-bold text-foreground text-xs">Shop Notes</p>
           <p>• <span className="text-foreground">Diamond knurl</span> requires two passes — left-hand and right-hand wheels. Each must be aligned before engaging. Cross-slide pressure must be consistent.</p>
           <p>• <span className="text-foreground">Feed rate</span>: 0.015–0.020 IPR for most knurls. Slow feed = more pressure = deeper groove. Increase RPM to reduce pressure on the part.</p>

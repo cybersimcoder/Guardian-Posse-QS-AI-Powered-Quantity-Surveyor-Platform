@@ -138,7 +138,7 @@ export default function PasswordEntropyCalculator() {
                   {showPwd ? "Hide" : "Show"}
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">Password stays in your browser — never sent to any server.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Password stays in your browser — never sent to any server.</p>
               <div className="flex flex-wrap gap-2 mt-3">
                 {[
                   { k: "lower",   l: "a–z (26)" },
@@ -185,7 +185,7 @@ export default function PasswordEntropyCalculator() {
             { label: "Charset", value: `${r.charsetSize} chars` },
           ].map(k => (
             <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
               <p className={`text-lg font-mono font-bold ${k.color ?? "text-foreground"}`}>{k.value}</p>
             </div>
           ))}
@@ -216,7 +216,7 @@ export default function PasswordEntropyCalculator() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold text-foreground">{row.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{row.note}</p>
+                    <p className="text-[13px] text-muted-foreground">{row.note}</p>
                   </div>
                   <p className={`text-sm font-mono font-bold shrink-0 ${row.secs < 86400 ? "text-red-400" : row.secs < 31_536_000 ? "text-yellow-400" : "text-green-400"}`}>
                     {row.timeStr}

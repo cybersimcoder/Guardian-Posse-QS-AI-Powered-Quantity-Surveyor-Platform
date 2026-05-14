@@ -335,7 +335,7 @@ export default function FoundationSettlement() {
                 { label: "Total Settlement St",         val: `${fmt1(r.St_mm)} mm`, big: true },
               ].map(m => (
                 <div key={m.label} className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                   <p className="font-bold font-mono text-xl text-primary mt-1">{m.val}</p>
                   {m.label.includes("Total") && (
                     <p className={`text-xs mt-1 ${r.St_mm > r.allowSingle ? "text-yellow-400" : "text-green-400"}`}>
@@ -353,7 +353,7 @@ export default function FoundationSettlement() {
                 { label: "L/B Ratio",                       val: fmt2(r.LB) },
               ].map(m => (
                 <div key={m.label} className="border border-border bg-muted/20 rounded-lg p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                   <p className="font-mono font-bold text-sm mt-0.5">{m.val}</p>
                 </div>
               ))}
@@ -363,12 +363,12 @@ export default function FoundationSettlement() {
             {(r.t50_days !== null || r.t90_days !== null) && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="border border-secondary/20 bg-secondary/5 rounded-xl p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Time for 50% Consolidation</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Time for 50% Consolidation</p>
                   <p className="font-mono font-bold text-xl text-secondary mt-1">{r.t50_days! < 365 ? `${Math.round(r.t50_days!)} days` : `${(r.t50_days!/365).toFixed(1)} years`}</p>
                   <p className="text-xs text-muted-foreground mt-1">Tv50 = 0.197, Hdr = {fmt1(r.Hdr)} m</p>
                 </div>
                 <div className="border border-secondary/20 bg-secondary/5 rounded-xl p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Time for 90% Consolidation</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Time for 90% Consolidation</p>
                   <p className="font-mono font-bold text-xl text-secondary mt-1">{r.t90_days! < 365 ? `${Math.round(r.t90_days!)} days` : `${(r.t90_days!/365).toFixed(1)} years`}</p>
                   <p className="text-xs text-muted-foreground mt-1">Tv90 = 0.848</p>
                 </div>
@@ -405,7 +405,7 @@ export default function FoundationSettlement() {
             filename={`consolidation-${SOIL_PRESETS[soilIdx].label.replace(/[^a-z0-9]/gi, "-")}`}
             structuredOutput={consolStructured}
           >
-            <p className="text-[11px] text-muted-foreground mb-3">
+            <p className="text-[13px] text-muted-foreground mb-3">
               Settlement progresses along the Terzaghi consolidation curve. T50 and T90 milestones mark when 50% and 90% of primary consolidation is complete.
             </p>
             <ResponsiveContainer width="100%" height={280}>
@@ -413,11 +413,11 @@ export default function FoundationSettlement() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="time_days" stroke="#6b7280" tick={{ fontSize: 10 }}
                   tickFormatter={v => v < 365 ? `${Math.round(v)}d` : `${(v / 365).toFixed(1)}yr`}
-                  label={{ value: "Time", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
+                  label={{ value: "Time", position: "insideBottom", offset: -2, fontSize: 12.5, fill: "#6b7280" }} />
                 <YAxis yAxisId="left" stroke="var(--clr-gold)" tick={{ fontSize: 11 }} domain={[0, 100]}
-                  label={{ value: "% Consolidation", angle: -90, position: "insideLeft", fontSize: 11, fill: "var(--clr-gold)" }} />
+                  label={{ value: "% Consolidation", angle: -90, position: "insideLeft", fontSize: 12.5, fill: "var(--clr-gold)" }} />
                 <YAxis yAxisId="right" orientation="right" stroke="#f97316" tick={{ fontSize: 11 }}
-                  label={{ value: "Settlement (mm)", angle: 90, position: "insideRight", fontSize: 10, fill: "#f97316" }} />
+                  label={{ value: "Settlement (mm)", angle: 90, position: "insideRight", fontSize: 13, fill: "#f97316" }} />
                 <Tooltip
                   contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #d4a843", borderRadius: 8, fontSize: 12 }}
                   labelFormatter={v => {
@@ -429,14 +429,14 @@ export default function FoundationSettlement() {
                     name,
                   ]}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                <Legend wrapperStyle={{ fontSize: 12.5, paddingTop: 8 }} />
                 {r.t50_days != null && (
                   <ReferenceLine yAxisId="left" x={r.t50_days} stroke="var(--clr-gold)" strokeDasharray="4 3" strokeWidth={1.5}
-                    label={{ value: "T50", fontSize: 10, fill: "var(--clr-gold)", position: "insideTopRight" }} />
+                    label={{ value: "T50", fontSize: 13, fill: "var(--clr-gold)", position: "insideTopRight" }} />
                 )}
                 {r.t90_days != null && (
                   <ReferenceLine yAxisId="left" x={r.t90_days} stroke="#f97316" strokeDasharray="4 3" strokeWidth={1.5}
-                    label={{ value: "T90", fontSize: 10, fill: "#f97316", position: "insideTopRight" }} />
+                    label={{ value: "T90", fontSize: 13, fill: "#f97316", position: "insideTopRight" }} />
                 )}
                 <ReferenceLine yAxisId="left" y={90} stroke="#f9731640" strokeDasharray="3 4" strokeWidth={1} />
                 <ReferenceLine yAxisId="left" y={50} stroke="var(--clr-gold-border)" strokeDasharray="3 4" strokeWidth={1} />

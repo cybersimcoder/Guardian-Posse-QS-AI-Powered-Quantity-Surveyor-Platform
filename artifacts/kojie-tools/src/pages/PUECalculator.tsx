@@ -114,7 +114,7 @@ export default function PUECalculator() {
                 type="number" min="0" step="any" placeholder="e.g. 500"
                 value={itKw} onChange={e => setItKw(e.target.value)}
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Servers, storage, networking — from PDU sub-metering or nameplate.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Servers, storage, networking — from PDU sub-metering or nameplate.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Total Facility Power (kW)</Label>
@@ -122,7 +122,7 @@ export default function PUECalculator() {
                 type="number" min="0" step="any" placeholder="e.g. 750"
                 value={totalKw} onChange={e => setTotalKw(e.target.value)}
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Utility meter reading — includes cooling, UPS, lighting, and all overhead.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Utility meter reading — includes cooling, UPS, lighting, and all overhead.</p>
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export default function PUECalculator() {
               type="number" min="0" step="any" placeholder="e.g. 0.10"
               value={rateUsd} onChange={e => setRateUsd(e.target.value)}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">US commercial average ≈ $0.08–$0.14/kWh. Check your utility bill for blended rate.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">US commercial average ≈ $0.08–$0.14/kWh. Check your utility bill for blended rate.</p>
           </div>
 
           {error && (

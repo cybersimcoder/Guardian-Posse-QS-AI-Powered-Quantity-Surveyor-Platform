@@ -6,7 +6,7 @@ import { Wrench, ChevronDown, Info, Gauge, Zap, Activity } from "lucide-react";
 function n(s: string): number { const v = parseFloat(s); return isNaN(v) ? 0 : v; }
 
 function InputLabel({ children }: { children: React.ReactNode }) {
-  return <label className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
+  return <label className="block text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
 }
 function NumIn({ value, onChange, placeholder, step }: { value: string; onChange: (v: string) => void; placeholder?: string; step?: string }) {
   return (
@@ -29,9 +29,9 @@ function SelIn({ value, onChange, children }: { value: string; onChange: (v: str
 function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: boolean }) {
   return (
     <div>
-      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">{label}</p>
+      <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">{label}</p>
       <p className={`text-2xl font-display font-black ${accent ? "" : "text-foreground"}`} style={accent ? { color: "var(--clr-gold)" } : undefined}>{value}</p>
-      {sub && <p className="text-[11px] text-muted-foreground font-mono">{sub}</p>}
+      {sub && <p className="text-[13px] text-muted-foreground font-mono">{sub}</p>}
     </div>
   );
 }
@@ -99,7 +99,7 @@ function CompressionTab() {
             <div className="flex rounded-lg overflow-hidden border border-border">
               {(["mm","in"] as const).map(u => (
                 <button key={u} onClick={() => setUnits(u)}
-                  className={`px-3 py-1 text-[10px] font-mono font-bold uppercase transition-colors ${units === u ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  className={`px-3 py-1 text-[13px] font-mono font-bold uppercase transition-colors ${units === u ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                   {u}
                 </button>
               ))}
@@ -126,7 +126,7 @@ function CompressionTab() {
             <div>
               <InputLabel>Deck Clearance ({units})</InputLabel>
               <NumIn value={deckHt} onChange={setDeckHt} placeholder="0.50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Piston-to-deck at TDC</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Piston-to-deck at TDC</p>
             </div>
             <div>
               <InputLabel>Gasket Thickness ({units})</InputLabel>
@@ -169,7 +169,7 @@ function CompressionTab() {
                   : "4-stroke target: 9.5 – 13.5:1 (fuel-dependent)"}
               </p>
               {cylType === "2stroke" && results.cr > 0 && (
-                <p className="text-[10px] text-muted-foreground/70 mt-0.5">
+                <p className="text-[13px] text-muted-foreground/70 mt-0.5">
                   Effective (trapped) CR will be lower — compression begins after exhaust port closes, not BDC. Use port timing tab to calculate trapped ratio.
                 </p>
               )}
@@ -223,7 +223,7 @@ function CompressionTab() {
               );
             })}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">Industry limit: ~20 m/s sustained · &gt; 22 m/s = aggressive ring sealing risk</p>
+          <p className="text-[13px] text-muted-foreground mt-2">Industry limit: ~20 m/s sustained · &gt; 22 m/s = aggressive ring sealing risk</p>
         </div>
       </div>
     </div>
@@ -299,11 +299,11 @@ function PortTimingTab() {
         <div className={`w-3 h-3 rounded-full shrink-0 ${color}`} />
         <div className="flex-1">
           <p className="text-sm font-medium text-foreground">{label}</p>
-          <p className="text-[10px] text-muted-foreground font-mono">Opens: {data.heightFromBottom.toFixed(2)} mm from bore bottom</p>
+          <p className="text-[13px] text-muted-foreground font-mono">Opens: {data.heightFromBottom.toFixed(2)} mm from bore bottom</p>
         </div>
         <div className="text-right space-y-0.5">
           <p className="text-xs font-mono font-bold text-foreground">{data.duration.toFixed(1)}° duration</p>
-          <p className="text-[10px] font-mono text-muted-foreground">Opens {data.angleATDC.toFixed(1)}° ATDC · {data.angleBBDC.toFixed(1)}° BBDC</p>
+          <p className="text-[13px] font-mono text-muted-foreground">Opens {data.angleATDC.toFixed(1)}° ATDC · {data.angleBBDC.toFixed(1)}° BBDC</p>
         </div>
       </div>
     );
@@ -327,7 +327,7 @@ function PortTimingTab() {
           <div>
             <InputLabel>Exhaust Port — top edge</InputLabel>
             <NumIn value={exhH} onChange={setExhH} placeholder="30.80" />
-            <p className="text-[10px] text-muted-foreground mt-0.5">Measure from very bottom of bore to top of exhaust port opening</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">Measure from very bottom of bore to top of exhaust port opening</p>
           </div>
           <div>
             <InputLabel>Transfer Port — top edge</InputLabel>
@@ -350,7 +350,7 @@ function PortTimingTab() {
         {/* Port timing table */}
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground mb-1">Port Timing</p>
-          <p className="text-[10px] text-muted-foreground mb-3 font-mono">Calculated with exact geometric model (rod ratio accounted for)</p>
+          <p className="text-[13px] text-muted-foreground mb-3 font-mono">Calculated with exact geometric model (rod ratio accounted for)</p>
           {portRow("Exhaust Port",  "bg-red-500",    results.exh)}
           {portRow("Transfer Ports","bg-primary",    results.trans)}
           {portRow("Intake / Reed", "bg-indigo-400", results.intake)}
@@ -663,7 +663,7 @@ export default function MachinistEngineBuilder() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">Moto Engine Builder</h1>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
+                  <span className="text-[13px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
                     style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Motorsport
                   </span>

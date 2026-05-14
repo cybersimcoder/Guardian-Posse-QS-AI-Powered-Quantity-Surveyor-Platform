@@ -92,7 +92,7 @@ export default function ControlLoopResponse() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Control Loop Step Response</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Second-order closed-loop step response — rise time (10–90%), peak time, percent overshoot, and settling time (±2% and ±5%) from damping ratio ζ and natural frequency ωn. Use after PID tuning to predict closed-loop behavior.</p>
           </div>
@@ -197,7 +197,7 @@ export default function ControlLoopResponse() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Second-order closed-loop transfer function: Y(s)/R(s) = ωn² / (s² + 2ζωns + ωn²). Overshoot = exp(−πζ/√(1−ζ²)). Rise time approximation per Ogata, Modern Control Engineering 5th Ed. Settling time: 4/σ (±2%), 3/σ (±5%). ISA-5.9 defines closed-loop response specification metrics.</p>
             </div>
             <SaveToProject

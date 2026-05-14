@@ -112,7 +112,7 @@ export default function SeismicHazard() {
 
         {/* Header */}
         <div className="space-y-2">
-          <p className="text-[10px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
+          <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
             <Activity className="w-3 h-3" /> Free Tool · No Login Required · Live USGS Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
@@ -212,7 +212,7 @@ export default function SeismicHazard() {
                 </div>
               </div>
               <div className="text-center">
-                <p className="text-[10px] font-mono text-muted-foreground">Seismic Design Category</p>
+                <p className="text-[13px] font-mono text-muted-foreground">Seismic Design Category</p>
                 <p className={`text-5xl font-display font-bold ${sdcColor(result.parameters.sdc)}`}>{result.parameters.sdc ?? "—"}</p>
               </div>
             </div>
@@ -228,8 +228,8 @@ export default function SeismicHazard() {
                 { label: "TL (Long-Period)", val: result.parameters.t_l !== null ? `${result.parameters.t_l} s` : "—", note: "Long-period transition" },
               ].map(p => (
                 <div key={p.label} className="bg-card border border-border rounded-xl p-4 text-center">
-                  <p className="text-[10px] font-mono text-muted-foreground">{p.label}</p>
-                  <p className="text-muted-foreground text-[9px] leading-tight">{p.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground">{p.label}</p>
+                  <p className="text-muted-foreground text-[13px] leading-tight">{p.note}</p>
                   <p className="font-mono font-bold text-foreground text-lg mt-1">{p.val}</p>
                 </div>
               ))}
@@ -238,19 +238,19 @@ export default function SeismicHazard() {
             {/* Design Parameters */}
             <div className="bg-primary/5 border border-primary/20 rounded-2xl p-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div>
-                <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-0.5">SDS (Design)</p>
+                <p className="text-[13px] font-mono text-primary uppercase tracking-wider mb-0.5">SDS (Design)</p>
                 <p className="text-3xl font-display font-bold text-foreground">{fmtG(result.parameters.sds)}</p>
-                <p className="text-[10px] text-muted-foreground">0.2-sec design Ss = ⅔ SMS</p>
+                <p className="text-[13px] text-muted-foreground">0.2-sec design Ss = ⅔ SMS</p>
               </div>
               <div>
-                <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-0.5">SD1 (Design)</p>
+                <p className="text-[13px] font-mono text-primary uppercase tracking-wider mb-0.5">SD1 (Design)</p>
                 <p className="text-3xl font-display font-bold text-foreground">{fmtG(result.parameters.sd1)}</p>
-                <p className="text-[10px] text-muted-foreground">1.0-sec design S1 = ⅔ SM1</p>
+                <p className="text-[13px] text-muted-foreground">1.0-sec design S1 = ⅔ SM1</p>
               </div>
               <div>
-                <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-0.5">SDC</p>
+                <p className="text-[13px] font-mono text-primary uppercase tracking-wider mb-0.5">SDC</p>
                 <p className={`text-3xl font-display font-bold ${sdcColor(result.parameters.sdc)}`}>{fmtStr(result.parameters.sdc)}</p>
-                <p className="text-[10px] text-muted-foreground">Seismic Design Category</p>
+                <p className="text-[13px] text-muted-foreground">Seismic Design Category</p>
               </div>
             </div>
 
@@ -271,18 +271,18 @@ export default function SeismicHazard() {
                       return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--clr-ok)" strokeWidth="2" />;
                     })}
                   </svg>
-                  <div className="absolute bottom-0 left-0 right-0 flex justify-between px-1 text-[9px] font-mono text-muted-foreground translate-y-4">
+                  <div className="absolute bottom-0 left-0 right-0 flex justify-between px-1 text-[13px] font-mono text-muted-foreground translate-y-4">
                     <span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span>
                   </div>
-                  <div className="absolute top-0 left-0 bottom-0 flex flex-col justify-between pr-1 text-[9px] font-mono text-muted-foreground -translate-x-8">
+                  <div className="absolute top-0 left-0 bottom-0 flex flex-col justify-between pr-1 text-[13px] font-mono text-muted-foreground -translate-x-8">
                     <span>{(maxSa * 1.1).toFixed(2)}g</span><span>{(maxSa * 0.55).toFixed(2)}g</span><span>0</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-6">Period T (seconds) — Spectral Acceleration Sa (g)</p>
+                <p className="text-[13px] text-muted-foreground mt-6">Period T (seconds) — Spectral Acceleration Sa (g)</p>
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground border-t border-border pt-3">
+            <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground border-t border-border pt-3">
               <span>{result.source} · {new Date(result.retrieved).toUTCString()}</span>
               <button onClick={() => window.print()} className="flex items-center gap-1 hover:text-primary transition-colors print:hidden">
                 <Printer className="w-3 h-3" /> Print Report

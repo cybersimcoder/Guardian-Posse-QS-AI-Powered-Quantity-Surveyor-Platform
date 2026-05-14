@@ -286,7 +286,7 @@ export default function ScenarioComparator() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold font-display">Design Scenario Comparator</h1>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
+                  <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
                 <p className="text-sm text-muted-foreground">Compare 2–4 design options side-by-side with a single calculator run</p>
               </div>
@@ -335,7 +335,7 @@ export default function ScenarioComparator() {
                 <div className="p-4 space-y-3">
                   {def.fields.map(f => (
                     <div key={f.id}>
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5 block">
+                      <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5 block">
                         {f.label} {f.unit && `(${f.unit})`}
                       </label>
                       <input

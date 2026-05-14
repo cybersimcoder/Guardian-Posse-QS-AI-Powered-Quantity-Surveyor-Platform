@@ -122,13 +122,13 @@ export default function DCCoolingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">IT Equipment Load (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 500"
                 value={itKw} onChange={e => setItKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Total server, storage, and networking power draw.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Total server, storage, and networking power draw.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">UPS System Loss (%)</Label>
               <Input type="number" min="0" max="50" step="any" placeholder="e.g. 6"
                 value={upsLossPct} onChange={e => setUpsLossPct(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typical: 5–10% at partial load. Check UPS efficiency curve.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typical: 5–10% at partial load. Check UPS efficiency curve.</p>
             </div>
           </div>
 
@@ -137,13 +137,13 @@ export default function DCCoolingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Lighting Load (W)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 2000"
                 value={lightingW} onChange={e => setLightingW(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Total lighting in the data hall. Leave blank if negligible.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Total lighting in the data hall. Leave blank if negligible.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Occupants (persons)</Label>
               <Input type="number" min="0" step="1" placeholder="e.g. 5"
                 value={people} onChange={e => setPeople(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">500 BTU/hr per person (seated light work, ASHRAE).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">500 BTU/hr per person (seated light work, ASHRAE).</p>
             </div>
           </div>
 
@@ -151,7 +151,7 @@ export default function DCCoolingCalculator() {
             <Label className="text-xs text-muted-foreground mb-1 block">Number of CRAC/CRAH Units</Label>
             <Input type="number" min="1" step="1" placeholder="e.g. 2"
               value={cracUnits} onChange={e => setCracUnits(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Units you plan to install — tool will calculate tons required per unit.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Units you plan to install — tool will calculate tons required per unit.</p>
           </div>
 
           {error && (
@@ -208,7 +208,7 @@ function Stat({ label, value, bold }: { label: string; value: string; bold?: boo
   return (
     <div>
       <div className={`text-xl font-bold ${bold ? "text-primary" : "text-foreground"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }
@@ -216,7 +216,7 @@ function Stat({ label, value, bold }: { label: string; value: string; bold?: boo
 function Row({ label, value, pct }: { label: string; value: string; pct: number }) {
   return (
     <div className="flex justify-between text-sm">
-      <span className="text-muted-foreground">{label} <span className="text-[10px]">({pct.toFixed(1)}%)</span></span>
+      <span className="text-muted-foreground">{label} <span className="text-[13px]">({pct.toFixed(1)}%)</span></span>
       <span className="font-semibold text-foreground">{value}</span>
     </div>
   );

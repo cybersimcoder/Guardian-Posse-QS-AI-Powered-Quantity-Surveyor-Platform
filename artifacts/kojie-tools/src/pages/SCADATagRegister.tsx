@@ -157,8 +157,8 @@ export default function SCADATagRegister() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">SCADA Tag Register</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">INDUSTRIAL MAINTENANCE</span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE</span>
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20">INDUSTRIAL MAINTENANCE</span>
+              <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Central instrument tag database for your process plant. Track every I/O point — tag name, service, protocol, address, range, and engineering units — in one searchable register.
@@ -243,7 +243,7 @@ export default function SCADATagRegister() {
                 { k: "units"   as const, label: "Units",            placeholder: "GPM" },
               ].map(({ k, label, placeholder }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <input value={form[k]} onChange={e => fld(k, e.target.value)} placeholder={placeholder}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/60 transition-colors" />
                 </div>
@@ -254,7 +254,7 @@ export default function SCADATagRegister() {
                 { k: "status" as const, label: "Status", opts: STATUSES },
               ].map(({ k, label, opts }) => (
                 <div key={k} className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
                   <select value={form[k]} onChange={e => fld(k, e.target.value)}
                     className="w-full h-9 bg-background border border-border rounded-lg px-3 text-sm focus:outline-none focus:border-primary/60 transition-colors">
                     {opts.map(o => <option key={o}>{o}</option>)}
@@ -263,7 +263,7 @@ export default function SCADATagRegister() {
               ))}
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Notes</label>
               <textarea value={form.notes} onChange={e => fld("notes", e.target.value)} rows={2}
                 placeholder="Alarm set-points, special conditions, loop assignment…"
                 className="w-full rounded-lg border border-border bg-background text-sm px-3 py-2 resize-none focus:outline-none focus:border-primary/60 transition-colors" />
@@ -285,7 +285,7 @@ export default function SCADATagRegister() {
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-primary" />
               <h2 className="font-bold text-sm">Tag Register</h2>
-              <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{filtered.length} / {tags.length} tags</span>
+              <span className="text-[13px] font-mono text-muted-foreground/60 bg-muted/40 px-2 py-0.5 rounded">{filtered.length} / {tags.length} tags</span>
             </div>
           </div>
 
@@ -303,7 +303,7 @@ export default function SCADATagRegister() {
                 <thead>
                   <tr className="border-b border-border bg-muted/20">
                     {["Tag", "Service", "Type", "Protocol", "Range", "Address", "Status", ""].map(h => (
-                      <th key={h} className="text-left px-4 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[10px]">{h}</th>
+                      <th key={h} className="text-left px-4 py-3 text-muted-foreground font-bold uppercase tracking-wider text-[13px]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -313,7 +313,7 @@ export default function SCADATagRegister() {
                       <td className="px-4 py-3 font-bold text-primary">{row.tag}</td>
                       <td className="px-4 py-3 text-foreground/80 max-w-[160px] truncate">{row.service}</td>
                       <td className="px-4 py-3">
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${typeColor(row.type)}`}>{row.type}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-[13px] font-bold ${typeColor(row.type)}`}>{row.type}</span>
                       </td>
                       <td className="px-4 py-3 text-foreground/70">{row.protocol}</td>
                       <td className="px-4 py-3 text-foreground/70">
@@ -321,13 +321,13 @@ export default function SCADATagRegister() {
                       </td>
                       <td className="px-4 py-3 text-foreground/60">{row.address || "—"}</td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${statusColor(row.status)}`}>{row.status}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[13px] font-bold ${statusColor(row.status)}`}>{row.status}</span>
                       </td>
                       <td className="px-4 py-3">
                         {deleting === row.id ? (
                           <div className="flex items-center gap-1">
-                            <button onClick={() => deleteTag(row.id)} className="text-[9px] text-red-400 hover:text-red-300 font-bold">DEL</button>
-                            <button onClick={() => setDeleting(null)} className="text-[9px] text-muted-foreground">✕</button>
+                            <button onClick={() => deleteTag(row.id)} className="text-[13px] text-red-400 hover:text-red-300 font-bold">DEL</button>
+                            <button onClick={() => setDeleting(null)} className="text-[13px] text-muted-foreground">✕</button>
                           </div>
                         ) : (
                           <button onClick={() => setDeleting(row.id)} className="text-muted-foreground hover:text-red-400 transition-colors">

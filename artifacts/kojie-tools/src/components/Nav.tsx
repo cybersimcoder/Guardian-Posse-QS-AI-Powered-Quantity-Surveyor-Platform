@@ -431,7 +431,7 @@ export default function Nav() {
               <span className="text-sm font-bold text-primary font-display tracking-wider">
                 KOJIE<span className="text-foreground">.WORKS</span>
               </span>
-              <div className="text-[9px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
+              <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Verified AI Systems Product</div>
             </div>
           </button>
 
@@ -463,7 +463,7 @@ export default function Nav() {
                       style={{ top: "66px", left: `${dropdownLeft}px` }}
                     >
                       <div className="px-3 pt-3 pb-1">
-                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
+                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                           {cat.fullLabel} · {cat.tools.length} tools
                         </p>
                         <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto`}>
@@ -471,7 +471,7 @@ export default function Nav() {
                             (tool as any).header ? (
                               <div
                                 key={`header-${i}`}
-                                className="col-span-2 px-2 pt-3 pb-1 text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
+                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20 mb-1 mt-1 first:mt-0"
                               >
                                 {(tool as any).header}
                               </div>
@@ -484,9 +484,9 @@ export default function Nav() {
                                 <div className="flex-1 min-w-0">
                                   <div className="text-xs font-semibold text-white leading-tight flex items-center gap-1.5">
                                     {tool.label}
-                                    <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
+                                    <span className="text-[13px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
                                   </div>
-                                  <div className="text-[10px] text-zinc-300 mt-0.5 leading-tight">{tool.desc}</div>
+                                  <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight">{tool.desc}</div>
                                 </div>
                               </a>
                             ) : (
@@ -500,7 +500,7 @@ export default function Nav() {
                                 }`}
                               >
                                 <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                                <div className="text-[10px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
+                                <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
                               </button>
                             )
                           ))}
@@ -510,7 +510,7 @@ export default function Nav() {
                         {cat.key === "automation" && (
                           <a
                             href="/autospec/"
-                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[10px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
                           >
                             <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
                             <span className="opacity-70">↗</span>
@@ -518,7 +518,7 @@ export default function Nav() {
                         )}
                         <a
                           href={PLATFORM_URL}
-                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[10px] font-mono font-bold uppercase tracking-wider"
+                          className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-white/5 text-white hover:bg-white/10 transition-all text-[13px] font-mono font-bold uppercase tracking-wider"
                         >
                           Full Kojie.works Platform
                           <span className="opacity-70">→</span>
@@ -550,7 +550,7 @@ export default function Nav() {
               {activeCategory === "pro" && (
                 <div className="absolute top-full mt-1.5 w-72 right-0 rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                   <div className="px-3 pt-3 pb-1">
-                    <p className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
+                    <p className="text-[13px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
                       Pro Tools · {PRO_TOOLS.length} premium calculators
                     </p>
                     {PRO_TOOLS.map(tool => (
@@ -564,7 +564,7 @@ export default function Nav() {
                         }`}
                       >
                         <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                        <div className="text-[10px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
+                        <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
                       </button>
                     ))}
                   </div>
@@ -619,11 +619,11 @@ export default function Nav() {
           <button
             onClick={() => document.dispatchEvent(new CustomEvent("open-global-search"))}
             title="Search calculators (⌘K)"
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 text-muted-foreground hover:text-foreground hover:border-border hover:bg-white/5 transition-colors ml-1 text-[11px] font-mono"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border/50 text-muted-foreground hover:text-foreground hover:border-border hover:bg-white/5 transition-colors ml-1 text-[13px] font-mono"
           >
             <Search className="w-3.5 h-3.5" />
             <span className="hidden 2xl:inline">Search</span>
-            <kbd className="hidden 2xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[9px]">⌘K</kbd>
+            <kbd className="hidden 2xl:inline ml-0.5 px-1 py-0 rounded border border-border/50 text-[13px]">⌘K</kbd>
           </button>
 
           {/* Theme toggle — xl+ */}
@@ -673,7 +673,7 @@ export default function Nav() {
                   <div className="pl-3 mt-0.5 space-y-0.5">
                     {cat.tools.map((tool, i) => (
                       (tool as any).header ? (
-                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20">
+                        <div key={`mhdr-${i}`} className="px-2 pt-2 pb-0.5 text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest border-b border-emerald-400/20">
                           {(tool as any).header}
                         </div>
                       ) : tool.href ? (
@@ -683,7 +683,7 @@ export default function Nav() {
                           className="w-full text-left px-3 py-2 text-xs rounded-lg transition-all flex items-center gap-1.5 text-white hover:text-white"
                         >
                           {tool.label}
-                          <span className="text-[9px] font-mono text-amber-400">↗</span>
+                          <span className="text-[13px] font-mono text-amber-400">↗</span>
                         </a>
                       ) : (
                         <button

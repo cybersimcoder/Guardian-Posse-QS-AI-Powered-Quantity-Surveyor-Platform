@@ -205,7 +205,7 @@ export default function GasGeneratorFleetTopology() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
               <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">Target Load (MW)</label>
-              <p className="text-[10px] text-muted-foreground/70 mb-1.5">Total continuous power needed for your data center IT load + cooling.</p>
+              <p className="text-[13px] text-muted-foreground/70 mb-1.5">Total continuous power needed for your data center IT load + cooling.</p>
               <div className="flex items-center gap-2">
                 <input type="number" min={1} max={2000} step={1} value={targetMw}
                   onChange={e => setTargetMw(parseFloat(e.target.value) || 1)}
@@ -215,7 +215,7 @@ export default function GasGeneratorFleetTopology() {
             </div>
             <div>
               <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">Redundancy Level</label>
-              <p className="text-[10px] text-muted-foreground/70 mb-1.5">Determines total unit count and CapEx.</p>
+              <p className="text-[13px] text-muted-foreground/70 mb-1.5">Determines total unit count and CapEx.</p>
               <div className="space-y-1">
                 {(Object.entries(REDUNDANCY) as [RedundKey, typeof REDUNDANCY[RedundKey]][]).map(([k, v]) => (
                   <button key={k} onClick={() => setRedundancy(k)}
@@ -227,7 +227,7 @@ export default function GasGeneratorFleetTopology() {
             </div>
             <div>
               <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">Fuel Cost ($/MMBTU)</label>
-              <p className="text-[10px] text-muted-foreground/70 mb-1.5">Wellhead or delivered NG. Permian: $1–4. Henry Hub spot: ~$3.50.</p>
+              <p className="text-[13px] text-muted-foreground/70 mb-1.5">Wellhead or delivered NG. Permian: $1–4. Henry Hub spot: ~$3.50.</p>
               <div className="flex items-center gap-2">
                 <input type="number" min={0} max={20} step={0.25} value={gasCostMmbtu}
                   onChange={e => setGasCostMmbtu(parseFloat(e.target.value) || 0)}
@@ -247,11 +247,11 @@ export default function GasGeneratorFleetTopology() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border/40 bg-muted/30">
-                  <th className="text-left px-4 py-3 font-mono text-muted-foreground uppercase tracking-wider text-[10px] w-40">Metric</th>
+                  <th className="text-left px-4 py-3 font-mono text-muted-foreground uppercase tracking-wider text-[13px] w-40">Metric</th>
                   {sortedFleets.map(f => (
-                    <th key={f.key} className={`text-center px-3 py-3 font-mono uppercase tracking-wider text-[10px] ${f.leadTimeMonths >= 48 ? "text-red-400" : "text-primary"}`}>
+                    <th key={f.key} className={`text-center px-3 py-3 font-mono uppercase tracking-wider text-[13px] ${f.leadTimeMonths >= 48 ? "text-red-400" : "text-primary"}`}>
                       {f.label}
-                      <div className="font-normal normal-case text-muted-foreground text-[9px] mt-0.5">{f.sublabel}</div>
+                      <div className="font-normal normal-case text-muted-foreground text-[13px] mt-0.5">{f.sublabel}</div>
                     </th>
                   ))}
                 </tr>
@@ -353,11 +353,11 @@ export default function GasGeneratorFleetTopology() {
                   {
                     label: "Fuel Flexibility",
                     key: "fuel",
-                    render: (f: typeof fleets[0]) => <span className="text-foreground text-[9px] leading-tight">{f.fuelFlexibility}</span>,
+                    render: (f: typeof fleets[0]) => <span className="text-foreground text-[13px] leading-tight">{f.fuelFlexibility}</span>,
                   },
                 ].map((row, ri) => (
                   <tr key={row.key} className={`border-b border-border/20 ${row.highlight ? "bg-primary/5" : ri % 2 === 0 ? "" : "bg-muted/10"}`}>
-                    <td className={`px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider ${row.highlight ? "text-primary font-bold" : "text-muted-foreground"}`}>{row.label}</td>
+                    <td className={`px-4 py-2.5 font-mono text-[13px] uppercase tracking-wider ${row.highlight ? "text-primary font-bold" : "text-muted-foreground"}`}>{row.label}</td>
                     {sortedFleets.map(f => (
                       <td key={f.key} className="px-3 py-2.5 text-center">{row.render(f)}</td>
                     ))}
@@ -374,27 +374,27 @@ export default function GasGeneratorFleetTopology() {
             <div key={f.key} className={`rounded-xl border p-4 space-y-3 ${f.leadTimeMonths >= 48 ? "border-red-500/30 bg-red-500/5" : "border-border bg-card"}`}>
               <div>
                 <div className={`text-xs font-bold font-mono ${f.leadTimeMonths >= 48 ? "text-red-400" : "text-primary"}`}>{f.label}</div>
-                <div className="text-[9px] text-muted-foreground">{f.sublabel}</div>
+                <div className="text-[13px] text-muted-foreground">{f.sublabel}</div>
                 <div className={`text-sm font-bold font-mono mt-1 ${f.leadTimeMonths >= 48 ? "text-red-400" : "text-green-400"}`}>{months(f.leadTimeMonths)} delivery</div>
               </div>
               <div>
-                <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Pros</div>
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Pros</div>
                 <ul className="space-y-1">
                   {f.pros.map((p, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-2.5 h-2.5 text-green-400 shrink-0 mt-0.5" />
-                      <span className="text-[9px] text-muted-foreground leading-tight">{p}</span>
+                      <span className="text-[13px] text-muted-foreground leading-tight">{p}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Cons</div>
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Cons</div>
                 <ul className="space-y-1">
                   {f.cons.map((c, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       <AlertTriangle className={`w-2.5 h-2.5 shrink-0 mt-0.5 ${f.key === "gt_medium" && i === 0 ? "text-red-400" : "text-yellow-400"}`} />
-                      <span className={`text-[9px] leading-tight ${f.key === "gt_medium" && i === 0 ? "text-red-300 font-bold" : "text-muted-foreground"}`}>{c}</span>
+                      <span className={`text-[13px] leading-tight ${f.key === "gt_medium" && i === 0 ? "text-red-300 font-bold" : "text-muted-foreground"}`}>{c}</span>
                     </li>
                   ))}
                 </ul>

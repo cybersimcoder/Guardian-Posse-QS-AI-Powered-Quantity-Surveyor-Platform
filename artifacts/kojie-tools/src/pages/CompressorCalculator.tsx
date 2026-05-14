@@ -200,9 +200,9 @@ export default function CompressorCalculator() {
                   { label: "Mass Flow", value: `${fmt1(r.mdot)} lb/min`, sub: "At standard conditions (SCFM basis)", big: false },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border bg-card p-4 ${m.big ? "border-primary/30 bg-primary/5" : "border-border"}`}>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`font-bold font-mono mt-1 ${m.big ? "text-2xl text-primary" : "text-lg text-foreground"}`}>{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>

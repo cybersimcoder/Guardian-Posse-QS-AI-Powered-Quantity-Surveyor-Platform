@@ -188,7 +188,7 @@ export default function UnitRateCalculator() {
   const hasResults = results.some(r => r.calc.ready);
 
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
-  const labelCls = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function PiIndicator({ pi }: { pi: number }) {
     if (pi === 0) return <span className="text-muted-foreground">—</span>;
@@ -288,7 +288,7 @@ export default function UnitRateCalculator() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-sm font-bold text-foreground">Work Packages</h2>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Enter planned scope and actual performance to date. Results auto-compute.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Enter planned scope and actual performance to date. Results auto-compute.</p>
             </div>
             {wps.length < 12 && (
               <button onClick={() => setWps(p => [...p, newWP(`Work Package ${p.length + 1}`)])}
@@ -309,7 +309,7 @@ export default function UnitRateCalculator() {
                 <div className="p-5 space-y-4">
                   {/* Name + unit selector */}
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{wpIdx + 1}</span>
+                    <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{wpIdx + 1}</span>
                     <input value={r.name} onChange={e => updateWP(r.id, { name: e.target.value })}
                       placeholder="Work package / scope element description"
                       className="flex-1 min-w-0 bg-transparent border-b border-border pb-0.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none" />
@@ -333,7 +333,7 @@ export default function UnitRateCalculator() {
 
                     {/* Planned Baseline */}
                     <div className="space-y-3">
-                      <p className="text-[10px] font-mono text-primary uppercase tracking-widest border-b border-border pb-1">Planned Baseline</p>
+                      <p className="text-[13px] font-mono text-primary uppercase tracking-widest border-b border-border pb-1">Planned Baseline</p>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
                           <label className={labelCls}>Total Scope ({unit.split("/")[0]})</label>
@@ -369,7 +369,7 @@ export default function UnitRateCalculator() {
 
                     {/* Actual Performance */}
                     <div className="space-y-3">
-                      <p className="text-[10px] font-mono text-primary uppercase tracking-widest border-b border-border pb-1">Actual Performance to Date</p>
+                      <p className="text-[13px] font-mono text-primary uppercase tracking-widest border-b border-border pb-1">Actual Performance to Date</p>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
                           <label className={labelCls}>Units Completed ({unit.split("/")[0]})</label>
@@ -402,22 +402,22 @@ export default function UnitRateCalculator() {
                       <div>
                         <p className={labelCls}>% Complete</p>
                         <p className="text-2xl font-display font-bold text-foreground">{pct(c.pctComplete)}</p>
-                        <p className="text-[10px] text-muted-foreground">{fmt2(c.completedQty)} of {fmt2(c.totalScope)} {unit.split("/")[0]}</p>
+                        <p className="text-[13px] text-muted-foreground">{fmt2(c.completedQty)} of {fmt2(c.totalScope)} {unit.split("/")[0]}</p>
                       </div>
                       <div>
                         <p className={labelCls}>Actual Rate</p>
                         <p className="text-2xl font-display font-bold text-foreground">{fmt2(c.actualRate)}</p>
-                        <p className="text-[10px] text-muted-foreground">{unit}</p>
+                        <p className="text-[13px] text-muted-foreground">{unit}</p>
                       </div>
                       <div>
                         <p className={labelCls}>Planned Rate</p>
                         <p className="text-2xl font-display font-bold text-foreground">{c.plannedRate > 0 ? fmt2(c.plannedRate) : "—"}</p>
-                        <p className="text-[10px] text-muted-foreground">{unit} (baseline)</p>
+                        <p className="text-[13px] text-muted-foreground">{unit} (baseline)</p>
                       </div>
                       <div>
                         <p className={labelCls}>Productivity Index (PI)</p>
                         <div className="mt-0.5 text-2xl"><PiIndicator pi={c.pi} /></div>
-                        <p className="text-[10px] text-muted-foreground">{c.pi > 0 ? (c.pi >= 1 ? "Above plan" : "Below plan") : ""}</p>
+                        <p className="text-[13px] text-muted-foreground">{c.pi > 0 ? (c.pi >= 1 ? "Above plan" : "Below plan") : ""}</p>
                       </div>
                     </div>
 
@@ -429,7 +429,7 @@ export default function UnitRateCalculator() {
                           {c.requiredRate > 0 ? fmt2(c.requiredRate) : "—"} {c.requiredRate > 0 ? unit : ""}
                         </p>
                         {c.requiredRate > 0 && c.actualRate > 0 && (
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-[13px] text-muted-foreground">
                             {c.requiredRate > c.actualRate
                               ? `Needs ${((c.requiredRate / c.actualRate - 1) * 100).toFixed(0)}% improvement`
                               : "Current rate sufficient to hit baseline"}
@@ -442,7 +442,7 @@ export default function UnitRateCalculator() {
                           {c.forecastEndDate || `+${fmt2(c.forecastTimeToComplete)} ${isLH ? "labor-hrs" : "days"}`}
                         </p>
                         {c.forecastEndDate && c.slipDays !== 0 && (
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-[13px] text-muted-foreground">
                             {c.slipDays > 0
                               ? `+${Math.round(c.slipDays)} days late vs. baseline`
                               : `${Math.round(-c.slipDays)} days early vs. baseline`}
@@ -456,7 +456,7 @@ export default function UnitRateCalculator() {
                             <p className={`text-lg font-bold ${c.totalProjectedCost > c.plannedTotalCost ? "text-red-400" : "text-primary"}`}>
                               {$(c.costToComplete)}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-[13px] text-muted-foreground">
                               Total projected: {$(c.totalProjectedCost)} (plan: {$(c.plannedTotalCost)})
                             </p>
                           </>
@@ -520,7 +520,7 @@ export default function UnitRateCalculator() {
                   ["Report Date", reportDate ? new Date(reportDate).toLocaleDateString("en-US") : new Date().toLocaleDateString()],
                 ].map(([k, v]) => (
                   <div key={k} className="px-3 py-2">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase mb-0.5">{k}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase mb-0.5">{k}</p>
                     <p className="text-foreground font-medium">{v}</p>
                   </div>
                 ))}
@@ -531,7 +531,7 @@ export default function UnitRateCalculator() {
                   <thead>
                     <tr className="bg-muted/20 border-b border-border">
                       {["Work Package", "Unit", "Scope", "Compl.", "% Done", "Actual Rate", "Planned Rate", "PI", "Required Rate", "Forecast / Slip", "Cost-to-Complete"].map(h => (
-                        <th key={h} className={`px-3 py-2 font-mono text-[9px] text-muted-foreground uppercase ${h === "Work Package" ? "text-left" : "text-right"}`}>{h}</th>
+                        <th key={h} className={`px-3 py-2 font-mono text-[13px] text-muted-foreground uppercase ${h === "Work Package" ? "text-left" : "text-right"}`}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -571,14 +571,14 @@ export default function UnitRateCalculator() {
               <div className="border border-border border-t-0 rounded-b-lg grid grid-cols-2 divide-x divide-border text-xs">
                 {["Prepared by (Project Controls)", "Reviewed by (Project Manager)"].map(label => (
                   <div key={label} className="px-5 py-4 space-y-4">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase">{label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase">{label}</p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p>
+                        <p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p>
                         <div className="border-b border-border h-6" />
                       </div>
                       <div>
-                        <p className="text-[9px] text-muted-foreground mb-1">Date</p>
+                        <p className="text-[13px] text-muted-foreground mb-1">Date</p>
                         <div className="border-b border-border h-6" />
                       </div>
                     </div>
@@ -587,7 +587,7 @@ export default function UnitRateCalculator() {
               </div>
             </div>
             <div className="px-6 pb-4 pt-1">
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 Generated by Kojie AI · kojie.works · {new Date().toLocaleDateString()} · PI ≥ 1.0 = above plan · PI &lt; 0.80 = corrective action warranted · Refs: DOE/EM D&D Reference Manual; IAEA TRS-346
               </p>
             </div>

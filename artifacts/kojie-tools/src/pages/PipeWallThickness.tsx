@@ -244,9 +244,9 @@ export default function PipeWallThickness() {
                   { label: "Y coefficient", value: `${r.Y}`, sub: r.Y > 0.4 ? "High-temp derating (>900°F)" : "Standard (≤900°F, all ductile metals)" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-lg font-bold font-mono text-foreground mt-1">{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>

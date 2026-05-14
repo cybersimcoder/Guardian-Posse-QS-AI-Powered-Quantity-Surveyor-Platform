@@ -259,7 +259,7 @@ export default function NeshapsStackScreener() {
 
         {/* Header */}
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-widest">
             <Wind className="w-3.5 h-3.5 text-primary" />
             40 CFR 61 SUBPART H/I · EPA FGR-12 · NESHAPs · NUCLEAR AIR EMISSIONS
           </div>
@@ -274,7 +274,7 @@ export default function NeshapsStackScreener() {
         {/* Disclaimer */}
         <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3 flex items-start gap-2">
           <Info className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             <span className="font-bold text-yellow-400">SCREENING TOOL ONLY.</span> This is a conservative bounding calculation using simplified Pasquill-Gifford χ/Q values and EPA FGR-12 dose coefficients.
             Results below 1 mrem/yr can be used to screen out the need for CAP-88 modeling. Results above 10 mrem/yr require site-specific CAP-88 or COMPLY modeling with
             actual hourly meteorological data before a NESHAPs compliance determination can be made. This tool does NOT replace an annual CAP-88 compliance demonstration.
@@ -286,39 +286,39 @@ export default function NeshapsStackScreener() {
           <p className="text-xs font-bold font-mono text-muted-foreground uppercase tracking-widest">Site &amp; Dispersion Parameters</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Facility Name</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Facility Name</label>
               <input className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" placeholder="e.g. Unit 1 HVAC Stack" value={facilityName} onChange={e => setFacilityName(e.target.value)} />
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">NESHAPs Subpart</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">NESHAPs Subpart</label>
               <select className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" value={subpart} onChange={e => setSubpart(e.target.value as "H" | "I")}>
                 <option value="I">Subpart I — NRC-Licensed Facility</option>
                 <option value="H">Subpart H — DOE Facility</option>
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Terrain Type</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Terrain Type</label>
               <select className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" value={terrain} onChange={e => setTerrain(e.target.value as "rural" | "urban")}>
                 <option value="rural">Rural / Open terrain</option>
                 <option value="urban">Urban / Built-up</option>
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stack / Vent Height (m)</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Stack / Vent Height (m)</label>
               <input type="number" min="0" className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" placeholder="10" value={stackHeight} onChange={e => setStackHeight(e.target.value)} />
             </div>
           </div>
           <div>
-            <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-2">Receptor Distance from Stack (m)</label>
+            <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-2">Receptor Distance from Stack (m)</label>
             <div className="flex gap-2 flex-wrap">
               {DISTANCES.map(d => (
-                <button key={d} onClick={() => setDistance(d)} className={`px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold transition-colors ${distance === d ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted/60"}`}>
+                <button key={d} onClick={() => setDistance(d)} className={`px-3 py-1.5 rounded-lg text-[13px] font-mono font-bold transition-colors ${distance === d ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground hover:bg-muted/60"}`}>
                   {d >= 1000 ? `${d/1000} km` : `${d} m`}
                 </button>
               ))}
             </div>
           </div>
-          <div className="rounded-lg bg-muted/20 p-2 text-[10px] font-mono text-muted-foreground">
+          <div className="rounded-lg bg-muted/20 p-2 text-[13px] font-mono text-muted-foreground">
             Annual avg χ/Q at {distance} m ({terrain}): <span className="font-bold text-foreground">{effectiveChiQ.toExponential(2)} s/m³</span>
             {stackHm > 10 && <span className="ml-2 text-yellow-400">Stack correction factor: {stackCorr.toFixed(3)} (H = {stackHm} m)</span>}
           </div>
@@ -328,13 +328,13 @@ export default function NeshapsStackScreener() {
         <div className="rounded-xl border border-border/50 bg-card p-4 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold font-mono text-muted-foreground uppercase tracking-widest">Radionuclide Releases</p>
-            <button onClick={addRelease} className="flex items-center gap-1 text-[10px] font-mono text-primary hover:text-primary/80 transition-colors">
+            <button onClick={addRelease} className="flex items-center gap-1 text-[13px] font-mono text-primary hover:text-primary/80 transition-colors">
               <Plus className="w-3.5 h-3.5" /> Add Nuclide
             </button>
           </div>
           {releases.map((r, i) => (
             <div key={r.id} className="flex items-center gap-2">
-              <span className="text-[9px] font-mono text-muted-foreground/50 w-4">{i+1}</span>
+              <span className="text-[13px] font-mono text-muted-foreground/50 w-4">{i+1}</span>
               <select
                 className="bg-background border border-border/50 rounded-lg px-2 py-1.5 text-xs font-mono focus:outline-none focus:border-primary/50 flex-1"
                 value={r.nuclideIdx}
@@ -354,7 +354,7 @@ export default function NeshapsStackScreener() {
                   value={r.releaseCiYr}
                   onChange={e => updateRelease(r.id, { releaseCiYr: e.target.value })}
                 />
-                <span className="text-[9px] font-mono text-muted-foreground">Ci/yr</span>
+                <span className="text-[13px] font-mono text-muted-foreground">Ci/yr</span>
               </div>
               {releases.length > 1 && (
                 <button onClick={() => removeRelease(r.id)} className="text-muted-foreground/40 hover:text-red-400 transition-colors">
@@ -378,26 +378,26 @@ export default function NeshapsStackScreener() {
                   <div key={i} className="p-3 grid grid-cols-5 gap-2 items-center">
                     <div>
                       <p className="text-xs font-bold font-mono text-foreground">{r.nuc.symbol}</p>
-                      <p className="text-[9px] font-mono text-muted-foreground/60">{r.q_ci_yr} Ci/yr</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/60">{r.q_ci_yr} Ci/yr</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-mono text-muted-foreground">Inhalation</p>
+                      <p className="text-[13px] font-mono text-muted-foreground">Inhalation</p>
                       <p className="text-xs font-mono font-bold text-foreground">{r.ede_inhale_mrem < 0.001 ? r.ede_inhale_mrem.toExponential(2) : r.ede_inhale_mrem.toFixed(4)}</p>
-                      <p className="text-[8px] font-mono text-muted-foreground/50">mrem/yr</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/50">mrem/yr</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-mono text-muted-foreground">Ground-Shine</p>
+                      <p className="text-[13px] font-mono text-muted-foreground">Ground-Shine</p>
                       <p className="text-xs font-mono font-bold text-foreground">{r.ede_gs_mrem < 0.001 ? r.ede_gs_mrem.toExponential(2) : r.ede_gs_mrem.toFixed(4)}</p>
-                      <p className="text-[8px] font-mono text-muted-foreground/50">mrem/yr</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/50">mrem/yr</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-mono text-muted-foreground">Total EDE</p>
+                      <p className="text-[13px] font-mono text-muted-foreground">Total EDE</p>
                       <p className={`text-sm font-bold font-mono ${statusColors[r.status]}`}>{r.total_mrem < 0.001 ? r.total_mrem.toExponential(2) : r.total_mrem.toFixed(4)}</p>
-                      <p className="text-[8px] font-mono text-muted-foreground/50">mrem/yr</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/50">mrem/yr</p>
                     </div>
                     <div className="text-right">
-                      <p className={`text-[9px] font-mono font-bold ${statusColors[r.status]}`}>{r.status.replace("_", " ")}</p>
-                      <p className="text-[8px] font-mono text-muted-foreground/50">
+                      <p className={`text-[13px] font-mono font-bold ${statusColors[r.status]}`}>{r.status.replace("_", " ")}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/50">
                         {r.total_mrem > 0 ? `${(10 / r.total_mrem).toFixed(1)}× margin` : "—"}
                       </p>
                     </div>
@@ -410,7 +410,7 @@ export default function NeshapsStackScreener() {
             <div className={`rounded-xl border p-5 space-y-3 ${totalEde >= 10 ? "border-red-500/50 bg-red-500/10" : totalEde >= 1 ? "border-yellow-500/30 bg-yellow-500/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Total Cumulative EDE at {distance} m — 40 CFR 61 Subpart {subpart}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Total Cumulative EDE at {distance} m — 40 CFR 61 Subpart {subpart}</p>
                   <div className="flex items-center gap-3 mt-1">
                     {totalEde >= 10 ? <AlertTriangle className="w-7 h-7 text-red-400" /> : <CheckCircle2 className="w-7 h-7 text-emerald-400" />}
                     <div>
@@ -421,14 +421,14 @@ export default function NeshapsStackScreener() {
                     </div>
                   </div>
                 </div>
-                <button onClick={copyCitation} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 text-primary text-[10px] font-mono font-bold hover:bg-primary/20 transition-colors">
+                <button onClick={copyCitation} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 text-primary text-[13px] font-mono font-bold hover:bg-primary/20 transition-colors">
                   <Copy className="w-3.5 h-3.5" /> {copied ? "Copied!" : "Copy Report"}
                 </button>
               </div>
 
               {/* Progress bar */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[9px] font-mono text-muted-foreground">
+                <div className="flex justify-between text-[13px] font-mono text-muted-foreground">
                   <span>0</span>
                   <span>1 mrem/yr (screening threshold)</span>
                   <span className="text-red-400">10 mrem/yr LIMIT (40 CFR 61 Subpart {subpart})</span>
@@ -455,7 +455,7 @@ export default function NeshapsStackScreener() {
             </div>
 
             {/* Methodology note */}
-            <div className="rounded-xl border border-border/30 bg-card/50 p-3 text-[10px] font-mono text-muted-foreground space-y-1">
+            <div className="rounded-xl border border-border/30 bg-card/50 p-3 text-[13px] font-mono text-muted-foreground space-y-1">
               <p className="font-bold text-foreground text-xs">Methodology & References</p>
               <p>χ/Q: EPA simplified Pasquill-Gifford annual average, D/E stability (rural) or C/D (urban). Stack correction: Gaussian plume H-factor. Inhalation pathway: FGR-12 (1993) Table 2.1 committed effective dose coefficients (Type F/M adult). Ground-shine pathway: FGR-13 (1999) infinite plane source geometry; v_d = 1×10⁻³ m/s; occupancy = 0.5. Breathing rate: 30 m³/day (3.47×10⁻⁴ m³/s) EPA outdoor adult default. Ingestion and other pathways NOT included — add 10–30% for ingestion at long distances.</p>
             </div>
@@ -466,7 +466,7 @@ export default function NeshapsStackScreener() {
 
         {/* Cross-links */}
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Pair with:</p>
+          <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Pair with:</p>
           <div className="flex flex-wrap gap-2">
             {[
               { href: `${BASE}air-sample-calculator`, label: "Air Sample Calculator (DAC/DAC-hrs)" },
@@ -475,7 +475,7 @@ export default function NeshapsStackScreener() {
               { href: `${BASE}shielding-calculator`, label: "Shielding Calculator" },
               { href: `${BASE}groundwater-dose-model`, label: "Groundwater Dose Model" },
             ].map(l => (
-              <a key={l.href} href={l.href} className="px-2 py-1 rounded bg-muted/30 text-[10px] font-mono text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
+              <a key={l.href} href={l.href} className="px-2 py-1 rounded bg-muted/30 text-[13px] font-mono text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
                 {l.label} →
               </a>
             ))}

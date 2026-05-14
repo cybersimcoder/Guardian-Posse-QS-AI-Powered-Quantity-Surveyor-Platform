@@ -259,7 +259,7 @@ export default function SmearAnalysisCalculator() {
   }, [hasResults, stats.max, group.id, group.short]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fieldCls   = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
-  const labelCls   = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls   = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function PointRow({ pt }: { pt: typeof results[0] }) {
     const r = pt.result;
@@ -298,27 +298,27 @@ export default function SmearAnalysisCalculator() {
         {r && (n(pt.grossCounts) > 0 || n(pt.countDuration) > 0) && (
           <div className="ml-6 grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs bg-muted/10 rounded-lg px-3 py-2">
             <div>
-              <p className="text-muted-foreground text-[10px]">Net CPM</p>
+              <p className="text-muted-foreground text-[13px]">Net CPM</p>
               <p className={`font-mono font-bold ${r.netCpm < 0 ? "text-muted-foreground" : "text-foreground"}`}>{fmtCpm(r.netCpm)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground text-[10px]">Activity (dpm)</p>
+              <p className="text-muted-foreground text-[13px]">Activity (dpm)</p>
               <p className={`font-mono ${r.nonDetect ? "text-muted-foreground" : radColor}`}>
                 {r.nonDetect ? "ND" : fmtN(r.activity_dpm)}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-[10px]">Lc / MDC (dpm)</p>
+              <p className="text-muted-foreground text-[13px]">Lc / MDC (dpm)</p>
               <p className="font-mono text-foreground">{fmtN(r.lc_dpm)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground text-[10px]">Surface (dpm/100cm²)</p>
+              <p className="text-muted-foreground text-[13px]">Surface (dpm/100cm²)</p>
               <p className={`font-mono font-bold text-base ${r.nonDetect ? "text-muted-foreground" : r.aboveTotal ? "text-red-400" : r.aboveRemovable ? "text-yellow-400" : "text-primary"}`}>
                 {r.nonDetect ? `< ${fmtN(r.mdc)}` : fmtN(r.surfaceConc)}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-[10px]">MDC (dpm/100cm²)</p>
+              <p className="text-muted-foreground text-[13px]">MDC (dpm/100cm²)</p>
               <p className="font-mono text-foreground">{fmtN(r.mdc)}</p>
             </div>
             <div className="flex items-center">
@@ -449,7 +449,7 @@ export default function SmearAnalysisCalculator() {
             </div>
           </div>
           <div className="border-t border-border pt-4">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-3">
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-3">
               Background Count — taken before survey, used for all point calculations
             </p>
             <div className="grid sm:grid-cols-4 gap-3">
@@ -493,19 +493,19 @@ export default function SmearAnalysisCalculator() {
               <label className={labelCls}>Swipe Area (cm²)</label>
               <input type="number" step="any" min="1" value={swipeArea}
                 onChange={e => setSwipeArea(e.target.value)} placeholder="100" className={fieldCls} />
-              <p className="text-[9px] text-muted-foreground">Standard = 100 cm²</p>
+              <p className="text-[13px] text-muted-foreground">Standard = 100 cm²</p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Alpha Removal Efficiency (RE)</label>
               <input type="number" step="0.01" min="0.01" max="1" value={reAlpha}
                 onChange={e => setReAlpha(e.target.value)} placeholder="0.10" className={fieldCls} />
-              <p className="text-[9px] text-muted-foreground">Dry alpha smear = 0.10; wet = 0.25–0.33</p>
+              <p className="text-[13px] text-muted-foreground">Dry alpha smear = 0.10; wet = 0.25–0.33</p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Beta Removal Efficiency (RE)</label>
               <input type="number" step="0.01" min="0.01" max="1" value={reBeta}
                 onChange={e => setReBeta(e.target.value)} placeholder="0.10" className={fieldCls} />
-              <p className="text-[9px] text-muted-foreground">Dry beta smear = 0.10; fixed surface = 1.0</p>
+              <p className="text-[13px] text-muted-foreground">Dry beta smear = 0.10; fixed surface = 1.0</p>
             </div>
           </div>
 
@@ -519,7 +519,7 @@ export default function SmearAnalysisCalculator() {
                   <div>
                     <span className={`text-sm ${groupIdx === i ? "text-foreground font-medium" : "text-muted-foreground"}`}>{g.label}</span>
                     {groupIdx === i && (
-                      <p className="text-[10px] text-primary/70">{g.ref}</p>
+                      <p className="text-[13px] text-primary/70">{g.ref}</p>
                     )}
                   </div>
                   {groupIdx === i && g.id !== "custom" && (
@@ -552,7 +552,7 @@ export default function SmearAnalysisCalculator() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-sm font-bold text-foreground">Survey Points</h2>
-              <p className="text-[10px] text-muted-foreground mt-0.5">One row per smear collected. Each point uses the shared background count above.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">One row per smear collected. Each point uses the shared background count above.</p>
             </div>
             <div className="flex gap-2">
               <button onClick={() => addPoint("alpha")}
@@ -595,7 +595,7 @@ export default function SmearAnalysisCalculator() {
                 { label: "Above Total Limit",      value: stats.aboveTotal,           color: stats.aboveTotal > 0 ? "text-red-400" : "text-primary" },
               ].map(c => (
                 <div key={c.label} className="bg-muted/20 rounded-xl px-3 py-2.5">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{c.label}</p>
                   <p className={`text-2xl font-display font-bold ${c.color}`}>{c.value}</p>
                 </div>
               ))}
@@ -603,11 +603,11 @@ export default function SmearAnalysisCalculator() {
             {stats.detected > 0 && (
               <div className="grid sm:grid-cols-2 gap-3 text-sm">
                 <div className="bg-muted/20 rounded-xl px-3 py-2.5">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Average (detected points)</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Average (detected points)</p>
                   <p className="text-2xl font-display font-bold text-foreground">{fmtN(stats.avg)} <span className="text-xs font-normal text-muted-foreground">dpm/100cm²</span></p>
                 </div>
                 <div className="bg-muted/20 rounded-xl px-3 py-2.5">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Maximum Detected</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Maximum Detected</p>
                   <p className={`text-2xl font-display font-bold ${stats.max > totalLimit ? "text-red-400" : stats.max > removableLimit ? "text-yellow-400" : "text-foreground"}`}>
                     {fmtN(stats.max)} <span className="text-xs font-normal text-muted-foreground">dpm/100cm²</span>
                   </p>
@@ -647,7 +647,7 @@ export default function SmearAnalysisCalculator() {
                 ["Cal Due", instrCal || "—"],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium truncate">{v}</p>
                 </div>
               ))}
@@ -664,7 +664,7 @@ export default function SmearAnalysisCalculator() {
                 ["β RE", reBeta || "—"],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium">{v}</p>
                 </div>
               ))}
@@ -682,16 +682,16 @@ export default function SmearAnalysisCalculator() {
               <table className="w-full text-xs min-w-[700px]">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border">
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">#</th>
-                    <th className="px-3 py-2 text-left font-mono text-[9px] text-muted-foreground uppercase">Location / ID</th>
-                    <th className="px-3 py-2 text-center font-mono text-[9px] text-muted-foreground uppercase">Type</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Gross Cts</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Duration (min)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Net CPM</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Activity (dpm)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">Surface (dpm/100cm²)</th>
-                    <th className="px-3 py-2 text-right font-mono text-[9px] text-muted-foreground uppercase">MDC (dpm/100cm²)</th>
-                    <th className="px-3 py-2 text-center font-mono text-[9px] text-muted-foreground uppercase">Result</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">#</th>
+                    <th className="px-3 py-2 text-left font-mono text-[13px] text-muted-foreground uppercase">Location / ID</th>
+                    <th className="px-3 py-2 text-center font-mono text-[13px] text-muted-foreground uppercase">Type</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Gross Cts</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Duration (min)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Net CPM</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Activity (dpm)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">Surface (dpm/100cm²)</th>
+                    <th className="px-3 py-2 text-right font-mono text-[13px] text-muted-foreground uppercase">MDC (dpm/100cm²)</th>
+                    <th className="px-3 py-2 text-center font-mono text-[13px] text-muted-foreground uppercase">Result</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -713,13 +713,13 @@ export default function SmearAnalysisCalculator() {
                         <td className="px-3 py-2 text-right font-mono text-foreground">{r ? fmtN(r.mdc) : "—"}</td>
                         <td className="px-3 py-2 text-center">
                           {!r ? "—" : r.nonDetect ? (
-                            <span className="text-primary font-bold text-[10px]">ND / PASS</span>
+                            <span className="text-primary font-bold text-[13px]">ND / PASS</span>
                           ) : r.aboveTotal ? (
-                            <span className="text-red-400 font-bold text-[10px]">FAIL — ABOVE TOTAL</span>
+                            <span className="text-red-400 font-bold text-[13px]">FAIL — ABOVE TOTAL</span>
                           ) : r.aboveRemovable ? (
-                            <span className="text-yellow-400 font-bold text-[10px]">FAIL — REMOVABLE</span>
+                            <span className="text-yellow-400 font-bold text-[13px]">FAIL — REMOVABLE</span>
                           ) : (
-                            <span className="text-primary font-bold text-[10px]">PASS</span>
+                            <span className="text-primary font-bold text-[13px]">PASS</span>
                           )}
                         </td>
                       </tr>
@@ -739,7 +739,7 @@ export default function SmearAnalysisCalculator() {
                   ["Average Detected (dpm/100cm²)", stats.avg > 0 ? fmtN(stats.avg) : "All ND"],
                 ].map(([k, v]) => (
                   <div key={k} className="px-4 py-3">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                     <p className="text-foreground font-bold font-mono text-sm">{v}</p>
                   </div>
                 ))}
@@ -761,14 +761,14 @@ export default function SmearAnalysisCalculator() {
             <div className="border border-border border-t-0 rounded-b-lg grid grid-cols-2 divide-x divide-border text-xs">
               {["Performed by (RCT/HP)", "Supervisor Review / HP Supervisor"].map(label => (
                 <div key={label} className="px-5 py-4 space-y-4">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p>
                       <div className="border-b border-border h-6" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Badge # / Date</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Badge # / Date</p>
                       <div className="border-b border-border h-6" />
                     </div>
                   </div>
@@ -778,7 +778,7 @@ export default function SmearAnalysisCalculator() {
           </div>
 
           <div className="px-6 pb-4 pt-1">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Generated by Kojie AI — Nuclear Decommissioning Tools · kojie.works · {new Date().toLocaleDateString()} ·
               Verify all release criteria against current site-specific RCM and 10 CFR 835 Appendix D.
               Removal efficiency values must be validated per site HP procedures.
@@ -800,7 +800,7 @@ export default function SmearAnalysisCalculator() {
               className="flex items-center justify-between w-full p-4 rounded-xl bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-colors group"
             >
               <div>
-                <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-0.5">Next Step in the HP Workflow</p>
+                <p className="text-[13px] font-mono text-primary uppercase tracking-wider mb-0.5">Next Step in the HP Workflow</p>
                 <p className="text-sm font-semibold text-foreground">Convert surface reading → volumetric activity → 10 CFR 61 Waste Class</p>
                 <p className="text-xs text-muted-foreground mt-0.5">Max detected: {fmtN(stats.max)} dpm/100cm² — pre-loaded in next tool</p>
               </div>

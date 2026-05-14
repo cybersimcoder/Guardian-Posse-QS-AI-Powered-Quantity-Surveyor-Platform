@@ -167,9 +167,9 @@ export default function EACCalculator() {
                 { label: "Schedule Variance",  value: r.sv != null ? fmtM(r.sv) : "—", color: r.sv != null && r.sv >= 0 ? "text-green-400" : "text-red-400", sub: r.sv != null ? "EV − PV" : "Enter PV to compute" },
               ].map(m => (
                 <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                   <p className={`text-xl font-bold font-mono mt-1 ${m.color}`}>{m.value}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                 </div>
               ))}
             </div>
@@ -197,8 +197,8 @@ export default function EACCalculator() {
                           <>
                             <p className="text-2xl font-bold font-mono text-foreground">{fmtM(m.eac)}</p>
                             <div className="flex gap-1.5 justify-end mt-1">
-                              {m.isLowest  && <span className="text-[10px] bg-green-500/20 text-green-300 px-2 py-0.5 rounded-full">Most Optimistic</span>}
-                              {m.isHighest && <span className="text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">Most Conservative</span>}
+                              {m.isLowest  && <span className="text-[13px] bg-green-500/20 text-green-300 px-2 py-0.5 rounded-full">Most Optimistic</span>}
+                              {m.isHighest && <span className="text-[13px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">Most Conservative</span>}
                             </div>
                           </>
                         ) : (
@@ -223,7 +223,7 @@ export default function EACCalculator() {
                     )}
 
                     <p className="text-xs text-muted-foreground mt-3 italic">{m.when}</p>
-                    {m.note && <p className="text-[11px] text-muted-foreground/70 mt-1">{m.note}</p>}
+                    {m.note && <p className="text-[13px] text-muted-foreground/70 mt-1">{m.note}</p>}
                   </div>
                 ))}
               </div>

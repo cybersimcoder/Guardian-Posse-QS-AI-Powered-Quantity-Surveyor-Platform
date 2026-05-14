@@ -95,7 +95,7 @@ export default function VoIPBandwidthCalculator() {
                 <button key={k} onClick={() => setCodec(k)}
                   className={`text-left px-3 py-2 rounded-lg border text-xs transition-colors ${codec === k ? "bg-violet-500/15 border-violet-500/50 text-violet-300" : "bg-background border-border text-muted-foreground hover:border-violet-500/30"}`}>
                   <span className="font-mono font-bold text-foreground/90 block">{v.label}</span>
-                  <span className="text-[10px] opacity-70">{v.bitrate} kbps payload · {v.packetMs}ms packets</span>
+                  <span className="text-[13px] opacity-70">{v.bitrate} kbps payload · {v.packetMs}ms packets</span>
                 </button>
               ))}
             </div>
@@ -136,7 +136,7 @@ export default function VoIPBandwidthCalculator() {
                 { label: "Packet size", value: `${Math.round(r.pktTotalBytes)} B` },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className="text-lg font-mono font-bold text-foreground">{k.value}</p>
                 </div>
               ))}

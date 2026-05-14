@@ -136,13 +136,13 @@ export default function LoopPowerBudget() {
               <Label className="text-xs text-muted-foreground mb-1 block">Loop Supply Voltage (V)</Label>
               <Input type="number" min="0" step="any" placeholder="24"
                 value={supplyV} onChange={e => setSupplyV(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typically 24 VDC. Check DCS/PLC output card spec.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typically 24 VDC. Check DCS/PLC output card spec.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Transmitter Min. Compliance Voltage (V)</Label>
               <Input type="number" min="0" step="any" placeholder="12"
                 value={txMinV} onChange={e => setTxMinV(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Minimum voltage at transmitter terminals for correct operation. Check datasheet (typically 10–15V).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Minimum voltage at transmitter terminals for correct operation. Check datasheet (typically 10–15V).</p>
             </div>
           </div>
 
@@ -151,13 +151,13 @@ export default function LoopPowerBudget() {
               <Label className="text-xs text-muted-foreground mb-1 block">IS Barrier / Isolator Voltage Drop (V)</Label>
               <Input type="number" min="0" step="any" placeholder="0"
                 value={barrierDrop} onChange={e => setBarrierDrop(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Zener barrier: typically 8–9V drop. Galvanic isolator: 0V (adds resistance instead). Leave 0 if no barrier.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Zener barrier: typically 8–9V drop. Galvanic isolator: 0V (adds resistance instead). Leave 0 if no barrier.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Receiver / Input Card Resistance (Ω)</Label>
               <Input type="number" min="0" step="any" placeholder="250"
                 value={rxResist} onChange={e => setRxResist(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">250Ω = standard HART-compatible input. Check PLC/DCS I/O card spec.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">250Ω = standard HART-compatible input. Check PLC/DCS I/O card spec.</p>
             </div>
           </div>
 
@@ -177,7 +177,7 @@ export default function LoopPowerBudget() {
               <Label className="text-xs text-muted-foreground mb-1 block">Cable Run Length (ft) — optional</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 500"
                 value={cableFt} onChange={e => setCableFt(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">One-way field cable length. Leave blank to see max distance.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">One-way field cable length. Leave blank to see max distance.</p>
             </div>
           </div>
 
@@ -253,7 +253,7 @@ function Stat({ label, value, ok }: { label: string; value: string; ok?: boolean
   return (
     <div>
       <div className={`text-xl font-bold ${ok === undefined ? "text-foreground" : ok ? "text-emerald-400" : "text-red-400"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

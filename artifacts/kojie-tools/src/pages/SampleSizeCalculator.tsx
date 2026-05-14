@@ -279,7 +279,7 @@ export default function SampleSizeCalculator() {
                 type="number" value={dcglW} onChange={e => setDcglW(e.target.value)} min="1"
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
               />
-              <p className="text-[11px] text-muted-foreground">C-14: 5,000 · H-3: 15,000 (KUMC site-specific)</p>
+              <p className="text-[13px] text-muted-foreground">C-14: 5,000 · H-3: 15,000 (KUMC site-specific)</p>
             </div>
 
             <div className="space-y-1.5">
@@ -288,7 +288,7 @@ export default function SampleSizeCalculator() {
                 type="number" value={sigmaB} onChange={e => setSigmaB(e.target.value)} min="1"
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
               />
-              <p className="text-[11px] text-muted-foreground">From background reference area characterisation data</p>
+              <p className="text-[13px] text-muted-foreground">From background reference area characterisation data</p>
             </div>
 
             <div className="space-y-1.5">
@@ -297,7 +297,7 @@ export default function SampleSizeCalculator() {
                 type="number" value={sigmaR} onChange={e => setSigmaR(e.target.value)} step="0.1" min="0.1"
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
               />
-              <p className="text-[11px] text-muted-foreground">Assume 1.0 if survey and background variability are similar</p>
+              <p className="text-[13px] text-muted-foreground">Assume 1.0 if survey and background variability are similar</p>
             </div>
 
             <div className="space-y-1.5">
@@ -310,7 +310,7 @@ export default function SampleSizeCalculator() {
                   <option key={p.value} value={p.value}>{p.label}</option>
                 ))}
               </select>
-              <p className="text-[11px] text-muted-foreground">β = 0.10 is the MARSSIM default (NUREG-1575 §5.5.2)</p>
+              <p className="text-[13px] text-muted-foreground">β = 0.10 is the MARSSIM default (NUREG-1575 §5.5.2)</p>
             </div>
           </div>
 

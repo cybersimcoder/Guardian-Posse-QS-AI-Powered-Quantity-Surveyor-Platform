@@ -693,7 +693,7 @@ export default function Home() {
                   <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
                   <span className="relative w-2 h-2 rounded-full bg-primary" />
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">Live Demo</span>
+                <span className="font-mono text-[13px] uppercase tracking-widest text-primary font-bold">Live Demo</span>
                 <span className="text-foreground/85">Tour Guardian QS — no signup</span>
                 <span className="text-primary group-hover:translate-x-0.5 transition-transform font-bold">→</span>
               </a>
@@ -729,7 +729,7 @@ export default function Home() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className={`text-base sm:text-lg font-bold ${cat.color}`}>{cat.label}</h3>
-                      <span className="text-[10px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{cat.tools.length} tools</span>
+                      <span className="text-[13px] font-mono text-muted-foreground border border-border rounded-full px-2 py-0.5">{cat.tools.length} tools</span>
                     </div>
                     <p className="text-xs text-muted-foreground font-mono mt-0.5 truncate">{cat.headline}</p>
                   </div>
@@ -758,10 +758,10 @@ export default function Home() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">{tool.label}</span>
                             {tool.hot && (
-                              <span className={`text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
+                              <span className={`text-[13px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 ${cat.badge}`}>popular</span>
                             )}
                             {tool.onlyFree && (
-                              <span className="text-[9px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
+                              <span className="text-[13px] font-mono uppercase tracking-wide border rounded-full px-1.5 py-0.5 text-amber-400 bg-amber-400/10 border-amber-400/30">only free</span>
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-3">{tool.desc}</p>
@@ -775,7 +775,7 @@ export default function Home() {
                 {cat.key === "mechanical" && (
                   <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-amber-400/25 bg-amber-400/5 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">VFD · SERVO · HARMONICS · BRAKING · MOTION PROFILE → AutoSpec</p>
+                      <p className="text-[13px] font-mono font-bold text-amber-400 uppercase tracking-widest">VFD · SERVO · HARMONICS · BRAKING · MOTION PROFILE → AutoSpec</p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                         11 drive & servo calculators built for the same audience — VFD sizing (NEMA MG-1 derating), soft-starter vs VFD selector, inertia ratio / servo match, braking resistor Ω & watt rating, acceleration time, harmonic THD (IEEE 519-2022), panel heat (IEC 60890), robot joint torque (ISO 9283), and trapezoidal motion profile.
                       </p>
@@ -793,7 +793,7 @@ export default function Home() {
                 {cat.key === "cybersecurity" && (
                   <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">THREAT INTEL · RED TEAM · PURPLE TEAM · SIEM · CMMC → GPCybersecurity.com</p>
+                      <p className="text-[13px] font-mono font-bold text-emerald-400 uppercase tracking-widest">THREAT INTEL · RED TEAM · PURPLE TEAM · SIEM · CMMC → GPCybersecurity.com</p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                         The full GPCybersecurity.com platform — advanced threat intelligence, red/blue/purple team operations, Security Onion + Kali Purple + BlackArch integration, CMMC Level 2 readiness, Sovereign144 math verification, and the complete NIST 800-171 / 800-53 / 800-172 compliance ecosystem.
                       </p>
@@ -812,7 +812,7 @@ export default function Home() {
                 {cat.key === "innovation-forge" && (
                   <div className="mx-4 sm:mx-6 mb-5 px-4 py-3 rounded-xl border border-indigo-400/25 bg-indigo-400/5 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-mono font-bold text-indigo-400 uppercase tracking-widest">AI AGENT ORCHESTRA · SOVEREIGN MATH · INNOVATION LAB → GPCybersecurity.com</p>
+                      <p className="text-[13px] font-mono font-bold text-indigo-400 uppercase tracking-widest">AI AGENT ORCHESTRA · SOVEREIGN MATH · INNOVATION LAB → GPCybersecurity.com</p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                         The full Innovation Forge lives on GPCybersecurity.com — AI agent orchestration, Sovereign144 verified mathematics, full-stack architecture advisory, and the engineering-grade AI toolchain powering Kojie.works. Meta-prompts here are the entry point; the forge is the destination.
                       </p>
@@ -855,7 +855,7 @@ export default function Home() {
 
               {/* Motion & Drives */}
               <div className="px-4 sm:px-6 pt-4 pb-1">
-                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Motion & Drives</p>
+                <p className="text-[13px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Motion & Drives</p>
                 <ToolRail ariaLabel="AutoSpec Motion & Drives tools">
                   {[
                     { href: "/autospec/vfd-sizer",        label: "VFD / Drive Sizer",              desc: "NEMA MG-1 current & kVA with altitude/temp derating",              icon: <Zap className="w-4 h-4" /> },
@@ -881,7 +881,7 @@ export default function Home() {
 
               {/* Robotics & Motion */}
               <div className="px-4 sm:px-6 pt-3 pb-1">
-                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Robotics & Motion</p>
+                <p className="text-[13px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Robotics & Motion</p>
                 <ToolRail ariaLabel="AutoSpec Robotics & Motion tools">
                   {[
                     { href: "/autospec/robot-joint",          label: "Robot Joint Torque",              desc: "Gravity + inertial torque demand per axis — ISO 9283 method",                                                    icon: <Cpu className="w-4 h-4" /> },
@@ -902,7 +902,7 @@ export default function Home() {
 
               {/* Process Control & Safety */}
               <div className="px-4 sm:px-6 pt-3 pb-4">
-                <p className="text-[10px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Process Control & Functional Safety</p>
+                <p className="text-[13px] font-mono font-bold text-blue-400/60 uppercase tracking-widest mb-2">Process Control & Functional Safety</p>
                 <ToolRail ariaLabel="AutoSpec Process Control & Functional Safety tools">
                   {[
                     { href: "/autospec/pid-tuning",          label: "PID Loop Tuning",                     desc: "FOPDT step-test → Z-N, Cohen-Coon, IMC, SIMC — DCS/PLC parameter translation",                                   icon: <Settings className="w-4 h-4" /> },
@@ -953,13 +953,13 @@ export default function Home() {
           <div className="space-y-3">
             {PROBLEMS.map(item => (
               <div key={item.num} className={`flex gap-4 sm:gap-5 p-4 sm:p-5 bg-card border border-border border-l-4 ${item.color} rounded-xl`}>
-                <div className="shrink-0 text-[10px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
+                <div className="shrink-0 text-[13px] font-mono text-muted-foreground pt-0.5 w-5">{item.num}</div>
                 <div className="flex-1 space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-bold text-foreground text-sm leading-snug">{item.problem}</p>
-                    <span className={`text-[9px] font-mono border rounded-full px-2 py-0.5 shrink-0 ${item.tagColor} border-current/20 bg-current/5`}>{item.tag}</span>
+                    <span className={`text-[13px] font-mono border rounded-full px-2 py-0.5 shrink-0 ${item.tagColor} border-current/20 bg-current/5`}>{item.tag}</span>
                   </div>
-                  <p className="text-[11px] font-mono text-muted-foreground/60 italic hidden sm:block">{item.search}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60 italic hidden sm:block">{item.search}</p>
                   <p className="text-sm text-muted-foreground leading-relaxed">{item.solution}</p>
                   <button
                     onClick={() => nav(item.slug)}
@@ -999,7 +999,7 @@ export default function Home() {
             ].map(s => (
               <div key={s.step} className="p-4 bg-card border border-border rounded-xl space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-muted-foreground">{s.step}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground">{s.step}</span>
                   <div className="p-1.5 rounded-lg bg-primary/10 text-primary">{s.icon}</div>
                 </div>
                 <p className="text-sm font-bold text-foreground">{s.label}</p>
@@ -1017,11 +1017,11 @@ export default function Home() {
                   <span className="text-xs font-mono text-orange-400 uppercase tracking-wider">Panoramic OCR</span>
                 </div>
                 <p className="text-sm font-bold text-foreground">Room 2013 — Hot Cell 360° Survey</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">2×6 tile grid · 12 zones · 28 sec</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">2×6 tile grid · 12 zones · 28 sec</p>
               </div>
               <div className="p-5 flex-1 space-y-3 font-mono text-xs">
                 <div className="space-y-1.5">
-                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Extracted fields</p>
+                  <p className="text-muted-foreground uppercase tracking-wider text-[13px]">Extracted fields</p>
                   {[
                     { label: "Room numbers",     value: "Rm 2013, Rm 2013-A",      ok: true },
                     { label: "Rad postings",     value: "HIGH RADIATION × 3",      ok: true },
@@ -1050,11 +1050,11 @@ export default function Home() {
                   <span className="text-xs font-mono text-primary uppercase tracking-wider">Tiled Quantity Takeoff</span>
                 </div>
                 <p className="text-sm font-bold text-foreground">Level 2 — Survey Sample Points</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">2×3 grid · 6 tiles · 4 agents per tile</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">2×3 grid · 6 tiles · 4 agents per tile</p>
               </div>
               <div className="p-5 flex-1 space-y-3 font-mono text-xs">
                 <div className="space-y-1.5">
-                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Agent results</p>
+                  <p className="text-muted-foreground uppercase tracking-wider text-[13px]">Agent results</p>
                   {[
                     { agent: "SecuritySentinel", count: 47, conf: "91%" },
                     { agent: "AiOracle",         count: 49, conf: "94%" },
@@ -1086,11 +1086,11 @@ export default function Home() {
                   <span className="text-xs font-mono text-secondary uppercase tracking-wider">Before / After Delta</span>
                 </div>
                 <p className="text-sm font-bold text-foreground">Phase 1→2 Decon Progress</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Parallel tiled analysis · 56 sec total</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">Parallel tiled analysis · 56 sec total</p>
               </div>
               <div className="p-5 flex-1 space-y-3 font-mono text-xs">
                 <div className="space-y-1.5">
-                  <p className="text-muted-foreground uppercase tracking-wider text-[9px]">Quantity delta</p>
+                  <p className="text-muted-foreground uppercase tracking-wider text-[13px]">Quantity delta</p>
                   {[
                     { label: "Before (Phase 1)", value: "241 decon items",  neutral: true },
                     { label: "After (Phase 2)",  value: "147 items removed", ok: true },
@@ -1231,7 +1231,7 @@ export default function Home() {
                 onClick={() => nav(`/blog/${post.slug}`)}
                 className="text-left p-4 sm:p-5 bg-card border border-border rounded-xl hover:border-primary/30 transition-colors group"
               >
-                <span className="text-[10px] font-mono text-primary uppercase tracking-wider">{post.cat}</span>
+                <span className="text-[13px] font-mono text-primary uppercase tracking-wider">{post.cat}</span>
                 <h3 className="text-sm font-bold text-foreground mt-2 leading-snug group-hover:text-primary transition-colors">{post.title}</h3>
                 <div className="flex items-center gap-1 mt-3 text-xs text-muted-foreground">
                   <FileText className="w-3 h-3" />

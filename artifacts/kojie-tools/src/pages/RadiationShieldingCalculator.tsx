@@ -165,13 +165,13 @@ export default function RadiationShieldingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Unshielded Dose Rate (mrem/hr)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 1000"
                 value={sourceRem} onChange={e => setSourceRem(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">At the point of interest without shielding.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">At the point of interest without shielding.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Target Dose Rate (mrem/hr)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 2"
                 value={targetRem} onChange={e => setTargetRem(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">2 mrem/hr = NRC controlled area limit · 0.05 = public area goal.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">2 mrem/hr = NRC controlled area limit · 0.05 = public area goal.</p>
             </div>
           </div>
 
@@ -194,15 +194,15 @@ export default function RadiationShieldingCalculator() {
               <div className="flex flex-wrap gap-8">
                 <div>
                   <div className="text-3xl font-bold text-primary">{result.thicknessCm.toFixed(2)} cm</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{result.mat.label}</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{result.mat.label}</div>
                 </div>
                 <div>
                   <div className="text-3xl font-bold text-foreground">{result.thicknessIn.toFixed(3)} in</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">inches</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">inches</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">{result.hvlCount.toFixed(2)} HVL</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{result.tvlCount.toFixed(2)} TVL</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{result.tvlCount.toFixed(2)} TVL</div>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground mt-3">

@@ -263,7 +263,7 @@ export default function WrsCalculator() {
               <p className={`font-bold mb-1 ${
                 c.color === "red" ? "text-red-400" : c.color === "orange" ? "text-orange-400" : "text-blue-400"
               }`}>{c.cls}</p>
-              <p className="font-mono text-[10px] text-primary mb-1">{c.test}</p>
+              <p className="font-mono text-[13px] text-primary mb-1">{c.test}</p>
               <p className="text-muted-foreground leading-relaxed">{c.desc}</p>
             </div>
           ))}
@@ -299,7 +299,7 @@ export default function WrsCalculator() {
                         { label: "Max", value: bgStats.max },
                       ].map(s => (
                         <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
-                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-[13px] text-muted-foreground">{s.label}</p>
                           <p className="text-sm font-mono text-foreground">{s.value}</p>
                         </div>
                       ))}
@@ -331,7 +331,7 @@ export default function WrsCalculator() {
                         { label: "Max", value: svStats.max },
                       ].map(s => (
                         <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
-                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-[13px] text-muted-foreground">{s.label}</p>
                           <p className="text-sm font-mono text-foreground">{s.value}</p>
                         </div>
                       ))}
@@ -439,12 +439,12 @@ export default function WrsCalculator() {
                         <Info className="w-4 h-4" />
                         {summary.title}
                       </p>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">{summary.body}</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">{summary.body}</p>
 
                       {lowN && (
                         <div className="flex items-start gap-2 p-2.5 rounded-lg bg-orange-500/10 border border-orange-500/25">
                           <AlertTriangle className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-[13px] text-muted-foreground">
                             <span className="font-bold text-orange-400">Sample Size Warning: </span>
                             MARSSIM Table 5.3 requires n ≥ 7 measurements for Class 1 survey units at typical α = 0.05, β = 0.10 criteria. With {Math.min(wrsResult.n, wrsResult.m)} measurements in the smaller group, statistical power may be insufficient to detect contamination near DCGL_W. Consider augmenting your dataset before finalizing.
                           </p>
@@ -459,8 +459,8 @@ export default function WrsCalculator() {
                           { label: "Approval needed", value: "Consultant of record + NRC/KDHE" },
                         ].map(r => (
                           <div key={r.label} className="space-y-0.5">
-                            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
-                            <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                            <p className="text-[13px] text-foreground font-medium">{r.value}</p>
                           </div>
                         ))}
                       </div>
@@ -556,7 +556,7 @@ export default function WrsCalculator() {
                       ))}
                     </div>
                     {signDcglW > 0 && (
-                      <div className="text-[10px] font-mono text-muted-foreground pt-1 space-y-0.5">
+                      <div className="text-[13px] font-mono text-muted-foreground pt-1 space-y-0.5">
                         <div className="flex justify-between">
                           <span>DCGL_W</span>
                           <span className="text-orange-400">{signDcglW.toLocaleString()} dpm/100cm²</span>
@@ -594,7 +594,7 @@ export default function WrsCalculator() {
                         { label: "Max", value: signStats.max },
                       ].map(s => (
                         <div key={s.label} className="text-center p-2 bg-background/40 rounded-lg">
-                          <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                          <p className="text-[13px] text-muted-foreground">{s.label}</p>
                           <p className="text-sm font-mono text-foreground">{s.value}</p>
                         </div>
                       ))}

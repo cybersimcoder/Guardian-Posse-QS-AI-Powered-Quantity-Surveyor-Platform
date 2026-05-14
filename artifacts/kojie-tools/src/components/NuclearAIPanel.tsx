@@ -78,7 +78,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
           <Atom className={`w-4 h-4 ${headerColor}`} />
           <span className={`font-semibold text-sm ${headerColor}`}>AI Regulatory Interpreter</span>
           {result && (
-            <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${hasCritical ? SEVERITY_CONFIG.critical.badge : hasWarning ? SEVERITY_CONFIG.warning.badge : SEVERITY_CONFIG.info.badge}`}>
+            <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${hasCritical ? SEVERITY_CONFIG.critical.badge : hasWarning ? SEVERITY_CONFIG.warning.badge : SEVERITY_CONFIG.info.badge}`}>
               {result.findings.length} {result.findings.length === 1 ? "finding" : "findings"}
             </span>
           )}
@@ -133,7 +133,7 @@ export default function NuclearAIPanel({ calculator, inputs, outputs }: Props) {
                         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${cfg.text}`} />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-[10px] font-semibold border px-1.5 py-0.5 rounded ${cfg.badge}`}>
+                            <span className={`text-[13px] font-semibold border px-1.5 py-0.5 rounded ${cfg.badge}`}>
                               {cfg.label}
                             </span>
                             <span className="text-sm font-semibold text-foreground">{f.title}</span>

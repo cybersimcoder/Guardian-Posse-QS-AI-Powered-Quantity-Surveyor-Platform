@@ -193,17 +193,17 @@ export default function CfrPart11Assessor() {
             <div className="text-right">
               <div className="text-xs font-mono uppercase tracking-wider opacity-70">Score</div>
               <div className={`text-3xl font-bold font-mono ${verdict.color}`}>{score.pct}<span className="text-base opacity-60">%</span></div>
-              <div className="text-[11px] opacity-60 font-mono">{score.earned.toFixed(1)} / {score.total} applicable</div>
+              <div className="text-[13px] opacity-60 font-mono">{score.earned.toFixed(1)} / {score.total} applicable</div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-3 mt-3 text-[11px] font-mono">
+          <div className="flex flex-wrap gap-3 mt-3 text-[13px] font-mono">
             <Tag k="met"      n={score.counts.met}     />
             <Tag k="partial"  n={score.counts.partial} />
             <Tag k="not-met"  n={score.counts["not-met"]} />
             <Tag k="na"       n={score.counts.na}      />
             <span className="opacity-60">· {score.counts.unanswered} unanswered</span>
           </div>
-          <div className="mt-3 pt-3 border-t border-white/10 text-[11px] font-mono opacity-80">
+          <div className="mt-3 pt-3 border-t border-white/10 text-[13px] font-mono opacity-80">
             Inspection-Ready threshold: <span className="text-foreground font-bold">{ctx.threshold} %</span>
             <span className="opacity-60"> · Material-Gaps band: ≥ {Math.max(0, ctx.threshold - 20)} %</span>
           </div>
@@ -222,7 +222,7 @@ export default function CfrPart11Assessor() {
                   The pass bar above is auto-tuned from your latest decisions in the FDA Pathway Selector
                   and the ISO 14971 Risk Matrix. Re-run either tool to update.
                 </div>
-                <div className="grid sm:grid-cols-2 gap-2 text-[11px] font-mono">
+                <div className="grid sm:grid-cols-2 gap-2 text-[13px] font-mono">
                   {fda && (
                     <div className="bg-background/40 rounded px-2 py-1.5 border border-white/5">
                       <div className="opacity-60">FDA Pathway</div>
@@ -239,7 +239,7 @@ export default function CfrPart11Assessor() {
                   )}
                 </div>
                 {ctx.reasons.length > 0 && (
-                  <ul className="space-y-1 text-[11px] text-cyan-100/80">
+                  <ul className="space-y-1 text-[13px] text-cyan-100/80">
                     {ctx.reasons.map((r, i) => (
                       <li key={i} className="flex items-start gap-1.5">
                         <span className="opacity-60 font-mono">·</span><span>{r}</span>
@@ -263,7 +263,7 @@ export default function CfrPart11Assessor() {
                   <div key={c.id} className="border border-border rounded-lg p-3 space-y-2">
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="flex-1 min-w-[260px]">
-                        <div className="font-mono text-[11px] text-muted-foreground">{c.cfr}</div>
+                        <div className="font-mono text-[13px] text-muted-foreground">{c.cfr}</div>
                         <div className="text-sm font-medium">{c.question}</div>
                         <div className="text-xs text-muted-foreground mt-1">{c.detail}</div>
                       </div>
@@ -276,7 +276,7 @@ export default function CfrPart11Assessor() {
                             <button
                               key={s}
                               onClick={() => setStatus(c.id, s)}
-                              className={`flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-mono transition-colors ${
+                              className={`flex items-center gap-1 px-2 py-1 rounded border text-[13px] font-mono transition-colors ${
                                 sel ? `${m.bg} ${m.color}` : "bg-background border-border text-muted-foreground hover:border-emerald-500/30 hover:text-foreground"
                               }`}
                             >

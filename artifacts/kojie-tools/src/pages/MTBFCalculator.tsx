@@ -103,7 +103,7 @@ export default function MTBFCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">MTBF / MTTR / Availability</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Mean Time Between Failures, Mean Time To Repair, system availability, failure rate (λ), and mission reliability from failure records or direct MTBF/MTTR input.
@@ -207,7 +207,7 @@ export default function MTBFCalculator() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>MTBF / MTTR per IEEE 762 (power system reliability) and IEC 60050-192. Reliability R(t) = e^(−λt) assumes constant hazard rate (exponential distribution) — appropriate for electronic equipment in useful life phase (IEC 61508). For wear-out or infant mortality, Weibull analysis applies.</p>
             </div>
             <SaveToProject

@@ -141,13 +141,13 @@ export default function DCCommissioningPlanner() {
               <Label className="text-xs text-muted-foreground mb-1 block">Full IT Load (kW)</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 2000"
                 value={itLoadKw} onChange={e => setItLoadKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Total design IT load at 100% occupancy.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Total design IT load at 100% occupancy.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Total Cooling Capacity (kW)</Label>
               <Input type="number" min="1" step="any" placeholder="e.g. 2400"
                 value={coolingKw} onChange={e => setCoolingKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Sum of all CRAC/CRAH/chiller kW (not tons).</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Sum of all CRAC/CRAH/chiller kW (not tons).</p>
             </div>
           </div>
 
@@ -170,7 +170,7 @@ export default function DCCommissioningPlanner() {
               value={facilityType} onChange={e => setFacilityType(e.target.value)}>
               {FACILITY_TYPES.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
             </select>
-            <p className="text-[10px] text-muted-foreground mt-1">{FACILITY_TYPES.find(f => f.id === facilityType)?.desc}</p>
+            <p className="text-[13px] text-muted-foreground mt-1">{FACILITY_TYPES.find(f => f.id === facilityType)?.desc}</p>
           </div>
 
           {facilityType === "custom" && (
@@ -178,7 +178,7 @@ export default function DCCommissioningPlanner() {
               <Label className="text-xs text-muted-foreground mb-1 block">Thermal Time Constant τ (minutes)</Label>
               <Input type="number" min="5" step="1" placeholder="e.g. 45"
                 value={customTau} onChange={e => setCustomTau(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">τ = (thermal mass × Cp) ÷ cooling capacity. Contact facility commissioning engineer for measured value.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">τ = (thermal mass × Cp) ÷ cooling capacity. Contact facility commissioning engineer for measured value.</p>
             </div>
           )}
 
@@ -186,7 +186,7 @@ export default function DCCommissioningPlanner() {
             <Label className="text-xs text-muted-foreground mb-1 block">Hold Time Multiplier (× 3τ)</Label>
             <Input type="number" min="1" max="4" step="0.5" placeholder="2"
               value={holdMultiple} onChange={e => setHoldMultiple(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Uptime Institute Cx: 1× (minimum). Conservative best practice: 2×. Set higher for large hyperscale facilities.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Uptime Institute Cx: 1× (minimum). Conservative best practice: 2×. Set higher for large hyperscale facilities.</p>
           </div>
 
           {error && (
@@ -282,7 +282,7 @@ function Stat({ label, value, primary }: { label: string; value: string; primary
   return (
     <div>
       <div className={`text-xl font-bold ${primary ? "text-primary" : "text-foreground"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

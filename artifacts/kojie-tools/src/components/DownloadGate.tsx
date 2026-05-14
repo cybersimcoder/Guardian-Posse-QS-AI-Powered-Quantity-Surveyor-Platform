@@ -181,7 +181,7 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
             {isReport ? <Printer className="w-5 h-5 text-orange-400" /> : <Download className="w-5 h-5 text-orange-400" />}
           </div>
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400/70 bg-orange-500/10 border border-orange-500/20 rounded px-2 py-0.5">
+            <span className="text-[13px] font-mono font-bold uppercase tracking-widest text-orange-400/70 bg-orange-500/10 border border-orange-500/20 rounded px-2 py-0.5">
               Subscription Feature
             </span>
             <h2 className="text-base font-bold text-white mt-1">

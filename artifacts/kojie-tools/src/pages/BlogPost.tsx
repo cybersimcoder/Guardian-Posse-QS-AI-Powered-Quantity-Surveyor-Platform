@@ -82,7 +82,7 @@ export default function BlogPost() {
           <p className="text-lg text-muted-foreground leading-relaxed">{post.excerpt}</p>
           <div className="flex flex-wrap gap-2">
             {post.tags.map(tag => (
-              <span key={tag} className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded flex items-center gap-1">
+              <span key={tag} className="text-[13px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded flex items-center gap-1">
                 <Tag className="w-2.5 h-2.5" />{tag}
               </span>
             ))}
@@ -141,7 +141,7 @@ export default function BlogPost() {
                 onClick={() => { setLoc(`/blog/${p.slug}`); window.scrollTo(0, 0); }}
                 className="w-full text-left p-4 rounded-xl border border-border hover:border-primary/30 transition-colors group"
               >
-                <span className="text-[10px] text-primary font-mono">{p.category}</span>
+                <span className="text-[13px] text-primary font-mono">{p.category}</span>
                 <p className="text-sm font-bold text-foreground mt-0.5 group-hover:text-primary transition-colors leading-snug">{p.title}</p>
               </button>
             ))}

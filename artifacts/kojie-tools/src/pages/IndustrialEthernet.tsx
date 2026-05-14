@@ -93,7 +93,7 @@ export default function IndustrialEthernet() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Industrial Ethernet Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Cycle time, bandwidth utilization, and maximum node count for EtherNet/IP (ODVA), PROFINET RT/IRT (IEC 61158), EtherCAT, Modbus TCP, and POWERLINK industrial Ethernet protocols.</p>
           </div>
@@ -193,7 +193,7 @@ export default function IndustrialEthernet() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>EtherNet/IP per ODVA Vol. 2 — RPI (Requested Packet Interval) sets connection update rate. PROFINET RT per IEC 61158-6-10; IRT (Isochronous Real-Time) achieves &lt;1 ms via time-slot scheduling. EtherCAT per IEC 61158-3-12 uses on-the-fly frame processing for sub-100 µs cycle times. Recommended OT network utilization: ≤ 50% to maintain determinism under burst traffic and RSTP reconvergence events.</p>
             </div>
             <SaveToProject

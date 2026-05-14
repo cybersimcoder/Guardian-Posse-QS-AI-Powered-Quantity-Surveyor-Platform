@@ -6,7 +6,7 @@ const gold = "#d4a843";
 const bg = "#080b0d";
 const card = "#0f1316";
 const border = "rgba(255,255,255,0.08)";
-const muted = "rgba(255,255,255,0.55)";
+const muted = "rgba(255,255,255,0.72)";
 const text = "rgba(255,255,255,0.92)";
 
 // The full Jobs / Lead Finder / Pipeline experience moved to the Talent
@@ -30,7 +30,7 @@ export default function Recruiting() {
   return (
     <div style={{ background: bg, color: text, minHeight: "100vh", padding: "24px 28px" }}>
       <div style={{ maxWidth: 720, margin: "60px auto 0" }}>
-        <div style={{ fontSize: 11, letterSpacing: "0.2em", color: teal, marginBottom: 6 }}>
+        <div style={{ fontSize: 12.5, letterSpacing: "0.2em", color: teal, marginBottom: 6 }}>
           MOVED &middot; RECRUITING
         </div>
         <h1 style={{
@@ -82,7 +82,7 @@ export default function Recruiting() {
             <ExternalLink size={14} />
           </a>
         </div>
-        <p style={{ color: muted, fontSize: 11, marginTop: 14 }}>
+        <p style={{ color: muted, fontSize: 12.5, marginTop: 14 }}>
           Note: your existing recruiting data was scoped to this browser&rsquo;s local storage,
           which is per-app. Talent Scout starts a fresh workspace — re-pull boards or import
           contacts as needed.

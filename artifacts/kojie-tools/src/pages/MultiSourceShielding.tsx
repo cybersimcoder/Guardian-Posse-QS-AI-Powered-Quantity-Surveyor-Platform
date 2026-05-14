@@ -58,7 +58,7 @@ const border = "rgba(255,255,255,0.08)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const danger = "#ef6b6b";
-const muted = "rgba(255,255,255,0.65)";
+const muted = "rgba(255,255,255,0.78)";
 
 const SEED: Source[] = [
   { id: "s1", iso: "Co-60",  activity_GBq: 0.5,  x: 0,   y: 1.5, z: 0, shield_cm_lead: 0,  shield_cm_concrete: 0 },
@@ -103,7 +103,7 @@ export default function MultiSourceShielding() {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                style={{ borderColor: `${teal}55`, color: teal, background: `${teal}11` }}>
             <Layers className="w-3 h-3" /> Hot Cell Math · Innovation Series
           </div>
@@ -127,7 +127,7 @@ export default function MultiSourceShielding() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-[10px] font-mono uppercase tracking-wide" style={{ color: muted }}>
+                  <tr className="text-[13px] font-mono uppercase tracking-wide" style={{ color: muted }}>
                     <th className="text-left py-2 px-1">Iso</th>
                     <th className="text-right py-2 px-1">A (GBq)</th>
                     <th className="text-right py-2 px-1">x</th>
@@ -176,11 +176,11 @@ export default function MultiSourceShielding() {
               </label>
             ))}
             <div className="pt-3 border-t space-y-2" style={{ borderColor: border }}>
-              <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>Total dose @ receiver</div>
+              <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>Total dose @ receiver</div>
               <div className="text-3xl font-mono font-bold" style={{ color: total > limit100 ? danger : total > limit10 ? gold : teal }}>
                 {total.toFixed(2)} μSv/h
               </div>
-              <div className="text-[10px] font-mono" style={{ color: muted }}>
+              <div className="text-[13px] font-mono" style={{ color: muted }}>
                 {total >= limit100 ? "⚠ HIGH RADIATION AREA — ≥ 1 mSv/h (10 CFR 20.1003) — posting + access control required"
                   : total >= limit10 ? "⚠ RADIATION AREA — ≥ 0.05 mSv/h (10 CFR 20.1003) — posting required"
                   : "Below Radiation Area threshold (< 0.05 mSv/h)"}
@@ -194,9 +194,9 @@ export default function MultiSourceShielding() {
           <div className="grid md:grid-cols-3 gap-3">
             {positions.map(p => (
               <div key={p.name} className="p-3 rounded-lg border" style={{ borderColor: border, background: "rgba(255,255,255,0.02)" }}>
-                <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>{p.name}</div>
+                <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>{p.name}</div>
                 <div className="text-xl font-mono font-bold mt-1" style={{ color: p.D > limit100 ? danger : p.D > limit10 ? gold : teal }}>{p.D.toFixed(2)} μSv/h</div>
-                <div className="text-[10px] mt-1" style={{ color: muted }}>{(p.D * 0.1).toFixed(2)} mR/hr</div>
+                <div className="text-[13px] mt-1" style={{ color: muted }}>{(p.D * 0.1).toFixed(2)} mR/hr</div>
               </div>
             ))}
           </div>

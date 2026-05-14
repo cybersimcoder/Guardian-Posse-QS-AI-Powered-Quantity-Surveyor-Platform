@@ -90,7 +90,7 @@ const border = "rgba(255,255,255,0.08)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const danger = "#ef6b6b";
-const muted = "rgba(255,255,255,0.65)";
+const muted = "rgba(255,255,255,0.78)";
 
 export default function AdaptiveSurveyAdequacy() {
   const [, nav] = useLocation();
@@ -168,7 +168,7 @@ export default function AdaptiveSurveyAdequacy() {
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                style={{ borderColor: `${teal}55`, color: teal, background: `${teal}11` }}>
             <BarChart2 className="w-3 h-3" /> Hot Cell Math · Innovation Series
           </div>
@@ -197,7 +197,7 @@ export default function AdaptiveSurveyAdequacy() {
                 <span className="text-xs text-muted-foreground font-mono uppercase">{f.lbl}</span>
                 <input type="number" step="any" value={f.v} onChange={e => f.set(e.target.value)}
                   className="mt-1 w-full bg-background/60 border rounded-lg px-3 py-2 text-sm text-foreground" style={{ borderColor: border }} />
-                {f.hint && <span className="text-[10px] text-muted-foreground/70">{f.hint}</span>}
+                {f.hint && <span className="text-[13px] text-muted-foreground/70">{f.hint}</span>}
               </label>
             ))}
           </div>
@@ -207,7 +207,7 @@ export default function AdaptiveSurveyAdequacy() {
               <CheckCircle2 className="w-4 h-4" /> Adequacy verdict
             </h2>
             <div className="p-4 rounded-xl border" style={{ borderColor: `${verdictColor}55`, background: `${verdictColor}11` }}>
-              <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: muted }}>Recommendation</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest" style={{ color: muted }}>Recommendation</div>
               <div className="text-lg font-bold mt-1" style={{ color: verdictColor }}>{verdict}</div>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -220,7 +220,7 @@ export default function AdaptiveSurveyAdequacy() {
                 { l: "Additional samples needed", v: out.nAddInfeasible ? `> ${out.N_CAP.toLocaleString()} (infeasible)` : out.nAdd.toString(), c: out.nAddInfeasible ? danger : out.nAdd === 0 ? teal : gold },
               ].map(s => (
                 <div key={s.l} className="p-3 rounded-lg bg-background/40 border" style={{ borderColor: border }}>
-                  <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>{s.l}</div>
+                  <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>{s.l}</div>
                   <div className="text-sm font-mono font-bold mt-0.5" style={{ color: s.c }}>{s.v}</div>
                 </div>
               ))}

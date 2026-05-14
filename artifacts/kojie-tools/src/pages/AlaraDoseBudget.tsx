@@ -38,8 +38,8 @@ const bg = "#080b0d";
 const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const fg = "#ffffff";
-const muted = "rgba(255,255,255,0.55)";
-const mutedHi = "rgba(255,255,255,0.78)";
+const muted = "rgba(255,255,255,0.72)";
+const mutedHi = "rgba(255,255,255,0.88)";
 const border = "rgba(255,255,255,0.08)";
 const primary = "#00c8a0";
 const gold = "#d4a843";
@@ -216,7 +216,7 @@ export default function AlaraDoseBudget() {
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px", border: `1px solid ${border}`, background: cardDeep, borderRadius: 999, marginBottom: 18 }}>
             <Activity style={{ width: 13, height: 13, color: violet }} />
-            <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>JOB-LEVEL ALARA · 10 CFR 20.1101(b) + 835.1002 · NRC RG 8.10</span>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>JOB-LEVEL ALARA · 10 CFR 20.1101(b) + 835.1002 · NRC RG 8.10</span>
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             ALARA Job Dose Budget Tracker
@@ -250,7 +250,7 @@ export default function AlaraDoseBudget() {
           </div>
           <div style={{ overflowX: "auto" }}>
             <div style={{ minWidth: 980 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1fr) 80px 80px 110px 80px 130px 80px 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1fr) 80px 80px 110px 80px 130px 80px 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 <span>Task</span><span>Workers</span><span>Stay hr</span><span>Dose mrem/h</span><span>Entries</span><span>Collective p-mrem</span><span>% goal</span><span></span>
               </div>
               {taskRows.map(r => (
@@ -260,19 +260,19 @@ export default function AlaraDoseBudget() {
                   <input type="number" step="0.1" value={r.t.stayHr}         onChange={e => updateTask(r.t.id, { stayHr: +e.target.value || 0 })}         style={cellInput} />
                   <input type="number" step="0.1" value={r.t.doseRateMremH}  onChange={e => updateTask(r.t.id, { doseRateMremH: +e.target.value || 0 })}  style={cellInput} />
                   <input type="number" value={r.t.entries}        onChange={e => updateTask(r.t.id, { entries: +e.target.value || 0 })}        style={cellInput} />
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: primary, fontWeight: 700 }}>{r.collectiveMrem.toFixed(0)}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: r.pctOfGoal > 50 ? gold : muted }}>{r.pctOfGoal.toFixed(1)}%</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: primary, fontWeight: 700 }}>{r.collectiveMrem.toFixed(0)}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: r.pctOfGoal > 50 ? gold : muted }}>{r.pctOfGoal.toFixed(1)}%</span>
                   <button onClick={() => removeTask(r.t.id)} style={{ background: "transparent", border: "none", color: danger, cursor: "pointer", padding: 4 }}><Trash2 style={{ width: 14, height: 14 }} /></button>
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 1fr) 80px 80px 110px 80px 130px 80px 40px", gap: 8, padding: "10px 6px", alignItems: "center", background: cardDeep, marginTop: 6, borderRadius: 6 }}>
-                <span style={{ fontSize: 11, color: gold, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, gridColumn: "1 / 6" }}>Σ TOTAL PROJECTED</span>
+                <span style={{ fontSize: 12.5, color: gold, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, gridColumn: "1 / 6" }}>Σ TOTAL PROJECTED</span>
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: gold, fontWeight: 700 }}>{projectedJobDose.toFixed(0)}</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: gold }}>{(projectedJobDose / goalPersonMrem * 100).toFixed(1)}%</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: gold }}>{(projectedJobDose / goalPersonMrem * 100).toFixed(1)}%</span>
               </div>
             </div>
           </div>
-          <div style={{ marginTop: 12, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 11, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.6 }}>
+          <div style={{ marginTop: 12, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.6 }}>
             <span style={{ color: gold }}>collective_dose (person-mrem) = </span>workers × stay_hr × dose_rate_mrem_h × entries
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function AlaraDoseBudget() {
           </div>
           <div style={{ overflowX: "auto" }}>
             <div style={{ minWidth: 700 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "150px 130px 1fr 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "150px 130px 1fr 40px", gap: 8, padding: "8px 6px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 <span>Date</span><span>Person-mrem</span><span>Note</span><span></span>
               </div>
               {accruals.map(a => (
@@ -297,7 +297,7 @@ export default function AlaraDoseBudget() {
                 </div>
               ))}
               <div style={{ display: "grid", gridTemplateColumns: "150px 130px 1fr 40px", gap: 8, padding: "10px 6px", background: cardDeep, marginTop: 6, borderRadius: 6, alignItems: "center" }}>
-                <span style={{ fontSize: 11, color: gold, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>Σ ACTUAL TO DATE</span>
+                <span style={{ fontSize: 12.5, color: gold, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>Σ ACTUAL TO DATE</span>
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: gold, fontWeight: 700 }}>{actualToDate.toFixed(0)}</span>
               </div>
             </div>
@@ -319,14 +319,14 @@ export default function AlaraDoseBudget() {
             <div>
               <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: tier.color, fontWeight: 700, letterSpacing: "0.1em", marginBottom: 6 }}>{tier.label} — at {pctOfGoal.toFixed(1)}% of goal</div>
               <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, margin: 0 }}>{tier.trigger}</p>
-              <p style={{ fontSize: 12, color: muted, marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Projected at job end: <span style={{ color: projectedTier.color, fontWeight: 700 }}>{projectedTier.label}</span> ({projectedPctGoal.toFixed(1)}% of goal)</p>
+              <p style={{ fontSize: 13, color: muted, marginTop: 8, fontFamily: "'JetBrains Mono', monospace" }}>Projected at job end: <span style={{ color: projectedTier.color, fontWeight: 700 }}>{projectedTier.label}</span> ({projectedPctGoal.toFixed(1)}% of goal)</p>
             </div>
           </div>
         </div>
 
         {/* Per-worker check */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: "20px 24px", marginBottom: 22 }}>
-          <div style={{ fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", marginBottom: 10 }}>PER-WORKER CHECK · 10 CFR 20.1201</div>
+          <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.1em", marginBottom: 10 }}>PER-WORKER CHECK · 10 CFR 20.1201</div>
           <div style={{ fontSize: 14, color: fg, lineHeight: 1.7 }}>
             Avg projected per-worker dose: <span style={{ color: perWorkerAvgFinal > 1500 ? danger : perWorkerAvgFinal > 500 ? gold : primary, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>{perWorkerAvgFinal.toFixed(0)} mrem</span>
             &nbsp;· vs annual TEDE limit <span style={{ fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>5000 mrem</span>
@@ -339,7 +339,7 @@ export default function AlaraDoseBudget() {
         <div style={{ background: cardDeep, border: `1px solid ${gold}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 280 }}>
             <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 6px", color: gold }}>4 · Export Math-Receipted ALARA Variance Report</h3>
-            <p style={{ fontSize: 12.5, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
+            <p style={{ fontSize: 13, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
               Markdown deliverable: job setup, planned task projection (with per-task collective and % of goal), daily accrual ledger, variance analysis, action tier flag, per-worker check vs 10 CFR 20.1201, code basis — sha256-fingerprinted on inputs.
             </p>
           </div>
@@ -348,8 +348,8 @@ export default function AlaraDoseBudget() {
 
         {/* Code basis */}
         <div style={{ padding: "20px 24px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 12 }}>
-          <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 11, color: mutedHi, lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>
             <Cite code="10 CFR 20.1101(b)" what="NRC ALARA program requirement" />
             <Cite code="10 CFR 20.1201"    what="Annual occupational dose limit (5 rem TEDE)" />
             <Cite code="10 CFR 835.1002"   what="DOE ALARA implementation" />
@@ -361,8 +361,8 @@ export default function AlaraDoseBudget() {
           </div>
           <div style={{ marginTop: 14, padding: "10px 12px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
-            <p style={{ fontSize: 11, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
-              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
+            <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
+              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
               The 50/75/100% action tiers reflect a typical site-implementation of NRC RG 8.10 ALARA program — confirm thresholds against your facility's RP procedure (some sites use 25/50/75/100, others use task-specific budgets). Linear-completion projection assumes uniform dose accrual rate; for front-loaded or back-loaded campaigns, the projected-final extrapolation will under- or over-shoot until the % complete catches up.
               For per-person annual dose summaries (one worker, multi-location, multi-month), use <span style={{ color: primary }}>/alara-calculator</span>.
             </p>
@@ -376,7 +376,7 @@ export default function AlaraDoseBudget() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label style={{ display: "block", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );
@@ -384,21 +384,21 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function VerdictCard({ label, big, sub, tone }: { label: string; big: string; sub: string; tone: string }) {
   return (
     <div style={{ padding: "20px 22px", background: cardDeep, border: `1px solid ${tone}`, borderRadius: 12 }}>
-      <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700, color: tone, marginBottom: 10 }}>{label}</div>
+      <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700, color: tone, marginBottom: 10 }}>{label}</div>
       <div style={{ fontSize: 28, fontFamily: "'Cormorant Garamond', serif", color: tone, fontWeight: 600, marginBottom: 6 }}>{big}</div>
-      <div style={{ fontSize: 11, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>
+      <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>
     </div>
   );
 }
 function Cite({ code, what }: { code: string; what: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
-      <span style={{ fontSize: 11, color: mutedHi }}>{what}</span>
+      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
+      <span style={{ fontSize: 12.5, color: mutedHi }}>{what}</span>
     </div>
   );
 }
 const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
-const cellInput: React.CSSProperties = { width: "100%", padding: "5px 7px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
-const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
-const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const cellInput: React.CSSProperties = { width: "100%", padding: "5px 7px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
+const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };

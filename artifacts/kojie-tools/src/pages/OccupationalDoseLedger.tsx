@@ -215,7 +215,7 @@ export default function OccupationalDoseLedger() {
 
         {/* Header */}
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-widest">
             <Activity className="w-3.5 h-3.5 text-primary" />
             10 CFR 20.1502 · 20.1201 · 20.2104 · NRC RG 8.29 · NUCLEAR
           </div>
@@ -229,8 +229,8 @@ export default function OccupationalDoseLedger() {
         {/* Worker tabs */}
         <div className="rounded-xl border border-border/50 bg-card p-3 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Workers / Badges</p>
-            <button onClick={addWorker} className="flex items-center gap-1 text-[10px] font-mono text-primary hover:text-primary/80 transition-colors">
+            <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Workers / Badges</p>
+            <button onClick={addWorker} className="flex items-center gap-1 text-[13px] font-mono text-primary hover:text-primary/80 transition-colors">
               <Plus className="w-3.5 h-3.5" /> Add Worker
             </button>
           </div>
@@ -239,7 +239,7 @@ export default function OccupationalDoseLedger() {
               <div key={e.id} className="flex items-center gap-1">
                 <button
                   onClick={() => setActiveId(e.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono transition-colors ${e.id === activeId ? "bg-primary text-primary-foreground font-bold" : "bg-muted/30 text-muted-foreground hover:bg-muted/60"}`}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] font-mono transition-colors ${e.id === activeId ? "bg-primary text-primary-foreground font-bold" : "bg-muted/30 text-muted-foreground hover:bg-muted/60"}`}
                 >
                   <User className="w-3 h-3" />
                   {e.worker || `Worker ${entries.indexOf(e) + 1}`}
@@ -254,11 +254,11 @@ export default function OccupationalDoseLedger() {
         <div className="rounded-xl border border-border/50 bg-card p-4 space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="col-span-2">
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Worker Name / Badge ID</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Worker Name / Badge ID</label>
               <input className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" placeholder="e.g. J. Collins — HP-042" value={active.worker} onChange={e => update({ worker: e.target.value })} />
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Worker Type</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Worker Type</label>
               <select className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" value={active.workerType} onChange={e => update({ workerType: e.target.value as Entry["workerType"] })}>
                 <option value="standard">Standard Adult</option>
                 <option value="pregnant">Declared Pregnant</option>
@@ -266,21 +266,21 @@ export default function OccupationalDoseLedger() {
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Monitoring Year</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Monitoring Year</label>
               <input type="number" className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" value={active.year} onChange={e => update({ year: parseInt(e.target.value) || CURRENT_YEAR })} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Prior Year Dose on File (mrem) — 10 CFR 20.2104</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">Prior Year Dose on File (mrem) — 10 CFR 20.2104</label>
               <input type="number" className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" placeholder="0" value={active.priorYearDose} onChange={e => update({ priorYearDose: e.target.value })} />
-              <p className="text-[9px] text-muted-foreground/50 mt-1 font-mono">Last 4 year total (for 5-yr cumulative check)</p>
+              <p className="text-[13px] text-muted-foreground/50 mt-1 font-mono">Last 4 year total (for 5-yr cumulative check)</p>
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">DAC-Hours YTD — 10 CFR 835.209</label>
+              <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest block mb-1">DAC-Hours YTD — 10 CFR 835.209</label>
               <input type="number" className="w-full bg-background border border-border/50 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-primary/50" placeholder="0" value={active.dacHours} onChange={e => update({ dacHours: e.target.value })} />
-              <p className="text-[9px] text-muted-foreground/50 mt-1 font-mono">Limit: 2,000 DAC-hr/yr = 1 ALI</p>
+              <p className="text-[13px] text-muted-foreground/50 mt-1 font-mono">Limit: 2,000 DAC-hr/yr = 1 ALI</p>
             </div>
           </div>
         </div>
@@ -294,12 +294,12 @@ export default function OccupationalDoseLedger() {
               <div key={dtype} className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-foreground">{limit.label}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/60">{limit.cite} · Annual limit: {limit.annual.toLocaleString()} mrem · Quarterly: {limit.quarterly.toLocaleString()} mrem</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/60">{limit.cite} · Annual limit: {limit.annual.toLocaleString()} mrem · Quarterly: {limit.quarterly.toLocaleString()} mrem</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {QUARTERS.map(qtr => (
                     <div key={qtr}>
-                      <label className="text-[9px] font-mono text-muted-foreground uppercase block mb-1">{qtr}</label>
+                      <label className="text-[13px] font-mono text-muted-foreground uppercase block mb-1">{qtr}</label>
                       <input
                         type="number"
                         min="0"
@@ -329,15 +329,15 @@ export default function OccupationalDoseLedger() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold font-mono text-foreground">{limit.label}</p>
-                      <p className="text-[9px] font-mono text-muted-foreground/60">{limit.cite}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/60">{limit.cite}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-bold font-display text-foreground">{r.ytd.toFixed(1)} <span className="text-sm font-normal text-muted-foreground">mrem YTD</span></p>
-                      <p className={`text-[10px] font-mono font-bold ${ALARA_COLORS[r.alara]}`}>{ALARA_LABELS[r.alara]}</p>
+                      <p className={`text-[13px] font-mono font-bold ${ALARA_COLORS[r.alara]}`}>{ALARA_LABELS[r.alara]}</p>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[9px] font-mono text-muted-foreground">
+                    <div className="flex justify-between text-[13px] font-mono text-muted-foreground">
                       <span>0</span>
                       {dtype === "TEDE" && <span className="text-yellow-400">AL-1 {ALARA_AL1} mrem</span>}
                       {dtype === "TEDE" && <span className="text-orange-400">AL-2 {ALARA_AL2} mrem</span>}
@@ -346,7 +346,7 @@ export default function OccupationalDoseLedger() {
                     <div className="h-3 bg-muted/30 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="text-[10px] font-mono text-muted-foreground text-right">{pct.toFixed(1)}% of annual limit | Projected annual: <span className="font-bold text-foreground">{r.projected.toFixed(0)} mrem</span></p>
+                    <p className="text-[13px] font-mono text-muted-foreground text-right">{pct.toFixed(1)}% of annual limit | Projected annual: <span className="font-bold text-foreground">{r.projected.toFixed(0)} mrem</span></p>
                   </div>
                   <div className="grid grid-cols-4 gap-1">
                     {QUARTERS.map(qtr => {
@@ -354,9 +354,9 @@ export default function OccupationalDoseLedger() {
                       const qpct = r.qLimit > 0 ? Math.min(qval / r.qLimit * 100, 100) : 0;
                       return (
                         <div key={qtr} className={`rounded p-1.5 text-center ${qval > r.qLimit ? "bg-red-500/20 border border-red-500/30" : "bg-muted/20"}`}>
-                          <p className="text-[9px] font-mono text-muted-foreground">{qtr}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground">{qtr}</p>
                           <p className="text-xs font-bold font-mono text-foreground">{qval.toFixed(0)}</p>
-                          <p className="text-[8px] font-mono text-muted-foreground/50">{qpct.toFixed(0)}% of Qlimit</p>
+                          <p className="text-[13px] font-mono text-muted-foreground/50">{qpct.toFixed(0)}% of Qlimit</p>
                         </div>
                       );
                     })}
@@ -370,11 +370,11 @@ export default function OccupationalDoseLedger() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold font-mono text-foreground">5-Year Cumulative Dose — 10 CFR 20.2104</p>
-                  <p className="text-[9px] font-mono text-muted-foreground/60">Prior 4-year dose + current YTD TEDE · Limit: 25,000 mrem over any 5-year period</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60">Prior 4-year dose + current YTD TEDE · Limit: 25,000 mrem over any 5-year period</p>
                 </div>
                 <div className="text-right">
                   <p className="text-2xl font-bold font-display text-foreground">{summary.fiveYrTotal.toFixed(0)} <span className="text-sm font-normal text-muted-foreground">mrem</span></p>
-                  <p className={`text-[10px] font-mono font-bold ${summary.fiveYrTotal >= 25000 ? "text-red-400" : summary.fiveYrTotal >= 15000 ? "text-yellow-400" : "text-emerald-400"}`}>
+                  <p className={`text-[13px] font-mono font-bold ${summary.fiveYrTotal >= 25000 ? "text-red-400" : summary.fiveYrTotal >= 15000 ? "text-yellow-400" : "text-emerald-400"}`}>
                     {summary.fiveYrTotal >= 25000 ? "EXCEEDED — STOP WORK — NRC REVIEW REQUIRED" : `${((summary.fiveYrTotal / 25000) * 100).toFixed(1)}% of 5-yr limit`}
                   </p>
                 </div>
@@ -385,7 +385,7 @@ export default function OccupationalDoseLedger() {
                 </div>
               )}
               <div className="flex justify-end">
-                <button onClick={copyCitation} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-[10px] font-mono font-bold hover:bg-primary/20 transition-colors">
+                <button onClick={copyCitation} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-[13px] font-mono font-bold hover:bg-primary/20 transition-colors">
                   <Copy className="w-3.5 h-3.5" /> {copied ? "Copied!" : "Copy Dose Record"}
                 </button>
               </div>
@@ -393,7 +393,7 @@ export default function OccupationalDoseLedger() {
 
             {/* ALARA legend */}
             <div className="rounded-xl border border-border/30 bg-card/50 p-3">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2">NRC RG 8.29 ALARA Action Levels (TEDE)</p>
+              <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2">NRC RG 8.29 ALARA Action Levels (TEDE)</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { label: "ALARA OK", range: "< 500 mrem/yr", color: "text-emerald-400", bg: "bg-emerald-500/10" },
@@ -402,9 +402,9 @@ export default function OccupationalDoseLedger() {
                   { label: "LIMIT", range: "≥ 5,000 mrem/yr", color: "text-red-400", bg: "bg-red-500/10", action: "Stop work immediately — NRC notification may be required" },
                 ].map(al => (
                   <div key={al.label} className={`rounded p-2 ${al.bg}`}>
-                    <p className={`text-[10px] font-bold font-mono ${al.color}`}>{al.label}</p>
-                    <p className="text-[9px] font-mono text-muted-foreground">{al.range}</p>
-                    {al.action && <p className="text-[8px] font-mono text-muted-foreground/60 mt-0.5">{al.action}</p>}
+                    <p className={`text-[13px] font-bold font-mono ${al.color}`}>{al.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground">{al.range}</p>
+                    {al.action && <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{al.action}</p>}
                   </div>
                 ))}
               </div>
@@ -416,7 +416,7 @@ export default function OccupationalDoseLedger() {
 
         {/* Cross-links */}
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Pair with:</p>
+          <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-3">Pair with:</p>
           <div className="flex flex-wrap gap-2">
             {[
               { href: `${BASE}alara-calculator`, label: "ALARA Dose Estimator" },
@@ -425,7 +425,7 @@ export default function OccupationalDoseLedger() {
               { href: `${BASE}dose-rate-stay-time`, label: "Dose Rate & Stay Time" },
               { href: `${BASE}dac-calculator`, label: "DAC Calculator" },
             ].map(l => (
-              <a key={l.href} href={l.href} className="px-2 py-1 rounded bg-muted/30 text-[10px] font-mono text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
+              <a key={l.href} href={l.href} className="px-2 py-1 rounded bg-muted/30 text-[13px] font-mono text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
                 {l.label} →
               </a>
             ))}

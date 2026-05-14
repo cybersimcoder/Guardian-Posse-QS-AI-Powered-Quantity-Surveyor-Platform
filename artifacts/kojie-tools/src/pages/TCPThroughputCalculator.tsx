@@ -118,7 +118,7 @@ export default function TCPThroughputCalculator() {
                 { label: "Effective Window", value: r.effectiveWindowKB >= 1024 ? `${(r.effectiveWindowKB/1024).toFixed(1)} MB` : `${r.effectiveWindowKB.toFixed(0)} KB`, color: r.windowSufficient ? "text-green-400" : "text-red-400" },
               ].map(k => (
                 <div key={k.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">{k.label}</p>
                   <p className={`text-lg font-mono font-bold ${k.color}`}>{k.value}</p>
                 </div>
               ))}

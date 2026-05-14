@@ -275,7 +275,7 @@ export default function PumpCalculator() {
                       { label: "Specific Speed (Ns)",        value: fmt1(r.Ns), sub: r.pumpType },
                     ].map(m => (
                       <div key={m.label} className={`rounded-xl border p-4 ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}>
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                         <p className={`font-bold font-mono text-foreground mt-1 ${(m as any).big ? "text-2xl text-primary" : "text-lg"}`}>{m.value}</p>
                         {(m as any).sub && <p className="text-xs text-muted-foreground mt-0.5">{(m as any).sub}</p>}
                       </div>
@@ -367,15 +367,15 @@ export default function PumpCalculator() {
                   {curves.op && (
                     <div className="grid grid-cols-3 gap-3">
                       <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Operating Flow</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Operating Flow</p>
                         <p className="font-bold font-mono text-xl text-primary mt-1">{fmt1(curves.op.Q)} <span className="text-sm font-normal text-muted-foreground">GPM</span></p>
                       </div>
                       <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Operating Head</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Operating Head</p>
                         <p className="font-bold font-mono text-xl text-primary mt-1">{fmt1(curves.op.H)} <span className="text-sm font-normal text-muted-foreground">ft</span></p>
                       </div>
                       <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-4">
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Static Head</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Static Head</p>
                         <p className="font-bold font-mono text-xl text-secondary mt-1">{parseFloat(Hs) || 0} <span className="text-sm font-normal text-muted-foreground">ft</span></p>
                       </div>
                     </div>
@@ -398,7 +398,7 @@ export default function PumpCalculator() {
                         <Line type="monotone" dataKey="sys"  stroke="#3b82f6" strokeWidth={2} dot={false} name="sys" />
                         <Line type="monotone" dataKey="pump" stroke="#f97316" strokeWidth={2} dot={false} name="pump" connectNulls={false} />
                         {curves.op && (
-                          <ReferenceLine x={Math.round(curves.op.Q)} stroke="#22c55e" strokeWidth={2} strokeDasharray="4 4" label={{ value: `OP: ${fmt1(curves.op.Q)} GPM`, fill: "#22c55e", fontSize: 11, position: "top" }} />
+                          <ReferenceLine x={Math.round(curves.op.Q)} stroke="#22c55e" strokeWidth={2} strokeDasharray="4 4" label={{ value: `OP: ${fmt1(curves.op.Q)} GPM`, fill: "#22c55e", fontSize: 12.5, position: "top" }} />
                         )}
                       </LineChart>
                     </ResponsiveContainer>
@@ -441,7 +441,7 @@ export default function PumpCalculator() {
                       { label: "New Head H₂", value: `${fmt1(affinity.H2)} ft`, primary: true },
                     ].map(m => (
                       <div key={m.label} className={`rounded-xl border p-4 ${(m as any).primary ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}>
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                         <p className={`font-bold font-mono mt-1 ${(m as any).primary ? "text-xl text-primary" : "text-lg text-foreground"}`}>{m.value}</p>
                       </div>
                     ))}
@@ -453,7 +453,7 @@ export default function PumpCalculator() {
                       { label: "Power Reduction", value: `${(100*(1-affinity.P2/Math.max(affinity.P1,0.001))).toFixed(1)}%${affinity.P2 < affinity.P1 ? " savings" : " increase"}`, primary: affinity.P2 < affinity.P1 },
                     ].map(m => (
                       <div key={m.label} className={`rounded-xl border p-4 ${(m as any).primary ? "border-secondary/30 bg-secondary/5" : "border-border bg-card"}`}>
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                        <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                         <p className={`font-bold font-mono mt-1 ${(m as any).primary ? "text-xl text-secondary" : "text-lg text-foreground"}`}>{m.value}</p>
                       </div>
                     ))}

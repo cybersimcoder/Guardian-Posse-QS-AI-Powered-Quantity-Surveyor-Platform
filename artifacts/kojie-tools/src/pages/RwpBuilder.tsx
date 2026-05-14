@@ -33,8 +33,8 @@ const bg = "#080b0d";
 const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const fg = "#ffffff";
-const muted = "rgba(255,255,255,0.55)";
-const mutedHi = "rgba(255,255,255,0.78)";
+const muted = "rgba(255,255,255,0.72)";
+const mutedHi = "rgba(255,255,255,0.88)";
 const border = "rgba(255,255,255,0.08)";
 const primary = "#00c8a0";
 const gold = "#d4a843";
@@ -300,7 +300,7 @@ export default function RwpBuilder() {
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px", border: `1px solid ${border}`, background: cardDeep, borderRadius: 999, marginBottom: 18 }}>
             <Shield style={{ width: 13, height: 13, color: violet }} />
-            <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>RWP · 10 CFR 835.502 · DOE-STD-1098-2008 §3.7</span>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>RWP · 10 CFR 835.502 · DOE-STD-1098-2008 §3.7</span>
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             Radiation Work Permit Builder
@@ -349,7 +349,7 @@ export default function RwpBuilder() {
             <Field label="Per-worker daily admin limit (mrem)"><input type="number" value={adminLimitDaily} onChange={e => setAdminLimitDaily(+e.target.value || 0)} style={inputStyle} /></Field>
             <Field label="Per-worker RWP-total admin limit (mrem)"><input type="number" value={adminLimitTotal} onChange={e => setAdminLimitTotal(+e.target.value || 0)} style={inputStyle} /></Field>
           </div>
-          <p style={{ fontSize: 11, color: muted, marginTop: 10, fontFamily: "'JetBrains Mono', monospace" }}>
+          <p style={{ fontSize: 12.5, color: muted, marginTop: 10, fontFamily: "'JetBrains Mono', monospace" }}>
             Pair with <span style={{ color: primary }}>/alara-dose-budget</span> for live accrual tracking against the collective budget.
           </p>
         </Section>
@@ -376,7 +376,7 @@ export default function RwpBuilder() {
         <Section title="§5 · Required PPE">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 6 }}>
             {PPE_OPTIONS.map(opt => (
-              <label key={opt} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: ppe.includes(opt) ? "rgba(0,200,160,0.08)" : cardDeep, border: `1px solid ${ppe.includes(opt) ? primary : border}`, borderRadius: 6, cursor: "pointer", fontSize: 11.5, color: ppe.includes(opt) ? primary : mutedHi }}>
+              <label key={opt} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: ppe.includes(opt) ? "rgba(0,200,160,0.08)" : cardDeep, border: `1px solid ${ppe.includes(opt) ? primary : border}`, borderRadius: 6, cursor: "pointer", fontSize: 13, color: ppe.includes(opt) ? primary : mutedHi }}>
                 <input type="checkbox" checked={ppe.includes(opt)} onChange={() => togglePpe(opt)} style={{ accentColor: primary }} />
                 {opt}
               </label>
@@ -388,7 +388,7 @@ export default function RwpBuilder() {
         <Section title="§6 · Required Dosimetry">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 6, marginBottom: 14 }}>
             {DOSIMETRY_OPTIONS.map(opt => (
-              <label key={opt} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: dosimetry.includes(opt) ? "rgba(0,200,160,0.08)" : cardDeep, border: `1px solid ${dosimetry.includes(opt) ? primary : border}`, borderRadius: 6, cursor: "pointer", fontSize: 11.5, color: dosimetry.includes(opt) ? primary : mutedHi }}>
+              <label key={opt} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: dosimetry.includes(opt) ? "rgba(0,200,160,0.08)" : cardDeep, border: `1px solid ${dosimetry.includes(opt) ? primary : border}`, borderRadius: 6, cursor: "pointer", fontSize: 13, color: dosimetry.includes(opt) ? primary : mutedHi }}>
                 <input type="checkbox" checked={dosimetry.includes(opt)} onChange={() => toggleDose(opt)} style={{ accentColor: primary }} />
                 {opt}
               </label>
@@ -420,8 +420,8 @@ export default function RwpBuilder() {
           ) : (
             flags.map((f, i) => (
               <div key={i} style={{ display: "flex", gap: 10, padding: "8px 12px", background: card, border: `1px solid ${f.tone}`, borderRadius: 6, marginBottom: 6 }}>
-                <span style={{ color: f.tone, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 700, flexShrink: 0 }}>!</span>
-                <span style={{ fontSize: 12, color: mutedHi, lineHeight: 1.5 }}>{f.msg}</span>
+                <span style={{ color: f.tone, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, flexShrink: 0 }}>!</span>
+                <span style={{ fontSize: 13, color: mutedHi, lineHeight: 1.5 }}>{f.msg}</span>
               </div>
             ))
           )}
@@ -440,7 +440,7 @@ export default function RwpBuilder() {
         <div style={{ background: cardDeep, border: `1px solid ${gold}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 280 }}>
             <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 6px", color: gold }}>Export Math-Receipted RWP</h3>
-            <p style={{ fontSize: 12.5, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
+            <p style={{ fontSize: 13, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
               Markdown deliverable with all 11 RWP sections (scope, conditions, dose budget, workers, PPE, dosimetry, hazards, compliance flags, approvals, worker acknowledgement, code basis) — sha256-fingerprinted on full inputs. Print, sign, post at the work area boundary.
             </p>
           </div>
@@ -449,8 +449,8 @@ export default function RwpBuilder() {
 
         {/* Code basis */}
         <div style={{ padding: "20px 24px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 12 }}>
-          <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 11, color: mutedHi, lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>
             <Cite code="10 CFR 835.501" what="Radiological work planning (DOE)" />
             <Cite code="10 CFR 835.502" what="Work permits — RWP requirement" />
             <Cite code="10 CFR 835.503" what="Entry control program" />
@@ -465,8 +465,8 @@ export default function RwpBuilder() {
           </div>
           <div style={{ marginTop: 14, padding: "10px 12px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
-            <p style={{ fontSize: 11, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
-              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
+            <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
+              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>NOTE · </span>
               Compliance flags are heuristics on the area-posting text — they catch the most common gaps (airborne entry without respirator, VHRA without supplied-air, no TLD) but do not substitute for a trained RP supervisor's review. Pair with <span style={{ color: primary }}>/contamination-mapper</span> to characterize the area, <span style={{ color: primary }}>/alara-dose-budget</span> for collective dose tracking, <span style={{ color: primary }}>/smear-rollup</span> for closeout-survey documentation. The combination is one defensible regulatory record per work scope.
             </p>
           </div>
@@ -487,7 +487,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <label style={{ display: "block", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );
@@ -495,13 +495,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Cite({ code, what }: { code: string; what: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
-      <span style={{ fontSize: 11, color: mutedHi }}>{what}</span>
+      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
+      <span style={{ fontSize: 12.5, color: mutedHi }}>{what}</span>
     </div>
   );
 }
 const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: "none", cursor: "pointer" };
-const cellInput: React.CSSProperties = { width: "100%", padding: "7px 10px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 12, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
-const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
-const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const cellInput: React.CSSProperties = { width: "100%", padding: "7px 10px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 6, color: fg, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", outline: "none" };
+const btnPrimary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 22px", background: gold, color: "#000", border: "none", borderRadius: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };
+const btnSecondary: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", background: cardDeep, color: primary, border: `1px solid ${primary}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer" };

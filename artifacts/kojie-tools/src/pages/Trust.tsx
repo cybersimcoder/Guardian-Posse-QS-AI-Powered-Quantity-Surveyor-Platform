@@ -9,8 +9,8 @@ export default function Trust() {
   const card = "#0f1316";
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
-  const muted = "rgba(255,255,255,0.78)";
-  const mutedHi = "rgba(255,255,255,0.78)";
+  const muted = "rgba(255,255,255,0.88)";
+  const mutedHi = "rgba(255,255,255,0.88)";
   const fg = "#eef2f6";
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.10)";
@@ -109,7 +109,7 @@ export default function Trust() {
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: `1px solid ${primaryBorder}`, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.12em", fontWeight: 700 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.12em", fontWeight: 700 }}>
               ◆ VERIFIED AI SYSTEMS · SELF-COMPLIANCE POSTURE · v1.0
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function Trust() {
           {/* Frameworks-applied-to-ourselves */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 36, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Frameworks we apply to ourselves</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Frameworks we apply to ourselves</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -136,15 +136,15 @@ export default function Trust() {
             {frameworks.map(f => (
               <div key={f.ref} style={{ padding: "20px 22px", background: card, border: `1px solid ${border}`, borderLeft: `3px solid ${f.tone}`, borderRadius: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                  <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: f.tone, fontWeight: 700, letterSpacing: "0.1em" }}>{f.ref}</span>
-                  <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>SELF-APPLIED</span>
+                  <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: f.tone, fontWeight: 700, letterSpacing: "0.1em" }}>{f.ref}</span>
+                  <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>SELF-APPLIED</span>
                 </div>
-                <p style={{ fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: "0 0 10px", lineHeight: 1.5, letterSpacing: "0.02em" }}>{f.cite}</p>
+                <p style={{ fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: "0 0 10px", lineHeight: 1.5, letterSpacing: "0.02em" }}>{f.cite}</p>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 700, color: gold, marginBottom: 6, lineHeight: 1.15 }}>{f.score}</div>
-                <p style={{ fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi, lineHeight: 1.55, margin: "0 0 12px", letterSpacing: "0.01em" }}>{f.result}</p>
+                <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi, lineHeight: 1.55, margin: "0 0 12px", letterSpacing: "0.01em" }}>{f.result}</p>
                 <button
                   onClick={() => nav(f.tool)}
-                  style={{ background: "transparent", border: "none", color: f.tone, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
+                  style={{ background: "transparent", border: "none", color: f.tone, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}
                   data-testid={`link-${f.ref.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                 >
                   {f.toolLabel}
@@ -157,12 +157,12 @@ export default function Trust() {
           <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "26px 28px", marginBottom: 36 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14, flexWrap: "wrap", gap: 6 }}>
               <div>
-                <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 4 }}>CMII Vault · Project #3 · Internal CM</div>
+                <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 4 }}>CMII Vault · Project #3 · Internal CM</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, color: fg, fontWeight: 600 }}>The platform is its own configuration item.</div>
               </div>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "rgba(0,200,160,0.18)", border: `1px solid ${primary}` }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: primary }} />
-                <span style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>BASELINED</span>
+                <span style={{ fontSize: 12.5, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>BASELINED</span>
               </div>
             </div>
             <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 18px" }}>
@@ -180,8 +180,8 @@ export default function Trust() {
               ].map(s => (
                 <div key={s.label} style={{ padding: "14px 14px", background: card, border: `1px solid ${border}`, borderRadius: 10 }}>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: gold, lineHeight: 1, marginBottom: 4 }}>{s.v}</div>
-                  <div style={{ fontSize: 9.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
-                  <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.4 }}>{s.sub}</div>
+                  <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
+                  <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.4 }}>{s.sub}</div>
                 </div>
               ))}
             </div>
@@ -190,17 +190,17 @@ export default function Trust() {
           {/* Working as a team */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Working as a team to stay in compliance</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Working as a team to stay in compliance</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 14, marginBottom: 28 }}>
             {team.map(t => (
               <div key={t.role} style={{ padding: "18px 20px", background: card, border: `1px solid ${border}`, borderRadius: 12 }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.14em", marginBottom: 8 }}>{t.role}</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.14em", marginBottom: 8 }}>{t.role}</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 700, color: fg, lineHeight: 1.15, marginBottom: 8 }}>{t.who}</div>
-                <p style={{ fontSize: 11, color: mutedHi, lineHeight: 1.55, margin: "0 0 6px" }}>{t.acct}</p>
-                <p style={{ fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: 0, lineHeight: 1.5, letterSpacing: "0.02em" }}>{t.ev}</p>
+                <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: "0 0 6px" }}>{t.acct}</p>
+                <p style={{ fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", margin: 0, lineHeight: 1.5, letterSpacing: "0.02em" }}>{t.ev}</p>
               </div>
             ))}
           </div>
@@ -214,9 +214,9 @@ export default function Trust() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
               {controls.map((c, i) => (
                 <div key={c.kind} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", gap: 14, padding: "10px 12px", background: i % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent", borderRadius: 8, alignItems: "baseline" }}>
-                  <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.12em" }}>{c.kind}</span>
-                  <span style={{ fontSize: 12, color: mutedHi, lineHeight: 1.5 }}>{c.text}</span>
-                  <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em", textAlign: "right" }}>{c.cite}</span>
+                  <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.12em" }}>{c.kind}</span>
+                  <span style={{ fontSize: 13, color: mutedHi, lineHeight: 1.5 }}>{c.text}</span>
+                  <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em", textAlign: "right" }}>{c.cite}</span>
                 </div>
               ))}
             </div>
@@ -253,10 +253,10 @@ export default function Trust() {
 
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
               VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
             </p>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               NIST CSF 2.0 · IEC 62443-3-3 · NIST AI RMF 1.0 · 10 CFR 73.54 · NIST SP 800-52 · EIA-649C
             </p>
           </div>

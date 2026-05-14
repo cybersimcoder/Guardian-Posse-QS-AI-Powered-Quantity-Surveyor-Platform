@@ -238,13 +238,13 @@ export default function MDACalculator() {
                   <Label className="text-xs text-muted-foreground mb-1 block">Background Count Rate (cpm)</Label>
                   <Input type="number" min="0" step="any" placeholder="e.g. 40"
                     value={background} onChange={e => setBackground(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Gross count rate with no sample present.</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Gross count rate with no sample present.</p>
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground mb-1 block">Count Time (minutes)</Label>
                   <Input type="number" min="0" step="any" placeholder="e.g. 1"
                     value={countTime} onChange={e => setCountTime(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Sample counting time in minutes.</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Sample counting time in minutes.</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -257,7 +257,7 @@ export default function MDACalculator() {
                   <Label className="text-xs text-muted-foreground mb-1 block">Radiation Yield (fraction)</Label>
                   <Input type="number" min="0.001" max="1" step="0.001" placeholder="1.0"
                     value={yield_} onChange={e => setYield_(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Emissions per disintegration.</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Emissions per disintegration.</p>
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground mb-1 block">Background Blanks (n)</Label>
@@ -333,7 +333,7 @@ export default function MDACalculator() {
                   ))}
                 </select>
                 {PROBE_PRESETS[scanPreset].note && (
-                  <p className="text-[10px] text-muted-foreground mt-1">{PROBE_PRESETS[scanPreset].note}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">{PROBE_PRESETS[scanPreset].note}</p>
                 )}
               </div>
 
@@ -342,13 +342,13 @@ export default function MDACalculator() {
                   <Label className="text-xs text-muted-foreground mb-1 block">Background Count Rate (cpm)</Label>
                   <Input type="number" min="0" step="any" placeholder="e.g. 40"
                     value={scanBgCpm} onChange={e => setScanBgCpm(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Gross CPM in the reference/uncontaminated area.</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Gross CPM in the reference/uncontaminated area.</p>
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground mb-1 block">Static Count Time (minutes)</Label>
                   <Input type="number" min="0.1" step="any" placeholder="e.g. 1"
                     value={scanTimeMin} onChange={e => setScanTimeMin(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Dwell time per grid center. Class 1: ≥1 min per NUREG-1575 §5.5.</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Dwell time per grid center. Class 1: ≥1 min per NUREG-1575 §5.5.</p>
                 </div>
               </div>
 
@@ -357,13 +357,13 @@ export default function MDACalculator() {
                   <Label className="text-xs text-muted-foreground mb-1 block">Detector Efficiency (%)</Label>
                   <Input type="number" min="0.1" max="100" step="any" placeholder="e.g. 25"
                     value={scanEffPct} onChange={e => setScanEffPct(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Absolute efficiency for the specific geometry (source-to-detector distance).</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Absolute efficiency for the specific geometry (source-to-detector distance).</p>
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground mb-1 block">Probe Active Area (cm²)</Label>
                   <Input type="number" min="1" step="any" placeholder="e.g. 15.5"
                     value={scanProbeArea} onChange={e => setScanProbeArea(e.target.value)} />
-                  <p className="text-[10px] text-muted-foreground mt-1">Active window area. Result normalised to 100 cm² standard (MARSSIM).</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Active window area. Result normalised to 100 cm² standard (MARSSIM).</p>
                 </div>
               </div>
 
@@ -371,7 +371,7 @@ export default function MDACalculator() {
                 <Label className="text-xs text-muted-foreground mb-1 block">DCGL_W (dpm/100cm²)</Label>
                 <Input type="number" min="0.1" step="any" placeholder="e.g. 5000"
                   value={scanDcglW} onChange={e => setScanDcglW(e.target.value)} />
-                <p className="text-[10px] text-muted-foreground mt-1">Site-specific DCGL_W. Survey is adequate if MDC ≤ DCGL_W / 2 per NUREG-1575 §6.3.3.</p>
+                <p className="text-[13px] text-muted-foreground mt-1">Site-specific DCGL_W. Survey is adequate if MDC ≤ DCGL_W / 2 per NUREG-1575 §6.3.3.</p>
               </div>
 
               {scanError && (
@@ -450,7 +450,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   return (
     <div>
       <div className={`text-2xl font-bold ${color ?? "text-primary"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

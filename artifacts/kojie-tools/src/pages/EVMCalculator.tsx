@@ -180,7 +180,7 @@ export default function EVMCalculator() {
             ].map(({ label, sub, val, set, placeholder }) => (
               <div key={label} className="space-y-1">
                 <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</label>
-                <p className="text-[10px] text-muted-foreground">{sub}</p>
+                <p className="text-[13px] text-muted-foreground">{sub}</p>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-mono">$</span>
                   <input
@@ -227,8 +227,8 @@ export default function EVMCalculator() {
                   }`}>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{m.label}</p>
-                        <p className="text-[9px] font-mono text-muted-foreground/60 mt-0.5">{m.formula}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{m.label}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{m.formula}</p>
                       </div>
                       {Icon && <Icon className={`w-4 h-4 shrink-0 ${HC[h!].text}`} />}
                     </div>
@@ -237,8 +237,8 @@ export default function EVMCalculator() {
                         ? isPositive ? "text-green-400" : "text-red-400"
                         : h ? HC[h].text : "text-foreground"
                     }`}>{m.value}</p>
-                    {m.sub && <p className="text-[10px] text-muted-foreground">{m.sub}</p>}
-                    <p className="text-[10px] text-muted-foreground/70 leading-relaxed border-t border-border/40 pt-2">{m.tooltip}</p>
+                    {m.sub && <p className="text-[13px] text-muted-foreground">{m.sub}</p>}
+                    <p className="text-[13px] text-muted-foreground/70 leading-relaxed border-t border-border/40 pt-2">{m.tooltip}</p>
                   </div>
                 );
               })}
@@ -301,7 +301,7 @@ export default function EVMCalculator() {
               { title: "Schedule vs Cost Priority", rows: [["CPI","Best predictor of final cost"],["SPI","Most useful early in project"],["Both < 1","High risk — escalate immediately"]] },
             ].map(card => (
               <div key={card.title} className="bg-background/50 rounded-xl p-3 border border-border/60">
-                <p className="font-mono font-bold text-muted-foreground uppercase tracking-wider text-[9px] mb-2">{card.title}</p>
+                <p className="font-mono font-bold text-muted-foreground uppercase tracking-wider text-[13px] mb-2">{card.title}</p>
                 {card.rows.map(([key, val]) => (
                   <div key={key} className="flex justify-between items-center py-0.5">
                     <span className="font-mono text-primary">{key}</span>

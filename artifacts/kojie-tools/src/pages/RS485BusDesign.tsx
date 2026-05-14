@@ -92,7 +92,7 @@ export default function RS485BusDesign() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">RS-485 Bus Design Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">TIA/EIA-485 compliant bus design — termination resistor, maximum cable length vs. baud rate, capacitive loading, propagation delay, and node count limits for Modbus RTU, PROFIBUS, and other RS-485 protocols.</p>
           </div>
@@ -195,7 +195,7 @@ export default function RS485BusDesign() {
             </div>
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>TIA/EIA-485-A: Electrical Characteristics of Generators and Receivers for Use in Balanced Digital Multipoint Systems. Standard unit load = 12 kΩ input impedance. 1/8 unit load (96 kΩ) devices support 256 nodes. Maximum capacitance: 52.5 nF total. Termination at both line ends required when cable length &gt; one-tenth of the wavelength at the highest data frequency.</p>
             </div>
             <SaveToProject

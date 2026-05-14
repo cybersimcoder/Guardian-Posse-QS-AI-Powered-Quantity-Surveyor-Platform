@@ -217,9 +217,9 @@ export default function PipelinePressureDrop() {
                   { label: "Flow Regime",           value: r.regime,               sub: r.Re < 2300 ? "f = 64/Re" : r.Re < 4000 ? "Use caution" : "Colebrook-White valid" },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className="text-sm font-bold font-mono text-foreground mt-1">{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>

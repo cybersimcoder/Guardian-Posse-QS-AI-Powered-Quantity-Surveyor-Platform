@@ -142,7 +142,7 @@ const card = "#0f1316";
 const border = "rgba(255,255,255,0.08)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
-const muted = "rgba(255,255,255,0.65)";
+const muted = "rgba(255,255,255,0.78)";
 
 export default function ActivationInverseSolver() {
   const [, nav] = useLocation();
@@ -179,7 +179,7 @@ export default function ActivationInverseSolver() {
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                style={{ borderColor: `${teal}55`, color: teal, background: `${teal}11` }}>
             <Atom className="w-3 h-3" /> Hot Cell Math · Innovation Series
           </div>
@@ -229,7 +229,7 @@ export default function ActivationInverseSolver() {
                 onChange={e => setTIrr(e.target.value)}
                 className="mt-1 w-full bg-background/60 border rounded-lg px-3 py-2 text-sm text-foreground"
                 style={{ borderColor: border }} />
-              <span className="text-[10px] text-muted-foreground/70">Total years the cell saw neutron flux. If unknown, use facility commissioning → shutdown span.</span>
+              <span className="text-[13px] text-muted-foreground/70">Total years the cell saw neutron flux. If unknown, use facility commissioning → shutdown span.</span>
             </label>
 
             <label className="block">
@@ -252,28 +252,28 @@ export default function ActivationInverseSolver() {
             ) : (
               <>
                 {result.status === "below_bracket" && (
-                  <div className="p-2 rounded-lg border text-[11px]" style={{ borderColor: `${gold}55`, background: `${gold}11`, color: gold }}>
+                  <div className="p-2 rounded-lg border text-[13px]" style={{ borderColor: `${gold}55`, background: `${gold}11`, color: gold }}>
                     ⚠ Measured dose is below the lowest fluence we can resolve (1×10⁸ n/cm²) — likely natural background. Result clamped to bracket floor; treat as upper bound on activation.
                   </div>
                 )}
                 {result.status === "above_bracket" && (
-                  <div className="p-2 rounded-lg border text-[11px]" style={{ borderColor: `#ef6b6b55`, background: `#ef6b6b11`, color: "#ef6b6b" }}>
+                  <div className="p-2 rounded-lg border text-[13px]" style={{ borderColor: `#ef6b6b55`, background: `#ef6b6b11`, color: "#ef6b6b" }}>
                     ⚠ Measured dose exceeds the highest fluence in our bracket (1×10²⁴ n/cm²) — implies an unrealistic neutron history. Verify dose-rate measurement and shielding-material selection; this is not a hot-cell signature.
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 rounded-lg bg-background/40 border" style={{ borderColor: border }}>
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase">Integrated fluence</div>
+                    <div className="text-[13px] font-mono text-muted-foreground uppercase">Integrated fluence</div>
                     <div className="text-lg font-mono font-bold" style={{ color: teal }}>{result.fluence.toExponential(2)} n/cm²</div>
                   </div>
                   <div className="p-3 rounded-lg bg-background/40 border" style={{ borderColor: border }}>
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase">Avg thermal flux</div>
+                    <div className="text-[13px] font-mono text-muted-foreground uppercase">Avg thermal flux</div>
                     <div className="text-lg font-mono font-bold" style={{ color: gold }}>{result.phi.toExponential(2)} n/cm²·s</div>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider" style={{ color: muted }}>
+                  <div className="text-[13px] font-mono uppercase tracking-wider" style={{ color: muted }}>
                     Specific activity now (Bq/g) — sorted by gamma contribution
                   </div>
                   {[...result.fwd.per]
@@ -282,14 +282,14 @@ export default function ActivationInverseSolver() {
                     .map(p => (
                       <div key={p.iso.name} className="grid grid-cols-12 gap-2 items-center px-2 py-1.5 rounded border" style={{ borderColor: border, background: "rgba(255,255,255,0.02)" }}>
                         <div className="col-span-3 text-xs font-mono font-bold text-foreground">{p.iso.name}</div>
-                        <div className="col-span-4 text-[11px] font-mono" style={{ color: teal }}>{p.A < 1e-3 ? p.A.toExponential(2) : p.A.toFixed(3)} Bq/g</div>
-                        <div className="col-span-3 text-[11px] font-mono" style={{ color: p.D > 0 ? gold : muted }}>{p.D > 0 ? `${p.D.toFixed(3)} μSv/h` : "β / EC only"}</div>
-                        <div className="col-span-2 text-[10px] text-muted-foreground/80 text-right tabular-nums">t½ {p.iso.halflife_y < 1 ? `${(p.iso.halflife_y * 365).toFixed(0)} d` : `${p.iso.halflife_y.toFixed(2)} yr`}</div>
+                        <div className="col-span-4 text-[13px] font-mono" style={{ color: teal }}>{p.A < 1e-3 ? p.A.toExponential(2) : p.A.toFixed(3)} Bq/g</div>
+                        <div className="col-span-3 text-[13px] font-mono" style={{ color: p.D > 0 ? gold : muted }}>{p.D > 0 ? `${p.D.toFixed(3)} μSv/h` : "β / EC only"}</div>
+                        <div className="col-span-2 text-[13px] text-muted-foreground/80 text-right tabular-nums">t½ {p.iso.halflife_y < 1 ? `${(p.iso.halflife_y * 365).toFixed(0)} d` : `${p.iso.halflife_y.toFixed(2)} yr`}</div>
                       </div>
                   ))}
                 </div>
 
-                <div className="text-[10px] font-mono pt-2 border-t" style={{ borderColor: border, color: muted }}>
+                <div className="text-[13px] font-mono pt-2 border-t" style={{ borderColor: border, color: muted }}>
                   Σ predicted gamma surface dose: {result.fwd.total.toFixed(2)} μSv/h · matches measured to bisection tolerance ≤ 0.1 %.
                 </div>
               </>

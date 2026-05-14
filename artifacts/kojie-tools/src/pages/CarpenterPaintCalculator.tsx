@@ -149,13 +149,13 @@ export default function CarpenterPaintCalculator() {
                       className="w-full bg-background border border-border rounded px-2 py-1 text-xs text-muted-foreground" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-foreground/60 mb-0.5">Length</label>
+                    <label className="block text-[13px] text-foreground/60 mb-0.5">Length</label>
                     <input type="number" min={0.5} step={0.5} value={w.length}
                       onChange={e => updateWall(w.id, "length", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-foreground/60 mb-0.5">Height</label>
+                    <label className="block text-[13px] text-foreground/60 mb-0.5">Height</label>
                     <input type="number" min={0.5} step={0.5} value={w.height}
                       onChange={e => updateWall(w.id, "height", Number(e.target.value))}
                       className="w-16 bg-background border border-border rounded px-1.5 py-1 text-xs text-right" />

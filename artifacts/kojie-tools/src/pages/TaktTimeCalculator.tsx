@@ -89,7 +89,7 @@ export default function TaktTimeCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Takt Time Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Takt time = Available production time ÷ Customer demand. The heartbeat of lean production — pace every workstation to customer pull rate.
@@ -188,7 +188,7 @@ export default function TaktTimeCalculator() {
             )}
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest">Standard Reference</p>
               <p>Takt time derived from Toyota Production System / JIT methodology. Line balancing efficiency = Σ(task times) ÷ (n × takt time). World-class line efficiency target: ≥ 85%. Use with OEE Calculator to understand total production system performance.</p>
             </div>
             <SaveToProject

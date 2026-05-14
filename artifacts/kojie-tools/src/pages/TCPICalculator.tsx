@@ -203,9 +203,9 @@ export default function TCPICalculator() {
                   { label: "Remaining Work", value: fmtM(r.remainingWork), sub: "BAC − EV", color: "text-foreground" },
                 ].filter(Boolean).map((m: any) => (
                   <div key={m.label} className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`text-lg font-bold font-mono mt-1 ${m.color}`}>{m.value}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{m.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{m.sub}</p>
                   </div>
                 ))}
               </div>

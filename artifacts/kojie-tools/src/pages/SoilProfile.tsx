@@ -117,7 +117,7 @@ export default function SoilProfile() {
 
         {/* Header */}
         <div className="space-y-2">
-          <p className="text-[10px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
+          <p className="text-[13px] font-mono text-primary tracking-widest uppercase flex items-center gap-2">
             <Mountain className="w-3 h-3" /> Free Tool · No Login Required · Live USDA NRCS Data
           </p>
           <h1 className="text-3xl font-display font-bold tracking-tight" style={{ fontVariant: "small-caps" }}>
@@ -186,7 +186,7 @@ export default function SoilProfile() {
             <div className="bg-card border border-border rounded-2xl p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] font-mono text-primary uppercase tracking-wider mb-1">SSURGO Map Unit</p>
+                  <p className="text-[13px] font-mono text-primary uppercase tracking-wider mb-1">SSURGO Map Unit</p>
                   <p className="text-xl font-display font-bold text-foreground">{result.map_unit}</p>
                   <p className="text-xs font-mono text-muted-foreground mt-0.5">
                     {result.location.lat.toFixed(4)}°N, {Math.abs(result.location.lon).toFixed(4)}°W · mukey {result.mukey}
@@ -247,14 +247,14 @@ export default function SoilProfile() {
                             <td className="px-3 py-2.5 font-mono font-bold text-foreground">{hz.name}</td>
                             <td className="px-3 py-2.5 font-mono text-muted-foreground">{hz.depth_top_cm}–{hz.depth_bot_cm}</td>
                             <td className="px-3 py-2.5">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${textureColor(hz.texture_class)}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-[13px] font-mono border ${textureColor(hz.texture_class)}`}>
                                 {hz.texture_class}
                               </span>
                             </td>
                             <td className="px-3 py-2.5 w-32">
                               <div className="space-y-1">
                                 {sandBar(hz.sand_pct, hz.silt_pct, hz.clay_pct)}
-                                <p className="text-[9px] font-mono text-muted-foreground">
+                                <p className="text-[13px] font-mono text-muted-foreground">
                                   {fmtV(hz.sand_pct, 0)}% / {fmtV(hz.silt_pct, 0)}% / {fmtV(hz.clay_pct, 0)}%
                                 </p>
                               </div>
@@ -273,7 +273,7 @@ export default function SoilProfile() {
               </div>
             ))}
 
-            <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground border-t border-border pt-3">
+            <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground border-t border-border pt-3">
               <span>{result.source} · {new Date(result.retrieved).toUTCString()}</span>
               <a href="https://websoilsurvey.sc.egov.usda.gov/" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-1 hover:text-primary transition-colors">

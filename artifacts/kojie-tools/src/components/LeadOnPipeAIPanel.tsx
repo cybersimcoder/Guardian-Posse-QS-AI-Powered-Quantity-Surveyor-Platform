@@ -31,8 +31,8 @@ interface Props {
 
 const card     = "#0f1316";
 const cardDeep = "#0a0d10";
-const muted    = "rgba(255,255,255,0.55)";
-const mutedHi  = "rgba(255,255,255,0.78)";
+const muted    = "rgba(255,255,255,0.72)";
+const mutedHi  = "rgba(255,255,255,0.88)";
 const border   = "rgba(255,255,255,0.08)";
 const violet   = "#a78bfa";
 
@@ -99,11 +99,11 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <Sparkles style={{ width: 18, height: 18, color: headerColor }} />
           <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontWeight: 600 }}>AI Engineering Reviewer</span>
-          <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
+          <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.14em", padding: "2px 8px", border: `1px solid ${violet}55`, borderRadius: 4 }}>
             GROK-4 FAST · GPT-4o FALLBACK
           </span>
           {counts && (
-            <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: mutedHi }}>
               · {counts.critical ? `${counts.critical} crit · ` : ""}{counts.warning ? `${counts.warning} warn · ` : ""}{counts.info} note{counts.info === 1 ? "" : "s"}
             </span>
           )}
@@ -120,7 +120,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
               </p>
               <button
                 onClick={run}
-                style={{ padding: "10px 18px", background: violet, color: "#0a0d10", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 12.5, letterSpacing: "0.04em", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+                style={{ padding: "10px 18px", background: violet, color: "#0a0d10", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 13, letterSpacing: "0.04em", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
                 data-testid="run-lop-ai-review"
               >
                 <Wrench style={{ width: 14, height: 14 }} /> Run Review →
@@ -140,7 +140,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
             <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#ef6b6b", fontSize: 13 }}>
               <XCircle style={{ width: 16, height: 16, flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{error}</span>
-              <button onClick={run} style={{ background: "transparent", border: `1px solid #ef6b6b55`, color: "#ef6b6b", padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Retry</button>
+              <button onClick={run} style={{ background: "transparent", border: `1px solid #ef6b6b55`, color: "#ef6b6b", padding: "4px 10px", borderRadius: 6, fontSize: 12.5, cursor: "pointer" }}>Retry</button>
             </div>
           )}
 
@@ -160,10 +160,10 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
                         <Icon style={{ width: 16, height: 16, color: cfg.fg, flexShrink: 0, marginTop: 2 }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                            <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", color: cfg.fg, border: `1px solid ${cfg.bd}`, padding: "2px 7px", borderRadius: 4, fontWeight: 700 }}>{cfg.label}</span>
+                            <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", color: cfg.fg, border: `1px solid ${cfg.bd}`, padding: "2px 7px", borderRadius: 4, fontWeight: 700 }}>{cfg.label}</span>
                             <span style={{ fontSize: 13.5, fontWeight: 600, color: "white" }}>{f.title}</span>
                           </div>
-                          <p style={{ margin: 0, fontSize: 12.5, color: mutedHi, lineHeight: 1.6 }}>{f.body}</p>
+                          <p style={{ margin: 0, fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>{f.body}</p>
                         </div>
                       </div>
                     );
@@ -173,10 +173,10 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
 
               {result.nextSteps.length > 0 && (
                 <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, padding: "12px 14px" }}>
-                  <div style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>NEXT STEPS</div>
+                  <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>NEXT STEPS</div>
                   <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                     {result.nextSteps.map((s, i) => (
-                      <li key={i} style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, display: "flex", gap: 8 }}>
+                      <li key={i} style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, display: "flex", gap: 8 }}>
                         <ArrowRight style={{ width: 13, height: 13, color: violet, flexShrink: 0, marginTop: 3 }} />
                         <span>{s}</span>
                       </li>
@@ -185,7 +185,7 @@ export default function LeadOnPipeAIPanel({ mode, inputs, results, context }: Pr
                 </div>
               )}
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.08em" }}>
                 <span>provider · {result.provider} · {result.model}</span>
                 <button onClick={run} style={{ background: "transparent", border: "none", color: violet, cursor: "pointer", fontSize: 11 }}>↺ Re-review</button>
               </div>

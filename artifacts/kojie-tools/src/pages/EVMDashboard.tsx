@@ -172,14 +172,14 @@ export default function EVMDashboard() {
     : rollup.cpi >= 0.90 && rollup.spi >= 0.90 ? "warn" : "bad";
 
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
-  const labelCls = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
 
   function IndexBadge({ v, gtGood, label }: { v: number; gtGood: boolean; label: string }) {
     const h = health(v, gtGood);
     const { text } = HC[h];
     return (
       <div className="text-center">
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">{label}</p>
+        <p className="text-[13px] font-mono text-muted-foreground uppercase">{label}</p>
         <p className={`text-xl font-display font-bold ${text}`}>{v > 0 ? idx(v) : "—"}</p>
       </div>
     );
@@ -293,7 +293,7 @@ export default function EVMDashboard() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-sm font-bold text-foreground">Cost Accounts / Work Packages</h2>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Enter BAC, PV, EV, and AC for each work package. Metrics auto-compute. Rollup to project total is instantaneous.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Enter BAC, PV, EV, and AC for each work package. Metrics auto-compute. Rollup to project total is instantaneous.</p>
             </div>
             {wps.length < 20 && (
               <button onClick={() => setWps(p => [...p, newWP(`Work Package ${p.length + 1}`)])}
@@ -312,7 +312,7 @@ export default function EVMDashboard() {
                 {/* Input row */}
                 <div className="p-4 space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-primary uppercase tracking-widest w-4">{idx_ + 1}</span>
+                    <span className="text-[13px] font-mono text-primary uppercase tracking-widest w-4">{idx_ + 1}</span>
                     <input value={r.name} onChange={e => updateWP(r.id, { name: e.target.value })}
                       placeholder="Work package name / WBS element"
                       className="flex-1 bg-transparent border-b border-border pb-0.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none" />
@@ -342,31 +342,31 @@ export default function EVMDashboard() {
                 {c.ready && (
                   <div className="bg-muted/10 border-t border-border px-4 py-3 grid grid-cols-3 sm:grid-cols-7 gap-3 text-xs">
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">% Complete</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">% Complete</p>
                       <p className="font-bold text-foreground">{pct(c.pctComplete)}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">SV</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">SV</p>
                       <p className={`font-bold ${c.sv >= 0 ? "text-primary" : "text-red-400"}`}>{$k(c.sv)}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">CV</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">CV</p>
                       <p className={`font-bold ${c.cv >= 0 ? "text-primary" : "text-red-400"}`}>{$k(c.cv)}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">SPI</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">SPI</p>
                       <p className={`font-bold ${HC[h_spi].text}`}>{c.spi > 0 ? idx(c.spi) : "—"}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">CPI</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">CPI</p>
                       <p className={`font-bold ${HC[h_cpi].text}`}>{c.cpi > 0 ? idx(c.cpi) : "—"}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">EAC (M2)</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">EAC (M2)</p>
                       <p className={`font-bold ${c.vac < 0 ? "text-red-400" : "text-foreground"}`}>{c.m2 > 0 ? $k(c.m2) : "—"}</p>
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground uppercase font-mono">TCPI</p>
+                      <p className="text-[13px] text-muted-foreground uppercase font-mono">TCPI</p>
                       <p className={`font-bold ${c.tcpi > 1.15 ? "text-red-400" : c.tcpi > 1.0 ? "text-yellow-400" : "text-primary"}`}>
                         {c.tcpi > 0 ? idx(c.tcpi) : "—"}
                       </p>
@@ -399,9 +399,9 @@ export default function EVMDashboard() {
                   { label: "AC — Actual Cost",           value: $k(rollup.ac),  sub: `CV: ${$k(rollup.cv)}` },
                 ].map(c => (
                   <div key={c.label} className="bg-muted/20 rounded-xl px-4 py-3">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">{c.label}</p>
                     <p className="text-2xl font-display font-bold text-foreground">{c.value}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -412,7 +412,7 @@ export default function EVMDashboard() {
                 <IndexBadge v={rollup.cpi} gtGood={true}  label="CPI — Cost" />
                 <IndexBadge v={rollup.tcpi} gtGood={false} label="TCPI — To-Complete" />
                 <div className="text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase">SV / CV</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase">SV / CV</p>
                   <p className={`text-base font-display font-bold ${rollup.sv >= 0 ? "text-primary" : "text-red-400"}`}>{$k(rollup.sv)}</p>
                   <p className={`text-base font-display font-bold ${rollup.cv >= 0 ? "text-primary" : "text-red-400"}`}>{$k(rollup.cv)}</p>
                 </div>
@@ -454,7 +454,7 @@ export default function EVMDashboard() {
             <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
               <div>
                 <h2 className="text-sm font-bold text-foreground">EAC Comparison — All Four ANSI/EIA-748 Methods</h2>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Compare all EAC methodologies. Project controls judgment determines which method best represents remaining risk.</p>
+                <p className="text-[13px] text-muted-foreground mt-0.5">Compare all EAC methodologies. Project controls judgment determines which method best represents remaining risk.</p>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
@@ -495,9 +495,9 @@ export default function EVMDashboard() {
                   return (
                     <div key={m.method} className={`border rounded-xl p-4 space-y-2 ${over ? "border-red-400/30 bg-red-400/5" : "border-border bg-muted/10"}`}>
                       <div>
-                        <p className="text-[9px] font-mono text-primary uppercase tracking-wider">{m.method}</p>
+                        <p className="text-[13px] font-mono text-primary uppercase tracking-wider">{m.method}</p>
                         <p className="text-xs font-bold text-foreground">{m.label}</p>
-                        <p className="text-[10px] font-mono text-muted-foreground">{m.formula}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground">{m.formula}</p>
                       </div>
                       <p className={`text-2xl font-display font-bold ${over ? "text-red-400" : "text-foreground"}`}>{m.value}</p>
                       {m.raw > 0 && (
@@ -505,7 +505,7 @@ export default function EVMDashboard() {
                           VAC: {$k(rollup.bac - m.raw)} {over ? "over" : "under"} BAC
                         </p>
                       )}
-                      <p className="text-[9px] text-muted-foreground leading-relaxed border-t border-border/40 pt-2 mt-1">{m.when}</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed border-t border-border/40 pt-2 mt-1">{m.when}</p>
                     </div>
                   );
                 })}
@@ -539,7 +539,7 @@ export default function EVMDashboard() {
                 ["Report Date", new Date().toLocaleDateString("en-US")],
               ].map(([k, v]) => (
                 <div key={k} className="px-3 py-2">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                   <p className="text-foreground font-medium truncate">{v}</p>
                 </div>
               ))}
@@ -560,7 +560,7 @@ export default function EVMDashboard() {
                     ["CPI", idx(rollup.cpi)],
                   ].map(([k, v]) => (
                     <div key={k} className="px-3 py-2">
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                       <p className="text-foreground font-medium">{v}</p>
                     </div>
                   ))}
@@ -572,7 +572,7 @@ export default function EVMDashboard() {
                     <thead>
                       <tr className="bg-muted/20 border-b border-border">
                         {["Work Package / WBS", "BAC", "PV", "EV", "AC", "SV", "CV", "SPI", "CPI", "EAC (M2)", "VAC", "TCPI"].map(h => (
-                          <th key={h} className={`px-3 py-2 font-mono text-[9px] text-muted-foreground uppercase ${h === "Work Package / WBS" ? "text-left" : "text-right"}`}>{h}</th>
+                          <th key={h} className={`px-3 py-2 font-mono text-[13px] text-muted-foreground uppercase ${h === "Work Package / WBS" ? "text-left" : "text-right"}`}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -598,7 +598,7 @@ export default function EVMDashboard() {
                       })}
                       {/* Rollup row */}
                       <tr className="bg-muted/20 border-t border-border font-bold">
-                        <td className="px-3 py-2 text-muted-foreground font-mono text-[9px] uppercase">Project Total</td>
+                        <td className="px-3 py-2 text-muted-foreground font-mono text-[13px] uppercase">Project Total</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{$k(rollup.bac)}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{$k(rollup.pv)}</td>
                         <td className="px-3 py-2 text-right font-mono text-foreground">{$k(rollup.ev)}</td>
@@ -624,7 +624,7 @@ export default function EVMDashboard() {
                     ["EAC M4 — CPI×SPI Comp.",  rollup.m4 > 0 ? $k(rollup.m4) : "—"],
                   ].map(([k, v]) => (
                     <div key={k} className="px-3 py-2">
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide mb-0.5">{k}</p>
                       <p className="text-foreground font-bold">{v}</p>
                     </div>
                   ))}
@@ -636,14 +636,14 @@ export default function EVMDashboard() {
             <div className="border border-border border-t-0 rounded-b-lg grid grid-cols-2 divide-x divide-border text-xs">
               {["Prepared by (Project Controls)", "Approved by (Project Manager)"].map(label => (
                 <div key={label} className="px-5 py-4 space-y-4">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wide">{label}</p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p>
                       <div className="border-b border-border h-6" />
                     </div>
                     <div>
-                      <p className="text-[9px] text-muted-foreground mb-1">Date</p>
+                      <p className="text-[13px] text-muted-foreground mb-1">Date</p>
                       <div className="border-b border-border h-6" />
                     </div>
                   </div>
@@ -652,7 +652,7 @@ export default function EVMDashboard() {
             </div>
           </div>
           <div className="px-6 pb-4 pt-1">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Generated by Kojie AI · kojie.works · {new Date().toLocaleDateString()} · ANSI/EIA-748-D · DOE Order 413.3B ·
               EAC Method 2 (BAC/CPI) is statistically the most accurate predictor for projects ≥ 20% complete.
             </p>

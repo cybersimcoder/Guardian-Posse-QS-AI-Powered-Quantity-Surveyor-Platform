@@ -299,7 +299,7 @@ export default function NFPA72DetectorSpacing() {
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
           {["NFPA 72-2019 Ch. 17", "10 CFR 50 App. R", "NUREG-0800 §9.5.1", "NFPA 805"].map(r => (
-            <span key={r} className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
+            <span key={r} className="text-[13px] font-mono font-bold px-2 py-0.5 rounded border border-orange-400/30 bg-orange-400/5 text-orange-300">{r}</span>
           ))}
         </div>
       </div>
@@ -316,12 +316,12 @@ export default function NFPA72DetectorSpacing() {
             <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 gap-2">
               {HEAT_CF.map(({ maxFt, cf }) => (
                 <div key={maxFt} className="bg-muted rounded-lg p-2 text-center">
-                  <p className="text-[10px] text-muted-foreground font-mono">≤ {maxFt} ft</p>
+                  <p className="text-[13px] text-muted-foreground font-mono">≤ {maxFt} ft</p>
                   <p className="text-sm font-black text-foreground font-mono">{cf.toFixed(2)}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-3 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground mt-3 leading-relaxed">
               Multiply the manufacturer's listed spacing by this factor to obtain the allowable spacing at the given ceiling height.
               For smoke detectors above 10 ft, this tool uses CF = √(10/h) per conservative engineering practice (NFPA 72 §17.7.3 does not publish an equivalent table).
             </p>
@@ -337,7 +337,7 @@ export default function NFPA72DetectorSpacing() {
             <div key={room.id} className="bg-card border border-border rounded-xl overflow-hidden">
               {/* Room header */}
               <div className="flex items-center gap-3 px-5 py-3 border-b border-border bg-muted/30">
-                <span className="text-[10px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5">AREA {idx + 1}</span>
+                <span className="text-[13px] font-mono font-bold text-muted-foreground bg-muted rounded px-1.5 py-0.5">AREA {idx + 1}</span>
                 <Input
                   className="text-sm font-semibold h-7 border-0 bg-transparent p-0 focus-visible:ring-0 focus-visible:border-b focus-visible:border-border text-foreground"
                   placeholder="Area / room name…"
@@ -355,7 +355,7 @@ export default function NFPA72DetectorSpacing() {
               <div className="p-5 space-y-5">
                 {/* Geometry */}
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3">Room Geometry</p>
+                  <p className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider mb-3">Room Geometry</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="space-y-1">
                       <Label className="text-xs text-muted-foreground">Length (ft)</Label>
@@ -415,7 +415,7 @@ export default function NFPA72DetectorSpacing() {
                     <Label className="text-xs text-muted-foreground">Listed Spacing (ft) <span className="text-orange-400">*</span></Label>
                     <Input className="text-sm" placeholder="From manufacturer listing"
                       value={room.listedSpacingFt} onChange={e => updateRoom(room.id, { listedSpacingFt: e.target.value })} />
-                    <p className="text-[10px] text-muted-foreground leading-tight">
+                    <p className="text-[13px] text-muted-foreground leading-tight">
                       {room.detectorType === "heat-spot" ? "Max 50 ft for standard listing · NFPA 72 §17.6.3.5"
                        : room.detectorType === "smoke-spot" ? "Typically 30 ft for standard listing · NFPA 72 §17.7.3"
                        : "Per manufacturer — zone length for LHD"}
@@ -433,7 +433,7 @@ export default function NFPA72DetectorSpacing() {
                             ))}
                           </SelectContent>
                         </Select>
-                        <p className="text-[10px] text-muted-foreground">Max ambient = temp class − 20°F per NFPA 72 §17.6.2.1</p>
+                        <p className="text-[13px] text-muted-foreground">Max ambient = temp class − 20°F per NFPA 72 §17.6.2.1</p>
                       </div>
                       <div className="space-y-1">
                         <Label className="text-xs text-muted-foreground">Detector Mode</Label>
@@ -445,7 +445,7 @@ export default function NFPA72DetectorSpacing() {
                             <SelectItem value="combination">Combination (Fixed + ROR)</SelectItem>
                           </SelectContent>
                         </Select>
-                        <p className="text-[10px] text-muted-foreground">ROR responds to ≥12°F/min rise · §17.6.5</p>
+                        <p className="text-[13px] text-muted-foreground">ROR responds to ≥12°F/min rise · §17.6.5</p>
                       </div>
                     </>
                   )}
@@ -488,30 +488,30 @@ export default function NFPA72DetectorSpacing() {
                         { label: "Max Wall Distance", val: `${res.maxWallDistFt.toFixed(1)} ft`, sub: res.wallDistOk ? "✓ Within S/2 limit" : "⚠ Verify placement" },
                       ].map(({ label, val, sub }) => (
                         <div key={label} className="bg-muted rounded-xl p-3">
-                          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wide mb-1">{label}</p>
+                          <p className="text-[13px] text-muted-foreground font-semibold uppercase tracking-wide mb-1">{label}</p>
                           <p className="text-lg font-black text-foreground font-mono leading-none">{val}</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>
+                          <p className="text-[13px] text-muted-foreground mt-0.5">{sub}</p>
                         </div>
                       ))}
                     </div>
 
                     {/* Visual grid schematic */}
                     <div className="bg-muted/40 border border-border rounded-lg p-3 mb-3">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Coverage Schematic (symbolic)</p>
+                      <p className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Coverage Schematic (symbolic)</p>
                       <div className="overflow-auto max-h-40">
                         <div className="flex flex-col gap-1 w-max mx-auto">
                           {Array.from({ length: Math.min(res.rows, 8) }).map((_, row) => (
                             <div key={row} className="flex gap-1">
                               {Array.from({ length: Math.min(res.cols, 16) }).map((_, col) => (
                                 <div key={col}
-                                  className={`w-5 h-5 rounded flex items-center justify-center text-[8px] font-bold ${room.detectorType === "heat-spot" ? "bg-orange-500/20 text-orange-400 border border-orange-500/30" : room.detectorType === "smoke-spot" ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-purple-500/20 text-purple-400 border border-purple-500/30"}`}>
+                                  className={`w-5 h-5 rounded flex items-center justify-center text-[13px] font-bold ${room.detectorType === "heat-spot" ? "bg-orange-500/20 text-orange-400 border border-orange-500/30" : room.detectorType === "smoke-spot" ? "bg-blue-500/20 text-blue-400 border border-blue-500/30" : "bg-purple-500/20 text-purple-400 border border-purple-500/30"}`}>
                                   {room.detectorType === "heat-spot" ? "H" : room.detectorType === "smoke-spot" ? "S" : "L"}
                                 </div>
                               ))}
-                              {res.cols > 16 && <span className="text-[10px] text-muted-foreground self-center">+{res.cols - 16}</span>}
+                              {res.cols > 16 && <span className="text-[13px] text-muted-foreground self-center">+{res.cols - 16}</span>}
                             </div>
                           ))}
-                          {res.rows > 8 && <p className="text-[10px] text-muted-foreground text-center">… +{res.rows - 8} more rows</p>}
+                          {res.rows > 8 && <p className="text-[13px] text-muted-foreground text-center">… +{res.rows - 8} more rows</p>}
                         </div>
                       </div>
                     </div>
@@ -581,7 +581,7 @@ export default function NFPA72DetectorSpacing() {
                 { label: "Total Devices", val: totalDetectors, color: "text-foreground" },
               ].map(({ label, val, color }) => (
                 <div key={label} className="bg-muted rounded-xl p-4 text-center">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-[13px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
                   <p className={`text-3xl font-black font-mono ${color}`}>{val}</p>
                 </div>
               ))}

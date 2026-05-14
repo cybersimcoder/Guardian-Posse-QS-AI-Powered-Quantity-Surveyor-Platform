@@ -273,7 +273,7 @@ BEGIN FORGE NOW.`;
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-indigo-400" />
                 <p className="text-xs font-mono font-bold text-foreground">Generated Meta-Prompt</p>
-                <span className="text-[10px] text-muted-foreground">({prompt.length.toLocaleString()} chars)</span>
+                <span className="text-[13px] text-muted-foreground">({prompt.length.toLocaleString()} chars)</span>
               </div>
               <button onClick={copy} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/25 transition-colors">
                 {copied ? <><Check className="w-3.5 h-3.5" /> Copied!</> : <><Copy className="w-3.5 h-3.5" /> Copy Prompt</>}

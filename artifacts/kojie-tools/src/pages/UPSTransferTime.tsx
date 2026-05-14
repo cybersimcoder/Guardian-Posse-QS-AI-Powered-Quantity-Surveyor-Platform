@@ -144,7 +144,7 @@ export default function UPSTransferTime() {
               value={upsTypeId} onChange={e => setUpsTypeId(e.target.value)}>
               {UPS_TYPES.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}
             </select>
-            <p className="text-[10px] text-muted-foreground mt-1">{UPS_TYPES.find(u => u.id === upsTypeId)?.description}</p>
+            <p className="text-[13px] text-muted-foreground mt-1">{UPS_TYPES.find(u => u.id === upsTypeId)?.description}</p>
           </div>
 
           {upsTypeId !== "double_conv" && (
@@ -152,7 +152,7 @@ export default function UPSTransferTime() {
               <Label className="text-xs text-muted-foreground mb-1 block">Actual Transfer Time (ms) — override</Label>
               <Input type="number" min="0" max="100" step="0.5" placeholder={`Default: ${UPS_TYPES.find(u => u.id === upsTypeId)?.transferMs} ms`}
                 value={customXfer} onChange={e => setCustomXfer(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">From UPS commissioning test report or manufacturer spec sheet.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">From UPS commissioning test report or manufacturer spec sheet.</p>
             </div>
           )}
 
@@ -181,13 +181,13 @@ export default function UPSTransferTime() {
               <Label className="text-xs text-muted-foreground mb-1 block">Battery Efficiency</Label>
               <Input type="number" min="0.5" max="1" step="0.01" placeholder="0.95"
                 value={battEff} onChange={e => setBattEff(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">VRLA ≈ 0.95, Li-ion ≈ 0.97</p>
+              <p className="text-[13px] text-muted-foreground mt-1">VRLA ≈ 0.95, Li-ion ≈ 0.97</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Generator Start + ATS (sec)</Label>
               <Input type="number" min="5" max="120" step="1" placeholder="12"
                 value={genStartSec} onChange={e => setGenStartSec(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typical: 10–15 s for diesel ATS.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typical: 10–15 s for diesel ATS.</p>
             </div>
           </div>
 
@@ -268,7 +268,7 @@ function Stat({ label, value, primary }: { label: string; value: string; primary
   return (
     <div>
       <div className={`text-xl font-bold ${primary ? "text-primary" : "text-foreground"}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

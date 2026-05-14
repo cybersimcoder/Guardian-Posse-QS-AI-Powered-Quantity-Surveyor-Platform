@@ -329,7 +329,7 @@ function Choice({
           }`}
         >
           <div className="font-bold">{o.l}</div>
-          {o.sub && <div className="text-[10px] opacity-60 mt-0.5">{o.sub}</div>}
+          {o.sub && <div className="text-[13px] opacity-60 mt-0.5">{o.sub}</div>}
         </button>
       ))}
     </div>
@@ -339,7 +339,7 @@ function Choice({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-background/40 rounded-lg px-3 py-2 border border-white/5">
-      <div className="text-[10px] font-mono uppercase tracking-wider opacity-60">{label}</div>
+      <div className="text-[13px] font-mono uppercase tracking-wider opacity-60">{label}</div>
       <div className="text-xs font-mono mt-0.5">{value}</div>
     </div>
   );

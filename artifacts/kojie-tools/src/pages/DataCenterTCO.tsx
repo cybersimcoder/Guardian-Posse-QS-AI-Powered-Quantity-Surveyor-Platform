@@ -227,7 +227,7 @@ export default function DataCenterTCO() {
           <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 mb-1">
             <div className="flex items-center gap-2 mb-1.5">
               <TrendingUp size={12} className="text-amber-400" />
-              <p className="text-[10px] font-semibold text-amber-400 tracking-widest">FRED — COST ESCALATION CONTEXT</p>
+              <p className="text-[13px] font-semibold text-amber-400 tracking-widest">FRED — COST ESCALATION CONTEXT</p>
             </div>
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
               {fredData.ppi && (
@@ -236,19 +236,19 @@ export default function DataCenterTCO() {
                   <strong className={fredData.ppi.yoyChangePct > 5 ? "text-red-400" : fredData.ppi.yoyChangePct > 2 ? "text-yellow-400" : "text-emerald-400"}>
                     +{fredData.ppi.yoyChangePct.toFixed(1)}% YoY
                   </strong>{" "}
-                  <span className="text-[10px] opacity-60">({fredData.ppi.date})</span>
+                  <span className="text-[13px] opacity-60">({fredData.ppi.date})</span>
                 </span>
               )}
               {fredData.treasury10yr && (
                 <span>
                   10-yr Treasury:{" "}
                   <strong className="text-foreground">{fredData.treasury10yr.value.toFixed(2)}%</strong>{" "}
-                  <span className="text-[10px] opacity-60">({fredData.treasury10yr.date})</span>
+                  <span className="text-[13px] opacity-60">({fredData.treasury10yr.date})</span>
                 </span>
               )}
             </div>
             {fredData.ppi && (
-              <p className="text-[10px] text-muted-foreground/70 mt-1.5">
+              <p className="text-[13px] text-muted-foreground/70 mt-1.5">
                 Escalation context: At +{fredData.ppi.yoyChangePct.toFixed(1)}% PPI, hardware and maintenance costs are rising above typical budget assumptions — consider applying an annual escalation factor to maintenance % in multi-year projections.
               </p>
             )}
@@ -261,13 +261,13 @@ export default function DataCenterTCO() {
               <Label className="text-xs text-muted-foreground mb-1 block">Total CapEx ($)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 5000000"
                 value={capex} onChange={e => setCapex(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">UPS, cooling, generator, PDUs, raised floor, buildout. Leave blank if OpEx only.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">UPS, cooling, generator, PDUs, raised floor, buildout. Leave blank if OpEx only.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">IT Equipment Load (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 500"
                 value={itKw} onChange={e => setItKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Servers, storage, networking power draw.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Servers, storage, networking power draw.</p>
             </div>
           </div>
 
@@ -276,16 +276,16 @@ export default function DataCenterTCO() {
               <Label className="text-xs text-muted-foreground mb-1 block">PUE</Label>
               <Input type="number" min="1" step="0.01" placeholder="e.g. 1.5"
                 value={pue} onChange={e => setPue(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Use the PUE Calculator if you don't know your current PUE.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Use the PUE Calculator if you don't know your current PUE.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">
                 Electricity Rate ($/kWh)
-                {eiaInfo && <span className="ml-2 text-emerald-400 text-[10px]">· EIA live rate</span>}
+                {eiaInfo && <span className="ml-2 text-emerald-400 text-[13px]">· EIA live rate</span>}
               </Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 0.10"
                 value={rateUsd} onChange={e => { setRateUsd(e.target.value); setEiaInfo(null); }} />
-              <p className="text-[10px] text-muted-foreground mt-1">Blended rate from utility bill, or load live rate above.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Blended rate from utility bill, or load live rate above.</p>
             </div>
           </div>
 
@@ -294,13 +294,13 @@ export default function DataCenterTCO() {
               <Label className="text-xs text-muted-foreground mb-1 block">Annual Staff Cost ($)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 150000"
                 value={staffCost} onChange={e => setStaffCost(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">DC technicians + facilities management.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">DC technicians + facilities management.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Maintenance Rate (% of CapEx/yr)</Label>
               <Input type="number" min="0" max="20" step="0.5" placeholder="e.g. 3"
                 value={maintPct} onChange={e => setMaintPct(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Typical: 2–4% for UPS + cooling + generator.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Typical: 2–4% for UPS + cooling + generator.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Analysis Period (years)</Label>
@@ -328,15 +328,15 @@ export default function DataCenterTCO() {
               <div className="flex flex-wrap gap-8">
                 <div>
                   <div className="text-2xl font-bold text-primary">{fmt(result.grandTotal)}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Total {years}-yr TCO</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Total {years}-yr TCO</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">{fmt(result.costPerKw)}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Per kW-year of IT load</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Per kW-year of IT load</div>
                 </div>
                 <div>
                   <div className="text-2xl font-bold text-foreground">${result.costPerKwh.toFixed(4)}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Per kWh delivered to IT</div>
+                  <div className="text-[13px] text-muted-foreground uppercase tracking-wider">Per kWh delivered to IT</div>
                 </div>
               </div>
             </div>

@@ -120,7 +120,7 @@ export default function QueuingCalculator() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold text-foreground">Queuing Theory Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-lime-400/10 text-lime-400 border-lime-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               M/M/1 and M/M/c (Erlang C) queuing models — average queue length, wait time, server utilization, and probability of delay. Used in manufacturing workstation design, call centers, service counters, and network analysis.
@@ -199,7 +199,7 @@ export default function QueuingCalculator() {
             </div>
 
             <div className="p-4 bg-lime-400/5 border border-lime-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-lime-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-lime-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>M/M/1 assumes Poisson arrivals, exponential service times, single server, infinite queue (Kendall notation). M/M/c uses Erlang C formula for multi-server systems. Little's Law L = λW (1961) is model-independent. Utilization ρ &lt; 0.7 recommended for stable systems; ρ &gt; 0.8 causes exponential queue growth.</p>
             </div>
             <SaveToProject

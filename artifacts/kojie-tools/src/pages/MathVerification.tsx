@@ -15,8 +15,8 @@ export default function MathVerification() {
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
   const borderHi = "rgba(255,255,255,0.14)";
-  const muted = "rgba(255,255,255,0.78)";
-  const mutedHi = "rgba(255,255,255,0.78)";
+  const muted = "rgba(255,255,255,0.88)";
+  const mutedHi = "rgba(255,255,255,0.88)";
   const fg = "#eef2f6";
   const orange = "#f97316";
   const violet = "#a78bfa";
@@ -115,7 +115,7 @@ export default function MathVerification() {
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>
               <span style={{ color: primary, fontWeight: 700 }}>VERIFIED AI SYSTEMS · MATH LAYER · v1.0</span>
             </div>
           </div>
@@ -137,10 +137,10 @@ export default function MathVerification() {
                 <div style={{ padding: "18px 16px", background: card, border: `1px solid ${border}`, borderRadius: 14, textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center" }}>
                   <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, color: step.color, fontWeight: 700, marginBottom: 6 }}>{step.icon}</div>
                   <p style={{ fontSize: 15, fontWeight: 700, color: fg, margin: "0 0 4px", fontFamily: "'Cormorant Garamond', serif" }}>{step.label}</p>
-                  <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, margin: 0, letterSpacing: "0.03em", lineHeight: 1.4 }}>{step.sub}</p>
+                  <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, margin: 0, letterSpacing: "0.03em", lineHeight: 1.4 }}>{step.sub}</p>
                 </div>
                 {i < arr.length - 1 && (
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px", color: "rgba(255,255,255,0.42)", fontSize: 22, fontWeight: 300 }}>→</div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px", color: "rgba(255,255,255,0.7)", fontSize: 22, fontWeight: 300 }}>→</div>
                 )}
               </Fragment>
             ))}
@@ -150,16 +150,16 @@ export default function MathVerification() {
           <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: 24, marginBottom: 36 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
               <div>
-                <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 4px" }}>Worked Example</p>
+                <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 4px" }}>Worked Example</p>
                 <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 700, margin: 0 }}>DCGL for C-14 — surface activity, dpm/100cm²</h2>
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: muted }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>
                 query #q-7f41a3 · projectId pj-marssim-04 · ts 2026-05-06T14:22:08Z
               </div>
             </div>
 
             {/* Agents table header */}
-            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "10px 14px", background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`, borderRadius: 10, fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 0 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr 0.8fr", padding: "10px 14px", background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`, borderRadius: 10, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 0 }}>
               <span>Agent</span><span style={{ textAlign: "right" }}>xᵢ</span><span>Citation</span><span style={{ textAlign: "right" }}>(xᵢ−μ)/σ</span><span style={{ textAlign: "center" }}>Kept?</span>
             </div>
             {agents.map(a => (
@@ -181,10 +181,10 @@ export default function MathVerification() {
               <span style={{ textAlign: "center", color: primary, fontWeight: 700 }}>4/4</span>
             </div>
 
-            <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
+            <p style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, marginTop: 12, marginBottom: 6, letterSpacing: "0.02em" }}>
               CV = 0.212% &lt; 1.0% ✓ &nbsp; max |Mᵢ| = 0.95 &lt; 3.5 ✓ &nbsp; κ = 1.00 (perfect agreement on equivalence class) ✓ &nbsp; quorum q = 4 ≥ 3 ✓ &nbsp; <span style={{ color: primary, fontWeight: 700 }}>VERIFIED.</span>
             </p>
-            <p style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.72)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.72)", marginTop: 0, marginBottom: 0, letterSpacing: "0.02em", lineHeight: 1.6 }}>
               Citation equivalence class <span style={{ color: mutedHi }}>EC-DCGL-C14</span> = { "{" } 10 CFR 20.1402, NUREG-1757 Vol 2 §4.4.1, NUREG-1575 Rev 1 §6.7.1 { "}" } — release-criterion + implementation guidance for the same regulated quantity. All 4 agents map into EC-DCGL-C14, so categorical raters agree → κ = 1.00. Statistics derived from sample SD on n=4 (σ = √(Σ(xᵢ−μ)²/(n−1)) = √(338/3) = 10.6); MAD = 8.5.
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function MathVerification() {
           {/* The four tests */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The four gates · all must pass</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The four gates · all must pass</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -203,13 +203,13 @@ export default function MathVerification() {
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: fg, margin: 0, fontFamily: "'Cormorant Garamond', serif" }}>{t.title}</h3>
                   <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: t.color, fontWeight: 700 }}>{t.sym}</span>
                 </div>
-                <div style={{ padding: "10px 12px", background: cardDeep, border: `1px solid ${borderHi}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, color: fg, lineHeight: 1.7, marginBottom: 8, overflowX: "auto", whiteSpace: "nowrap" }}>
+                <div style={{ padding: "10px 12px", background: cardDeep, border: `1px solid ${borderHi}`, borderRadius: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: fg, lineHeight: 1.7, marginBottom: 8, overflowX: "auto", whiteSpace: "nowrap" }}>
                   {t.formula}
                 </div>
-                <p style={{ margin: "0 0 8px", fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: t.color, letterSpacing: "0.02em" }}>
+                <p style={{ margin: "0 0 8px", fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: t.color, letterSpacing: "0.02em" }}>
                   {t.gate}
                 </p>
-                <p style={{ margin: 0, fontSize: 12, color: muted, lineHeight: 1.55 }}>
+                <p style={{ margin: 0, fontSize: 13, color: muted, lineHeight: 1.55 }}>
                   {t.desc}
                 </p>
               </div>
@@ -219,8 +219,8 @@ export default function MathVerification() {
           {/* Output / failures */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 14, marginBottom: 40 }}>
             <div style={{ padding: "20px 22px", background: card, border: `1px solid ${primaryBorder}`, borderRadius: 14 }}>
-              <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 8px" }}>Output payload (JSON, sha256-chained)</p>
-              <pre style={{ margin: 0, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: fg, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+              <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 8px" }}>Output payload (JSON, sha256-chained)</p>
+              <pre style={{ margin: 0, fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: fg, lineHeight: 1.65, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
 {`{
   "queryId":   "q-7f41a3",
   "claim":     "DCGL_C14_surface",
@@ -241,8 +241,8 @@ export default function MathVerification() {
 
             <div style={{ padding: "20px 22px", background: card, border: `1px solid ${border}`, borderRadius: 14, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
-                <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 12px" }}>Failure modes — caught & rejected</p>
-                <ul style={{ margin: 0, padding: 0, listStyle: "none", fontSize: 12.5, color: mutedHi, lineHeight: 1.7 }}>
+                <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.16em", margin: "0 0 12px" }}>Failure modes — caught & rejected</p>
+                <ul style={{ margin: 0, padding: 0, listStyle: "none", fontSize: 13, color: mutedHi, lineHeight: 1.7 }}>
                   <li><span style={{ color: red, fontFamily: "'JetBrains Mono', monospace", marginRight: 6 }}>✗</span> Single hallucinated value (modified-Z &gt; 3.5)</li>
                   <li><span style={{ color: red, fontFamily: "'JetBrains Mono', monospace", marginRight: 6 }}>✗</span> Spread too wide (CV &gt; 1.0%)</li>
                   <li><span style={{ color: red, fontFamily: "'JetBrains Mono', monospace", marginRight: 6 }}>✗</span> Citation disagreement (κ &lt; 0.75)</li>
@@ -250,7 +250,7 @@ export default function MathVerification() {
                   <li><span style={{ color: red, fontFamily: "'JetBrains Mono', monospace", marginRight: 6 }}>✗</span> Broken hash chain (parent ≠ stored.hash)</li>
                 </ul>
               </div>
-              <p style={{ marginTop: 14, fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.02em", lineHeight: 1.55 }}>
+              <p style={{ marginTop: 14, fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.02em", lineHeight: 1.55 }}>
                 On any failure → output <span style={{ color: red, fontWeight: 700 }}>UNVERIFIED</span>, surface the dissenting agents, halt downstream automation. No silent fallback.
               </p>
             </div>
@@ -291,7 +291,7 @@ export default function MathVerification() {
 
           {/* Authority footer */}
           <div style={{ textAlign: "center", paddingTop: 24, borderTop: `1px solid ${border}` }}>
-            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.65)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               VERIFIED AI SYSTEMS · Math Layer v1.0 · Iglewicz &amp; Hoaglin (1993) · Fleiss (1971) · Landis &amp; Koch (1977) · Guardian Posse, LLC
             </p>
           </div>

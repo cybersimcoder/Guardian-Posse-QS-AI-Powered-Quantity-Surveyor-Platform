@@ -305,7 +305,7 @@ export default function MotorStartingAnalysis() {
                 <button key={c.code} onClick={() => setNemaCode(c.code)}
                   className={`py-2 px-3 rounded-lg text-xs text-left border transition-colors ${nemaCode === c.code ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:border-primary/40"}`}>
                   <div className="font-mono font-bold">{c.code}</div>
-                  <div className="text-[10px]">{c.kvaHP} kVA/HP</div>
+                  <div className="text-[13px]">{c.kvaHP} kVA/HP</div>
                 </button>
               ))}
             </div>
@@ -360,7 +360,7 @@ export default function MotorStartingAnalysis() {
                 { label: "Starting Torque (est.)",   val: `${fmt1(r.T_start_lbft)} lb·ft` },
               ].map(m => (
                 <div key={m.label} className={`rounded-xl border p-3 ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border bg-muted/20"}`}>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                   <p className={`font-bold font-mono mt-1 ${(m as any).big ? "text-lg text-primary" : "text-sm"}`}>{m.val}</p>
                 </div>
               ))}
@@ -387,7 +387,7 @@ export default function MotorStartingAnalysis() {
 
             {r.tAccel !== null && (
               <div className="bg-muted/20 border border-border rounded-xl p-4">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Estimated Acceleration Time (NEMA MG1-12.43)</p>
+                <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Estimated Acceleration Time (NEMA MG1-12.43)</p>
                 <p className="font-mono font-bold text-xl text-primary mt-1">{fmt2(r.tAccel)} s</p>
                 <p className="text-xs text-muted-foreground mt-1">WK² = {WK2} lb·ft² × {fmt1(1800)} RPM / (308 × {fmt1(r.T_start_lbft - r.T_rated_lbft)} lb·ft avg accelerating torque)</p>
               </div>
@@ -423,25 +423,25 @@ export default function MotorStartingAnalysis() {
             filename={`motor-starting-${HP}hp-${V}v-${nemaCode}`}
             structuredOutput={motorStructured}
           >
-            <p className="text-[11px] text-muted-foreground mb-3">
+            <p className="text-[13px] text-muted-foreground mb-3">
               Induction motor line current (% of FLA) during starting vs. % synchronous speed, plotted for every starting method. Lower curves mean less voltage dip and less stress on the bus.
             </p>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={motorChartData} margin={{ top: 4, right: 20, left: 0, bottom: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="speed_pct" stroke="#6b7280" tick={{ fontSize: 11 }}
-                  label={{ value: "% Synchronous Speed", position: "insideBottom", offset: -8, fontSize: 11, fill: "#6b7280" }}
+                  label={{ value: "% Synchronous Speed", position: "insideBottom", offset: -8, fontSize: 12.5, fill: "#6b7280" }}
                   tickFormatter={v => `${v}%`} />
                 <YAxis stroke="#6b7280" tick={{ fontSize: 11 }}
-                  label={{ value: "Current (% FLA)", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
+                  label={{ value: "Current (% FLA)", angle: -90, position: "insideLeft", fontSize: 12.5, fill: "#6b7280" }} />
                 <Tooltip
                   contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #f97316", borderRadius: 8, fontSize: 11 }}
                   formatter={(val: number, name: string) => [`${val.toFixed(1)}% FLA`, name]}
                   labelFormatter={v => `${v}% speed`}
                 />
-                <Legend wrapperStyle={{ fontSize: 10, paddingTop: 8 }} />
+                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 8 }} />
                 <ReferenceLine y={100} stroke="#ffffff20" strokeDasharray="4 3" strokeWidth={1}
-                  label={{ value: "FLA", fontSize: 9, fill: "#ffffff50", position: "insideTopRight" }} />
+                  label={{ value: "FLA", fontSize: 12.5, fill: "#ffffff50", position: "insideTopRight" }} />
                 {[
                   { key: "DOL", color: "#ef4444", dash: ""        },
                   { key: "SD",  color: "#22c55e", dash: ""        },
@@ -466,7 +466,7 @@ export default function MotorStartingAnalysis() {
                 ))}
               </LineChart>
             </ResponsiveContainer>
-            <p className="text-[10px] text-muted-foreground mt-2 text-center">
+            <p className="text-[13px] text-muted-foreground mt-2 text-center">
               Bold line = your selected method ({meth.key}). All other methods shown at 55% opacity for comparison.
             </p>
           </ChartExportPanel>

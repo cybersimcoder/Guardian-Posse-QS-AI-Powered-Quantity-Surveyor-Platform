@@ -106,14 +106,14 @@ export default function LoadTestCalculator() {
                 <input type="number" min={1} value={rps} onChange={e => setRps(parseInt(e.target.value) || 1)}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-xl font-mono font-bold text-foreground outline-none focus:border-cyan-500/50" />
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">Requests per second</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Requests per second</p>
             </div>
           ) : (
             <div className="rounded-xl border border-border bg-card p-5">
               <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Virtual Users (N)</label>
               <input type="number" min={1} value={concurrency} onChange={e => setConcurrency(parseInt(e.target.value) || 1)}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-xl font-mono font-bold text-foreground outline-none focus:border-cyan-500/50 mt-2" />
-              <p className="text-[10px] text-muted-foreground mt-1">Concurrent users in system</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Concurrent users in system</p>
             </div>
           )}
 
@@ -124,7 +124,7 @@ export default function LoadTestCalculator() {
                 className="flex-1 bg-background border border-border rounded-lg px-3 py-2.5 text-xl font-mono font-bold text-foreground outline-none focus:border-cyan-500/50" />
               <span className="text-sm text-muted-foreground font-mono">ms</span>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">Server response time</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Server response time</p>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-5">
@@ -134,7 +134,7 @@ export default function LoadTestCalculator() {
                 className="flex-1 bg-background border border-border rounded-lg px-3 py-2.5 text-xl font-mono font-bold text-foreground outline-none focus:border-cyan-500/50" />
               <span className="text-sm text-muted-foreground font-mono">ms</span>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">Idle time between requests</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Idle time between requests</p>
           </div>
 
           {/* Result */}
@@ -143,13 +143,13 @@ export default function LoadTestCalculator() {
               <>
                 <p className="text-xs font-mono text-cyan-400 uppercase tracking-wider">Concurrent Users Needed</p>
                 <p className={`text-4xl font-display font-bold mt-1 ${statusColor(calcConcurrency)}`}>{calcConcurrency}</p>
-                <p className="text-[10px] text-muted-foreground mt-1">virtual users in-flight</p>
+                <p className="text-[13px] text-muted-foreground mt-1">virtual users in-flight</p>
               </>
             ) : (
               <>
                 <p className="text-xs font-mono text-cyan-400 uppercase tracking-wider">Max RPS (Throughput)</p>
                 <p className={`text-4xl font-display font-bold mt-1 ${statusColor(calcRps)}`}>{calcRps}</p>
-                <p className="text-[10px] text-muted-foreground mt-1">requests per second</p>
+                <p className="text-[13px] text-muted-foreground mt-1">requests per second</p>
               </>
             )}
           </div>

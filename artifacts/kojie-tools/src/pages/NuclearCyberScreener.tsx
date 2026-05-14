@@ -177,7 +177,7 @@ export default function NuclearCyberScreener() {
               <button
                 key={sys.id}
                 onClick={() => setActiveSystem(sys.id)}
-                className={`w-full text-left rounded-lg border p-3 text-[11px] font-mono transition-colors ${activeSystem === sys.id ? "border-primary bg-primary/10" : "border-border/40 hover:bg-muted/20"}`}
+                className={`w-full text-left rounded-lg border p-3 text-[13px] font-mono transition-colors ${activeSystem === sys.id ? "border-primary bg-primary/10" : "border-border/40 hover:bg-muted/20"}`}
               >
                 <div className="text-foreground font-bold truncate">{sys.name}</div>
                 <div className="text-muted-foreground">{sys.type}</div>
@@ -199,12 +199,12 @@ export default function NuclearCyberScreener() {
               <h2 className="text-xs font-bold uppercase tracking-widest text-primary">System Identification</h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] text-muted-foreground mb-1 block">System Name / Tag</label>
+                  <label className="text-[13px] text-muted-foreground mb-1 block">System Name / Tag</label>
                   <input value={curSys.name} onChange={e => updateField(curSys.id, "name", e.target.value)}
                     className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground mb-1 block">System Type</label>
+                  <label className="text-[13px] text-muted-foreground mb-1 block">System Type</label>
                   <input value={curSys.type} onChange={e => updateField(curSys.id, "type", e.target.value)}
                     className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                     placeholder="e.g. PLC, DCS, SCADA Server, Engineering Workstation" />
@@ -219,16 +219,16 @@ export default function NuclearCyberScreener() {
                 return (
                   <div key={q.id} className={`rounded-xl border p-4 space-y-2 ${ans === true ? "border-orange-400/40 bg-orange-400/5" : ans === false ? "border-green-400/20 bg-green-400/5" : "border-border/40"}`}>
                     <div className="flex items-start gap-3">
-                      <span className="text-[10px] font-mono text-primary shrink-0 mt-0.5">{q.id}</span>
+                      <span className="text-[13px] font-mono text-primary shrink-0 mt-0.5">{q.id}</span>
                       <div className="flex-1">
-                        <p className="text-[11px] text-foreground leading-relaxed">{q.text}</p>
-                        <p className="text-[10px] text-muted-foreground/60 mt-1">{q.cite}</p>
+                        <p className="text-[13px] text-foreground leading-relaxed">{q.text}</p>
+                        <p className="text-[13px] text-muted-foreground/60 mt-1">{q.cite}</p>
                       </div>
                     </div>
                     <div className="flex gap-2 ml-7">
                       {[true, false, null].map(v => (
                         <button key={String(v)} onClick={() => updateAnswer(curSys.id, q.id, v)}
-                          className={`px-4 py-1.5 rounded text-[11px] font-mono border transition-colors ${ans === v ? (v === true ? "bg-orange-400/20 border-orange-400 text-orange-400" : v === false ? "bg-green-400/20 border-green-400 text-green-400" : "bg-muted/20 border-border text-muted-foreground") : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
+                          className={`px-4 py-1.5 rounded text-[13px] font-mono border transition-colors ${ans === v ? (v === true ? "bg-orange-400/20 border-orange-400 text-orange-400" : v === false ? "bg-green-400/20 border-green-400 text-green-400" : "bg-muted/20 border-border text-muted-foreground") : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
                           {v === true ? "YES" : v === false ? "NO" : "N/A"}
                         </button>
                       ))}
@@ -246,10 +246,10 @@ export default function NuclearCyberScreener() {
 
                 {curResult.isCDA ? (
                   <>
-                    <p className="text-[11px] text-muted-foreground">System "{curSys.name}" qualifies as a Critical Digital Asset under 10 CFR 73.54(a)(1). The following controls are required per NRC RG 5.71 §C.4 for Security Level {curResult.securityLevel}:</p>
+                    <p className="text-[13px] text-muted-foreground">System "{curSys.name}" qualifies as a Critical Digital Asset under 10 CFR 73.54(a)(1). The following controls are required per NRC RG 5.71 §C.4 for Security Level {curResult.securityLevel}:</p>
                     <div className="space-y-2">
                       {curResult.controls.map(c => (
-                        <div key={c.name} className="flex items-start gap-2 text-[10px] font-mono">
+                        <div key={c.name} className="flex items-start gap-2 text-[13px] font-mono">
                           <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5 text-orange-400" />
                           <div>
                             <span className="text-foreground font-bold">{c.name}: </span>
@@ -258,11 +258,11 @@ export default function NuclearCyberScreener() {
                         </div>
                       ))}
                     </div>
-                    <div className="flex items-start gap-2 mt-2 text-[10px] text-orange-400 border border-orange-400/30 rounded p-2 bg-orange-400/5">
+                    <div className="flex items-start gap-2 mt-2 text-[13px] text-orange-400 border border-orange-400/30 rounded p-2 bg-orange-400/5">
                       <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
                       This system must be included in the facility Cyber Security Plan and assessed per NEI 13-10 Rev 6. Changes to this system require NRC notification per 10 CFR 73.54(c).
                     </div>
-                    <button className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
+                    <button className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-1.5 hover:bg-muted/20 transition-colors"
                       onClick={() => {
                         const txt = `10 CFR 73.54 CDA Screening Result\nSystem: ${curSys.name} (${curSys.type})\nDetermination: ${cdaLabel(curResult.securityLevel, curResult.isCDA)}\nTrigger Criteria: ${curResult.triggeredQuestions.join("; ")}\nRequired Controls: ${curResult.controls.map(c => c.name).join(", ")}\nRegulatory Basis: 10 CFR 73.54 / NRC RG 5.71 / NEI 08-09 Rev 6\n${PLATFORM_URL}/kojie-tools/nuclear-cyber-screener`;
                         navigator.clipboard.writeText(txt);
@@ -271,7 +271,7 @@ export default function NuclearCyberScreener() {
                     </button>
                   </>
                 ) : (
-                  <div className="flex items-start gap-2 text-[11px] text-green-400">
+                  <div className="flex items-start gap-2 text-[13px] text-green-400">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     <p>System does not meet CDA criteria under 10 CFR 73.54(a)(1). Document this determination with the screening record for regulatory audit trail. Re-screen if system function or connectivity changes.</p>
                   </div>
@@ -289,7 +289,7 @@ export default function NuclearCyberScreener() {
           REGULATORY REFERENCE — 10 CFR 73.54 / NRC RG 5.71 / NEI 08-09 / NEI 13-10
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-3">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-3">
             <div>
               <p className="text-foreground font-bold mb-1">10 CFR 73.54 — Protection of Digital Computer and Communication Systems</p>
               <p>Requires nuclear power plant licensees to provide high assurance that digital CDAs are adequately protected against cyber attacks up to and including the design basis threat.</p>

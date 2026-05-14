@@ -456,32 +456,32 @@ export default function DacCalculator() {
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1 col-span-2">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Facility / Project</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Facility / Project</label>
                   <input value={facility} onChange={e => setFacility(e.target.value)} placeholder="e.g. KUMC Smith-East Lab, Level 3"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Survey Location</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Survey Location</label>
                   <input value={location} onChange={e => setLocation(e.target.value)} placeholder="Room 3017 / Hot Cell"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Survey Date</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Survey Date</label>
                   <input type="date" value={surveyDate} onChange={e => setSurveyDate(e.target.value)}
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">HP / Sampler</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">HP / Sampler</label>
                   <input value={samplerName} onChange={e => setSamplerName(e.target.value)} placeholder="Radiation Surveyor"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Sample Duration (min)</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Sample Duration (min)</label>
                   <input value={sampleDuration} onChange={e => setSampleDuration(e.target.value)} placeholder="e.g. 480" type="number" min="0"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Flow Rate (L/min)</label>
+                  <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Flow Rate (L/min)</label>
                   <input value={flowRate} onChange={e => setFlowRate(e.target.value)} placeholder="e.g. 2.0" type="number" min="0" step="0.1"
                     className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40" />
                 </div>
@@ -502,20 +502,20 @@ export default function DacCalculator() {
                   </h2>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Gross Alpha Concentration</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Gross Alpha Concentration</label>
                     <ConcInput value={alphaConc} onChange={setAlphaConc} unit={alphaConcUnit} onUnit={setAlphaConcUnit} testId="alpha-conc-input" />
                     {alphaConcUnit === "cpm" && (
-                      <p className="text-[10px] text-yellow-400">* cpm assumes 100% counting efficiency. Divide by detector efficiency before using, or enter net dpm/mL directly.</p>
+                      <p className="text-[13px] text-yellow-400">* cpm assumes 100% counting efficiency. Divide by detector efficiency before using, or enter net dpm/mL directly.</p>
                     )}
                     {alphaUciMl > 0 && alphaConcUnit !== "uCi/mL" && (
-                      <p className="text-[10px] text-muted-foreground">= {fmtSci(alphaUciMl)} μCi/mL</p>
+                      <p className="text-[13px] text-muted-foreground">= {fmtSci(alphaUciMl)} μCi/mL</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Alpha Isotopes Present</label>
-                      <button onClick={() => setShowAlphaNotes(v => !v)} className="text-[10px] text-primary/60 hover:text-primary flex items-center gap-1">
+                      <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Alpha Isotopes Present</label>
+                      <button onClick={() => setShowAlphaNotes(v => !v)} className="text-[13px] text-primary/60 hover:text-primary flex items-center gap-1">
                         <Info className="w-3 h-3" /> {showAlphaNotes ? "Hide" : "Show"} DAC values
                       </button>
                     </div>
@@ -528,20 +528,20 @@ export default function DacCalculator() {
                             className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer border text-xs transition-colors ${checked ? "bg-red-500/10 border-red-500/30 text-red-300" : "bg-background/30 border-border text-muted-foreground hover:border-red-500/20"}`}>
                             <input type="checkbox" checked={checked} onChange={() => toggleAlpha(n.symbol)} className="accent-red-400 w-3 h-3 shrink-0" />
                             <span className="font-mono font-bold">{n.symbol}</span>
-                            {showAlphaNotes && <span className="text-[9px] text-muted-foreground font-mono">{fmtSci(n.dac)}</span>}
-                            {isLimiting && alphaMethod === "conservative" && <span className="text-[9px] text-red-400 font-bold ml-auto">LIMIT</span>}
+                            {showAlphaNotes && <span className="text-[13px] text-muted-foreground font-mono">{fmtSci(n.dac)}</span>}
+                            {isLimiting && alphaMethod === "conservative" && <span className="text-[13px] text-red-400 font-bold ml-auto">LIMIT</span>}
                           </label>
                         );
                       })}
                     </div>
                     {selectedAlpha.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground/60 italic">Select which alpha isotopes are known or suspected present.</p>
+                      <p className="text-[13px] text-muted-foreground/60 italic">Select which alpha isotopes are known or suspected present.</p>
                     )}
                   </div>
 
                   {/* Method */}
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Calculation Method</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Calculation Method</label>
                     <div className="flex gap-2">
                       {(["conservative", "equal"] as CalcMethod[]).map(m => (
                         <button key={m} onClick={() => setAlphaMethod(m)}
@@ -550,7 +550,7 @@ export default function DacCalculator() {
                         </button>
                       ))}
                     </div>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       {alphaMethod === "conservative"
                         ? "All gross alpha activity assigned to isotope with lowest DAC (most protective). Standard HP practice when isotopic ratios are unknown."
                         : "Gross alpha divided equally among selected isotopes. Use only when source term supports an equal mix assumption."}
@@ -584,20 +584,20 @@ export default function DacCalculator() {
                   </h2>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Gross Beta/Gamma Concentration</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Gross Beta/Gamma Concentration</label>
                     <ConcInput value={bgConc} onChange={setBgConc} unit={bgConcUnit} onUnit={setBgConcUnit} testId="bg-conc-input" />
                     {bgConcUnit === "cpm" && (
-                      <p className="text-[10px] text-yellow-400">* cpm assumes 100% counting efficiency. Divide by detector efficiency before using, or enter net dpm/mL directly.</p>
+                      <p className="text-[13px] text-yellow-400">* cpm assumes 100% counting efficiency. Divide by detector efficiency before using, or enter net dpm/mL directly.</p>
                     )}
                     {bgUciMl > 0 && bgConcUnit !== "uCi/mL" && (
-                      <p className="text-[10px] text-muted-foreground">= {fmtSci(bgUciMl)} μCi/mL</p>
+                      <p className="text-[13px] text-muted-foreground">= {fmtSci(bgUciMl)} μCi/mL</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Beta/Gamma Isotopes Present</label>
-                      <button onClick={() => setShowBGNotes(v => !v)} className="text-[10px] text-primary/60 hover:text-primary flex items-center gap-1">
+                      <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Beta/Gamma Isotopes Present</label>
+                      <button onClick={() => setShowBGNotes(v => !v)} className="text-[13px] text-primary/60 hover:text-primary flex items-center gap-1">
                         <Info className="w-3 h-3" /> {showBGNotes ? "Hide" : "Show"} DAC values
                       </button>
                     </div>
@@ -610,20 +610,20 @@ export default function DacCalculator() {
                             className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer border text-xs transition-colors ${checked ? (n.type === "beta" ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-300" : "bg-cyan-500/10 border-cyan-500/30 text-cyan-300") : "bg-background/30 border-border text-muted-foreground hover:border-cyan-500/20"}`}>
                             <input type="checkbox" checked={checked} onChange={() => toggleBG(n.symbol)} className={`w-3 h-3 shrink-0 ${n.type === "beta" ? "accent-yellow-400" : "accent-cyan-400"}`} />
                             <span className={`font-mono font-bold ${T_COLOR[n.type]}`}>{n.symbol}</span>
-                            {showBGNotes && <span className="text-[9px] text-muted-foreground font-mono">{fmtSci(n.dac)}</span>}
-                            {isLimiting && bgMethod === "conservative" && <span className="text-[9px] text-cyan-400 font-bold ml-auto">LIMIT</span>}
+                            {showBGNotes && <span className="text-[13px] text-muted-foreground font-mono">{fmtSci(n.dac)}</span>}
+                            {isLimiting && bgMethod === "conservative" && <span className="text-[13px] text-cyan-400 font-bold ml-auto">LIMIT</span>}
                           </label>
                         );
                       })}
                     </div>
                     {selectedBG.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground/60 italic">Select which beta/gamma isotopes are known or suspected present.</p>
+                      <p className="text-[13px] text-muted-foreground/60 italic">Select which beta/gamma isotopes are known or suspected present.</p>
                     )}
                   </div>
 
                   {/* Method */}
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Calculation Method</label>
+                    <label className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Calculation Method</label>
                     <div className="flex gap-2">
                       {(["conservative", "equal"] as CalcMethod[]).map(m => (
                         <button key={m} onClick={() => setBgMethod(m)}
@@ -632,7 +632,7 @@ export default function DacCalculator() {
                         </button>
                       ))}
                     </div>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[13px] text-muted-foreground">
                       {bgMethod === "conservative"
                         ? "All gross beta/gamma activity assigned to isotope with lowest DAC (most protective). Standard HP practice when isotopic ratios are unknown."
                         : "Gross beta/gamma divided equally among selected isotopes."}
@@ -728,12 +728,12 @@ export default function DacCalculator() {
               {totalFraction > 0 && (
                 <div className="bg-background/40 rounded-xl p-3 border border-border text-xs space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground font-mono uppercase tracking-wide text-[10px]">Minimum required APF</span>
+                    <span className="text-muted-foreground font-mono uppercase tracking-wide text-[13px]">Minimum required APF</span>
                     <span className={`font-mono font-bold text-lg ${totalFraction > 1000 ? "text-red-400" : totalFraction > 1 ? "text-yellow-400" : "text-primary"}`}>
                       {totalFraction < 1 ? "< 1" : `≥ ${Math.ceil(totalFraction).toLocaleString()}`}
                     </span>
                   </div>
-                  {recResp && <div className="p-2 rounded-lg bg-primary/5 border border-primary/20 text-[10px]"><span className="text-primary font-bold">Recommended: </span>{recResp.name} (APF {recResp.apf.toLocaleString()})</div>}
+                  {recResp && <div className="p-2 rounded-lg bg-primary/5 border border-primary/20 text-[13px]"><span className="text-primary font-bold">Recommended: </span>{recResp.name} (APF {recResp.apf.toLocaleString()})</div>}
                 </div>
               )}
 
@@ -762,13 +762,13 @@ export default function DacCalculator() {
                   <ChevronDown className="absolute right-2.5 top-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border font-bold ${respiratorAdequate ? "bg-primary/10 border-primary/30 text-primary" : "bg-red-500/10 border-red-500/30 text-red-400"}`}>APF = {respirator.apf.toLocaleString()}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground">{respirator.filterType}</span>
-                  {respirator.alphaOk && <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400">α OK</span>}
-                  {respirator.htoOk   && <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">HTO OK</span>}
-                  {!respirator.htoOk && respiratorId !== "none" && <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400">No HTO</span>}
+                  <span className={`text-[13px] font-mono px-2 py-0.5 rounded-full border font-bold ${respiratorAdequate ? "bg-primary/10 border-primary/30 text-primary" : "bg-red-500/10 border-red-500/30 text-red-400"}`}>APF = {respirator.apf.toLocaleString()}</span>
+                  <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground">{respirator.filterType}</span>
+                  {respirator.alphaOk && <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400">α OK</span>}
+                  {respirator.htoOk   && <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">HTO OK</span>}
+                  {!respirator.htoOk && respiratorId !== "none" && <span className="text-[13px] font-mono px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400">No HTO</span>}
                 </div>
-                <p className="text-[10px] text-muted-foreground">{respirator.notes}</p>
+                <p className="text-[13px] text-muted-foreground">{respirator.notes}</p>
               </div>
 
               {respWarnings.map((w, i) => (
@@ -781,7 +781,7 @@ export default function DacCalculator() {
               {totalFraction > 0 && respiratorId !== "none" && (
                 <div className="bg-background/40 rounded-xl p-3 border border-border text-xs space-y-1">
                   <div className="flex justify-between"><span className="text-muted-foreground">Unprotected Σ(C/DAC)</span><span className="font-mono">{fmtSci(totalFraction)}</span></div>
-                  <div className="flex justify-center text-[10px] text-muted-foreground/40">─── ÷ APF ({apf.toLocaleString()}) ───</div>
+                  <div className="flex justify-center text-[13px] text-muted-foreground/40">─── ÷ APF ({apf.toLocaleString()}) ───</div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Effective fraction (facepiece)</span><span className={`font-mono font-bold ${effectiveFraction >= 1 ? "text-red-400" : "text-primary"}`}>{fmtSci(effectiveFraction)}</span></div>
                 </div>
               )}
@@ -806,7 +806,7 @@ export default function DacCalculator() {
                     <div className="relative w-28 shrink-0">
                       <input value={w.hoursInArea} onChange={e => updateWorker(w.id, "hoursInArea", e.target.value)} type="number" min="0" step="0.25"
                         className="w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground pr-9" />
-                      <span className="absolute right-2.5 top-2.5 text-[10px] text-muted-foreground">hrs</span>
+                      <span className="absolute right-2.5 top-2.5 text-[13px] text-muted-foreground">hrs</span>
                     </div>
                     {workers.length > 1 && (
                       <button onClick={() => removeWorker(w.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
@@ -841,7 +841,7 @@ export default function DacCalculator() {
                     <div className={`h-full rounded-full ${totalFraction >= 1 ? "bg-red-500" : totalFraction >= 0.1 ? "bg-yellow-400" : "bg-primary"}`}
                       style={{ width: `${Math.min(totalFraction * 100, 100)}%` }} />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-muted-foreground"><span>0</span><span>0.1</span><span>0.5</span><span>1.0 DAC</span></div>
+                  <div className="flex justify-between text-[13px] font-mono text-muted-foreground"><span>0</span><span>0.1</span><span>0.5</span><span>1.0 DAC</span></div>
                 </div>
               )}
 
@@ -851,14 +851,14 @@ export default function DacCalculator() {
                   {alphaCalc.fraction > 0 && (
                     <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-red-500/10 border border-red-500/20">
                       <span className="text-red-400 font-mono font-bold">α Alpha</span>
-                      <span className="text-muted-foreground text-[10px]">{alphaMethod === "conservative" && alphaCalc.limitingNuclide ? `via ${alphaCalc.limitingNuclide.symbol}` : "equal split"}</span>
+                      <span className="text-muted-foreground text-[13px]">{alphaMethod === "conservative" && alphaCalc.limitingNuclide ? `via ${alphaCalc.limitingNuclide.symbol}` : "equal split"}</span>
                       <span className="font-mono font-bold text-red-400">{fmtSci(alphaCalc.fraction)}</span>
                     </div>
                   )}
                   {bgCalc.fraction > 0 && (
                     <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
                       <span className="text-cyan-400 font-mono font-bold">β/γ Beta/Gamma</span>
-                      <span className="text-muted-foreground text-[10px]">{bgMethod === "conservative" && bgCalc.limitingNuclide ? `via ${bgCalc.limitingNuclide.symbol}` : "equal split"}</span>
+                      <span className="text-muted-foreground text-[13px]">{bgMethod === "conservative" && bgCalc.limitingNuclide ? `via ${bgCalc.limitingNuclide.symbol}` : "equal split"}</span>
                       <span className="font-mono font-bold text-cyan-400">{fmtSci(bgCalc.fraction)}</span>
                     </div>
                   )}
@@ -881,13 +881,13 @@ export default function DacCalculator() {
                 <h3 className="text-sm font-bold">Isotopes Noted as Present</h3>
                 {selectedAlpha.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[10px] font-mono text-red-400 uppercase tracking-wider">Alpha</p>
+                    <p className="text-[13px] font-mono text-red-400 uppercase tracking-wider">Alpha</p>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedAlphaNuclides.map(n => (
                         <span key={n.symbol} className={`text-xs font-mono px-2 py-0.5 rounded-full border ${alphaCalc.limitingNuclide?.symbol === n.symbol && alphaMethod === "conservative" ? "bg-red-500/20 border-red-500/40 text-red-300 font-bold" : "bg-red-500/5 border-red-500/20 text-red-400"}`}>
                           {n.symbol}
                           {alphaCalc.limitingNuclide?.symbol === n.symbol && alphaMethod === "conservative" && " ★"}
-                          <span className="text-[9px] text-muted-foreground ml-1">{fmtSci(n.dac)}</span>
+                          <span className="text-[13px] text-muted-foreground ml-1">{fmtSci(n.dac)}</span>
                         </span>
                       ))}
                     </div>
@@ -895,19 +895,19 @@ export default function DacCalculator() {
                 )}
                 {selectedBG.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">Beta / Gamma</p>
+                    <p className="text-[13px] font-mono text-cyan-400 uppercase tracking-wider">Beta / Gamma</p>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedBGNuclides.map(n => (
                         <span key={n.symbol} className={`text-xs font-mono px-2 py-0.5 rounded-full border ${bgCalc.limitingNuclide?.symbol === n.symbol && bgMethod === "conservative" ? "bg-cyan-500/20 border-cyan-500/40 text-cyan-200 font-bold" : `${T_BG[n.type]} ${T_COLOR[n.type]}`}`}>
                           {n.symbol}
                           {bgCalc.limitingNuclide?.symbol === n.symbol && bgMethod === "conservative" && " ★"}
-                          <span className="text-[9px] text-muted-foreground ml-1">{fmtSci(n.dac)}</span>
+                          <span className="text-[13px] text-muted-foreground ml-1">{fmtSci(n.dac)}</span>
                         </span>
                       ))}
                     </div>
                   </div>
                 )}
-                <p className="text-[10px] text-muted-foreground">★ = limiting isotope used for conservative calculation. All isotopes documented in the printed report.</p>
+                <p className="text-[13px] text-muted-foreground">★ = limiting isotope used for conservative calculation. All isotopes documented in the printed report.</p>
               </div>
             )}
 
@@ -917,11 +917,11 @@ export default function DacCalculator() {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[9px]">Worker</th>
-                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[9px]">Hrs</th>
-                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[9px]">Unprotected DAC-hrs</th>
-                    {respiratorId !== "none" && <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[9px]">Adj. DAC-hrs (APF {apf.toLocaleString()})</th>}
-                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[9px]">% ALI</th>
+                    <th className="text-left font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[13px]">Worker</th>
+                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[13px]">Hrs</th>
+                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[13px]">Unprotected DAC-hrs</th>
+                    {respiratorId !== "none" && <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[13px]">Adj. DAC-hrs (APF {apf.toLocaleString()})</th>}
+                    <th className="text-right font-mono text-muted-foreground pb-2 uppercase tracking-wide text-[13px]">% ALI</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -955,9 +955,9 @@ export default function DacCalculator() {
                 { label: "Airborne RA Area?", value: totalFraction > 0 ? (isARA ? "YES" : "No") : "—", color: isARA ? "text-red-400" : "text-primary", sub: "≥ 0.1 DAC triggers posting" },
               ].map(s => (
                 <div key={s.label} className="bg-card border border-border rounded-xl p-3">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{s.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{s.label}</p>
                   <p className={`text-xl font-display font-bold ${s.color}`}>{s.value}</p>
-                  <p className="text-[10px] text-muted-foreground">{s.sub}</p>
+                  <p className="text-[13px] text-muted-foreground">{s.sub}</p>
                 </div>
               ))}
             </div>
@@ -1021,11 +1021,11 @@ export default function DacCalculator() {
             {inputMode === "field" && (
               <div className="px-4 py-3 border-b border-border">
                 <div className="font-bold mb-2">Air Sample Measurements</div>
-                <table className="w-full text-[11px]">
+                <table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-b border-border">
                       {["Channel","Gross Reading","Unit","Method","Limiting Isotope","10 CFR 835 DAC","DAC Fraction"].map(h => (
-                        <th key={h} className="text-left font-mono text-muted-foreground pb-1.5 pr-3 uppercase tracking-wide text-[9px]">{h}</th>
+                        <th key={h} className="text-left font-mono text-muted-foreground pb-1.5 pr-3 uppercase tracking-wide text-[13px]">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1057,7 +1057,7 @@ export default function DacCalculator() {
 
                 {/* Isotopes noted */}
                 {(selectedAlpha.length > 0 || selectedBG.length > 0) && (
-                  <div className="mt-3 space-y-1 text-[11px]">
+                  <div className="mt-3 space-y-1 text-[13px]">
                     <p className="font-bold text-foreground">Isotopes Noted as Present (source term / process knowledge)</p>
                     {selectedAlpha.length > 0 && <p><span className="text-red-400 font-bold">Alpha: </span>{selectedAlphaNuclides.map(n => `${n.symbol} (DAC ${fmtSci(n.dac)} μCi/mL)${alphaCalc.limitingNuclide?.symbol === n.symbol && alphaMethod === "conservative" ? " ← limiting" : ""}`).join(" | ")}</p>}
                     {selectedBG.length > 0 && <p><span className="text-cyan-400 font-bold">Beta/Gamma: </span>{selectedBGNuclides.map(n => `${n.symbol} (DAC ${fmtSci(n.dac)} μCi/mL)${bgCalc.limitingNuclide?.symbol === n.symbol && bgMethod === "conservative" ? " ← limiting" : ""}`).join(" | ")}</p>}
@@ -1070,11 +1070,11 @@ export default function DacCalculator() {
             {inputMode === "analytical" && (
               <div className="px-4 py-3 border-b border-border">
                 <div className="font-bold mb-2">Nuclide Measurements (Analytical)</div>
-                <table className="w-full text-[11px]">
+                <table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-b border-border">
                       {["Isotope","Type","Measured Conc.","Unit","10 CFR 835 DAC (μCi/mL)","C_i / DAC_i"].map(h => (
-                        <th key={h} className="text-left font-mono text-muted-foreground pb-1.5 pr-3 uppercase tracking-wide text-[9px]">{h}</th>
+                        <th key={h} className="text-left font-mono text-muted-foreground pb-1.5 pr-3 uppercase tracking-wide text-[13px]">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1082,7 +1082,7 @@ export default function DacCalculator() {
                     {analyticalRows.map(({ row, nuclide, fraction }) => (
                       <tr key={row.id} className="border-b border-border/30">
                         <td className="py-1.5 pr-3 font-bold">{nuclide.symbol}</td>
-                        <td className={`py-1.5 pr-3 font-mono uppercase text-[10px] ${T_COLOR[nuclide.type]}`}>{nuclide.type}</td>
+                        <td className={`py-1.5 pr-3 font-mono uppercase text-[13px] ${T_COLOR[nuclide.type]}`}>{nuclide.type}</td>
                         <td className="py-1.5 pr-3 font-mono">{row.concInput || "—"}</td>
                         <td className="py-1.5 pr-3 font-mono text-muted-foreground">{row.concUnit}</td>
                         <td className="py-1.5 pr-3 font-mono text-muted-foreground">{fmtSci(nuclide.dac)}</td>
@@ -1101,7 +1101,7 @@ export default function DacCalculator() {
             {/* Respirator */}
             <div className="px-4 py-3 border-b border-border">
               <div className="font-bold mb-2">Respiratory Protection</div>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-[11px]">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-1 text-[13px]">
                 {[
                   ["Respirator Type", respirator.name],
                   ["APF", apf.toLocaleString()],
@@ -1117,18 +1117,18 @@ export default function DacCalculator() {
                 ))}
               </div>
               {respWarnings.map((w, i) => (
-                <p key={i} className={`text-[10px] font-bold mt-1 ${w.level === "error" ? "text-red-400" : "text-yellow-400"}`}>⚠ {w.msg}</p>
+                <p key={i} className={`text-[13px] font-bold mt-1 ${w.level === "error" ? "text-red-400" : "text-yellow-400"}`}>⚠ {w.msg}</p>
               ))}
             </div>
 
             {/* Worker table */}
             <div className="px-4 py-3 border-b border-border">
               <div className="font-bold mb-2">DAC-Hour Calculations (per worker)</div>
-              <table className="w-full text-[11px]">
+              <table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-b border-border">
                     {["Worker / Badge ID","Time (hrs)","Unprotected DAC-hrs", respiratorId !== "none" ? `Adj. DAC-hrs (APF ${apf})` : null,"% ALI","Status"].filter(Boolean).map(h => (
-                      <th key={h!} className="text-left font-mono text-muted-foreground pb-1.5 pr-4 uppercase tracking-wide text-[9px]">{h}</th>
+                      <th key={h!} className="text-left font-mono text-muted-foreground pb-1.5 pr-4 uppercase tracking-wide text-[13px]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1140,7 +1140,7 @@ export default function DacCalculator() {
                       <td className="py-1.5 pr-4 font-mono">{fmtDACh(w.dach)}</td>
                       {respiratorId !== "none" && <td className="py-1.5 pr-4 font-mono font-bold">{fmtDACh(w.dachAdj)}</td>}
                       <td className="py-1.5 pr-4 font-mono">{(respiratorId !== "none" ? w.pctALIAdj : w.pctALI).toFixed(4)}%</td>
-                      <td className="py-1.5 font-mono font-bold text-[10px]">{
+                      <td className="py-1.5 font-mono font-bold text-[13px]">{
                         (respiratorId !== "none" ? w.dachAdj : w.dach) >= ACTION ? "ACTION LEVEL"
                         : (respiratorId !== "none" ? w.dachAdj : w.dach) >= INVEST ? "INVESTIGATION"
                         : (respiratorId !== "none" ? w.dachAdj : w.dach) >= ARA_DACH ? "MONITOR"
@@ -1160,7 +1160,7 @@ export default function DacCalculator() {
             </div>
 
             {/* Regulatory basis */}
-            <div className="px-4 py-3 border-b border-border text-[11px] space-y-0.5 text-muted-foreground">
+            <div className="px-4 py-3 border-b border-border text-[13px] space-y-0.5 text-muted-foreground">
               <div className="font-bold text-foreground mb-1">Regulatory Basis</div>
               <p>• Mixed airborne DAC = Σ(C_i/DAC_i) per 10 CFR 835.209(c) | DAC values from 10 CFR 835 Appendix A</p>
               {inputMode === "field" && <p>• Conservative method: all gross activity assigned to isotope with lowest DAC (most restrictive). Standard HP practice when isotopic ratios are unknown from HPGe or alpha spec.</p>}
@@ -1171,7 +1171,7 @@ export default function DacCalculator() {
             </div>
 
             {/* Signatures */}
-            <div className="px-4 py-3 grid grid-cols-3 gap-6 text-[11px]">
+            <div className="px-4 py-3 grid grid-cols-3 gap-6 text-[13px]">
               {["HP Surveyor Signature / Date","HP Supervisor Review / Date","RCO Approval / Date"].map(label => (
                 <div key={label} className="space-y-4">
                   <p className="text-muted-foreground">{label}:</p>
@@ -1181,7 +1181,7 @@ export default function DacCalculator() {
             </div>
           </div>
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Generated by Kojie AI — Nuclear Decommissioning Tools · kojie.works · {new Date().toLocaleDateString()}<br />
             Calculation aid only. All results must be verified by a qualified Radiation Protection professional.
           </p>

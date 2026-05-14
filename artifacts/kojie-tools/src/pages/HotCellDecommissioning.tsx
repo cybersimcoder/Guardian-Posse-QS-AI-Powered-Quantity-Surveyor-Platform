@@ -9,8 +9,8 @@ export default function HotCellDecommissioning() {
   const card = "#0f1316";
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
-  const muted = "rgba(255,255,255,0.78)";
-  const mutedHi = "rgba(255,255,255,0.78)";
+  const muted = "rgba(255,255,255,0.88)";
+  const mutedHi = "rgba(255,255,255,0.88)";
   const fg = "#eef2f6";
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.10)";
@@ -273,7 +273,7 @@ export default function HotCellDecommissioning() {
 
           {/* Kicker */}
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(167,139,250,0.10)", border: `1px solid rgba(167,139,250,0.30)`, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(167,139,250,0.10)", border: `1px solid rgba(167,139,250,0.30)`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", fontWeight: 700 }}>
               <Atom style={{ width: 12, height: 12 }} /> NUCLEAR D&amp;D · HOT-CELL SERVICE LINE · v1.0
             </div>
           </div>
@@ -294,8 +294,8 @@ export default function HotCellDecommissioning() {
             {stats.map(s => (
               <div key={s.label} style={{ padding: "14px 14px", background: card, border: `1px solid ${border}`, borderRadius: 10, textAlign: "center" }}>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: gold, lineHeight: 1, marginBottom: 4 }}>{s.v}</div>
-                <div style={{ fontSize: 9.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
-                <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.4 }}>{s.sub}</div>
+                <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{s.label}</div>
+                <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.4 }}>{s.sub}</div>
               </div>
             ))}
           </div>
@@ -303,7 +303,7 @@ export default function HotCellDecommissioning() {
           {/* The six problems */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Six problems we fix on every hot-cell job</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Six problems we fix on every hot-cell job</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -311,13 +311,13 @@ export default function HotCellDecommissioning() {
             {problems.map(p => (
               <div key={p.tag} style={{ padding: "20px 22px", background: card, border: `1px solid ${border}`, borderLeft: `3px solid ${p.tone}`, borderRadius: 12, display: "flex", flexDirection: "column" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                  <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: p.tone, fontWeight: 700, letterSpacing: "0.12em" }}>§ {p.tag}</span>
-                  <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>MATH-VERIFIED</span>
+                  <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: p.tone, fontWeight: 700, letterSpacing: "0.12em" }}>§ {p.tag}</span>
+                  <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.04em" }}>MATH-VERIFIED</span>
                 </div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 700, color: fg, marginBottom: 10, lineHeight: 1.2 }}>{p.title}</div>
                 <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 12px" }}>{p.pain}</p>
                 <p style={{ fontSize: 13, color: fg, lineHeight: 1.6, margin: "0 0 14px", paddingLeft: 12, borderLeft: `2px solid ${p.tone}` }}>
-                  <span style={{ color: p.tone, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.1em", display: "block", marginBottom: 4 }}>HOW WE FIX IT</span>
+                  <span style={{ color: p.tone, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: "0.1em", display: "block", marginBottom: 4 }}>HOW WE FIX IT</span>
                   {p.fix}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
@@ -325,14 +325,14 @@ export default function HotCellDecommissioning() {
                     <button
                       key={t.path}
                       onClick={() => nav(t.path)}
-                      style={{ padding: "5px 10px", borderRadius: 6, background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`, color: mutedHi, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.02em" }}
+                      style={{ padding: "5px 10px", borderRadius: 6, background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`, color: mutedHi, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: "0.02em" }}
                       data-testid={`tool-${t.path.replace(/\//g, "-")}`}
                     >
                       {t.label} →
                     </button>
                   ))}
                 </div>
-                <div style={{ marginTop: "auto", paddingTop: 10, borderTop: `1px dashed ${border}`, fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em" }}>
+                <div style={{ marginTop: "auto", paddingTop: 10, borderTop: `1px dashed ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em" }}>
                   {p.cite}
                 </div>
               </div>
@@ -342,7 +342,7 @@ export default function HotCellDecommissioning() {
           {/* Regulatory framework */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The full regulatory framework that governs the work</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The full regulatory framework that governs the work</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -359,12 +359,12 @@ export default function HotCellDecommissioning() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 12 }}>
               {regulations.map(g => (
                 <div key={g.layer} style={{ padding: "16px 18px", background: card, border: `1px solid ${border}`, borderTop: `3px solid ${g.tone}`, borderRadius: 10 }}>
-                  <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: g.tone, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 12 }}>§ {g.layer}</div>
+                  <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: g.tone, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 12 }}>§ {g.layer}</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {g.refs.map(r => (
                       <div key={r.code} style={{ display: "grid", gridTemplateColumns: "165px 1fr", gap: 10, alignItems: "baseline" }}>
-                        <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.02em", fontWeight: 600 }}>{r.code}</span>
-                        <span style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.45 }}>{r.title}</span>
+                        <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.02em", fontWeight: 600 }}>{r.code}</span>
+                        <span style={{ fontSize: 13, color: mutedHi, lineHeight: 1.45 }}>{r.title}</span>
                       </div>
                     ))}
                   </div>
@@ -376,7 +376,7 @@ export default function HotCellDecommissioning() {
           {/* Calculation stack */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The calculation stack — every formula a hot-cell job actually needs</p>
+            <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The calculation stack — every formula a hot-cell job actually needs</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -394,24 +394,24 @@ export default function HotCellDecommissioning() {
             {/* desktop table-like grid */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 6 }}>
               <div style={{ display: "grid", gridTemplateColumns: "120px 1.4fr 2.2fr 1.6fr 165px", gap: 12, padding: "8px 10px", borderBottom: `1px solid ${border}` }}>
-                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Kind</span>
-                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Name</span>
-                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Formula</span>
-                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>What it does</span>
-                <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase", textAlign: "right" }}>Citation · Tool</span>
+                <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Kind</span>
+                <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Name</span>
+                <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>Formula</span>
+                <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase" }}>What it does</span>
+                <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", textTransform: "uppercase", textAlign: "right" }}>Citation · Tool</span>
               </div>
               {calculations.map((c, i) => (
                 <div key={c.kind + c.name} style={{ display: "grid", gridTemplateColumns: "120px 1.4fr 2.2fr 1.6fr 165px", gap: 12, padding: "12px 10px", background: i % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent", borderRadius: 8, alignItems: "start" }}>
-                  <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.08em" }}>{c.kind}</span>
-                  <span style={{ fontSize: 12, color: fg, fontWeight: 600, lineHeight: 1.4 }}>{c.name}</span>
-                  <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, lineHeight: 1.55, letterSpacing: "0.01em" }}>{c.formula}</span>
-                  <span style={{ fontSize: 11, color: mutedHi, lineHeight: 1.5 }}>{c.what}</span>
+                  <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.08em" }}>{c.kind}</span>
+                  <span style={{ fontSize: 13, color: fg, fontWeight: 600, lineHeight: 1.4 }}>{c.name}</span>
+                  <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, lineHeight: 1.55, letterSpacing: "0.01em" }}>{c.formula}</span>
+                  <span style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.5 }}>{c.what}</span>
                   <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                    <span style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.02em", lineHeight: 1.4 }}>{c.cite}</span>
+                    <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.02em", lineHeight: 1.4 }}>{c.cite}</span>
                     {c.tool && (
                       <button
                         onClick={() => nav(c.tool!.path)}
-                        style={{ background: "transparent", border: "none", color: primary, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, padding: 0, letterSpacing: "0.02em" }}
+                        style={{ background: "transparent", border: "none", color: primary, cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, padding: 0, letterSpacing: "0.02em" }}
                         data-testid={`calc-tool-${c.tool.path.replace(/\//g, "-")}`}
                       >
                         {c.tool.label} →
@@ -424,8 +424,8 @@ export default function HotCellDecommissioning() {
 
             <div style={{ marginTop: 18, padding: "12px 14px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "center", gap: 10 }}>
               <BookOpen style={{ width: 14, height: 14, color: gold, flexShrink: 0 }} />
-              <p style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.6, margin: 0 }}>
-                <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>READING ORDER &nbsp;·&nbsp;</span>
+              <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: 0 }}>
+                <span style={{ color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>READING ORDER &nbsp;·&nbsp;</span>
                 For a clean derivation chain on a hot-cell project, the math runs in this order:
                 <span style={{ color: fg }}> Decay → MDC (static) → MDC (scan) → DCGL_W → DCGL_EMC → Σ Fractions → N (Sign or WRS via Δ/σ) → Activation → Shielding → Dose Rate → Internal → TEDE → Smear → Waste Class → TI/A1·A2 → PSDAR Cost.</span>
                 {" "}Skip a step and you'll re-do the FSS twice.
@@ -442,9 +442,9 @@ export default function HotCellDecommissioning() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 12 }}>
               {deliverables.map(d => (
                 <div key={d.kind} style={{ padding: "16px 18px", background: card, border: `1px solid ${border}`, borderTop: `3px solid ${d.tone}`, borderRadius: 10 }}>
-                  <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: d.tone, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 8 }}>{d.kind}</div>
-                  <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.6, margin: "0 0 10px" }}>{d.what}</p>
-                  <div style={{ fontSize: 9.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em" }}>{d.regs}</div>
+                  <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: d.tone, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 8 }}>{d.kind}</div>
+                  <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 10px" }}>{d.what}</p>
+                  <div style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.04em" }}>{d.regs}</div>
                 </div>
               ))}
             </div>
@@ -466,8 +466,8 @@ export default function HotCellDecommissioning() {
                 { who: "Architect / engineer firms",           ex: "Subbed in for the radiological math when the prime team doesn't have it" },
               ].map(b => (
                 <div key={b.who} style={{ padding: "12px 14px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8 }}>
-                  <div style={{ fontSize: 12.5, color: fg, fontWeight: 600, marginBottom: 4 }}>{b.who}</div>
-                  <div style={{ fontSize: 10.5, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.5 }}>{b.ex}</div>
+                  <div style={{ fontSize: 13, color: fg, fontWeight: 600, marginBottom: 4 }}>{b.who}</div>
+                  <div style={{ fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.5 }}>{b.ex}</div>
                 </div>
               ))}
             </div>
@@ -477,7 +477,7 @@ export default function HotCellDecommissioning() {
           <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 28px", marginBottom: 36 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
               <AlertTriangle style={{ width: 16, height: 16, color: danger }} />
-              <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: danger, fontWeight: 700, letterSpacing: "0.14em" }}>WHAT WE DO NOT DO</span>
+              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: danger, fontWeight: 700, letterSpacing: "0.14em" }}>WHAT WE DO NOT DO</span>
             </div>
             <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.65, margin: 0 }}>
               We do not move drums. We do not run a respirator program. We do not pour shotcrete.
@@ -518,10 +518,10 @@ export default function HotCellDecommissioning() {
 
           {/* Footer authority */}
           <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
               VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
             </p>
-            <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
               MARSSIM · NUREG-1757 · NUREG/CR-6174 · 10 CFR 20 · 10 CFR 50.75 · 10 CFR 50.82 · ASME NQA-1 · EIA-649C
             </p>
           </div>

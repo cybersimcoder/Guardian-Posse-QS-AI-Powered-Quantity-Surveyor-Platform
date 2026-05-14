@@ -217,7 +217,7 @@ export default function Iec62443SlAssessor() {
               >
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-foreground">{zone.name}</span>
-                  <span className="text-[10px] text-muted-foreground">Consequence: {consequenceLabel(zone.consequence)}</span>
+                  <span className="text-[13px] text-muted-foreground">Consequence: {consequenceLabel(zone.consequence)}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
@@ -238,19 +238,19 @@ export default function Iec62443SlAssessor() {
                   {/* Zone metadata */}
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[10px] text-muted-foreground mb-1 block">Zone Name</label>
+                      <label className="text-[13px] text-muted-foreground mb-1 block">Zone Name</label>
                       <input value={zone.name} onChange={e => updateZoneField(zone.id, "name", e.target.value)}
                         className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground mb-1 block">Consequence Level (1–5)</label>
+                      <label className="text-[13px] text-muted-foreground mb-1 block">Consequence Level (1–5)</label>
                       <select value={zone.consequence} onChange={e => updateZoneField(zone.id, "consequence", Number(e.target.value))}
                         className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
                         {[1,2,3,4,5].map(v => <option key={v} value={v}>{v} — {consequenceLabel(v)}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] text-muted-foreground mb-1 block">Description</label>
+                      <label className="text-[13px] text-muted-foreground mb-1 block">Description</label>
                       <input value={zone.description} onChange={e => updateZoneField(zone.id, "description", e.target.value)}
                         className="w-full bg-background border border-border rounded px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                     </div>
@@ -258,7 +258,7 @@ export default function Iec62443SlAssessor() {
 
                   {/* FR matrix */}
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[11px] font-mono">
+                    <table className="w-full text-[13px] font-mono">
                       <thead>
                         <tr className="border-b border-border/40 text-muted-foreground">
                           <th className="text-left py-2 pr-4">Foundational Requirement</th>
@@ -275,7 +275,7 @@ export default function Iec62443SlAssessor() {
                             <tr key={fr.id} className="border-b border-border/20 hover:bg-muted/5">
                               <td className="py-2 pr-4">
                                 <div className="text-foreground font-bold">{fr.id}</div>
-                                <div className="text-muted-foreground/80 text-[10px]">{fr.name}</div>
+                                <div className="text-muted-foreground/80 text-[13px]">{fr.name}</div>
                               </td>
                               <td className="py-2 text-center">
                                 <select value={detail.targetSL}
@@ -305,7 +305,7 @@ export default function Iec62443SlAssessor() {
                   </div>
 
                   {/* Zone summary */}
-                  <div className="grid grid-cols-3 gap-3 text-[11px] font-mono">
+                  <div className="grid grid-cols-3 gap-3 text-[13px] font-mono">
                     <div className="rounded border border-border/50 bg-background/50 px-3 py-2 text-center">
                       <div className="text-muted-foreground">Zone SL (weakest FR)</div>
                       <div className={`text-xl font-bold ${slColor(res.zoneSL)}`}>{slLabel(res.zoneSL)}</div>
@@ -323,9 +323,9 @@ export default function Iec62443SlAssessor() {
                   {/* Top gap descriptions */}
                   {res.topGaps.filter(f => f.gap > 0).length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Remediation Priority</p>
+                      <p className="text-[13px] text-muted-foreground uppercase tracking-widest font-bold">Remediation Priority</p>
                       {res.topGaps.filter(f => f.gap > 0).slice(0, 3).map(f => (
-                        <div key={f.fr.id} className="rounded border border-orange-400/20 bg-orange-400/5 p-3 text-[10px] font-mono">
+                        <div key={f.fr.id} className="rounded border border-orange-400/20 bg-orange-400/5 p-3 text-[13px] font-mono">
                           <div className="flex justify-between mb-1">
                             <span className="text-orange-400 font-bold">{f.fr.id} — {f.fr.name}</span>
                             <span className="text-muted-foreground">Priority: {f.priorityIndex.toFixed(1)} · Δ{f.gap} SL</span>
@@ -353,7 +353,7 @@ export default function Iec62443SlAssessor() {
           SCORING MATH & REGULATORY BASIS — IEC 62443-3-3 / 10 CFR 73.54 / NIST SP 800-82
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-3">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-3">
             <div>
               <p className="text-foreground font-bold mb-1">Zone SL Determination (IEC 62443-3-2 §5)</p>
               <p>Zone SL = min(SL_FR1, SL_FR2, ..., SL_FR7) — security is bounded by the weakest requirement</p>

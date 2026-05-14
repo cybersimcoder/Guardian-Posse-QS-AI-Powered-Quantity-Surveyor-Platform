@@ -37,8 +37,8 @@ const bg = "#080b0d";
 const card = "#0f1316";
 const cardDeep = "#0a0d10";
 const fg = "#ffffff";
-const muted = "rgba(255,255,255,0.55)";
-const mutedHi = "rgba(255,255,255,0.78)";
+const muted = "rgba(255,255,255,0.72)";
+const mutedHi = "rgba(255,255,255,0.88)";
 const border = "rgba(255,255,255,0.08)";
 const primary = "#00c8a0";
 const gold = "#d4a843";
@@ -534,7 +534,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px", border: `1px solid ${border}`, background: cardDeep, borderRadius: 999, marginBottom: 18 }}>
             <Wrench style={{ width: 13, height: 13, color: violet }} />
-            <span style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>RadCon ↔ General Engineering Bridge</span>
+            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>RadCon ↔ General Engineering Bridge</span>
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             Lead Shielding Load Calculator
@@ -570,7 +570,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               background: mode === "pipe" ? primary : "transparent",
               color: mode === "pipe" ? "#000" : mutedHi,
               fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: 700,
               letterSpacing: "0.1em",
               cursor: "pointer",
@@ -589,7 +589,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               background: mode === "pump" ? primary : "transparent",
               color: mode === "pump" ? "#000" : mutedHi,
               fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: 700,
               letterSpacing: "0.1em",
               cursor: "pointer",
@@ -679,7 +679,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               <Field label="Allowable stress S_h (psi) — ASME B&PV II-D">
                 <input type="number" step="100" value={allowableStress} onChange={e => setAllowableStress(+e.target.value || 17500)} style={inputStyle} data-testid="input-stress" />
-                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>A106 Gr B @ ≤400°F = 17,500 psi · @ 600°F = 17,400 psi</p>
+                <p style={{ fontSize: 13, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>A106 Gr B @ ≤400°F = 17,500 psi · @ 600°F = 17,400 psi</p>
               </Field>
 
               <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
@@ -700,7 +700,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                   ))}
                   <input type="number" step="10" min="60" value={deflLimitDenom} onChange={e => setDeflLimitDenom(Math.max(60, +e.target.value || 240))} style={{ ...inputStyle, width: 100 }} data-testid="input-defl" />
                 </div>
-                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>L/240 industrial baseline · L/360 instrument piping</p>
+                <p style={{ fontSize: 13, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>L/240 industrial baseline · L/360 instrument piping</p>
               </Field>
 
               <hr style={{ border: 0, borderTop: `1px solid ${border}`, margin: "20px 0" }} />
@@ -756,7 +756,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               <Field label="Field notes (optional — sent to AI reviewer)">
                 <textarea value={fieldNotes} onChange={e => setFieldNotes(e.target.value.slice(0, 600))} maxLength={600} placeholder="e.g., outage shielding for SG manway access; pipe is 25-yr-old A106 with FAC inspections current; concrete is 1970s-era." style={{ ...inputStyle, minHeight: 70, resize: "vertical", fontFamily: "'Raleway', sans-serif" }} data-testid="input-fieldnotes" />
-                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>{fieldNotes.length} / 600 · sanitized server-side</p>
+                <p style={{ fontSize: 13, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>{fieldNotes.length} / 600 · sanitized server-side</p>
               </Field>
             </div>
 
@@ -774,7 +774,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                   ? <CheckCircle2 style={{ width: 22, height: 22, color: primary, flexShrink: 0 }} />
                   : <AlertTriangle style={{ width: 22, height: 22, color: danger, flexShrink: 0 }} />}
                 <div>
-                  <div style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: calc.stressUtil <= 1.0 ? primary : danger, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 2 }}>
+                  <div style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: calc.stressUtil <= 1.0 ? primary : danger, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 2 }}>
                     {calc.stressUtil <= 1.0 ? "STRESS UTILIZATION OK" : "OVERSTRESSED — REDUCE SPAN"}
                   </div>
                   <div style={{ fontSize: 13, color: mutedHi }}>
@@ -785,7 +785,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               {/* Load breakdown */}
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>LOAD BREAKDOWN — lb/ft</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>LOAD BREAKDOWN — lb/ft</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <Stat label={`Pipe (Sch ${schedule})`}    value={calc.wtPipe.toFixed(2)}   tone={mutedHi} />
                   <Stat label="Media (water in pipe)"      value={calc.wtMedia.toFixed(2)}  tone={mutedHi} />
@@ -793,27 +793,27 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                   <Stat label="Lead"                       value={calc.wtLead.toFixed(2)}   tone={gold} />
                 </div>
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <span style={{ fontSize: 11, color: muted, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace" }}>TOTAL DISTRIBUTED LOAD</span>
+                  <span style={{ fontSize: 12.5, color: muted, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace" }}>TOTAL DISTRIBUTED LOAD</span>
                   <span style={{ fontSize: 22, fontFamily: "'Cormorant Garamond', serif", color: primary, fontWeight: 600 }} data-testid="total-load">{calc.wTotal.toFixed(2)} lb/ft</span>
                 </div>
               </div>
 
               {/* Span comparison */}
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 14 }}>MAX ALLOWABLE SPAN — comparison</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 14 }}>MAX ALLOWABLE SPAN — comparison</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <SpanRow label="By stress (B31.1 §104.8.1)" value={calc.L_stress.toFixed(2)} formula="L = √(8·S_h·Z / 12·w)" governing={calc.L_governing === calc.L_stress} />
                   <SpanRow label="By table (B31.1 Table 121.5)" value={calc.L_table.toFixed(2)} formula="suggested max span" governing={calc.L_governing === calc.L_table} />
                 </div>
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                  <span style={{ fontSize: 11, color: gold, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>GOVERNING SPAN</span>
+                  <span style={{ fontSize: 12.5, color: gold, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>GOVERNING SPAN</span>
                   <span style={{ fontSize: 22, fontFamily: "'Cormorant Garamond', serif", color: gold, fontWeight: 600 }} data-testid="governing-span">{calc.L_governing.toFixed(2)} ft</span>
                 </div>
               </div>
 
               {/* Hanger plan */}
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>HANGER PLAN — {runLength} ft of run</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>HANGER PLAN — {runLength} ft of run</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <Stat label="Number of spans"              value={calc.numSpans.toString()}   tone={mutedHi} />
                   <Stat label="Number of hangers"            value={calc.numHangers.toString()} tone={primary} testid="num-hangers" />
@@ -822,16 +822,16 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                 </div>
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                   <div>
-                    <div style={{ fontSize: 11, color: muted, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace" }}>MSS SP-58 ROD SIZE</div>
-                    <div style={{ fontSize: 10, color: muted, marginTop: 2, fontFamily: "'JetBrains Mono', monospace" }}>Type 1 carbon steel · 650°F max</div>
+                    <div style={{ fontSize: 12.5, color: muted, letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace" }}>MSS SP-58 ROD SIZE</div>
+                    <div style={{ fontSize: 13, color: muted, marginTop: 2, fontFamily: "'JetBrains Mono', monospace" }}>Type 1 carbon steel · 650°F max</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: 22, fontFamily: "'Cormorant Garamond', serif", color: calc.rodOK ? primary : danger, fontWeight: 600 }} data-testid="rod-size">⌀ {calc.rod.dia}</div>
-                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted }}>cap. {calc.rod.maxLoad} lb</div>
+                    <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted }}>cap. {calc.rod.maxLoad} lb</div>
                   </div>
                 </div>
                 {!calc.rodOK && (
-                  <div style={{ marginTop: 10, padding: "10px 12px", background: "rgba(239,107,107,0.1)", border: `1px solid ${danger}`, borderRadius: 8, fontSize: 11.5, color: danger }}>
+                  <div style={{ marginTop: 10, padding: "10px 12px", background: "rgba(239,107,107,0.1)", border: `1px solid ${danger}`, borderRadius: 8, fontSize: 13, color: danger }}>
                     Per-hanger load exceeds the largest standard rod (1-1/4" = 8,000 lb). Reduce span or use double-rod / trapeze hanger per MSS SP-58 §4.
                   </div>
                 )}
@@ -839,13 +839,13 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               {/* Deflection check */}
               <div style={{ background: cardDeep, border: `1px solid ${calc.deflectionOK ? border : danger}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>DEFLECTION CHECK — L/{deflLimitDenom}</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>DEFLECTION CHECK — L/{deflLimitDenom}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                   <Stat label="δ_actual"  value={`${calc.deflection.toFixed(3)} in`}      tone={calc.deflectionOK ? mutedHi : danger} testid="defl-actual" />
                   <Stat label="δ_allow"   value={`${calc.deflectionAllow.toFixed(3)} in`} tone={mutedHi} />
                   <Stat label="δ / δ_a"   value={`${(calc.deflectionUtil * 100).toFixed(1)} %`} tone={calc.deflectionOK ? primary : danger} testid="defl-util" />
                 </div>
-                <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                <p style={{ fontSize: 12.5, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
                   {continuousBeam ? "δ = wL⁴ / (185·E·I) — continuous interior span" : "δ = 5·w·L⁴ / (384·E·I) — simply supported"}, E = 29×10⁶ psi.
                 </p>
               </div>
@@ -855,14 +855,14 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                 <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                     <Activity style={{ width: 13, height: 13, color: violet }} />
-                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>SEISMIC F_p — ASCE 7-22 §13.3.1 (per hanger)</div>
+                    <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>SEISMIC F_p — ASCE 7-22 §13.3.1 (per hanger)</div>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                     <Stat label="F_p (lateral)"     value={`${calc.Fp.toFixed(0)} lb`} tone={gold} testid="fp-lateral" />
                     <Stat label="W_p (vertical)"    value={`${calc.perHangerLoad.toFixed(0)} lb`} tone={mutedHi} />
                     <Stat label="Combined / rod"    value={`${(calc.FpHorizUtil * 100).toFixed(1)} %`} tone={calc.FpHorizUtil <= 1.0 ? primary : danger} testid="fp-rodutil" />
                   </div>
-                  <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                  <p style={{ fontSize: 12.5, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
                     F_p = 0.4·a_p·S_DS·W_p·(1+2z/h)/(R_p/I_p), bounded [0.3·S_DS·I_p·W_p, 1.6·S_DS·I_p·W_p]. F_p / W_p = {(calc.Fp / Math.max(calc.perHangerLoad, 1)).toFixed(2)} — provide transverse bracing per MSS SP-127 if &gt; 0.10.
                   </p>
                 </div>
@@ -873,19 +873,19 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                 <div style={{ background: cardDeep, border: `1px solid ${calc.anchorOK ? border : danger}`, borderRadius: 12, padding: "18px 22px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                     <Shield style={{ width: 13, height: 13, color: gold }} />
-                    <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>CONCRETE ANCHOR — {calc.anchor.size} KBTZ · embed {calc.anchor.embed}"{calc.anchorSeismicFactor < 1 ? ` · seismic 0.75×` : ""}</div>
+                    <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>CONCRETE ANCHOR — {calc.anchor.size} KBTZ · embed {calc.anchor.embed}"{calc.anchorSeismicFactor < 1 ? ` · seismic 0.75×` : ""}</div>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                     <Stat label="Tension T/T_a"   value={`${(calc.anchorTRatio * 100).toFixed(1)} %`} tone={calc.anchorTRatio <= 1.0 ? primary : danger} testid="anchor-t" />
                     <Stat label="Shear V/V_a"     value={`${(calc.anchorVRatio * 100).toFixed(1)} %`} tone={calc.anchorVRatio <= 1.0 ? primary : danger} testid="anchor-v" />
                     <Stat label="Interaction"     value={`${calc.anchorInteraction.toFixed(2)}`} tone={calc.anchorInteraction <= 1.0 ? primary : danger} testid="anchor-int" />
                   </div>
-                  <p style={{ fontSize: 11, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
+                  <p style={{ fontSize: 12.5, color: muted, margin: "10px 0 0", fontFamily: "'JetBrains Mono', monospace", lineHeight: 1.55 }}>
                     T_allow {calc.anchor_T_allow.toFixed(0)} lb · V_allow {calc.anchor_V_allow.toFixed(0)} lb · interaction (T/T_a)^(5/3) + (V/V_a)^(5/3) ≤ 1.0 per ACI 318-19 §17.8.3 / ESR-1917.
                     Verify edge distance ≥ critical, embedment matches drilled depth, and concrete is in fact f'c ≥ 4000 psi (uncracked = 1.4× boost; cracked is the conservative default here).
                   </p>
                   {!calc.anchorOK && (
-                    <div style={{ marginTop: 10, padding: "10px 12px", background: "rgba(239,107,107,0.1)", border: `1px solid ${danger}`, borderRadius: 8, fontSize: 11.5, color: danger }}>
+                    <div style={{ marginTop: 10, padding: "10px 12px", background: "rgba(239,107,107,0.1)", border: `1px solid ${danger}`, borderRadius: 8, fontSize: 13, color: danger }}>
                       Anchor capacity exceeded. Step up size, increase embedment, or use multiple anchors per support and re-check group reduction per ACI 318 Ch. 17.
                     </div>
                   )}
@@ -896,8 +896,8 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "16px 20px" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
-                  <div style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.6 }}>
-                    <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>METHODOLOGY · </span>
+                  <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>
+                    <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>METHODOLOGY · </span>
                     {continuousBeam
                       ? "Continuous beam (≥3 spans) with uniform load. M_max = w·L²/10; σ = M/Z (B31.1 §104.8.1 sustained). Use only when the run actually continues across ≥ 3 supports — end spans still see M ≈ wL²/8."
                       : "Simply-supported beam with uniform load (conservative single-span). M_max = w·L²/8; σ = M/Z (B31.1 §104.8.1 sustained). Switch to continuous if the run crosses ≥ 3 supports — recovers ~20% margin."}
@@ -972,12 +972,12 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
               <Field label="Moment arm from flange face (in)">
                 <input type="number" step="0.5" value={pumpMomentArm} onChange={e => setPumpMomentArm(+e.target.value || 0)} style={inputStyle} data-testid="input-pump-arm" />
-                <p style={{ fontSize: 10, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>distance from flange face to lead C.G. — typical strap install: 6–18 in</p>
+                <p style={{ fontSize: 13, color: muted, margin: "6px 0 0", fontFamily: "'JetBrains Mono', monospace" }}>distance from flange face to lead C.G. — typical strap install: 6–18 in</p>
               </Field>
 
               <div style={{ marginTop: 20, padding: "14px 16px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 10 }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", marginBottom: 8 }}>RULE OF THUMB</div>
-                <p style={{ fontSize: 12, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.12em", marginBottom: 8 }}>RULE OF THUMB</div>
+                <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
                   When in doubt, <em style={{ color: gold }}>do not hang lead directly on a pump nozzle</em>.
                   Build an independent lead-shield stand off the pump baseplate or floor. API 610 §5.6.4 requires the
                   pump to be operable with simultaneous nozzle loads at allowable — adding lead burns that allowance.
@@ -998,7 +998,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
                   ? <CheckCircle2 style={{ width: 22, height: 22, color: primary, flexShrink: 0 }} />
                   : <AlertTriangle style={{ width: 22, height: 22, color: danger, flexShrink: 0 }} />}
                 <div>
-                  <div style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: pumpCalc.passes ? primary : danger, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 2 }}>
+                  <div style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: pumpCalc.passes ? primary : danger, letterSpacing: "0.1em", fontWeight: 700, marginBottom: 2 }}>
                     {pumpCalc.passes ? "WITHIN API 610 TABLE 5 ALLOWABLE" : "EXCEEDS API 610 ALLOWABLE — DO NOT HANG"}
                   </div>
                   <div style={{ fontSize: 13, color: mutedHi }}>
@@ -1008,7 +1008,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               </div>
 
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 14 }}>API 610 §5.6.1 — SUM-OF-RATIOS CHECK</div>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 14 }}>API 610 §5.6.1 — SUM-OF-RATIOS CHECK</div>
                 <div style={{ display: "grid", gap: 12 }}>
                   <RatioRow label="Vertical force Fy" actual={`${pumpCalc.Fy.toFixed(0)} lb`} allow={`${nozzle.Fy} lb`} ratio={pumpCalc.Fy_ratio} />
                   <RatioRow label="Bending moment M" actual={`${pumpCalc.M.toFixed(1)} ft·lb`} allow={`${nozzle.M_total} ft·lb`} ratio={pumpCalc.M_ratio} />
@@ -1016,8 +1016,8 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               </div>
 
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "18px 22px" }}>
-                <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>FORMULAS</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: gold, lineHeight: 1.7 }}>
+                <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em", marginBottom: 12 }}>FORMULAS</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: gold, lineHeight: 1.7 }}>
                   <div>Fy = W_lead = {pumpLeadWeight} lb</div>
                   <div>M  = W_lead · d = {pumpLeadWeight} × {pumpMomentArm}/12 = {pumpCalc.M.toFixed(1)} ft·lb</div>
                   <div style={{ color: violet }}>cite: API 610 11th ed §5.6.1 · Table 5 (top nozzle, allowable per axis)</div>
@@ -1027,8 +1027,8 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
               <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 12, padding: "16px 20px" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
-                  <div style={{ fontSize: 11.5, color: mutedHi, lineHeight: 1.6 }}>
-                    <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em" }}>SCOPE · </span>
+                  <div style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6 }}>
+                    <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>SCOPE · </span>
                     Allowable values are API 610 11th ed Table 5 baseline (top nozzle). The actual allowable is set by the pump
                     vendor's data sheet and may be 1.0×, 1.7×, or 2.0× Table 5 depending on the pump category. Always verify
                     against the certified pump nameplate / data sheet before relying on this number for a permanent shielding install.
@@ -1068,8 +1068,8 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 
         {/* Code basis footer */}
         <div style={{ marginTop: 32, padding: "20px 24px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 12 }}>
-          <div style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 11, color: mutedHi, lineHeight: 1.55 }}>
+          <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>
             <Cite code="ASME B31.1 §104.8.1"   what="Sustained-load stress: σ_LP + σ_W ≤ S_h" />
             <Cite code="ASME B31.1 Table 121.5" what="Suggested max pipe support spacing" />
             <Cite code="ASME B31.3 §320.2"      what="Process piping sustained stress (parallel)" />
@@ -1093,7 +1093,7 @@ Allowables are API 610 11th ed Table 5 baseline (top nozzle). Vendor-certified d
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <label style={{ display: "block", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );
@@ -1102,7 +1102,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Stat({ label, value, tone, testid }: { label: string; value: string; tone: string; testid?: string }) {
   return (
     <div style={{ padding: "10px 12px", background: card, border: `1px solid ${border}`, borderRadius: 8 }}>
-      <div style={{ fontSize: 9.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em", marginBottom: 4 }}>{label}</div>
       <div style={{ fontSize: 16, fontFamily: "'JetBrains Mono', monospace", color: tone, fontWeight: 600 }} data-testid={testid}>{value}</div>
     </div>
   );
@@ -1112,8 +1112,8 @@ function SpanRow({ label, value, formula, governing }: { label: string; value: s
   return (
     <div style={{ padding: "10px 12px", background: governing ? "rgba(212,168,67,0.08)" : card, border: `1px solid ${governing ? gold : border}`, borderRadius: 8, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 11.5, color: fg, marginBottom: 2 }}>{label}</div>
-        <div style={{ fontSize: 9.5, color: muted, fontFamily: "'JetBrains Mono', monospace" }}>{formula}</div>
+        <div style={{ fontSize: 13, color: fg, marginBottom: 2 }}>{label}</div>
+        <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace" }}>{formula}</div>
       </div>
       <div style={{ fontSize: 16, fontFamily: "'JetBrains Mono', monospace", color: governing ? gold : mutedHi, fontWeight: 600, whiteSpace: "nowrap" }}>{value} ft</div>
     </div>
@@ -1125,10 +1125,10 @@ function RatioRow({ label, actual, allow, ratio }: { label: string; actual: stri
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-        <span style={{ fontSize: 12, color: fg }}>{label}</span>
-        <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: ok ? primary : danger, fontWeight: 700 }}>{(ratio * 100).toFixed(1)}%</span>
+        <span style={{ fontSize: 13, color: fg }}>{label}</span>
+        <span style={{ fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: ok ? primary : danger, fontWeight: 700 }}>{(ratio * 100).toFixed(1)}%</span>
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", marginBottom: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", marginBottom: 6 }}>
         <span>actual: {actual}</span>
         <span>allow: {allow}</span>
       </div>
@@ -1142,8 +1142,8 @@ function RatioRow({ label, actual, allow, ratio }: { label: string; actual: stri
 function Cite({ code, what }: { code: string; what: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 10.5, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
-      <span style={{ fontSize: 11, color: mutedHi }}>{what}</span>
+      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
+      <span style={{ fontSize: 12.5, color: mutedHi }}>{what}</span>
     </div>
   );
 }
@@ -1172,7 +1172,7 @@ const exportBtnStyle: React.CSSProperties = {
   border: `1px solid ${gold}55`,
   borderRadius: 8,
   color: gold,
-  fontSize: 11,
+  fontSize: 12.5,
   fontFamily: "'JetBrains Mono', monospace",
   fontWeight: 700,
   letterSpacing: "0.08em",
@@ -1189,7 +1189,7 @@ function pillStyle(active: boolean): React.CSSProperties {
     border: `1px solid ${active ? primary : border}`,
     borderRadius: 8,
     color: active ? "#000" : mutedHi,
-    fontSize: 10,
+    fontSize: 13,
     fontFamily: "'JetBrains Mono', monospace",
     fontWeight: 700,
     letterSpacing: "0.08em",

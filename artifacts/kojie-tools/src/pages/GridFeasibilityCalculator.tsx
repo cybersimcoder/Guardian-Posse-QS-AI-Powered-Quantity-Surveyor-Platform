@@ -311,28 +311,28 @@ export default function GridFeasibilityCalculator() {
               <input type="number" value={itKw} onChange={e => setItKw(e.target.value)}
                 placeholder="e.g. 5000" min="0"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Nameplate IT equipment load</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Nameplate IT equipment load</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">PUE Target</label>
               <input type="number" value={pue} onChange={e => setPue(e.target.value)}
                 placeholder="1.4" step="0.05" min="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">1.2 = hyperscale, 1.4–1.6 = typical, 2.0 = older facility</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">1.2 = hyperscale, 1.4–1.6 = typical, 2.0 = older facility</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Estimated Power Factor</label>
               <input type="number" value={pf} onChange={e => setPf(e.target.value)}
                 placeholder="0.92" step="0.01" min="0.1" max="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">0.90–0.95 typical for large UPS loads</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">0.90–0.95 typical for large UPS loads</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Peak Demand Factor</label>
               <input type="number" value={peakFactor} onChange={e => setPeakFactor(e.target.value)}
                 placeholder="1.15" step="0.05" min="1" max="2"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">1.15 = 15% demand surge contingency</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">1.15 = 15% demand surge contingency</p>
             </div>
             <div className="col-span-2">
               <label className="block text-xs text-muted-foreground mb-1">UPS Topology (harmonics)</label>
@@ -352,7 +352,7 @@ export default function GridFeasibilityCalculator() {
             <h2 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
               2 · Utility Interconnection Parameters
             </h2>
-            <span className="text-[10px] text-muted-foreground">From your utility pre-application study</span>
+            <span className="text-[13px] text-muted-foreground">From your utility pre-application study</span>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -375,14 +375,14 @@ export default function GridFeasibilityCalculator() {
               <input type="number" value={substationMva} onChange={e => setSubMva(e.target.value)}
                 placeholder="e.g. 20" min="0"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Remaining headroom on serving substation</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Remaining headroom on serving substation</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Fault Capacity at POI (MVA) <span className="text-red-400">*</span></label>
               <input type="number" value={faultMva} onChange={e => setFaultMva(e.target.value)}
                 placeholder="e.g. 500" min="0"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Three-phase short circuit MVA (from utility interconnection study)</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Three-phase short circuit MVA (from utility interconnection study)</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Distance from Substation (miles) <span className="text-red-400">*</span></label>
@@ -412,14 +412,14 @@ export default function GridFeasibilityCalculator() {
               <input type="number" value={xfmrZPct} onChange={e => setXfmrZPct(e.target.value)}
                 placeholder="5.75" step="0.25" min="1" max="15"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">5.75% standard; higher = lower through-fault current</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">5.75% standard; higher = lower through-fault current</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Target Power Factor</label>
               <input type="number" value={targetPf} onChange={e => setTargetPf(e.target.value)}
                 placeholder="0.95" step="0.01" min="0.5" max="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Most utilities require ≥ 0.95 lagging</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Most utilities require ≥ 0.95 lagging</p>
             </div>
           </div>
         </div>
@@ -448,7 +448,7 @@ export default function GridFeasibilityCalculator() {
             <div className={`rounded-xl border p-5 ${verdictBg}`}>
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Interconnection Verdict</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">Interconnection Verdict</p>
                   <p className={`text-3xl font-bold font-display ${verdictText}`}>{result.verdict}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {result.verdict === "FEASIBLE"
@@ -461,7 +461,7 @@ export default function GridFeasibilityCalculator() {
                 <div className="text-right space-y-1">
                   <p className="text-xs text-muted-foreground font-mono">Facility Demand</p>
                   <p className="text-xl font-bold text-foreground font-display">{result.totalMva.toFixed(2)} MVA</p>
-                  <p className="text-[10px] text-muted-foreground font-mono">{result.totalKw.toFixed(0)} kW @ PUE {pue}</p>
+                  <p className="text-[13px] text-muted-foreground font-mono">{result.totalKw.toFixed(0)} kW @ PUE {pue}</p>
                 </div>
               </div>
             </div>
@@ -475,9 +475,9 @@ export default function GridFeasibilityCalculator() {
                 { label: "Peak kW",   val: result.peakKw.toFixed(0),   unit: "kW"   },
               ].map(c => (
                 <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                  <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                   <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                  <p className="text-[9px] text-muted-foreground">{c.unit}</p>
+                  <p className="text-[13px] text-muted-foreground">{c.unit}</p>
                 </div>
               ))}
             </div>
@@ -494,7 +494,7 @@ export default function GridFeasibilityCalculator() {
                         <span className="text-xs font-bold text-foreground">{d.label}</span>
                         <span className={`text-xs font-mono font-bold ${scoreColor(d.level)}`}>{d.value}</span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{d.note}</p>
+                      <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{d.note}</p>
                     </div>
                   </div>
                 </div>
@@ -506,20 +506,20 @@ export default function GridFeasibilityCalculator() {
               <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Service Entrance Recommendation</h3>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-[10px] text-muted-foreground font-mono uppercase">Required Transformer</p>
+                  <p className="text-[13px] text-muted-foreground font-mono uppercase">Required Transformer</p>
                   <p className="font-bold text-foreground">{result.xfmrStdKva.toLocaleString()} kVA</p>
-                  <p className="text-[10px] text-muted-foreground">Next standard size ≥ {result.xfmrKva.toFixed(0)} kVA (125% of demand)</p>
+                  <p className="text-[13px] text-muted-foreground">Next standard size ≥ {result.xfmrKva.toFixed(0)} kVA (125% of demand)</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground font-mono uppercase">Fault Current at POI</p>
+                  <p className="text-[13px] text-muted-foreground font-mono uppercase">Fault Current at POI</p>
                   <p className="font-bold text-foreground">{result.faultKa.toFixed(1)} kA</p>
-                  <p className="text-[10px] text-muted-foreground">Spec switchgear with adequate interrupting rating</p>
+                  <p className="text-[13px] text-muted-foreground">Spec switchgear with adequate interrupting rating</p>
                 </div>
                 {result.pfCorrKvar > 0 && (
                   <div className="col-span-2">
-                    <p className="text-[10px] text-muted-foreground font-mono uppercase">PF Correction Required</p>
+                    <p className="text-[13px] text-muted-foreground font-mono uppercase">PF Correction Required</p>
                     <p className="font-bold text-foreground">{result.pfCorrKvar.toFixed(0)} kVAR capacitor bank</p>
-                    <p className="text-[10px] text-muted-foreground">To reach {(parseFloat(targetPf) * 100).toFixed(0)}% PF target at service entrance</p>
+                    <p className="text-[13px] text-muted-foreground">To reach {(parseFloat(targetPf) * 100).toFixed(0)}% PF target at service entrance</p>
                   </div>
                 )}
               </div>
@@ -544,7 +544,7 @@ export default function GridFeasibilityCalculator() {
                   >
                     <div>
                       <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                      <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
                   </a>
@@ -555,7 +555,7 @@ export default function GridFeasibilityCalculator() {
             {/* Regulatory note */}
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 This tool provides a preliminary screening assessment. A formal utility interconnection study, load-flow analysis, 
                 and short-circuit study should be commissioned from a licensed Professional Engineer before submitting an 
                 interconnection application. References: <span className="font-mono">IEEE 1547-2018</span>, <span className="font-mono">IEEE 519-2022</span>, 
@@ -590,7 +590,7 @@ export default function GridFeasibilityCalculator() {
                   <div className="text-primary mt-0.5">{item.icon}</div>
                   <div>
                     <p className="text-xs font-semibold text-foreground">{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{item.desc}</p>
+                    <p className="text-[13px] text-muted-foreground">{item.desc}</p>
                   </div>
                 </div>
               ))}

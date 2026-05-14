@@ -153,14 +153,14 @@ export default function WbgtHeatStressCalc() {
         {/* West TX quick-fill */}
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
           <p className="text-xs font-mono font-bold text-primary uppercase tracking-widest">Abilene, TX — Monthly ASHRAE Reference Conditions</p>
-          <p className="text-[10px] text-muted-foreground">Click any month to pre-fill the calculator with Abilene peak design conditions (ASHRAE 0.4% DB / 0.4% WB).</p>
+          <p className="text-[13px] text-muted-foreground">Click any month to pre-fill the calculator with Abilene peak design conditions (ASHRAE 0.4% DB / 0.4% WB).</p>
           <div className="flex flex-wrap gap-1.5">
             {ABILENE_MONTHS.map((m, i) => {
               const wbgtEst = 0.7 * ((m.wb - 32) * 5 / 9) + 0.2 * ((m.bg - 32) * 5 / 9) + 0.1 * ((m.db - 32) * 5 / 9);
               const cat = getCategory(wbgtEst);
               return (
                 <button key={m.m} onClick={() => applyMonth(i)}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors ${cat.border} ${cat.bg} ${cat.color} hover:opacity-80`}>
+                  className={`px-2 py-1 rounded-lg text-[13px] font-mono font-bold border transition-colors ${cat.border} ${cat.bg} ${cat.color} hover:opacity-80`}>
                   {m.m} {m.db}°F
                 </button>
               );
@@ -188,7 +188,7 @@ export default function WbgtHeatStressCalc() {
               <input type="number" value={bgF} onChange={e => setBgF(e.target.value)}
                 placeholder="Estimated if blank" step="1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Leave blank to estimate from dry bulb. Globe temp = DB + ~10°F in full sun.</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Leave blank to estimate from dry bulb. Globe temp = DB + ~10°F in full sun.</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Environment</label>
@@ -213,7 +213,7 @@ export default function WbgtHeatStressCalc() {
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className={`text-xs font-bold ${intensity === k ? "text-primary" : "text-foreground"}`}>{v.label} — {v.metW} W metabolic rate</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{v.examples}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{v.examples}</p>
                   </div>
                 </div>
               </button>
@@ -259,7 +259,7 @@ export default function WbgtHeatStressCalc() {
                   { l: "Fluid Intake Required",v: `${result.fluidLiterHr.toFixed(2)} L/hr (${(result.fluidLiterHr * 1000 / 240).toFixed(1)} cups per 20 min) — cool water or electrolyte drink` },
                 ].map(g => (
                   <div key={g.l} className="flex gap-2">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest w-28 flex-shrink-0 pt-0.5">{g.l}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest w-28 flex-shrink-0 pt-0.5">{g.l}</p>
                     <p className="text-xs text-foreground leading-relaxed">{g.v}</p>
                   </div>
                 ))}
@@ -269,7 +269,7 @@ export default function WbgtHeatStressCalc() {
             {/* ACGIH TLV matrix for all intensities */}
             <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest">ACGIH TLV Work-Rest Limits at {result.wbgt.toFixed(1)} °C WBGT</h3>
-              <p className="text-[10px] text-muted-foreground">ACGIH TLV assumes 100% work, 75% work, 50% work, 25% work. Use these limits for job planning.</p>
+              <p className="text-[13px] text-muted-foreground">ACGIH TLV assumes 100% work, 75% work, 50% work, 25% work. Use these limits for job planning.</p>
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border">
@@ -340,7 +340,7 @@ export default function WbgtHeatStressCalc() {
 
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
               <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
                 WBGT formula (ISO 7243): outdoor = 0.7×NWB + 0.2×GT + 0.1×DB; indoor = 0.7×NWB + 0.3×DB.
                 Black globe temp estimated at DB + 10°F when not measured (full sun, West TX clear sky).
                 ACGIH TLVs assume acclimatized workers in appropriate clothing (standard work clothes).

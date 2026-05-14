@@ -240,7 +240,7 @@ export default function SourceGeometryCalculator() {
   const hasResult = !!results;
 
   const fieldCls = "w-full bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40";
-  const labelCls = "text-[10px] font-mono text-muted-foreground uppercase tracking-wider";
+  const labelCls = "text-[13px] font-mono text-muted-foreground uppercase tracking-wider";
   const selCls   = `${fieldCls} cursor-pointer`;
 
   // Group nuclides for grouped <select>
@@ -306,7 +306,7 @@ export default function SourceGeometryCalculator() {
               <p className="text-sm font-bold text-foreground">
                 {m === "point" ? "H = Γ × A / r²" : "H = Γ × λ / (2r) × [arctan(a/r) + arctan(b/r)]"}
               </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-[13px] text-muted-foreground mt-1">
                 {m === "point"
                   ? "Sealed sources · patients · waste containers · hot spots"
                   : "Contaminated piping · linear sources · process vessels"}
@@ -352,9 +352,9 @@ export default function SourceGeometryCalculator() {
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="font-bold text-foreground">{nuclide.symbol} — {nuclide.name}</p>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded border ${GROUPS[nuclide.group].color} border-current/20`}>{GROUPS[nuclide.group].label}</span>
-                {nuclide.betaOnly && <span className="text-[10px] px-1.5 py-0.5 rounded border border-yellow-400/30 text-yellow-400 bg-yellow-400/5">Beta-only — Γ ≈ 0</span>}
-                {nuclide.lowEnergy && !nuclide.betaOnly && <span className="text-[10px] px-1.5 py-0.5 rounded border border-cyan-400/30 text-cyan-400 bg-cyan-400/5">Low-energy photon</span>}
+                <span className={`text-[13px] px-1.5 py-0.5 rounded border ${GROUPS[nuclide.group].color} border-current/20`}>{GROUPS[nuclide.group].label}</span>
+                {nuclide.betaOnly && <span className="text-[13px] px-1.5 py-0.5 rounded border border-yellow-400/30 text-yellow-400 bg-yellow-400/5">Beta-only — Γ ≈ 0</span>}
+                {nuclide.lowEnergy && !nuclide.betaOnly && <span className="text-[13px] px-1.5 py-0.5 rounded border border-cyan-400/30 text-cyan-400 bg-cyan-400/5">Low-energy photon</span>}
               </div>
               <p className="text-muted-foreground">T½: {nuclide.halfLife} · Primary: {nuclide.primaryMeV} MeV · Γ = {nuclide.gamma} R·m²/(Ci·hr)</p>
               {nuclide.note && <p className="text-muted-foreground leading-relaxed">{nuclide.note}</p>}
@@ -406,7 +406,7 @@ export default function SourceGeometryCalculator() {
               {/* Line source extra inputs */}
               {mode === "line" && (
                 <div className="space-y-4 border-t border-border/40 pt-4">
-                  <p className="text-[10px] font-mono text-primary uppercase tracking-widest">Line Source Geometry</p>
+                  <p className="text-[13px] font-mono text-primary uppercase tracking-widest">Line Source Geometry</p>
                   <div className="grid sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className={labelCls}>Source Length</label>
@@ -443,12 +443,12 @@ export default function SourceGeometryCalculator() {
                     <div className="space-y-1">
                       <input type="range" min="0" max="1" step="0.05" value={position}
                         onChange={e => setPosition(e.target.value)} className="w-full accent-primary" />
-                      <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
+                      <div className="flex justify-between text-[13px] text-muted-foreground font-mono">
                         <span>0 — End of pipe</span>
                         <span className="text-primary font-bold">{(parseFloat(position)*100).toFixed(0)}%</span>
                         <span>1.0 — Other end</span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground">0.5 = midpoint of source (maximum dose rate for uniform source)</p>
+                      <p className="text-[13px] text-muted-foreground">0.5 = midpoint of source (maximum dose rate for uniform source)</p>
                     </div>
                   </div>
                 </div>
@@ -464,7 +464,7 @@ export default function SourceGeometryCalculator() {
             <div className={`rounded-2xl border p-6 space-y-4 ${posting!.color === "text-red-400" ? "border-red-400/30 bg-red-400/5" : posting!.color === "text-orange-400" ? "border-orange-400/30 bg-orange-400/5" : posting!.color === "text-yellow-400" ? "border-yellow-400/30 bg-yellow-400/5" : "border-primary/30 bg-primary/5"}`}>
               <div className="flex items-start justify-between flex-wrap gap-3">
                 <div>
-                  <p className={`text-[10px] font-mono uppercase tracking-widest ${posting!.color}`}>
+                  <p className={`text-[13px] font-mono uppercase tracking-widest ${posting!.color}`}>
                     {mode === "point" ? "Point Source" : `Line Source — ${(parseFloat(position)*100).toFixed(0)}% along pipe`}
                   </p>
                   <p className="text-4xl font-display font-bold text-foreground mt-1">{fmtDose(results.H)}</p>
@@ -475,7 +475,7 @@ export default function SourceGeometryCalculator() {
                 </div>
                 <div className="text-right">
                   <p className={`text-sm font-bold ${posting!.color}`}>{posting!.label}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{posting!.reg}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{posting!.reg}</p>
                 </div>
               </div>
 
@@ -485,17 +485,17 @@ export default function SourceGeometryCalculator() {
                   <div className="text-center">
                     <p className={labelCls}>At Midpoint</p>
                     <p className="text-lg font-bold text-foreground">{fmtDose(results.midH)}</p>
-                    <p className="text-[10px] text-muted-foreground">Max dose position</p>
+                    <p className="text-[13px] text-muted-foreground">Max dose position</p>
                   </div>
                   <div className="text-center">
                     <p className={labelCls}>At End of Pipe</p>
                     <p className="text-lg font-bold text-foreground">{fmtDose(results.endH)}</p>
-                    <p className="text-[10px] text-muted-foreground">End-on geometry</p>
+                    <p className="text-[13px] text-muted-foreground">End-on geometry</p>
                   </div>
                   <div className="text-center">
                     <p className={labelCls}>Infinite Line Limit</p>
                     <p className="text-lg font-bold text-foreground">{fmtDose(results.infH)}</p>
-                    <p className="text-[10px] text-muted-foreground">L → ∞</p>
+                    <p className="text-[13px] text-muted-foreground">L → ∞</p>
                   </div>
                 </div>
               )}
@@ -530,7 +530,7 @@ export default function SourceGeometryCalculator() {
                         <tr key={row.dist} className={`border-b border-border/40 ${row.dist === toMeters(n(distance), distUnit) ? "bg-primary/5" : ""}`}>
                           <td className="px-4 py-2 font-mono text-foreground">
                             {row.dist >= 1 ? `${row.dist} m` : `${(row.dist * 100).toFixed(0)} cm`}
-                            {row.dist === 0.30 && <span className="ml-2 text-[9px] text-primary">← standard survey</span>}
+                            {row.dist === 0.30 && <span className="ml-2 text-[13px] text-primary">← standard survey</span>}
                           </td>
                           <td className="px-4 py-2 text-right font-mono font-bold text-foreground">{fmtDose(row.dose)}</td>
                           {results.type === "line" && isl !== null && (
@@ -550,7 +550,7 @@ export default function SourceGeometryCalculator() {
               </div>
               {results.type === "line" && (
                 <div className="px-4 pb-3 pt-1">
-                  <p className="text-[10px] text-muted-foreground">ISL Error = (ISL dose − line source dose) / line source dose. Positive = ISL overestimates. Negative = ISL underestimates.</p>
+                  <p className="text-[13px] text-muted-foreground">ISL Error = (ISL dose − line source dose) / line source dose. Positive = ISL overestimates. Negative = ISL underestimates.</p>
                 </div>
               )}
             </div>
@@ -559,7 +559,7 @@ export default function SourceGeometryCalculator() {
             <div className="border border-border rounded-2xl overflow-hidden">
               <div className="bg-muted/40 border-b border-border px-5 py-3">
                 <h2 className="text-sm font-bold text-foreground">Radiological Source Geometry Calculation Sheet</h2>
-                <p className="text-[10px] text-muted-foreground">For radiological records file · {new Date().toLocaleDateString("en-US")}</p>
+                <p className="text-[13px] text-muted-foreground">For radiological records file · {new Date().toLocaleDateString("en-US")}</p>
               </div>
               <div className="divide-y divide-border">
                 <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border text-xs">
@@ -602,15 +602,15 @@ export default function SourceGeometryCalculator() {
                     <div key={label} className="px-5 py-5 space-y-4">
                       <p className={labelCls}>{label}</p>
                       <div className="grid grid-cols-2 gap-4">
-                        <div><p className="text-[9px] text-muted-foreground mb-1">Signature / Name</p><div className="border-b border-border h-6" /></div>
-                        <div><p className="text-[9px] text-muted-foreground mb-1">Date</p><div className="border-b border-border h-6" /></div>
+                        <div><p className="text-[13px] text-muted-foreground mb-1">Signature / Name</p><div className="border-b border-border h-6" /></div>
+                        <div><p className="text-[13px] text-muted-foreground mb-1">Date</p><div className="border-b border-border h-6" /></div>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="px-5 pb-3 pt-1">
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   Generated by Kojie AI · kojie.works · {new Date().toLocaleDateString()} · Gamma constants from Radiological Health Handbook (DHEW, 1970) and Shultis & Faw "Radiation Shielding" (2000). These are theoretical dose rates — actual measurements may differ due to buildup, oblique geometry, and partial source shielding. Verify with calibrated instrumentation before authorising work. 10 CFR 835.603 posting thresholds.
                 </p>
               </div>

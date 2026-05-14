@@ -1495,7 +1495,7 @@ export default function ReportBuilder() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold font-display">Engineering Report Builder</h1>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
+                  <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary uppercase tracking-wider">Pro</span>
                 </div>
                 <p className="text-sm text-muted-foreground">Build a multi-discipline calculation report · print or export as PDF</p>
               </div>
@@ -1612,14 +1612,14 @@ export default function ReportBuilder() {
                           <div className="bg-muted/10 border border-border/60 rounded-lg p-3 text-xs text-muted-foreground leading-relaxed">
                             <div className="flex items-center gap-1.5 mb-1">
                               <Info className="w-3 h-3 text-muted-foreground/70 shrink-0" />
-                              <span className="font-semibold text-foreground/80 uppercase tracking-wide text-[10px]">What this calculates</span>
+                              <span className="font-semibold text-foreground/80 uppercase tracking-wide text-[13px]">What this calculates</span>
                             </div>
                             {def.description}
                           </div>
                           <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-muted-foreground leading-relaxed">
                             <div className="flex items-center gap-1.5 mb-1">
                               <Zap className="w-3 h-3 text-primary shrink-0" />
-                              <span className="font-semibold text-primary uppercase tracking-wide text-[10px]">Why this matters</span>
+                              <span className="font-semibold text-primary uppercase tracking-wide text-[13px]">Why this matters</span>
                             </div>
                             {def.why}
                           </div>

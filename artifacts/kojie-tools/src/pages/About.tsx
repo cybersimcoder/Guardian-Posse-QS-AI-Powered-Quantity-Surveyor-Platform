@@ -34,8 +34,8 @@ export function AboutPage({
   const card = "#0f1316";
   const cardDeep = "#0a0d10";
   const border = "rgba(255,255,255,0.07)";
-  const muted = "rgba(255,255,255,0.78)";
-  const mutedHi = "rgba(255,255,255,0.78)";
+  const muted = "rgba(255,255,255,0.88)";
+  const mutedHi = "rgba(255,255,255,0.88)";
   const fg = "#eef2f6";
   const primary = "#00c8a0";
   const primaryDim = "rgba(0,200,160,0.10)";
@@ -75,14 +75,14 @@ export function AboutPage({
             <div style={{ width: 44, height: 44, borderRadius: 10, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 20 }}>⚛</div>
             <div>
               <div style={{ fontSize: 16, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>VERIFIED AI SYSTEMS</div>
-              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 9, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 3, display: "inline-block", textDecoration: "none" }}>Powered by Guardian Posse ↗</a>
+              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 12.5, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 3, display: "inline-block", textDecoration: "none" }}>Powered by Guardian Posse ↗</a>
             </div>
           </div>
         </div>
 
         {/* Hero */}
         <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 22 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 22 }}>
             ◆ THE COMPANY · EST. 2024
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 7vw, 68px)", fontWeight: 700, lineHeight: 0.98, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 940 }}>
@@ -97,9 +97,9 @@ export function AboutPage({
         {/* Origin */}
         <div style={{ marginTop: 36, marginBottom: 36, padding: "26px 28px", background: card, border: `1px solid ${border}`, borderRadius: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-            <span style={{ fontSize: 9, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>§ origin</span>
+            <span style={{ fontSize: 12.5, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700 }}>§ origin</span>
             <div style={{ flex: 1, height: 1, background: border }} />
-            <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>Russellville, AR 72802</span>
+            <span style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>Russellville, AR 72802</span>
           </div>
           <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: 0 }}>
             Verified AI Systems was founded by <span style={{ color: fg, fontWeight: 700 }}>James "Kojie" Collins</span> — twenty-plus years working around technology, always the guy called in to make things work. A Computer Programming degree from <span style={{ color: fg }}>Southwestern College in Kansas</span> got him into the field; a mechanical background kept him grounded. Today he lives in the best of both worlds as a <span style={{ color: fg }}>Maintenance Technician for Flight Simulators</span> — and built the math engine behind multiple platforms on nights and weekends after the full-time day was already done. The work speaks for itself. So we built the verification layer first and the products second. The math gates came before any design. That's on <a href="https://sovereign144.com" target="_blank" rel="noreferrer" style={{ color: gold, textDecoration: "none", fontWeight: 700 }}>sovereign144.com</a>.
@@ -112,7 +112,7 @@ export function AboutPage({
         {/* Thesis 3-up */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The thesis · three layers · all required</p>
+          <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>The thesis · three layers · all required</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 14, marginBottom: 36 }}>
@@ -129,7 +129,7 @@ export function AboutPage({
 
         {/* Engine visual — compact convergence */}
         <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 16, padding: "24px 24px", marginBottom: 36 }}>
-          <div style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 14, textAlign: "center" }}>
+          <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 14, textAlign: "center" }}>
             Anatomy of one verified answer
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 110px), 1fr))", gap: 8, marginBottom: 14 }}>
@@ -140,28 +140,28 @@ export function AboutPage({
               { m: "Grok",    v: "5,005" },
             ].map(a => (
               <div key={a.m} style={{ padding: "10px 12px", background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${violet}`, borderRadius: 8, textAlign: "center" }}>
-                <div style={{ fontSize: 9, color: violet, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", marginBottom: 3, fontWeight: 700 }}>{a.m}</div>
+                <div style={{ fontSize: 12.5, color: violet, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.12em", marginBottom: 3, fontWeight: 700 }}>{a.m}</div>
                 <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 18, fontWeight: 700, color: fg, lineHeight: 1 }}>{a.v}</div>
               </div>
             ))}
           </div>
-          <div style={{ textAlign: "center", color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.12em", marginBottom: 12 }}>↓ math gates · CV · κ · q · |M| ↓</div>
+          <div style={{ textAlign: "center", color: gold, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: "0.12em", marginBottom: 12 }}>↓ math gates · CV · κ · q · |M| ↓</div>
           <div style={{ padding: "16px 18px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 10, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, lineHeight: 1 }}>5,000 <span style={{ color: muted, fontSize: 16 }}>± 10.6</span></div>
-              <div style={{ fontSize: 10, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", marginTop: 5, letterSpacing: "0.04em" }}>CV 0.212% · κ 1.00 · q 4/4 · sha256 7a2d…44b1</div>
+              <div style={{ fontSize: 13, color: mutedHi, fontFamily: "'JetBrains Mono', monospace", marginTop: 5, letterSpacing: "0.04em" }}>CV 0.212% · κ 1.00 · q 4/4 · sha256 7a2d…44b1</div>
             </div>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "rgba(0,200,160,0.20)", border: `1px solid ${primary}` }}>
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: primary }} />
-              <span style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>VERIFIED</span>
+              <span style={{ fontSize: 12.5, color: primary, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.1em" }}>VERIFIED</span>
             </span>
           </div>
           {navInternal && (
             <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
-              <button onClick={() => goInternal("/math-verification")} style={{ padding: "9px 16px", borderRadius: 10, background: "transparent", color: primary, fontWeight: 700, fontSize: 12, border: `1px solid ${primary}`, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button onClick={() => goInternal("/math-verification")} style={{ padding: "9px 16px", borderRadius: 10, background: "transparent", color: primary, fontWeight: 700, fontSize: 13, border: `1px solid ${primary}`, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Sigma style={{ width: 12, height: 12 }} /> Inside the math layer <ArrowRight style={{ width: 12, height: 12 }} />
               </button>
-              <button onClick={() => goInternal("/audit-trail")} style={{ padding: "9px 16px", borderRadius: 10, background: "transparent", color: gold, fontWeight: 700, fontSize: 12, border: `1px solid ${gold}`, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button onClick={() => goInternal("/audit-trail")} style={{ padding: "9px 16px", borderRadius: 10, background: "transparent", color: gold, fontWeight: 700, fontSize: 13, border: `1px solid ${gold}`, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Link2 style={{ width: 12, height: 12 }} /> Inside the audit chain <ArrowRight style={{ width: 12, height: 12 }} />
               </button>
             </div>
@@ -171,7 +171,7 @@ export function AboutPage({
         {/* Three products */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ height: 1, flex: 1, background: border }} />
-          <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>One engine · three products · three audiences</p>
+          <p style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>One engine · three products · three audiences</p>
           <div style={{ height: 1, flex: 1, background: border }} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 14, marginBottom: 36 }}>
@@ -196,17 +196,17 @@ export function AboutPage({
                 }}
               >
                 {isActive && (
-                  <span style={{ position: "absolute", top: 12, right: 12, fontSize: 8, fontFamily: "'JetBrains Mono', monospace", color: p.accent, letterSpacing: "0.18em", fontWeight: 700, padding: "3px 8px", border: `1px solid ${p.accent}`, borderRadius: 999 }}>YOU ARE HERE</span>
+                  <span style={{ position: "absolute", top: 12, right: 12, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: p.accent, letterSpacing: "0.18em", fontWeight: 700, padding: "3px 8px", border: `1px solid ${p.accent}`, borderRadius: 999 }}>YOU ARE HERE</span>
                 )}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                   <div style={{ width: 28, height: 28, borderRadius: 7, background: "rgba(0,200,160,0.08)", border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", color: p.accent, fontWeight: 700, fontSize: 13, fontFamily: "'JetBrains Mono', monospace" }}>⚛</div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: fg, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em" }}>{p.name}<span style={{ color: p.accent }}>.</span></div>
                 </div>
-                <div style={{ fontSize: 8.5, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 8 }}>A Verified AI Systems Product</div>
-                <div style={{ fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", marginBottom: 8 }}>{p.tag}</div>
+                <div style={{ fontSize: 11, color: gold, fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginBottom: 8 }}>A Verified AI Systems Product</div>
+                <div style={{ fontSize: 12.5, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", marginBottom: 8 }}>{p.tag}</div>
                 <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.55, margin: 0 }}>{p.desc}</p>
                 {!isActive && (
-                  <div style={{ marginTop: 12, fontSize: 11, color: p.accent, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <div style={{ marginTop: 12, fontSize: 12.5, color: p.accent, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", display: "inline-flex", alignItems: "center", gap: 4 }}>
                     Visit → <ArrowRight style={{ width: 10, height: 10 }} />
                   </div>
                 )}
@@ -227,7 +227,7 @@ export function AboutPage({
             "IEEE 519",
             "IEC 61511",
           ].map(s => (
-            <span key={s} style={{ fontSize: 10, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>{s}</span>
+            <span key={s} style={{ fontSize: 13, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>{s}</span>
           ))}
         </div>
 
@@ -270,10 +270,10 @@ export function AboutPage({
 
         {/* Footer */}
         <div style={{ paddingTop: 22, borderTop: `1px solid ${border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
+          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.06em" }}>
             VERIFIED AI SYSTEMS · Powered by Guardian Posse · Russellville, AR 72802
           </p>
-          <p style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
+          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", fontFamily: "'JetBrains Mono', monospace", margin: 0, letterSpacing: "0.04em" }}>
             We eliminate hallucinations. Cryptographically.
           </p>
         </div>

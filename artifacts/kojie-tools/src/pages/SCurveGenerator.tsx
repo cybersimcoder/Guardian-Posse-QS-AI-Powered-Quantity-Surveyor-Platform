@@ -269,7 +269,7 @@ export default function SCurveGenerator() {
                 <Line type="monotone" dataKey="PV" stroke="#f97316" strokeWidth={2.5} dot={false} name="PV" />
                 <Line type="monotone" dataKey="AC" stroke="#f87171" strokeWidth={2} dot={{ r: 4, fill: "#f87171" }} connectNulls={false} name="AC" />
                 <Line type="monotone" dataKey="EV" stroke="#4ade80" strokeWidth={2} dot={{ r: 4, fill: "#4ade80" }} connectNulls={false} name="EV" />
-                {evm && <ReferenceLine x={evm.period} stroke="hsl(var(--border))" strokeDasharray="4 4" label={{ value: `Now`, fill: "hsl(var(--muted-foreground))", fontSize: 10, position: "top" }} />}
+                {evm && <ReferenceLine x={evm.period} stroke="hsl(var(--border))" strokeDasharray="4 4" label={{ value: `Now`, fill: "hsl(var(--muted-foreground))", fontSize: 13, position: "top" }} />}
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -312,7 +312,7 @@ export default function SCurveGenerator() {
                 { label: "TCPI",                val: evm.TCPI ? evm.TCPI.toFixed(3) : "—", color: evm.TCPI && evm.TCPI <= 1 ? "text-green-400" : "text-yellow-400" },
               ].map(m => (
                 <div key={m.label} className="border border-border rounded-lg p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                   <p className={`font-mono font-bold text-base mt-0.5 ${(m as any).color ?? "text-foreground"}`}>{m.val}</p>
                 </div>
               ))}

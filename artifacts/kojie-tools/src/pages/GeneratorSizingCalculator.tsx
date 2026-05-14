@@ -128,19 +128,19 @@ export default function GeneratorSizingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">IT Equipment Load (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 500"
                 value={itKw} onChange={e => setItKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Servers, storage, networking.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Servers, storage, networking.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Cooling System Load (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 200"
                 value={coolingKw} onChange={e => setCoolingKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">CRAC/CRAH, chillers, cooling tower.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">CRAC/CRAH, chillers, cooling tower.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Other Loads (kW)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 20"
                 value={otherKw} onChange={e => setOtherKw(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Lighting, security, misc.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Lighting, security, misc.</p>
             </div>
           </div>
 
@@ -149,13 +149,13 @@ export default function GeneratorSizingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Starting Surge Factor</Label>
               <Input type="number" min="1" max="3" step="0.05" placeholder="e.g. 1.25"
                 value={surgeFactor} onChange={e => setSurgeFactor(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">1.25 = motors &lt;100 HP · 1.5 = large compressors/chillers.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">1.25 = motors &lt;100 HP · 1.5 = large compressors/chillers.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Generator Power Factor</Label>
               <Input type="number" min="0.1" max="1" step="0.01" placeholder="e.g. 0.8"
                 value={pf} onChange={e => setPf(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Standard generator rating PF = 0.8. Check spec sheet.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Standard generator rating PF = 0.8. Check spec sheet.</p>
             </div>
           </div>
 
@@ -163,7 +163,7 @@ export default function GeneratorSizingCalculator() {
             <Label className="text-xs text-muted-foreground mb-1 block">Day Tank Capacity (gallons) — optional</Label>
             <Input type="number" min="0" step="any" placeholder="e.g. 500"
               value={tankGal} onChange={e => setTankGal(e.target.value)} />
-            <p className="text-[10px] text-muted-foreground mt-1">Leave blank to skip fuel runtime calculation.</p>
+            <p className="text-[13px] text-muted-foreground mt-1">Leave blank to skip fuel runtime calculation.</p>
           </div>
 
           {error && (
@@ -228,7 +228,7 @@ function Stat({ label, value, primary, colorClass }: { label: string; value: str
   return (
     <div>
       <div className={`text-2xl font-bold ${colorClass ?? (primary ? "text-primary" : "text-foreground")}`}>{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</div>
+      <div className="text-[13px] text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }

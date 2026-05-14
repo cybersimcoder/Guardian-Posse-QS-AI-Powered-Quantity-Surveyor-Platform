@@ -438,7 +438,7 @@ export default function ArcFlashCalculator() {
                   { label: "Gap / Config / Cf",           value: `${G_mm} mm / ${cfg.key} / ${cfg.Cf}`, color: "text-foreground/70" },
                 ].map(r => (
                   <div key={r.label} className={`rounded-xl border p-3 ${r.big ? "border-primary/30 bg-primary/5" : "border-border bg-muted/20"}`}>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{r.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{r.label}</p>
                     <p className={`font-bold font-mono mt-1 ${r.big ? `text-xl ${r.color}` : "text-sm"}`}>{r.value}</p>
                   </div>
                 ))}
@@ -447,12 +447,12 @@ export default function ArcFlashCalculator() {
               {/* Approach distances */}
               <div className="grid grid-cols-2 gap-3 mt-2">
                 <div className="bg-yellow-950/20 border border-yellow-700/30 rounded-lg p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-yellow-400/70 mb-1">Limited Approach Boundary</p>
+                  <p className="text-[13px] uppercase tracking-wide text-yellow-400/70 mb-1">Limited Approach Boundary</p>
                   <p className="font-mono font-bold text-yellow-300">{(results.approach.limited / 1000).toFixed(2)} m ({(results.approach.limited / 25.4).toFixed(0)}")</p>
                   <p className="text-xs text-muted-foreground mt-0.5">Unqualified persons must not cross</p>
                 </div>
                 <div className="bg-orange-950/20 border border-orange-700/30 rounded-lg p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-orange-400/70 mb-1">Restricted Approach Boundary</p>
+                  <p className="text-[13px] uppercase tracking-wide text-orange-400/70 mb-1">Restricted Approach Boundary</p>
                   <p className="font-mono font-bold text-orange-300">{(results.approach.restricted / 1000).toFixed(2)} m ({(results.approach.restricted / 25.4).toFixed(0)}")</p>
                   <p className="text-xs text-muted-foreground mt-0.5">Qualified + PPE required</p>
                 </div>
@@ -494,12 +494,12 @@ export default function ArcFlashCalculator() {
                 <div className="px-5 pb-5 border-t border-border">
                   <div className="grid grid-cols-2 gap-3 mt-4 mb-3">
                     <div className="bg-muted/20 rounded-lg p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Lee Incident Energy</p>
+                      <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Lee Incident Energy</p>
                       <p className="font-mono font-bold text-lg text-foreground">{results.E_lee.toFixed(2)} <span className="text-sm font-normal text-muted-foreground">cal/cm²</span></p>
                       <p className="text-xs text-muted-foreground">PPE {ppeCategory(results.E_lee).cat}</p>
                     </div>
                     <div className="bg-muted/20 rounded-lg p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Lee Arc Flash Boundary</p>
+                      <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Lee Arc Flash Boundary</p>
                       <p className="font-mono font-bold text-lg text-foreground">{(results.afb_lee/1000).toFixed(2)} <span className="text-sm font-normal text-muted-foreground">m</span></p>
                     </div>
                   </div>
@@ -525,34 +525,34 @@ export default function ArcFlashCalculator() {
             filename={`arc-flash-${cfg.key}-${vLL}kV`}
             structuredOutput={arcStructured}
           >
-            <p className="text-[11px] text-muted-foreground mb-3">
+            <p className="text-[13px] text-muted-foreground mb-3">
               Energy curve sweeping 6"–120" from energized equipment. Your working distance ({(D_mm / 25.4).toFixed(0)}" / {(D_mm / 1000).toFixed(2)} m) shown as a reference line.
             </p>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={arcChartData} margin={{ top: 4, right: 20, left: 0, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
                 <XAxis dataKey="dist_in" stroke="#6b7280" tick={{ fontSize: 11 }}
-                  label={{ value: "Working Distance (inches)", position: "insideBottom", offset: -2, fontSize: 11, fill: "#6b7280" }} />
+                  label={{ value: "Working Distance (inches)", position: "insideBottom", offset: -2, fontSize: 12.5, fill: "#6b7280" }} />
                 <YAxis stroke="#6b7280" tick={{ fontSize: 11 }} tickFormatter={v => `${v}`}
-                  label={{ value: "cal/cm²", angle: -90, position: "insideLeft", fontSize: 11, fill: "#6b7280" }} />
+                  label={{ value: "cal/cm²", angle: -90, position: "insideLeft", fontSize: 12.5, fill: "#6b7280" }} />
                 <Tooltip
                   contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #f97316", borderRadius: 8, fontSize: 12 }}
                   formatter={(val: number, name: string) => [`${val.toFixed(3)} cal/cm²`, name]}
                   labelFormatter={l => `${l}" from equipment`}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                <Legend wrapperStyle={{ fontSize: 12.5, paddingTop: 8 }} />
                 <ReferenceArea y1={0}    y2={1.2}  fill="#22c55e" fillOpacity={0.04} />
                 <ReferenceArea y1={1.2}  y2={4}    fill="#eab308" fillOpacity={0.05} />
                 <ReferenceArea y1={4}    y2={8}    fill="#f97316" fillOpacity={0.06} />
                 <ReferenceArea y1={8}    y2={25}   fill="#ef4444" fillOpacity={0.06} />
                 <ReferenceArea y1={25}   y2={40}   fill="#dc2626" fillOpacity={0.08} />
-                <ReferenceLine y={1.2}  stroke="#22c55e" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 0/1 — 1.2", fontSize: 9, fill: "#22c55e", position: "insideTopRight" }} />
-                <ReferenceLine y={4}    stroke="#eab308" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 1/2 — 4",   fontSize: 9, fill: "#eab308", position: "insideTopRight" }} />
-                <ReferenceLine y={8}    stroke="#f97316" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 2/3 — 8",   fontSize: 9, fill: "#f97316", position: "insideTopRight" }} />
-                <ReferenceLine y={25}   stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 3/4 — 25",  fontSize: 9, fill: "#ef4444", position: "insideTopRight" }} />
-                <ReferenceLine y={40}   stroke="#dc2626" strokeDasharray="4 3" strokeWidth={1} label={{ value: "DANGER — 40",   fontSize: 9, fill: "#dc2626", position: "insideTopRight" }} />
+                <ReferenceLine y={1.2}  stroke="#22c55e" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 0/1 — 1.2", fontSize: 12.5, fill: "#22c55e", position: "insideTopRight" }} />
+                <ReferenceLine y={4}    stroke="#eab308" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 1/2 — 4",   fontSize: 12.5, fill: "#eab308", position: "insideTopRight" }} />
+                <ReferenceLine y={8}    stroke="#f97316" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 2/3 — 8",   fontSize: 12.5, fill: "#f97316", position: "insideTopRight" }} />
+                <ReferenceLine y={25}   stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1} label={{ value: "Cat 3/4 — 25",  fontSize: 12.5, fill: "#ef4444", position: "insideTopRight" }} />
+                <ReferenceLine y={40}   stroke="#dc2626" strokeDasharray="4 3" strokeWidth={1} label={{ value: "DANGER — 40",   fontSize: 12.5, fill: "#dc2626", position: "insideTopRight" }} />
                 <ReferenceLine x={parseFloat((D_mm / 25.4).toFixed(0))} stroke="#ffffff50" strokeDasharray="6 3" strokeWidth={1.5}
-                  label={{ value: "Your WD", fontSize: 9, fill: "#ffffff70", position: "insideTopLeft" }} />
+                  label={{ value: "Your WD", fontSize: 12.5, fill: "#ffffff70", position: "insideTopLeft" }} />
                 <Line type="monotone" dataKey="e_2018" name="IEEE 1584-2018" stroke="#f97316" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
                 <Line type="monotone" dataKey="e_lee"  name="Lee Method"     stroke="#818cf8" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} />
               </LineChart>

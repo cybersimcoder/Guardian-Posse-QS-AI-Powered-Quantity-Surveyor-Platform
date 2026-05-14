@@ -44,14 +44,14 @@ function MetricRow({ title, val, set, opts, tip }: { title: string; val: string;
     <div className="space-y-1">
       <div className="flex items-center gap-1">
         <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{title}</span>
-        <span className="text-[10px] text-muted-foreground/60 ml-1">({tip})</span>
+        <span className="text-[13px] text-muted-foreground/60 ml-1">({tip})</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {opts.map(o => (
           <button key={o.value} onClick={() => set(o.value)}
             className={`px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors ${val === o.value ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold" : "bg-background border-border text-muted-foreground hover:border-emerald-500/30 hover:text-foreground"}`}>
             <span className="font-bold">{o.label}</span>
-            {o.sub && <span className="text-[10px] opacity-60 block">{o.sub}</span>}
+            {o.sub && <span className="text-[13px] opacity-60 block">{o.sub}</span>}
           </button>
         ))}
       </div>
@@ -159,7 +159,7 @@ export default function CVSSCalculator() {
               <div className="h-3 bg-border rounded-full overflow-hidden">
                 <div className={`h-full rounded-full transition-all duration-500 ${sev.bar}`} style={{ width: `${score * 10}%` }} />
               </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground mt-1 font-mono">
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-1 font-mono">
                 <span>0 None</span><span>4 Medium</span><span>7 High</span><span>10 Critical</span>
               </div>
             </div>

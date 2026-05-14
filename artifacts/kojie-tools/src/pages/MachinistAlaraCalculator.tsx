@@ -345,7 +345,7 @@ export default function MachinistAlaraCalculator() {
   const risk = RISK_META[results.risk];
 
   function InputLabel({ children }: { children: React.ReactNode }) {
-    return <label className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
+    return <label className="block text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
   }
   function Select({ value, onChange, children }: { value: string; onChange: (v: string) => void; children: React.ReactNode }) {
     return (
@@ -384,7 +384,7 @@ export default function MachinistAlaraCalculator() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">ALARA Machining Risk Calculator</h1>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
+                  <span className="text-[13px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
                     style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × Nuclear D&amp;D
                   </span>
@@ -466,7 +466,7 @@ export default function MachinistAlaraCalculator() {
                     <div>
                       <InputLabel>Surface Activity (dpm / 100 cm²)</InputLabel>
                       <NumberInput value={surfaceActivity} onChange={setSurfaceActivity} placeholder="e.g. 50000" />
-                      <p className="text-[10px] text-muted-foreground mt-1">NRC decon criterion: 5,000 dpm/100cm² (beta/gamma); 100 dpm/100cm² (alpha)</p>
+                      <p className="text-[13px] text-muted-foreground mt-1">NRC decon criterion: 5,000 dpm/100cm² (beta/gamma); 100 dpm/100cm² (alpha)</p>
                     </div>
                     <div>
                       <InputLabel>Contaminated Surface Area (cm²)</InputLabel>
@@ -478,7 +478,7 @@ export default function MachinistAlaraCalculator() {
                     <div>
                       <InputLabel>Bulk Activity (µCi / g)</InputLabel>
                       <NumberInput value={bulkActivity} onChange={setBulkActivity} placeholder="e.g. 0.5" />
-                      <p className="text-[10px] text-muted-foreground mt-1">From specific activity measurement or gamma spec assay</p>
+                      <p className="text-[13px] text-muted-foreground mt-1">From specific activity measurement or gamma spec assay</p>
                     </div>
                     <div>
                       <InputLabel>Component Mass (g)</InputLabel>
@@ -498,7 +498,7 @@ export default function MachinistAlaraCalculator() {
                       <option key={k} value={k}>{v.label}</option>
                     )}
                   </Select>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="text-[13px] text-muted-foreground mt-1">
                     Chip: {operation.chipType} · Particle size: {operation.particleSize}
                   </p>
                 </div>
@@ -509,12 +509,12 @@ export default function MachinistAlaraCalculator() {
                       <option key={k} value={k}>{v.label}</option>
                     )}
                   </Select>
-                  <p className="text-[10px] text-muted-foreground mt-1">{control.description}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">{control.description}</p>
                 </div>
                 <div>
                   <InputLabel>Worker Distance from Workpiece (ft)</InputLabel>
                   <NumberInput value={distanceFt} onChange={setDistanceFt} placeholder="e.g. 3" />
-                  <p className="text-[10px] text-muted-foreground mt-1">Applies to external gamma dose only</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">Applies to external gamma dose only</p>
                 </div>
                 <div>
                   <InputLabel>Machining Duration (hours)</InputLabel>
@@ -540,35 +540,35 @@ export default function MachinistAlaraCalculator() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* External */}
                 <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">External Dose</p>
+                  <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">External Dose</p>
                   <p className="text-2xl font-display font-black text-foreground">{fmtMrem(results.externalDoseMrem)}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {results.doseRateMremHr.toFixed(3)} mrem/hr at {n(distanceFt)} ft
                   </p>
                   {nuclide.gammaConstant === 0 && (
-                    <p className="text-[10px] text-primary mt-1.5 font-mono">No γ — external dose negligible</p>
+                    <p className="text-[13px] text-primary mt-1.5 font-mono">No γ — external dose negligible</p>
                   )}
                 </div>
                 {/* Internal */}
                 <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Internal Dose (CEDE)</p>
+                  <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Internal Dose (CEDE)</p>
                   <p className="text-2xl font-display font-black text-foreground">{fmtMrem(results.internalDoseMrem)}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {results.dacHours.toExponential(2)} DAC-hours
                   </p>
-                  <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+                  <p className="text-[13px] text-muted-foreground mt-1 font-mono">
                     {results.dacHrsAnnualPct.toFixed(2)}% of 2000 DAC-h/yr limit
                   </p>
                 </div>
                 {/* TEDE */}
                 <div className="bg-card border border-border rounded-xl p-4">
-                  <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">TEDE (Total)</p>
+                  <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">TEDE (Total)</p>
                   <p className="text-2xl font-display font-black" style={{ color: "var(--clr-ok)" }}>{fmtMrem(results.tedeMrem)}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {results.tedeAnnualPct.toFixed(3)}% of 5 rem/yr limit
                   </p>
                   {results.stayTimeTo100mrem < 999 && (
-                    <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+                    <p className="text-[13px] text-muted-foreground mt-1 font-mono">
                       Stay time → 100 mrem: {results.stayTimeTo100mrem.toFixed(1)} hr
                     </p>
                   )}
@@ -655,7 +655,7 @@ export default function MachinistAlaraCalculator() {
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-mono text-muted-foreground">{fmtMrem(tede)}</span>
-                            <span className={`text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${rMeta.bg} ${rMeta.color}`}>{rMeta.label.split(" ")[0]}</span>
+                            <span className={`text-[13px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${rMeta.bg} ${rMeta.color}`}>{rMeta.label.split(" ")[0]}</span>
                           </div>
                         </div>
                       </button>

@@ -200,14 +200,14 @@ export default function BessSizingCalculator() {
               <input type="number" value={loadKw} onChange={e => setLoadKw(e.target.value)}
                 placeholder="e.g. 336000 for 336 MW"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Full facility load — IT + mechanical + lighting</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Full facility load — IT + mechanical + lighting</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Backup Duration (hours) <span className="text-red-400">*</span></label>
               <input type="number" value={durationHr} onChange={e => setDuration(e.target.value)}
                 placeholder="4" step="0.5" min="0.1"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">UPS bridge: 0.17 hr · Peak shave: 1–4 hr · Grid outage: 4–8 hr</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">UPS bridge: 0.17 hr · Peak shave: 1–4 hr · Grid outage: 4–8 hr</p>
             </div>
           </div>
         </div>
@@ -222,10 +222,10 @@ export default function BessSizingCalculator() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <p className={`text-xs font-bold ${chem === k ? "text-primary" : "text-foreground"}`}>{v.label}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{v.notes}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{v.notes}</p>
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase">Cycle life</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase">Cycle life</p>
                     <p className="text-xs font-bold text-foreground font-mono">{v.cycleLife.toLocaleString()}</p>
                   </div>
                 </div>
@@ -237,8 +237,8 @@ export default function BessSizingCalculator() {
                     { l: "Installed cost", v: `~$${v.dollarPerKwh}/kWh` },
                   ].map(t => (
                     <div key={t.l}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase">{t.l}</p>
-                      <p className="text-[10px] font-bold text-foreground">{t.v}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase">{t.l}</p>
+                      <p className="text-[13px] font-bold text-foreground">{t.v}</p>
                     </div>
                   ))}
                 </div>
@@ -256,14 +256,14 @@ export default function BessSizingCalculator() {
               <input type="number" value={customDod} onChange={e => setCustomDod(e.target.value)}
                 placeholder={String(ch.dodMax)} step="5" min="20" max={ch.dodMax}
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Max for {chem.toUpperCase()}: {ch.dodMax}% · Leave blank to use chemistry default</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Max for {chem.toUpperCase()}: {ch.dodMax}% · Leave blank to use chemistry default</p>
             </div>
             <div>
               <label className="block text-xs text-muted-foreground mb-1">Safety / Capacity Reserve (%)</label>
               <input type="number" value={safetyPct} onChange={e => setSafety(e.target.value)}
                 placeholder="10" step="5" min="0" max="50"
                 className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary/50" />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Extra capacity added for degradation margin · 10–20% typical</p>
+              <p className="text-[13px] text-muted-foreground mt-0.5">Extra capacity added for degradation margin · 10–20% typical</p>
             </div>
           </div>
         </div>
@@ -293,9 +293,9 @@ export default function BessSizingCalculator() {
                   { label: "C-Rate",            val: `${result.cRate.toFixed(3)}C`,           sub: result.cRate < 0.5 ? "Long-duration" : result.cRate < 1 ? "Standard" : "High-power" },
                 ].map(c => (
                   <div key={c.label} className="rounded-xl border border-border bg-card/60 p-3 text-center">
-                    <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-1">{c.label}</p>
                     <p className="text-xl font-bold text-primary font-display">{c.val}</p>
-                    <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                    <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                   </div>
                 ))}
               </div>
@@ -311,9 +311,9 @@ export default function BessSizingCalculator() {
                     { label: "RTE Loss/Year",   val: `${fmt(result.annualLoss, 1)} MWh`, sub: "At 1 cycle/day (1-RTE)" },
                   ].map(c => (
                     <div key={c.label}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                       <p className="text-lg font-bold text-foreground font-display">{c.val}</p>
-                      <p className="text-[9px] text-muted-foreground">{c.sub}</p>
+                      <p className="text-[13px] text-muted-foreground">{c.sub}</p>
                     </div>
                   ))}
                 </div>
@@ -325,7 +325,7 @@ export default function BessSizingCalculator() {
                   <p className="text-xs font-mono font-bold text-primary uppercase tracking-widest">
                     Container Count — {result.nameplateMwh.toFixed(1)} MWh Nameplate
                   </p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">N = minimum required · N+1 = with one standby · Footprint at ~500 sq ft/container</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">N = minimum required · N+1 = with one standby · Footprint at ~500 sq ft/container</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
@@ -343,7 +343,7 @@ export default function BessSizingCalculator() {
                         return (
                           <tr key={c.size} className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${isRec ? "bg-primary/5" : ""}`}>
                             <td className="px-4 py-2 font-mono font-bold text-foreground">
-                              {c.size} MWh {isRec && <span className="ml-1 text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded px-1 py-0.5">COMMON</span>}
+                              {c.size} MWh {isRec && <span className="ml-1 text-[13px] font-mono font-bold text-primary bg-primary/10 border border-primary/20 rounded px-1 py-0.5">COMMON</span>}
                             </td>
                             <td className="px-4 py-2 text-right font-mono text-foreground">{c.count}</td>
                             <td className="px-4 py-2 text-right font-mono text-primary font-bold">{c.countR}</td>
@@ -369,12 +369,12 @@ export default function BessSizingCalculator() {
                     { label: "2024 Installed Cost",  val: `~$${ch.dollarPerKwh}/kWh` },
                   ].map(c => (
                     <div key={c.label}>
-                      <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-0.5">{c.label}</p>
                       <p className="text-sm font-bold text-foreground">{c.val}</p>
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-muted-foreground border-t border-border/50 pt-2">{ch.notes}</p>
+                <p className="text-[13px] text-muted-foreground border-t border-border/50 pt-2">{ch.notes}</p>
               </div>
 
               {/* Connected tools */}
@@ -391,7 +391,7 @@ export default function BessSizingCalculator() {
                       className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border bg-card hover:border-primary/40 hover:bg-primary/5 transition-colors group">
                       <div>
                         <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                        <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+                        <p className="text-[13px] text-muted-foreground">{t.desc}</p>
                       </div>
                       <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary flex-shrink-0" />
                     </a>
@@ -401,7 +401,7 @@ export default function BessSizingCalculator() {
 
               <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted/30">
                 <Info className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   CapEx estimates reflect 2024 utility-scale installed costs (cells + BMS + inverter + balance of system, excluding civil/foundations).
                   Container footprints assume 40 ft × 8 ft units with maintenance spacing; actual site layouts vary.
                   Degradation rates assume standard cycling at 25°C; high-temperature sites (West TX) accelerate capacity fade.

@@ -486,13 +486,13 @@ export default function NuclearDataNormalizer() {
             <div className="absolute top-3 right-3 flex gap-2">
               <button
                 onClick={() => loadData(EXAMPLE_CSV)}
-                className="px-2.5 py-1 text-[10px] font-mono rounded-lg bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                className="px-2.5 py-1 text-[13px] font-mono rounded-lg bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
               >
                 Load example
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
-                className="px-2.5 py-1 text-[10px] font-mono rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center gap-1"
+                className="px-2.5 py-1 text-[13px] font-mono rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center gap-1"
               >
                 <Upload className="w-3 h-3" /> Upload
               </button>

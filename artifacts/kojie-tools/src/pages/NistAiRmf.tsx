@@ -160,24 +160,24 @@ export default function NistAiRmf() {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-widest text-primary">AI System Being Assessed</h2>
             <div>
-              <label className="text-[10px] text-muted-foreground mb-1 block">AI System Description</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">AI System Description</label>
               <input value={aiSystem} onChange={e => setAiSystem(e.target.value)}
                 className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="e.g. Predictive maintenance AI for nuclear D&D facility systems" />
             </div>
             <div>
-              <label className="text-[10px] text-muted-foreground mb-1 block">EU AI Act Risk Classification</label>
+              <label className="text-[13px] text-muted-foreground mb-1 block">EU AI Act Risk Classification</label>
               <div className="grid grid-cols-2 gap-2">
                 {EU_AI_RISK_CLASSES.map(r => (
                   <button key={r.id} onClick={() => setEuRiskClass(r.id)}
-                    className={`text-left p-2 rounded border text-[10px] font-mono transition-colors ${euRiskClass === r.id ? `border-current ${r.color} bg-current/10` : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
+                    className={`text-left p-2 rounded border text-[13px] font-mono transition-colors ${euRiskClass === r.id ? `border-current ${r.color} bg-current/10` : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
                     <div className={`font-bold ${r.color}`}>{r.label}</div>
                     <div className="text-muted-foreground/80 mt-0.5">{r.desc}</div>
                   </button>
                 ))}
               </div>
               {(euRiskClass === "high" || euRiskClass === "prohibited") && (
-                <div className="flex items-start gap-2 mt-2 text-[10px] text-orange-400 border border-orange-400/30 rounded p-2 bg-orange-400/5">
+                <div className="flex items-start gap-2 mt-2 text-[13px] text-orange-400 border border-orange-400/30 rounded p-2 bg-orange-400/5">
                   <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" />
                   {euRiskClass === "prohibited" ? "PROHIBITED: EU AI Act Article 5 — deploying this AI system in the EU is illegal." : "HIGH-RISK: EU AI Act requires conformity assessment, CE marking, technical documentation, and registration in EU database before deployment."}
                 </div>
@@ -195,7 +195,7 @@ export default function NistAiRmf() {
                   <div className="flex items-center gap-3">
                     <span className={`text-xs font-bold font-mono px-2 py-0.5 rounded border ${fn.color} border-current/30`}>{fn.id}</span>
                     <span className="text-sm font-bold text-foreground">{fn.name}</span>
-                    <span className="text-[10px] text-muted-foreground">{fn.cats.length} subcategories</span>
+                    <span className="text-[13px] text-muted-foreground">{fn.cats.length} subcategories</span>
                   </div>
                   <div className="flex items-center gap-3">
                     {fnRes && <span className={`text-sm font-bold font-mono ${fnRes.pct >= 80 ? "text-green-400" : fnRes.pct >= 50 ? "text-yellow-400" : "text-red-400"}`}>{fnRes.pct.toFixed(0)}%</span>}
@@ -204,27 +204,27 @@ export default function NistAiRmf() {
                 </button>
                 {isOpen && (
                   <div className="border-t border-white/5 px-5 pb-4 space-y-3">
-                    <p className="text-[11px] text-muted-foreground pt-3">{fn.desc}</p>
+                    <p className="text-[13px] text-muted-foreground pt-3">{fn.desc}</p>
                     {fn.cats.map(cat => {
                       const s = scores[cat.id] ?? 0;
                       return (
                         <div key={cat.id} className="space-y-1">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1">
-                              <span className="text-[10px] font-mono text-muted-foreground">{cat.id} · </span>
-                              <span className="text-[11px] font-mono text-foreground">{cat.name}</span>
-                              <p className="text-[10px] text-muted-foreground/70 mt-0.5">{cat.desc}</p>
+                              <span className="text-[13px] font-mono text-muted-foreground">{cat.id} · </span>
+                              <span className="text-[13px] font-mono text-foreground">{cat.name}</span>
+                              <p className="text-[13px] text-muted-foreground/70 mt-0.5">{cat.desc}</p>
                             </div>
                             <div className="shrink-0 flex gap-1">
                               {[0, 1, 2].map(v => (
                                 <button key={v} onClick={() => setScores(ps => ({ ...ps, [cat.id]: v }))}
-                                  className={`px-2 py-1 rounded text-[10px] font-mono border transition-colors ${s === v ? (v === 2 ? "bg-green-400/20 border-green-400 text-green-400" : v === 1 ? "bg-orange-400/20 border-orange-400 text-orange-400" : "bg-red-400/20 border-red-400 text-red-400") : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
+                                  className={`px-2 py-1 rounded text-[13px] font-mono border transition-colors ${s === v ? (v === 2 ? "bg-green-400/20 border-green-400 text-green-400" : v === 1 ? "bg-orange-400/20 border-orange-400 text-orange-400" : "bg-red-400/20 border-red-400 text-red-400") : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}>
                                   {v === 0 ? "✗" : v === 1 ? "~" : "✓"}
                                 </button>
                               ))}
                             </div>
                           </div>
-                          {s > 0 && <div className={`text-[10px] font-mono ${scoreColor(s)}`}>{scoreLabel(s)}</div>}
+                          {s > 0 && <div className={`text-[13px] font-mono ${scoreColor(s)}`}>{scoreLabel(s)}</div>}
                         </div>
                       );
                     })}
@@ -242,8 +242,8 @@ export default function NistAiRmf() {
             <div className="text-center py-3">
               <div className={`text-5xl font-bold font-mono ${result.riskColor}`}>{result.adjustedPct.toFixed(0)}%</div>
               <div className={`text-sm font-bold mt-1 ${result.riskColor}`}>{result.riskTier}</div>
-              {euRiskClass === "high" && <div className="text-[10px] text-orange-400 mt-1">−10% EU High-Risk penalty applied</div>}
-              {euRiskClass === "prohibited" && <div className="text-[10px] text-red-400 mt-1">−20% EU Prohibited class penalty applied</div>}
+              {euRiskClass === "high" && <div className="text-[13px] text-orange-400 mt-1">−10% EU High-Risk penalty applied</div>}
+              {euRiskClass === "prohibited" && <div className="text-[13px] text-red-400 mt-1">−20% EU Prohibited class penalty applied</div>}
             </div>
             <div className="h-2 bg-border/30 rounded-full overflow-hidden">
               <div className={`h-full rounded-full transition-all ${result.adjustedPct >= 80 ? "bg-green-400" : result.adjustedPct >= 60 ? "bg-yellow-400" : result.adjustedPct >= 35 ? "bg-orange-400" : "bg-red-400"}`} style={{ width: `${result.adjustedPct}%` }} />
@@ -254,7 +254,7 @@ export default function NistAiRmf() {
           <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Score by Function</h2>
             {result.fnScores.map(f => (
-              <div key={f.fn.id} className="flex items-center gap-2 text-[11px] font-mono">
+              <div key={f.fn.id} className="flex items-center gap-2 text-[13px] font-mono">
                 <span className={`w-16 font-bold ${f.fn.color}`}>{f.fn.id}</span>
                 <div className="flex-1 h-1.5 bg-border/30 rounded-full overflow-hidden">
                   <div className={`h-full rounded-full ${f.pct >= 80 ? "bg-green-400" : f.pct >= 50 ? "bg-yellow-400" : f.pct >= 25 ? "bg-orange-400" : f.pct > 0 ? "bg-red-400" : "bg-border/20"}`} style={{ width: `${f.pct}%` }} />
@@ -270,7 +270,7 @@ export default function NistAiRmf() {
               <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Top Governance Gaps</h2>
               <div className="space-y-1 max-h-64 overflow-y-auto">
                 {result.allGaps.filter(g => g.score < 2).slice(0, 10).map(g => (
-                  <div key={g.id} className="flex items-start gap-2 text-[10px] font-mono py-1 border-b border-border/20">
+                  <div key={g.id} className="flex items-start gap-2 text-[13px] font-mono py-1 border-b border-border/20">
                     <span className={`w-14 shrink-0 ${g.fnColor}`}>{g.id}</span>
                     <span className="flex-1 text-foreground">{g.name}</span>
                     <span className={scoreColor(g.score)}>{g.score === 0 ? "✗ None" : "~ Part"}</span>
@@ -280,7 +280,7 @@ export default function NistAiRmf() {
             </div>
           )}
 
-          <button className="w-full flex items-center justify-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-2 hover:bg-muted/20 transition-colors"
+          <button className="w-full flex items-center justify-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-2 hover:bg-muted/20 transition-colors"
             onClick={() => {
               const txt = `NIST AI RMF Governance Assessment\nSystem: ${aiSystem}\nEU AI Act Class: ${euRiskClass}\nGovernance Score: ${result.adjustedPct.toFixed(1)}% — ${result.riskTier}\nFramework: NIST AI RMF 1.0 (Jan 2023) / ISO 42001:2023 / EO 14110\n${PLATFORM_URL}/kojie-tools/nist-ai-rmf`;
               navigator.clipboard.writeText(txt);
@@ -297,7 +297,7 @@ export default function NistAiRmf() {
           SCORING METHOD & REGULATORY REFERENCE — NIST AI RMF / ISO 42001 / EU AI Act / EO 14110
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-3">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-3">
             <div>
               <p className="text-foreground font-bold mb-1">NIST AI RMF Scoring (Jan 2023)</p>
               <p>Score = Σ(subcategory scores) / (2 × n_categories) × 100 per function</p>

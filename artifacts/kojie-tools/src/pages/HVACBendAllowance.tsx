@@ -185,7 +185,7 @@ export default function HVACBendAllowance() {
                     className={`text-xs px-2 py-1 rounded border font-mono transition-colors ${
                       i === gaugeIdx ? "bg-orange-500/20 border-orange-500/50 text-orange-300" : "bg-background border-border text-foreground/60"
                     }`}>
-                    {g.gauge}ga<br/><span className="text-foreground/60 text-[10px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
+                    {g.gauge}ga<br/><span className="text-foreground/60 text-[13px]">{g.thicknessIn.toFixed(4)}{'"'}</span>
                   </button>
                 ))}
               </div>

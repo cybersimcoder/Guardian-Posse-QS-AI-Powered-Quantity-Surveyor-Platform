@@ -210,7 +210,7 @@ export default function SteamPipeSizing() {
               { label: "Spec. Volume (sat. vg)",val: `${fmt2(steam.vg_ft3lb)} ft³/lbm` },
             ].map(m => (
               <div key={m.label} className="bg-muted/20 rounded-lg p-3">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                 <p className="font-mono font-bold text-sm mt-0.5">{m.val}</p>
               </div>
             ))}
@@ -237,17 +237,17 @@ export default function SteamPipeSizing() {
             {best && (
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Recommended Size</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Recommended Size</p>
                   <p className="font-bold font-mono text-2xl text-primary mt-1">NPS {best.NPS}</p>
                   <p className="text-sm text-muted-foreground">Sch. {best.sch} — ID {fmt2(best.ID_in)}"</p>
                 </div>
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Steam Velocity</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Steam Velocity</p>
                   <p className="font-bold font-mono text-2xl text-primary mt-1">{fmt1(best.V_fps)} fps</p>
                   <p className="text-xs text-muted-foreground">Limit: {svc.vMin}–{svc.vMax} fps</p>
                 </div>
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Total Pressure Drop</p>
+                  <p className="text-[13px] uppercase tracking-wide text-muted-foreground">Total Pressure Drop</p>
                   <p className="font-bold font-mono text-2xl text-primary mt-1">{fmt2(best.dP_tot)} psi</p>
                   <p className="text-xs text-muted-foreground">{fmt2(best.dP100)} psi/100 ft × {fmt1(Le_ft)} ft equiv.</p>
                 </div>

@@ -147,7 +147,7 @@ resources:
                     <button
                       key={p.label}
                       onClick={() => applyProfile(c.id, p)}
-                      className="px-2 py-1 text-[10px] font-mono rounded border border-border text-muted-foreground hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
+                      className="px-2 py-1 text-[13px] font-mono rounded border border-border text-muted-foreground hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
                     >{p.label}</button>
                   ))}
                 </div>
@@ -286,7 +286,7 @@ resources:
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <pre className="text-[10px] font-mono text-muted-foreground bg-background rounded p-3 overflow-x-auto leading-relaxed">{yaml}</pre>
+              <pre className="text-[13px] font-mono text-muted-foreground bg-background rounded p-3 overflow-x-auto leading-relaxed">{yaml}</pre>
             </div>
           </div>
         </div>

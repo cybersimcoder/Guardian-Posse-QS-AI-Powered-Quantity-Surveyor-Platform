@@ -178,9 +178,9 @@ export default function NistCsfAssessor() {
             <div className="flex items-center justify-between mb-3">
               <label className="text-xs font-bold uppercase tracking-widest text-primary">Organization Type</label>
               <div className="flex gap-2">
-                <button onClick={() => setAll(1)} className="text-[10px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Set All T1</button>
-                <button onClick={() => setAll(2)} className="text-[10px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Set All T2</button>
-                <button onClick={() => setAll(0)} className="text-[10px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Reset</button>
+                <button onClick={() => setAll(1)} className="text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Set All T1</button>
+                <button onClick={() => setAll(2)} className="text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Set All T2</button>
+                <button onClick={() => setAll(0)} className="text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-2 py-1">Reset</button>
               </div>
             </div>
             <div className="flex gap-2 text-xs">
@@ -213,7 +213,7 @@ export default function NistCsfAssessor() {
                   <div className="flex items-center gap-3">
                     <span className={`text-xs font-bold font-mono ${fn.color}`}>{fn.id}</span>
                     <span className="text-sm font-bold text-foreground">{fn.name}</span>
-                    <span className="text-[10px] text-muted-foreground font-mono">{fn.categories.length} categories</span>
+                    <span className="text-[13px] text-muted-foreground font-mono">{fn.categories.length} categories</span>
                   </div>
                   <div className="flex items-center gap-3">
                     {fnResult && fnResult.assessed > 0 && (
@@ -226,23 +226,23 @@ export default function NistCsfAssessor() {
                 </button>
                 {isOpen && (
                   <div className="px-5 pb-4 space-y-3 border-t border-white/5">
-                    <p className="text-[11px] text-muted-foreground pt-3">{fn.desc}</p>
+                    <p className="text-[13px] text-muted-foreground pt-3">{fn.desc}</p>
                     {fn.categories.map(cat => {
                       const t = scores[cat.id] || 0;
                       return (
                         <div key={cat.id} className="space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
-                              <span className="text-[11px] font-mono text-muted-foreground">{cat.id} · </span>
-                              <span className="text-[11px] font-mono text-foreground">{cat.name}</span>
-                              <p className="text-[10px] text-muted-foreground/70 mt-0.5">{cat.desc}</p>
+                              <span className="text-[13px] font-mono text-muted-foreground">{cat.id} · </span>
+                              <span className="text-[13px] font-mono text-foreground">{cat.name}</span>
+                              <p className="text-[13px] text-muted-foreground/70 mt-0.5">{cat.desc}</p>
                             </div>
                             <div className="shrink-0 flex gap-1 mt-0.5">
                               {[0, 1, 2, 3, 4].map(v => (
                                 <button
                                   key={v}
                                   onClick={() => setScores(s => ({ ...s, [cat.id]: v }))}
-                                  className={`w-7 h-7 rounded text-[10px] font-mono border transition-colors font-bold ${t === v ? `${tierBg(v)} border-current ${tierColor(v)}` : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}
+                                  className={`w-7 h-7 rounded text-[13px] font-mono border transition-colors font-bold ${t === v ? `${tierBg(v)} border-current ${tierColor(v)}` : "border-border/30 text-muted-foreground hover:bg-muted/20"}`}
                                 >
                                   {v === 0 ? "—" : v}
                                 </button>
@@ -254,8 +254,8 @@ export default function NistCsfAssessor() {
                               <div className="flex-1 h-1.5 bg-border/30 rounded-full overflow-hidden">
                                 <div className={`h-full rounded-full transition-all ${t >= 4 ? "bg-green-400" : t === 3 ? "bg-yellow-400" : t === 2 ? "bg-orange-400" : "bg-red-400"}`} style={{ width: `${(t / 4) * 100}%` }} />
                               </div>
-                              <span className={`text-[10px] font-mono ${tierColor(t)}`}>{TIER_LABELS[t]?.label}</span>
-                              {t < 4 && <span className="text-[10px] text-muted-foreground/60">Gap: {4 - t}</span>}
+                              <span className={`text-[13px] font-mono ${tierColor(t)}`}>{TIER_LABELS[t]?.label}</span>
+                              {t < 4 && <span className="text-[13px] text-muted-foreground/60">Gap: {4 - t}</span>}
                             </div>
                           )}
                         </div>
@@ -278,15 +278,15 @@ export default function NistCsfAssessor() {
                 <div className="text-center py-3">
                   <div className={`text-5xl font-bold font-mono ${tierColorClass}`}>{result.overallPct.toFixed(0)}%</div>
                   <div className={`text-sm font-bold mt-1 ${tierColorClass}`}>{tierLabel}</div>
-                  <div className="text-[10px] text-muted-foreground mt-1">{result.totalAssessed}/{totalCats} categories assessed</div>
+                  <div className="text-[13px] text-muted-foreground mt-1">{result.totalAssessed}/{totalCats} categories assessed</div>
                 </div>
                 <div className="h-2 bg-border/30 rounded-full overflow-hidden">
                   <div className={`h-full rounded-full transition-all ${result.overallPct >= 87.5 ? "bg-green-400" : result.overallPct >= 62.5 ? "bg-yellow-400" : result.overallPct >= 37.5 ? "bg-orange-400" : "bg-red-400"}`} style={{ width: `${result.overallPct}%` }} />
                 </div>
-                <div className="text-[10px] text-muted-foreground/60 text-center">NIST CSF 2.0 · Tiers: 0–25% = T1 Partial · 25–50% = T2 Risk Informed · 50–75% = T3 Repeatable · 75–100% = T4 Adaptive</div>
+                <div className="text-[13px] text-muted-foreground/60 text-center">NIST CSF 2.0 · Tiers: 0–25% = T1 Partial · 25–50% = T2 Risk Informed · 50–75% = T3 Repeatable · 75–100% = T4 Adaptive</div>
               </>
             ) : (
-              <p className="text-[11px] text-muted-foreground text-center py-4">Score categories to see maturity level.</p>
+              <p className="text-[13px] text-muted-foreground text-center py-4">Score categories to see maturity level.</p>
             )}
           </div>
 
@@ -295,7 +295,7 @@ export default function NistCsfAssessor() {
             <div className="rounded-xl border border-border bg-card p-4 space-y-2">
               <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Maturity by Function</h2>
               {result.fnScores.map(f => (
-                <div key={f.fn.id} className="flex items-center gap-2 text-[11px] font-mono">
+                <div key={f.fn.id} className="flex items-center gap-2 text-[13px] font-mono">
                   <span className={`w-8 font-bold ${f.fn.color}`}>{f.fn.id}</span>
                   <div className="flex-1 h-2 bg-border/30 rounded-full overflow-hidden">
                     <div className={`h-full rounded-full ${f.pct >= 87.5 ? "bg-green-400" : f.pct >= 62.5 ? "bg-yellow-400" : f.pct >= 37.5 ? "bg-orange-400" : f.pct > 0 ? "bg-red-400" : "bg-border/20"}`} style={{ width: `${f.pct}%` }} />
@@ -312,7 +312,7 @@ export default function NistCsfAssessor() {
               <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Top Gaps (Priority Order)</h2>
               <div className="space-y-1.5 max-h-72 overflow-y-auto">
                 {result.allGaps.slice(0, 12).map(g => (
-                  <div key={g.id} className="flex items-start gap-2 text-[10px] font-mono py-1 border-b border-border/20">
+                  <div key={g.id} className="flex items-start gap-2 text-[13px] font-mono py-1 border-b border-border/20">
                     <span className={`w-14 shrink-0 ${g.fnColor}`}>{g.id}</span>
                     <span className="flex-1 text-foreground truncate">{g.name}</span>
                     <span className="text-red-400 font-bold">Δ{g.gap}</span>
@@ -320,14 +320,14 @@ export default function NistCsfAssessor() {
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground/60">Δ = gap to Tier 4 · Listed highest-gap first</p>
+              <p className="text-[13px] text-muted-foreground/60">Δ = gap to Tier 4 · Listed highest-gap first</p>
             </div>
           )}
 
           {/* Copy citation */}
           {result.totalAssessed > 0 && (
             <button
-              className="w-full flex items-center justify-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-2 hover:bg-muted/20 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 text-[13px] font-mono text-muted-foreground hover:text-foreground border border-border/40 rounded px-3 py-2 hover:bg-muted/20 transition-colors"
               onClick={() => {
                 const txt = `NIST CSF 2.0 Maturity Assessment\nFramework: NIST CSF 2.0 (Feb 2024)\nOrg Type: ${orgType}\nOverall Maturity: ${result.overallPct.toFixed(1)}% — ${tierLabel}\nCategories Assessed: ${result.totalAssessed}/${totalCats}\nTop Gap: ${result.allGaps[0]?.id ?? "None"} (${result.allGaps[0]?.name ?? ""})\n${PLATFORM_URL}/kojie-tools/nist-csf-assessment`;
                 navigator.clipboard.writeText(txt);
@@ -346,7 +346,7 @@ export default function NistCsfAssessor() {
           SCORING METHOD & REGULATORY REFERENCE — NIST CSF 2.0 / 10 CFR 73.54 / EO 14028
         </button>
         {formulaOpen && (
-          <div className="mt-4 text-[11px] font-mono text-muted-foreground space-y-3">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground space-y-3">
             <div>
               <p className="text-foreground font-bold mb-1">Implementation Tier Math (NIST CSF 2.0 §3.2)</p>
               <p>Function maturity % = Σ(category tiers) / (4 × n_assessed_categories) × 100</p>

@@ -217,7 +217,7 @@ export default function BeamCalculator() {
                   { label: "L/Δ check",        value: parseFloat(I) > 0 && r.delta > 0 ? `L/${fmt1(parseFloat(span) * (units === "us" ? 12 : 1000) / r.delta)}` : "—" },
                 ].map(m => (
                   <div key={m.label} className={`rounded-xl border p-4 ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                    <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                     <p className={`font-bold font-mono mt-1 ${(m as any).big ? "text-xl text-primary" : "text-base text-foreground"}`}>{m.value}</p>
                   </div>
                 ))}

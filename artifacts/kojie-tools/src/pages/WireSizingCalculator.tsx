@@ -173,7 +173,7 @@ export default function WireSizingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Load Current (A)</Label>
               <Input type="number" min="0" step="any" placeholder="e.g. 80"
                 value={loadAmps} onChange={e => setLoadAmps(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Actual load amps — the 125% continuous factor is applied automatically.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Actual load amps — the 125% continuous factor is applied automatically.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Conductor Material</Label>
@@ -192,13 +192,13 @@ export default function WireSizingCalculator() {
               <Label className="text-xs text-muted-foreground mb-1 block">Ambient Temperature (°C)</Label>
               <Input type="number" min="21" max="70" step="1" placeholder="30"
                 value={ambientC} onChange={e => setAmbientC(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">In conduit or cable tray location.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">In conduit or cable tray location.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Current-Carrying Conductors in Conduit</Label>
               <Input type="number" min="1" step="1" placeholder="3"
                 value={conductors} onChange={e => setConductors(e.target.value)} />
-              <p className="text-[10px] text-muted-foreground mt-1">Neutral counts if unbalanced. EGC does not count.</p>
+              <p className="text-[13px] text-muted-foreground mt-1">Neutral counts if unbalanced. EGC does not count.</p>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">Continuous Load?</Label>

@@ -173,7 +173,7 @@ export default function ScanPlanner() {
                 <div className="text-xs font-mono" style={{ color: c.color }}>
                   {(c.coverage * 100).toFixed(0)}% scan coverage
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-1 leading-snug">{c.desc}</div>
+                <div className="text-[13px] text-muted-foreground mt-1 leading-snug">{c.desc}</div>
               </button>
             ))}
           </div>
@@ -220,7 +220,7 @@ export default function ScanPlanner() {
                 <div className="mt-1 flex gap-2">
                   {[["3","3 — careful scan"],["5","5 — MARSSIM default"],["10","10 — rapid scan"]].map(([v,l]) => (
                     <button key={v} onClick={() => setSpeedCmS(v)}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono border border-border hover:border-sky-500/40 hover:text-sky-300 transition-all">
+                      className="px-2 py-0.5 rounded text-[13px] font-mono border border-border hover:border-sky-500/40 hover:text-sky-300 transition-all">
                       {l}
                     </button>
                   ))}
@@ -229,12 +229,12 @@ export default function ScanPlanner() {
               {/* KUMC presets */}
               <div className="flex gap-2">
                 <button onClick={() => { setLengthFt("40"); setWidthFt("20"); setMClass(2); }}
-                  className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold hover:opacity-80 transition-all"
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold hover:opacity-80 transition-all"
                   style={{ background: "#0ea5e915", borderColor: "#0ea5e940", color: "#38bdf8" }}>
                   KUMC lab room (Class 2)
                 </button>
                 <button onClick={() => { setLengthFt("80"); setWidthFt("15"); setMClass(1); }}
-                  className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold hover:opacity-80 transition-all"
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold hover:opacity-80 transition-all"
                   style={{ background: "#ff475715", borderColor: "#ff475740", color: "#ff6b6b" }}>
                   KUMC corridor (Class 1)
                 </button>
@@ -253,9 +253,9 @@ export default function ScanPlanner() {
                   <div key={label} className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 flex items-center gap-3">
                     <Icon className="w-4 h-4 text-sky-400 shrink-0" />
                     <div className="flex-1">
-                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
                       <p className="text-lg font-display font-black text-sky-300">{value}</p>
-                      <p className="text-[10px] text-muted-foreground">{sub}</p>
+                      <p className="text-[13px] text-muted-foreground">{sub}</p>
                     </div>
                   </div>
                 ))}
@@ -366,7 +366,7 @@ export default function ScanPlanner() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                   <th className="text-left py-2 pr-4">Class</th>
                   <th className="text-right pr-4">Coverage</th>
                   <th className="text-right pr-4">Spacing (30 cm probe)</th>
@@ -381,13 +381,13 @@ export default function ScanPlanner() {
                     <td className="text-right pr-4 font-mono">{(c.coverage * 100).toFixed(0)}%</td>
                     <td className="text-right pr-4 font-mono">{(30 / c.coverage).toFixed(0)} cm</td>
                     <td className="text-right pr-4 font-mono">{(15 / c.coverage).toFixed(0)} cm</td>
-                    <td className="text-muted-foreground text-[10px]">{c.desc.split(" — ")[0]}</td>
+                    <td className="text-muted-foreground text-[13px]">{c.desc.split(" — ")[0]}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground/60 mt-3">
+          <p className="text-[13px] text-muted-foreground/60 mt-3">
             Scan MDC must be ≤ DCGL_W ÷ 3 to ensure adequate sensitivity. Verify instrument MDC against DCGL_W before survey.
             MARSSIM allows reduced scan coverage for Class 2/3 units when supported by ICS data showing low contamination probability.
           </p>

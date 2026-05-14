@@ -27,7 +27,7 @@ export function VerificationBar() {
         background: "rgba(8, 12, 18, 0.78)",
         borderBottom: "1px solid rgba(0,200,160,0.20)",
         fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-        fontSize: 10.5,
+        fontSize: 13,
         letterSpacing: "0.04em",
         color: "rgba(255,255,255,0.82)",
       }}
@@ -35,10 +35,10 @@ export function VerificationBar() {
     >
       <style>{`
         @keyframes vasPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
-        .vas-dot{color:rgba(255,255,255,0.30)}
+        .vas-dot{color:rgba(255,255,255,0.55)}
         .vas-fact{display:none}
         @media (min-width:1024px){ .vas-fact{display:inline} }
-        .vas-link{background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:0}
+        .vas-link{background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;padding:0}
         .vas-link:hover{filter:brightness(1.18)}
         /* Mobile <640px: hide secondary destinations so the bar never page-overflows */
         @media (max-width:639px){

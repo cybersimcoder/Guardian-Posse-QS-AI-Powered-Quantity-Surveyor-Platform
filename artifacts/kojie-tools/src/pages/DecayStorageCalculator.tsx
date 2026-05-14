@@ -298,7 +298,7 @@ export default function DecayStorageCalculator() {
             <div className="grid md:grid-cols-2 gap-4">
               <div className="rounded-2xl border p-5"
                 style={{ background: `${CLASS_COLOR[currentClass]}12`, borderColor: `${CLASS_COLOR[currentClass]}40` }}>
-                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Current Waste Class</p>
+                <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Current Waste Class</p>
                 <div className="text-4xl font-display font-black" style={{ color: CLASS_COLOR[currentClass] }}>{currentClass}</div>
                 <p className="text-xs text-muted-foreground mt-2">
                   C₀ = {fmtConc(c0)} Ci/m³ · Class A limit = {fmtConc(nuclide.classA)} Ci/m³
@@ -310,7 +310,7 @@ export default function DecayStorageCalculator() {
                   <>
                     <div className="flex items-center gap-2 mb-2">
                       <Clock className="w-4 h-4 text-emerald-400" />
-                      <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Time to Class A</p>
+                      <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Time to Class A</p>
                     </div>
                     <div className="text-3xl font-display font-black text-emerald-400">
                       {timeToA != null ? fmt(timeToA) : "Already Class A"}
@@ -327,7 +327,7 @@ export default function DecayStorageCalculator() {
                   <>
                     <div className="flex items-center gap-2 mb-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <p className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Already Class A or Exempt</p>
+                      <p className="text-[13px] font-mono text-emerald-400 uppercase tracking-wider">Already Class A or Exempt</p>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       No decay-in-storage needed — waste already qualifies for Class A disposal.
@@ -352,7 +352,7 @@ export default function DecayStorageCalculator() {
                   ].filter(r => r.time != null && r.time > 0).map(r => (
                     <div key={r.label} className="rounded-xl p-3 border text-center"
                       style={{ background: `${CLASS_COLOR[r.cls]}10`, borderColor: `${CLASS_COLOR[r.cls]}30` }}>
-                      <div className="text-[10px] font-mono text-muted-foreground uppercase mb-1">{r.label}</div>
+                      <div className="text-[13px] font-mono text-muted-foreground uppercase mb-1">{r.label}</div>
                       <div className="font-display font-bold text-lg" style={{ color: CLASS_COLOR[r.cls] }}>
                         {fmt(r.time!)}
                       </div>
@@ -371,8 +371,8 @@ export default function DecayStorageCalculator() {
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                  <XAxis dataKey="yr" tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}yr`} label={{ value: "Years in storage", position: "insideBottom", offset: -5, fill: "#666", fontSize: 10 }} />
-                  <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => fmtConc(v)} />
+                  <XAxis dataKey="yr" tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => `${v}yr`} label={{ value: "Years in storage", position: "insideBottom", offset: -5, fill: "#a8a8a8", fontSize: 10 }} />
+                  <YAxis tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => fmtConc(v)} />
                   <Tooltip
                     contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                     formatter={(v: number) => [`${fmtConc(v)} Ci/m³`, "Concentration"]}
@@ -380,14 +380,14 @@ export default function DecayStorageCalculator() {
                   />
                   <Line dataKey="conc" stroke="#10b981" strokeWidth={2.5} dot={false} name="Concentration" />
                   <ReferenceLine y={nuclide.classA} stroke={CLASS_COLOR["Class A"]} strokeDasharray="5 3"
-                    label={{ value: `Class A = ${fmtConc(nuclide.classA)}`, fill: CLASS_COLOR["Class A"], fontSize: 9, position: "insideTopLeft" }} />
+                    label={{ value: `Class A = ${fmtConc(nuclide.classA)}`, fill: CLASS_COLOR["Class A"], fontSize: 12.5, position: "insideTopLeft" }} />
                   {nuclide.classB && (
                     <ReferenceLine y={nuclide.classB} stroke={CLASS_COLOR["Class B"]} strokeDasharray="5 3"
-                      label={{ value: `Class B = ${fmtConc(nuclide.classB)}`, fill: CLASS_COLOR["Class B"], fontSize: 9, position: "insideTopLeft" }} />
+                      label={{ value: `Class B = ${fmtConc(nuclide.classB)}`, fill: CLASS_COLOR["Class B"], fontSize: 12.5, position: "insideTopLeft" }} />
                   )}
                   {nuclide.classC && (
                     <ReferenceLine y={nuclide.classC} stroke={CLASS_COLOR["Class C"]} strokeDasharray="5 3"
-                      label={{ value: `Class C = ${fmtConc(nuclide.classC)}`, fill: CLASS_COLOR["Class C"], fontSize: 9, position: "insideTopLeft" }} />
+                      label={{ value: `Class C = ${fmtConc(nuclide.classC)}`, fill: CLASS_COLOR["Class C"], fontSize: 12.5, position: "insideTopLeft" }} />
                   )}
                 </LineChart>
               </ResponsiveContainer>
@@ -399,7 +399,7 @@ export default function DecayStorageCalculator() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                    <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                       <th className="text-left py-2 pr-4">Storage time</th>
                       <th className="text-right pr-4">Concentration (Ci/m³)</th>
                       <th className="text-right pr-4">% of Class A limit</th>
@@ -415,7 +415,7 @@ export default function DecayStorageCalculator() {
                         <td className="text-right pr-4 font-mono text-muted-foreground">{((r.conc / nuclide.classA) * 100).toFixed(1)}%</td>
                         <td className="text-right pr-4 font-mono text-muted-foreground">{(r.yr / nuclide.halfLifeYr).toFixed(2)}</td>
                         <td className="text-center py-2.5">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                          <span className="px-2 py-0.5 rounded-full text-[13px] font-mono font-bold"
                             style={{ background: `${CLASS_COLOR[r.cls]}20`, color: CLASS_COLOR[r.cls] }}>
                             {r.cls}
                           </span>

@@ -238,9 +238,9 @@ export default function DecomCostEstimate() {
             <h1 className="text-2xl font-bold tracking-tight">Decommissioning Cost Estimate</h1>
             <p className="text-sm text-muted-foreground mt-1">10 CFR 50.75 · NUREG/CR-6174 · NUREG-1757 Vol. 3</p>
             <div className="flex gap-2 mt-2">
-              <Badge variant="outline" className="text-[10px]">10 CFR 50.75</Badge>
-              <Badge variant="outline" className="text-[10px]">PSDAR Cost Section</Badge>
-              <Badge variant="outline" className="text-[10px]">NUREG-1757</Badge>
+              <Badge variant="outline" className="text-[13px]">10 CFR 50.75</Badge>
+              <Badge variant="outline" className="text-[13px]">PSDAR Cost Section</Badge>
+              <Badge variant="outline" className="text-[13px]">NUREG-1757</Badge>
             </div>
           </div>
         </div>
@@ -308,7 +308,7 @@ export default function DecomCostEstimate() {
             </div>
           </div>
         )}
-        <div className="mt-3 grid grid-cols-4 gap-2 text-[10px] text-muted-foreground">
+        <div className="mt-3 grid grid-cols-4 gap-2 text-[13px] text-muted-foreground">
           {WBS_CATEGORIES.map(cat => (
             <div key={cat.id} className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: cat.color }} />
@@ -334,15 +334,15 @@ export default function DecomCostEstimate() {
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-sm">{cat.label}</p>
-                      <Badge variant="outline" className="text-[9px] font-mono">{catItems.length} items</Badge>
+                      <Badge variant="outline" className="text-[13px] font-mono">{catItems.length} items</Badge>
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{cat.nrcReference}</p>
+                    <p className="text-[13px] text-muted-foreground">{cat.nrcReference}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p className="font-mono font-bold text-sm">{fmt$(catTotal, true)}</p>
-                    <p className="text-[10px] text-muted-foreground">{pct.toFixed(1)}% of total</p>
+                    <p className="text-[13px] text-muted-foreground">{pct.toFixed(1)}% of total</p>
                   </div>
                   {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                 </div>
@@ -357,7 +357,7 @@ export default function DecomCostEstimate() {
                         <thead>
                           <tr className="border-b border-border/40">
                             {["Description", "Qty", "Unit", "Unit Rate ($)", "Year", "Total ($)", ""].map(h => (
-                              <th key={h} className="text-left py-2 px-1 text-[10px] font-mono text-muted-foreground uppercase">{h}</th>
+                              <th key={h} className="text-left py-2 px-1 text-[13px] font-mono text-muted-foreground uppercase">{h}</th>
                             ))}
                           </tr>
                         </thead>
@@ -441,7 +441,7 @@ export default function DecomCostEstimate() {
                   <span className="font-mono font-semibold">{fmt$(escalatedTotal)}</span>
                 </div>
               </div>
-              <div className="bg-muted/20 border border-border/40 rounded-lg p-2 text-[10px] text-muted-foreground">
+              <div className="bg-muted/20 border border-border/40 rounded-lg p-2 text-[13px] text-muted-foreground">
                 Per 10 CFR 50.75, the licensee's decommissioning trust fund must be at least equal to the
                 NRC minimum formula amount (Table 1) or a site-specific estimate, whichever is greater.
               </div>
@@ -465,7 +465,7 @@ export default function DecomCostEstimate() {
                 </ResponsiveContainer>
                 <div className="grid grid-cols-2 gap-1 mt-2">
                   {pieData.map((entry, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <div key={i} className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: entry.color }} />
                       {entry.name}
                     </div>
@@ -493,7 +493,7 @@ export default function DecomCostEstimate() {
             <BarChart3 className="w-4 h-4 text-orange-400" />
             Funding Adequacy Sensitivity — Investment Return Rate Analysis
           </CardTitle>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Enter your trust fund parameters to see how different investment return rates affect funding adequacy at completion.
             Formula: FV = PV×(1+r)ⁿ + PMT×[(1+r)ⁿ−1]/r compared to escalated DCE target above.
           </p>
@@ -540,7 +540,7 @@ export default function DecomCostEstimate() {
               <div className="overflow-x-auto rounded-lg border border-border/40">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border/40 bg-muted/10 text-[10px] font-mono text-muted-foreground uppercase">
+                    <tr className="border-b border-border/40 bg-muted/10 text-[13px] font-mono text-muted-foreground uppercase">
                       <th className="text-left px-3 py-2">Return Rate</th>
                       <th className="text-right px-3 py-2">FV of Balance</th>
                       <th className="text-right px-3 py-2">FV of Contributions</th>
@@ -576,7 +576,7 @@ export default function DecomCostEstimate() {
                   </tbody>
                 </table>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1.5">
+              <p className="text-[13px] text-muted-foreground mt-1.5">
                 DCE target uses escalated total ({escalationRate}%/yr) from the line items above.
                 NUREG-1757 Vol. 3 recommends a conservative 2%/yr net real return assumption for trust fund adequacy reporting.
               </p>
@@ -604,7 +604,7 @@ export default function DecomCostEstimate() {
                     Export this DCE ({escalatedTotal > 0 ? `$${(escalatedTotal / 1_000_000).toFixed(2)}M escalated` : `$${(grandTotal / 1_000_000).toFixed(2)}M base`}) to the Guardian QS Decommissioning Funding Plan for 10 CFR 50.75 trust fund adequacy analysis.
                   </p>
                   {facilityName && (
-                    <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Facility: {facilityName} · Type: {facilityType.toUpperCase()} · Escalation: {escalationRate}%/yr</p>
+                    <p className="text-[13px] font-mono text-muted-foreground mt-0.5">Facility: {facilityName} · Type: {facilityType.toUpperCase()} · Escalation: {escalationRate}%/yr</p>
                   )}
                 </div>
               </div>
@@ -635,7 +635,7 @@ export default function DecomCostEstimate() {
 
       {/* Regulatory info */}
       <div className="bg-muted/20 border border-border/40 rounded-lg p-3 text-xs text-muted-foreground">
-        <p className="font-mono text-orange-400 mb-1 text-[10px] uppercase tracking-widest">10 CFR 50.75 Minimum Amount Formula (2023 NRC Table)</p>
+        <p className="font-mono text-orange-400 mb-1 text-[13px] uppercase tracking-widest">10 CFR 50.75 Minimum Amount Formula (2023 NRC Table)</p>
         <p>PWR: ~$672M · BWR: ~$476M (in 2023 dollars, for a ~1,175 MWe unit). Site-specific estimates must be submitted if costs are expected to exceed these minimums. The decommissioning trust fund must be maintained and annually reported.</p>
       </div>
     </div>

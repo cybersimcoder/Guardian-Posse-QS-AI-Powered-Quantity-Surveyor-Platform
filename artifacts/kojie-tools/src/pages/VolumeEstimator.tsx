@@ -267,7 +267,7 @@ export default function VolumeEstimator() {
                   setRooms(kumc);
                   setNextId(n => n + 2);
                 }}
-                className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold hover:opacity-80 transition-all"
+                className="px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold hover:opacity-80 transition-all"
                 style={{ background: "#f9731615", borderColor: "#f9731640", color: "#f97316" }}>
                 KUMC typical rooms
               </button>
@@ -292,7 +292,7 @@ export default function VolumeEstimator() {
                   <div className="flex gap-2">
                     {[["lengthFt","L (ft)"],["widthFt","W (ft)"],["heightFt","H (ft)"]].map(([f,l]) => (
                       <div key={f} className="text-center">
-                        <label className="text-[9px] font-mono text-muted-foreground block mb-1">{l}</label>
+                        <label className="text-[13px] font-mono text-muted-foreground block mb-1">{l}</label>
                         <input type="number" min="0" step="0.5"
                           value={(room as any)[f]}
                           onChange={e => updateRoom(room.id, f, e.target.value)}
@@ -324,22 +324,22 @@ export default function VolumeEstimator() {
                             className="w-3.5 h-3.5 accent-orange-500 cursor-pointer"
                           />
                           <span className="text-xs font-medium">{surf.name}</span>
-                          <span className="text-[9px] text-muted-foreground ml-auto">{area > 0 ? `${area.toFixed(0)} ft²` : "—"}</span>
+                          <span className="text-[13px] text-muted-foreground ml-auto">{area > 0 ? `${area.toFixed(0)} ft²` : "—"}</span>
                         </label>
                         {surf.enabled && (
                           <div className="space-y-1.5 mt-1">
                             <select value={surf.material}
                               onChange={e => updateSurface(room.id, surf.id, "material", e.target.value)}
-                              className="w-full px-2 py-1 rounded-lg border border-border bg-muted/30 text-[10px] appearance-none focus:outline-none">
+                              className="w-full px-2 py-1 rounded-lg border border-border bg-muted/30 text-[13px] appearance-none focus:outline-none">
                               {Object.keys(SURFACE_DEPTHS).map(m => <option key={m}>{m}</option>)}
                             </select>
                             <div className="flex items-center gap-1.5">
                               <input type="number" min="0.1" step="0.1"
                                 value={surf.depthIn}
                                 onChange={e => updateSurface(room.id, surf.id, "depthIn", e.target.value)}
-                                className="w-16 px-2 py-1 rounded-lg border border-border bg-background text-[10px] font-mono text-center focus:outline-none" />
-                              <span className="text-[9px] text-muted-foreground">inches decon depth</span>
-                              {vol > 0 && <span className="text-[9px] text-orange-400 ml-auto font-bold">{vol.toFixed(2)} ft³</span>}
+                                className="w-16 px-2 py-1 rounded-lg border border-border bg-background text-[13px] font-mono text-center focus:outline-none" />
+                              <span className="text-[13px] text-muted-foreground">inches decon depth</span>
+                              {vol > 0 && <span className="text-[13px] text-orange-400 ml-auto font-bold">{vol.toFixed(2)} ft³</span>}
                             </div>
                           </div>
                         )}
@@ -398,7 +398,7 @@ export default function VolumeEstimator() {
                 { label: "Waste Streams", value: streamResults.length.toString(), sub: "material categories" },
               ].map((s, i) => (
                 <div key={i} className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-5 text-center">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">{s.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">{s.label}</p>
                   <p className="text-3xl font-display font-black text-orange-400">{s.value}</p>
                   <p className="text-xs text-muted-foreground mt-1">{s.sub}</p>
                 </div>
@@ -412,8 +412,8 @@ export default function VolumeEstimator() {
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={streamResults} layout="vertical" margin={{ left: 160, right: 20, top: 5, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                    <XAxis type="number" tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v.toFixed(0)}`} />
-                    <YAxis type="category" dataKey="name" tick={{ fill: "#aaa", fontSize: 10 }} width={150} />
+                    <XAxis type="number" tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => `${v.toFixed(0)}`} />
+                    <YAxis type="category" dataKey="name" tick={{ fill: "#c8c8c8", fontSize: 10 }} width={150} />
                     <Tooltip
                       contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid #ffffff15", borderRadius: 8, fontSize: 11 }}
                       formatter={(v: number) => [`${v.toFixed(2)} ft³`, "Volume"]}
@@ -443,7 +443,7 @@ export default function VolumeEstimator() {
                     </div>
                   </div>
                   <div className="rounded-xl border border-orange-500/30 bg-orange-500/8 p-4">
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Estimated Disposal Cost</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-1">Estimated Disposal Cost</p>
                     <p className="text-3xl font-display font-black text-orange-400">{fmt(costLow)} – {fmt(costHigh)}</p>
                     <p className="text-xs text-muted-foreground mt-1">{totalVol.toFixed(1)} ft³ × ${costs.low}–${costs.high}/ft³</p>
                   </div>
@@ -458,7 +458,7 @@ export default function VolumeEstimator() {
                         <div className="flex items-center gap-2">
                           <Package className="w-3.5 h-3.5 text-orange-400" />
                           <span className="text-sm">{c.name}</span>
-                          <span className="text-[10px] text-muted-foreground">({c.vol_ft3} ft³, max {c.maxLb.toLocaleString()} lb)</span>
+                          <span className="text-[13px] text-muted-foreground">({c.vol_ft3} ft³, max {c.maxLb.toLocaleString()} lb)</span>
                         </div>
                         <span className="font-display font-black text-lg text-orange-400">{c.count}</span>
                       </div>
@@ -474,7 +474,7 @@ export default function VolumeEstimator() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                    <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                       <th className="text-left py-2 pr-3">Room</th>
                       <th className="text-left pr-3">Surface</th>
                       <th className="text-left pr-3">Material</th>

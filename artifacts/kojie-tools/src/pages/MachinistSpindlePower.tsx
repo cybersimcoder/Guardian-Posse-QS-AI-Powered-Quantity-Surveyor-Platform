@@ -203,14 +203,14 @@ export default function MachinistSpindlePower() {
   function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
     return (
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">{label}</p>
+        <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-0.5">{label}</p>
         <p className="text-xl font-display font-black text-foreground">{value}</p>
-        {sub && <p className="text-[11px] text-muted-foreground font-mono">{sub}</p>}
+        {sub && <p className="text-[13px] text-muted-foreground font-mono">{sub}</p>}
       </div>
     );
   }
   function InputLabel({ children }: { children: React.ReactNode }) {
-    return <label className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
+    return <label className="block text-[13px] font-mono uppercase tracking-wider text-muted-foreground mb-1">{children}</label>;
   }
   function NumInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
     return (
@@ -249,7 +249,7 @@ export default function MachinistSpindlePower() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-display font-black text-foreground">Spindle Power & VFD Sizing</h1>
-                  <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
+                  <span className="text-[13px] font-mono font-bold uppercase px-2 py-0.5 rounded-full"
                     style={{ background: "var(--clr-gold-bg)", color: "var(--clr-gold)", border: "1px solid var(--clr-gold-border)" }}>
                     Machine Shop × AutoSpec
                   </span>
@@ -281,7 +281,7 @@ export default function MachinistSpindlePower() {
                       </optgroup>
                     ))}
                   </SelInput>
-                  <p className="text-[10px] text-muted-foreground mt-1">kc = {mat.kc.toLocaleString()} psi · {mat.kc_note}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">kc = {mat.kc.toLocaleString()} psi · {mat.kc_note}</p>
                 </div>
 
                 <div>
@@ -367,7 +367,7 @@ export default function MachinistSpindlePower() {
                   <div>
                     <InputLabel>Drive Ratio (motor:spindle)</InputLabel>
                     <NumInput value={driveRatio} onChange={setDriveRatio} placeholder="1.0" />
-                    <p className="text-[10px] text-muted-foreground mt-1">Direct = 1.0 · Belt/gear ratio otherwise</p>
+                    <p className="text-[13px] text-muted-foreground mt-1">Direct = 1.0 · Belt/gear ratio otherwise</p>
                   </div>
                   <div>
                     <InputLabel>Line Voltage (VAC)</InputLabel>
@@ -381,12 +381,12 @@ export default function MachinistSpindlePower() {
                   <div>
                     <InputLabel>Spindle Efficiency (%)</InputLabel>
                     <NumInput value={spindleEff} onChange={setSpindleEff} placeholder="80" />
-                    <p className="text-[10px] text-muted-foreground mt-1">Belt/bearing losses (75–88% typical)</p>
+                    <p className="text-[13px] text-muted-foreground mt-1">Belt/bearing losses (75–88% typical)</p>
                   </div>
                   <div>
                     <InputLabel>VFD Efficiency (%)</InputLabel>
                     <NumInput value={vfdEff} onChange={setVfdEff} placeholder="97" />
-                    <p className="text-[10px] text-muted-foreground mt-1">Typical 95–98%</p>
+                    <p className="text-[13px] text-muted-foreground mt-1">Typical 95–98%</p>
                   </div>
                 </div>
                 <div>
@@ -394,7 +394,7 @@ export default function MachinistSpindlePower() {
                   <SelInput value={vfdType} onChange={setVfdType}>
                     {VFD_TYPES.map(v => <option key={v.key} value={v.key}>{v.label}</option>)}
                   </SelInput>
-                  <p className="text-[10px] text-muted-foreground mt-1">{vfd.torqueNote}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">{vfd.torqueNote}</p>
                 </div>
               </div>
             </div>
@@ -447,19 +447,19 @@ export default function MachinistSpindlePower() {
                 <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground mb-3">Torque at Spindle</p>
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Required (cutting)</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Required (cutting)</p>
                     <p className="font-display font-black text-xl text-foreground">{results.cutTorqueInLbf.toFixed(1)} <span className="text-xs font-sans font-normal">in·lbf</span></p>
                     <p className="text-xs text-muted-foreground font-mono">{results.cutTorqueNm.toFixed(2)} N·m</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Available (motor→spindle)</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Available (motor→spindle)</p>
                     <p className={`font-display font-black text-xl ${results.availableSpindleTorqueFtLbf * 12 >= results.cutTorqueInLbf ? "text-emerald-400" : "text-red-400"}`}>
                       {(results.availableSpindleTorqueFtLbf * 12).toFixed(1)} <span className="text-xs font-sans font-normal">in·lbf</span>
                     </p>
                     <p className="text-xs text-muted-foreground font-mono">{(results.motorRatedTorqueNm * n(driveRatio) * n(spindleEff) / 100).toFixed(2)} N·m</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Table / Feed Rate</p>
+                    <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">Table / Feed Rate</p>
                     <p className="font-display font-black text-xl text-foreground">{results.tableFeedipm.toFixed(2)} <span className="text-xs font-sans font-normal">IPM</span></p>
                     <p className="text-xs text-muted-foreground font-mono">{(results.tableFeedipm * 25.4).toFixed(0)} mm/min</p>
                   </div>
@@ -476,36 +476,36 @@ export default function MachinistSpindlePower() {
                       {results.outputFreqHz.toFixed(1)} Hz
                     </p>
                     {results.isFieldWeakening && (
-                      <p className="text-yellow-400 text-[10px] font-mono">⚠ Field weakening — reduced torque</p>
+                      <p className="text-yellow-400 text-[13px] font-mono">⚠ Field weakening — reduced torque</p>
                     )}
                     {!results.isFieldWeakening && (
-                      <p className="text-muted-foreground text-[10px] font-mono">Constant torque zone (≤ 60 Hz)</p>
+                      <p className="text-muted-foreground text-[13px] font-mono">Constant torque zone (≤ 60 Hz)</p>
                     )}
                   </div>
                   <div>
                     <p className="text-muted-foreground mb-0.5">Motor Target RPM</p>
                     <p className="font-mono font-bold text-lg text-foreground">{results.motorTargetRpm.toFixed(0)}</p>
-                    <p className="text-muted-foreground text-[10px] font-mono">Base RPM: {(n(motorPoles) > 0 ? 3456 / (n(motorPoles)/2) : 0).toFixed(0)}</p>
+                    <p className="text-muted-foreground text-[13px] font-mono">Base RPM: {(n(motorPoles) > 0 ? 3456 / (n(motorPoles)/2) : 0).toFixed(0)}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground mb-0.5">Spindle Base Speed</p>
                     <p className="font-mono font-bold text-lg text-foreground">{results.spindleBaseRpm.toFixed(0)} RPM</p>
-                    <p className="text-muted-foreground text-[10px] font-mono">at 60 Hz output</p>
+                    <p className="text-muted-foreground text-[13px] font-mono">at 60 Hz output</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground mb-0.5">Load Current (est.)</p>
                     <p className="font-mono font-bold text-lg text-foreground">{results.loadCurrent.toFixed(1)} A</p>
-                    <p className="text-muted-foreground text-[10px] font-mono">FLA est.: {results.flaEstimate.toFixed(1)} A ({results.loadPct.toFixed(0)}% load)</p>
+                    <p className="text-muted-foreground text-[13px] font-mono">FLA est.: {results.flaEstimate.toFixed(1)} A ({results.loadPct.toFixed(0)}% load)</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground mb-0.5">Accel Time (suggest)</p>
                     <p className="font-mono font-bold text-lg text-foreground">{results.accelTimeSec.toFixed(1)} s</p>
-                    <p className="text-muted-foreground text-[10px] font-mono">Decel: {results.decelTimeSec.toFixed(1)} s (add braking R)</p>
+                    <p className="text-muted-foreground text-[13px] font-mono">Decel: {results.decelTimeSec.toFixed(1)} s (add braking R)</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground mb-0.5">Control Mode</p>
                     <p className="font-mono font-bold text-sm text-foreground">{VFD_TYPES.find(v => v.key === vfdType)?.label.split("(")[0].trim()}</p>
-                    <p className="text-muted-foreground text-[10px] font-mono">
+                    <p className="text-muted-foreground text-[13px] font-mono">
                       {vfdType === "foc" ? "Encoder required" : vfdType === "slvc" ? "No encoder needed" : "V/f only"}
                     </p>
                   </div>

@@ -71,7 +71,7 @@ const border = "rgba(255,255,255,0.08)";
 const teal = "#00c8a0";
 const gold = "#d4a843";
 const violet = "#a78bfa";
-const muted = "rgba(255,255,255,0.65)";
+const muted = "rgba(255,255,255,0.78)";
 
 function makeInitialGrid(prior_mean: number, prior_n: number): Cell[][] {
   // Gamma(α=prior_n, β=prior_n/prior_mean) → mean = prior_mean
@@ -143,7 +143,7 @@ export default function BayesianSourceTerm() {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest"
                style={{ borderColor: `${violet}55`, color: violet, background: `${violet}11` }}>
             <Grid3x3 className="w-3 h-3" /> Hot Cell Math · Innovation Series
           </div>
@@ -167,10 +167,10 @@ export default function BayesianSourceTerm() {
               <span className="text-xs text-muted-foreground font-mono uppercase">Prior strength (pseudo-counts)</span>
               <input type="number" value={priorStrength} onChange={e => setPriorStrength(e.target.value)}
                 className="mt-1 w-full bg-background/60 border rounded-lg px-3 py-2 text-sm text-foreground" style={{ borderColor: border }} />
-              <span className="text-[10px] text-muted-foreground/70">Higher = stronger belief in prior. 2 ≈ weak, 10 ≈ informed.</span>
+              <span className="text-[13px] text-muted-foreground/70">Higher = stronger belief in prior. 2 ≈ weak, 10 ≈ informed.</span>
             </label>
             {!priorValid && (
-              <div className="p-2 rounded-lg border text-[11px]" style={{ borderColor: `${gold}55`, background: `${gold}11`, color: gold }}>
+              <div className="p-2 rounded-lg border text-[13px]" style={{ borderColor: `${gold}55`, background: `${gold}11`, color: gold }}>
                 ⚠ Prior mean and strength must both be positive numbers.
               </div>
             )}
@@ -196,14 +196,14 @@ export default function BayesianSourceTerm() {
                   className="px-3 py-1.5 rounded-lg text-xs font-mono uppercase"
                   style={{ background: `${teal}22`, color: teal, border: `1px solid ${teal}55` }}>add</button>
               </div>
-              <div className="text-[10px] text-muted-foreground/70 mt-1">{grid[selR][selC].meas.length} measurement(s) in this cell</div>
+              <div className="text-[13px] text-muted-foreground/70 mt-1">{grid[selR][selC].meas.length} measurement(s) in this cell</div>
             </div>
           </div>
 
           <div className="rounded-2xl p-5 space-y-3 lg:col-span-2" style={{ background: card, border: `1px solid ${border}` }}>
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-foreground flex items-center gap-2"><Eye className="w-4 h-4" style={{ color: violet }} /> Posterior heat-map (mean)</h2>
-              <div className="text-[10px] font-mono uppercase" style={{ color: muted }}>click a cell to select</div>
+              <div className="text-[13px] font-mono uppercase" style={{ color: muted }}>click a cell to select</div>
             </div>
             <div className="grid grid-cols-5 gap-1.5">
               {posteriors.map((row, r) => row.map((p, c) => {
@@ -211,7 +211,7 @@ export default function BayesianSourceTerm() {
                 const isSel = r === selR && c === selC;
                 return (
                   <button key={`${r}-${c}`} onClick={() => { setSelR(r); setSelC(c); }}
-                    className="aspect-square rounded-lg border text-[10px] font-mono flex flex-col items-center justify-center transition-all hover:scale-105"
+                    className="aspect-square rounded-lg border text-[13px] font-mono flex flex-col items-center justify-center transition-all hover:scale-105"
                     style={{
                       background: `rgba(0,200,160,${0.12 + intensity * 0.55})`,
                       borderColor: isSel ? gold : border,
@@ -219,7 +219,7 @@ export default function BayesianSourceTerm() {
                       color: intensity > 0.6 ? "#08120e" : "#cfe9e0",
                     }}>
                     <span className="font-bold">{p.mean.toFixed(0)}</span>
-                    <span className="text-[9px] opacity-70">±{p.sd.toFixed(0)}</span>
+                    <span className="text-[13px] opacity-70">±{p.sd.toFixed(0)}</span>
                   </button>
                 );
               }))}
@@ -235,20 +235,20 @@ export default function BayesianSourceTerm() {
                 const intensity = ig / maxIG;
                 const recRank = recs.findIndex(x => x.r === r && x.c === c);
                 return (
-                  <div key={`ig-${r}-${c}`} className="aspect-square rounded-lg border text-[10px] font-mono flex flex-col items-center justify-center"
+                  <div key={`ig-${r}-${c}`} className="aspect-square rounded-lg border text-[13px] font-mono flex flex-col items-center justify-center"
                     style={{
                       background: `rgba(212,168,67,${0.05 + intensity * 0.55})`,
                       borderColor: recRank >= 0 ? gold : border,
                       borderWidth: recRank >= 0 ? 2 : 1,
                       color: intensity > 0.6 ? "#1a1200" : "#e8d39a",
                     }}>
-                    {recRank >= 0 && <span className="text-[9px] font-bold mb-0.5">#{recRank + 1}</span>}
+                    {recRank >= 0 && <span className="text-[13px] font-bold mb-0.5">#{recRank + 1}</span>}
                     <span>{ig.toFixed(2)}</span>
                   </div>
                 );
               }))}
             </div>
-            <p className="text-[10px] font-mono pt-1" style={{ color: muted }}>
+            <p className="text-[13px] font-mono pt-1" style={{ color: muted }}>
               IG units: nats. The 3 outlined cells are the highest-info next swipes — collect those before any others.
             </p>
           </div>

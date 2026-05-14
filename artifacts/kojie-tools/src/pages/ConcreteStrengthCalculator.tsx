@@ -139,9 +139,9 @@ export default function ConcreteStrengthCalculator() {
                     { label: "90-day", value: r.fc90 },
                   ].map(m => (
                     <div key={m.label} className={`rounded-xl border p-3 text-center ${(m as any).big ? "border-primary/30 bg-primary/5" : "border-border"}`}>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                      <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                       <p className={`font-bold font-mono mt-1 ${(m as any).big ? "text-2xl text-primary" : "text-lg text-foreground"}`}>{fmt1(m.value)}</p>
-                      <p className="text-[10px] text-muted-foreground">psi</p>
+                      <p className="text-[13px] text-muted-foreground">psi</p>
                     </div>
                   ))}
                 </div>
@@ -161,7 +161,7 @@ export default function ConcreteStrengthCalculator() {
                     { label: "Exposure Class", value: exposureClass.cls },
                   ].map(m => (
                     <div key={m.label} className="rounded-xl border border-border bg-card p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
+                      <p className="text-[13px] uppercase tracking-wide text-muted-foreground">{m.label}</p>
                       <p className="text-base font-bold font-mono text-foreground mt-1">{m.value}</p>
                     </div>
                   ))}

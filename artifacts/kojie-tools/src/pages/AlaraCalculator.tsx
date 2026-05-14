@@ -348,7 +348,7 @@ export default function AlaraCalculator() {
           {radnetData && (
             <div className="flex flex-wrap items-start gap-6">
               <div className="space-y-1">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Avg Ambient Gamma</p>
+                <p className="text-[13px] text-muted-foreground uppercase tracking-wider">Avg Ambient Gamma</p>
                 <p className="text-3xl font-bold text-foreground">{radnetData.ambientGamma.avgUremHr} <span className="text-lg font-normal text-muted-foreground">µR/hr</span></p>
                 <p className="text-xs text-muted-foreground">{(radnetData.ambientGamma.avgUremHr * 0.001).toFixed(4)} mrem/hr · {radnetData.ambientGamma.mremPerYear} mrem/yr</p>
               </div>
@@ -356,7 +356,7 @@ export default function AlaraCalculator() {
                 {radnetData.ambientGamma.note && (
                   <p className="text-xs text-muted-foreground mb-2">{radnetData.ambientGamma.note}</p>
                 )}
-                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   Source: NCRP Report No. 160 + EPA RadNet monitoring averages.
                   External gamma only — excludes radon/internal dose. Site-specific measurements always govern per 10 CFR 835.101.
                 </p>
@@ -379,7 +379,7 @@ export default function AlaraCalculator() {
               <button key={key} onClick={() => setPersonType(key)}
                 className={`rounded-xl border p-4 text-left transition-all ${personType === key ? "border-rose-500/50 bg-rose-500/10" : "border-border bg-muted/10 hover:bg-muted/20"}`}>
                 <div className={`font-bold text-sm mb-1 ${personType === key ? "text-rose-400" : "text-foreground"}`}>{lim.label}</div>
-                <div className="text-[10px] font-mono text-muted-foreground">{lim.reg}</div>
+                <div className="text-[13px] font-mono text-muted-foreground">{lim.reg}</div>
                 <div className="text-xs text-muted-foreground mt-1">Limit: {lim.annual.toLocaleString()} mrem/yr</div>
               </button>
             ))}
@@ -405,7 +405,7 @@ export default function AlaraCalculator() {
                 {t("bridges.air.sampleAndPf", { hours: airBridge.sampleHours.toFixed(1), pf: airBridge.pf })}
                 {airBridge.location ? <> {t("bridges.air.locationLabel")} <span className="font-mono">{airBridge.location}</span>.</> : null}
               </p>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                 {t("bridges.air.footnote")}
               </p>
             </div>
@@ -440,7 +440,7 @@ export default function AlaraCalculator() {
                     : t("bridges.hotspot.emcExceedanceOther", { count: hotspotBridge.emcExceedances })
                 }</span></> : null}
               </p>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                 {t("bridges.hotspot.footnote")}
               </p>
             </div>
@@ -461,7 +461,7 @@ export default function AlaraCalculator() {
           </div>
 
           {/* Header */}
-          <div className="grid grid-cols-12 gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
+          <div className="grid grid-cols-12 gap-2 text-[13px] font-mono text-muted-foreground uppercase tracking-wider px-1 mb-1">
             <div className="col-span-4">Location / Task</div>
             <div className="col-span-2">mrem/hr</div>
             <div className="col-span-2">hr/wk</div>
@@ -514,7 +514,7 @@ export default function AlaraCalculator() {
               ]);
               setNextId(n => n + 3);
             }}
-              className="px-3 py-1.5 rounded-lg text-[10px] font-mono border font-bold hover:opacity-80 transition-all"
+              className="px-3 py-1.5 rounded-lg text-[13px] font-mono border font-bold hover:opacity-80 transition-all"
               style={{ background: "#f4433615", borderColor: "#f4433640", color: "#f97316" }}>
               ⚛ KUMC D&D worker scenario
             </button>
@@ -560,9 +560,9 @@ export default function AlaraCalculator() {
                 { label: "Days to ALARA Action", value: daysToAction <= 0 ? "Now" : daysToAction === Infinity ? "∞" : `${Math.floor(daysToAction)} d`, sub: `at current exposure rate` },
               ].map((m, i) => (
                 <div key={i} className="rounded-2xl border border-border bg-card p-4 text-center">
-                  <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">{m.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">{m.label}</p>
                   <p className="text-2xl font-display font-black text-foreground">{m.value}</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">{m.sub}</p>
+                  <p className="text-[13px] text-muted-foreground mt-1">{m.sub}</p>
                 </div>
               ))}
             </div>
@@ -621,12 +621,12 @@ export default function AlaraCalculator() {
                     <Info className="w-4 h-4" />
                     {msg.title}
                   </p>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">{msg.body}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{msg.body}</p>
 
                   {aboveQtr && (
                     <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
                       <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[13px] text-muted-foreground">
                         <span className="font-bold text-red-400">Quarterly Limit Warning: </span>
                         Projected quarterly dose ({totalQuarterly.toFixed(0)} mrem) exceeds the {limits.quarterly.toLocaleString()} mrem quarterly limit. NRC requires quarterly monitoring under 10 CFR 20.2106. This must be addressed before the end of the current quarter — do not wait for the annual review.
                       </p>
@@ -641,8 +641,8 @@ export default function AlaraCalculator() {
                       { label: "Review authority", value: "Radiation Safety Officer" },
                     ].map(r => (
                       <div key={r.label} className="space-y-0.5">
-                        <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
-                        <p className="text-[10px] text-foreground font-medium">{r.value}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
+                        <p className="text-[13px] text-foreground font-medium">{r.value}</p>
                       </div>
                     ))}
                   </div>
@@ -658,8 +658,8 @@ export default function AlaraCalculator() {
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={barData} margin={{ top: 5, right: 10, left: 0, bottom: 20 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--clr-chart-grid)" />
-                      <XAxis dataKey="name" tick={{ fill: "#888", fontSize: 10 }} angle={-20} textAnchor="end" />
-                      <YAxis tick={{ fill: "#888", fontSize: 10 }} tickFormatter={v => `${v}`} />
+                      <XAxis dataKey="name" tick={{ fill: "#b8b8b8", fontSize: 10 }} angle={-20} textAnchor="end" />
+                      <YAxis tick={{ fill: "#b8b8b8", fontSize: 10 }} tickFormatter={v => `${v}`} />
                       <Tooltip contentStyle={{ background: "var(--clr-chart-bg)", border: "1px solid var(--clr-chart-border)", borderRadius: 8, fontSize: 11 }}
                         formatter={(v: number) => [`${v} mrem/yr`, "Annual Dose"]} />
                       <Bar dataKey="annual" radius={[6, 6, 0, 0]}>
@@ -709,7 +709,7 @@ export default function AlaraCalculator() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
+                <tr className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider border-b border-border">
                   <th className="text-left py-2 pr-4">Person Category</th>
                   <th className="text-right pr-4">Annual Limit</th>
                   <th className="text-right pr-4">ALARA Invest.</th>
@@ -724,7 +724,7 @@ export default function AlaraCalculator() {
                     <td className="text-right pr-4 font-mono">{lim.annual.toLocaleString()} mrem/yr</td>
                     <td className="text-right pr-4 font-mono text-yellow-400">{lim.alara_inv.toLocaleString()} mrem/yr</td>
                     <td className="text-right pr-4 font-mono text-orange-400">{lim.alara_act.toLocaleString()} mrem/yr</td>
-                    <td className="text-muted-foreground font-mono text-[10px]">{lim.reg}</td>
+                    <td className="text-muted-foreground font-mono text-[13px]">{lim.reg}</td>
                   </tr>
                 ))}
               </tbody>

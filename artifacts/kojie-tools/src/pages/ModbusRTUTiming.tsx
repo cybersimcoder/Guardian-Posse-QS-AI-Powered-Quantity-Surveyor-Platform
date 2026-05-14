@@ -94,7 +94,7 @@ export default function ModbusRTUTiming() {
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1">
               <h1 className="text-2xl font-display font-bold">Modbus RTU Timing Calculator</h1>
-              <span className="text-[10px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest border rounded-full px-2 py-0.5 bg-sky-400/10 text-sky-400 border-sky-400/20">Free Tool</span>
             </div>
             <p className="text-muted-foreground text-sm">Calculates per-message time, total scan cycle, and maximum polling rate for a Modbus RTU serial network. Required for SCADA tag budget planning and serial link sizing.</p>
           </div>
@@ -216,7 +216,7 @@ export default function ModbusRTUTiming() {
             )}
 
             <div className="p-4 bg-sky-400/5 border border-sky-400/20 rounded-xl text-xs text-muted-foreground">
-              <p className="font-semibold text-sky-400 text-[10px] uppercase tracking-widest mb-1">Standard Reference</p>
+              <p className="font-semibold text-sky-400 text-[13px] uppercase tracking-widest mb-1">Standard Reference</p>
               <p>Modbus Application Protocol Specification V1.1b3 §2.5.1. Inter-frame gap = 3.5 character times (silence). Default framing: 8E1 (8 data, even parity, 1 stop). At baud rates ≥ 19200, minimum inter-frame gap is fixed at 1.75 ms per spec. Bus utilization &gt; 70% increases timeout risk — add stations or split across separate COM ports.</p>
             </div>
             <SaveToProject
