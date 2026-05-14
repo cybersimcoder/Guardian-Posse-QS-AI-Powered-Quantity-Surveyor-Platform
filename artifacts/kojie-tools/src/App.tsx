@@ -156,6 +156,13 @@ import SeismicHazard from "@/pages/SeismicHazard";
 import FluidProperties from "@/pages/FluidProperties";
 import SoilProfile from "@/pages/SoilProfile";
 import DcglCalculator from "@/pages/DcglCalculator";
+import ActivationInverseSolver from "@/pages/ActivationInverseSolver";
+import BayesianSourceTerm from "@/pages/BayesianSourceTerm";
+import AdaptiveSurveyAdequacy from "@/pages/AdaptiveSurveyAdequacy";
+import CollectiveDoseSequencer from "@/pages/CollectiveDoseSequencer";
+import MultiSourceShielding from "@/pages/MultiSourceShielding";
+import ManipulatorFailureDose from "@/pages/ManipulatorFailureDose";
+import LeadedGlassDisposal from "@/pages/LeadedGlassDisposal";
 import WrsCalculator from "@/pages/WrsCalculator";
 import H2SSafetyCalculator from "@/pages/H2SSafetyCalculator";
 import PSVSizingCalculator from "@/pages/PSVSizingCalculator";
@@ -314,6 +321,13 @@ function Router() {
           <Route path="/fluid-properties" component={FluidProperties} />
           <Route path="/soil-profile" component={SoilProfile} />
           <Route path="/dcgl-calculator" component={DcglCalculator} />
+          <Route path="/activation-inverse-solver" component={ActivationInverseSolver} />
+          <Route path="/bayesian-source-term" component={BayesianSourceTerm} />
+          <Route path="/adaptive-survey-adequacy" component={AdaptiveSurveyAdequacy} />
+          <Route path="/collective-dose-sequencer" component={CollectiveDoseSequencer} />
+          <Route path="/multi-source-shielding" component={MultiSourceShielding} />
+          <Route path="/manipulator-failure-dose" component={ManipulatorFailureDose} />
+          <Route path="/leaded-glass-disposal" component={LeadedGlassDisposal} />
           <Route path="/wrs-calculator" component={WrsCalculator} />
           <Route path="/groundwater-dose-model" component={GroundwaterDoseModel} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />

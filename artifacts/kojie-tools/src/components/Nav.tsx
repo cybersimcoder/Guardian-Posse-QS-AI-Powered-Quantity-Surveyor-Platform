@@ -368,6 +368,13 @@ const PRO_TOOLS = [
   { label: "Contamination Area Mapper", path: "/contamination-mapper",      desc: "2-D grid → cell-by-cell area classification · posting list · 10 CFR 20.1003 + 835.603 · sha256 .md" },
   { label: "ALARA Job Dose Budget",     path: "/alara-dose-budget",         desc: "Collective person-mrem vs goal · NRC RG 8.10 action tiers · variance · sha256 .md" },
   { label: "RWP Builder",               path: "/rwp-builder",               desc: "Radiation Work Permit · all 8 DOE-STD-1098 §3.7 elements · auto compliance flags · sha256 .md" },
+  { label: "Activation Inverse-Solver",  path: "/activation-inverse-solver",  desc: "INNOVATION — back-solve neutron fluence from today's dose rate, recover hidden Co-60/Eu/Fe-55/Ni-63/Pb-205 inventory in shielding" },
+  { label: "Bayesian Source-Term",       path: "/bayesian-source-term",       desc: "INNOVATION — Gamma–Poisson posterior over a contamination grid · expected info-gain ranks the next swipes worth taking" },
+  { label: "Adaptive Survey Adequacy",   path: "/adaptive-survey-adequacy",   desc: "INNOVATION — posterior P(pass FSS) + smallest additional N to hit your stopping confidence · saves field budget" },
+  { label: "Collective-Dose Sequencer",  path: "/collective-dose-sequencer",  desc: "INNOVATION — DAG-respecting ALARA scheduler that minimizes total person-mrem · with savings vs naive ordering" },
+  { label: "Multi-Source Shielding",     path: "/multi-source-shielding",     desc: "INNOVATION — geometry-aware Σ Γ·A/r² × B(μx)·exp(−μx) for distributed sources · ANS-6.4.3 build-up · 10 CFR 20 posting verdict" },
+  { label: "Manipulator Failure Dose",   path: "/manipulator-failure-dose",   desc: "INNOVATION — torn boot / pinhole glove-port → through-shield + leak superposition · 10 CFR 20.1201 extremity gate" },
+  { label: "Leaded-Glass Disposal",      path: "/leaded-glass-disposal",      desc: "INNOVATION — Pb-204(n,γ)Pb-205 activation · 10 CFR 61.55 class · RCRA mixed-LLW flag · 49 CFR transport mode + TI" },
 ];
 
 export default function Nav() {
