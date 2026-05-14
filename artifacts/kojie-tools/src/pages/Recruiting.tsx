@@ -506,27 +506,56 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
 
       {results.length > 0 && (
         <div style={{ display: "grid", gap: 8 }}>
-          {results.map((p: any, i: number) => (
-            <div key={i} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 14, color: text }}>
-                  {p.fullName || `${p.firstName || ""} ${p.lastName || ""}`.trim() || p.email}
-                </div>
-                <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
-                  {[p.title, p.companyName, p.location].filter(Boolean).join(" · ")}
-                </div>
-                {p.email && (
-                  <div style={{ fontSize: 11.5, marginTop: 4, fontFamily: "ui-monospace, monospace", color: teal, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <Mail size={11} /> {p.email}
-                    {(p.confidence != null || p.emailConfidence != null) && (
-                      <span style={{ color: muted, fontSize: 10 }}>· {p.confidence ?? p.emailConfidence}% confidence</span>
+          {mode === "apollo-search" && (
+            <div style={{ padding: "8px 12px", borderRadius: 8, background: "#00c8a012", border: "1px solid #00c8a033", color: muted, fontSize: 11.5 }}>
+              Apollo Search returns discovery records — last names obfuscated, contact details hidden. Switch to <strong>Apollo · match person</strong> (1 credit) or <strong>Hunter · find email</strong> (free) using the first name + company to reveal the full record.
+            </div>
+          )}
+          {results.map((p: any, i: number) => {
+            const obfuscated = !!p.lastNameObfuscated;
+            const displayName = `${p.firstName || ""} ${p.lastName || ""}`.trim() || p.fullName || p.email || "Unknown";
+            return (
+              <div key={i} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: "12px 14px", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: text, display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    {displayName}
+                    {obfuscated && (
+                      <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: "0.1em", color: gold, background: "#d4a84318", border: "1px solid #d4a84355", padding: "1px 6px", borderRadius: 4 }}>OBFUSCATED</span>
                     )}
                   </div>
+                  <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
+                    {[p.title, p.companyName, p.location].filter(Boolean).join(" · ")}
+                  </div>
+                  {p.email && (
+                    <div style={{ fontSize: 11.5, marginTop: 4, fontFamily: "ui-monospace, monospace", color: teal, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <Mail size={11} /> {p.email}
+                      {(p.confidence != null || p.emailConfidence != null) && (
+                        <span style={{ color: muted, fontSize: 10 }}>· {p.confidence ?? p.emailConfidence}% confidence</span>
+                      )}
+                    </div>
+                  )}
+                  {obfuscated && (
+                    <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: 6, fontSize: 10 }}>
+                      {p.hasEmail        && <span style={{ color: muted, background: "#ffffff08", border: `1px solid ${border}`, padding: "2px 6px", borderRadius: 4 }}>📧 email available</span>}
+                      {p.hasDirectPhone  && <span style={{ color: muted, background: "#ffffff08", border: `1px solid ${border}`, padding: "2px 6px", borderRadius: 4 }}>☎️ direct phone available</span>}
+                      {p.hasLocation     && <span style={{ color: muted, background: "#ffffff08", border: `1px solid ${border}`, padding: "2px 6px", borderRadius: 4 }}>📍 location available</span>}
+                    </div>
+                  )}
+                </div>
+                {!obfuscated ? (
+                  <button onClick={() => saveContact(p)} style={{ ...btnSecondary, flex: "0 0 auto" }}>Save contact</button>
+                ) : (
+                  <button
+                    onClick={() => { setMode("hunter-find"); setFirstName(p.firstName || ""); setLastName(""); setDomain((p.companyDomain || domain || "").toString()); }}
+                    style={{ ...btnSecondary, flex: "0 0 auto" }}
+                    title="Switch to Hunter find-email with this person's first name + company domain prefilled"
+                  >
+                    Reveal via Hunter
+                  </button>
                 )}
               </div>
-              <button onClick={() => saveContact(p)} style={{ ...btnSecondary, flex: "0 0 auto" }}>Save contact</button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

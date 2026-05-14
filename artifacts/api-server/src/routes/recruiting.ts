@@ -563,16 +563,25 @@ router.post("/recruiting/contacts/search", async (req, res) => {
   const titlesArr = Array.isArray(titles) ? titles : (titles ? [titles] : undefined);
 
   try {
-    const r = await fetchWithRetry("https://api.apollo.io/api/v1/mixed_people/search", {
+    // NOTE: Apollo deprecated POST /api/v1/mixed_people/search for API callers
+    // in 2025 in favour of /mixed_people/api_search. The new endpoint takes
+    // the same filter shape but is documented as not consuming credits and is
+    // the only one accepted with master API keys going forward.
+    const r = await fetchWithRetry("https://api.apollo.io/api/v1/mixed_people/api_search", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY! },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "accept": "application/json",
+        "x-api-key": APOLLO_KEY!,
+      },
       body: JSON.stringify({
-        q_organization_domains: domain,
+        q_organization_domains_list: [domain],
         person_titles: titlesArr,
         page,
         per_page: Math.min(Number(perPage) || 10, 25),
       }),
-    }, "apollo/people/search");
+    }, "apollo/people/api_search");
     if (!r.ok) {
       const body: any = await r.json().catch(() => ({}));
       const upstreamMsg = String(body?.error || body?.message || body?.errors?.[0] || "").slice(0, 200);
@@ -601,18 +610,34 @@ router.post("/recruiting/contacts/search", async (req, res) => {
       });
     }
     const j: any = await r.json();
+    // The api_search endpoint returns discovery-grade records: first name +
+    // obfuscated last name + title + company, plus has_email / has_direct_phone
+    // booleans so callers know what an enrichment call would reveal. Full
+    // contact data (email, LinkedIn, location, full last name) requires a
+    // follow-up match call by id and consumes 1 Apollo credit per person.
     const people = (j.people || []).map((p: any) => ({
-      fullName: p.name,
+      apolloId: p.id,
       firstName: p.first_name,
-      lastName: p.last_name,
+      lastName: p.last_name_obfuscated || p.last_name || null,
+      lastNameObfuscated: !p.last_name && !!p.last_name_obfuscated,
       title: p.title,
-      email: p.email,
-      linkedinUrl: p.linkedin_url,
-      location: [p.city, p.state, p.country].filter(Boolean).join(", "),
       companyName: p.organization?.name,
       companyDomain: p.organization?.primary_domain,
+      hasEmail: !!p.has_email,
+      hasDirectPhone:
+        p.has_direct_phone === "Yes" ||
+        p.has_direct_phone === true ||
+        p.has_phone === true ||
+        p.has_phone === "Yes",
+      hasLocation: !!(p.has_location || p.has_city || p.has_state || p.has_country),
+      lastRefreshedAt: p.last_refreshed_at,
     }));
-    return res.json({ people, total: j.pagination?.total_entries, page: j.pagination?.page });
+    return res.json({
+      people,
+      total: j.pagination?.total_entries,
+      page: j.pagination?.page,
+      note: "Apollo Search returns discovery-grade records with obfuscated last names and no contact details. Use 'Match person' or Hunter to reveal email + LinkedIn (1 Apollo credit per match).",
+    });
   } catch (err: any) {
     console.error("[recruiting] apollo search failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "apollo_request_failed") });
