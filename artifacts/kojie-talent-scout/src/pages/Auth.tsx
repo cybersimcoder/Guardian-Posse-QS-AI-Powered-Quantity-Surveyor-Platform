@@ -3,71 +3,99 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Shield } from "lucide-react";
+import { KojieLogo } from "@/components/Logo";
+import { sendOtp, verifyOtp } from "@/lib/api";
+import { setSession } from "@/lib/auth";
+import { Shield, AlertCircle } from "lucide-react";
 
 export default function Auth() {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [, setLocation] = useLocation();
 
-  const API_BASE = import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  async function handleEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
-    // Stub request
     try {
-      await fetch(`${API_BASE}auth/talent-scout/start`, { method: "POST" });
-    } catch {
-      // Ignore errors for now as per instructions
-    }
-    setTimeout(() => {
-      setLoading(false);
+      await sendOtp(email.trim().toLowerCase());
       setStep("code");
-    }, 1000);
-  };
-
-  const handleCodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    // Stub request
-    try {
-      await fetch(`${API_BASE}auth/talent-scout/verify`, { method: "POST" });
-    } catch {
-      // Ignore errors
-    }
-    setTimeout(() => {
+    } catch (err: any) {
+      setError(err?.message ?? "Could not send the code. Please try again.");
+    } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleCodeSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const normalized = email.trim().toLowerCase();
+      const result = await verifyOtp(normalized, code.trim());
+      if (!result.token) {
+        setError("Verification succeeded but no session token was returned. Please contact support.");
+        return;
+      }
+      // Early access: Talent Scout is admin-gated until the agent loop ships.
+      if (!result.isAdmin) {
+        setError(
+          "Kojie Talent Scout is in admin-only early access. Your email is not on the early-access list — contact kojie@kojie.works to request access.",
+        );
+        return;
+      }
+      setSession({ token: result.token, email: normalized, isAdmin: !!result.isAdmin });
       setLocation("/app/scouts");
-    }, 1000);
-  };
+    } catch (err: any) {
+      setError(err?.message ?? "Verification failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/10 blur-[120px] rounded-full pointer-events-none" />
-      
+
       <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-10">
-          <Link href="/" className="inline-block">
-            <span className="font-display font-bold text-3xl tracking-wide">Kojie</span>
-            <span className="text-sm font-sans text-muted-foreground uppercase tracking-widest ml-2">Scout</span>
+        <div className="flex justify-center mb-10">
+          <Link href="/">
+            <KojieLogo size="lg" />
           </Link>
         </div>
 
         <div className="glass-panel border border-border rounded-xl p-8 shadow-xl">
-          <div className="bg-primary/10 border border-primary/20 rounded-md p-3 mb-8 flex items-start gap-3">
-            <Shield className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-            <p className="text-sm text-primary/90 font-mono">
-              Scaffold mode: Backend auth is not wired. You may enter any details to continue.
+          <div className="mb-6">
+            <h1 className="text-xl font-display font-bold mb-1">Sign in</h1>
+            <p className="text-sm text-muted-foreground">
+              {step === "email"
+                ? "We'll email you a 6-digit sign-in code. No password."
+                : `Enter the 6-digit code we just sent to ${email}.`}
             </p>
           </div>
 
+          <div className="bg-primary/10 border border-primary/20 rounded-md p-3 mb-6 flex items-start gap-3">
+            <Shield className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+            <p className="text-xs text-primary/90 font-mono leading-relaxed">
+              Admin-only early access. The full waitlist opens once the agent loop ships.
+            </p>
+          </div>
+
+          {error && (
+            <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3 mb-6 flex items-start gap-3">
+              <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+              <p className="text-xs text-destructive font-sans leading-relaxed">{error}</p>
+            </div>
+          )}
+
           {step === "email" ? (
-            <form onSubmit={handleEmailSubmit} className="space-y-6">
+            <form onSubmit={handleEmailSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-muted-foreground">Work Email</Label>
+                <Label htmlFor="email" className="text-muted-foreground">Work email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -76,39 +104,47 @@ export default function Auth() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="bg-background border-border h-12"
+                  autoFocus
                 />
               </div>
-              <Button type="submit" className="w-full h-12 text-base" disabled={loading}>
-                {loading ? "Sending..." : "Send Login Code"}
+              <Button type="submit" className="w-full h-12 text-base" disabled={loading || !email}>
+                {loading ? "Sending code…" : "Send sign-in code"}
               </Button>
             </form>
           ) : (
-            <form onSubmit={handleCodeSubmit} className="space-y-6">
+            <form onSubmit={handleCodeSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="code" className="text-muted-foreground">Verification Code</Label>
+                <Label htmlFor="code" className="text-muted-foreground">6-digit code</Label>
                 <Input
                   id="code"
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
                   required
                   placeholder="000000"
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   className="bg-background border-border h-12 font-mono tracking-[0.5em] text-center text-lg"
                   maxLength={6}
+                  autoFocus
                 />
-                <p className="text-xs text-muted-foreground text-center mt-2">
-                  Sent to {email}
-                </p>
               </div>
-              <Button type="submit" className="w-full h-12 text-base" disabled={loading}>
-                {loading ? "Verifying..." : "Verify & Login"}
+              <Button type="submit" className="w-full h-12 text-base" disabled={loading || code.length !== 6}>
+                {loading ? "Verifying…" : "Verify & sign in"}
               </Button>
+              <button
+                type="button"
+                onClick={() => { setStep("email"); setCode(""); setError(null); }}
+                className="text-xs text-muted-foreground hover:text-foreground font-mono w-full text-center"
+              >
+                Use a different email
+              </button>
             </form>
           )}
         </div>
-        
+
         <p className="text-center text-xs text-muted-foreground mt-8 font-mono">
-          Passwordless OTP — backend wiring pending.
+          Passwordless OTP via Resend · 15-minute code TTL · 30-day session
         </p>
       </div>
     </div>

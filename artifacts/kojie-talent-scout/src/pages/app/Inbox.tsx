@@ -6,7 +6,9 @@ export default function Inbox() {
     <AppLayout>
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold">Inbox</h1>
-        <p className="text-muted-foreground mt-1">Candidate replies and agent-drafted responses.</p>
+        <p className="text-muted-foreground mt-1">
+          Once outreach ships, candidate replies and the drafts you approved will live here.
+        </p>
       </div>
 
       <div className="flex flex-col items-center justify-center py-24 text-center border border-border border-dashed rounded-xl bg-card/30">
@@ -14,8 +16,11 @@ export default function Inbox() {
           <InboxIcon className="w-8 h-8 text-muted-foreground" />
         </div>
         <h3 className="text-xl font-display font-bold mb-2">Inbox empty</h3>
-        <p className="text-muted-foreground max-w-md mx-auto">
-          Connect your inbox and start a scout to see candidate replies appear here.
+        <p className="text-muted-foreground max-w-md mx-auto mb-2">
+          The inbox is a placeholder — no mail account is connected and no drafts have been generated yet.
+        </p>
+        <p className="text-xs text-muted-foreground/70 font-mono uppercase tracking-widest mt-4">
+          Scaffold · awaiting outreach module
         </p>
       </div>
     </AppLayout>

@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { KojieLogo } from "@/components/Logo";
 import { CheckCircle2, Shield, ArrowRight, BrainCircuit, Activity, Lock, Layers, ThumbsUp, ThumbsDown } from "lucide-react";
 
 export default function Home() {
@@ -8,13 +9,12 @@ export default function Home() {
       {/* Nav */}
       <header className="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-border">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-display font-bold text-xl tracking-wide">Kojie</span>
-            <span className="text-sm font-sans text-muted-foreground uppercase tracking-widest mt-1">Scout</span>
-          </div>
+          <Link href="/">
+            <KojieLogo size="md" />
+          </Link>
           <div className="flex items-center gap-4">
             <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-              Log in
+              Sign in
             </Link>
             <Link href="/auth">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">

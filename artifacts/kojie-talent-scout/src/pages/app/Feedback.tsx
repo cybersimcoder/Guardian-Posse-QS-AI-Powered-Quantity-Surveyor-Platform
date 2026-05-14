@@ -5,8 +5,11 @@ export default function Feedback() {
   return (
     <AppLayout>
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold">Learning & Feedback</h1>
-        <p className="text-muted-foreground mt-1">Tune the agent's sourcing weights for your organization.</p>
+        <h1 className="text-3xl font-display font-bold">Learning</h1>
+        <p className="text-muted-foreground mt-1">
+          The plan: as you accept and reject candidates, the agent's next batch is re-ranked from your feedback.
+          Nothing is being learned yet — there is no agent running to learn from.
+        </p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-8">
@@ -14,12 +17,10 @@ export default function Feedback() {
           <div className="glass-panel p-6 rounded-xl border border-border">
             <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
               <Brain className="w-5 h-5 violet-text" />
-              Current Prompt Weights
+              Active prompt
             </h3>
             <div className="bg-background rounded-md p-4 font-mono text-sm text-muted-foreground whitespace-pre-wrap border border-border">
-              // The agent's prompt has not been initialized.
-              // Once candidates are sourced, your accept/reject feedback
-              // will dynamically adjust targeting criteria here.
+              {`// No prompt is active.\n// The active prompt and its weights will be shown here once the agent loop ships.`}
             </div>
           </div>
 
@@ -32,33 +33,38 @@ export default function Feedback() {
                 <ThumbsDown className="w-5 h-5 text-muted-foreground" />
               </div>
             </div>
-            <h3 className="text-lg font-display font-bold mb-2">No candidates evaluated</h3>
+            <h3 className="text-lg font-display font-bold mb-2">No feedback yet</h3>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              As you review surfaced candidates, the agent will analyze your preferences and update its sourcing parameters automatically.
+              Feedback capture is not wired. Once candidates are surfaced, your accept/reject choices will appear here
+              alongside the weight changes they triggered.
             </p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="glass-panel p-6 rounded-xl border border-border">
-            <h3 className="font-medium mb-2">How it works</h3>
+            <h3 className="font-medium mb-2">What this page will do</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              The scout doesn't use a static query. It uses reinforcement learning to build a multi-dimensional profile of what a "good" candidate looks like to your team.
+              Show the prompt the agent is using right now, the weights it has learned from your feedback, and a
+              running log of every accept/reject decision so the reasoning is auditable.
             </p>
             <ul className="text-sm space-y-3 text-muted-foreground">
               <li className="flex items-start gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                Evaluates past roles and tenure length
+                Show the live prompt and its current weights
               </li>
               <li className="flex items-start gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                Analyzes specific technical keywords
+                Re-rank the next batch from your accept/reject signals
               </li>
               <li className="flex items-start gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                Learns company-tier preferences
+                Log every weight change with the action that caused it
               </li>
             </ul>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mt-4">
+              Scaffold · ranking model in design
+            </p>
           </div>
         </div>
       </div>

@@ -1,8 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { Users, Inbox, Link as LinkIcon, Brain } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut } from "lucide-react";
+import { KojieLogo } from "@/components/Logo";
+import { useSession, clearSession } from "@/lib/auth";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const session = useSession();
 
   const navItems = [
     { href: "/app/scouts", label: "Scouts", icon: Users },
@@ -11,13 +14,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/app/feedback", label: "Learning", icon: Brain },
   ];
 
+  function handleSignOut() {
+    clearSession();
+    setLocation("/auth");
+  }
+
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       <aside className="w-64 border-r border-border bg-card flex flex-col">
-        <div className="p-6 border-b border-border">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="font-display font-bold text-xl tracking-wide">Kojie</span>
-            <span className="text-sm font-sans text-muted-foreground uppercase tracking-widest mt-1">Scout</span>
+        <div className="p-5 border-b border-border">
+          <Link href="/">
+            <KojieLogo size="sm" />
           </Link>
         </div>
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
@@ -40,8 +47,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-border">
-          <p className="px-3 py-2 text-[11px] font-mono text-muted-foreground/70 uppercase tracking-widest">
+        <div className="p-4 border-t border-border space-y-3">
+          {session && (
+            <div className="px-3">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70">
+                Signed in {session.isAdmin ? "· admin" : ""}
+              </div>
+              <div className="text-xs font-mono text-foreground truncate" title={session.email}>
+                {session.email}
+              </div>
+            </div>
+          )}
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign out
+          </button>
+          <p className="px-3 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
             Scaffold · v0
           </p>
         </div>
