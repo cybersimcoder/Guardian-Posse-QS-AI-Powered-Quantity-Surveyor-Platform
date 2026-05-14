@@ -15,13 +15,36 @@ const text = "rgba(255,255,255,0.92)";
 
 
 type Tab = "board" | "postings" | "finder" | "pipeline";
+const TABS: Tab[] = ["board", "postings", "finder", "pipeline"];
+
+function readTabFromUrl(): Tab {
+  if (typeof window === "undefined") return "board";
+  const t = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+  return t && TABS.includes(t) ? t : "board";
+}
 
 export default function Recruiting() {
-  const [tab, setTab] = useState<Tab>("board");
+  const [tab, setTabState] = useState<Tab>(readTabFromUrl);
   const [status, setStatus] = useState<{
     apollo?: { configured: boolean };
     hunter?: { configured: boolean };
   }>({});
+
+  // Tab → URL sync so screenshots, bookmarks, and back-button work.
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    try {
+      const url = new URL(window.location.href);
+      if (t === "board") url.searchParams.delete("tab"); else url.searchParams.set("tab", t);
+      window.history.replaceState({}, "", url.toString());
+    } catch {}
+  };
+
+  useEffect(() => {
+    const onPop = () => setTabState(readTabFromUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/recruiting/integrations/status`)
