@@ -181,6 +181,13 @@ router.patch("/projects/:projectId/work-orders/:id", async (req, res) => {
     if (b.workType && !VALID_WORK_TYPE.includes(b.workType)) return bad(res, "invalid workType");
     if (b.priority && !VALID_PRIORITY.includes(b.priority)) return bad(res, "invalid priority");
 
+    // Snapshot prior state so we can detect safety-significant flag flips
+    // (safetyClass, lockoutRequired, criticality) and log them as a
+    // configuration change separately from cosmetic edits.
+    const [before] = await db.select().from(workOrdersTable)
+      .where(and(eq(workOrdersTable.id, id), eq(workOrdersTable.projectId, projectId))).limit(1);
+    if (!before) return res.status(404).json({ error: "not_found" });
+
     const patch: Record<string, any> = { updatedAt: new Date() };
     for (const k of ["title","description","assetTag","workType","status","priority","safetyClass",
       "requestedBy","assignedTo","plannedStart","plannedFinish","notes"]) {
@@ -219,6 +226,33 @@ router.patch("/projects/:projectId/work-orders/:id", async (req, res) => {
     // Compliance trail — if this PATCH transitioned the WO to completed,
     // emit the same closeout-evidence event as POST /complete. Otherwise
     // a client could bypass the WO_COMPLETE citation by closing via PATCH.
+    // Configuration-significant change detection on the WO itself.
+    // safetyClass / lockoutRequired / criticality drive procedural controls
+    // (LOTO requirement, two-person rule, QA review path) — flipping them
+    // mid-flight is a 50.59-class change that needs an auditable record.
+    const cfgChanges: Record<string, { from: unknown; to: unknown }> = {};
+    if ("safetyClass" in patch && patch.safetyClass !== before.safetyClass) {
+      cfgChanges.safetyClass = { from: before.safetyClass, to: patch.safetyClass };
+    }
+    if ("lockoutRequired" in patch && patch.lockoutRequired !== before.lockoutRequired) {
+      cfgChanges.lockoutRequired = { from: before.lockoutRequired, to: patch.lockoutRequired };
+    }
+    if ("criticality" in patch && patch.criticality !== before.criticality) {
+      cfgChanges.criticality = { from: before.criticality, to: patch.criticality };
+    }
+    if (Object.keys(cfgChanges).length > 0) {
+      await logComplianceEvent({
+        type: "compliance:config.change",
+        projectId,
+        entityKind: "work_order",
+        entityId: row.id,
+        summary: `WO ${row.woNumber} reclassified: ${Object.entries(cfgChanges).map(([k,v]) => `${k} ${JSON.stringify(v.from)}→${JSON.stringify(v.to)}`).join(", ")}`,
+        bundles: ["CONFIG_CHANGE"],
+        detail: { woNumber: row.woNumber, changes: cfgChanges },
+        req,
+      });
+    }
+
     if (b.status === "completed") {
       const [taskAgg] = await db.select({
         total: sql<number>`count(*)::int`,

@@ -111,6 +111,106 @@ router.post("/projects/:projectId/parts", async (req, res) => {
 });
 
 /**
+ * Update a part. Most fields are descriptive (description, manufacturer,
+ * lead-time, unit cost) and need no special handling. Three fields are
+ * SAFETY-SIGNIFICANT — `safetyRelated`, `qaLevel`, and `hazmat` — because
+ * flipping any of them silently re-classifies the part for procurement and
+ * maintenance. A change here is configuration-management territory under
+ * 10 CFR 50.59 / NQA-1 R3 / DOE O 413.3B and MUST be logged with the
+ * before→after values so an auditor can defend the re-classification.
+ */
+router.patch("/projects/:projectId/parts/:id", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const id = Number(req.params.id);
+    if (!Number.isFinite(projectId) || !Number.isFinite(id)) return bad(res, "invalid id");
+    const b = req.body ?? {};
+    if (b.qaLevel !== undefined && !VALID_QA.includes(b.qaLevel)) return bad(res, "invalid qaLevel");
+
+    const [before] = await db.select().from(partsCatalogTable)
+      .where(and(eq(partsCatalogTable.id, id), eq(partsCatalogTable.projectId, projectId))).limit(1);
+    if (!before) return res.status(404).json({ error: "not_found" });
+
+    const patch: Record<string, any> = {};
+    for (const k of ["partNumber","description","manufacturer","mfrPartNumber","category","unitOfMeasure","notes"]) {
+      if (k in b) patch[k] = b[k];
+    }
+    if ("unitCost" in b) {
+      const r = parseStrictNumber(b.unitCost, { min: 0, allowNull: true });
+      if ("error" in r) return bad(res, `unitCost ${r.error}`);
+      patch.unitCost = r.value;
+    }
+    if ("leadTimeDays" in b) {
+      const r = parseStrictNumber(b.leadTimeDays, { min: 0, allowNull: true });
+      if ("error" in r) return bad(res, `leadTimeDays ${r.error}`);
+      patch.leadTimeDays = r.value;
+    }
+    if ("safetyRelated" in b) {
+      const r = parseStrictBool(b.safetyRelated);
+      if ("error" in r) return bad(res, `safetyRelated ${r.error}`);
+      patch.safetyRelated = r.value;
+    }
+    if ("hazmat" in b) {
+      const r = parseStrictBool(b.hazmat);
+      if ("error" in r) return bad(res, `hazmat ${r.error}`);
+      patch.hazmat = r.value;
+    }
+    if ("qaLevel" in b) patch.qaLevel = b.qaLevel;
+
+    // Strict string-field validation: bad payloads should surface as honest
+    // 400s, not DB-driven 500s. partNumber must be non-empty if provided.
+    for (const k of ["partNumber","description","manufacturer","mfrPartNumber","category","unitOfMeasure","notes"]) {
+      if (k in patch && typeof patch[k] !== "string") return bad(res, `${k} must be a string`);
+    }
+    if ("partNumber" in patch && (patch.partNumber as string).trim() === "") return bad(res, "partNumber cannot be empty");
+
+    if (Object.keys(patch).length === 0) return res.json({ ok: true, row: before });
+
+    const [row] = await db.update(partsCatalogTable).set(patch)
+      .where(and(eq(partsCatalogTable.id, id), eq(partsCatalogTable.projectId, projectId)))
+      .returning();
+    // TOCTOU guard — the row could have been deleted between the pre-image
+    // read and the update; refuse to log a config-change event against a
+    // ghost record.
+    if (!row) return res.status(404).json({ error: "not_found" });
+
+    // Configuration-significant change detection. We compare ONLY the three
+    // safety-classification fields against the prior values; cosmetic edits
+    // (description, manufacturer, etc.) don't pull a 50.59-class citation.
+    const changes: Record<string, { from: unknown; to: unknown }> = {};
+    if ("safetyRelated" in patch && patch.safetyRelated !== before.safetyRelated) {
+      changes.safetyRelated = { from: before.safetyRelated, to: patch.safetyRelated };
+    }
+    if ("qaLevel" in patch && patch.qaLevel !== before.qaLevel) {
+      changes.qaLevel = { from: before.qaLevel, to: patch.qaLevel };
+    }
+    if ("hazmat" in patch && patch.hazmat !== before.hazmat) {
+      changes.hazmat = { from: before.hazmat, to: patch.hazmat };
+    }
+    if (Object.keys(changes).length > 0) {
+      await logComplianceEvent({
+        type: "compliance:config.change",
+        projectId,
+        entityKind: "part",
+        entityId: id,
+        summary: `Part ${row.partNumber} re-classified: ${Object.entries(changes).map(([k,v]) => `${k} ${JSON.stringify(v.from)}→${JSON.stringify(v.to)}`).join(", ")}`,
+        bundles: ["CONFIG_CHANGE"],
+        detail: {
+          partNumber: row.partNumber,
+          changes,
+        },
+        req,
+      });
+    }
+
+    res.json({ ok: true, row });
+  } catch (err: any) {
+    console.error("[Parts PATCH]", err?.message);
+    res.status(500).json({ error: "internal_error" });
+  }
+});
+
+/**
  * Delete a part from the catalog. REFUSES if any inventory row holds non-zero
  * stock — destroying accountable stock and its transaction history with a
  * single click is unsafe under ASME NQA-1 / 10 CFR 50 Appendix B records

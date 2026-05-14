@@ -11,7 +11,7 @@ import {
   ShieldAlert, TrendingUp, ChevronDown, ChevronRight, Waves, Building2,
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   FolderOpen, Star, CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
-  ClipboardList, Search, AlertTriangle,
+  ClipboardList, Search, AlertTriangle, Wrench,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -449,6 +449,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "RP Annual Report",             path: `/projects/${projectId}/rp-annual-report`,     icon: Activity },
         { name: "Restricted Release (20.1403)", path: `/projects/${projectId}/restricted-release`,   icon: Shield },
         { name: "LLRW Shipping Manifest",       path: `/projects/${projectId}/llrw-manifest`,        icon: FileSpreadsheet },
+      ],
+    },
+    {
+      label: "Reliability & Asset Mgmt (CMMS)",
+      color: "emerald",
+      items: [
+        { name: "Asset Register",       path: `/projects/${projectId}/asset-register`,    icon: Cog },
+        { name: "Work Orders",          path: `/projects/${projectId}/work-orders`,       icon: Wrench },
+        { name: "PM Schedules",         path: `/projects/${projectId}/pm-schedules`,      icon: CalendarClock },
+        { name: "Parts Inventory",      path: `/projects/${projectId}/parts-inventory`,   icon: Database },
+        { name: "Compliance Audit Trail", path: `/projects/${projectId}/compliance-trail`, icon: ShieldCheck },
       ],
     },
     {

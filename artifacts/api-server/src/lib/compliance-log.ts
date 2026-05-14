@@ -46,7 +46,8 @@ export type ComplianceEventType =
   | "compliance:part.issue"
   | "compliance:part.receive"
   | "compliance:part.delete_forced"
-  | "compliance:part.adjust";
+  | "compliance:part.adjust"
+  | "compliance:config.change";
 
 export interface ComplianceEvent {
   /** What happened. */

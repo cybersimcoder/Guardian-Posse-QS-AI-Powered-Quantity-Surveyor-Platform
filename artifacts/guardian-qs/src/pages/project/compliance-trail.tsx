@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ShieldCheck, ExternalLink, Download, Filter, AlertTriangle, Info, FileText, Wrench, CalendarClock, Package, Lock, Trash2 } from "lucide-react";
+import { ShieldCheck, ExternalLink, Download, Filter, AlertTriangle, Info, FileText, Wrench, CalendarClock, Package, Lock, Trash2, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,7 @@ const EVENT_ICON: Record<string, React.ElementType> = {
   "compliance:part.receive": Package,
   "compliance:part.adjust": Package,
   "compliance:part.delete_forced": Trash2,
+  "compliance:config.change": Settings,
 };
 
 const EVENT_LABEL: Record<string, string> = {
@@ -57,6 +58,7 @@ const EVENT_LABEL: Record<string, string> = {
   "compliance:part.receive": "Part received",
   "compliance:part.adjust": "Inventory adjusted",
   "compliance:part.delete_forced": "Records destroyed",
+  "compliance:config.change": "Configuration change",
 };
 
 const EVENT_TONE: Record<string, string> = {
@@ -68,6 +70,7 @@ const EVENT_TONE: Record<string, string> = {
   "compliance:part.receive": "bg-primary/10 text-primary border-primary/20",
   "compliance:part.adjust": "bg-muted text-muted-foreground border-border",
   "compliance:part.delete_forced": "bg-red-500/10 text-red-400 border-red-500/20",
+  "compliance:config.change": "bg-violet-500/10 text-violet-400 border-violet-500/20",
 };
 
 export default function ComplianceTrailPage() {
