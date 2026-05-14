@@ -25,6 +25,9 @@ import LoopDatasheets from "@/pages/project/loop-datasheets";
 import TagRegister from "@/pages/project/tag-register";
 import LoopPerformance from "@/pages/project/loop-performance";
 import AssetRegister from "@/pages/project/asset-register";
+import WorkOrdersPage from "@/pages/project/work-orders";
+import PmSchedulesPage from "@/pages/project/pm-schedules";
+import PartsInventoryPage from "@/pages/project/parts-inventory";
 import OeeDashboard from "@/pages/project/oee-dashboard";
 import ProjectReport from "@/pages/project/report";
 import Reports from "@/pages/reports";
@@ -132,6 +135,9 @@ function Router() {
         <Route path="/projects/:id/tag-register" component={TagRegister} />
         <Route path="/projects/:id/loop-performance" component={LoopPerformance} />
         <Route path="/projects/:id/asset-register" component={AssetRegister} />
+        <Route path="/projects/:id/work-orders" component={WorkOrdersPage} />
+        <Route path="/projects/:id/pm-schedules" component={PmSchedulesPage} />
+        <Route path="/projects/:id/parts-inventory" component={PartsInventoryPage} />
         <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
         <Route path="/projects/:id/controls" component={ProjectControls} />
         <Route path="/projects/:id/cm-vault" component={CMVault} />

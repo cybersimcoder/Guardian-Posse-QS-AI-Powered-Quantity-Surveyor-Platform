@@ -1085,3 +1085,161 @@ export const rfisTable = pgTable("qs_rfis", {
   updatedAt:       timestamp("updated_at").defaultNow().notNull(),
 });
 export type RFI = typeof rfisTable.$inferSelect;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CMMS SPINE — Work Orders, PM Schedules, Parts Inventory
+// ─────────────────────────────────────────────────────────────────────────────
+// Closes the gap with Indus Asset Suite / IBM Maximo / SAP PM. Models the
+// classic CMMS triangle: WORK ORDERS (corrective + preventive + outage work),
+// PM SCHEDULES (calendar/runtime/condition-based templates that auto-generate
+// WOs), and PARTS INVENTORY (catalog + on-hand stock + audit-logged
+// transactions). All FKs cascade from project so removing a project cleans
+// the entire CMMS state for that site.
+
+export const workOrdersTable = pgTable("qs_work_orders", {
+  id:                serial("id").primaryKey(),
+  projectId:         integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  woNumber:          text("wo_number").notNull(),                                  // human ref e.g. WO-00123
+  title:             text("title").notNull(),
+  description:       text("description").notNull().default(""),
+  assetTag:          text("asset_tag").notNull().default(""),                      // free-text link to motor_assets.assetTag / tag_register
+  workType:          text("work_type").notNull().default("corrective"),            // corrective | preventive | predictive | outage | safety
+  status:            text("status").notNull().default("draft"),                    // draft | approved | scheduled | in-progress | on-hold | completed | cancelled
+  priority:          text("priority").notNull().default("normal"),                 // low | normal | high | urgent | emergency
+  criticality:       integer("criticality").notNull().default(3),                  // 1=critical … 4=non-critical (per AP-913)
+  safetyClass:       text("safety_class").notNull().default("non-safety"),         // non-safety | augmented | safety-related | safety-significant
+  lockoutRequired:   boolean("lockout_required").notNull().default(false),         // LOTO / clearance
+  twoPersonRule:     boolean("two_person_rule").notNull().default(false),
+  requestedBy:       text("requested_by").notNull().default(""),
+  assignedTo:        text("assigned_to").notNull().default(""),
+  plannedStart:      date("planned_start"),
+  plannedFinish:     date("planned_finish"),
+  actualStart:       timestamp("actual_start"),
+  actualFinish:      timestamp("actual_finish"),
+  estimatedHours:    doublePrecision("estimated_hours"),
+  actualHours:       doublePrecision("actual_hours"),
+  parentPmScheduleId: integer("parent_pm_schedule_id"),                            // FK to qs_pm_schedules.id, nullable; set when auto-generated
+  notes:             text("notes").notNull().default(""),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+  updatedAt:         timestamp("updated_at").defaultNow().notNull(),
+});
+export type WorkOrder = typeof workOrdersTable.$inferSelect;
+export type InsertWorkOrder = typeof workOrdersTable.$inferInsert;
+
+// Per-WO task instructions, ordered. Operator/tech checks them off as they
+// execute the procedure. completedBy/completedAt give the audit trail.
+export const woTasksTable = pgTable("qs_wo_tasks", {
+  id:           serial("id").primaryKey(),
+  woId:         integer("wo_id").notNull().references(() => workOrdersTable.id, { onDelete: "cascade" }),
+  seq:          integer("seq").notNull().default(1),
+  instruction:  text("instruction").notNull(),
+  completed:    boolean("completed").notNull().default(false),
+  completedBy:  text("completed_by"),
+  completedAt:  timestamp("completed_at"),
+  notes:        text("notes").notNull().default(""),
+});
+
+// Labor entries — actual hours charged by craft/technician. Sum drives
+// workOrders.actualHours and feeds RCM / cost reporting.
+export const woLaborTable = pgTable("qs_wo_labor", {
+  id:          serial("id").primaryKey(),
+  woId:        integer("wo_id").notNull().references(() => workOrdersTable.id, { onDelete: "cascade" }),
+  craft:       text("craft").notNull().default(""),                                // mechanical | electrical | I&C | RP | etc.
+  technician:  text("technician").notNull().default(""),
+  hours:       doublePrecision("hours").notNull().default(0),
+  laborDate:   date("labor_date").notNull(),
+  notes:       text("notes").notNull().default(""),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+});
+
+// Parts requested/issued against a WO. Issuing a part inserts a corresponding
+// row in qs_parts_transactions with txType='issue' under the same DB tx.
+export const woPartsTable = pgTable("qs_wo_parts", {
+  id:            serial("id").primaryKey(),
+  woId:          integer("wo_id").notNull().references(() => workOrdersTable.id, { onDelete: "cascade" }),
+  partId:        integer("part_id").notNull().references(() => partsCatalogTable.id, { onDelete: "restrict" }),
+  qtyRequested:  doublePrecision("qty_requested").notNull().default(0),
+  qtyIssued:     doublePrecision("qty_issued").notNull().default(0),
+  issuedBy:      text("issued_by"),
+  issuedAt:      timestamp("issued_at"),
+  notes:         text("notes").notNull().default(""),
+});
+
+// PM Schedule — template that generates a draft WO when due. Frequency can
+// be calendar-based (intervalDays), runtime-based (intervalHours of asset
+// runtime, requires external runtime source), cycles, or condition-based.
+// taskTemplate / partsTemplate are JSON arrays cloned into the generated WO.
+export const pmSchedulesTable = pgTable("qs_pm_schedules", {
+  id:                  serial("id").primaryKey(),
+  projectId:           integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  code:                text("code").notNull(),                                     // PM-001
+  title:               text("title").notNull(),
+  assetTag:            text("asset_tag").notNull().default(""),
+  workType:            text("work_type").notNull().default("preventive"),
+  frequencyType:       text("frequency_type").notNull().default("calendar"),      // calendar | runtime | cycles | condition
+  intervalDays:        integer("interval_days"),
+  intervalHours:       integer("interval_hours"),
+  intervalCycles:      integer("interval_cycles"),
+  lastGeneratedDate:   date("last_generated_date"),
+  nextDueDate:         date("next_due_date"),
+  leadTimeDays:        integer("lead_time_days").notNull().default(7),
+  taskTemplate:        jsonb("task_template").default([]),                         // [{seq, instruction}]
+  partsTemplate:       jsonb("parts_template").default([]),                        // [{partId, qty}]
+  criticality:         integer("criticality").notNull().default(3),
+  active:              boolean("active").notNull().default(true),
+  notes:               text("notes").notNull().default(""),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+});
+export type PmSchedule = typeof pmSchedulesTable.$inferSelect;
+
+// Parts catalog — master record per part number. Inventory rows hang off
+// this. Safety-related / QA level / hazmat flags drive procurement controls.
+export const partsCatalogTable = pgTable("qs_parts_catalog", {
+  id:              serial("id").primaryKey(),
+  projectId:       integer("project_id").notNull().references(() => projectsTable.id, { onDelete: "cascade" }),
+  partNumber:      text("part_number").notNull(),
+  description:     text("description").notNull().default(""),
+  manufacturer:    text("manufacturer").notNull().default(""),
+  mfrPartNumber:   text("mfr_part_number").notNull().default(""),
+  category:        text("category").notNull().default("general"),                 // bearing | seal | electrical | I&C | consumable | etc.
+  unitOfMeasure:   text("unit_of_measure").notNull().default("EA"),
+  unitCost:        doublePrecision("unit_cost"),
+  leadTimeDays:    integer("lead_time_days"),
+  safetyRelated:   boolean("safety_related").notNull().default(false),
+  qaLevel:         text("qa_level").notNull().default("commercial"),              // CGI | QL1 | QL2 | QL3 | commercial
+  hazmat:          boolean("hazmat").notNull().default(false),
+  notes:           text("notes").notNull().default(""),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export type Part = typeof partsCatalogTable.$inferSelect;
+
+// One inventory row per (part, location). onHand is the source of truth for
+// stock; mutations MUST go through qs_parts_transactions in the same DB tx.
+export const partsInventoryTable = pgTable("qs_parts_inventory", {
+  id:             serial("id").primaryKey(),
+  partId:         integer("part_id").notNull().references(() => partsCatalogTable.id, { onDelete: "cascade" }),
+  location:       text("location").notNull().default("MAIN"),                     // warehouse / storeroom code
+  binLocation:    text("bin_location").notNull().default(""),
+  onHand:         doublePrecision("on_hand").notNull().default(0),
+  reserved:       doublePrecision("reserved").notNull().default(0),               // committed to open WOs
+  minLevel:       doublePrecision("min_level"),
+  maxLevel:       doublePrecision("max_level"),
+  reorderPoint:   doublePrecision("reorder_point"),
+  lastCountDate:  date("last_count_date"),
+  updatedAt:      timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Append-only audit log for every stock change. txType=issue/receive/return/
+// adjust/count. Quantity is signed by convention: receive/return/positive-
+// adjust > 0; issue/negative-adjust < 0; count is a snapshot delta.
+export const partsTransactionsTable = pgTable("qs_parts_transactions", {
+  id:           serial("id").primaryKey(),
+  partId:       integer("part_id").notNull().references(() => partsCatalogTable.id, { onDelete: "cascade" }),
+  inventoryId:  integer("inventory_id").references(() => partsInventoryTable.id, { onDelete: "set null" }),
+  woId:         integer("wo_id").references(() => workOrdersTable.id, { onDelete: "set null" }),
+  txType:       text("tx_type").notNull(),                                        // receive | issue | return | adjust | count
+  quantity:     doublePrecision("quantity").notNull(),                            // signed
+  performedBy:  text("performed_by").notNull().default(""),
+  performedAt:  timestamp("performed_at").defaultNow().notNull(),
+  notes:        text("notes").notNull().default(""),
+});
