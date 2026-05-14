@@ -107,6 +107,10 @@ function Router() {
       <NavLogger />
       <Switch>
         <Route path="/" component={Dashboard} />
+        {/* Returning-user sign-in deep-link. PaywallGate gates everything; the
+            gate detects pathname === "/signin" and routes straight to the OTP
+            sign-in step. Falls through to Dashboard once auth completes. */}
+        <Route path="/signin" component={Dashboard} />
         <Route path="/intelligence" component={IntelligenceShowcase} />
         
         {/* Project Specific Routes */}

@@ -439,6 +439,11 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
     const saved = getStoredEmail();
     const token = getStoredToken();
+
+    // Returning-user deep-link: /?signin=1 (or /signin) jumps straight to the
+    // sign-in OTP flow, even if no email is stored locally. Bookmarkable.
+    const wantsSignin = params.get("signin") === "1" || window.location.pathname === "/signin";
+
     if (saved && !token) {
       // Email exists but no session token — force re-authentication via OTP
       clearSession();
@@ -446,13 +451,19 @@ export function PaywallGate({ children }: PaywallGateProps) {
         // Pre-fill the sign-in form with the admin email
         setSigninEmail(saved);
         setStep("signin");
+      } else if (wantsSignin) {
+        setSigninEmail(saved);
+        setStep("signin");
       } else {
         setStep("signup");
       }
       return;
     }
-    if (saved) {
+    if (saved && !wantsSignin) {
       checkExistingAccess(saved);
+    } else if (wantsSignin) {
+      if (saved) setSigninEmail(saved);
+      setStep("signin");
     } else {
       setStep("signup");
     }
@@ -808,7 +819,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
           <div className="space-y-2 text-center text-xs text-muted-foreground">
             <p>
               New here?{" "}
-              <button onClick={() => { setError(""); setOtpSent(false); setOtpCode(""); setSigninEmail(""); setStep("signup"); }}
+              <button onClick={() => { setError(""); setOtpSent(false); setOtpCode(""); setSigninEmail(""); setStep("signup"); window.history.replaceState({}, "", "/"); }}
                 className="text-primary hover:underline">Create an account →</button>
             </p>
             {/* Escape hatches — prevent the "stuck on signin" trap when the
@@ -1400,7 +1411,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                   <span className="text-xs text-muted-foreground">or</span>
                   <div className="flex-1 h-px bg-border" />
                 </div>
-                <button onClick={() => { setError(""); setStep("signin"); }}
+                <button onClick={() => { setError(""); setStep("signin"); window.history.replaceState({}, "", "/?signin=1"); }}
                   className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
                   Sign in to existing account
                 </button>
@@ -1573,7 +1584,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             </div>
 
             <div className="text-center">
-              <button onClick={() => setStep("signup")} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={() => { setStep("signin"); window.history.replaceState({}, "", "/?signin=1"); }} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                 Already have an account? Sign in →
               </button>
             </div>
