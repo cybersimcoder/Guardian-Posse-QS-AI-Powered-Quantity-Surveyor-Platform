@@ -576,6 +576,24 @@ router.post("/recruiting/contacts/search", async (req, res) => {
     if (!r.ok) {
       const body: any = await r.json().catch(() => ({}));
       const upstreamMsg = String(body?.error || body?.message || body?.errors?.[0] || "").slice(0, 200);
+      // Apollo gates `mixed_people/search` to higher-tier plans (Professional+
+      // / Organization). Lower tiers — including the Basic paid plan — get a
+      // 403 with the literal text "is not accessible with this api_key".
+      // Only translate when BOTH the status AND that specific entitlement
+      // phrase are present, so we don't misclassify revoked-key, suspended
+      // account, or unrelated 403s as "tier required".
+      const isTierBlocked =
+        r.status === 403 && /not accessible with this api[_ ]?key/i.test(upstreamMsg);
+      if (isTierBlocked) {
+        return res.status(403).json({
+          error: "apollo_tier_required",
+          status: 403,
+          message:
+            "Apollo gates bulk people-search to higher-tier plans (Professional or Organization). " +
+            "Try 'Apollo · match person' for individual lookups, or 'Hunter · all emails @ domain' " +
+            "to enumerate a company (both work on lower Apollo tiers when configured).",
+        });
+      }
       return res.status(502).json({
         error: "apollo_upstream_error",
         status: r.status,

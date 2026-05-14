@@ -44,9 +44,9 @@ export default function Recruiting() {
             Lead from the front. <em style={{ color: gold }}>Find people. Post jobs. Run a pipeline.</em>
           </h1>
           <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.55, margin: 0, maxWidth: 760 }}>
-            Aggregated job listings from public boards APIs (Greenhouse, Lever, Workable) plus our own
-            postings, Apollo + Hunter people enrichment, and a discovernewleads-style pipeline — all in
-            one place.
+            Aggregated job listings from public boards APIs (Greenhouse, Lever, Workable, SmartRecruiters,
+            Ashby) plus our own postings, Apollo + Hunter people enrichment, and a discovernewleads-style
+            pipeline — all in one place.
           </p>
         </div>
 
@@ -56,6 +56,8 @@ export default function Recruiting() {
           <StatusPill name="Greenhouse boards" ok openApi />
           <StatusPill name="Lever boards" ok openApi />
           <StatusPill name="Workable boards" ok openApi />
+          <StatusPill name="SmartRecruiters" ok openApi />
+          <StatusPill name="Ashby" ok openApi />
         </div>
 
         <div style={{ display: "flex", gap: 4, borderBottom: `1px solid ${border}`, marginBottom: 20 }}>
@@ -446,7 +448,7 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
           {[
-            { k: "apollo-search" as const, label: "Apollo · search by company" },
+            { k: "apollo-search" as const, label: "Apollo · search by company (Pro tier)" },
             { k: "apollo-match"  as const, label: "Apollo · match person" },
             { k: "hunter-find"   as const, label: "Hunter · find email" },
             { k: "hunter-domain" as const, label: "Hunter · all emails @ domain" },
@@ -464,6 +466,15 @@ function LeadFinderTab({ apolloOk, hunterOk }: { apolloOk: boolean; hunterOk: bo
         {needsKey && (
           <div style={{ padding: 10, borderRadius: 8, background: "#ef444412", border: "1px solid #ef444444", color: "#fca5a5", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
             <AlertCircle size={14} /> Missing API key for this provider.
+          </div>
+        )}
+
+        {mode === "apollo-search" && !needsKey && (
+          <div style={{ padding: 10, borderRadius: 8, background: "#d4a84312", border: "1px solid #d4a84344", color: "#fcd97a", fontSize: 12, marginBottom: 12, display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <AlertCircle size={14} style={{ marginTop: 2, flexShrink: 0 }} />
+            <span>
+              Apollo gates bulk people-search to its Professional / Organization tiers. If your Apollo key is on a lower tier (including Basic) this call returns a clear "tier required" error — try <strong>Apollo · match person</strong> for individual lookups, or <strong>Hunter · all emails @ domain</strong> to enumerate a company.
+            </span>
           </div>
         )}
 
