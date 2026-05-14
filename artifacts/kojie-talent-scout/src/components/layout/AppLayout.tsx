@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon } from "lucide-react";
+import { Users, Inbox, Link as LinkIcon, Brain, LogOut, Sun, Moon, Search, GitBranch, Briefcase } from "lucide-react";
 import { KojieLogo } from "@/components/Logo";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
@@ -14,6 +14,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/app/inbox", label: "Inbox", icon: Inbox },
     { href: "/app/sources", label: "Sources", icon: LinkIcon },
     { href: "/app/feedback", label: "Learning", icon: Brain },
+    { href: "/app/finder", label: "Lead Finder", icon: Search },
+    { href: "/app/pipeline", label: "Pipeline", icon: GitBranch },
+    { href: "/jobs", label: "Job Board", icon: Briefcase },
   ];
 
   function handleSignOut() {

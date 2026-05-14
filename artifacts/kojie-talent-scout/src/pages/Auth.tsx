@@ -49,7 +49,15 @@ export default function Auth() {
         return;
       }
       setSession({ token: result.token, email: normalized, isAdmin: !!result.isAdmin });
-      setLocation("/app/scouts");
+      // Honor ?next=<path> so users bounced through auth land on the page
+      // they originally requested (e.g. /app/finder from a Jobs "Find people"
+      // click). Validate that next stays within /app/* to avoid open-redirect.
+      const params = new URLSearchParams(window.location.search);
+      const rawNext = params.get("next") || "";
+      const safeNext = rawNext.startsWith("/app/") && !rawNext.includes("//")
+        ? rawNext
+        : "/app/scouts";
+      setLocation(safeNext);
     } catch (err: any) {
       setError(err?.message ?? "Verification failed. Please try again.");
     } finally {

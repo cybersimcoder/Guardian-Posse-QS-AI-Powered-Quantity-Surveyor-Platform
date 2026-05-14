@@ -506,6 +506,11 @@ router.patch("/recruiting/contacts/:id", async (req, res) => {
 // ── ENRICHMENT: APOLLO ───────────────────────────────────────────────────────
 // Match a single person by email or name+company
 router.post("/recruiting/contacts/enrich", async (req, res) => {
+  // Owner gate (auth or guest UUID) — these endpoints burn Apollo credits
+  // per call, so anonymous drive-by traffic must be blocked before hitting
+  // the upstream. The talent-scout UI gates this behind sign-in; kojie-tools
+  // satisfies it via X-Recruiting-Session.
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(APOLLO_KEY, "apollo", res)) return;
   const { email, firstName, lastName, organizationDomain, organizationName } = req.body || {};
   if (!email && !(firstName && (organizationDomain || organizationName))) {
@@ -563,6 +568,8 @@ router.post("/recruiting/contacts/enrich", async (req, res) => {
 
 // People-search by company / titles (Apollo)
 router.post("/recruiting/contacts/search", async (req, res) => {
+  // Owner gate — bulk people-search is the most expensive Apollo call.
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(APOLLO_KEY, "apollo", res)) return;
   const { domain, titles, page = 1, perPage = 10 } = req.body || {};
   if (!domain) return res.status(400).json({ error: "domain_required" });
@@ -664,6 +671,8 @@ router.post("/recruiting/contacts/search", async (req, res) => {
 // NOTE: Hunter requires api_key in query string. We MUST NOT let any error path
 // echo the request URL (which contains the key) back to the client.
 router.post("/recruiting/contacts/find-email", async (req, res) => {
+  // Owner gate — Hunter email-finder counts against monthly quota.
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const { domain, firstName, lastName, fullName } = req.body || {};
   if (!domain || (!firstName && !fullName)) {
@@ -789,6 +798,8 @@ router.post("/recruiting/contacts/bulk-reveal", async (req, res) => {
 });
 
 router.post("/recruiting/contacts/domain-search", async (req, res) => {
+  // Owner gate — Hunter domain-search counts against monthly quota.
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
   if (!requireKey(HUNTER_KEY, "hunter", res)) return;
   const { domain, limit = 10 } = req.body || {};
   if (!domain) return res.status(400).json({ error: "domain_required" });

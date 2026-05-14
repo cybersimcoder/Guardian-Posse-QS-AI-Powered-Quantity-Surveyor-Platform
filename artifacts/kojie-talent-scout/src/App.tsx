@@ -6,22 +6,34 @@ import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
 import Auth from "@/pages/Auth";
+import Jobs from "@/pages/Jobs";
 import Scouts from "@/pages/app/Scouts";
 import Inbox from "@/pages/app/Inbox";
 import Sources from "@/pages/app/Sources";
 import Feedback from "@/pages/app/Feedback";
+import Finder from "@/pages/app/Finder";
+import Pipeline from "@/pages/app/Pipeline";
 import { useSession, clearSession } from "@/lib/auth";
 
 const queryClient = new QueryClient();
 
 function Protected({ children }: { children: React.ReactNode }) {
   const session = useSession();
-  if (!session) return <Redirect to="/auth" />;
+  // Preserve the path the user was trying to reach so /auth can bounce them
+  // back after sign-in (e.g. /jobs "Find people" → /app/finder via /auth).
+  const buildAuthRedirect = () => {
+    if (typeof window === "undefined") return "/auth";
+    const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+    const next = window.location.pathname.replace(base, "") + window.location.search;
+    if (!next || next === "/auth") return "/auth";
+    return `/auth?next=${encodeURIComponent(next)}`;
+  };
+  if (!session) return <Redirect to={buildAuthRedirect()} />;
   // Talent Scout is admin-only during early access. A non-admin token (which
   // /auth/verify-otp will issue for any verified email) must NOT unlock /app/*.
   if (!session.isAdmin) {
     clearSession();
-    return <Redirect to="/auth" />;
+    return <Redirect to={buildAuthRedirect()} />;
   }
   return <>{children}</>;
 }
@@ -31,11 +43,14 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
+      <Route path="/jobs" component={Jobs} />
       <Route path="/app">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
+      <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>
+      <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

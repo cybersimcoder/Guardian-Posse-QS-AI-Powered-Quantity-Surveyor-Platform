@@ -596,15 +596,16 @@ export default function Nav() {
             >
               AUTOSPEC ↗
             </a>
-            {/* Free recruiting CRM — moved here from Guardian QS so it works
-                without sign-up. Backend scopes data per-browser via a
-                localStorage UUID (see lib/recruitingApi.ts). */}
+            {/* Jobs / Lead Finder / Pipeline now live in Talent Scout —
+                public Job Board stays open, Finder + Pipeline are sign-in
+                gated to protect Apollo / Hunter credits. We keep the menu
+                entry here so users discover the tool from Kojie Tools. */}
             <a
-              href="/kojie-tools/recruiting"
+              href="/talent-scout/jobs"
               className="hidden xl:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-amber-400/30 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/60 transition-all whitespace-nowrap"
-              title="Jobs & Lead Discovery — free, no signup"
+              title="Job Board (public) · Lead Finder & Pipeline in Talent Scout"
             >
-              JOBS
+              JOBS ↗
             </a>
             <a
               href={PLATFORM_URL}
