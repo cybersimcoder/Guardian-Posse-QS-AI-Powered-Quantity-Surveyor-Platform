@@ -3,7 +3,7 @@ import {
   Briefcase, Search, GitBranch, RefreshCw, Plus, ExternalLink,
   Mail, AlertCircle,
 } from "lucide-react";
-import { getApiBase, apiHeaders } from "../../lib/api";
+import { API_BASE, recruitingHeaders as apiHeaders } from "../lib/recruitingApi";
 
 const teal = "#00c8a0";
 const gold = "#d4a843";
@@ -13,7 +13,6 @@ const border = "rgba(255,255,255,0.08)";
 const muted = "rgba(255,255,255,0.55)";
 const text = "rgba(255,255,255,0.92)";
 
-const API_BASE = getApiBase();
 
 type Tab = "board" | "postings" | "finder" | "pipeline";
 

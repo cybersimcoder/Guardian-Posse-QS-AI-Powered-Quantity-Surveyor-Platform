@@ -583,6 +583,16 @@ export default function Nav() {
             >
               AUTOSPEC ↗
             </a>
+            {/* Free recruiting CRM — moved here from Guardian QS so it works
+                without sign-up. Backend scopes data per-browser via a
+                localStorage UUID (see lib/recruitingApi.ts). */}
+            <a
+              href="/kojie-tools/recruiting"
+              className="hidden xl:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-amber-400/30 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/60 transition-all whitespace-nowrap"
+              title="Recruiting & Lead Discovery — free, no signup"
+            >
+              RECRUIT
+            </a>
             <a
               href={PLATFORM_URL}
               className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"

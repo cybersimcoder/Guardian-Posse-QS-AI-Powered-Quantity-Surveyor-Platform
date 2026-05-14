@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { auditMiddleware, requireAuth } from "../middleware/security.js";
+import { auditMiddleware, requireAuth, optionalAuth } from "../middleware/security.js";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import storageRouter from "./storage";
@@ -98,6 +98,18 @@ router.use(fredRouter);
 router.use(radnetRouter);
 router.use(envirofactsRouter);
 router.use(recruitingPublicRouter);
+// Recruiting CRM is now a free, anonymous tool exposed via kojie-tools.
+// Mounted with `optionalAuth` so:
+//   • Signed-in guardian-qs users (Bearer JWT) still resolve to their
+//     verified email — legacy email-keyed contacts/pipeline/notes remain
+//     visible after the move.
+//   • Anonymous kojie-tools visitors fall back to a per-browser
+//     `X-Recruiting-Session` UUID (localStorage) which is namespaced as
+//     `guest:<uuid>` inside ownerOf() so it can never collide with a real
+//     email. Mutating handlers below require a non-empty owner key, so a
+//     request with neither auth nor session header cannot poison shared
+//     tables (jobs, companies, aggregated jobs).
+router.use(optionalAuth, recruitingRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
@@ -144,7 +156,6 @@ protectedRouter.use(complianceReviewRouter);
 protectedRouter.use(documentAssistRouter);
 protectedRouter.use(demoSeedRouter);
 protectedRouter.use(parseUniversalRouter);
-protectedRouter.use(recruitingRouter);
 
 router.use(protectedRouter);
 

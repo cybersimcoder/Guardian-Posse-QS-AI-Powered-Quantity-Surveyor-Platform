@@ -34,10 +34,23 @@ function requireKey(key: string | null, name: string, res: Response): boolean {
   return true;
 }
 
-// Read the verified email set by requireAuth middleware. Never trust client body for ownership.
+// Resolve a stable owner key for scoping contacts/pipeline/notes.
+//
+// Priority:
+//   1. `verifiedEmail` set by requireAuth (signed-in guardian-qs users keep
+//      their existing data — same key as before).
+//   2. `X-Recruiting-Session` header — a client-supplied UUID kept in
+//      localStorage by anonymous kojie-tools users so each browser keeps a
+//      private workspace without requiring sign-up.
+//
+// Never trust client body fields for ownership. Header value is normalized to
+// `guest:<uuid>` so it can never collide with a real email address.
 function ownerOf(req: Request): string {
   const email = (req as any).verifiedEmail as string | undefined;
-  return (email || "").toLowerCase();
+  if (email) return email.toLowerCase();
+  const guest = req.header("x-recruiting-session");
+  if (guest && /^[A-Za-z0-9_-]{8,64}$/.test(guest)) return `guest:${guest}`;
+  return "";
 }
 
 // Sanitize error messages so we never echo internal URLs (which contain api_key) to clients.
@@ -101,13 +114,15 @@ router.get("/recruiting/jobs", async (req, res) => {
 
 router.post("/recruiting/jobs", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingJobSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
     }
     // Stamp postedBy from session, ignoring any client value
     const [row] = await db.insert(recruitingJobsTable)
-      .values({ ...parsed.data, postedBy: ownerOf(req) || parsed.data.postedBy })
+      .values({ ...parsed.data, postedBy: owner })
       .returning();
     return res.status(201).json(row);
   } catch (err: any) {
@@ -115,15 +130,20 @@ router.post("/recruiting/jobs", async (req, res) => {
   }
 });
 
+// Update/delete are restricted to the original poster — anonymous guests
+// cannot mutate jobs created by other guests or by signed-in users.
 router.patch("/recruiting/jobs/:id", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
     const { postedBy: _ignore, ...patch } = req.body || {};
     const [row] = await db.update(recruitingJobsTable)
       .set({ ...patch, updatedAt: new Date() })
-      .where(eq(recruitingJobsTable.id, id))
+      .where(and(eq(recruitingJobsTable.id, id), eq(recruitingJobsTable.postedBy, owner)))
       .returning();
+    if (!row) return res.status(404).json({ error: "not_found_or_forbidden" });
     return res.json(row);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "update_failed") });
@@ -132,9 +152,14 @@ router.patch("/recruiting/jobs/:id", async (req, res) => {
 
 router.delete("/recruiting/jobs/:id", async (req, res) => {
   try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
-    await db.delete(recruitingJobsTable).where(eq(recruitingJobsTable.id, id));
+    const del = await db.delete(recruitingJobsTable)
+      .where(and(eq(recruitingJobsTable.id, id), eq(recruitingJobsTable.postedBy, owner)))
+      .returning({ id: recruitingJobsTable.id });
+    if (del.length === 0) return res.status(404).json({ error: "not_found_or_forbidden" });
     return res.status(204).end();
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "delete_failed") });
@@ -160,6 +185,9 @@ type NormalizedJob = {
 };
 
 router.post("/recruiting/jobs/aggregate", async (req, res) => {
+  // Require an owner key (auth or X-Recruiting-Session) so anonymous bots
+  // can't burn external API quota or flood the shared aggregated cache.
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
   const { source, boardToken } = req.body || {};
   if (!source || !boardToken) {
     return res.status(400).json({ error: "missing_source_or_token" });
@@ -330,6 +358,7 @@ router.get("/recruiting/companies", async (_req, res) => {
 
 router.post("/recruiting/companies", async (req, res) => {
   try {
+    if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingCompanySchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
     const [row] = await db.insert(recruitingCompaniesTable).values(parsed.data).returning();

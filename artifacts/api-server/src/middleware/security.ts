@@ -73,6 +73,28 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   next();
 }
 
+// ── optionalAuth middleware ───────────────────────────────────────────────────
+// Like requireAuth, but never rejects. If a valid Bearer token is present,
+// attaches req.verifiedEmail / verifiedIsAdmin so downstream code can scope
+// data to the signed-in user. If the header is missing or invalid, the
+// request continues anonymously (handler decides what to do).
+//
+// Used by routes that are publicly reachable but still want to honor an
+// existing session — e.g. the recruiting CRM, which is a free anonymous tool
+// in kojie-tools but still surfaces a signed-in guardian-qs user's existing
+// email-scoped contacts/pipeline/notes.
+export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (authHeader?.startsWith("Bearer ")) {
+    const payload = verifyToken(authHeader.slice(7));
+    if (payload) {
+      (req as any).verifiedEmail = payload.email;
+      (req as any).verifiedIsAdmin = payload.isAdmin;
+    }
+  }
+  next();
+}
+
 export function isAdmin(email: string | null): boolean {
   return !!email && ADMIN_EMAILS.includes(email);
 }
